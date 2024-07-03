@@ -1476,45 +1476,119 @@ export const GET_ONGOING_OPEN_RFQ_QUOTE = gql`
   }
 `;
 export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
-  query GetPoById($poId: String!) {
+query GetPoById($poId: String!) {
   getPoById(poId: $poId) {
     data {
+      id
+      poType
+      rfqType
+      item {
+        id
+        name
+        HSNCode
+        price
+        unit
+        quantity
+      }
       buyer {
-        address {
-          addressLine2
-          addressLine1
-          assignedDriverId
-          assignedDriverName
-          assignedDriverPhone
-          assignedVehicleId
-          assignedVehicleNumber
-          assignedVehicleType
-          billingAddress {
-            addressLine
-            city
-            company
-            state
-            zipCode
-          }
-          city
-          country
-          latitude
-          longitude
-          phone
-          pincode
-          shippingAddress {
-            addressLine
-            city
-            company
-            state
-            zipCode
-          }
-          state
-        }
-        email
         fullName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+      }
+      seller {
+        businessName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+      }
+      ppd {
+        businessName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+      }
+      pickupAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+        phone
+        pickupDate
+      }
+      deliveryAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
         phone
       }
+      sellerPo {
+        rfqId
+        quoteId
+        date
+        poId
+      }
+      ppdPo {
+        rfqId
+        quoteId
+        date
+        poId
+      }
+      total
+      paymentMethod
+      integrityTracker
+      packageDimensions {
+        boxCount
+        height
+        length
+        weight
+        width
+        measurementUnit
+        unit
+      }
+      notes
+      pickupDate
     }
   }
 }
