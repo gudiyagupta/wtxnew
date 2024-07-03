@@ -193,6 +193,19 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
         quoteId
         rfqId
       }
+         seller {
+        address {
+          addressLine2
+          country
+          phone
+          pincode
+          state
+          addressLine1
+        }
+        businessName
+        email
+        phone
+      }
       createdAt
       currency
       currentLocationStatus
