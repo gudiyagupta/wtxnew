@@ -210,6 +210,7 @@ export default function Id({ params }: Props) {
       if (data?.acceptRFQ?.success) {
         setShow(true);
         toast.success(data?.acceptRFQ?.message);
+        setIsComponentVisible(false);
         window.location.href = '/app/rfq';
         refetchBankList();
         setAcceptOpen(false);
