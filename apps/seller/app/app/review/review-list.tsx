@@ -39,7 +39,7 @@ const ReviewList = () => {
       },
     },
   });
-  const ProductReviewData = data?.getSellerRatingsAndReviewsForProduct?.data;
+  const ProductReviewData = data?.getProductWiseReviewBySellerId?.data;
    
   return (
     <section>
