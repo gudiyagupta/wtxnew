@@ -1087,6 +1087,7 @@ query Data($getOrderId: String!) {
         id
         name
         HSNCode
+        image
         price
         unit
         quantity

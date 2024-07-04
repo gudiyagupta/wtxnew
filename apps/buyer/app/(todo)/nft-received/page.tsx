@@ -15,7 +15,7 @@ const NftReceivedCard = (props: any) => {
     initial,
     handleClick,
     order,
-    setshowNftReceivedCard
+    setshowNftReceivedCard,
   } = props;
 
   const { scale } = useSpring({
@@ -47,7 +47,7 @@ const NftReceivedCard = (props: any) => {
     handleClick();
   }, []);
   setTimeout(() => {
-    setshowNftReceivedCard(false)
+    setshowNftReceivedCard(false);
     window.location.reload();
   }, 9000);
   return (
@@ -110,21 +110,7 @@ const NftReceivedCard = (props: any) => {
               <div className="sub-inner-nft-card-2">
                 <div className="nft-product-card">
                   <img
-                    src="https://images.immediate.co.uk/production/volatile/sites/30/2021/02/almonds-9e25ce7.jpg"
-                    alt="product-img"
-                    className="nft-product-image"
-                  />
-                </div>
-                <div className="nft-product-card">
-                  <img
-                    src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAAzM5XCUj5hW4SdbmJbKlui9yhXwkMIFxtcRId9UyuP_GLYOW8rByZa_YdGgN99cJlfA&usqp=CAU"
-                    alt="product-img"
-                    className="nft-product-image"
-                  />
-                </div>
-                <div className="nft-product-card">
-                  <img
-                    src="https://resize.indiatvnews.com/en/resize/newbucket/1200_-/2017/03/fun-facts-of-almonds-2-1490952314.jpg"
+                    src={order?.item?.image}
                     alt="product-img"
                     className="nft-product-image"
                   />
