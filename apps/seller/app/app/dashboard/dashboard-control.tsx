@@ -144,7 +144,7 @@ const DashboardControl = () => {
                       <h1 className="mb-2 fw-bold fs-2">
                         $
                         {DashboardDetail?.totalEarnings > 0
-                          ? DashboardDetail?.totalEarnings
+                          ? (DashboardDetail?.totalEarnings).toFixed(2)
                           : 0}
                       </h1>
                       <span>Monthly revenue</span>
