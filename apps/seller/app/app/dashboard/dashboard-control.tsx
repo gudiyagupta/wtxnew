@@ -259,33 +259,42 @@ const DashboardControl = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {DashboardDetail?.recentOrders?.length > 0
-                          ? DashboardDetail?.recentOrders?.map(
-                              (order: any, index: any) => {
-                                const formattedDate = moment(
-                                  order?.createdAt
-                                ).format('DD-MMM-YY, HH:mm');
-                                const statusColorClass = getOrderStatusColor(
-                                  order?.orderStatus
-                                );
-                                return (
-                                  <tr key={index}>
-                                    <td>#{order?.orderNumber}</td>
-                                    <td>{order?.buyerName}</td>
-                                    <td>{formattedDate}</td>
-                                    <td>${order?.total}</td>
-                                    <td>
-                                      <span
-                                        className={`badge ${statusColorClass} text-dark-primary`}
-                                      >
-                                        {order?.orderStatus}
-                                      </span>
-                                    </td>
-                                  </tr>
-                                );
-                              }
-                            )
-                          : ''}
+                        {DashboardDetail?.recentOrders?.length < 0 ? (
+                          DashboardDetail?.recentOrders?.map(
+                            (order: any, index: any) => {
+                              const formattedDate = moment(
+                                order?.createdAt
+                              ).format('DD-MMM-YY, HH:mm');
+                              const statusColorClass = getOrderStatusColor(
+                                order?.orderStatus
+                              );
+                              return (
+                                <tr key={index}>
+                                  <td>#{order?.orderNumber}</td>
+                                  <td>{order?.buyerName}</td>
+                                  <td>{formattedDate}</td>
+                                  <td>${order?.total}</td>
+                                  <td>
+                                    <span
+                                      className={`badge ${statusColorClass} text-dark-primary`}
+                                    >
+                                      {order?.orderStatus}
+                                    </span>
+                                  </td>
+                                </tr>
+                              );
+                            }
+                          )
+                        ) : (
+                          <tr className="text-center py-3">
+                            <td colSpan={8}>
+                              <h3 className="m-0 text-muted py-4">
+                                <i className="fa fa-warning me-2" />
+                                No Orders Available
+                              </h3>
+                            </td>
+                          </tr>
+                        )}
                       </tbody>
                     </table>
                   </div>

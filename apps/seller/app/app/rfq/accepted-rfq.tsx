@@ -6,6 +6,7 @@ import { GET_ACCEPTED_RFQ_LIST } from '../../../graphql/queries/rfq';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
+import toast from 'react-hot-toast';
 
 const AcceptedRfq = (props: any) => {
   const router = useRouter();
@@ -39,6 +40,9 @@ const AcceptedRfq = (props: any) => {
         subtitle3_value: `${
           item.productUnitPrice ? ` $${(item.productUnitPrice).toFixed(2)}` : ' N/A'
         }`,
+        buyerId: item?.buyerId,
+        buyerName: item?.buyerName,
+        buyerImage: item?.buyerData?.image,
         items:
           item.status === 'Invited'
             ? [
@@ -141,15 +145,18 @@ const AcceptedRfq = (props: any) => {
                     router.push(`/app/accepted-rfq-view-quote/${item.id}`)
                   }
                   onSendMessage={() => {
-                    if (item?.buyerId) {
+                    if (item?.buyerId) {     
                       localStorage.setItem(
                         'mDetails',
                         JSON.stringify({
                           buyerId: item?.buyerId,
                           name: item?.buyerName,
-                          image: item?.quote?.sellerImage?.image,
+                          image: item?.buyerImage,
                         })
                       );
+                      router.push('/app/message');
+                    }else{
+                      toast.error("Buyer ID not found")
                     }
                   }}
                 />

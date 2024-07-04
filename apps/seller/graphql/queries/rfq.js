@@ -162,6 +162,7 @@ query GetOngoingDiscussionRFQList($sellerId: ID!, $filter: RFQFilter) {
           state
           state_code
         }
+        image
         businessName
         businessType
         createdAt
@@ -224,6 +225,7 @@ export const GET_ACCEPTED_RFQ_LIST = gql`
         updatedAt
         buyerName
         buyerData {
+          image
           name
           fullName
           businessName
