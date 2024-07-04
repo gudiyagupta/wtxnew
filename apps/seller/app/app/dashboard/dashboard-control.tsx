@@ -259,7 +259,7 @@ const DashboardControl = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {DashboardDetail?.recentOrders?.length < 0 ? (
+                        {DashboardDetail?.recentOrders?.length > 0 ? (
                           DashboardDetail?.recentOrders?.map(
                             (order: any, index: any) => {
                               const formattedDate = moment(
