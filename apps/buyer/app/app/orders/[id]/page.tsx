@@ -64,7 +64,7 @@ export default function Id({ params }: Props) {
     if (!flipped) {
       setFlipped(true);
     }
-  };
+  }
   return (
     <Spinner show={loading}>
       <div className="container mt-4 mb-4 bg-white">
@@ -355,6 +355,7 @@ export default function Id({ params }: Props) {
             setInitial={setInitial}
             handleClick={handleClick}
             order={order}
+            setshowNftReceivedCard={setshowNftReceivedCard}
           />
         )}
       </div>

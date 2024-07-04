@@ -10,9 +10,7 @@ import QR from '../../../assets/qr.png';
 function NftCardPreview(props: any) {
   const [isFlipped, setIsFlipped] = useState(false);
   const { order, onClose } = props;
-  setTimeout(() => {
-    onClose();
-  }, 10000);
+  console.log('order', order);
   return (
     <div className="modal-wrapper">
       <div
@@ -27,6 +25,7 @@ function NftCardPreview(props: any) {
         role="dialog"
         aria-labelledby="exampleModalCenterTitle"
         aria-hidden="true"
+        onClick={() => onClose()}
       >
         <div
           className="modal-dialog-centered modal-sm justify-content-center mt-6"
@@ -40,7 +39,11 @@ function NftCardPreview(props: any) {
           >
             <div
               className="nft-card cursor-pointer"
-              onClick={() => setIsFlipped(!isFlipped)}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setIsFlipped(!isFlipped);
+              }}
             >
               <div className="inner-nft-card">
                 <div className="sub-inner-nft-card-1 d-flex align-items-center justify-content-center flex-column">
@@ -78,21 +81,7 @@ function NftCardPreview(props: any) {
                 <div className="sub-inner-nft-card-2">
                   <div className="nft-product-card">
                     <img
-                      src="https://images.immediate.co.uk/production/volatile/sites/30/2021/02/almonds-9e25ce7.jpg"
-                      alt="product-img"
-                      className="nft-product-image"
-                    />
-                  </div>
-                  <div className="nft-product-card">
-                    <img
-                      src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAAzM5XCUj5hW4SdbmJbKlui9yhXwkMIFxtcRId9UyuP_GLYOW8rByZa_YdGgN99cJlfA&usqp=CAU"
-                      alt="product-img"
-                      className="nft-product-image"
-                    />
-                  </div>
-                  <div className="nft-product-card">
-                    <img
-                      src="https://resize.indiatvnews.com/en/resize/newbucket/1200_-/2017/03/fun-facts-of-almonds-2-1490952314.jpg"
+                      src={order?.item?.image}
                       alt="product-img"
                       className="nft-product-image"
                     />
@@ -118,7 +107,7 @@ function NftCardPreview(props: any) {
                         .format('D-MMM-YY, HH:mm')
                         .toString()}
                     </div>
-                    <div>Pick Up dDte: California Gold </div>
+                    <div>Pick Up date: California Gold </div>
                   </div>
                   <div className="mt-3">
                     <div className="nft-subtitle"> Delivery Address</div>

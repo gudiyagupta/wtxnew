@@ -16,6 +16,7 @@ import {
 import { useMutation, useQuery } from '@apollo/client';
 import NftCardPreview from '../../../../../seller/app/(todo)/nft-preview/page';
 import { Spinner } from '@wtx/shared/ui';
+import NftSentCard from 'apps/seller/app/(todo)/nft-sent/page';
 
 interface buyerProps {
   name: string;
@@ -59,6 +60,10 @@ export default function OrderDetails({ params }: any) {
   const { id } = useParams();
   const [loading, setloading] = useState<boolean>(false);
   const [statusLoading, setStatusLoading] = useState(false);
+  const [showNftReceivedCard, setshowNftReceivedCard] = useState(false);
+  const [flipped, setFlipped] = useState(false);
+  const [vanished, setVanished] = useState(false);
+  const [initial, setInitial] = useState(false);
   const router = useRouter();
   const [orderItems, setOrderItems] = useState<orderItemsProps>();
   const [showQr, setShowQr] = useState(false);
@@ -158,8 +163,10 @@ export default function OrderDetails({ params }: any) {
       setCurrentSellerId(getToken);
     }
   }, []);
+  let toastId: any;
   const generateQrCodeHandler = async () => {
     setloading(true);
+    toastId = toast.loading('Nft generating');
     try {
       const { data } = await GenerateQRData({
         variables: {
@@ -167,17 +174,28 @@ export default function OrderDetails({ params }: any) {
         },
       });
       if (data?.generateQRData?.success) {
+        setshowNftReceivedCard(true);
         toast.success(data?.generateQRData?.message);
         setGenerateData(data?.generateQRData?.data);
-        setShowQr(true);
+        setTimeout(() => {
+          setShowQr(true);
+        }, 3000);
+        toast.dismiss(toastId);
       } else {
         toast.error(data?.generateQRData?.message);
+        toast.dismiss(toastId);
       }
       setloading(false);
     } catch (err: any) {
       console.log(err);
       toast.error(err.message);
       setloading(false);
+      toast.dismiss(toastId);
+    }
+  };
+  const handleClick = () => {
+    if (!flipped) {
+      setFlipped(true);
     }
   };
   return (
@@ -359,7 +377,9 @@ export default function OrderDetails({ params }: any) {
                             </span>
                             <br />
                             Integrity Tracker Required:{' '}
-                            <span className="text-dark">{orderDetails?.integrityTracker?"yes":"No"}</span>
+                            <span className="text-dark">
+                              {orderDetails?.integrityTracker ? 'yes' : 'No'}
+                            </span>
                           </p>
                         </div>
                       </div>
@@ -407,7 +427,7 @@ export default function OrderDetails({ params }: any) {
                               <div className="d-flex align-items-center">
                                 <div>
                                   <img
-                                    alt='order-image'
+                                    alt="order-image"
                                     src={orderItems?.image}
                                     className="icon-shape icon-lg"
                                   />
@@ -439,7 +459,8 @@ export default function OrderDetails({ params }: any) {
                         </tr>
                         <tr>
                           <td className="border-bottom-0 pb-2">
-                            {orderDetails?.orderStatus === 'READY_FOR_PICKUP_SELLER' && (
+                            {orderDetails?.orderStatus ===
+                              'READY_FOR_PICKUP_SELLER' && (
                               <>
                                 <button
                                   className="btn btn-secondary pb-2"
@@ -544,6 +565,19 @@ export default function OrderDetails({ params }: any) {
         </Modal>
         {showNft && (
           <NftCardPreview order={OrderData} onClose={() => setShowNft(false)} />
+        )}
+        {showNftReceivedCard && (
+          <NftSentCard
+            flipped={flipped}
+            setFlipped={setFlipped}
+            vanished={vanished}
+            setVanished={setVanished}
+            initial={initial}
+            setInitial={setInitial}
+            handleClick={handleClick}
+            order={OrderData}
+            setshowNftReceivedCard={setshowNftReceivedCard}
+          />
         )}
       </Spinner>
     </>
