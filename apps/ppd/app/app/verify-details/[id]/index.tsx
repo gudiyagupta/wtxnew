@@ -643,6 +643,7 @@ const VerifyShipmentDetails = (props: any) => {
               selectedBank={selectedBank}
               setSelectedBank={setSelectedBank}
             />
+        
           )}
         </div>
       </div>

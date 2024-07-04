@@ -34,6 +34,7 @@ export default function Id({ params }: Props) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [acceptOpen, setAcceptOpen] = useState(false);
+  const [show, setShow] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
   const [bankListOpen, setBankListOpen] = useState(false);
   const [fetchToken, setFetchToken] = useState('');
@@ -136,6 +137,7 @@ export default function Id({ params }: Props) {
       return;
     }
     toastId = toast.loading('Payment Initiated');
+    setIsComponentVisible(true);
     setTranferLoader(true);
     try {
       const { data } = await makeTransfer({
@@ -156,15 +158,12 @@ export default function Id({ params }: Props) {
         },
       });
       if (data?.makeTransfer?.success) {
-        setIsComponentVisible(true);
-        setTimeout(() => {
-          acceptRFQHandler(data?.makeTransfer?.paymentId);
-          setIsComponentVisible(false);
-        }, 12000);
+        acceptRFQHandler(data?.makeTransfer?.paymentId);
       } else {
         toast.error(data?.makeTransfer?.message);
         toast.dismiss(toastId);
         setTranferLoader(false);
+        setIsComponentVisible(false);
       }
     } catch (err: any) {
       console.log(err.message);
@@ -196,12 +195,14 @@ export default function Id({ params }: Props) {
         },
       });
       if (data?.acceptRFQ?.success) {
+        setShow(true);
         toast.success(data?.acceptRFQ?.message);
         window.location.href = '/app/rfq';
         refetchBankList();
         setAcceptOpen(false);
       } else {
         toast.error(data?.acceptRFQ?.message);
+        setIsComponentVisible(false);
       }
       setLoading(false);
     } catch (err: any) {
@@ -821,7 +822,12 @@ export default function Id({ params }: Props) {
         </div>
       </Spinner>
       {isComponentVisible && (
-        <MovingCard OngoingInviteDetail={OngoingInviteDetail} />
+        <MovingCard
+          OngoingInviteDetail={OngoingInviteDetail}
+          show={show}
+          setShow={setShow}
+          onClose={() => setIsComponentVisible(false)}
+        />
       )}
     </>
   );

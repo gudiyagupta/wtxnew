@@ -2,7 +2,8 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useRouter, useSearchParams,useParams } from 'next/navigation';
+
 import QRCodeModal from '../../../../components/modal/qr-code-modal';
 import Link from 'next/link';
 import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
@@ -28,11 +29,14 @@ const ASSIGN_DRIVER_STATUS = [
   'READY_FOR_PICKUP_SELLER',
   'PROCESSING',
   'READY_FOR_PICKUP_PPD',
+  'DELIVERED',
 ];
 const SHOW_SCAN_QR_BTN = ['IN_TRANSIT_PPD'];
 const SHOW_QR_BTN = ['READY_FOR_PICKUP_PPD'];
 
 const page = (props: any) => {
+  const searchParams = useSearchParams();
+  const PPD_PO_ID = searchParams.get('ppd-poID');
   const [isloading, setIsloading] = useState<boolean>(false);
   const [openQRModal, setOpenQRModal] = useState<boolean>(false);
   const [showNft, setShowNft] = useState<boolean>(false);
@@ -86,7 +90,7 @@ const page = (props: any) => {
   ] = useLazyQuery(GET_DRIVER_LIST, {
     variables: {
       filter: {
-        vehicleType: assignedVehicleType,
+        vehicleType: assignedVehicleType === '' ? null : assignedVehicleType,
       },
     },
     errorPolicy: 'all',
@@ -156,6 +160,7 @@ const page = (props: any) => {
         input: {
           assignes: [
             {
+              addressIndex:1,
               vehicleType: assignedVehicleType,
               driverName: assignedDriverName,
               driverId: assignedDriverId,
@@ -165,7 +170,8 @@ const page = (props: any) => {
             },
           ],
           orderId: apiData?.id,
-          pickup: true,
+          pickup:
+            apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ? false : true,
         },
       },
     });
@@ -212,7 +218,7 @@ const page = (props: any) => {
     chnageOrderStatus({ variables: { poId: apiData?.sellerPo?.poId } });
   };
   useEffect(() => {
-    if (apiData?.pickupAddress) {
+    if ((apiData?.orderStatus === 'DELIVERED' || apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' || apiData?.orderStatus === 'PROCESSING')&& apiData?.assignedDriverId) {
       setAssignedVehicleType(apiData?.pickupAddress?.assignedVehicleType);
       setAssignedVehickeId(apiData?.pickupAddress?.assignedVehicleId);
       setAssignedVehicleNumber(apiData?.pickupAddress?.assignedVehicleNumber);
@@ -221,6 +227,12 @@ const page = (props: any) => {
       setAssignedDriverNumber(apiData?.pickupAddress?.assignedDriverPhone);
     }
   }, [apiData]);
+
+  useEffect(() => {
+    if (openDriverData !== '') {
+      getDriverList();
+    }
+  }, [openDriverData]);
   return (
     <Spinner show={loading}>
       <div className="card mt-5 p-4">
@@ -419,8 +431,26 @@ const page = (props: any) => {
             </div>
           </div>
         )}
-
-        {ASSIGN_DRIVER_STATUS.includes(apiData?.orderStatus) &&
+        {apiData?.orderStatus === 'DELIVERED' && (
+          <div className="  mt-5">
+            <h5 className="mb-2">Buyer Delivery Details:</h5>
+            <div className="row align-items-center">
+              <div className="col-md-3 col-xs-12 mt-3">
+                <p className="tit-7 m-0 mb-3 mt-1">
+                  {apiData?.deliveryAddress[0]?.addressLine1 || 'addressLine1'},
+                  {apiData?.deliveryAddress[0]?.addressLine2 || 'addressLine2'},
+                  {apiData?.deliveryAddress[0]?.city || 'city'},
+                  {apiData?.deliveryAddress[0]?.country || 'country'},
+                  {apiData?.deliveryAddress[0]?.zipCode || 'zipCode'},
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+        {(apiData?.orderStatus === 'DELIVERED' || apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+         ( apiData?.orderStatus === 'PROCESSING' && !apiData?.shipmentDetails) ||
+          (apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' &&
+            !apiData?.shipmentDetails)) &&
           vehicleData?.getAllVehiclesList?.data?.length && (
             <div className="  mt-5 mb-10">
               <h5 className="mb-2">Assign Vehicle:</h5>
@@ -432,6 +462,7 @@ const page = (props: any) => {
                     aria-label="Disabled select example"
                     onChange={handleOpenVehicleTypeChange}
                     value={assignedVehicleType}
+                    disabled={apiData?.orderStatus === 'DELIVERED'}
                     required
                   >
                     <option value="" disabled>
@@ -454,8 +485,11 @@ const page = (props: any) => {
                   <select
                     className="form-select form-select-sm cm-custom-select"
                     aria-label="Disabled select example"
-                    value={assignedVehicleNumber}
+                    value={
+                      assignedVehicleNumber
+                    }
                     onChange={handleOpenVehicleChange}
+                    disabled={apiData?.orderStatus === 'DELIVERED'}
                     required
                   >
                     <option value="" disabled>
@@ -480,8 +514,13 @@ const page = (props: any) => {
                   <select
                     className="form-select form-select-sm cm-custom-select"
                     aria-label="Disabled select example"
-                    disabled={openDriverData?.getDriversList?.data?.length < 1}
-                    value={assignedDriverId}
+                    disabled={
+                      apiData?.orderStatus === 'DELIVERED' ||
+                      openDriverData?.getDriversList?.data?.length > 1
+                    }
+                    value={
+                      assignedDriverId
+                    }
                     onChange={handleOpenDriverChange}
                     required
                   >
@@ -504,16 +543,17 @@ const page = (props: any) => {
                       )}
                   </select>
                 </div>
-                {assignedVehicleType !== '' && assignedDriverName !== '' && (
-                  <div className="col-md-3 col-xs-12 mt-3">
-                    <button
-                      className="status-box ps-3 pe-3"
-                      onClick={handleSubmit}
-                    >
-                      Save
-                    </button>
-                  </div>
-                )}
+                {
+                  (apiData?.orderStatus !== 'DELIVERED' && (
+                    <div className="col-md-3 col-xs-12 mt-3">
+                      <button
+                        className="status-box ps-3 pe-3"
+                        onClick={handleSubmit}
+                      >
+                        Save
+                      </button>
+                    </div>
+                  ))}
               </div>
             </div>
           )}

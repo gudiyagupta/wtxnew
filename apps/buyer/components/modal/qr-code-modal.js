@@ -18,15 +18,14 @@ const QRCodeModal = (props) => {
         },
       });
       if (data?.confirmDelivery?.success) {
-        toast.success(data?.confirmDelivery?.message);
+        toast.success('Delivery is Confirmed');
         props.onClose();
         setshowNftReceivedCard(true);
-        setTimeout(() => {
-          setshowNftReceivedCard(false);
-          window.location.reload();
-        }, 4000);
       } else {
         toast.error(data?.confirmDelivery?.message);
+        props.onClose();
+        toast.dismiss(toastId);
+        setshowNftReceivedCard(false);
       }
     } catch (err) {
       console.log(err);
@@ -34,12 +33,14 @@ const QRCodeModal = (props) => {
       setloading(false);
     }
   };
+  let toastId;
 
   const handleScan = (result) => {
     // Extract query parameters
     if (result && !scanned) {
       const urlObj = new URL(result?.text);
       setScanned(true);
+      toastId = toast.loading('Qr scanning..');
       const params = new URLSearchParams(urlObj.search);
       const senderId = params.get('senderId');
       const poId = params.get('poId');
@@ -48,7 +49,9 @@ const QRCodeModal = (props) => {
   };
 
   const handleError = (err) => {
-    console.error(err);
+    console.log('error', err);
+    toast.error(err);
+    toast.dismiss(toastId);
   };
 
   return (

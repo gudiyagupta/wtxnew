@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Spinner} from '@wtx/shared/ui';
+import { Spinner } from '@wtx/shared/ui';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 
@@ -9,7 +9,6 @@ import paymentJson from '../../../data/paymentList.json';
 import PaymentHistory from '../../../components/modal/payment-history';
 import { GET_PAYMENT_DETAILS } from '../../../graphql/queries/payment';
 import TableHeader from '../../../components/table-header/TableHeader';
-
 
 const PaymentList = () => {
   const [currentSeller, setCurrentSeller] = useState<any>();
@@ -183,7 +182,6 @@ const PaymentList = () => {
   //   onPageChange(page);
   // };
 
-
   return (
     <div className="row ">
       <div className="col-xl-12 col-12 mb-5">
@@ -269,64 +267,70 @@ const PaymentList = () => {
               </table>
             </div>
           </div>
-          <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
-            {count !== 0 && !spinner && (
-              <>
-                <span>
-                  Showing {(page - 1) * limit + 1} to{' '}
-                  {page === Math.ceil(totalPayments / limit)
-                    ? count
-                    : page * limit}{' '}
-                  of {count} entries
-                </span>
-                {totalPayments > limit && (
-                  <nav aria-label="Page navigation">
-                    <ul className="pagination">
-                      <li
-                        className={`page-item ${page === 1 ? 'disabled' : ''}`}
-                      >
-                        <button
-                          className="page-link pagination_btn"
-                          // onClick={() => handlePageChange(page - 1)}
-                          onClick={() => setPage(page - 1)}
-                        >
-                          Previous
-                        </button>
-                      </li>
-                      {[...Array(totalPages).keys()].map((page) => (
+
+          {/* pagination */}
+          {listPayments?.length !== 0 && (
+            <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
+              {count !== 0 && !spinner && (
+                <>
+                  <span>
+                    Showing {(page - 1) * limit + 1} to{' '}
+                    {page === Math.ceil(totalPayments / limit)
+                      ? count
+                      : page * limit}{' '}
+                    of {count} entries
+                  </span>
+                  {totalPayments > limit && (
+                    <nav aria-label="Page navigation">
+                      <ul className="pagination">
                         <li
-                          key={page}
                           className={`page-item ${
-                            page === page + 1 ? 'active' : ''
+                            page === 1 ? 'disabled' : ''
+                          }`}
+                        >
+                          <button
+                            className="page-link pagination_btn"
+                            // onClick={() => handlePageChange(page - 1)}
+                            onClick={() => setPage(page - 1)}
+                          >
+                            Previous
+                          </button>
+                        </li>
+                        {[...Array(totalPages).keys()].map((page) => (
+                          <li
+                            key={page}
+                            className={`page-item ${
+                              page === page + 1 ? 'active' : ''
+                            }`}
+                          >
+                            <button
+                              className="page-link"
+                              // onClick={() => handlePageChange(page + 1)}
+                            >
+                              {page + 1}
+                            </button>
+                          </li>
+                        ))}
+                        <li
+                          className={`page-item pagination_btn ${
+                            pageNumbers.length === 0 ? 'disabled' : ''
                           }`}
                         >
                           <button
                             className="page-link"
+                            onClick={() => setPage(page + 1)}
                             // onClick={() => handlePageChange(page + 1)}
                           >
-                            {page + 1}
+                            Next
                           </button>
                         </li>
-                      ))}
-                      <li
-                        className={`page-item pagination_btn ${
-                          pageNumbers.length === 0 ? 'disabled' : ''
-                        }`}
-                      >
-                        <button
-                          className="page-link"
-                          onClick={() => setPage(page + 1)}
-                          // onClick={() => handlePageChange(page + 1)}
-                        >
-                          Next
-                        </button>
-                      </li>
-                    </ul>
-                  </nav>
-                )}
-              </>
-            )}
-          </div>
+                      </ul>
+                    </nav>
+                  )}
+                </>
+              )}
+            </div>
+          )}
           {/* <div className="border-top">
             {!spinner && (
               <>

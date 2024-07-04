@@ -77,7 +77,7 @@ const UserProfile = () => {
     (item: any) => item?.desc === 'company_images_videos'
   );
   const IdDocument = data?.getSellerDetailsById?.data?.images?.filter(
-    (item: any) => item?.desc === 'id_document'
+    (item: any) => item?.desc === 'applicant_id_document'
   );
   const deleteFarm = async (FarmId: any) => {
     try {
@@ -229,8 +229,8 @@ const UserProfile = () => {
                       <div className="row">
                         {IdDocument?.length > 0 && (
                           <>
-                            <div className="col-md-6 col-6 col-lg-6 mt-3">
-                              Identity Document
+                            <div className="col-md-6 col-6 col-lg-4 mt-3">
+                            <p className="tit-8">Identity Document</p>
                             </div>
                             <div className="col-md-6 col-6 col-lg-6">
                               <div className="d-flex gap-3">

@@ -316,7 +316,7 @@ const AddNewDriverControl = (props: any) => {
             VehicleType: values.vehicle_type,
             email: values.email,
             password: values.password,
-            addressline1: values.address1,
+            addressLine1: values.address1,
             addressLine2: values.address2,
           };
           {

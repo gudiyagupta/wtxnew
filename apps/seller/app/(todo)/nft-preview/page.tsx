@@ -121,7 +121,13 @@ function NftCardPreview(props: any) {
                         .format('D-MMM-YY, HH:mm')
                         .toString()}
                     </div>
-                    <div>Pick Up dDte: California Gold </div>
+                    <div>
+                      Pick Up Date:{' '}
+                      {moment(order?.pickupDate)
+                        .local()
+                        .format('D-MMM-YY, HH:mm')
+                        .toString()}{' '}
+                    </div>
                   </div>
                   <div className="mt-3">
                     <div className="nft-subtitle"> Delivery Address</div>
