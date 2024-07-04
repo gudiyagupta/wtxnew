@@ -16,7 +16,7 @@ import {
 import { useMutation, useQuery } from '@apollo/client';
 import NftCardPreview from '../../../../../seller/app/(todo)/nft-preview/page';
 import { Spinner } from '@wtx/shared/ui';
-import NftSentCard from 'apps/seller/app/(todo)/nft-sent/page';
+import NftSentCard from '../../../../../seller/app/(todo)/nft-sent/page';
 
 interface buyerProps {
   name: string;
