@@ -197,6 +197,7 @@ export default function Id({ params }: Props) {
       if (data?.acceptRFQ?.success) {
         setShow(true);
         toast.success(data?.acceptRFQ?.message);
+        setIsComponentVisible(false);
         window.location.href = '/app/rfq';
         refetchBankList();
         setAcceptOpen(false);
@@ -654,18 +655,19 @@ export default function Id({ params }: Props) {
                                   required
                                 />
                                 <div className="custom-select-dropdown w-50">
-                                  <select
+                                <select
                                     className="form-control"
-                                    name="unit"
+                                    name="measurementUnit"
                                     onChange={handleChange}
-                                    value={item?.unit || 'N/A'}
+                                    value={item?.measurementUnit || 'N/A'}
                                     required
                                     disabled
                                   >
-                                    <option value={item?.unit}>
-                                      {item?.unit || 'N/A'}
+                                    <option value={item?.measurementUnit}>
+                                      {item?.measurementUnit || 'N/A'}
                                     </option>
                                   </select>
+                                
                                   <img
                                     src={dropdown.src}
                                     className="dropdown-icon"
@@ -695,16 +697,16 @@ export default function Id({ params }: Props) {
                                   required
                                 />
                                 <div className="custom-select-dropdown w-50">
-                                  <select
+                                <select
                                     className="form-control"
-                                    name="weight_unit"
+                                    name="unit"
                                     onChange={handleChange}
-                                    value={item?.measurementUnit || 'N/A'}
+                                    value={item?.unit || 'N/A'}
                                     required
                                     disabled
                                   >
-                                    <option value={item?.measurementUnit}>
-                                      {item?.measurementUnit || 'N/A'}
+                                    <option value={item?.unit}>
+                                      {item?.unit || 'N/A'}
                                     </option>
                                   </select>
                                   <img

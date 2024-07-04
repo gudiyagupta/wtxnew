@@ -577,13 +577,14 @@ const RaiseRFQ = (props: any) => {
                             <div className="custom-select-dropdown w-50">
                               <select
                                 className="form-control"
-                                name="unit"
+                                name="measurementUnit"
                                 onChange={handleChange}
-                                value={item.unit}
+                                value={item.measurementUnit}
                                 required
                                 disabled
                               >
-                                <option value="KG">KG</option>
+                                <option value="cm">CM</option>
+                                <option value="inch">INCH</option>
                               </select>
                               <img
                                 src={dropdown.src}
@@ -614,13 +615,14 @@ const RaiseRFQ = (props: any) => {
                             <div className="custom-select-dropdown w-50">
                               <select
                                 className="form-control"
-                                name="measurementUnit"
+                                name="unit"
                                 onChange={handleChange}
-                                value={item.measurementUnit}
+                                value={item.unit}
                                 required
                                 disabled
                               >
-                                <option value="CM">CM</option>
+                                <option value="kg">KG</option>
+                                <option value="lbs">LBS</option>
                               </select>
                               <img
                                 src={dropdown.src}

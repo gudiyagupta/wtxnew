@@ -210,6 +210,7 @@ export default function Id({ params }: Props) {
       if (data?.acceptRFQ?.success) {
         setShow(true);
         toast.success(data?.acceptRFQ?.message);
+        setIsComponentVisible(false);
         window.location.href = '/app/rfq';
         refetchBankList();
         setAcceptOpen(false);
@@ -771,7 +772,7 @@ export default function Id({ params }: Props) {
                               <div className="custom-select-dropdown w-50">
                                 <select
                                   className="form-control"
-                                  name="weight_unit"
+                                  name="measurementUnit"
                                   onChange={handleChange}
                                   value={item?.measurementUnit || 'N/A'}
                                   required
@@ -808,6 +809,7 @@ export default function Id({ params }: Props) {
                                 required
                               />
                               <div className="custom-select-dropdown w-50">
+                                
                                 <select
                                   className="form-control"
                                   name="unit"
