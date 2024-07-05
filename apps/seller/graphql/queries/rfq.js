@@ -356,6 +356,7 @@ query GetRejectedRFQList($sellerId: ID!, $filter: FilterRFQInput!) {
       expiryDate
       reason
       quoteId
+      updatedAt
     }
   }
 }
