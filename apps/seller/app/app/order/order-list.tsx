@@ -58,7 +58,6 @@ function OrderList() {
       setcurrentSeller(getToken);
     }
   }, []);
-  
 
   const [page, setPage] = useState(1);
   const [orders, setOrders] = useState<Array<Orders>>();
@@ -68,6 +67,7 @@ function OrderList() {
   const [searchParam, setSearchParam] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectFilter, setSelectFilter] = useState<any>('all');
+  // console.log('🚀 ~ OrderList ~ selectFilter:', selectFilter);
   const [sortingParam, setSortingParam] = useState<any>({
     direction: 'desc',
     field: 'createdAt',
@@ -78,6 +78,7 @@ function OrderList() {
     page: page,
     filter: {
       field: 'createdAt',
+      order: 'DESCENDING',
     },
   };
   if (selectFilter !== 'all') {
@@ -85,6 +86,8 @@ function OrderList() {
       ...productInput,
       filter: {
         field: 'createdAt',
+        order: 'DESCENDING',
+        // status: selectFilter.toUpperCase(),
       },
     };
   }

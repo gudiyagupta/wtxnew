@@ -136,7 +136,7 @@ export default function RootLayout({
                         tabIndex={0}
                         role="region"
                         aria-label="scrollable content"
-                        style={{ height: '100%', overflow: 'hidden scroll' }}
+                        style={{ height: '100%', overflow: 'hidden' }}
                       >
                         <AdminMenu />
                       </div>
