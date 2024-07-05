@@ -152,7 +152,7 @@ const RejectedRfqViewQuote = (props: any) => {
   const { data: productInfo,loading } = useQuery(RFQ_BY_QUOTE_ID, {
     variables: {
       rfqId: id,
-      status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
+      status: 'REJECTED',
     },
   });
 
