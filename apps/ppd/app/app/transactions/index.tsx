@@ -4,12 +4,17 @@ import React, { useState } from 'react';
 import PaymentStatus from '../../../components/modal/payment-status';
 import transactionData from '../../../data/transactions.json';
 import Link from 'next/link';
+import { useQuery } from '@apollo/client';
+import {  GET_TRANSACTION_DATA } from 'apps/ppd/graphql/queries';
 
 const RFQ = () => {
   const [open, setOpen] = useState<boolean>(false);
   const [selectValue, setSelectValue] = useState<string>('All');
   const [poId, setPoId] = useState<string>('');
 
+  const { data } = useQuery(GET_TRANSACTION_DATA);
+
+  console.log('transactionData',data)
   const filteredResults =
     selectValue === 'All'
       ? transactionData.data

@@ -738,6 +738,10 @@ export const GET_ORDERS_BY_DRIVER_ID = gql`
         assignedDriverId
         assignedVehicleId
         orderStatus
+        changeLog {
+        timestamp
+        message
+      }
         item {
           quantity
           price
@@ -966,3 +970,19 @@ export const GET_DASHBOARD_STATS = gql`
     }
   }
 `;
+
+export const GET_TRANSACTION_DATA = gql`
+query getTransactions {
+  getTransactions {
+    data {
+      amount
+      account_owner
+      transaction_type
+      account_id
+      datetime
+      date
+      iso_currency_code
+    }
+  }
+}
+`
