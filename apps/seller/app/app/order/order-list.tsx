@@ -14,6 +14,7 @@ import toast from 'react-hot-toast';
 import orderStatusData from '../../../data/order_status.json';
 import { GET_ORDER_LIST } from 'apps/seller/graphql/queries/order';
 import TableHeader from '../../../components/table-header/TableHeader';
+import useOrder from './useOrder';
 
 interface buyerProps {
   name: string;
@@ -49,6 +50,8 @@ interface Orders {
 
 function OrderList() {
   const router = useRouter();
+  const { getfilterValue } = useOrder();
+  
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [keyName, setKeyName] = useState('');
 
@@ -87,7 +90,7 @@ function OrderList() {
       filter: {
         field: 'createdAt',
         order: 'DESCENDING',
-        // status: selectFilter.toUpperCase(),
+        status: getfilterValue(selectFilter),
       },
     };
   }
@@ -212,6 +215,7 @@ function OrderList() {
             <div className="card-body pt-2">
               <div className="table-responsive">
                 <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
+                    {/* table headers */}
                   <thead className="bg-primary-subtle">
                     <tr>
                       {orderStatusData?.data[
