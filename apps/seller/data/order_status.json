@@ -1,6 +1,11 @@
 {
   "data": [
     {
+      "orderStatus": "OPEN",
+      "search_value": "Open",
+      "order_css": "badge bg-light-info text-dark"
+    },
+    {
       "orderStatus": "READY_FOR_PICKUP_SELLER",
       "search_value": "ready for pickup seller",
       "order_css": "badge bg-gray-200 text-dark"

@@ -244,6 +244,7 @@ function OrderList() {
                           onClick={() => router.push(`/app/order/${order?.id}`)}
                           style={{ cursor: 'pointer' }}
                         >
+                          {/* Order Number */}
                           <td>
                             <Link
                               href={`/app/order/${order?.id}`}
@@ -252,8 +253,11 @@ function OrderList() {
                               {order.id}
                             </Link>
                           </td>
+                          {/* Buyer Name */}
                           <td>{order?.buyer?.fullName || 'N/A'}</td>
+                          {/* Product Name */}
                           <td>{order.item.name ? order.item.name : 'N/A'}</td>
+                          {/* Status */}
                           <td>
                             <span
                               className={`${
@@ -264,23 +268,23 @@ function OrderList() {
                                 )?.order_css
                               }`}
                             >
-                              {/* {
-                                  orderStatusData?.data?.find(
-                                    (data: any) =>
-                                      data?.orderStatus === order.orderStatus &&
-                                      data?.order_css
-                                  )?.search_value
-                                } */}
-                              {order?.orderStatus ? order?.orderStatus : 'N/A'}
+                              {orderStatusData?.data?.find(
+                                (data: any) =>
+                                  data?.orderStatus === order.orderStatus &&
+                                  data?.order_css
+                              )?.search_value || 'N/A'}
                             </span>
                           </td>
+                          {/* Amount */}
                           <td>
                             $
                             {typeof order.total === 'string'
                               ? order.total
                               : order.total}
                           </td>
+                          {/* Created At */}
                           <td>{order.createdAt}</td>
+                          {/* Action */}
                           <td>
                             <Link
                               href={`order/${order?.id}`}
