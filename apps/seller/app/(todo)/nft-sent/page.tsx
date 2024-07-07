@@ -48,7 +48,7 @@ const NftSentCard = (props: any) => {
   }, []);
   setTimeout(() => {
     setshowNftReceivedCard(false);
-  }, 3000);
+  }, 5000);
 
   return (
     <div
