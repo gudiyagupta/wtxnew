@@ -1,6 +1,11 @@
 {
   "data": [
     {
+      "orderStatus": "OPEN",
+      "search_value": "Open",
+      "order_css": "badge bg-light-info text-dark"
+    },
+    {
       "orderStatus": "READY_FOR_PICKUP_SELLER",
       "search_value": "ready for pickup seller",
       "order_css": "badge bg-gray-200 text-dark"
@@ -17,7 +22,7 @@
     },
     {
       "orderStatus": "PROCESSING",
-      "search_value": "returned",
+      "search_value": "processing",
       "order_css": "badge bg-light-info text-dark"
     },
     {
@@ -35,55 +40,54 @@
       "search_value": "returned",
       "order_css": "badge bg-light-info text-dark"
     },
-    
+
     {
       "options": [
         "All",
-        "Open",
-        "Ready for pickup",
+        "open",
+        "Ready for pickup seller",
+        "In transit ppd",
         "In transit",
+        "processing",
+        "Ready for pickup ppd",
         "Delivered",
-        "Return Requested",
-        "Return Accepted",
-        "Return Rejected",
-        "Closed",
-        "Cancelled",
-        "Returned"
+        "Returned",
+        "Cancelled"
       ]
     },
     {
       "tableColumn": [
-        { 
+        {
           "name": "Order Number",
           "key": "code",
           "status": true
         },
-        { 
+        {
           "name": "Buyer Name",
           "key": "name",
           "status": false
         },
-        { 
+        {
           "name": "Product Name",
           "key": "Product name",
           "status": false
         },
-        { 
+        {
           "name": "Status",
           "key": "orderStatus",
           "status": false
         },
-        { 
+        {
           "name": "Amount",
           "key": "total",
           "status": true
         },
-        { 
+        {
           "name": "Created At",
           "key": "orderDate",
           "status": true
         },
-        { 
+        {
           "name": "Action",
           "key": "Action",
           "status": false
@@ -93,20 +97,40 @@
   ],
   "filter": [
     {
-      "label":"OPEN",
-      "value":"OPEN"
+      "label": "OPEN",
+      "value": "OPEN"
     },
     {
-      "label": "READY_FOR_PICKUP",
-      "value": "READY_FOR_PICKUP"
+      "label": "READY_FOR_PICKUP_SELLER",
+      "value": "READY_FOR_PICKUP_SELLER"
+    },
+    {
+      "label": "IN_TRANSIT_PPD",
+      "value": "IN_TRANSIT_PPD"
     },
     {
       "label": "IN_TRANSIT",
       "value": "IN_TRANSIT"
     },
     {
+      "label": "PROCESSING",
+      "value": "PROCESSING"
+    },
+    {
+      "label": "READY_FOR_PICKUP_PPD",
+      "value": "READY_FOR_PICKUP_PPD"
+    },
+    {
       "label": "DELIVERED",
       "value": "DELIVERED"
+    },
+    {
+      "label": "RETURNED",
+      "value": "RETURNED"
+    },
+    {
+      "label": "CALNCELED",
+      "value": "CANCELLED"
     },
     {
       "label": "RETURN_REQUESTED",
@@ -123,14 +147,6 @@
     {
       "label": "CLOSED",
       "value": "CLOSED"
-    },
-    {
-      "label": "Cancelled",
-      "value": "CANCELLED"
-    },
-    {
-      "label": "Returned",
-      "value": "RETURNED"
     }
   ]
 }

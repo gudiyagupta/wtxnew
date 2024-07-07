@@ -14,6 +14,7 @@ import toast from 'react-hot-toast';
 import orderStatusData from '../../../data/order_status.json';
 import { GET_ORDER_LIST } from 'apps/seller/graphql/queries/order';
 import TableHeader from '../../../components/table-header/TableHeader';
+import useOrder from './useOrder';
 
 interface buyerProps {
   name: string;
@@ -49,6 +50,8 @@ interface Orders {
 
 function OrderList() {
   const router = useRouter();
+  const { getfilterValue } = useOrder();
+  
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [keyName, setKeyName] = useState('');
 
@@ -87,7 +90,7 @@ function OrderList() {
       filter: {
         field: 'createdAt',
         order: 'DESCENDING',
-        // status: selectFilter.toUpperCase(),
+        status: getfilterValue(selectFilter),
       },
     };
   }
@@ -212,6 +215,7 @@ function OrderList() {
             <div className="card-body pt-2">
               <div className="table-responsive">
                 <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
+                    {/* table headers */}
                   <thead className="bg-primary-subtle">
                     <tr>
                       {orderStatusData?.data[
@@ -244,6 +248,7 @@ function OrderList() {
                           onClick={() => router.push(`/app/order/${order?.id}`)}
                           style={{ cursor: 'pointer' }}
                         >
+                          {/* Order Number */}
                           <td>
                             <Link
                               href={`/app/order/${order?.id}`}
@@ -252,8 +257,11 @@ function OrderList() {
                               {order.id}
                             </Link>
                           </td>
+                          {/* Buyer Name */}
                           <td>{order?.buyer?.fullName || 'N/A'}</td>
+                          {/* Product Name */}
                           <td>{order.item.name ? order.item.name : 'N/A'}</td>
+                          {/* Status */}
                           <td>
                             <span
                               className={`${
@@ -264,23 +272,23 @@ function OrderList() {
                                 )?.order_css
                               }`}
                             >
-                              {/* {
-                                  orderStatusData?.data?.find(
-                                    (data: any) =>
-                                      data?.orderStatus === order.orderStatus &&
-                                      data?.order_css
-                                  )?.search_value
-                                } */}
-                              {order?.orderStatus ? order?.orderStatus : 'N/A'}
+                              {orderStatusData?.data?.find(
+                                (data: any) =>
+                                  data?.orderStatus === order.orderStatus &&
+                                  data?.order_css
+                              )?.search_value || 'N/A'}
                             </span>
                           </td>
+                          {/* Amount */}
                           <td>
                             $
                             {typeof order.total === 'string'
                               ? order.total
                               : order.total}
                           </td>
+                          {/* Created At */}
                           <td>{order.createdAt}</td>
+                          {/* Action */}
                           <td>
                             <Link
                               href={`order/${order?.id}`}
