@@ -10,3 +10,13 @@ export const decodeJWTToken = (jwtToken: string) => {
 export const removeEmptyKeys = (obj: any) => {
   return Object.fromEntries(Object.entries(obj).filter(([_, v]) => v !== '' && v !== null && v !== undefined));
 };
+
+// function to handle download
+export const handleDownload = (url: any, name: any) => {
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
