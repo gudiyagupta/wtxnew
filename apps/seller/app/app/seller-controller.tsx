@@ -21,6 +21,7 @@ const SellerController = () => {
     variables: {
       sellerId: currentSeller,
     },
+    skip: !currentSeller
   });
   const SellerDetail = data?.getSellerDetailsById?.data;
   const handleGetPresentSeller = async (data: any) => {
