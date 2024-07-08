@@ -21,6 +21,7 @@
     "codemirror": "^5.65.16",
     "firebase": "^10.9.0",
     "formik": "^2.4.5",
+    "framer-motion": "^11.2.13",
     "graphql-ws": "^5.16.0",
     "html-react-parser": "^5.1.10",
     "jwt-decode": "^4.0.0",
