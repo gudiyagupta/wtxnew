@@ -5,11 +5,24 @@ query GetProductWiseReviewBySellerId($sellerId: ID!, $page: Int, $limit: Int, $f
   getProductWiseReviewBySellerId(sellerId: $sellerId, page: $page, limit: $limit, filter: $filter) {
     data {
       ratingId
+      buyerId
+      createdAt
+      isVerified
+      media {
+        id
+        name
+        type
+        url
+      }
+      productFeedbackSellerId
       productId
+      rating
+      title
+      updatedAt
       productImage
       productName
       status
-      rating
+      comment
     }
     success
     message
@@ -26,7 +39,12 @@ query GetSellerRatingsAndReviewsForProduct($productId: ID!) {
       comment
       createdAt
       isVerified
-      media
+      media {
+        url
+        name
+        type
+        id
+      }
       rating
       updatedAt
       productName
