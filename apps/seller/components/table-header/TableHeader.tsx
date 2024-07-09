@@ -48,7 +48,7 @@ export function TableHeader(props: any) {
               >
                 <input
                   className="form-control cursor-pointer"
-                  type="search"
+                  type={props?.searchType ||"text"}
                   placeholder={props.searchPlaceholder}
                   aria-label="Search"
                   onChange={handleOnChange}

@@ -584,7 +584,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               </p>
                             </div>
                           </div>
-                          <div className="row">
+                          {/* <div className="row">
                             <div className="col-md-6 col-6">
                               <p className="tit-8">Avg orders/year</p>
                             </div>
@@ -592,7 +592,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">25</p>
                             </div>
-                          </div>
+                          </div> */}
                         </div>
                       </div>
 
