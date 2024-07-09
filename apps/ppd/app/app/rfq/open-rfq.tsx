@@ -3,6 +3,7 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card';
 import moment from 'moment';
+import toast from 'react-hot-toast';
 
 const OpenRFQ = (props: any) => {
   const router = useRouter();
@@ -28,6 +29,9 @@ const OpenRFQ = (props: any) => {
       subtitle1: `${item?.productName}`,
       subtitle2: 'Quantity Ordered: ',
       subtitle2_value: `${item?.quantity} Units`,
+      buyerId:item?.buyerId,
+      buyerName:item?.buyerName,
+      buyerImage:'',
       items: [
         {
           key: 'RFQ Posted By: ',

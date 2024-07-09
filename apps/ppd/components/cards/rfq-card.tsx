@@ -1,6 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import React from 'react';
+import toast from 'react-hot-toast';
 
 const RFQCard = (props: any) => {
   const {
@@ -24,8 +25,20 @@ const RFQCard = (props: any) => {
 
   const router = useRouter();
 
-  const handleNavMessage = () => {
-    router.push('/app/message');
+  const handleNavMessage = (item:any) => {
+    console.log("item",item);
+    
+    if(item?.buyerId){
+      localStorage.setItem('mDetails', JSON.stringify({
+        buyerId: item?.buyerId,
+        name: item?.buyerName,
+        image: item?.buyerImage || ''
+      }));
+      router.push('/app/message');
+    }
+    else{
+      toast.error("No Buyer Exist!")
+    }
   };
 
   return (
@@ -264,7 +277,7 @@ const RFQCard = (props: any) => {
             <button
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
-              onClick={handleNavMessage}
+              onClick={()=>handleNavMessage(data)}
             >
               Message
             </button>

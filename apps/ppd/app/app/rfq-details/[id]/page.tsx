@@ -12,19 +12,23 @@ import { Spinner } from '@wtx/shared/ui';
 import { convertAmountToWords } from '../../../../components/number-converter/page';
 import {
   GET_RFQ_VIEW_DETAIL,
+  GET_USER_DATA,
   VIEW_RFQ_ORDER_HISTORY,
 } from '../../../../graphql/queries/index';
-import { SEND_QUOTE_BY_PPD, UPDATE_QUOTE_BY_PPD } from '../../../../graphql/mutation/query/index';
+import {
+  SEND_QUOTE_BY_PPD,
+  UPDATE_QUOTE_BY_PPD,
+} from '../../../../graphql/mutation/query/index';
 import Filters from '../../../../components/modal/view-full-screen';
 
-import './style.css'
+import './style.css';
 
-const RFQDetails = (props: any) => { 
+const RFQDetails = (props: any) => {
   const { params } = props;
   const [isloading, setisLoading] = useState<boolean>(false);
   const [open, setOpen] = useState<boolean>(false);
   const [sendQuotation] = useMutation(SEND_QUOTE_BY_PPD);
-  const [updateQuotaion] = useMutation(UPDATE_QUOTE_BY_PPD)
+  const [updateQuotaion] = useMutation(UPDATE_QUOTE_BY_PPD);
   const [open1, setOpen1] = useState<boolean>(false);
   const [edit, setEdit] = useState<boolean>(false);
   const [overAllPrice, setOverallPrice] = useState<any>(0);
@@ -32,8 +36,8 @@ const RFQDetails = (props: any) => {
   const [UpdatedEstimateTime, setUpdatedEstimateTime] = useState<any>(0);
   const [UpdateAdditionalData, setUpdateAdditionalData] = useState<any>(0);
 
+  const userId = localStorage.getItem('userId');
 
-  
   const [additionalData, setAdditionalData] = useState<any>('');
 
   const router = useRouter();
@@ -78,6 +82,19 @@ const RFQDetails = (props: any) => {
     errorPolicy: 'all',
   });
 
+  const {
+    data: userData,
+    loading: userLoading,
+    error: userError,
+  } = useQuery(GET_USER_DATA, {
+    variables: {
+      getUserId: userId,
+    },
+    skip: !userId,
+    errorPolicy: 'all',
+  });
+
+  
   const handleNavToMessage = () => {
     router.push('/app/message');
   };
@@ -138,8 +155,12 @@ const RFQDetails = (props: any) => {
     if (data) {
       setOverallPrice(data?.getRfqViewDetail?.data?.overallPrice);
       setEstimateTime(data?.getRfqViewDetail?.data?.estimateTime);
-      setUpdatedEstimateTime(data?.getRfqViewDetail?.data?.estimatedDeliveryTime?.address1)
-      setUpdateAdditionalData(data?.getRfqViewDetail?.data?.quoteAdditionalNotes)
+      setUpdatedEstimateTime(
+        data?.getRfqViewDetail?.data?.estimatedDeliveryTime?.address1
+      );
+      setUpdateAdditionalData(
+        data?.getRfqViewDetail?.data?.quoteAdditionalNotes
+      );
     }
   }, [data]);
   console.log('');
@@ -346,7 +367,7 @@ const RFQDetails = (props: any) => {
                         <div className="col-4">
                           <p className="tit-8">Pickup Location</p>
                         </div>
-                       
+
                         <div className="col-8">
                           {data?.getRfqViewDetail?.data?.pickUpAddress ==
                           null ? (
@@ -357,33 +378,33 @@ const RFQDetails = (props: any) => {
                           ) : (
                             <p className="titles-7">
                               {
-                                data?.getRfqViewDetail?.data
-                                  ?.pickUpAddress?.addressLine1
+                                data?.getRfqViewDetail?.data?.pickUpAddress
+                                  ?.addressLine1
                               }
                               ,{' '}
                               {
-                                data?.getRfqViewDetail?.data
-                                  ?.pickUpAddress?.addressLine2
+                                data?.getRfqViewDetail?.data?.pickUpAddress
+                                  ?.addressLine2
                               }
                               ,
                               {
-                                data?.getRfqViewDetail?.data
-                                  ?.pickUpAddress?.country
+                                data?.getRfqViewDetail?.data?.pickUpAddress
+                                  ?.country
                               }
                               ,{' '}
                               {
-                                data?.getRfqViewDetail?.data
-                                  ?.pickUpAddress?.state
+                                data?.getRfqViewDetail?.data?.pickUpAddress
+                                  ?.state
                               }
                               ,
                               {
-                                data?.getRfqViewDetail?.data
-                                  ?.pickUpAddress?.city
+                                data?.getRfqViewDetail?.data?.pickUpAddress
+                                  ?.city
                               }
                               ,{' '}
                               {
-                                data?.getRfqViewDetail?.data
-                                  ?.pickUpAddress?.zipCode
+                                data?.getRfqViewDetail?.data?.pickUpAddress
+                                  ?.zipCode
                               }
                             </p>
                           )}
@@ -548,26 +569,30 @@ const RFQDetails = (props: any) => {
                   </div>
                   <div className="col-md-4 col-xs-12">
                     <h2 className="table-title1 mt-4">Packaging details</h2>
-                    {data?.getRfqViewDetail?.data?.packageDimensions.length > 0 ?
-                    data?.getRfqViewDetail?.data?.packageDimensions?.map((items:any,idx:number)=>(
-<div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">{items?.length || 0} x {items?.width || 0} x {items?.height || 0} {items?.measurementUnit || 'cm'} ({items?.weight || 0} {items?.unit || 'kg'})</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="titles-7 text-end">
-                            {
-                             items?.boxCount
-                            }{" "}
-                            {items?.boxCount > 1 ? 'Boxes' : 'Box'}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    ))
-                    
-                    : null}
+                    {data?.getRfqViewDetail?.data?.packageDimensions.length > 0
+                      ? data?.getRfqViewDetail?.data?.packageDimensions?.map(
+                          (items: any, idx: number) => (
+                            <div className="d-flex align-items-center info-item1 mb-3">
+                              <div className="row w-100">
+                                <div className="col-4">
+                                  <p className="tit-8">
+                                    {items?.length || 0} x {items?.width || 0} x{' '}
+                                    {items?.height || 0}{' '}
+                                    {items?.measurementUnit || 'cm'} (
+                                    {items?.weight || 0} {items?.unit || 'kg'})
+                                  </p>
+                                </div>
+                                <div className="col-8">
+                                  <p className="titles-7 text-end">
+                                    {items?.boxCount}{' '}
+                                    {items?.boxCount > 1 ? 'Boxes' : 'Box'}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          )
+                        )
+                      : null}
                     {/* <div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100">
                         <div className="col-4">
@@ -608,7 +633,12 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Expected Delivery Time</p>
                         </div>
                         <div className="col-8">
-                          <p className="titles-7 text-end">{data?.getRfqViewDetail?.data?.estimateTime} {data?.getRfqViewDetail?.data?.estimateTime > 1 ? 'Days' : 'Day'}</p>
+                          <p className="titles-7 text-end">
+                            {data?.getRfqViewDetail?.data?.estimateTime}{' '}
+                            {data?.getRfqViewDetail?.data?.estimateTime > 1
+                              ? 'Days'
+                              : 'Day'}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -619,7 +649,9 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Order Quantity</p>
                         </div>
                         <div className="col-8">
-                          <p className="titles-7 text-end">{data?.getRfqViewDetail?.data?.quantity}</p>
+                          <p className="titles-7 text-end">
+                            {data?.getRfqViewDetail?.data?.quantity}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -630,7 +662,12 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Quatation Send By</p>
                         </div>
                         <div className="col-8">
-                          <p className="titles-7 text-end"> {moment(data?.getRfqViewDetail?.data?.expiryDate).format('DD/MM/YYYY')}</p>
+                          <p className="titles-7 text-end">
+                            {' '}
+                            {moment(
+                              data?.getRfqViewDetail?.data?.expiryDate
+                            ).format('DD/MM/YYYY')}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -655,23 +692,27 @@ const RFQDetails = (props: any) => {
                 <div className="row align-items-center">
                   <div className="col-md-12 col-xs-12">
                     <div className="d-flex justify-content-between align-items-center mb-0 fw-bold text-dark">
-                      Packaging Requirements and additional notes 
+                      Packaging Requirements and additional notes
                       <button
-                      className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
-                      onClick={() => setOpen(true)}
-                      disabled={data?.getRfqViewDetail?.data?.additionalNotes?.length < 300}
-                    >
-                      View on Full Screen
-                    </button>
+                        className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
+                        onClick={() => setOpen(true)}
+                        disabled={
+                          data?.getRfqViewDetail?.data?.additionalNotes
+                            ?.length < 300
+                        }
+                      >
+                        View on Full Screen
+                      </button>
                     </div>
-                    <div className='note-parse-html'>
-                    {data?.getRfqViewDetail?.data?.additionalNotes && parse(data?.getRfqViewDetail?.data?.additionalNotes) || 'N/A'}
+                    <div className="note-parse-html">
+                      {(data?.getRfqViewDetail?.data?.additionalNotes &&
+                        parse(data?.getRfqViewDetail?.data?.additionalNotes)) ||
+                        'N/A'}
                     </div>
                   </div>
-                    {/* <div className="col-md-3 col-xs-12 text-md-end text-sm-unset">
+                  {/* <div className="col-md-3 col-xs-12 text-md-end text-sm-unset">
                    
                   </div> */}
-                
                 </div>
                 <div className="row">
                   <div className="col-12">
@@ -984,33 +1025,33 @@ const RFQDetails = (props: any) => {
                           ) : (
                             <p className="titles-7">
                               {
-                                data?.getRfqViewDetail?.data
-                                  ?.pickUpAddress?.addressLine1
+                                data?.getRfqViewDetail?.data?.pickUpAddress
+                                  ?.addressLine1
                               }
                               ,{' '}
                               {
-                                data?.getRfqViewDetail?.data
-                                  ?.pickUpAddress?.addressLine2
+                                data?.getRfqViewDetail?.data?.pickUpAddress
+                                  ?.addressLine2
                               }
                               ,
                               {
-                                data?.getRfqViewDetail?.data
-                                  ?.pickUpAddress?.country
+                                data?.getRfqViewDetail?.data?.pickUpAddress
+                                  ?.country
                               }
                               ,{' '}
                               {
-                                data?.getRfqViewDetail?.data
-                                  ?.pickUpAddress?.state
+                                data?.getRfqViewDetail?.data?.pickUpAddress
+                                  ?.state
                               }
                               ,
                               {
-                                data?.getRfqViewDetail?.data
-                                  ?.pickUpAddress?.city
+                                data?.getRfqViewDetail?.data?.pickUpAddress
+                                  ?.city
                               }
                               ,{' '}
                               {
-                                data?.getRfqViewDetail?.data
-                                  ?.pickUpAddress?.zipCode
+                                data?.getRfqViewDetail?.data?.pickUpAddress
+                                  ?.zipCode
                               }
                             </p>
                           )}
@@ -1176,22 +1217,30 @@ const RFQDetails = (props: any) => {
                   <div className="col-md-4 col-xs-12">
                     <h2 className="table-title1 mt-4">Packaging details</h2>
 
-                  {data?.getRfqViewDetail?.data?.packageDimensions.length > 0 ?
-                    data?.getRfqViewDetail?.data?.packageDimensions?.map((items:any,idx:number)=>(  <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">{items?.length || 0} x {items?.width || 0} x {items?.height || 0} {items?.measurementUnit || 'cm'} ({items?.weight || 0} {items?.unit || 'kg'})</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="titles-7 text-end">
-                          {
-                             items?.boxCount
-                            }{" "}
-                            {items?.boxCount > 1 ? 'Boxes' : 'Box'}
-                          </p>
-                        </div>
-                      </div>
-                    </div>)): null}
+                    {data?.getRfqViewDetail?.data?.packageDimensions.length > 0
+                      ? data?.getRfqViewDetail?.data?.packageDimensions?.map(
+                          (items: any, idx: number) => (
+                            <div className="d-flex align-items-center info-item1 mb-3">
+                              <div className="row w-100">
+                                <div className="col-4">
+                                  <p className="tit-8">
+                                    {items?.length || 0} x {items?.width || 0} x{' '}
+                                    {items?.height || 0}{' '}
+                                    {items?.measurementUnit || 'cm'} (
+                                    {items?.weight || 0} {items?.unit || 'kg'})
+                                  </p>
+                                </div>
+                                <div className="col-8">
+                                  <p className="titles-7 text-end">
+                                    {items?.boxCount}{' '}
+                                    {items?.boxCount > 1 ? 'Boxes' : 'Box'}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          )
+                        )
+                      : null}
 
                     {/* <div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100">
@@ -1209,7 +1258,7 @@ const RFQDetails = (props: any) => {
                         </div>
                       </div>
                     </div> */}
-{/* 
+                    {/* 
                     <div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100">
                         <div className="col-4">
@@ -1233,7 +1282,12 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Expected Delivery Time</p>
                         </div>
                         <div className="col-8">
-                          <p className="titles-7 text-end">{data?.getRfqViewDetail?.data?.estimateTime} {data?.getRfqViewDetail?.data?.estimateTime > 1 ? 'Days' : 'Day'}</p>
+                          <p className="titles-7 text-end">
+                            {data?.getRfqViewDetail?.data?.estimateTime}{' '}
+                            {data?.getRfqViewDetail?.data?.estimateTime > 1
+                              ? 'Days'
+                              : 'Day'}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -1244,7 +1298,9 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Order Quantity</p>
                         </div>
                         <div className="col-8">
-                          <p className="titles-7 text-end">{data?.getRfqViewDetail?.data?.quantity}</p>
+                          <p className="titles-7 text-end">
+                            {data?.getRfqViewDetail?.data?.quantity}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -1255,7 +1311,11 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Quatation Send By</p>
                         </div>
                         <div className="col-8">
-                          <p className="titles-7 text-end">{moment(data?.getRfqViewDetail?.data?.expiryDate).format('DD/MM/YYYY')}</p>
+                          <p className="titles-7 text-end">
+                            {moment(
+                              data?.getRfqViewDetail?.data?.expiryDate
+                            ).format('DD/MM/YYYY')}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -1279,18 +1339,23 @@ const RFQDetails = (props: any) => {
               <div className="container-fluid mt-5">
                 <div className="row align-items-center">
                   <div className="col-md-12 col-xs-12">
-                  <div className="d-flex justify-content-between align-items-center mb-0 fw-bold text-dark">
-                      Packaging Requirements and additional notes 
+                    <div className="d-flex justify-content-between align-items-center mb-0 fw-bold text-dark">
+                      Packaging Requirements and additional notes
                       <button
-                      className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
-                      onClick={() => setOpen(true)}
-                      disabled={data?.getRfqViewDetail?.data?.additionalNotes?.length < 300}
-                    >
-                      View on Full Screen
-                    </button>
+                        className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
+                        onClick={() => setOpen(true)}
+                        disabled={
+                          data?.getRfqViewDetail?.data?.additionalNotes
+                            ?.length < 300
+                        }
+                      >
+                        View on Full Screen
+                      </button>
                     </div>
-                    <div className='note-parse-html'>
-                    {data?.getRfqViewDetail?.data?.additionalNotes && parse(data?.getRfqViewDetail?.data?.additionalNotes) || 'N/A'}
+                    <div className="note-parse-html">
+                      {(data?.getRfqViewDetail?.data?.additionalNotes &&
+                        parse(data?.getRfqViewDetail?.data?.additionalNotes)) ||
+                        'N/A'}
                     </div>
                   </div>
                   {/* <div className="col-md-3 col-xs-12 text-md-end text-sm-unset">
@@ -1448,7 +1513,9 @@ const RFQDetails = (props: any) => {
                           id="exampleFormControlInput1"
                           value={UpdatedEstimateTime}
                           disabled={!edit}
-                          onChange={(e) => setUpdatedEstimateTime(e.target.value)}
+                          onChange={(e) =>
+                            setUpdatedEstimateTime(e.target.value)
+                          }
                         />
                       </div>
                     </div>
@@ -1513,9 +1580,9 @@ const RFQDetails = (props: any) => {
                       currentTarget.src =
                         'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
                     }}
-                   src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
-              alt="WTX-Logo"
-                  style={{width:220, backgroundColor: '#f4f4f4'}}
+                    src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
+                    alt="WTX-Logo"
+                    style={{ width: 220, backgroundColor: '#f4f4f4' }}
                   />
                 </div>
                 <div className="container max-width-none mt-5">
@@ -1591,41 +1658,11 @@ const RFQDetails = (props: any) => {
                       <div className="mt-n-15">
                         <h2 className="table-title1 p-0">To</h2>
                         <p className="tit-7 m-0">
-                          {
-                            acceptedData?.viewOrderHistory?.data?.ppd
-                              ?.registeredBusinessName
-                          }
-                        </p>
-                        <p className="tit-7 m-0 mb-3 mt-1">
-                          {
-                            acceptedData?.viewOrderHistory?.data?.ppd?.address
-                              ?.addressLine1
-                          }
-                          ,{' '}
-                          {
-                            acceptedData?.viewOrderHistory?.data?.ppd?.address
-                              ?.addressLine2
-                          }
-                          ,{' '}
-                          {
-                            acceptedData?.viewOrderHistory?.data?.ppd?.address
-                              ?.state
-                          }
-                          ,{' '}
-                          {
-                            acceptedData?.viewOrderHistory?.data?.ppd?.address
-                              ?.city
-                          }
-                          ,{' '}
-                          {
-                            acceptedData?.viewOrderHistory?.data?.ppd?.address
-                              ?.country
-                          }
-                          ,{' '}
-                          {
-                            acceptedData?.viewOrderHistory?.data?.ppd?.address
-                              ?.pincode
-                          }
+                          {userData?.getUser?.data?.registrationInformation?.street},{' '}
+                          {userData?.getUser?.data?.registrationInformation?.state},{' '}
+                          {userData?.getUser?.data?.registrationInformation?.city},{' '}
+                          {userData?.getUser?.data?.registrationInformation?.country},{' '}
+                          {userData?.getUser?.data?.registrationInformation?.zipcode}
                         </p>
                       </div>
                       <div className="w-100">
@@ -1635,12 +1672,7 @@ const RFQDetails = (props: any) => {
                               <p className="tit-8">Phone Number</p>
                             </div>
                             <div className="col-8">
-                              <p className="tit-7">
-                                {
-                                  acceptedData?.viewOrderHistory?.data?.ppd
-                                    ?.phone
-                                }
-                              </p>
+                              <p className="tit-7">{userData?.getUser?.data?.phone}</p>
                             </div>
                           </div>
                         </div>
@@ -1650,12 +1682,7 @@ const RFQDetails = (props: any) => {
                               <p className="tit-8">Email Address</p>
                             </div>
                             <div className="col-8">
-                              <p className="tit-7">
-                                {
-                                  acceptedData?.viewOrderHistory?.data?.ppd
-                                    ?.email
-                                }
-                              </p>
+                              <p className="tit-7">{userData?.getUser?.data?.email}</p>
                             </div>
                           </div>
                         </div>
@@ -1802,17 +1829,24 @@ const RFQDetails = (props: any) => {
                               <p>Address details 1</p>
                               <p>
                                 {acceptedData?.viewOrderHistory?.data
-                          ?.deliveryAddress[0]?.addressLine1 || 'N/A'}, {acceptedData?.viewOrderHistory?.data
-                            ?.deliveryAddress[0]?.addressLine2 || "N/A"}, {acceptedData?.viewOrderHistory?.data
-                              ?.deliveryAddress[0]?.country || 'Country'}, {acceptedData?.viewOrderHistory?.data
-                                ?.deliveryAddress[0]?.state || 'State'},
+                                  ?.deliveryAddress[0]?.addressLine1 || 'N/A'}
+                                ,{' '}
                                 {acceptedData?.viewOrderHistory?.data
-                              ?.deliveryAddress[0]?.city || 'City'}, {acceptedData?.viewOrderHistory?.data
-                                ?.deliveryAddress[0]?.pincode || 'Zipcode'}
+                                  ?.deliveryAddress[0]?.addressLine2 || 'N/A'}
+                                ,{' '}
+                                {acceptedData?.viewOrderHistory?.data
+                                  ?.deliveryAddress[0]?.country || 'Country'}
+                                ,{' '}
+                                {acceptedData?.viewOrderHistory?.data
+                                  ?.deliveryAddress[0]?.state || 'State'}
+                                ,
+                                {acceptedData?.viewOrderHistory?.data
+                                  ?.deliveryAddress[0]?.city || 'City'}
+                                ,{' '}
+                                {acceptedData?.viewOrderHistory?.data
+                                  ?.deliveryAddress[0]?.pincode || 'Zipcode'}
                               </p>
                             </div>
-
-                          
                           </div>
                         )}
                       </div>
@@ -1900,19 +1934,33 @@ const RFQDetails = (props: any) => {
                                   <p className="tit-8">Seller Name</p>
                                 </div>
                                 <div className="col-8">
-                                  <p className="tit-7">{acceptedData?.viewOrderHistory?.data?.seller?.businessName}</p>
+                                  <p className="tit-7">
+                                    {
+                                      acceptedData?.viewOrderHistory?.data
+                                        ?.seller?.businessName
+                                    }
+                                  </p>
                                 </div>
                               </div>
                             </div>
                             <p className="tit-7 mt-n-15 mt-1">
-                            {acceptedData?.viewOrderHistory?.data?.pickupAddress?.addressLine1 || 'N/A'},
-                            {acceptedData?.viewOrderHistory?.data?.pickupAddress?.addressLine2 || 'N/A'},
-                            {acceptedData?.viewOrderHistory?.data?.pickupAddress?.city || 'N/A'},
-                            {acceptedData?.viewOrderHistory?.data?.pickupAddress?.state || 'N/A'},
-                            {acceptedData?.viewOrderHistory?.data?.pickupAddress?.country || 'N/A'},
-                            {acceptedData?.viewOrderHistory?.data?.pickupAddress?.pincode || 'N/A'}
-
-
+                              {acceptedData?.viewOrderHistory?.data
+                                ?.pickupAddress?.addressLine1 || 'N/A'}
+                              ,
+                              {acceptedData?.viewOrderHistory?.data
+                                ?.pickupAddress?.addressLine2 || 'N/A'}
+                              ,
+                              {acceptedData?.viewOrderHistory?.data
+                                ?.pickupAddress?.city || 'N/A'}
+                              ,
+                              {acceptedData?.viewOrderHistory?.data
+                                ?.pickupAddress?.state || 'N/A'}
+                              ,
+                              {acceptedData?.viewOrderHistory?.data
+                                ?.pickupAddress?.country || 'N/A'}
+                              ,
+                              {acceptedData?.viewOrderHistory?.data
+                                ?.pickupAddress?.pincode || 'N/A'}
                             </p>
                             <div className="d-flex align-items-center info-item1">
                               <div className="row w-100">
@@ -1920,7 +1968,11 @@ const RFQDetails = (props: any) => {
                                   <p className="tit-8">Phone Number</p>
                                 </div>
                                 <div className="col-8">
-                                  <p className="tit-7"> {acceptedData?.viewOrderHistory?.data?.seller?.phone || 'N/A'}</p>
+                                  <p className="tit-7">
+                                    {' '}
+                                    {acceptedData?.viewOrderHistory?.data
+                                      ?.seller?.phone || 'N/A'}
+                                  </p>
                                 </div>
                               </div>
                             </div>
@@ -1946,7 +1998,9 @@ const RFQDetails = (props: any) => {
                       Packaging Requirements and Additional Notes
                     </h2>
                     <p className="tit-8 mt-n-15 mt-2">
-                    {acceptedData?.viewOrderHistory?.data?.notes && parse(acceptedData?.viewOrderHistory?.data?.notes) || 'N/A'}
+                      {(acceptedData?.viewOrderHistory?.data?.notes &&
+                        parse(acceptedData?.viewOrderHistory?.data?.notes)) ||
+                        'N/A'}
                     </p>
                   </div>
                 </div>
@@ -2227,220 +2281,220 @@ const RFQDetails = (props: any) => {
         //   </div>
         // </>
         <Spinner show={loading}>
-        <>
-          <div className="mt-3 mb-3">
-            <h4>RFQ Details</h4>
-          </div>
-
-          <div className="mt-5 rfq-details2">
-            <div className="h-100 image-container1 d-flex">
-              <img
-                onError={({ currentTarget }) => {
-                  currentTarget.onerror = null; // prevents looping
-                  currentTarget.src =
-                    'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
-                }}
-                src={
-                  data?.getRfqViewDetail?.data?.productImage ||
-                  'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
-                }
-                className="p-image1"
-                alt="product"
-              />
+          <>
+            <div className="mt-3 mb-3">
+              <h4>RFQ Details</h4>
             </div>
 
-            <hr />
+            <div className="mt-5 rfq-details2">
+              <div className="h-100 image-container1 d-flex">
+                <img
+                  onError={({ currentTarget }) => {
+                    currentTarget.onerror = null; // prevents looping
+                    currentTarget.src =
+                      'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+                  }}
+                  src={
+                    data?.getRfqViewDetail?.data?.productImage ||
+                    'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+                  }
+                  className="p-image1"
+                  alt="product"
+                />
+              </div>
 
-            <div className="container-fluid mx-auto d-block">
-              <div className="row">
-                <div className="col-md-4 col-xs-12">
-                  <h2 className="table-title1 mt-4">Details</h2>
-                  <div className="d-flex align-items-center info-item1 mb-3">
-                    <div className="row w-100 mb-3">
-                      <div className="col-4">
-                        <p className="titles-8">RFQ ID</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="titles-7">
-                          {data?.getRfqViewDetail?.data?.id}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1 mb-3">
-                    <div className="row w-100 mb-3">
-                      <div className="col-4">
-                        <p className="tit-8">Quotation ID</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="titles-7">
-                          {data?.getRfqViewDetail?.data?.quoteId}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1 mb-3">
-                    <div className="row w-100 mb-3">
-                      <div className="col-4">
-                        <p className="tit-8">Product Name</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="titles-7">
-                          {data?.getRfqViewDetail?.data?.productName}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1 mb-3">
-                    <div className="row w-100 ">
-                      <div className="col-4">
-                        <p className="tit-8">Category</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="titles-7">
-                          {data?.getRfqViewDetail?.data?.category}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1 mb-3">
-                    <div className="row w-100 mb-3">
-                      <div className="col-4">
-                        <p className="tit-8">Sub-Category</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="titles-7">
-                          {data?.getRfqViewDetail?.data?.subCategory}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
+              <hr />
 
-                  <h2 className="table-title1 mt-4">Other Details</h2>
-                  <div className="d-flex align-items-center info-item1">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Posted On</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="titles-7">
-                          {moment(
-                            data?.getRfqViewDetail?.data?.createdAt
-                          ).format('DD/MM/YYYY')}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="col-md-4 col-xs-12">
-                  <h2 className="table-title1 mt-4">Delivery Details</h2>
-                  <div className="d-flex align-items-center info-item1 mb-3">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Pickup Location</p>
-                      </div>
-                      <div className="col-8">
-                        {data?.getRfqViewDetail?.data?.deliveryAddress ==
-                        null ? (
+              <div className="container-fluid mx-auto d-block">
+                <div className="row">
+                  <div className="col-md-4 col-xs-12">
+                    <h2 className="table-title1 mt-4">Details</h2>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100 mb-3">
+                        <div className="col-4">
+                          <p className="titles-8">RFQ ID</p>
+                        </div>
+                        <div className="col-8">
                           <p className="titles-7">
-                            Address 1, Address 2, Country, State, <br />
-                            City, Zipcode
+                            {data?.getRfqViewDetail?.data?.id}
                           </p>
-                        ) : (
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100 mb-3">
+                        <div className="col-4">
+                          <p className="tit-8">Quotation ID</p>
+                        </div>
+                        <div className="col-8">
                           <p className="titles-7">
-                            {
-                              data?.getRfqViewDetail?.data
-                                ?.pickUpAddress?.addressLine1
-                            }
-                            ,{' '}
-                            {
-                              data?.getRfqViewDetail?.data
-                                ?.pickUpAddress?.addressLine2
-                            }
-                            ,
-                            {
-                              data?.getRfqViewDetail?.data
-                                ?.pickUpAddress?.country
-                            }
-                            ,{' '}
-                            {
-                              data?.getRfqViewDetail?.data
-                                ?.pickUpAddress?.state
-                            }
-                            ,
-                            {
-                              data?.getRfqViewDetail?.data
-                                ?.pickUpAddress?.city
-                            }
-                            ,{' '}
-                            {
-                              data?.getRfqViewDetail?.data
-                                ?.pickUpAddress?.zipCode
-                            }
+                            {data?.getRfqViewDetail?.data?.quoteId}
                           </p>
-                        )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="d-flex align-items-center info-item1 mb-3">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Drop Location</p>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100 mb-3">
+                        <div className="col-4">
+                          <p className="tit-8">Product Name</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="titles-7">
+                            {data?.getRfqViewDetail?.data?.productName}
+                          </p>
+                        </div>
                       </div>
-                      <div className="col-8"></div>
                     </div>
-                  </div>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100 ">
+                        <div className="col-4">
+                          <p className="tit-8">Category</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="titles-7">
+                            {data?.getRfqViewDetail?.data?.category}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100 mb-3">
+                        <div className="col-4">
+                          <p className="tit-8">Sub-Category</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="titles-7">
+                            {data?.getRfqViewDetail?.data?.subCategory}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
 
-                  <div className="d-flex align-items-center info-item1 mb-3">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Address Details 1</p>
-                      </div>
-                      <div className="col-8">
-                        {data?.getRfqViewDetail?.data?.deliveryAddress ==
-                        null ? (
+                    <h2 className="table-title1 mt-4">Other Details</h2>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Posted On</p>
+                        </div>
+                        <div className="col-8">
                           <p className="titles-7">
-                            Address 1, Address 2, Country, State, <br />
-                            City, Zipcode
+                            {moment(
+                              data?.getRfqViewDetail?.data?.createdAt
+                            ).format('DD/MM/YYYY')}
                           </p>
-                        ) : (
-                          <p className="titles-7">
-                            {
-                              data?.getRfqViewDetail?.data
-                                ?.deliveryAddress?.[0]?.addressLine1
-                            }
-                            ,{' '}
-                            {
-                              data?.getRfqViewDetail?.data
-                                ?.deliveryAddress?.[0]?.addressLine2
-                            }
-                            ,
-                            {
-                              data?.getRfqViewDetail?.data
-                                ?.deliveryAddress?.[0]?.country
-                            }
-                            ,{' '}
-                            {
-                              data?.getRfqViewDetail?.data
-                                ?.deliveryAddress?.[0]?.state
-                            }
-                            ,
-                            {
-                              data?.getRfqViewDetail?.data
-                                ?.deliveryAddress?.[0]?.city
-                            }
-                            ,{' '}
-                            {
-                              data?.getRfqViewDetail?.data
-                                ?.deliveryAddress?.[0]?.zipCode
-                            }
-                          </p>
-                        )}
+                        </div>
                       </div>
                     </div>
                   </div>
+                  <div className="col-md-4 col-xs-12">
+                    <h2 className="table-title1 mt-4">Delivery Details</h2>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Pickup Location</p>
+                        </div>
+                        <div className="col-8">
+                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
+                          null ? (
+                            <p className="titles-7">
+                              Address 1, Address 2, Country, State, <br />
+                              City, Zipcode
+                            </p>
+                          ) : (
+                            <p className="titles-7">
+                              {
+                                data?.getRfqViewDetail?.data?.pickUpAddress
+                                  ?.addressLine1
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data?.pickUpAddress
+                                  ?.addressLine2
+                              }
+                              ,
+                              {
+                                data?.getRfqViewDetail?.data?.pickUpAddress
+                                  ?.country
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data?.pickUpAddress
+                                  ?.state
+                              }
+                              ,
+                              {
+                                data?.getRfqViewDetail?.data?.pickUpAddress
+                                  ?.city
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data?.pickUpAddress
+                                  ?.zipCode
+                              }
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Drop Location</p>
+                        </div>
+                        <div className="col-8"></div>
+                      </div>
+                    </div>
 
-                  {/* <div className="d-flex align-items-center info-item1 mb-3">
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Address Details 1</p>
+                        </div>
+                        <div className="col-8">
+                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
+                          null ? (
+                            <p className="titles-7">
+                              Address 1, Address 2, Country, State, <br />
+                              City, Zipcode
+                            </p>
+                          ) : (
+                            <p className="titles-7">
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.addressLine1
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.addressLine2
+                              }
+                              ,
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.country
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.state
+                              }
+                              ,
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.city
+                              }
+                              ,{' '}
+                              {
+                                data?.getRfqViewDetail?.data
+                                  ?.deliveryAddress?.[0]?.zipCode
+                              }
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* <div className="d-flex align-items-center info-item1 mb-3">
                     <div className="row w-100">
                       <div className="col-4">
                         <p className="tit-8">Address Details 2</p>
@@ -2537,28 +2591,36 @@ const RFQDetails = (props: any) => {
                       </div>
                     </div>
                   </div> */}
-                </div>
-                <div className="col-md-4 col-xs-12">
-                  <h2 className="table-title1 mt-4">Packaging details</h2>
+                  </div>
+                  <div className="col-md-4 col-xs-12">
+                    <h2 className="table-title1 mt-4">Packaging details</h2>
 
-                {data?.getRfqViewDetail?.data?.packageDimensions.length > 0 ?
-                  data?.getRfqViewDetail?.data?.packageDimensions?.map((items:any,idx:number)=>(  <div className="d-flex align-items-center info-item1 mb-3">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">{items?.length || 0} x {items?.width || 0} x {items?.height || 0} {items?.measurementUnit || 'cm'} ({items?.weight || 0} {items?.unit || 'kg'})</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="titles-7 text-end">
-                        {
-                           items?.boxCount
-                          }{" "}
-                          {items?.boxCount > 1 ? 'Boxes' : 'Box'}
-                        </p>
-                      </div>
-                    </div>
-                  </div>)): null}
+                    {data?.getRfqViewDetail?.data?.packageDimensions.length > 0
+                      ? data?.getRfqViewDetail?.data?.packageDimensions?.map(
+                          (items: any, idx: number) => (
+                            <div className="d-flex align-items-center info-item1 mb-3">
+                              <div className="row w-100">
+                                <div className="col-4">
+                                  <p className="tit-8">
+                                    {items?.length || 0} x {items?.width || 0} x{' '}
+                                    {items?.height || 0}{' '}
+                                    {items?.measurementUnit || 'cm'} (
+                                    {items?.weight || 0} {items?.unit || 'kg'})
+                                  </p>
+                                </div>
+                                <div className="col-8">
+                                  <p className="titles-7 text-end">
+                                    {items?.boxCount}{' '}
+                                    {items?.boxCount > 1 ? 'Boxes' : 'Box'}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          )
+                        )
+                      : null}
 
-                  {/* <div className="d-flex align-items-center info-item1 mb-3">
+                    {/* <div className="d-flex align-items-center info-item1 mb-3">
                     <div className="row w-100">
                       <div className="col-4">
                         <p className="tit-8">22 x 15 x 45 cm</p>
@@ -2574,7 +2636,7 @@ const RFQDetails = (props: any) => {
                       </div>
                     </div>
                   </div> */}
-{/* 
+                    {/* 
                   <div className="d-flex align-items-center info-item1 mb-3">
                     <div className="row w-100">
                       <div className="col-4">
@@ -2592,73 +2654,89 @@ const RFQDetails = (props: any) => {
                     </div>
                   </div> */}
 
-                  <div className="d-flex align-items-center info-item1 mb-3">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Expected Delivery Time</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="titles-7 text-end">{data?.getRfqViewDetail?.data?.estimateTime} {data?.getRfqViewDetail?.data?.estimateTime > 1 ? 'Days' : 'Day'}</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="d-flex align-items-center info-item1 mb-3">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Order Quantity</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="titles-7 text-end">{data?.getRfqViewDetail?.data?.quantity}</p>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Expected Delivery Time</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="titles-7 text-end">
+                            {data?.getRfqViewDetail?.data?.estimateTime}{' '}
+                            {data?.getRfqViewDetail?.data?.estimateTime > 1
+                              ? 'Days'
+                              : 'Day'}
+                          </p>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="d-flex align-items-center info-item1 mb-3">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Quatation Send By</p>
-                      </div>
-                      <div className="col-8">
-                        <p className="titles-7 text-end">{moment(data?.getRfqViewDetail?.data?.expiryDate).format('DD/MM/YYYY')}</p>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Order Quantity</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="titles-7 text-end">
+                            {data?.getRfqViewDetail?.data?.quantity}
+                          </p>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="d-flex align-items-center info-item1 mb-5">
-                    <div className="row w-100">
-                      <div className="col-4">
-                        <p className="tit-8">Expected Amount</p>
+                    <div className="d-flex align-items-center info-item1 mb-3">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Quatation Send By</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="titles-7 text-end">
+                            {moment(
+                              data?.getRfqViewDetail?.data?.expiryDate
+                            ).format('DD/MM/YYYY')}
+                          </p>
+                        </div>
                       </div>
-                      <div className="col-8">
-                        <p className="titles-7 text-end">
-                          ${data?.getRfqViewDetail?.data?.expectedPrice}
-                        </p>
+                    </div>
+
+                    <div className="d-flex align-items-center info-item1 mb-5">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Expected Amount</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="titles-7 text-end">
+                            ${data?.getRfqViewDetail?.data?.expectedPrice}
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <div className="container-fluid mt-5">
-              <div className="row align-items-center">
-                <div className="col-md-12 col-xs-12">
-                <div className="d-flex justify-content-between align-items-center mb-0 fw-bold text-dark">
-                    Packaging Requirements and additional notes 
-                    <button
-                    className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
-                    onClick={() => setOpen(true)}
-                    disabled={data?.getRfqViewDetail?.data?.additionalNotes?.length < 300}
-                  >
-                    View on Full Screen
-                  </button>
+              <div className="container-fluid mt-5">
+                <div className="row align-items-center">
+                  <div className="col-md-12 col-xs-12">
+                    <div className="d-flex justify-content-between align-items-center mb-0 fw-bold text-dark">
+                      Packaging Requirements and additional notes
+                      <button
+                        className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
+                        onClick={() => setOpen(true)}
+                        disabled={
+                          data?.getRfqViewDetail?.data?.additionalNotes
+                            ?.length < 300
+                        }
+                      >
+                        View on Full Screen
+                      </button>
+                    </div>
+                    <div className="note-parse-html">
+                      {(data?.getRfqViewDetail?.data?.additionalNotes &&
+                        parse(data?.getRfqViewDetail?.data?.additionalNotes)) ||
+                        'N/A'}
+                    </div>
                   </div>
-                  <div className='note-parse-html'>
-                  {data?.getRfqViewDetail?.data?.additionalNotes && parse(data?.getRfqViewDetail?.data?.additionalNotes) || 'N/A'}
-                  </div>
-                </div>
-                {/* <div className="col-md-3 col-xs-12 text-md-end text-sm-unset">
+                  {/* <div className="col-md-3 col-xs-12 text-md-end text-sm-unset">
                   <button
                     className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
                     onClick={() => setOpen1(true)}
@@ -2666,8 +2744,8 @@ const RFQDetails = (props: any) => {
                     View on Full Screen
                   </button>
                 </div> */}
-              </div>
-              {/* <div className="row">
+                </div>
+                {/* <div className="row">
                 <div className="col-12">
                   {truncateText(
                     data?.getRfqViewDetail?.data?.quoteAdditionalNotes,
@@ -2675,85 +2753,82 @@ const RFQDetails = (props: any) => {
                   )}
                 </div>
               </div> */}
-            </div>
-
-            <div className="container-fluid ps-3 pe-3">
-              <div className="row">
-                <h5 className="mt-4 ps-3 text-dark fw-bold">User Details</h5>
-                <hr className="onDiscuss-hr" />
               </div>
 
-              <div className="container ">
+              <div className="container-fluid ps-3 pe-3">
                 <div className="row">
-                  <div className="col-xs-12 col-md-8 col-sm-12">
-                    <div className="row">
-                      <div className="col-md-6 col-xs-12 ps-0">
-                        <div className="d-flex align-items-center justify-content-between">
-                          <p>Full Name</p>
-                          <p className="fw-bold text-dark">
-                            {data?.getRfqViewDetail?.data?.buyerName}
-                          </p>
-                        </div>
-                        <div className="d-flex align-items-center justify-content-between">
-                          <p>Business Name</p>
-                          <p className="fw-bold text-dark">
-                            {data?.getRfqViewDetail?.data?.businessName}
-                          </p>
-                        </div>
-                        <div className="d-flex align-items-center justify-content-between">
-                          <p>Joined WorldTradeX</p>
-                          <p className="fw-bold text-dark">
-                            {moment(
-                              data?.getRfqViewDetail?.data?.since
-                            ).format('YYYY')}
-                          </p>
-                        </div>
-                      </div>
+                  <h5 className="mt-4 ps-3 text-dark fw-bold">User Details</h5>
+                  <hr className="onDiscuss-hr" />
+                </div>
 
-                      <div className="col-md-6 col-xs-12 user-right">
-                        <div className="d-flex align-items-center justify-content-between">
-                          <p>Business Contact No.</p>
-                          <p className="fw-bold text-dark">
-                            {data?.getRfqViewDetail?.data?.phoneNo}
-                          </p>
+                <div className="container ">
+                  <div className="row">
+                    <div className="col-xs-12 col-md-8 col-sm-12">
+                      <div className="row">
+                        <div className="col-md-6 col-xs-12 ps-0">
+                          <div className="d-flex align-items-center justify-content-between">
+                            <p>Full Name</p>
+                            <p className="fw-bold text-dark">
+                              {data?.getRfqViewDetail?.data?.buyerName}
+                            </p>
+                          </div>
+                          <div className="d-flex align-items-center justify-content-between">
+                            <p>Business Name</p>
+                            <p className="fw-bold text-dark">
+                              {data?.getRfqViewDetail?.data?.businessName}
+                            </p>
+                          </div>
+                          <div className="d-flex align-items-center justify-content-between">
+                            <p>Joined WorldTradeX</p>
+                            <p className="fw-bold text-dark">
+                              {moment(
+                                data?.getRfqViewDetail?.data?.since
+                              ).format('YYYY')}
+                            </p>
+                          </div>
                         </div>
 
-                        <div className="d-flex align-items-center justify-content-between">
-                          <p>Business Type</p>
-                          <p className="fw-bold text-dark">
-                            {data?.getRfqViewDetail?.data?.businessType}
-                          </p>
-                        </div>
+                        <div className="col-md-6 col-xs-12 user-right">
+                          <div className="d-flex align-items-center justify-content-between">
+                            <p>Business Contact No.</p>
+                            <p className="fw-bold text-dark">
+                              {data?.getRfqViewDetail?.data?.phoneNo}
+                            </p>
+                          </div>
 
-                        <div className="d-flex align-items-center justify-content-between">
-                          <p>Avg orders/year</p>
-                          <p className="fw-bold text-dark">
-                            {data?.getRfqViewDetail?.data?.ordersPerYear}
-                          </p>
+                          <div className="d-flex align-items-center justify-content-between">
+                            <p>Business Type</p>
+                            <p className="fw-bold text-dark">
+                              {data?.getRfqViewDetail?.data?.businessType}
+                            </p>
+                          </div>
+
+                          <div className="d-flex align-items-center justify-content-between">
+                            <p>Avg orders/year</p>
+                            <p className="fw-bold text-dark">
+                              {data?.getRfqViewDetail?.data?.ordersPerYear}
+                            </p>
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
+                {params?.id === `cancel-${ids}` ? (
+                  <div className="mb-3">
+                    <h2 className="table-title1 mt-4">Cancellation Reason</h2>
+                    <p className="titles-8">
+                      {data?.getRfqViewDetail?.data?.reason || 'N/A'}
+                    </p>
+                  </div>
+                ) : (
+                  ''
+                )}
               </div>
-              {params?.id === `cancel-${ids}` ? (
-                <div className="mb-3">
-                  <h2 className="table-title1 mt-4">Cancellation Reason</h2>
-                  <p className="titles-8">
-                   {data?.getRfqViewDetail?.data?.reason || 'N/A'}
-                  </p>
-                </div>
-              ) : (
-                ''
-              )}
-             
             </div>
-          </div>
-        </>
-      </Spinner>
+          </>
+        </Spinner>
       )}
-
-
 
       {/* VIEW FULL SCREEN MODDAL */}
       {open && (

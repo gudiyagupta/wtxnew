@@ -118,7 +118,7 @@ const Dashboard = () => {
         </div>
 
         {/* Activities Section */}
-        <div className="mt-10">
+        {/* <div className="mt-10">
           <p className="fw-bold text-dark">Recent Activities</p>
           <div className="recentDiv">
             <div>
@@ -141,7 +141,7 @@ const Dashboard = () => {
               ))}
             </div>
           </div>
-        </div>
+        </div> */}
         {/* Activities Section */}
       </div>
     </div>
