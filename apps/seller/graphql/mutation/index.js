@@ -111,8 +111,8 @@ mutation ClearChat($chatId: String!) {
 
 
 export const MUTE_CHAT = gql`
-mutation MuteChat($chatId: String!, $muteBuyer: Boolean!) {
-  muteChat(chatId: $chatId, muteBuyer: $muteBuyer) {
+mutation MuteChat($chatId: String!, $muteBuyer: Boolean!, $mutePpd: Boolean!) {
+  muteChat(chatId: $chatId, muteBuyer: $muteBuyer, mutePPD: $mutePpd) {
     success
     message
   }
