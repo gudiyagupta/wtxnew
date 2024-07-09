@@ -8,6 +8,10 @@ import toast from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 import { Formik } from 'formik';
+// import article from '../../../../assets/article.png';
+// import galleryBlack from '../../../../assets/galleryBlack.png';
+// import pdfPic from '../../../../assets/picture_as_pdf.png';
+// import download from '../../../../assets/Download.png';
 
 // static imports
 import backButton from '../../../../assets/Chevron-left.png';
@@ -27,6 +31,7 @@ import {
   ONGOING_RFQ_UPDATE,
 } from '../../../../graphql/mutation/rfq';
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
+// import { handleDownload } from '../../../../../seller/utils/functions';
 
 interface RfqProps {
   id: string;
@@ -380,7 +385,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
           item?.id === productInfo.getProductByQuoteID.data.productId
       );
 
-
       // selected product
       setSelectedProduct(productSelected);
       setSelectedProductId(productInfo.getProductByQuoteID.data.productId);
@@ -465,12 +469,11 @@ const OngoingRfqSumbitQuote = (props: any) => {
       const index = productListData.findIndex(
         (item: any) => item.id === selectedProductId
       );
-      
+
       setSelectedIndex(index !== -1 ? index : 0);
     }
   }, [selectedProductId]);
 
-  
   const { data: productDetailData, loading: productInfoLoading } = useQuery(
     GET_PRODUCT_DETAILS,
     {
@@ -481,13 +484,16 @@ const OngoingRfqSumbitQuote = (props: any) => {
     }
   );
 
-  useEffect(()=>{
-    if(productDetailData){
-      setSelectedCategory(productDetailData?.getProductDetailsById
-        ?.data?.productCategoryName);
-      setSelectedSubCategory(productDetailData?.getProductDetailsById?.data?.productSubCategoryId)
+  useEffect(() => {
+    if (productDetailData) {
+      setSelectedCategory(
+        productDetailData?.getProductDetailsById?.data?.productCategoryName
+      );
+      setSelectedSubCategory(
+        productDetailData?.getProductDetailsById?.data?.productSubCategoryId
+      );
     }
-  },[productDetailData])
+  }, [productDetailData]);
 
   return (
     <section className="">
@@ -546,33 +552,37 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               <p className="tit-2-a">{rfqDetails?.id}</p>
                             </div>
                           </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8"> Quotation ID</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {rfqDetails?.quoteId
-                                  ? rfqDetails?.quoteId
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Quote Sent On</p>
-                            </div>
-                            {/* static data */}
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {rfqDetails?.updatedAt
-                                  ? moment(rfqDetails?.updatedAt).format(
-                                      'MM/DD/YYYY HH:mm:ss'
-                                    )
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
+                          {rfqStatus !== 'Open' && (
+                            <>
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8"> Quotation ID</p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-2-a">
+                                    {rfqDetails?.quoteId
+                                      ? rfqDetails?.quoteId
+                                      : 'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">Quote Sent On</p>
+                                </div>
+                                {/* static data */}
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-2-a">
+                                    {rfqDetails?.updatedAt
+                                      ? moment(rfqDetails?.updatedAt).format(
+                                          'MM/DD/YYYY HH:mm:ss'
+                                        )
+                                      : 'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+                            </>
+                          )}
                           <div className="row">
                             <div className="col-md-6 col-6">
                               <p className="tit-8">Product Name</p>
@@ -586,30 +596,65 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               </p>
                             </div>
                           </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Category</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {formData?.category
-                                  ? formData?.category
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Sub Category</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-1">
-                                {formData?.subCategory
-                                  ? formData?.subCategory
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
+                          {rfqStatus !== 'Open' && (
+                            <>
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">Category</p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-2-a">
+                                    {formData?.category
+                                      ? formData?.category
+                                      : 'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">Sub Category</p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-1">
+                                    {formData?.subCategory
+                                      ? formData?.subCategory
+                                      : 'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+                            </>
+                          )}
+
+                          {rfqStatus === 'Open' && (
+                            <>
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">RFQ Raised Date</p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-2-a">
+                                    {' '}
+                                    {moment(rfqDetails?.createdAt).format(
+                                      'MM/DD/YYYY HH:mm:ss'
+                                    )}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">Qty for Quote</p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-11">
+                                    {rfqDetails?.quantity
+                                      ? `${rfqDetails?.quantity} ${rfqDetails?.unit}`
+                                      : 'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+                            </>
+                          )}
                           <div className="row">
                             <div className="col-md-6 col-6">
                               <p className="tit-8">
@@ -629,73 +674,86 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         </div>
 
                         <div className="col-12 col-md-6 col-lg-5">
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">RFQ Raised Date</p>
+                          {rfqStatus !== 'Open' && (
+                            <div className="row">
+                              <div className="col-md-6 col-6">
+                                <p className="tit-8">RFQ Raised Date</p>
+                              </div>
+                              <div className="col-md-6 col-6">
+                                <p className="tit-2-a">
+                                  {' '}
+                                  {moment(rfqDetails?.createdAt).format(
+                                    'MM/DD/YYYY HH:mm:ss'
+                                  )}
+                                </p>
+                              </div>
                             </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {' '}
-                                {moment(rfqDetails?.createdAt).format(
-                                  'MM/DD/YYYY HH:mm:ss'
-                                )}
-                              </p>
+                          )}
+                          {rfqStatus !== 'Open' && (
+                            <div className="row">
+                              <div className="col-md-6 col-6">
+                                <p className="tit-8">Qty for Quote</p>
+                              </div>
+                              <div className="col-md-6 col-6">
+                                <p className="tit-11">
+                                  {rfqDetails?.quantity
+                                    ? `${rfqDetails?.quantity} ${rfqDetails?.unit}`
+                                    : 'N/A'}
+                                </p>
+                              </div>
                             </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Qty for Quote</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-11">
-                                {rfqDetails?.quantity
-                                  ? `${rfqDetails?.quantity} ${rfqDetails?.unit}`
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Estimated Price</p>
-                            </div>
-                            {/* static data */}
-                            <div className="col-md-6 col-6">
-                              <p className="tit-11">
-                                {rfqDetails?.productUnitPrice &&
-                                rfqDetails?.quantity
-                                  ? `$ ${
-                                      rfqDetails?.productUnitPrice *
-                                      rfqDetails?.quantity
-                                    }`
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">HSN Code</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {formData?.hsnCode ? formData?.hsnCode : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">
-                                Expected Ready For Pick Up (Days)
-                              </p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-1">
-                                {' '}
-                                {formData?.estimatedPreparationTime
-                                  ? formData?.estimatedPreparationTime
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
+                          )}
+                          {rfqStatus !== 'Open' && (
+                            <>
+                              {/* price */}
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">Estimated Price</p>
+                                </div>
+                                {/* static data */}
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-11">
+                                    {rfqDetails?.productUnitPrice &&
+                                    rfqDetails?.quantity
+                                      ? `$ ${
+                                          rfqDetails?.productUnitPrice *
+                                          rfqDetails?.quantity
+                                        }`
+                                      : 'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+                              {/* hsn */}
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">HSN Code</p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-2-a">
+                                    {formData?.hsnCode
+                                      ? formData?.hsnCode
+                                      : 'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+                              {/* days */}
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">
+                                    Expected Ready For Pick Up (Days)
+                                  </p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-1">
+                                    {' '}
+                                    {formData?.estimatedPreparationTime
+                                      ? formData?.estimatedPreparationTime
+                                      : 'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+                            </>
+                          )}
                         </div>
                       </div>
 
@@ -713,6 +771,81 @@ const OngoingRfqSumbitQuote = (props: any) => {
                       ) : (
                         ''
                       )}
+
+                      {/* detail Requirements - open RFQ */}
+                      {rfqDetails?.detailRequirements ? (
+                        <div className="row">
+                          <h5 className="mb-2 mt-4">
+                            Additional Notes by Buyer
+                          </h5>
+                          <div className="col-md-12">
+                            <p className="tit-2-a">
+                              {rfqDetails?.detailRequirements}
+                            </p>
+                          </div>
+                        </div>
+                      ) : (
+                        ''
+                      )}
+
+                      {/* update once done by backend */}
+                      {/* attachments of open RFQ */}
+                      {/* {attachments && attachments?.length > 0 ? (
+                          <div className="rfq_attachents">
+                            <p className="tit-7 ms-0">Attachments</p>
+                            {attachments?.map((item, index) => (
+                              <div
+                                key={index}
+                                className="col-lg-3 col-md-4 d-flex mt-2  col-9"
+                              >
+                                <div className='d-flex'>
+                                  
+                                {item?.type === 'type' ? (
+                                  <img
+                                    src={galleryBlack.src}
+                                    className="rfq_images"
+                                    alt="gallery"
+                                  />
+                                ) : item?.type === 'pdf' ? (
+                                  <img
+                                    src={pdfPic.src}
+                                    className="rfq_images"
+                                    alt="gallery"
+                                  />
+                                ) : item?.type === 'article' ? (
+                                  <img
+                                    src={article.src}
+                                    className="rfq_images"
+                                    alt="gallery"
+                                  />
+                                ) : (
+                                  <img
+                                    src={galleryBlack.src}
+                                    className="rfq_images"
+                                    alt="gallery"
+                                  />
+                                )}
+
+                                </div>
+                                <div className='d-flex justify-content-between'>
+                                <p className="mb-0 ms-2 me-8 product_info">
+                                  {item?.name}
+                                </p>
+                                <img
+                                  src={download.src}
+                                  className="rfq_images cursor-pointer"
+                                  alt="gallery"
+                                  onClick={() =>
+                                    handleDownload(item?.url, item?.name)
+                                  }
+                                />
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          ''
+                        )} */}
                       <Formik
                         initialValues={formData}
                         enableReinitialize
@@ -819,90 +952,101 @@ const OngoingRfqSumbitQuote = (props: any) => {
                             </h3>
                             <div className="row">
                               <div className="col-12 col-md-6 col-lg-5 mt-3">
-                                {/* Select Product */}
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <label className="tit-2-a">
-                                      Select Product
-                                    </label>
-                                    <select
-                                      className="form-select"
-                                      aria-label="Default select example"
-                                      onChange={(e) => {
-                                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          product: e.target.value,
-                                        }));
-                                        setProductId(e.target.value);
-                                      }}
-                                      name="product"
-                                      disabled={!isUpdating}
-                                    >
-                                      <option>Select Product</option>
-                                      {productList?.map(
-                                        (item: any, index: any) => (
-                                          <option
-                                            value={item.id}
-                                            key={index}
-                                            selected={index === selectedIndex}
-                                          >
-                                            {item.productName
-                                              ? item.productName
-                                              : ''}
-                                          </option>
-                                        )
-                                      )}
-                                    </select>
-                                    {errors.product && touched.product && (
-                                      <p className="text-danger">
-                                        {errors.product}
-                                      </p>
-                                    )}
-                                  </div>
-                                </div>
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <label className="tit-2-a">Category</label>
-                                    <input
-                                      type="text"
-                                      id="category"
-                                      className="form-control custom-input"
-                                      name="category"
-                                      value={selectedCategory}
-                                      disabled
-                                    />
-                                    {errors.category && touched.category && (
-                                      <p className="text-danger">
-                                        {errors.category}
-                                      </p>
-                                    )}
-                                  </div>
-                                </div>
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <label className="tit-2-a">
-                                      Sub-Category
-                                    </label>
-                                    <input
-                                      type="text"
-                                      id="subCategory"
-                                      className="form-control custom-input"
-                                      name="subCategory"
-                                      value={selectedSubCategory}
-                                      // disabled={
-                                      //   selectedSubCategory ? true : false
-                                      // }
-                                      disabled
-                                    />
-                                    {errors.subCategory &&
-                                      touched.subCategory && (
-                                        <p className="text-danger">
-                                          {errors.subCategory}
-                                        </p>
-                                      )}
-                                  </div>
-                                </div>
+                                {rfqStatus === 'Open' && (
+                                  <>
+                                    {/* Select Product */}
+                                    <div className="row mb-2">
+                                      <div className="col-md-12">
+                                        <label className="tit-2-a">
+                                          Select Product
+                                        </label>
+                                        <select
+                                          className="form-select"
+                                          aria-label="Default select example"
+                                          onChange={(e) => {
+                                            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                                            setFormData((prev: any) => ({
+                                              ...prev,
+                                              product: e.target.value,
+                                            }));
+                                            setProductId(e.target.value);
+                                          }}
+                                          name="product"
+                                          disabled
+                                        >
+                                          <option>Select Product</option>
+                                          {productList?.map(
+                                            (item: any, index: any) => (
+                                              <option
+                                                value={item.id}
+                                                key={index}
+                                                selected={
+                                                  index === selectedIndex
+                                                }
+                                              >
+                                                {item.productName
+                                                  ? item.productName
+                                                  : ''}
+                                              </option>
+                                            )
+                                          )}
+                                        </select>
+                                        {errors.product && touched.product && (
+                                          <p className="text-danger">
+                                            {errors.product}
+                                          </p>
+                                        )}
+                                      </div>
+                                    </div>
+                                    {/* Category */}
+                                    <div className="row mb-2">
+                                      <div className="col-md-12">
+                                        <label className="tit-2-a">
+                                          Category
+                                        </label>
+                                        <input
+                                          type="text"
+                                          id="category"
+                                          className="form-control custom-input"
+                                          name="category"
+                                          value={selectedCategory}
+                                          disabled
+                                        />
+                                        {errors.category &&
+                                          touched.category && (
+                                            <p className="text-danger">
+                                              {errors.category}
+                                            </p>
+                                          )}
+                                      </div>
+                                    </div>
+                                    {/* Sub-Category */}
+                                    <div className="row mb-2">
+                                      <div className="col-md-12">
+                                        <label className="tit-2-a">
+                                          Sub-Category
+                                        </label>
+                                        <input
+                                          type="text"
+                                          id="subCategory"
+                                          className="form-control custom-input"
+                                          name="subCategory"
+                                          value={selectedSubCategory}
+                                          // disabled={
+                                          //   selectedSubCategory ? true : false
+                                          // }
+                                          disabled
+                                        />
+                                        {errors.subCategory &&
+                                          touched.subCategory && (
+                                            <p className="text-danger">
+                                              {errors.subCategory}
+                                            </p>
+                                          )}
+                                      </div>
+                                    </div>
+                                  </>
+                                )}
                                 <div className="row mb-2">
                                   <div className="col-md-12">
                                     <label className="tit-2-a">

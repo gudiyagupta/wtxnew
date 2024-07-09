@@ -504,6 +504,7 @@ const RfqOpenSendQuote = (props: any) => {
                             {rfqDetails?.detailRequirements}
                           </p>
                         </div>
+                        {/* attachments */}
                         {attachments && attachments?.length > 0 ? (
                           <div className="rfq_attachents">
                             <p className="tit-7 ms-0">Attachments</p>

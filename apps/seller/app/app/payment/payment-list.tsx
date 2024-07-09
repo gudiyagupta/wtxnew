@@ -115,8 +115,9 @@ const PaymentList = () => {
     };
   }
 
-  const { data, loading } = useQuery(GET_PAYMENT_DETAILS, {
+  const { data } = useQuery(GET_PAYMENT_DETAILS, {
     variables: productInput,
+    skip: !productInput?.sellerId,
   });
 
   useEffect(() => {

@@ -15,6 +15,7 @@ import orderStatusData from '../../../data/order_status.json';
 import { GET_ORDER_LIST } from 'apps/seller/graphql/queries/order';
 import TableHeader from '../../../components/table-header/TableHeader';
 import useOrder from './useOrder';
+import { removeEmptyKeys } from 'apps/seller/utils/functions';
 
 interface buyerProps {
   name: string;
@@ -51,49 +52,39 @@ interface Orders {
 function OrderList() {
   const router = useRouter();
   const { getfilterValue } = useOrder();
-  
-  const [currentSeller, setcurrentSeller] = useState<any>(null);
-  const [keyName, setKeyName] = useState('');
+  const sellerID = window?.localStorage?.getItem('userId') || null;
 
-  useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
-    if (getToken) {
-      setcurrentSeller(getToken);
-    }
-  }, []);
+  const [currentSeller, setcurrentSeller] = useState<any>(sellerID);
+  const [keyName, setKeyName] = useState('');
 
   const [page, setPage] = useState(1);
   const [orders, setOrders] = useState<Array<Orders>>();
   const [totalOrders, setTotalOrders] = useState<number>(0);
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
-  const [searchParam, setSearchParam] = useState<string>('');
+  const [searchParam, setSearchParam] = useState<string>();
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectFilter, setSelectFilter] = useState<any>('all');
-  // console.log('🚀 ~ OrderList ~ selectFilter:', selectFilter);
+  
   const [sortingParam, setSortingParam] = useState<any>({
     direction: 'desc',
     field: 'createdAt',
   });
 
-  let productInput: any = {
+  // filter for api
+  const [filterValues, setFilterValues] = useState<any>({
+    field: 'createdAt',
+    order: 'DESCENDING',
+    status: '',
+  });
+
+  // api params
+  const [productInput, setProductInput] = useState<any>({
     sellerId: currentSeller,
     page: page,
-    filter: {
-      field: 'createdAt',
-      order: 'DESCENDING',
-    },
-  };
-  if (selectFilter !== 'all') {
-    productInput = {
-      ...productInput,
-      filter: {
-        field: 'createdAt',
-        order: 'DESCENDING',
-        status: getfilterValue(selectFilter),
-      },
-    };
-  }
+    orderNumber: '',
+    filter: removeEmptyKeys(filterValues),
+  });
 
   const sortTable = (keyName: string) => {
     const params = {
@@ -107,9 +98,31 @@ function OrderList() {
     setSortingParam(params);
   };
 
-  const { data, error } = useQuery(GET_ORDER_LIST, {
-    variables: productInput,
+  const {
+    data,
+    error,
+    refetch: refetchOrderList,
+  } = useQuery(GET_ORDER_LIST, {
+    variables: removeEmptyKeys(productInput),
+    skip: !productInput.sellerId,
   });
+
+  // fetch orderlist on change of filterValues, search
+  useEffect(() => {
+    setProductInput({
+      ...productInput,
+      orderNumber: searchParam,
+      filter: removeEmptyKeys(filterValues),
+    });
+  }, [filterValues, searchParam]);
+
+  // update filter values
+  useEffect(() => {
+    setFilterValues({
+      ...filterValues,
+      status: selectFilter !== 'all' ? getfilterValue(selectFilter) : '',
+    });
+  }, [selectFilter]);
 
   const currentSellerData = data;
 
@@ -127,34 +140,22 @@ function OrderList() {
     try {
       if (data) {
         setTotalOrders(data.getOrderListBySellerId.data.length);
-        if (searchParam === '') {
-          const updatedProductList = data?.getOrderListBySellerId?.data.map(
-            (item: any) => {
-              if (item?.createdAt) {
-                return {
-                  ...item,
-                  createdAt: moment(item?.createdAt)
-                    .local()
-                    .format('D-MMM-YY, HH:mm'),
-                };
-              } else {
-                return item;
-              }
+        const updatedProductList = data?.getOrderListBySellerId?.data.map(
+          (item: any) => {
+            if (item?.createdAt) {
+              return {
+                ...item,
+                createdAt: moment(item?.createdAt)
+                  .local()
+                  .format('D-MMM-YY, HH:mm'),
+              };
+            } else {
+              return item;
             }
-          );
-          setIsLoading(false);
-          setOrders(updatedProductList);
-        } else {
-          const filtered = data?.getOrderListBySellerId?.data.filter(
-            (product: any) => {
-              return product.productName
-                .toLowerCase()
-                .includes(searchParam.toLowerCase());
-            }
-          );
-          setIsLoading(false);
-          setOrders(filtered);
-        }
+          }
+        );
+        setIsLoading(false);
+        setOrders(updatedProductList);
       }
     } catch (error) {
       console.log(error);
@@ -198,9 +199,10 @@ function OrderList() {
               orderStatusData?.data[orderStatusData?.data?.length - 2]
                 .options || []
             }
+            searchType="number"
             searchPlaceholder="Search By Order Number"
             onChange={(e: any) => {
-              setSearchParam(e.target.value);
+              setSearchParam(e.target.value.toString().trim());
             }}
             handleChange={(e: any) => setSelectFilter(e.target.value)}
           />
@@ -215,7 +217,7 @@ function OrderList() {
             <div className="card-body pt-2">
               <div className="table-responsive">
                 <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
-                    {/* table headers */}
+                  {/* table headers */}
                   <thead className="bg-primary-subtle">
                     <tr>
                       {orderStatusData?.data[
