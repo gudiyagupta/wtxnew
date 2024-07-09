@@ -276,7 +276,7 @@ export default function OrderDetails({ params }: any) {
                             onClick={UpdateOrderStstus}
                           >
                             {!statusLoading ? (
-                              <>{'   Change Status'}</>
+                              <>{'Change Status to Ready for Pick Up'}</>
                             ) : (
                               <>
                                 <span
