@@ -52,9 +52,8 @@ interface Orders {
 function OrderList() {
   const router = useRouter();
   const { getfilterValue } = useOrder();
-  const sellerID = localStorage?.getItem('userId') || null;
 
-  const [currentSeller, setcurrentSeller] = useState<any>(sellerID);
+  const [currentSeller, setcurrentSeller] = useState<any>('');
   const [keyName, setKeyName] = useState('');
 
   const [page, setPage] = useState(1);
@@ -188,6 +187,14 @@ function OrderList() {
       setIsLoading(false);
     }
   }, [error]);
+
+  // get seller id from localstorage
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const sellerID = window?.localStorage?.getItem('userId');
+      setcurrentSeller(sellerID);
+    }
+  }, []);
 
   return (
     <div className="row ">
