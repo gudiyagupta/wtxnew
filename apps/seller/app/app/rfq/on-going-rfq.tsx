@@ -32,9 +32,11 @@ const OnGoingRfq = (props: any) => {
         buyerImage: item?.buyerData?.image,
         id: `${item.id}`,
         title: 'RFQ ID:',
-        image: item?.productImage
-          ? item?.productImage
-          : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
+        image:
+          item?.status === 'Open'
+            ? item?.attachments[0]?.url
+            : item?.productImage ||
+              'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
         title_value: `${item.id}`,
         btn_value: `${item.status}`,
         subtitle1: `${item.productName}`,
@@ -119,8 +121,8 @@ const OnGoingRfq = (props: any) => {
                         })
                       );
                       router.push('/app/message');
-                    }else{
-                      toast.error("Buyer ID not found")
+                    } else {
+                      toast.error('Buyer ID not found');
                     }
                   }}
                 />
