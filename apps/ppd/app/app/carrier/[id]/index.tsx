@@ -115,7 +115,6 @@ const Carrier = () => {
             </div>
             <h5 className="text-center flex-grow-1 mb-0">Select Carrier</h5>
           </div>
-         { console.log("carrierList?.length",carrierList)}
           
           {carrierList?.length > 0 ? carrierList?.map((item: any, index: any) => {
             return (
