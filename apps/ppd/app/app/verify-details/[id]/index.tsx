@@ -130,7 +130,8 @@ const VerifyShipmentDetails = (props: any) => {
           input: {
             accountId: selectedBank?.account_id,
             // // Todo : Harcoded for now - Remove after confirmation with Vipin
-            amount: parseFloat('10').toFixed(2).toString(),
+            amount: parseFloat(carrierDataRateDetail?.shipping_amount?.amount +
+              carrierDataRateDetail?.other_amount?.amount).toFixed(2).toString(),
             receipientEmail: 'vani@yopmail.com',
             receipientId: '1234567890',
             receipientName: 'Vipin',
@@ -370,10 +371,7 @@ const VerifyShipmentDetails = (props: any) => {
               </div>
             </div>
 
-            <div className="mb-5">
-              <label htmlFor="textarea-input" className="form-big-label mb-3">
-                Package Dimension/Weight
-              </label>
+           
 
               {/* First Dimension */}
               <div className="mb-5">
@@ -505,7 +503,6 @@ const VerifyShipmentDetails = (props: any) => {
               </div>
 
               {/* First Dimension ends*/}
-            </div>
 
             <div className="mt-2">
               <p className="fw-bold">Please fill the below required details:</p>
@@ -575,13 +572,13 @@ const VerifyShipmentDetails = (props: any) => {
                 <div className="d-flex justify-content-between">
                   <p className="confirmationText">Shipment Amount</p>
                   <p className="confirmationText">
-                    $ {carrierDataRateDetail?.shipping_amount?.amount || 'N/A'}
+                    $ {carrierDataRateDetail?.shipping_amount?.amount || '0.00'}
                   </p>
                 </div>
                 <div className="d-flex justify-content-between">
                   <p className="confirmationText">Insurance Amount</p>
                   <p className="confirmationText">
-                    $ {carrierDataRateDetail?.insurance_amount?.amount || 'N/A'}
+                    $ {carrierDataRateDetail?.insurance_amount?.amount || '0.00'}
                   </p>
                 </div>
                 <div className="d-flex justify-content-between">
@@ -589,7 +586,7 @@ const VerifyShipmentDetails = (props: any) => {
                   <p className="confirmationText">
                     $
                     {carrierDataRateDetail?.shipping_amount?.amount +
-                      carrierDataRateDetail?.other_amount?.amount || 'N/A'}
+                      carrierDataRateDetail?.other_amount?.amount || '0.00'}
                   </p>
                 </div>
               </div>

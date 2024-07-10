@@ -42,8 +42,8 @@ const Orders = () => {
 
   // Utility function to truncate product name
   const truncateProductName = (name: string) => {
-    const truncatedName = name.split(' ')[0];
-    return `${truncatedName}...`;
+    const truncatedName = name?.slice(0, 25);
+    return name.length < 24 ? name : `${truncatedName}...`;
   };
 
   apiData?.forEach((item: any, index: number) => {
@@ -64,10 +64,10 @@ const Orders = () => {
           key: 'Seller Name: ',
           value: `${item?.seller?.businessName}`,
         },
-        {
-          key: 'Driver Name: ',
-          value: `${item?.deliveryAddress?.[0]?.assignedDriverName}`,
-        },
+        // {
+        //   key: 'Driver Name: ',
+        //   value: `${item?.deliveryAddress?.[0]?.assignedDriverName}`,
+        // },
       ],
       features: [
         {
@@ -84,7 +84,7 @@ const Orders = () => {
         },
         {
           key: 'Delivery Date',
-          value: moment(item?.deliveryDate).format('MM/DD/YYYY'),
+          value: item?.orderStatus==='DELIVERED' ? moment(item?.changeLog[item?.changeLog?.length + 1]).format('MM/DD/YYYY') : 'Inprogress',
         },
       ],
     };

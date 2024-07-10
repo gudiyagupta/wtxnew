@@ -194,12 +194,13 @@ export const CLEAR_CHAT = gql`
   }
 `;
 export const MUTE_CHAT = gql`
-  mutation MuteChat($chatId: String!, $muteSeller: Boolean!) {
-    muteChat(chatId: $chatId, muteSeller: $muteSeller) {
-      message
-      success
-    }
+  mutation MuteChat($chatId: String!, $muteSeller: Boolean!, $muteBuyer: Boolean!) {
+  muteChat(chatId: $chatId, muteSeller: $muteSeller, muteBuyer: $muteBuyer) {
+    errors
+    message
+    success
   }
+}
 `;
 export const DELETE_CHAT = gql`
   mutation DeleteChat($chatId: String!) {

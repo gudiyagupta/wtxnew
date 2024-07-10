@@ -47,6 +47,8 @@ export const GET_RFQ_LIST = gql`
         poId
         sellerName
         buyerName
+        buyerId
+
       }
       success
       message
@@ -501,7 +503,6 @@ export const GET_USER_DATA = gql`
           desc
         }
         legalRepresentation
-        password
         phone
         registrationInformation {
           businessName
@@ -527,6 +528,7 @@ export const GET_USER_DATA = gql`
     }
   }
 `;
+
 export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
   query GetPoById($poId: String!) {
   getPoById(poId: $poId) {
@@ -738,6 +740,10 @@ export const GET_ORDERS_BY_DRIVER_ID = gql`
         assignedDriverId
         assignedVehicleId
         orderStatus
+        changeLog {
+        timestamp
+        message
+      }
         item {
           quantity
           price
@@ -805,10 +811,11 @@ export const GET_CHATS = gql`
     searchChats {
       items {
         id
-        sellerId
+        buyerId
         updatedAt
         chatMessageId
         receiverUser {
+        fullName
           image
           name
         }
@@ -849,8 +856,8 @@ export const GET_CHATS = gql`
   }
 `;
 export const GET_MESSAGES = gql`
-  query SearchMessages($input: SearchMessageInput!) {
-    searchMessages(input: $input) {
+  query SearchMessages($chatId: String!) {
+  searchMessages(chatId: $chatId) {
       message
       success
       items {
@@ -866,6 +873,7 @@ export const GET_MESSAGES = gql`
         media {
           url
           desc
+          type
         }
         readBy {
           buyer
@@ -966,3 +974,29 @@ export const GET_DASHBOARD_STATS = gql`
     }
   }
 `;
+
+export const GET_TRANSACTION_DATA = gql`
+query GetTransactions($transactionStatus: PaymentStatusKey) {
+  getTransactions(transactionStatus: $transactionStatus) {
+    items {
+      amount
+      createdAt
+      currency
+      orderId
+      transactionStatus
+    }
+    message
+    success
+  }
+}
+`
+
+export const GET_MSG_UNREAD_COUNT = gql`
+query UnreadCount {
+  unreadCount {
+    message
+    success
+    total
+  }
+}
+`

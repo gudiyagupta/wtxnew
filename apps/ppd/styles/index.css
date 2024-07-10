@@ -1,8 +1,63 @@
 /* 09-04-2023 - Akshay CSS STARTS */
 .messageIcon {
-  padding: 0 0 8px 16px;
+  padding: 0 0 0 16px;
+}
+.msg-count{
+  position: absolute;
+  right: -4px;
+  top: -10px;
+  background: red;
+  border-radius: 50%;
+  height: 16px;
+  width: 16px;
+  text-align: center;
+  font-size: 11px;
+  color: #fff;
+}
+.chat-fixed-height {
+  height: calc(100vh - 155px) !important;
+  overflow: auto;
+  box-sizing: border-box;
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
 }
 
+.chat-content-height {
+  height: calc(100vh - 410px);
+  overflow: auto;
+  box-sizing: border-box;
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
+.chat-content-height1 {
+  height: calc(100vh - 410px);
+  overflow: auto;
+  box-sizing: border-box;
+}
+
+.search-result-container {
+  height: 90px;
+  padding-right: 30px !important;
+  border-bottom: 1px solid #e0e0e0 !important;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.message-count {
+  width: 18px;
+  height: 18px;
+  background-color: #1a96f0;
+  color: white;
+  border-radius: 50%;
+  font-size: 11px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+}
 .chat-bubble {
   font-family: 'Inter';
   background: #f5f5f5;
@@ -68,6 +123,7 @@
   border-top: 1px solid #e0e0e0;
   padding-bottom: 16px;
 }
+
 
 .header-online {
   margin: 30px 0px 0px -20px;
@@ -1078,7 +1134,13 @@
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
 }
-
+.message-fixed-height2 {
+  height: calc(100vh - 376px) !important;
+  overflow: auto;
+  box-sizing: border-box;
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
 .chat-content-height {
   height: calc(100vh - 410px);
   overflow: auto;
@@ -1256,11 +1318,10 @@
 }
 
 .cardDiv {
-  border: 1px solid black;
-  background: white;
-  text-align: center;
-  padding-top: 12px;
-  /* padding: 20px 30px; */
+    background: white;
+    text-align: center;
+    padding: 20px;
+    border-radius: 10px;
 }
 .recentDiv {
   border: 1px solid black;

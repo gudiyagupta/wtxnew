@@ -405,7 +405,7 @@ const DriverDetails = (props: any) => {
                               <p className="tit-8">Current Vehicle Type</p>
                             </div>
                             <div className="col-8">
-                              {apiData1?.VehicleType?.lenght ? (
+                              {apiData1?.VehicleType?.length ? (
                                 apiData1?.VehicleType?.map(
                                   (item: any, index: any) => {
                                     return (

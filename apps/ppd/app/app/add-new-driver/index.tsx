@@ -224,13 +224,25 @@ const AddNewDriverControl = (props: any) => {
   const handleRemoveImage = (url: any, setState: any) => {
     setState((prev: any) => prev.filter((item: any) => item?.url !== url));
   };
-
-  const selectOptions = vehicleData?.map((item: any) => {
-    return {
-      value: item?.vehicleType,
-      label: item?.vehicleType,
-    };
-  });
+  // const selectOptions = [...new Set(vehicleData?.map((item:any) => {
+  //   return {
+  //     value: item?.vehicleType,
+  //     label: item?.vehicleType,
+  //   };
+  // }))]; 
+const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findIndex((s:any) => a.vehicleType === s.vehicleType) === i)?.map((item: any) => {
+  return {
+    value: item?.vehicleType,
+    label: item?.vehicleType,
+  };
+});
+  
+// const selectOptions = UniqueselectOptions?.map((item: any) => {
+//   return {
+//     value: item?.vehicleType,
+//     label: item?.vehicleType,
+//   };
+// });
   const handleAddDriver = (input: any, setSubmitting: any) => {
     addNewDriver({
       variables: { input },
@@ -297,7 +309,6 @@ const AddNewDriverControl = (props: any) => {
           address2: getDriveData ? getDriveData?.addressLine2 : '',
           vehicle_type: getDriveData ? getDriveData?.VehicleType : allVehicles,
         }}
-        enableReinitialize
         validationSchema={id ? editDriverValidation : addDriverValidation}
         onSubmit={(values, { setSubmitting }) => {
           
