@@ -226,13 +226,30 @@ const ViewRaiseRFQ = (props: any) => {
           state: values?.state,
           pickupDate: values?.pickupDate,
         },
-
+        deliveryAddress: {
+          addressLine1:
+            acceptedData?.viewOrderHistory?.data?.deliveryAddress[0]
+              ?.addressLine1,
+          addressLine2:
+            acceptedData?.viewOrderHistory?.data?.deliveryAddress[0]
+              ?.addressLine2,
+          city: acceptedData?.viewOrderHistory?.data?.deliveryAddress[0]?.city,
+          country:
+            acceptedData?.viewOrderHistory?.data?.deliveryAddress[0]?.country,
+          state:
+            acceptedData?.viewOrderHistory?.data?.deliveryAddress[0]?.state,
+          zipCode:
+            acceptedData?.viewOrderHistory?.data?.deliveryAddress[0]?.pincode,
+        },
         dimensions: newPackageDimensions,
       };
       console.log('newbody', NewBody);
       const data = JSON.stringify(NewBody);
       window?.localStorage?.setItem('ppdshipmentDetails', data);
-      window?.localStorage?.setItem('ppdshipDeliveryAddress', JSON.stringify(final?.deliveryAddress));
+      window?.localStorage?.setItem(
+        'ppdshipDeliveryAddress',
+        JSON.stringify(final?.deliveryAddress)
+      );
       setError('');
       handleNavigate();
     },
@@ -620,10 +637,7 @@ const ViewRaiseRFQ = (props: any) => {
             <div className="container">
               {acceptedData?.viewOrderHistory?.data?.deliveryAddress?.map(
                 (items: any, index: number) => (
-                  <div
-                    className="row my-4 mx-2 justify-content-center"
-                    key={index}
-                  >
+                  <div className="row my-4 justify-content-center" key={index}>
                     <div className="d-flex ">
                       <input
                         type="radio"
@@ -641,7 +655,7 @@ const ViewRaiseRFQ = (props: any) => {
                       >
                         {items?.addressLine1}, {items?.addressLine2},{' '}
                         {items?.city}, {items?.state}, {items?.country},{' '}
-                        {items?.zipCode}
+                        {items?.pincode}
                       </label>
                     </div>
                   </div>

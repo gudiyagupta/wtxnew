@@ -294,6 +294,25 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
   }
 }
 `;
+export const GET_DRIVER_PREVIOUS_VEHICLE_LIST = gql`
+ query GetDriverPreviousVehicle($getDriverPreviousVehicleId: String!) {
+  getDriverPreviousVehicle(id: $getDriverPreviousVehicleId) {
+    data {
+      assignedDriverId
+      createdAt
+      discontinueDescription
+      driverName
+      previousDrivers
+      status
+      vehicleNumber
+      vehicleType
+      id
+    }
+    message
+    success
+  }
+}
+`;
 
 export const GET_VEHICLE_LIST = gql`
   query GetAllVehiclesList($filter: FilterInputs, $search: String) {

@@ -258,6 +258,20 @@ const page = (props: any) => {
             ></i>
             <h4 className="back-button m-0">Order Details</h4>
           </div>
+          <div>
+                  {' '}
+                  {(apiData?.orderStatus === 'IN_TRANSIT' ||
+                    apiData?.orderStatus === 'IN_TRANSIT_PPD') && (
+                    <button
+                      className="btn-filled width-140px ms-1"
+                      onClick={() => {
+                        router.push(`/app/track-order?id=${apiData?.id}`);
+                      }}
+                    >
+                      Track Order
+                    </button>
+                  )}
+                </div>
         </div>
 
         <div className="">
