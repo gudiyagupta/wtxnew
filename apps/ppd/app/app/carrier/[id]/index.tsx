@@ -30,6 +30,7 @@ const Carrier = () => {
     const data = {
       pickupAddress: orderData?.pickupAddress,
       dimensions: orderData?.dimensions,
+      deliveryAddress:orderData?.deliveryAddress
     };
 
     try {
@@ -45,6 +46,7 @@ const Carrier = () => {
       );
 
       const result = await response.json();
+     
       if (result) {
         setLoading(false);
         setCarrierList(result);
@@ -113,12 +115,14 @@ const Carrier = () => {
             </div>
             <h5 className="text-center flex-grow-1 mb-0">Select Carrier</h5>
           </div>
-          {carrierList?.map((item: any, index: any) => {
+         { console.log("carrierList?.length",carrierList)}
+          
+          {carrierList?.length > 0 ? carrierList?.map((item: any, index: any) => {
             return (
               item?.length > 0 && (
                 <>
                   <Accordion defaultActiveKey="0">
-                    <Accordion.Item eventKey={`${index}`}>
+                    <Accordion.Item eventKey={`${index}`} className='mb-5'>
                       <Accordion.Header>
                         {item?.[0]?.carrier_name}
                       </Accordion.Header>
@@ -174,7 +178,8 @@ const Carrier = () => {
                 </>
               )
             );
-          })}
+          }):<div>No Carrier Found!</div>
+          }
         </div>
       </div>
     </Spinner>

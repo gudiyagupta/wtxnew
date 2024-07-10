@@ -16,7 +16,10 @@ const labels = [
 // Create a linear gradient for the line color
 
 import { CategoryScale } from 'chart.js';
-import {TRACK_ORDER_HISTORY,SET_TEMPERATURE_ALERT} from "../../../../../graphql/mutation/query/index"
+import {
+  GET_BUYER_TRACK_ORDER,
+  SET_TEMPERATURE_ALERT,
+} from 'apps/buyer/graphql/queries';
 import { useMutation, useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import toast from 'react-hot-toast';
@@ -65,9 +68,9 @@ const TrackOrder = () => {
     },
   ]);
   const [setAlert] = useMutation(SET_TEMPERATURE_ALERT);
-  const { data: trackData, loading } = useQuery(TRACK_ORDER_HISTORY, {
+  const { data: trackData, loading } = useQuery(GET_BUYER_TRACK_ORDER, {
     variables: {
-        trackOrderHistoryId: id,
+      orderId: id,
     },
   });
   const TrackOrderDetail = trackData?.getOrderTracking?.data;
