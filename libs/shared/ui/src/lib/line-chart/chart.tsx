@@ -38,11 +38,7 @@ const Linechart = (props: any) => {
     },
   };
 
-  return (
-    <>
-      <Line data={chartData} options={chartOptions} />
-    </>
-  );
+  return <Line data={chartData} options={chartOptions} height={300} />;
 };
 
 export default Linechart;

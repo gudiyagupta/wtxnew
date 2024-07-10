@@ -105,6 +105,7 @@ const DashboardControl = () => {
   return (
     <Spinner show={loading}>
       <section>
+        {/* welcome banner */}
         <div
           className="card bg-light border-0 rounded-top"
           style={{
@@ -123,6 +124,7 @@ const DashboardControl = () => {
             </Link>
           </div>
         </div>
+
         <div className="">
           {/* <Spinner show={spinner}> */}
 
@@ -204,16 +206,22 @@ const DashboardControl = () => {
             </div>
           </div>
 
+          {/* charts */}
           <div className="row">
+            {/* Line chart */}
             <div className="col-xl-6 col-lg-6 col-md-12 col-12 mb-6">
               <div className="card h-100">
+                {/* title */}
                 <div className="card-header">
                   <h4 className="card-header-title py-2 m-0">
-                    {DashboardDetail?.totalOrders > 0
-                      ? `Total Orders (${DashboardDetail?.totalOrders})`
-                      : 'No Orders'}
+                    {`Total Orders (${
+                      DashboardDetail?.totalOrders
+                        ? DashboardDetail?.totalOrders
+                        : '0'
+                    })`}
                   </h4>
                 </div>
+                {/* chart */}
                 <div className={`card-body`}>
                   <Linechart
                     data={(valuesArray && valuesArray) || []}
@@ -222,20 +230,32 @@ const DashboardControl = () => {
                 </div>
               </div>
             </div>
+
+            {/* Doughnut Chart */}
             <div className="col-xl-6 col-lg-6 col-md-12 col-12 mb-6">
               <div className="card h-100">
+                {/* title */}
                 <div className="card-header">
                   <h4 className="card-header-title py-2 m-0">
-                    {DashboardDetail?.totalOrders > 0
-                      ? `Total Orders (${DashboardDetail?.totalOrders})`
-                      : 'No Orders'}
+                    {`Total Orders (${
+                      DashboardDetail?.totalOrders
+                        ? DashboardDetail?.totalOrders
+                        : '0'
+                    })`}
                   </h4>
                 </div>
+                {/* chart */}
                 <div className={`card-body`}>
-                  <DoughnutChart
-                    data={PieDataResult || []}
-                    total={PieDataResult?.dataSet?.length}
-                  />
+                  {PieDataResult?.dataSet?.length ? (
+                    <DoughnutChart
+                      data={PieDataResult || []}
+                      total={PieDataResult?.dataSet?.length}
+                    />
+                  ) : (
+                    <div className="d-flex justify-content-center align-items-center h-100 w-100">
+                      No Orders Available
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
