@@ -48,15 +48,15 @@ const AddNewDriverControl = (props: any) => {
 
     useEffect(() => {
       setFieldValue('license', license);
-    }, [license, setFieldValue]);
+    }, [license]);
 
     useEffect(() => {
       setFieldValue('profile_photo', profilePhoto);
-    }, [profilePhoto, setFieldValue]);
+    }, [profilePhoto]);
 
     useEffect(() => {
       setFieldValue('vehicle_type', allVehicles);
-    }, [allVehicles, setFieldValue]);
+    }, [allVehicles]);
 
     return null;
   };
@@ -289,26 +289,27 @@ const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findInd
       </div>
       <Formik
         initialValues={{
-          first_name: getDriveData ? getDriveData?.firstName : '',
-          last_name: getDriveData ? getDriveData?.lastName : '',
-          email: getDriveData ? getDriveData?.email : '',
-          phone: getDriveData ? getDriveData?.phone : undefined,
-          country: getDriveData ? getDriveData?.country : '',
-          state: getDriveData ? getDriveData?.state : '',
-          city: getDriveData ? getDriveData?.city : '',
-          date_of_birth: getDriveData ? getDriveData?.dateofBirth : '',
-          experience: getDriveData ? getDriveData?.experience : '',
-          license_number: getDriveData ? getDriveData?.licenseNumber : '',
-          license: getDriveData ? getDriveData?.license : license,
+          first_name: id ? getDriveData?.firstName : '',
+          last_name: id ? getDriveData?.lastName : '',
+          email: id ? getDriveData?.email : '',
+          phone: id ? getDriveData?.phone : undefined,
+          country: id ? getDriveData?.country : '',
+          state: id ? getDriveData?.state : '',
+          city: id ? getDriveData?.city : '',
+          date_of_birth: id ? getDriveData?.dateofBirth : '',
+          experience: id ? getDriveData?.experience : '',
+          license_number: id ? getDriveData?.licenseNumber : '',
+          license: id ? getDriveData?.license : license,
           profile_photo: getDriveData
             ? getDriveData?.profilePhoto
             : profilePhoto,
           password: '',
           showPassword : id ? true : false, 
-          address1: getDriveData ? getDriveData?.addressLine1 : '',
-          address2: getDriveData ? getDriveData?.addressLine2 : '',
-          vehicle_type: getDriveData ? getDriveData?.VehicleType : allVehicles,
+          address1: id ? getDriveData?.addressLine1 : '',
+          address2: id ? getDriveData?.addressLine2 : '',
+          vehicle_type: id ? getDriveData?.VehicleType : allVehicles,
         }}
+        enableReinitialize={id ? true : false}
         validationSchema={id ? editDriverValidation : addDriverValidation}
         onSubmit={(values, { setSubmitting }) => {
           
