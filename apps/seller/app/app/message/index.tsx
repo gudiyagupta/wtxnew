@@ -915,7 +915,7 @@ const Message = () => {
                                         </p>
                                       </a>
                                     </li>
-                                    <li>
+                                    {/* <li>
                                       <a
                                         className="dropdown-item"
                                         onClick={() => deleteChatHandler()}
@@ -924,7 +924,7 @@ const Message = () => {
                                           Delete Chat
                                         </p>
                                       </a>
-                                    </li>
+                                    </li> */}
                                   </ul>
                                 </div>
                               </button>
