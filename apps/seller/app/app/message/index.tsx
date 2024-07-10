@@ -392,6 +392,7 @@ const Message = () => {
         variables: {
           chatId: selectedUser?.id,
           muteBuyer: mute,
+          mutePpd: false,
         },
       });
       if (!data?.muteChat?.success) {
@@ -914,7 +915,7 @@ const Message = () => {
                                         </p>
                                       </a>
                                     </li>
-                                    <li>
+                                    {/* <li>
                                       <a
                                         className="dropdown-item"
                                         onClick={() => deleteChatHandler()}
@@ -923,7 +924,7 @@ const Message = () => {
                                           Delete Chat
                                         </p>
                                       </a>
-                                    </li>
+                                    </li> */}
                                   </ul>
                                 </div>
                               </button>
@@ -1214,15 +1215,13 @@ const Message = () => {
                                                             onClick={() => {
                                                               if (
                                                                 item?.type ===
-                                                                'Seller'
+                                                                'Seller' && item?.rfqId
                                                               ) {
                                                                 router.push(
-                                                                  `/app/rfq/view-details/accepted/seller/${item?.id}`
+                                                                  `/app/accepted-rfq-view-quote/${item?.rfqId}`
                                                                 );
                                                               } else {
-                                                                router.push(
-                                                                  `/app/rfq/view-details/accepted/ppd/received/${item?.id}`
-                                                                );
+                                                                toast.error("RFQ ID not available")
                                                               }
                                                             }}
                                                             className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
@@ -1246,11 +1245,11 @@ const Message = () => {
                                                                   'Invited'
                                                               ) {
                                                                 router.push(
-                                                                  `/app/rfq/view-details/ongoing/open/${item?.id}`
+                                                                  `/app/onGoing-rfq-view-quote/${item?.id}`
                                                                 );
                                                               } else {
                                                                 router.push(
-                                                                  `/app/rfq/view-details/accepted/ppd/raised/${item?.id}`
+                                                                  `/app/onGoing-rfq-view-quote/${item?.id}`
                                                                 );
                                                               }
                                                             }}
@@ -1288,15 +1287,13 @@ const Message = () => {
                                                             onClick={() => {
                                                               if (
                                                                 item?.type ===
-                                                                'Seller'
+                                                                'Seller' && item?.rfqId
                                                               ) {
                                                                 router.push(
-                                                                  `/app/rfq/view-details/accepted/seller/${item?.id}`
+                                                                  `/app/accepted-rfq-view-quote/${item?.rfqId}`
                                                                 );
                                                               } else {
-                                                                router.push(
-                                                                  `/app/rfq/view-details/accepted/ppd/received/${item?.id}`
-                                                                );
+                                                                toast.error("RFQ ID not available")
                                                               }
                                                             }}
                                                             className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
@@ -1320,11 +1317,11 @@ const Message = () => {
                                                                   'Invited'
                                                               ) {
                                                                 router.push(
-                                                                  `/app/rfq/view-details/ongoing/open/${item?.id}`
+                                                                  `/app/onGoing-rfq-view-quote/${item?.id}`
                                                                 );
                                                               } else {
                                                                 router.push(
-                                                                  `/app/rfq/view-details/accepted/ppd/raised/${item?.id}`
+                                                                  `/app/onGoing-rfq-view-quote/${item?.id}`
                                                                 );
                                                               }
                                                             }}

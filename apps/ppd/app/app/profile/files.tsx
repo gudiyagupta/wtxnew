@@ -49,7 +49,7 @@ const Files = (props: any) => {
       <div className="row">
         <h2 className="table-title1 mt-4">Business Registration Certificate</h2>
         <div className="h-100 image-container1 d-flex rfq-details2">
-          {register_Image?.map((item: any, index: number) => (
+          {register_Image?.length ? register_Image?.map((item: any, index: number) => (
             <div className="d-block" key={index}>
               <img
                 className="p-image1"
@@ -58,11 +58,11 @@ const Files = (props: any) => {
               />
               <p className="text-center">{item?.desc}</p>
             </div>
-          ))}
+          )) : <div>No certificate found!</div>}
         </div>
         <h2 className="table-title1 mt-3">VAT/GST Certificate</h2>
         <div className="h-100  image-container1 d-flex rfq-details2">
-          {gst_Image?.map((item: any, index: number) => (
+          {gst_Image?.lenght ? gst_Image?.map((item: any, index: number) => (
             <div className="d-block" key={index}>
               <img
                 className="p-image1"
@@ -71,7 +71,7 @@ const Files = (props: any) => {
               />
               <p className="text-center">{item?.desc}</p>
             </div>
-          ))}
+          )): <div>No certificate found!</div>}
         </div>
         <h2 className="table-title1 mt-4">Company Logo</h2>
         <div className="h-100  image-container1 d-flex rfq-details2">

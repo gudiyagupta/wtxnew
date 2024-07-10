@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useRouter, useSearchParams,useParams } from 'next/navigation';
+import { useRouter, useSearchParams, useParams } from 'next/navigation';
 
 import QRCodeModal from '../../../../components/modal/qr-code-modal';
 import Link from 'next/link';
@@ -91,6 +91,7 @@ const page = (props: any) => {
     variables: {
       filter: {
         vehicleType: assignedVehicleType === '' ? null : assignedVehicleType,
+        vehicleStatus: 'FREE',
       },
     },
     errorPolicy: 'all',
@@ -160,7 +161,7 @@ const page = (props: any) => {
         input: {
           assignes: [
             {
-              addressIndex:1,
+              addressIndex: 1,
               vehicleType: assignedVehicleType,
               driverName: assignedDriverName,
               driverId: assignedDriverId,
@@ -218,7 +219,12 @@ const page = (props: any) => {
     chnageOrderStatus({ variables: { poId: apiData?.sellerPo?.poId } });
   };
   useEffect(() => {
-    if ((apiData?.orderStatus === 'DELIVERED' || apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' || apiData?.orderStatus === 'PROCESSING')&& apiData?.assignedDriverId) {
+    if (
+      (apiData?.orderStatus === 'DELIVERED' ||
+        apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
+        apiData?.orderStatus === 'PROCESSING') &&
+      apiData?.assignedDriverId
+    ) {
       setAssignedVehicleType(apiData?.pickupAddress?.assignedVehicleType);
       setAssignedVehickeId(apiData?.pickupAddress?.assignedVehicleId);
       setAssignedVehicleNumber(apiData?.pickupAddress?.assignedVehicleNumber);
@@ -252,6 +258,20 @@ const page = (props: any) => {
             ></i>
             <h4 className="back-button m-0">Order Details</h4>
           </div>
+          <div>
+                  {' '}
+                  {(apiData?.orderStatus === 'IN_TRANSIT' ||
+                    apiData?.orderStatus === 'IN_TRANSIT_PPD') && (
+                    <button
+                      className="btn-filled width-140px ms-1"
+                      onClick={() => {
+                        router.push(`/app/track-order?id=${apiData?.id}`);
+                      }}
+                    >
+                      Track Order
+                    </button>
+                  )}
+                </div>
         </div>
 
         <div className="">
@@ -446,12 +466,14 @@ const page = (props: any) => {
               </div>
             </div>
           </div>
-        )}
-        {(apiData?.orderStatus === 'DELIVERED' || apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
-         ( apiData?.orderStatus === 'PROCESSING' && !apiData?.shipmentDetails) ||
+        )}        
+        {(apiData?.orderStatus === 'DELIVERED' ||
+          apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+          (apiData?.orderStatus === 'PROCESSING' &&
+            !apiData?.shipmentDetails) ||
           (apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' &&
             !apiData?.shipmentDetails)) &&
-          vehicleData?.getAllVehiclesList?.data?.length && (
+          vehicleData?.getAllVehiclesList?.data?.length > 0 && (
             <div className="  mt-5 mb-10">
               <h5 className="mb-2">Assign Vehicle:</h5>
 
@@ -468,8 +490,14 @@ const page = (props: any) => {
                     <option value="" disabled>
                       Select Vehicle Type
                     </option>
-                    {vehicleData?.getAllVehiclesList?.data?.map(
-                      (vehicleTypes: any, index: number) => (
+                    {vehicleData?.getAllVehiclesList?.data
+                      ?.filter(
+                        (a: any, i: any) =>
+                          vehicleData?.getAllVehiclesList?.data?.findIndex(
+                            (s: any) => a.vehicleType === s.vehicleType
+                          ) === i
+                      )
+                      ?.map((vehicleTypes: any, index: number) => (
                         <option
                           key={index}
                           value={vehicleTypes?.vehicleType}
@@ -477,17 +505,14 @@ const page = (props: any) => {
                         >
                           {vehicleTypes?.vehicleType}
                         </option>
-                      )
-                    )}
+                      ))}
                   </select>
                 </div>
                 <div className="col-md-3 col-xs-12 mt-3">
                   <select
                     className="form-select form-select-sm cm-custom-select"
                     aria-label="Disabled select example"
-                    value={
-                      assignedVehicleNumber
-                    }
+                    value={assignedVehicleNumber}
                     onChange={handleOpenVehicleChange}
                     disabled={apiData?.orderStatus === 'DELIVERED'}
                     required
@@ -514,19 +539,15 @@ const page = (props: any) => {
                   <select
                     className="form-select form-select-sm cm-custom-select"
                     aria-label="Disabled select example"
-                    disabled={
-                      apiData?.orderStatus === 'DELIVERED' ||
-                      openDriverData?.getDriversList?.data?.length > 1
-                    }
-                    value={
-                      assignedDriverId
-                    }
+                    disabled={apiData?.orderStatus === 'DELIVERED'}
+                    value={assignedDriverId}
                     onChange={handleOpenDriverChange}
                     required
                   >
                     <option value="" disabled>
                       Select Driver
                     </option>
+
                     {openDriverData?.getDriversList?.data?.length &&
                       openDriverData?.getDriversList?.data?.map(
                         (driver: any, index: number) => (
@@ -543,17 +564,16 @@ const page = (props: any) => {
                       )}
                   </select>
                 </div>
-                {
-                  (apiData?.orderStatus !== 'DELIVERED' && (
-                    <div className="col-md-3 col-xs-12 mt-3">
-                      <button
-                        className="status-box ps-3 pe-3"
-                        onClick={handleSubmit}
-                      >
-                        Save
-                      </button>
-                    </div>
-                  ))}
+                {apiData?.orderStatus !== 'DELIVERED' && (
+                  <div className="col-md-3 col-xs-12 mt-3">
+                    <button
+                      className="status-box ps-3 pe-3"
+                      onClick={handleSubmit}
+                    >
+                      Save
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           )}

@@ -1,17 +1,49 @@
+/* eslint-disable @next/next/no-sync-scripts */
 "use client";
 
 import { ClientHeader } from '@wtx/shared/ui';
 import { Amplify } from 'aws-amplify';
-import { Toaster } from 'react-hot-toast';
 import awsExports from 'src/aws-exports';
-
+import toast, { Toaster } from 'react-hot-toast';
 import {
   ApolloClient,
   InMemoryCache,
   ApolloProvider,
   HttpLink,
+  ApolloLink,
 } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
+import { onError } from '@apollo/client/link/error';
+
+// Function to handle logout
+const logout = () => {
+  // Perform logout actions: clear tokens, reset local state, etc.
+  window.location.href = '/login';
+  localStorage.clear();
+  toast.error('Session Timeout! Please Login.');
+};
+
+// Create an error link to handle authentication errors
+const errorLink = onError(({ graphQLErrors, networkError }) => {
+  if (graphQLErrors) {
+    graphQLErrors.forEach(({ message, extensions, locations, path }) => {
+      console.log(
+        `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`
+      );
+      message !== 'Authentication token missing' && toast.error(message);
+      // Check if the error is related to authentication
+      if (extensions?.code === 'UNAUTHENTICATED') {
+        // Perform logout when authentication error is detected
+        logout();
+      }
+    });
+  }
+  if (networkError) {
+    // Handle network errors if needed
+    console.log('Network error:', networkError);
+  }
+});
+
 
 const authLink = setContext((_, { headers }) => {
   const accessToken = localStorage.getItem("accessToken");
@@ -27,13 +59,11 @@ const authLink = setContext((_, { headers }) => {
 const link = new HttpLink({ uri: process.env.NODE_ENV === 'development' ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD });
 
 const client = new ApolloClient({
-  link: authLink.concat(link),
+  link: ApolloLink.from([errorLink, authLink, link]),
   cache: new InMemoryCache({
     addTypename: false,
   }),
 });
-
-
 
 import '@aws-amplify/ui-react/styles.css';
 import 'react-phone-number-input/style.css';

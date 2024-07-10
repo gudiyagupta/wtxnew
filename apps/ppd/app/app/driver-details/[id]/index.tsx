@@ -12,6 +12,7 @@ import Orders from './order';
 import {
   GET_VEHICLE_LIST,
   GET_DRIVER_DETAILS,
+  GET_DRIVER_PREVIOUS_VEHICLE_LIST,
 } from '../../../../graphql/queries/index';
 import { useMutation, useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
@@ -87,7 +88,18 @@ const DriverDetails = (props: any) => {
 
   const previousFilter =
     apiData1?.previousVehicles?.length > 0 ? apiData1?.previousVehicles : null;
-
+    
+    const { data: driverPreviousVehicleData, loading: vehicledriverPreviousVehicleLoading } = useQuery(
+      GET_DRIVER_PREVIOUS_VEHICLE_LIST,
+      {
+        variables: {
+          getDriverPreviousVehicleId:id
+        },
+        errorPolicy: 'all',
+      }
+    );
+    console.log("driverPreviousVehicleData",driverPreviousVehicleData);
+    
   const { data: vehicleData, loading: vehicleLoading } = useQuery(
     GET_VEHICLE_LIST,
     {
@@ -405,7 +417,7 @@ const DriverDetails = (props: any) => {
                               <p className="tit-8">Current Vehicle Type</p>
                             </div>
                             <div className="col-8">
-                              {apiData1?.VehicleType?.lenght ? (
+                              {apiData1?.VehicleType?.length ? (
                                 apiData1?.VehicleType?.map(
                                   (item: any, index: any) => {
                                     return (

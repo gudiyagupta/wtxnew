@@ -125,6 +125,7 @@ query SearchMessages($chatId: String!) {
       media {
         url
         desc
+        type
       }
       readBy {
         buyer

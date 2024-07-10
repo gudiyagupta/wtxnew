@@ -52,8 +52,7 @@ interface Orders {
 function OrderList() {
   const router = useRouter();
   const { getfilterValue } = useOrder();
-  const sellerID = window?.localStorage?.getItem('userId') || null;
-
+  const sellerID = typeof window !== 'undefined' ? window?.localStorage?.getItem('userId') : null;
   const [currentSeller, setcurrentSeller] = useState<any>(sellerID);
   const [keyName, setKeyName] = useState('');
 
@@ -65,7 +64,7 @@ function OrderList() {
   const [searchParam, setSearchParam] = useState<string>();
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectFilter, setSelectFilter] = useState<any>('all');
-  
+
   const [sortingParam, setSortingParam] = useState<any>({
     direction: 'desc',
     field: 'createdAt',
@@ -188,6 +187,7 @@ function OrderList() {
       setIsLoading(false);
     }
   }, [error]);
+
 
   return (
     <div className="row ">

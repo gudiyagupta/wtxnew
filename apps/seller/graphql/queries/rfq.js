@@ -174,6 +174,12 @@ query GetOngoingDiscussionRFQList($sellerId: ID!, $filter: RFQFilter) {
         updatedAt
         userStatus
       }
+      attachments {
+        id
+        name
+        type
+        url
+      }
       buyerId
       buyerName
       createdAt

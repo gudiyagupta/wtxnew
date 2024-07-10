@@ -112,7 +112,7 @@ const ProfileControl = () => {
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
-                            {data?.getUser?.data?.phoneNo}
+                            {data?.getUser?.data?.phone}
                           </p>
                         </div>
                       </div>

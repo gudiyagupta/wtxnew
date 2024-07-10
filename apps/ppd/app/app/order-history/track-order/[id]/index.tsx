@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import cargo from '../../../../../assets/cargoVerified.png';
+// import cargo from '../../../../../assets/cargoVerified.png';
 import { GoogleMap, useLoadScript, Marker } from '@react-google-maps/api';
 // import React from "react";
 import Chart from 'chart.js/auto';
@@ -16,7 +16,10 @@ const labels = [
 // Create a linear gradient for the line color
 
 import { CategoryScale } from 'chart.js';
-import {TRACK_ORDER_HISTORY,SET_TEMPERATURE_ALERT} from "../../../../../graphql/mutation/query/index"
+// import {
+//   GET_BUYER_TRACK_ORDER,
+//   SET_TEMPERATURE_ALERT,
+// } from 'apps/buyer/graphql/queries';
 import { useMutation, useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import toast from 'react-hot-toast';
@@ -64,15 +67,15 @@ const TrackOrder = () => {
       cargoAlert: 1,
     },
   ]);
-  const [setAlert] = useMutation(SET_TEMPERATURE_ALERT);
-  const { data: trackData, loading } = useQuery(TRACK_ORDER_HISTORY, {
-    variables: {
-        trackOrderHistoryId: id,
-    },
-  });
-  const TrackOrderDetail = trackData?.getOrderTracking?.data;
+  // const [setAlert] = useMutation(SET_TEMPERATURE_ALERT);
+  // const { data: trackData, loading } = useQuery(GET_BUYER_TRACK_ORDER, {
+  //   variables: {
+  //     orderId: id,
+  //   },
+  // });
+  // const TrackOrderDetail = trackData?.getOrderTracking?.data;
 
-  console.log('TrackOrderDetail', TrackOrderDetail);
+  // console.log('TrackOrderDetail', TrackOrderDetail);
   const data = {
     labels: labels,
     datasets: [
@@ -106,7 +109,9 @@ const TrackOrder = () => {
     return <div>Loading maps</div>;
   }
   const getOrderStatus = () => {
-    switch (TrackOrderDetail?.orderStatus) {
+    // TrackOrderDetail?.orderStatus
+    const status:any = "OPEN"
+    switch (status) {
       case 'OPEN':
         return { name: 'Open', class: 'status_open' };
       case 'READY_FOR_PICKUP_SELLER':
@@ -127,32 +132,32 @@ const TrackOrder = () => {
         return;
     }
   };
-  const SetAlertHandler = async () => {
-    setisloading(true);
-    try {
-      const { data } = await setAlert({
-        variables: {
-          input: {
-            maxTemp: MaxTemp,
-            minTemp: MinTemp,
-            orderId: id,
-          },
-        },
-      });
-      if (data?.setAlert?.success) {
-        toast.success(data?.setAlert?.message);
-      } else {
-        toast.error(data?.setAlert?.message);
-      }
-      setisloading(false);
-    } catch (err: any) {
-      console.log(err);
-      toast.error(err.message);
-      setisloading(false);
-    }
-  };
+  // const SetAlertHandler = async () => {
+  //   setisloading(true);
+  //   try {
+  //     const { data } = await setAlert({
+  //       variables: {
+  //         input: {
+  //           maxTemp: MaxTemp,
+  //           minTemp: MinTemp,
+  //           orderId: id,
+  //         },
+  //       },
+  //     });
+  //     if (data?.setAlert?.success) {
+  //       toast.success(data?.setAlert?.message);
+  //     } else {
+  //       toast.error(data?.setAlert?.message);
+  //     }
+  //     setisloading(false);
+  //   } catch (err: any) {
+  //     console.log(err);
+  //     toast.error(err.message);
+  //     setisloading(false);
+  //   }
+  // };
   return (
-    <Spinner show={loading}>
+    <Spinner show={isloading}>
       <div className="container mt-4 mb-4 track-order-detail bg-white">
         <div className="h-100 pb-10">
           <div className="d-flex justify-content-between detail-top-box2 ms-2 px-3">
@@ -234,7 +239,7 @@ const TrackOrder = () => {
                       Temperature Monitoring
                     </h3>
                   </div>
-                  <div className="ps-3 mt-4 mb-4 d-flex gap-4">
+                  {/* <div className="ps-3 mt-4 mb-4 d-flex gap-4">
                     <div>
                       <h3 className="purchase-title ">Set Alert</h3>
                     </div>
@@ -285,7 +290,7 @@ const TrackOrder = () => {
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </div> */}
                 </div>
                 <div style={{ width: '100%', height: '210px' }}>
                   <Line data={data} />
@@ -339,12 +344,12 @@ const TrackOrder = () => {
                             <td>{product?.cargo}</td>
                             <td>{product?.threshold}</td>
                             <td>
-                              <img
+                              {/* <img
                                 src={cargo?.src}
                                 alt="tick"
                                 width={18}
                                 height={18}
-                              />
+                              /> */}
                               <span>
                                 {' '}
                                 {product?.cargoAlert === 1 ? 'Yes' : 'No'}
