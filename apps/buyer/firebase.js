@@ -2,7 +2,6 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, OAuthProvider } from 'firebase/auth'
 import { getMessaging, getToken } from "firebase/messaging";
-import { useEffect } from "react";
 
 
 const firebaseConfig = {
