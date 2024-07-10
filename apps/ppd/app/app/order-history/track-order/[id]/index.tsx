@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import cargo from '../../../../../assets/cargoVerified.png';
+// import cargo from '../../../../../assets/cargoVerified.png';
 import { GoogleMap, useLoadScript, Marker } from '@react-google-maps/api';
 // import React from "react";
 import Chart from 'chart.js/auto';
@@ -342,12 +342,12 @@ const TrackOrder = () => {
                             <td>{product?.cargo}</td>
                             <td>{product?.threshold}</td>
                             <td>
-                              <img
+                              {/* <img
                                 src={cargo?.src}
                                 alt="tick"
                                 width={18}
                                 height={18}
-                              />
+                              /> */}
                               <span>
                                 {' '}
                                 {product?.cargoAlert === 1 ? 'Yes' : 'No'}
