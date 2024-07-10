@@ -392,6 +392,7 @@ const Message = () => {
         variables: {
           chatId: selectedUser?.id,
           muteBuyer: mute,
+          mutePpd: false,
         },
       });
       if (!data?.muteChat?.success) {
