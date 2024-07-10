@@ -4,9 +4,13 @@ import { GraphQLQuery } from '@aws-amplify/api';
 import { API, Auth } from 'aws-amplify';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import messageIcon from '../../../ppd/assets/messageIcon.png'
+import messageIcon from '../../../ppd/assets/message-icon.svg'
+import notificationIcon from '../../../ppd/assets/message-icon.svg'
+
 import Message from './message';
 import { useRouter } from 'next/navigation';
+import { GET_MSG_UNREAD_COUNT } from 'apps/ppd/graphql/queries';
+import { useQuery } from '@apollo/client';
 
 const SellerController = () => {
     const [seller, setSeller] = useState<any>({})
@@ -14,6 +18,7 @@ const SellerController = () => {
     const [user,setUser] = useState<any>({})
     const router = useRouter();
 
+    const { data: unreadCount } = useQuery(GET_MSG_UNREAD_COUNT,{pollInterval:10000});
 
     // useEffect(() => {
     //     try {
@@ -92,13 +97,15 @@ const SellerController = () => {
                         data-bs-toggle="dropdown"
                         aria-expanded="false"
                     >
-                        <img src='https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-7nt53eowbn5.png' alt="bell" />
+                        <img src='https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-7nt53eowbn5.png' alt="bell" height={24} width={24}/>
                     </a>
                     <Link
                         href="/app/message"
                         aria-expanded="false"
+                        className='position-relative'
                     >
-                        <img className='messageIcon' src={messageIcon.src} alt="message" />
+                        <img className='messageIcon' src={messageIcon.src} alt="message" height={24}/>
+                        <div className='msg-count'>{unreadCount?.unreadCount?.total || 0}</div>
                     </Link>
                     <div className="dropdown-menu dropdown-menu-end p-0 nots-menu" style={{ boxShadow: "0px 4px 4px 0px #0000001A",height: "410px", width: "562px" }}>
                         <div className="border-top px-1 py-1">

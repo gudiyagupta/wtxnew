@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { AdminMenu } from '../../components/admin-menu/admin-menu';
 import SellerController from './seller-controller';
-import PublicHeader from '../../components/public-header/public-header';
 
 export default function RootLayout({
   children,
@@ -173,7 +172,7 @@ export default function RootLayout({
             </div>
           </nav>
           <main className="w-100">
-            <section className="container-fluid back-content" style={{ paddingTop: "60px", paddingBottom: "30px"}}>{children}</section>
+            <section className="container-fluid back-content" style={{ paddingTop: "60px", paddingBottom: "30px",height:'100vh'}}>{children}</section>
           </main>
         </div>
       </div>

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 
 import RecentIcon from '../../../assets/recentIcon.png';
-import { GET_DASHBOARD_STATS } from '../../../../ppd/graphql/queries';
+import { GET_DASHBOARD_STATS, GET_MSG_UNREAD_COUNT } from '../../../../ppd/graphql/queries';
 
 const Dashboard = () => {
   const router = useRouter();
@@ -69,56 +69,56 @@ const Dashboard = () => {
     <div className="mt-10">
       <div className="container">
         <div className="row">
-          <div className="col-12 col-md-4 col-lg-2 mb-4">
+          <div className="col-12 col-md-4 col-lg-3 mb-4">
             <div className="cardDiv">
-              <h2>{dashboardStatsData?.data?.rfqRequest || 0}</h2>
-              <p className="pt-3 text-dark">RFQ Requests</p>
+              <h2>{dashboardStatsData?.getDashboardData?.data?.rfqRequest || 0}</h2>
+              <p className="mb-0 text-dark">RFQ Requests</p>
             </div>
           </div>
-          <div className="col-12 col-md-4 col-lg-2 mb-4">
+          <div className="col-12 col-md-4 col-lg-3 mb-4">
             <div className="cardDiv">
-              <h2>{dashboardStatsData?.data?.poReceived || 12}</h2>
-              <p className="pt-3 text-dark">PO Received</p>
+              <h2>{dashboardStatsData?.getDashboardData?.data?.poReceived || 0}</h2>
+              <p className="mb-0 text-dark">PO Received</p>
             </div>
           </div>
-          <div className="col-12 col-md-4 col-lg-2 mb-4">
+          <div className="col-12 col-md-4 col-lg-3 mb-4">
             <div className="cardDiv">
               <h2>
                 $
-                {dashboardStatsData?.data?.totalEarnings
-                  ? dashboardStatsData?.data?.totalEarnings.toFixed(2)
+                {dashboardStatsData?.getDashboardData?.data?.totalEarnings
+                  ? dashboardStatsData?.getDashboardData?.data?.totalEarnings.toFixed(2)
                   : 0}
               </h2>
-              <p className="pt-3 text-dark">Earning</p>
+              <p className="mb-0 text-dark">Earning</p>
             </div>
           </div>
-          <div className="col-12 col-md-4 col-lg-2 mb-4">
+          <div className="col-12 col-md-4 col-lg-3 mb-4">
             <div className="cardDiv">
-              <h2>{dashboardStatsData?.data?.vehicles || 19}</h2>
-              <p className="pt-3 text-dark">Vehicles</p>
+              <h2>{dashboardStatsData?.getDashboardData?.data?.vehicles || 0}</h2>
+              <p className="mb-0 text-dark">Vehicles</p>
             </div>
           </div>
-          <div className="col-12 col-md-4 col-lg-2 mb-4">
+          <div className="col-12 col-md-4 col-lg-3 mb-4">
             <div className="cardDiv">
-              <h2>{dashboardStatsData?.data?.drivers || 0}</h2>
-              <p className="pt-3 text-dark">Drivers</p>
+              <h2>{dashboardStatsData?.getDashboardData?.data?.drivers || 0}</h2>
+              <p className="mb-0 text-dark">Drivers</p>
             </div>
           </div>
-          <div className="col-12 col-md-4 col-lg-2 mb-4">
+          {/* <div className="col-12 col-md-4 col-lg-2 mb-4">
             <div className="cardDiv">
               <h2>
                 $
-                {dashboardStatsData?.data?.expenses
-                  ? dashboardStatsData?.data?.expenses.toFixed(2)
+                {dashboardStatsData?.getDashboardData?.data?.expenses
+                  ? dashboardStatsData?.getDashboardData?.data?.expenses.toFixed(2)
                   : 0}
               </h2>
               <p className="pt-3 text-dark">Expenses</p>
             </div>
-          </div>
+          </div> */}
         </div>
 
         {/* Activities Section */}
-        <div className="mt-10">
+        {/* <div className="mt-10">
           <p className="fw-bold text-dark">Recent Activities</p>
           <div className="recentDiv">
             <div>
@@ -141,7 +141,7 @@ const Dashboard = () => {
               ))}
             </div>
           </div>
-        </div>
+        </div> */}
         {/* Activities Section */}
       </div>
     </div>

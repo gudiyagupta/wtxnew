@@ -113,7 +113,7 @@
   "tableColumn": [
     {
       "name": "PO ID",
-      "key": "po_id",
+      "key": "orderId",
       "status": true
     },
     {
@@ -127,18 +127,13 @@
       "status": true
     },
     {
-      "name": "Type",
-      "key": "type",
-      "status": true
-    },
-    {
       "name": "Payment Status",
-      "key": "payment_status",
+      "key": "transactionStatus",
       "status": true
     },
     {
       "name": "Created On",
-      "key": "createdOn",
+      "key": "createdAt",
       "status": true
     }
 ]
