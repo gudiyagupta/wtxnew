@@ -140,6 +140,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
     variables: {
       sellerId: currentSeller,
     },
+    skip: !currentSeller
   });
 
   const productListData = data?.getProductsBySellerId?.data;
@@ -149,6 +150,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
       sellerId: currentSeller,
       productId: productId,
     },
+    skip: !currentSeller
   });
 
   const { data: subCategoryData } = useQuery(GET_PRODUCT_SUB_CATEGORIES, {
@@ -156,6 +158,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
       sellerId: currentSeller,
       productId: productId,
     },
+    skip: !currentSeller
   });
 
   useEffect(() => {
@@ -227,6 +230,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
     variables: {
       sellerId: currentSeller,
     },
+    skip: !currentSeller
   });
 
   useEffect(() => {
@@ -481,6 +485,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
         sellerId: currentSeller,
         productId: productId,
       },
+      skip: !currentSeller
     }
   );
 

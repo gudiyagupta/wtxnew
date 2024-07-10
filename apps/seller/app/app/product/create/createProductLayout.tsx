@@ -535,9 +535,9 @@ const CreateProductLayout = () => {
   const { data: getProductDetails } = useQuery(GET_PRODUCT_DETAILS, {
     variables: {
       sellerId: currentSellerId,
-      // sellerId: 'aec26a40-2d02-4bbd-9623-0966bd67c336',
       productId: id,
     },
+    skip: !currentSellerId || !id
   });
 
   const { data: productCategoryData } = useQuery(GET_PRODUCT_CATEGORY, {
@@ -565,6 +565,7 @@ const CreateProductLayout = () => {
       variables: {
         sellerId: currentSellerId,
       },
+      skip: !currentSellerId
     }
   );
 

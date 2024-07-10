@@ -109,6 +109,7 @@ const AcceptedRfqViewQuote = (props: any) => {
     variables: {
       sellerId: currentSeller,
     },
+    skip: !currentSeller
   });
 
   useEffect(() => {
