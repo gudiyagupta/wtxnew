@@ -6,6 +6,7 @@ import transactionData from '../../../data/transactions.json';
 import Link from 'next/link';
 import { useQuery } from '@apollo/client';
 import {  GET_TRANSACTION_DATA } from 'apps/ppd/graphql/queries';
+import moment from 'moment';
 
 const RFQ = () => {
   const [open, setOpen] = useState<boolean>(false);
@@ -24,7 +25,7 @@ const RFQ = () => {
     <div className="table-tabs rounded poContainer">
       <div className="mt-5 p-4">
         <h3>Transactions</h3>
-        <select
+        {/* <select
           className="form-select cm-custom-select rounded w-15 mt-4"
           aria-label="Transaction type"
           onChange={(e: any) => setSelectValue(e.target.value)}
@@ -33,7 +34,7 @@ const RFQ = () => {
           <option value="All">All</option>
           <option value="Debit">Debit</option>
           <option value="Credit">Credit</option>
-        </select>
+        </select> */}
 
         <div className="card-body mt-8">
           <div className="table-responsive">
@@ -50,13 +51,13 @@ const RFQ = () => {
                 </tr>
               </thead>
               <tbody>
-                {filteredResults.map((transaction: any, index: number) => (
-                  <>
+                {data?.getTransactions?.items?.length ? data?.getTransactions?.items?.map((transaction: any, index: number) => (
+                 
                     <tr key={index}>
-                      <td key={index}>
-                        <div className="d-flex" key={index}>
-                          {transaction?.po_id}
-                          {transaction?.id_Type === 'Seller' ? (
+                      <td>
+                       
+                          {transaction?.orderId}
+                          {/* {transaction?.id_Type === 'Seller' ? (
                             <p className="ps-3 transaction-type">
                               {transaction?.id_Type}
                             </p>
@@ -68,29 +69,28 @@ const RFQ = () => {
                                 {transaction?.id_Type}
                               </p>
                             </Link>
-                          )}
-                        </div>
+                          )} */}
                       </td>
 
-                      <td>{transaction?.amount}</td>
+                      <td>$ {transaction?.amount}</td>
                       <td>{transaction?.currency}</td>
-                      <td>{transaction?.type}</td>
+                      {/* <td>{transaction?.type}</td> */}
                       <td>
                         <span
                           className="clickable"
                           onClick={(e) => {
                             e.stopPropagation();
                             setOpen(true);
-                            setPoId(transaction?.po_id);
+                            setPoId(transaction?.orderId);
                           }}
                         >
-                          {transaction?.payment_status}
+                          {transaction?.transactionStatus}
                         </span>
                       </td>
-                      <td>{transaction?.createdOn}</td>
+                      <td>{moment(transaction?.createdAt).format("MM-DD-YYYY")}</td>
                     </tr>
-                  </>
-                ))}
+                 
+                )) : <tr><td colSpan={4}>No transaction found</td></tr>}
               </tbody>
             </table>
           </div>

@@ -976,17 +976,27 @@ export const GET_DASHBOARD_STATS = gql`
 `;
 
 export const GET_TRANSACTION_DATA = gql`
-query getTransactions {
-  getTransactions {
-    data {
+query GetTransactions($transactionStatus: PaymentStatusKey) {
+  getTransactions(transactionStatus: $transactionStatus) {
+    items {
       amount
-      account_owner
-      transaction_type
-      account_id
-      datetime
-      date
-      iso_currency_code
+      createdAt
+      currency
+      orderId
+      transactionStatus
     }
+    message
+    success
+  }
+}
+`
+
+export const GET_MSG_UNREAD_COUNT = gql`
+query UnreadCount {
+  unreadCount {
+    message
+    success
+    total
   }
 }
 `

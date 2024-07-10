@@ -33,6 +33,8 @@ const RFQDetails = (props: any) => {
   const [edit, setEdit] = useState<boolean>(false);
   const [overAllPrice, setOverallPrice] = useState<any>(0);
   const [estimateTime, setEstimateTime] = useState<any>(0);
+  const [overAllPriceOpenRFQ, setOverallPriceOpenRFQ] = useState<any>(0);
+  const [estimateTimeOpenRFQ, setEstimateTimeOpenRFQ] = useState<any>(0);
   const [UpdatedEstimateTime, setUpdatedEstimateTime] = useState<any>(0);
   const [UpdateAdditionalData, setUpdateAdditionalData] = useState<any>(0);
 
@@ -127,13 +129,20 @@ const RFQDetails = (props: any) => {
   };
   const acceptRFQHandler = async () => {
     setisLoading(true);
+    if(overAllPriceOpenRFQ === 0 || overAllPriceOpenRFQ === ''){
+      toast.error('Please add over all estimated price.')
+      return
+    }else if(estimateTimeOpenRFQ === 0 || estimateTimeOpenRFQ === ''){
+      toast.error('Please add estimated delivery time (Days).')
+      return
+    }
     try {
       const { data: successRfq } = await sendQuotation({
         variables: {
           input: {
-            overallPrice: Number(overAllPrice),
+            overallPrice: Number(overAllPriceOpenRFQ),
             openRFQPPDId: data?.getRfqViewDetail?.data?.id,
-            estimatedDeliveryTime: [Number(estimateTime)],
+            estimatedDeliveryTime: [Number(estimateTimeOpenRFQ)],
             additionalNotes: additionalData,
           },
         },
@@ -205,7 +214,7 @@ const RFQDetails = (props: any) => {
                     style={{
                       fontSize: '25px',
                       marginRight: '10px',
-                      color: '010101',
+                      color: '#010101',
                     }}
                     aria-hidden="true"
                     onClick={() => router.back()}
@@ -792,23 +801,16 @@ const RFQDetails = (props: any) => {
                   <div className="row">
                     <div className="col-md-5 col-xs-12">
                       <div className="mb-3">
-                        <label
-                          htmlFor="exampleFormControlInput1"
-                          className="form-label"
-                        >
-                          Over all Estimated Price
-                        </label>
+                      <h6 className="fw-bold">Over all Estimated Price</h6>
                         <input
                           type="text"
                           className="form-control form-control-input"
                           id="exampleFormControlInput1"
-                          value={overAllPrice}
-                          onChange={(e) => setOverallPrice(e.target.value)}
+                          onChange={(e) => setOverallPriceOpenRFQ(e.target.value)}
                         />
                       </div>
-                      <p className="fs-5 text-dark fw-bold">
-                        Estimated Delivery Time (Days)
-                      </p>
+                      <h6 className="fw-bold">Estimated Delivery Time (Days)</h6>
+                     
                       {/* <div className="mb-3">
                         <label
                           htmlFor="exampleFormControlInput1"
@@ -840,18 +842,11 @@ const RFQDetails = (props: any) => {
                       </div> */}
 
                       <div className="mb-3">
-                        <label
-                          htmlFor="exampleFormControlInput1"
-                          className="form-label"
-                        >
-                          {/* For Address 3 */}
-                        </label>
                         <input
                           type="text"
                           className="form-control form-control-input"
                           id="exampleFormControlInput1"
-                          value={estimateTime}
-                          onChange={(e) => setEstimateTime(e.target.value)}
+                          onChange={(e) => setEstimateTimeOpenRFQ(e.target.value)}
                         />
                       </div>
                     </div>

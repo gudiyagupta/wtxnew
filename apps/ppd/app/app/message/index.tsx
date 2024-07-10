@@ -342,8 +342,8 @@ const Message = () => {
       const { data } = await muteChat({
         variables: {
           chatId: selectedUser?.id,
-          muteSeller: selectedUser?.buyerId ? mute : false,
-          mutePpd: selectedUser?.ppdId ? mute : false,
+          muteSeller: selectedUser?.sellerId ? mute : false,
+          muteBuyer: selectedUser?.buyerId ? mute : false,
         },
       });
       if (!data?.muteChat?.success) {
@@ -358,7 +358,7 @@ const Message = () => {
   };
 
   // Delete chat api call
-  const deleteChatHandler = async () => {
+  /*const deleteChatHandler = async () => {
     try {
       const { data } = await deleteChat({
         variables: {
@@ -374,7 +374,7 @@ const Message = () => {
     } catch (err: any) {
       console.log(err.message);
     }
-  };
+  };*/
 
   // Create chat api call
   const createChatHandler = async () => {
@@ -516,7 +516,6 @@ const Message = () => {
 
   // Function to search chat data based on receiverUser.fullName
   function searchChats(query: any) {
-    console.log('i m reached');
     if (searchType === 'chat')
       return chatList.filter(
         (chat: any) =>
@@ -823,13 +822,13 @@ const Message = () => {
                                           {(selectedUser?.ppdId &&
                                             selectedUser?.muted?.ppd) ||
                                           (selectedUser?.buyerId &&
-                                            selectedUser?.muted?.seller)
+                                            selectedUser?.muted?.buyer)
                                             ? 'Unmute User'
                                             : 'Mute User'}
                                         </p>
                                       </a>
                                     </li>
-                                    <li>
+                                    {/* <li>
                                       <a
                                         className="dropdown-item"
                                         onClick={() => deleteChatHandler()}
@@ -838,7 +837,7 @@ const Message = () => {
                                           Delete Chat
                                         </p>
                                       </a>
-                                    </li>
+                                    </li> */}
                                   </ul>
                                 </div>
                               </button>
