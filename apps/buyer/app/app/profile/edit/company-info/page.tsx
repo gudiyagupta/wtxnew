@@ -500,6 +500,7 @@ export default function RegisterControl() {
                             disabled={!values?.address?.state?.length}
                             // required
                           >
+                            {console.log("cities",cities)}
                             <option value="">Select City</option>
                             {cities?.map((item: any) => (
                               <option key={item?.id} value={item}>

@@ -412,43 +412,8 @@ const BuyerProfile = () => {
                             </div>
                             <div className="col-8">
                               <p className="tit-7">
-                                {buyerData?.address?.addressLine1
-                                  ? `${buyerData?.address?.addressLine1} ${
-                                      buyerData?.address?.addressLine2
-                                        ? buyerData?.address?.addressLine2
-                                        : ''
-                                    } ${
-                                      buyerData?.address?.country ? ', ' : ''
-                                    } ${
-                                      buyerData?.address?.country
-                                        ? countriesAndStates?.filter(
-                                            (item: any) =>
-                                              item.name ===
-                                              buyerData?.address?.country
-                                          )[0]?.name
-                                        : ''
-                                    } ${
-                                      buyerData?.address?.state ? ', ' : ''
-                                    } ${
-                                      buyerData?.address?.country
-                                        ? countriesAndStates
-                                            ?.filter(
-                                              (item: any) =>
-                                                item.name ===
-                                                buyerData?.address?.country
-                                            )[0]
-                                            ?.states?.filter(
-                                              (item: any) =>
-                                                item.name ===
-                                                buyerData?.address?.state
-                                            )[0]?.name
-                                        : ''
-                                    } ${
-                                      buyerData?.address?.city
-                                        ? ', ' + buyerData?.address?.city
-                                        : ''
-                                    }`
-                                  : 'N/A'}{' '}
+
+                             {` ${buyerData?.address?.addressLine1 ?? ''} ${buyerData?.address?.addressLine2 ?? ''}, ${buyerData?.address?.city ?? ''}, ${buyerData?.address?.state ?? ''}, ${buyerData?.address?.zipCode ?? ''}, ${buyerData?.address?.country ?? ''}`}
                               </p>
                             </div>
                           </div>
@@ -495,7 +460,7 @@ const BuyerProfile = () => {
             }}
             successHandler={() => {
               refetchBankList();
-              setBankListOpen(false)
+              setBankListOpen(false);
             }}
             selectedBank={selectedBank}
             setSelectedBank={setSelectedBank}
