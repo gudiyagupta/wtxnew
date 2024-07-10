@@ -22,7 +22,13 @@ const RFQ = () => {
   const router = useRouter();
   const [viewDetails, setViewDetails] = useState(false);
   const [viewPPDDetails, setViewPPDDetails] = useState(false);
-  const [searchParam, setSearchParam] = useState<string>('');
+  const [RiasedsearchParam, setRisedSearchParam] = useState<string>('');
+  const [OngoingsearchParam, setOngoingSearchParam] = useState<string>('');
+  const [CancelsearchParam, setCancelSearchParam] = useState<string>('');
+  const [SellerAccepredsearchParam, setSellerAccepredSearchParam] =
+    useState<string>('');
+  const [PpdAccepredsearchParam, setAccepredPPDSearchParam] =
+    useState<string>('');
   const [selctedTabIndex, setSelctedTabIndex] = useState('0');
   const [selectedAcceptedTab, setSelectedAcceptedTab] = useState('0');
   const [RaisedFilter, SetRaisedFilter] = useState<any>({
@@ -115,7 +121,40 @@ const RFQ = () => {
     setSelctedTabIndex(getTabIndex);
     setSelectedAcceptedTab(acceptedIndex);
   }, [options, selectedAcceptedTab]);
+  console.log('RiasedsearchParam', RiasedsearchParam);
+  console.log('OngoingsearchParam', OngoingsearchParam);
+  useEffect(() => {
+    if (selctedTabIndex === '0') {
+      setAccepredPPDSearchParam('');
+      setOngoingSearchParam('');
+      setSellerAccepredSearchParam('');
+      setCancelSearchParam('');
+    } else if (selctedTabIndex === '1') {
+      setAccepredPPDSearchParam('');
+      setRisedSearchParam('');
+      setSellerAccepredSearchParam('');
+      setCancelSearchParam('');
+    } else if (selctedTabIndex === '2') {
+      if (selectedAcceptedTab === '0') {
+        setAccepredPPDSearchParam('');
+        setRisedSearchParam('');
 
+        setOngoingSearchParam('');
+        setCancelSearchParam('');
+      } else {
+        setSellerAccepredSearchParam('');
+        setRisedSearchParam('');
+
+        setOngoingSearchParam('');
+        setCancelSearchParam('');
+      }
+    } else {
+      setAccepredPPDSearchParam('');
+      setOngoingSearchParam('');
+      setSellerAccepredSearchParam('');
+      SetRaisedFilter('');
+    }
+  }, [selctedTabIndex, selectedAcceptedTab]);
   return (
     <div className="table-tabs rounded poContainer custom-tab-container">
       <Tabs
@@ -133,9 +172,32 @@ const RFQ = () => {
               onFilter={() => {
                 setOpen(!open);
               }}
-              searchPlaceholder="Search"
+              searchPlaceholder="Search By Prodcut Name"
+              SearchValue={
+                selctedTabIndex === '0'
+                  ? RiasedsearchParam
+                  : selctedTabIndex === '1'
+                  ? OngoingsearchParam
+                  : selctedTabIndex === '2' && selectedAcceptedTab === '0'
+                  ? SellerAccepredsearchParam
+                  : selctedTabIndex === '2' && selectedAcceptedTab === '1'
+                  ? PpdAccepredsearchParam
+                  : selctedTabIndex === '3'
+                  ? CancelsearchParam
+                  : ''
+              }
               onChange={(e: any) => {
-                setSearchParam(e.target.value);
+                selctedTabIndex === '0'
+                  ? setRisedSearchParam(e.target.value)
+                  : selctedTabIndex === '1'
+                  ? setOngoingSearchParam(e.target.value)
+                  : selctedTabIndex === '2' && selectedAcceptedTab === '0'
+                  ? setSellerAccepredSearchParam(e.target.value)
+                  : selctedTabIndex === '2' && selectedAcceptedTab === '1'
+                  ? setAccepredPPDSearchParam(e.target.value)
+                  : selctedTabIndex === '3'
+                  ? setCancelSearchParam(e.target.value)
+                  : '';
               }}
               // handleChange={(e: any) => setSelectFilter(e.target.value)}
             />
@@ -151,7 +213,10 @@ const RFQ = () => {
         </div>
         {(options[0]?.status || selctedTabIndex === '0') && (
           <>
-            <RaisedRFQ RaisedFilter={RaisedFilter} />
+            <RaisedRFQ
+              RaisedFilter={RaisedFilter}
+              RiasedsearchParam={RiasedsearchParam}
+            />
           </>
         )}
         {(options[1]?.status || selctedTabIndex === '1') && (
@@ -160,6 +225,7 @@ const RFQ = () => {
               OngoingFilter={OngoingFilter}
               viewDetails={viewDetails}
               setViewDetails={setViewDetails}
+              OngoingsearchParam={OngoingsearchParam}
             />
           </>
         )}
@@ -193,6 +259,8 @@ const RFQ = () => {
               {selectedAcceptedTab === '0' && (
                 <AcceptedActionNeeded
                   acceptedsellerfilter={acceptedsellerfilter}
+                  SellerAccepredsearchParam={SellerAccepredsearchParam}
+
                 />
               )}
               {selectedAcceptedTab === '1' && (
@@ -200,13 +268,17 @@ const RFQ = () => {
                   acceptedPpdfilter={acceptedPpdfilter}
                   viewDetails={viewPPDDetails}
                   setViewDetails={setViewPPDDetails}
+                  PpdAccepredsearchParam={PpdAccepredsearchParam}
                 />
               )}
             </div>
           </div>
         )}
         {(options[3]?.status || selctedTabIndex === '3') && (
-          <CancelledRFQ CancelledFilter={CancelledFilter}  searchParam={searchParam} setSearchParam={setSearchParam}/>
+          <CancelledRFQ
+            CancelledFilter={CancelledFilter}
+            CancelsearchParam={CancelsearchParam}
+          />
         )}
         {open && (options[3]?.status || selctedTabIndex === '3') ? (
           // Cancelled tab filter

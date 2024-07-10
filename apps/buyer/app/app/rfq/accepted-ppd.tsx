@@ -12,14 +12,24 @@ import {
   BUYER_GET_RFQ_LIST,
   GET_RFQ_PPD_QUOTE_DETAIL,
 } from '../../../graphql/queries';
+import PaginatedItems from 'apps/buyer/components/pagination/pagination';
 
 const AcceptedPPD = (props: any) => {
-  const { acceptedPpdfilter, viewDetails, setViewDetails } = props;
+  const {
+    acceptedPpdfilter,
+    viewDetails,
+    setViewDetails,
+    PpdAccepredsearchParam,
+  } = props;
   const [ppoId, setPpoId] = useState('');
   const [QuoteID, setQuoteId] = useState('');
+  const [SearchLoading, setsearchloading] = useState<boolean>(true);
+  const [itemOffset, setItemOffset] = useState<number>(0);
+  const [itemsPerPage] = useState(5); // Set the number of items per page
 
   const router = useRouter();
-  const [data, setData] = useState([]);
+  const [ppdAccepredDataList, setppdAccepredDataList] = useState([]);
+
   const { loading, data: RaisedData } = useQuery(BUYER_GET_RFQ_LIST, {
     variables: {
       input: acceptedPpdfilter,
@@ -60,164 +70,316 @@ const AcceptedPPD = (props: any) => {
 
   const RaisedProduct = RaisedData?.searchRFQ?.items;
   const getRaisedList = () => {
-    const list = RaisedProduct?.map((item: any) => {
-      if (item?.ppdRFQId || item?.ppdPoId) {
-        return {
-          successText: item?.updateType,
-          title: 'PO ID:',
-          title_value: `# ${item?.sellerPoId}`,
-          subtitle1: item?.quote?.productName || 'N/A',
-          items: item?.openRFQ
-            ? [
-                {
-                  key: 'Sourcing Quantity: ',
-                  value: `${item?.quantity} ${item?.unit}`,
-                  index: 0,
-                },
+    setsearchloading(true);
+    try {
+      if (RaisedProduct) {
+        if (PpdAccepredsearchParam === '') {
+          const list = RaisedProduct?.map((item: any) => {
+            if (item?.ppdRFQId || item?.ppdPoId) {
+              return {
+                successText: item?.updateType,
+                title: 'PO ID:',
+                title_value: `# ${item?.sellerPoId}`,
+                subtitle1: item?.quote?.productName || 'N/A',
+                items: item?.openRFQ
+                  ? [
+                      {
+                        key: 'Sourcing Quantity: ',
+                        value: `${item?.quantity} ${item?.unit}`,
+                        index: 0,
+                      },
 
-                {
-                  key: 'Posted on: ',
-                  value: moment(item?.createdAt)
-                    .local()
-                    .format('D-MMM-YY, HH:mm')
-                    .toString(),
-                  index: 1,
-                },
-              ]
-            : [
-                {
-                  key: 'Sourcing Quantity: ',
-                  value: `${item?.quantity} ${item?.unit}`,
-                  index: 0,
-                },
-                {
-                  key: 'Seller Name: ',
-                  value: item?.sellerName || 'N/A',
-                  index: 0,
-                },
-                {
-                  key: 'Posted on: ',
-                  value: moment(item?.createdAt)
-                    .local()
-                    .format('D-MMM-YY, HH:mm')
-                    .toString(),
-                  index: 1,
-                },
-                {
-                  key: 'Overall Estimated Amount: ',
-                  value: `$ ${Math.round(item?.quote?.overallPrice)}`,
-                  index: 1,
-                },
-              ],
-          actions: [
-            !(item.ppdRFQId && !item?.ppdPoId)
-              ? {
-                  type: 'outlined',
-                  name: 'Message',
-                  handler: () => {
-                    // Handler function for the Message action when item.openRFQ is true
-                    if (item?.ppdRFQId) {
-                      setPpoId(item?.ppdRFQId);
-                      setQuoteId(item?.quote?.id);
-                    } else {
-                      toast.error('No PPD Exist!');
-                    }
+                      {
+                        key: 'Posted on: ',
+                        value: moment(item?.createdAt)
+                          .local()
+                          .format('D-MMM-YY, HH:mm')
+                          .toString(),
+                        index: 1,
+                      },
+                    ]
+                  : [
+                      {
+                        key: 'Sourcing Quantity: ',
+                        value: `${item?.quantity} ${item?.unit}`,
+                        index: 0,
+                      },
+                      {
+                        key: 'Seller Name: ',
+                        value: item?.sellerName || 'N/A',
+                        index: 0,
+                      },
+                      {
+                        key: 'Posted on: ',
+                        value: moment(item?.createdAt)
+                          .local()
+                          .format('D-MMM-YY, HH:mm')
+                          .toString(),
+                        index: 1,
+                      },
+                      {
+                        key: 'Overall Estimated Amount: ',
+                        value: `$ ${Math.round(item?.quote?.overallPrice)}`,
+                        index: 1,
+                      },
+                    ],
+                actions: [
+                  !(item.ppdRFQId && !item?.ppdPoId)
+                    ? {
+                        type: 'outlined',
+                        name: 'Message',
+                        handler: () => {
+                          // Handler function for the Message action when item.openRFQ is true
+                          if (item?.ppdRFQId) {
+                            setPpoId(item?.ppdRFQId);
+                            setQuoteId(item?.quote?.id);
+                          } else {
+                            toast.error('No PPD Exist!');
+                          }
+                        },
+                      }
+                    : null,
+                  {
+                    type: 'outlined',
+                    name: 'View Details',
+                    handler: () => {
+                      item?.ppdRFQId && !item?.ppdPoId
+                        ? router.push(
+                            `/app/rfq/view-details/accepted/ppd/raised/${item?.ppdRFQId}`
+                          )
+                        : item?.ppdRFQId && item?.ppdPoId
+                        ? router.push(
+                            `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                          )
+                        : item?.ppdPoId
+                        ? router.push(
+                            `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                          )
+                        : '';
+                    },
                   },
-                }
-              : null,
-            {
-              type: 'outlined',
-              name: 'View Details',
-              handler: () => {
-                item?.ppdRFQId && !item?.ppdPoId
-                  ? router.push(
-                      `/app/rfq/view-details/accepted/ppd/raised/${item?.ppdRFQId}`
-                    )
-                  : item?.ppdRFQId && item?.ppdPoId
-                  ? router.push(
-                      `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
-                    )
-                  : item?.ppdPoId
-                  ? router.push(
-                      `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
-                    )
-                  : '';
-              },
-            },
-          ],
+                ],
 
-          labels: [
-            {
-              name: item?.openRFQ ? 'Open RFQ' : 'Invited RFQ',
-              type: 'basic',
-            },
-            {
-              name: 'Seller',
-              type: 'basic',
-            },
-            {
-              name: 'Seller PO Received',
-              type: 'basic',
-            },
-            item?.ppdRFQId && {
-              name: 'PPD RFQ Raised',
-              type: 'basic',
-            },
-            item?.ppdPoId && {
-              name: 'PPD PO Received',
-              type: 'basic',
-            },
-          ],
-        };
+                labels: [
+                  {
+                    name: item?.openRFQ ? 'Open RFQ' : 'Invited RFQ',
+                    type: 'basic',
+                  },
+                  {
+                    name: 'Seller',
+                    type: 'basic',
+                  },
+                  {
+                    name: 'Seller PO Received',
+                    type: 'basic',
+                  },
+                  item?.ppdRFQId && {
+                    name: 'PPD RFQ Raised',
+                    type: 'basic',
+                  },
+                  item?.ppdPoId && {
+                    name: 'PPD PO Received',
+                    type: 'basic',
+                  },
+                ],
+              };
+            }
+            return null;
+          }).filter((item: any) => item !== null);
+          setsearchloading(false);
+          setppdAccepredDataList(list);
+        } else {
+          const filtered = RaisedProduct?.filter((product: any) => {
+            return product.productName
+              .toLowerCase()
+              .includes(PpdAccepredsearchParam.toLowerCase());
+          });
+          const FilteredData = filtered
+            ?.map((item: any) => {
+              if (item?.ppdRFQId || item?.ppdPoId) {
+                return {
+                  successText: item?.updateType,
+                  title: 'PO ID:',
+                  title_value: `# ${item?.sellerPoId}`,
+                  subtitle1: item?.quote?.productName || 'N/A',
+                  items: item?.openRFQ
+                    ? [
+                        {
+                          key: 'Sourcing Quantity: ',
+                          value: `${item?.quantity} ${item?.unit}`,
+                          index: 0,
+                        },
+
+                        {
+                          key: 'Posted on: ',
+                          value: moment(item?.createdAt)
+                            .local()
+                            .format('D-MMM-YY, HH:mm')
+                            .toString(),
+                          index: 1,
+                        },
+                      ]
+                    : [
+                        {
+                          key: 'Sourcing Quantity: ',
+                          value: `${item?.quantity} ${item?.unit}`,
+                          index: 0,
+                        },
+                        {
+                          key: 'Seller Name: ',
+                          value: item?.sellerName || 'N/A',
+                          index: 0,
+                        },
+                        {
+                          key: 'Posted on: ',
+                          value: moment(item?.createdAt)
+                            .local()
+                            .format('D-MMM-YY, HH:mm')
+                            .toString(),
+                          index: 1,
+                        },
+                        {
+                          key: 'Overall Estimated Amount: ',
+                          value: `$ ${Math.round(item?.quote?.overallPrice)}`,
+                          index: 1,
+                        },
+                      ],
+                  actions: [
+                    !(item.ppdRFQId && !item?.ppdPoId)
+                      ? {
+                          type: 'outlined',
+                          name: 'Message',
+                          handler: () => {
+                            // Handler function for the Message action when item.openRFQ is true
+                            if (item?.ppdRFQId) {
+                              setPpoId(item?.ppdRFQId);
+                              setQuoteId(item?.quote?.id);
+                            } else {
+                              toast.error('No PPD Exist!');
+                            }
+                          },
+                        }
+                      : null,
+                    {
+                      type: 'outlined',
+                      name: 'View Details',
+                      handler: () => {
+                        item?.ppdRFQId && !item?.ppdPoId
+                          ? router.push(
+                              `/app/rfq/view-details/accepted/ppd/raised/${item?.ppdRFQId}`
+                            )
+                          : item?.ppdRFQId && item?.ppdPoId
+                          ? router.push(
+                              `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                            )
+                          : item?.ppdPoId
+                          ? router.push(
+                              `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                            )
+                          : '';
+                      },
+                    },
+                  ],
+
+                  labels: [
+                    {
+                      name: item?.openRFQ ? 'Open RFQ' : 'Invited RFQ',
+                      type: 'basic',
+                    },
+                    {
+                      name: 'Seller',
+                      type: 'basic',
+                    },
+                    {
+                      name: 'Seller PO Received',
+                      type: 'basic',
+                    },
+                    item?.ppdRFQId && {
+                      name: 'PPD RFQ Raised',
+                      type: 'basic',
+                    },
+                    item?.ppdPoId && {
+                      name: 'PPD PO Received',
+                      type: 'basic',
+                    },
+                  ],
+                };
+              }
+              return null;
+            })
+            .filter((item: any) => item !== null);
+          setsearchloading(false);
+          setppdAccepredDataList(FilteredData);
+        }
       }
-      return null;
-    }).filter((item: any) => item !== null);
-
-    setData(list);
+    } catch (error) {
+      console.log(error);
+      setsearchloading(false);
+    }
   };
   useEffect(() => {
-    getRaisedList();
-  }, [RaisedProduct, acceptedPpdfilter]);
+    if (RaisedProduct) {
+      const timer = setTimeout(() => {
+        getRaisedList();
+      }, 250);
+      return () => clearTimeout(timer);
+    }
+  }, [PpdAccepredsearchParam, acceptedPpdfilter, RaisedProduct]);
+  const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentItems = ppdAccepredDataList.slice(
+    indexOfFirstItem,
+    indexOfLastItem
+  );
   return (
-    <Spinner show={loading}>
-      <div className="">
-        <div className="container rfq-container1 p-0 m-0">
-          {viewDetails && (
-            <div className="d-flex justify-content-between detail-top-box2 ms-2 border-0">
-              <div
-                className="d-flex align-items-center cursor-pointer back-arrow-container"
-                onClick={() => setViewDetails(false)}
-              >
-                <i
-                  className="fa fa-angle-left back-arrow"
-                  style={{
-                    fontSize: '25px',
-                    marginRight: '10px',
-                    color: '010101',
-                  }}
-                  aria-hidden="true"
-                ></i>
-                <h5 className="back-button m-0">Details</h5>
+    <>
+      <Spinner show={loading || SearchLoading}>
+        <div className="">
+          <div className="container rfq-container1 p-0 m-0">
+            {viewDetails && (
+              <div className="d-flex justify-content-between detail-top-box2 ms-2 border-0">
+                <div
+                  className="d-flex align-items-center cursor-pointer back-arrow-container"
+                  onClick={() => setViewDetails(false)}
+                >
+                  <i
+                    className="fa fa-angle-left back-arrow"
+                    style={{
+                      fontSize: '25px',
+                      marginRight: '10px',
+                      color: '010101',
+                    }}
+                    aria-hidden="true"
+                  ></i>
+                  <h5 className="back-button m-0">Details</h5>
+                </div>
               </div>
-            </div>
-          )}
-          {!viewDetails && data?.length !== 0 ? (
-            data?.map((item) => (
-              <RFQCard
-                data={item}
-                type="open"
-                key={item}
-                onView={() => router.push('/app/rfq-details/open-rfq')}
-              />
-            ))
-          ) : (
-            <div className="d-flex align-items-center justify-content-center py-10">
-              <p className="f-16">No Data To Display</p>
-            </div>
-          )}
+            )}
+            {!viewDetails && currentItems?.length !== 0 ? (
+              currentItems?.map((item: any) => (
+                <RFQCard
+                  data={item}
+                  type="open"
+                  key={item}
+                  onView={() => router.push('/app/rfq-details/open-rfq')}
+                />
+              ))
+            ) : (
+              <div className="d-flex align-items-center justify-content-center py-10">
+                <p className="f-16">No Data To Display</p>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
-    </Spinner>
+      </Spinner>
+      <br />
+      <PaginatedItems
+        itemsPerPage={itemsPerPage}
+        items={ppdAccepredDataList}
+        setItemOffset={setItemOffset}
+        itemOffset={itemOffset}
+      />
+    </>
   );
 };
 

@@ -15,6 +15,7 @@ export interface TableHeaderProps {
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
   isCalendar: boolean;
   selctedTabIndex: number | string;
+  SearchValue:string;
 }
 
 export function TableHeader(props: any) {
@@ -54,6 +55,7 @@ export function TableHeader(props: any) {
                   placeholder={props.searchPlaceholder}
                   aria-label="Search"
                   onChange={handleOnChange}
+                  value={props?.SearchValue}
                 />
                 <Image src="/data/Search.png" className='search-icon' alt="search" width={16} height={16} />
                 </div>
