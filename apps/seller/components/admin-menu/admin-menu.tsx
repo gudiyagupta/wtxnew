@@ -86,7 +86,7 @@ export function AdminMenu() {
           </a>
         </li>
        </div> */}
-        <LogoutBtn />
+        {/* <LogoutBtn /> */}
       </ul>
     </div>
   );
