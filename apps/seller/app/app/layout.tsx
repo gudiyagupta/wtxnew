@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { AdminMenu } from '../../components/admin-menu/admin-menu';
 import SellerController from './seller-controller';
-import PublicHeader from '../../components/public-header/public-header';
 
 export default function RootLayout({
   children,
