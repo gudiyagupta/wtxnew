@@ -95,6 +95,7 @@ const Message = () => {
     },
     skip: !selectedUser?.id,
   });
+  console.log("selectedUser",selectedUser)
   const { data: poData, loading: poLoader } = useQuery(MENTION_PO, {
     variables: {
       chatId: selectedUser?.id,

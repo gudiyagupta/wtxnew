@@ -42,7 +42,7 @@ export default function Id({ params }: Props) {
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
-  const [isComponentVisible, setIsComponentVisible] = useState(false);
+  const [isComponentVisible, setIsComponentVisible] = useState(true);
   let toastId: any;
 
   const RfqId: any = params?.id;
@@ -828,6 +828,7 @@ export default function Id({ params }: Props) {
           show={show}
           setShow={setShow}
           onClose={() => setIsComponentVisible(false)}
+          
         />
       )}
     </>

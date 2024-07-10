@@ -436,3 +436,15 @@ mutation UpdateOrderStatus($poId: String!) {
   }
 }
 `
+export const CheckOrderStatus=gql`
+query OrderStatusCheck($orderId: String!, $orderStatus: OrderStatus!) {
+  orderStatusCheck(orderId: $orderId, orderStatus: $orderStatus) {
+    data {
+      isVerified
+      orderStatus
+    }
+    message
+    success
+  }
+}
+`

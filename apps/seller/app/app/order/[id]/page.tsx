@@ -12,6 +12,7 @@ import {
   GET_ORDER_DETAIL,
   GENERATE_RQ_CODE_SELLER,
   UPDATE_ORDER_STATUS,
+  CheckOrderStatus,
 } from '../../../../graphql/queries/order';
 import { useMutation, useQuery } from '@apollo/client';
 import NftCardPreview from '../../../../../seller/app/(todo)/nft-preview/page';
@@ -83,8 +84,10 @@ export default function OrderDetails({ params }: any) {
   const [show, setShow] = useState(false);
   const [status, setStatus] = useState('');
   const [currentSeller, setcurrentSeller] = useState<any>(null);
+  const [shouldPoll, setShouldPoll] = useState(false);
   const [GenerateQRData] = useMutation(GENERATE_RQ_CODE_SELLER);
   const [updateOrderStatus] = useMutation(UPDATE_ORDER_STATUS);
+  // const [orderStatusCheck] = useQuery(CheckOrderStatus);
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
     if (getToken) {
@@ -97,6 +100,39 @@ export default function OrderDetails({ params }: any) {
       orderId: id,
     },
   });
+  const {
+    data: checkOrderDatra,
+    error,
+    refetch,
+  } = useQuery(CheckOrderStatus, {
+    variables: {
+      orderId: id,
+      orderStatus: orderDetails?.orderStatus,
+    },
+    fetchPolicy: 'network-only', // Ensures it always fetches the latest data
+  });
+  const OrderStatusCheckInfo = checkOrderDatra?.orderStatusCheck?.data;
+  useEffect(() => {
+    let interval: any;
+    if (orderDetails?.orderStatus === 'READY_FOR_PICKUP_SELLER') {
+      setShouldPoll(true);
+      interval = setInterval(() => {
+        refetch();
+      }, 10000); // 10 seconds in milliseconds
+    } else {
+      setShouldPoll(false);
+      if (interval) {
+        clearInterval(interval);
+      }
+    }
+
+    return () => {
+      if (interval) {
+        clearInterval(interval);
+      }
+    };
+  }, [orderDetails, refetch]);
+  console.log('OrderStatusCheckInfo', OrderStatusCheckInfo);
 
   const OrderData = orderDetailData?.getOrderDetailsById?.data;
   useEffect(() => {
@@ -174,7 +210,6 @@ export default function OrderDetails({ params }: any) {
         },
       });
       if (data?.generateQRData?.success) {
-        setshowNftReceivedCard(true);
         toast.success(data?.generateQRData?.message);
         setGenerateData(data?.generateQRData?.data);
         setTimeout(() => {
@@ -198,6 +233,14 @@ export default function OrderDetails({ params }: any) {
       setFlipped(true);
     }
   };
+  useEffect(() => {
+    if (
+      OrderStatusCheckInfo?.isVerified &&
+      orderDetails?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+    ) {
+      setshowNftReceivedCard(true);
+    }
+  }, [OrderStatusCheckInfo,orderDetails]);
   return (
     <>
       <Toaster />

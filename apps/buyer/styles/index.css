@@ -1224,3 +1224,68 @@ td {
   font-size: 10px;
   font-weight: bold;
 }
+/* animation css */
+/* styles.css */
+
+.container_animation {
+  position: fixed;
+  top:30%;
+  left:50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  filter: blur(5px);
+}
+
+.cube_animation {
+  width: 250px;
+  height: 400px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.7s ease;
+}
+
+.cube_animation .img-animation {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+}
+/* pagination */
+.custom-pagination {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  justify-content: center;
+}
+
+.custom-pagination > li {
+  margin: 0 8px;
+}
+
+.custom-pagination > li > a {
+  text-decoration: none;
+  color: #fff!important;
+  background-color: #183b59;
+  border-radius: 5px;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.custom-pagination > li > a:hover {
+  background-color: #183b59;
+  color: #ccc;
+}
+
+.custom-pagination > li.selected > a {
+  font-weight: bold;
+  background-color: #28a745;
+  color: #ccc;
+}
+
+.custom-pagination > li.disabled > a {
+  color: #ccc;
+  cursor: not-allowed;
+  background-color: #e9ecef;
+}

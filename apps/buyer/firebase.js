@@ -1,21 +1,23 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, OAuthProvider } from 'firebase/auth'
+import { getMessaging, getToken } from "firebase/messaging";
 
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCn4_C045E7LXy9ST4Z5Fw7kLh93lFHEC8",
-  authDomain: "wtx-buyer-6d3fe.firebaseapp.com",
-  projectId: "wtx-buyer-6d3fe",
-  storageBucket: "wtx-buyer-6d3fe.appspot.com",
-  messagingSenderId: "184370609123",
-  appId: "1:184370609123:web:49cf1fb65e17f13396bed6"
+  apiKey: "AIzaSyAagqE8CkficJ-IU2gOkAB5Za4IHCIAUIE",
+  authDomain: "worldtradex-40f14.firebaseapp.com",
+  projectId: "worldtradex-40f14",
+  storageBucket: "worldtradex-40f14.appspot.com",
+  messagingSenderId: "877892767478",
+  appId: "1:877892767478:web:c93753145ce7819670e6d7"
 };
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
+const messaging = getMessaging(app);
 const auth = getAuth(app)
 const provider = new GoogleAuthProvider()
 const appleProvider = new OAuthProvider('apple.com');
 
-export { auth, provider, appleProvider }
+export { auth, provider, appleProvider ,getToken,messaging }
