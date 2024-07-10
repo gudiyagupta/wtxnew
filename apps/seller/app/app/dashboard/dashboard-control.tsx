@@ -125,8 +125,11 @@ const DashboardControl = () => {
         </div>
         <div className="">
           {/* <Spinner show={spinner}> */}
-          {(!currentSeller?.seller?.verified ||
-            !currentSeller?.seller?.active) && <VerifySeller />}
+
+          {/* verification */}
+          {/* {(!currentSeller?.seller?.verified ||
+            !currentSeller?.seller?.active) && <VerifySeller />} */}
+
           <div className="table-responsive-xl mb-6 mb-lg-0 mt-5">
             <div className="row flex-nowrap pb-3 pb-lg-0">
               <div className="col-lg-4 col-12 mb-6">
