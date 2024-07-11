@@ -30,8 +30,8 @@ const AcceptedActionNeeded = (props: any) => {
         if (SellerAccepredsearchParam === '') {
           const list = RaisedProduct?.map((item: any) => {
             return {
-              title: 'RFQ ID:',
-              title_value: `# ${item?.id}`,
+              title: 'PO ID:',
+              title_value: `# ${item?.sellerPoId}`,
               subtitle1: item?.quote?.productName || 'N/A',
               subtitle2: 'Quantity Ordered: ',
               subtitle2_value: `${item?.quantity} ${item?.unit}`,
@@ -159,14 +159,19 @@ const AcceptedActionNeeded = (props: any) => {
           setSellerAcceptedData(list);
         } else {
           const filtered = RaisedProduct?.filter((product: any) => {
-            return product.productName
+            const searchTerm = SellerAccepredsearchParam.toLowerCase();
+
+            const matchesName = product.productName
               .toLowerCase()
-              .includes(SellerAccepredsearchParam.toLowerCase());
+              .includes(searchTerm);
+
+            const matchesRFQID = product.sellerPoId?.toLowerCase().includes(searchTerm);
+            return matchesName || matchesRFQID;
           });
           const FilteredData = filtered?.map((item: any) => {
             return {
-              title: 'RFQ ID:',
-              title_value: `# ${item?.id}`,
+              title: 'PO ID:',
+              title_value: `# ${item?.sellerPoId}`,
               subtitle1: item?.quote?.productName || 'N/A',
               subtitle2: 'Quantity Ordered: ',
               subtitle2_value: `${item?.quantity} ${item?.unit}`,
@@ -339,7 +344,7 @@ const AcceptedActionNeeded = (props: any) => {
         itemsPerPage={itemsPerPage}
         items={SellerAccepredData}
         setItemOffset={setItemOffset}
-        itemOffset={itemOffset}
+      
       />
     </>
   );
