@@ -152,7 +152,7 @@ const RFQ = () => {
       setAccepredPPDSearchParam('');
       setOngoingSearchParam('');
       setSellerAccepredSearchParam('');
-      SetRaisedFilter('');
+      setRisedSearchParam('');
     }
   }, [selctedTabIndex, selectedAcceptedTab]);
   return (
@@ -172,7 +172,7 @@ const RFQ = () => {
               onFilter={() => {
                 setOpen(!open);
               }}
-              searchPlaceholder="Search By Prodcut Name"
+              searchPlaceholder="Search By Name,Id"
               SearchValue={
                 selctedTabIndex === '0'
                   ? RiasedsearchParam

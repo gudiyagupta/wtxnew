@@ -183,9 +183,14 @@ const RaisedRFQ = (props: any) => {
           setRaisedListData(list);
         } else {
           const filtered = RaisedProduct?.filter((product: any) => {
-            return product.productName
+            const searchTerm = RiasedsearchParam.toLowerCase();
+
+            const matchesName = product.productName
               .toLowerCase()
-              .includes(RiasedsearchParam.toLowerCase());
+              .includes(searchTerm);
+
+            const matchesRFQID = product.id?.toLowerCase().includes(searchTerm);
+            return matchesName || matchesRFQID;
           });
           const FilteredData = filtered?.map((item: any) => {
             return {
@@ -399,7 +404,6 @@ const RaisedRFQ = (props: any) => {
         itemsPerPage={itemsPerPage}
         items={RiasedListData}
         setItemOffset={setItemOffset}
-        itemOffset={itemOffset}
       />
     </>
   );
