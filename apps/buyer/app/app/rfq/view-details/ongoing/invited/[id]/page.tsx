@@ -43,6 +43,8 @@ export default function Id({ params }: Props) {
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
   const [isComponentVisible, setIsComponentVisible] = useState(false);
+  const [isCardMove, setCardMove] = useState(true);
+  const [showNFTCard, setShowNFTCard] = useState(false);
   let toastId: any;
 
   const RfqId: any = params?.id;
@@ -139,6 +141,7 @@ export default function Id({ params }: Props) {
     toastId = toast.loading('Payment Initiated');
     setIsComponentVisible(true);
     setTranferLoader(true);
+
     try {
       const { data } = await makeTransfer({
         variables: {
@@ -159,6 +162,7 @@ export default function Id({ params }: Props) {
       });
       if (data?.makeTransfer?.success) {
         acceptRFQHandler(data?.makeTransfer?.paymentId);
+        setTranferLoader(false);
       } else {
         toast.error(data?.makeTransfer?.message);
         toast.dismiss(toastId);
@@ -195,12 +199,16 @@ export default function Id({ params }: Props) {
         },
       });
       if (data?.acceptRFQ?.success) {
-        setShow(true);
-        toast.success(data?.acceptRFQ?.message);
-        setIsComponentVisible(false);
-        window.location.href = '/app/rfq';
-        refetchBankList();
-        setAcceptOpen(false);
+        setCardMove(false);
+        setShowNFTCard(true);
+        setTimeout(() => {
+          setShow(true);
+          toast.success(data?.acceptRFQ?.message);
+          setIsComponentVisible(false);
+          window.location.href = '/app/rfq';
+          refetchBankList();
+          setAcceptOpen(false);
+        }, 5000);
       } else {
         toast.error(data?.acceptRFQ?.message);
         setIsComponentVisible(false);
@@ -655,7 +663,7 @@ export default function Id({ params }: Props) {
                                   required
                                 />
                                 <div className="custom-select-dropdown w-50">
-                                <select
+                                  <select
                                     className="form-control"
                                     name="measurementUnit"
                                     onChange={handleChange}
@@ -667,7 +675,7 @@ export default function Id({ params }: Props) {
                                       {item?.measurementUnit || 'N/A'}
                                     </option>
                                   </select>
-                                
+
                                   <img
                                     src={dropdown.src}
                                     className="dropdown-icon"
@@ -697,7 +705,7 @@ export default function Id({ params }: Props) {
                                   required
                                 />
                                 <div className="custom-select-dropdown w-50">
-                                <select
+                                  <select
                                     className="form-control"
                                     name="unit"
                                     onChange={handleChange}
@@ -825,10 +833,8 @@ export default function Id({ params }: Props) {
       {isComponentVisible && (
         <MovingCard
           OngoingInviteDetail={OngoingInviteDetail}
-          show={show}
-          setShow={setShow}
-          onClose={() => setIsComponentVisible(false)}
-          
+          isCardMove={isCardMove}
+          showNFTCard={showNFTCard}
         />
       )}
     </>
