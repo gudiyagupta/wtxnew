@@ -53,7 +53,10 @@ interface Orders {
 function OrderList() {
   const router = useRouter();
   const { getfilterValue } = useOrder();
-  const sellerID = typeof window !== 'undefined' ? window?.localStorage?.getItem('userId') : null;
+  const sellerID =
+    typeof window !== 'undefined'
+      ? window?.localStorage?.getItem('userId')
+      : null;
   const [currentSeller, setcurrentSeller] = useState<any>(sellerID);
   const [keyName, setKeyName] = useState('');
 
@@ -164,7 +167,6 @@ function OrderList() {
     }
   };
 
-
   const pageNumbers = [];
   let totalPages = 0;
 
@@ -186,7 +188,9 @@ function OrderList() {
 
   const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = orders ? orders!.slice(indexOfFirstItem, indexOfLastItem) : [];
+  const currentItems = orders
+    ? orders!.slice(indexOfFirstItem, indexOfLastItem)
+    : [];
 
   return (
     <div className="row ">
@@ -315,11 +319,11 @@ function OrderList() {
               </div>
             </div>
           )}
-        <PaginatedItems
-        itemsPerPage={itemsPerPage}
-        items={orders}
-        setItemOffset={setItemOffset}
-      />
+          <PaginatedItems
+            itemsPerPage={itemsPerPage}
+            items={orders}
+            setItemOffset={setItemOffset}
+          />
         </div>
       </div>
     </div>
