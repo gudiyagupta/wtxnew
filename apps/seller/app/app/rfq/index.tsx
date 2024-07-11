@@ -184,14 +184,16 @@ const RFQDashboard = () => {
             />
           )}
 
-          <RfqFilterRejected
-            RejectedCustomSelected={RejectedCustomSelected}
-            setRejectedCustomSelected={setRejectedCustomSelected}
-            setRejectedFIlter={setRejectedFIlter}
-            selectRejectedFIlter={selectRejectedFIlter}
-            setSelectRejectedFIlter={setSelectRejectedFIlter}
-            onClose={() => setOpen(false)}
-          />
+          {open && options[4]?.status && (
+            <RfqFilterRejected
+              RejectedCustomSelected={RejectedCustomSelected}
+              setRejectedCustomSelected={setRejectedCustomSelected}
+              setRejectedFIlter={setRejectedFIlter}
+              selectRejectedFIlter={selectRejectedFIlter}
+              setSelectRejectedFIlter={setSelectRejectedFIlter}
+              onClose={() => setOpen(false)}
+            />
+          )}
         </>
       ) : (
         ' '

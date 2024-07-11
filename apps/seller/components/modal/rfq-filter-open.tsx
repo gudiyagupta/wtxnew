@@ -104,7 +104,7 @@ const Filters = (props: any) => {
                   </div>
                   <div className="col-md-12 col-lg-12 p-0">
                     <div className="mb-2">
-                      <h6 className="sort-title">RFQ Expiry</h6>
+                      <h6 className="sort-title">RFQ Posted Date</h6>
 
                       <div className="d-flex flex-column">
                         <div className="form-check form-check-inline mt-2">
