@@ -82,7 +82,6 @@ export default function OrderDetails({ params }: any) {
   const [orderDetails, setOrderDetails] = useState<any>();
   const [isLoading, setIsLoading] = useState(true);
   const [show, setShow] = useState(false);
-  const [status, setStatus] = useState('');
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [shouldPoll, setShouldPoll] = useState(false);
   const [GenerateQRData] = useMutation(GENERATE_RQ_CODE_SELLER);
@@ -102,7 +101,6 @@ export default function OrderDetails({ params }: any) {
   });
   const {
     data: checkOrderDatra,
-    error,
     refetch,
   } = useQuery(CheckOrderStatus, {
     variables: {
@@ -110,8 +108,11 @@ export default function OrderDetails({ params }: any) {
       orderStatus: orderDetails?.orderStatus,
     },
     fetchPolicy: 'network-only', // Ensures it always fetches the latest data
+    skip: !id || !orderDetails?.orderStatus
   });
+
   const OrderStatusCheckInfo = checkOrderDatra?.orderStatusCheck?.data;
+  
   useEffect(() => {
     let interval: any;
     if (orderDetails?.orderStatus === 'READY_FOR_PICKUP_SELLER') {
@@ -132,8 +133,7 @@ export default function OrderDetails({ params }: any) {
       }
     };
   }, [orderDetails, refetch]);
-  console.log('OrderStatusCheckInfo', OrderStatusCheckInfo);
-
+  
   const OrderData = orderDetailData?.getOrderDetailsById?.data;
   useEffect(() => {
     if (orderDetailData) {
@@ -233,14 +233,17 @@ export default function OrderDetails({ params }: any) {
       setFlipped(true);
     }
   };
-  useEffect(() => {
-    if (
-      OrderStatusCheckInfo?.isVerified &&
-      orderDetails?.orderStatus === 'READY_FOR_PICKUP_SELLER'
-    ) {
-      setshowNftReceivedCard(true);
-    }
-  }, [OrderStatusCheckInfo,orderDetails]);
+
+  // NOTE : commenting this code until animantion is not done
+  // useEffect(() => {
+  //   if (
+  //     OrderStatusCheckInfo?.isVerified &&
+  //     orderDetails?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+  //   ) {
+  //     setshowNftReceivedCard(true);
+  //   }
+  // }, [OrderStatusCheckInfo,orderDetails]);
+  
   return (
     <>
       <Toaster />
