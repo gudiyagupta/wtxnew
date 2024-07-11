@@ -39,6 +39,8 @@ mutation CreateChat($input: CreateChatInput!) {
         media {
           url
           desc
+          name
+          type
         }
         readBy {
           buyer
@@ -57,7 +59,7 @@ mutation CreateChat($input: CreateChatInput!) {
           type
         }
       }
-    }
+    }    
   }
 }
 `
