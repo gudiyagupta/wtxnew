@@ -190,9 +190,14 @@ const AcceptedPPD = (props: any) => {
           setppdAccepredDataList(list);
         } else {
           const filtered = RaisedProduct?.filter((product: any) => {
-            return product.productName
+            const searchTerm = PpdAccepredsearchParam.toLowerCase();
+
+            const matchesName = product.productName
               .toLowerCase()
-              .includes(PpdAccepredsearchParam.toLowerCase());
+              .includes(searchTerm);
+
+            const matchesRFQID = product.sellerPoId?.toLowerCase().includes(searchTerm);
+            return matchesName || matchesRFQID;
           });
           const FilteredData = filtered
             ?.map((item: any) => {
@@ -377,7 +382,7 @@ const AcceptedPPD = (props: any) => {
         itemsPerPage={itemsPerPage}
         items={ppdAccepredDataList}
         setItemOffset={setItemOffset}
-        itemOffset={itemOffset}
+      
       />
     </>
   );

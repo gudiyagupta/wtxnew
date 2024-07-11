@@ -142,9 +142,14 @@ const OngoingRFQ = (props: any) => {
           setOngoingListData(list);
         } else {
           const filtered = RaisedProduct?.filter((product: any) => {
-            return product.productName
+            const searchTerm = OngoingsearchParam.toLowerCase();
+
+            const matchesName = product.productName
               .toLowerCase()
-              .includes(OngoingsearchParam.toLowerCase());
+              .includes(searchTerm);
+
+            const matchesRFQID = product.id?.toLowerCase().includes(searchTerm);
+            return matchesName || matchesRFQID;
           });
           const FilteredData = filtered?.map((item: any) => {
             return {
@@ -322,7 +327,7 @@ const OngoingRFQ = (props: any) => {
         itemsPerPage={itemsPerPage}
         items={OngoingListData}
         setItemOffset={setItemOffset}
-        itemOffset={itemOffset}
+       
       />
     </>
   );

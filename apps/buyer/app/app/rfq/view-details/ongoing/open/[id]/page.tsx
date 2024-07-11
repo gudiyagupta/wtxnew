@@ -11,13 +11,16 @@ import { GET_ONGOING_OPEN_RFQ_QUOTE } from '../../../../../../../graphql/queries
 import OngoingDetailFilter from '../../../../../../../components/modal/ongoing-view-detail-filter';
 import { TableHeader } from '../../../../../../../components/table-header/TableHeader';
 import ViewDetailsCard from '../../../../../../../components/cards/rfq-card';
+import PaginatedItems from 'apps/buyer/components/pagination/pagination';
 type Props = {
   params: { id: string };
 };
 export default function Id({ params }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [data, setData] = useState([]);
+  const [openlistData, setOpenListData] = useState([]);
+  const [OpenSearch, SetopenSearch] = useState<string>('');
+  const [SearchLoading, setsearchloading] = useState<boolean>(true);
   const [OngoingDetailsFilter, SetOngoingDetailsFilter] = useState<any>({
     rfqType: 'Seller',
     sort: 'NEW_TO_OLD',
@@ -29,6 +32,8 @@ export default function Id({ params }: Props) {
     });
   const [OngoingDetailCustomSelected, setOngoingDetailCustomSelected] =
     useState(false);
+    const [itemOffset, setItemOffset] = useState<number>(0);
+    const [itemsPerPage] = useState(5); // Set the number of items per page
 
   const RfqId: any = params?.id;
   const { loading, data: QueteData } = useQuery(GET_ONGOING_OPEN_RFQ_QUOTE, {
@@ -39,76 +44,177 @@ export default function Id({ params }: Props) {
   });
   const OnGoing_Rfq_Detail = QueteData?.getQuotesRFQ?.items;
   const getRaisedList = () => {
-    const list = OnGoing_Rfq_Detail?.filter((item1:any) => item1?.quoteStatus !== "Rejected")?.map((item: any) => {
-      return {
-        successText: item?.quoteUpdated ? 'Quote updated!' : '',
-        image: item?.productImage,
-        productId: item?.productId,
-        title: 'Quote ID: ',
-        title_value: `# ${item?.id}` || 'N/A',
-        items: [
-          {
-            key: 'Sent By: ',
-            value: item?.sellerName || 'N/A',
-            index: 0,
-            verified: item?.sellerVerified ? true : false,
-          },
-          {
-            key: 'Product Name: ',
-            value: item?.productName || 'N/A',
-            index: 1,
-          },
-          {
-            key: 'Sent Date: ',
-            value: moment(item?.createdAt)
-              .local()
-              .format('D-MMM-YY, HH:mm')
-              .toString(),
-            index: 1,
-          },
-          {
-            key: 'Product Rating: ',
-            value: item?.productRating || 0,
-            index: 2,
-          },
-          {
-            key: 'Overall Estimated Amount: ',
-            value: `$${item?.overallPrice || 'N/A'}`,
-            index: 2,
-          },
-        ],
-        actions: [
-          {
-            type: 'outlined',
-            name: 'Message',
-            handler: () => {
-              // Handler function for the Message action when item.openRFQ is true
-              if(item?.sellerId){
-              localStorage.setItem('mDetails', JSON.stringify({
-                sellerId: item?.sellerId,
-                name: item?.sellerName,
-                image: item?.sellerImage?.image
-              }));
-              router.push('/app/message');
-            }
-            else{
-              toast.error("No Seller Exist!")
-            }
-            },
-          },
-          {
-            type: 'outlined',
-            name: 'View Quote',
-            handler: () => {
-              router.push(
-                `/app/rfq/view-details/ongoing/quote/${RfqId}/${item?.id}`
-              );
-            },
-          },
-        ],
-      };
-    });
-    setData(list);
+    setsearchloading(true);
+    try {
+      if (OnGoing_Rfq_Detail) {
+        if (OpenSearch === '') {
+          const list = OnGoing_Rfq_Detail?.filter(
+            (item1: any) => item1?.quoteStatus !== 'Rejected'
+          )?.map((item: any) => {
+            return {
+              successText: item?.quoteUpdated ? 'Quote updated!' : '',
+              image: item?.productImage,
+              productId: item?.productId,
+              title: 'Quote ID: ',
+              title_value: `# ${item?.id}` || 'N/A',
+              items: [
+                {
+                  key: 'Sent By: ',
+                  value: item?.sellerName || 'N/A',
+                  index: 0,
+                  verified: item?.sellerVerified ? true : false,
+                },
+                {
+                  key: 'Product Name: ',
+                  value: item?.productName || 'N/A',
+                  index: 1,
+                },
+                {
+                  key: 'Sent Date: ',
+                  value: moment(item?.createdAt)
+                    .local()
+                    .format('D-MMM-YY, HH:mm')
+                    .toString(),
+                  index: 1,
+                },
+                {
+                  key: 'Product Rating: ',
+                  value: item?.productRating || 0,
+                  index: 2,
+                },
+                {
+                  key: 'Overall Estimated Amount: ',
+                  value: `$${item?.overallPrice || 'N/A'}`,
+                  index: 2,
+                },
+              ],
+              actions: [
+                {
+                  type: 'outlined',
+                  name: 'Message',
+                  handler: () => {
+                    // Handler function for the Message action when item.openRFQ is true
+                    if (item?.sellerId) {
+                      localStorage.setItem(
+                        'mDetails',
+                        JSON.stringify({
+                          sellerId: item?.sellerId,
+                          name: item?.sellerName,
+                          image: item?.sellerImage?.image,
+                        })
+                      );
+                      router.push('/app/message');
+                    } else {
+                      toast.error('No Seller Exist!');
+                    }
+                  },
+                },
+                {
+                  type: 'outlined',
+                  name: 'View Quote',
+                  handler: () => {
+                    router.push(
+                      `/app/rfq/view-details/ongoing/quote/${RfqId}/${item?.id}`
+                    );
+                  },
+                },
+              ],
+            };
+          });
+          setsearchloading(false);
+          setOpenListData(list);
+        } else {
+          const filtered = OnGoing_Rfq_Detail?.filter(
+            (item1: any) => item1?.quoteStatus !== 'Rejected'
+          )?.filter((product: any) => {
+            const searchTerm = OpenSearch.toLowerCase();
+
+            const matchesName = product.productName
+              .toLowerCase()
+              .includes(searchTerm);
+
+            const matchesRFQID = product.id?.toLowerCase().includes(searchTerm);
+            return matchesName || matchesRFQID;
+          });
+          const FilteredData = filtered?.map((item: any) => {
+            return {
+              successText: item?.quoteUpdated ? 'Quote updated!' : '',
+              image: item?.productImage,
+              productId: item?.productId,
+              title: 'Quote ID: ',
+              title_value: `# ${item?.id}` || 'N/A',
+              items: [
+                {
+                  key: 'Sent By: ',
+                  value: item?.sellerName || 'N/A',
+                  index: 0,
+                  verified: item?.sellerVerified ? true : false,
+                },
+                {
+                  key: 'Product Name: ',
+                  value: item?.productName || 'N/A',
+                  index: 1,
+                },
+                {
+                  key: 'Sent Date: ',
+                  value: moment(item?.createdAt)
+                    .local()
+                    .format('D-MMM-YY, HH:mm')
+                    .toString(),
+                  index: 1,
+                },
+                {
+                  key: 'Product Rating: ',
+                  value: item?.productRating || 0,
+                  index: 2,
+                },
+                {
+                  key: 'Overall Estimated Amount: ',
+                  value: `$${item?.overallPrice || 'N/A'}`,
+                  index: 2,
+                },
+              ],
+              actions: [
+                {
+                  type: 'outlined',
+                  name: 'Message',
+                  handler: () => {
+                    // Handler function for the Message action when item.openRFQ is true
+                    if (item?.sellerId) {
+                      localStorage.setItem(
+                        'mDetails',
+                        JSON.stringify({
+                          sellerId: item?.sellerId,
+                          name: item?.sellerName,
+                          image: item?.sellerImage?.image,
+                        })
+                      );
+                      router.push('/app/message');
+                    } else {
+                      toast.error('No Seller Exist!');
+                    }
+                  },
+                },
+                {
+                  type: 'outlined',
+                  name: 'View Quote',
+                  handler: () => {
+                    router.push(
+                      `/app/rfq/view-details/ongoing/quote/${RfqId}/${item?.id}`
+                    );
+                  },
+                },
+              ],
+            };
+          });
+          setsearchloading(false);
+          setOpenListData(FilteredData);
+        }
+      }
+    } catch (error) {
+      console.log(error);
+      setsearchloading(false);
+    }
   };
   useEffect(() => {
     if (RfqId) {
@@ -116,11 +222,19 @@ export default function Id({ params }: Props) {
     }
   }, [RfqId]);
   useEffect(() => {
-    getRaisedList();
-  }, [OnGoing_Rfq_Detail, OngoingDetailsFilter]);
+    if (OnGoing_Rfq_Detail) {
+      const timer = setTimeout(() => {
+        getRaisedList();
+      }, 250);
+      return () => clearTimeout(timer);
+    }
+  }, [OpenSearch, OngoingDetailsFilter, OnGoing_Rfq_Detail]);
+  const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentItems = openlistData.slice(indexOfFirstItem, indexOfLastItem);
   return (
     <>
-      <Spinner show={loading}>
+      <Spinner show={loading || SearchLoading}>
         <div>
           <div className="container rfq-container1 p-0 m-0">
             <div className="d-flex flex-column flex-sm-row justify-content-end w-100 align-items-center mb-n5 mt-n2">
@@ -132,16 +246,13 @@ export default function Id({ params }: Props) {
                   onFilter={() => {
                     setOpen(!open);
                   }}
-                  searchPlaceholder="Search"
+                  searchPlaceholder="Search By Name,Id"
+                  SearchValue={OpenSearch}
+                  onChange={(e: any) => {
+                    SetopenSearch(e.target.value);
+                  }}
                 />
               </div>
-
-              {/* <button
-                onClick={() => router.push('/app/rfq/raise-open-rfq')}
-                className="btn-filled width-140px ms-1"
-              >
-                Raise Open RFQ
-              </button> */}
             </div>
             <div className="d-flex justify-content-between detail-top-box2 ms-2">
               <div
@@ -161,8 +272,8 @@ export default function Id({ params }: Props) {
               </div>
             </div>
 
-            {data?.length !== 0 ? (
-              data?.map((item) => (
+            {currentItems?.length !== 0 ? (
+              currentItems?.map((item) => (
                 <>
                   <ViewDetailsCard
                     data={item}
@@ -191,6 +302,12 @@ export default function Id({ params }: Props) {
           onClose={() => setOpen(false)}
         />
       )}
+          <br />
+      <PaginatedItems
+        itemsPerPage={itemsPerPage}
+        items={openlistData}
+        setItemOffset={setItemOffset}
+      />
     </>
   );
 }

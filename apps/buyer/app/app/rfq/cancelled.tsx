@@ -117,9 +117,14 @@ const CancelledRFQ = (props: any) => {
           setCancelListData(list);
         } else {
           const filtered = RaisedProduct?.filter((product: any) => {
-            return product.productName
+            const searchTerm = CancelsearchParam.toLowerCase();
+
+            const matchesName = product.productName
               .toLowerCase()
-              .includes(CancelsearchParam.toLowerCase());
+              .includes(searchTerm);
+
+            const matchesRFQID = product.id?.toLowerCase().includes(searchTerm);
+            return matchesName || matchesRFQID;
           });
           const FilteredData = filtered?.map((item: any) => {
             return {
@@ -245,7 +250,6 @@ const CancelledRFQ = (props: any) => {
         itemsPerPage={itemsPerPage}
         items={CancelListdata}
         setItemOffset={setItemOffset}
-        itemOffset={itemOffset}
       />
     </>
   );

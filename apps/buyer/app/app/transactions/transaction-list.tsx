@@ -5,9 +5,12 @@ import moment from 'moment';
 
 import { GET_TRANSACTIONS } from '../../../graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
+import PaginatedItems from 'apps/buyer/components/pagination/pagination';
 
 const TransactionList = () => {
   const [listTransactions, setListTransactions] = useState([]);
+  const [itemOffset, setItemOffset] = useState<number>(0);
+  const [itemsPerPage] = useState(10); // Set the number of items per page
   const [selectFilter, setSelectFilter] = useState<any>('');
 
   const { data, loading } = useQuery(GET_TRANSACTIONS, {
@@ -26,7 +29,7 @@ const TransactionList = () => {
     }
   }, [getData]);
 
-  const getTransactionStatus = (value:any) => {
+  const getTransactionStatus = (value: any) => {
     switch (value) {
       case 'INITIATED':
         return { name: 'Initiated', class: 'status_open' };
@@ -39,76 +42,96 @@ const TransactionList = () => {
       case 'REFUNDED':
         return { name: 'Refunded', class: 'status_pickup' };
       default:
-        return ;
+        return;
     }
   };
+  const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentItems = listTransactions?.slice(
+    indexOfFirstItem,
+    indexOfLastItem
+  );
 
   return (
-    <Spinner show={loading}>
-      <>
-        <div className="row mb-5 mt-5">
-          <div className="col-6">
-            <h2>Transaction History</h2>
+    <>
+      <Spinner show={loading}>
+        <>
+          <div className="row mb-5 mt-5">
+            <div className="col-6">
+              <h2>Transaction History</h2>
+            </div>
+            <div className="col-6">
+              <select
+                className="form-select w-50 ms-auto"
+                value={selectFilter}
+                onChange={(e) => setSelectFilter(e.target.value)}
+              >
+                <option value="">All</option>
+                <option value="INITIATED">Initiated</option>
+                <option value="IN_ESCROW"> In Escrow</option>
+                <option value="PROCESSING">Processing</option>
+                <option value="PAID">Paid</option>
+                <option value="REFUNDED">Refunded</option>
+              </select>
+            </div>
           </div>
-          <div className="col-6">
-            <select
-              className="form-select w-50 ms-auto"
-              value={selectFilter}
-              onChange={(e) => setSelectFilter(e.target.value)}
-            >
-              <option value="">All</option>
-              <option value="INITIATED">Initiated</option>
-              <option value="IN_ESCROW"> In Escrow</option>
-              <option value="PROCESSING">Processing</option>
-              <option value="PAID">Paid</option>
-              <option value="REFUNDED">Refunded</option>
-            </select>
-          </div>
-        </div>
 
-        {loading ? (
-          <h2>Loading...</h2>
-        ) : (
-          <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox">
-            <thead>
-              <tr>
-                <th scope="col">PO ID</th>
-                <th scope="col">Amount</th>
-                <th scope="col">Currency</th>
-                <th scope="col">Payment Status</th>
-                <th scope="col">Created On</th>
-              </tr>
-            </thead>
-            {listTransactions.length !== 0 ? (
-              <tbody>
-                {listTransactions?.map((listTransaction: any, i: number) => {
-                  return (
-                    <tr key={i}>
-                      <td className="w-20">{listTransaction.orderId}</td>
-                      <td>{listTransaction?.amount}</td>
-                      <td>{listTransaction?.currency}</td>
-                      <td>{getTransactionStatus(listTransaction?.transactionStatus)?.name}</td>
-                      <td>
-                        {moment(listTransaction?.createdAt)?.format('lll')}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            ) : (
-              <tr className="text-center py-3">
-                <td colSpan={9}>
-                  <h3 className="m-0 text-muted py-4">
-                    <i className="fa fa-warning me-2" />
-                    No Transactions Available
-                  </h3>
-                </td>
-              </tr>
-            )}
-          </table>
-        )}
-      </>
-    </Spinner>
+          {loading ? (
+            <h2>Loading...</h2>
+          ) : (
+            <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox">
+              <thead>
+                <tr>
+                  <th scope="col">PO ID</th>
+                  <th scope="col">Amount</th>
+                  <th scope="col">Currency</th>
+                  <th scope="col">Payment Status</th>
+                  <th scope="col">Created On</th>
+                </tr>
+              </thead>
+              {currentItems?.length !== 0 ? (
+                <tbody>
+                  {currentItems?.map((listTransaction: any, i: number) => {
+                    return (
+                      <tr key={i}>
+                        <td className="w-20">{listTransaction.orderId}</td>
+                        <td>{listTransaction?.amount}</td>
+                        <td>{listTransaction?.currency}</td>
+                        <td>
+                          {
+                            getTransactionStatus(
+                              listTransaction?.transactionStatus
+                            )?.name
+                          }
+                        </td>
+                        <td>
+                          {moment(listTransaction?.createdAt)?.format('lll')}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              ) : (
+                <tr className="text-center py-3">
+                  <td colSpan={9}>
+                    <h3 className="m-0 text-muted py-4">
+                      <i className="fa fa-warning me-2" />
+                      No Transactions Available
+                    </h3>
+                  </td>
+                </tr>
+              )}
+            </table>
+          )}
+        </>
+      </Spinner>
+      <br/>
+      <PaginatedItems
+        itemsPerPage={itemsPerPage}
+        items={listTransactions}
+        setItemOffset={setItemOffset}
+      />
+    </>
   );
 };
 
