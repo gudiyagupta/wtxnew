@@ -242,6 +242,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
       variables: {
         sellerId: currentSeller,
       },
+      skip: !currentSeller
     }
   );
 
@@ -296,6 +297,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
         sellerId: currentSeller,
         productId: productId,
       },
+      skip: !currentSeller
     }
   );
 

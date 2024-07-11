@@ -224,6 +224,7 @@ const RfqOpenSendQuote = (props: any) => {
     variables: {
       sellerId: currentSeller,
     },
+    skip: !currentSeller
   });
 
   const productListData = data?.getProductsBySellerId?.data;
@@ -319,6 +320,7 @@ const RfqOpenSendQuote = (props: any) => {
         sellerId: currentSeller,
         productId: productId,
       },
+      skip: !currentSeller || !productId
     }
   );
 
@@ -327,6 +329,7 @@ const RfqOpenSendQuote = (props: any) => {
       sellerId: currentSeller,
       productId: productId,
     },
+    skip: !currentSeller || !productId
   });
 
   const { data: subCategoryData } = useQuery(GET_PRODUCT_SUB_CATEGORIES, {
@@ -334,6 +337,7 @@ const RfqOpenSendQuote = (props: any) => {
       sellerId: currentSeller,
       productId: productId,
     },
+    skip: !currentSeller || !productId
   });
 
   const { data: farmData } = useQuery(GET_FARM_DETAILS, {
@@ -341,6 +345,7 @@ const RfqOpenSendQuote = (props: any) => {
       sellerId: currentSeller,
       productId: productId,
     },
+    skip: !currentSeller
   });
 
   useEffect(() => {

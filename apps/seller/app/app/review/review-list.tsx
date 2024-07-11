@@ -38,7 +38,9 @@ const ReviewList = () => {
         status: ReviewStatus === 'All' ? undefined : ReviewStatus,
       },
     },
+    skip:!currentSeller
   });
+  
   const ProductReviewData = data?.getProductWiseReviewBySellerId?.data;
    
   return (

@@ -17,6 +17,7 @@ const ReviewView = (props: any) => {
     variables: {
       productId: productId,
     },
+    skip: productId
   });
 
   useEffect(() => {

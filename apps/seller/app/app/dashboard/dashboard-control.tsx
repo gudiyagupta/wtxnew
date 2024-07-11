@@ -12,14 +12,24 @@ import Link from 'next/link';
 import { GET_SELLER_DASHBOARD } from '../../../graphql/queries/review';
 
 const DashboardControl = () => {
+  // storing sellerId
   const [currentSeller, setCurrentSeller] = useState<any>();
+  
+  useEffect(() => {
+    const getToken = window.localStorage.getItem('userId');
+    if (getToken) {
+      setCurrentSeller(getToken);
+    }
+  }, []);
+
+  // api call - dashboard data
   const { loading, data: DashboardData } = useQuery(GET_SELLER_DASHBOARD, {
     variables: {
       sellerId: currentSeller,
     },
+    skip: !currentSeller
   });
-  // Seller id
-  // '0e9414e3-c459-4f0d-b2c7-cc3abebb57f0'
+  
   const DashboardDetail: any =
     DashboardData?.getDashboardDataBySellerId?.data?.[0];
   const LineData = DashboardDetail?.ordersPerYearAndMonth[2024];
@@ -71,12 +81,7 @@ const DashboardControl = () => {
     dataSet,
     labels,
   };
-  useEffect(() => {
-    const getToken = window.localStorage.getItem('userId');
-    if (getToken) {
-      setCurrentSeller(getToken);
-    }
-  }, []);
+  
 
   const getOrderStatusColor = (status: any) => {
     switch (status) {

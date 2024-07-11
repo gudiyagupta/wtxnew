@@ -35,6 +35,7 @@ const UserProfile = () => {
     variables: {
       sellerId: currentSeller,
     },
+    skip: !currentSeller
   });
   const { loading: farmLoading, data: sellerFarmDetail } = useQuery(
     GET_SELLER_FARM_DETAIL,
@@ -42,6 +43,7 @@ const UserProfile = () => {
       variables: {
         sellerId: currentSeller,
       },
+      skip: !currentSeller
     }
   );
   useEffect(() => {

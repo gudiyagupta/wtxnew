@@ -68,6 +68,7 @@ const ProductList = () => {
 
   const { loading: productLoading, data } = useQuery(GET_PRODUCTS, {
     variables: productInput,
+    skip: !productInput?.sellerId
   });
 
   const currentSellerData = data;
