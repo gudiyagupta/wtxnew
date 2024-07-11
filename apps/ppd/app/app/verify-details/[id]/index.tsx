@@ -524,7 +524,7 @@ const VerifyShipmentDetails = (props: any) => {
                     className="col-form-label mb-0 ps-3"
                   >
                     {items?.addressLine1}, {items?.addressLine2}, {items?.city},{' '}
-                    {items?.state}, {items?.country}, {items?.zipCode}
+                    {items?.state}, {items?.country}, {items?.pincode}
                   </label>
                 </div>
               </div>

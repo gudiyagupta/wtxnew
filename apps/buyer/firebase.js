@@ -1,7 +1,6 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, OAuthProvider } from 'firebase/auth'
-import { getMessaging, getToken } from "firebase/messaging";
 
 
 const firebaseConfig = {
@@ -15,9 +14,9 @@ const firebaseConfig = {
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
-const messaging = getMessaging(app);
+// const messaging = getMessaging(app);
 const auth = getAuth(app)
 const provider = new GoogleAuthProvider()
 const appleProvider = new OAuthProvider('apple.com');
 
-export { auth, provider, appleProvider ,getToken,messaging }
+export { auth, provider, appleProvider  }

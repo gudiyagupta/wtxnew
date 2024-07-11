@@ -10,7 +10,7 @@ import OtpPage from '../../../components/modal/otp';
 import { SIGNUP_USER, SEND_OTP } from '../../../graphql/mutation/auth';
 import countriesList from '../../../data/countries.json';
 import toast from 'react-hot-toast';
-import ReactSliderVerify from 'react-slider-verify';
+// import ReactSliderVerify from 'react-slider-verify';
 import { auth, provider, appleProvider} from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
 import 'react-slider-verify/dist/index.css';
