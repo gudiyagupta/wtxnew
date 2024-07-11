@@ -152,7 +152,7 @@ const RFQ = () => {
       setAccepredPPDSearchParam('');
       setOngoingSearchParam('');
       setSellerAccepredSearchParam('');
-      SetRaisedFilter('');
+      setRisedSearchParam('');
     }
   }, [selctedTabIndex, selectedAcceptedTab]);
   return (
