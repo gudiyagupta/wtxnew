@@ -110,6 +110,7 @@ export default function OrderDetails({ params }: any) {
       orderStatus: orderDetails?.orderStatus,
     },
     fetchPolicy: 'network-only', // Ensures it always fetches the latest data
+    skip: !id || !orderDetails?.orderStatus
   });
   const OrderStatusCheckInfo = checkOrderDatra?.orderStatusCheck?.data;
   useEffect(() => {
