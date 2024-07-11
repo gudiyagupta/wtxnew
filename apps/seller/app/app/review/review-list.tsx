@@ -7,6 +7,7 @@ import Star from '../../../components/star/star';
 import feesbackStatus from '../../../data/feedback.json';
 import ReviewView from '../../../components/modal/review-view';
 import { GET_REVIEW_LIST } from '../../../graphql/queries/review';
+import PaginatedItems from 'apps/seller/components/pagination/pagination';
 
 const ReviewList = () => {
   const [page, setPage] = useState(1);
@@ -17,6 +18,8 @@ const ReviewList = () => {
   const [productId, setProductId] = useState<boolean>(false);
   const [statusToggle, setStatusToggle] = useState<boolean>(false);
   const [limit, setLimit] = useState(100);
+  const [itemOffset, setItemOffset] = useState<number>(0);
+  const [itemsPerPage] = useState(10); // Set the number of items per page
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -38,11 +41,16 @@ const ReviewList = () => {
         status: ReviewStatus === 'All' ? undefined : ReviewStatus,
       },
     },
-    skip:!currentSeller
+    skip: !currentSeller,
   });
-  
+
   const ProductReviewData = data?.getProductWiseReviewBySellerId?.data;
-   
+
+  const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentItems = ProductReviewData
+    ? ProductReviewData.slice(indexOfFirstItem, indexOfLastItem)
+    : [];
   return (
     <section>
       <div className={'container p-0 m-0'}>
@@ -120,8 +128,8 @@ const ReviewList = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {ProductReviewData && ProductReviewData?.length > 0 ? (
-                          ProductReviewData?.map((item: any, index: number) => (
+                        {currentItems && currentItems?.length > 0 ? (
+                          currentItems?.map((item: any, index: number) => (
                             <tr className="" key={index}>
                               <td>
                                 <img
@@ -186,6 +194,11 @@ const ReviewList = () => {
                         )}
                       </tbody>
                     </table>
+                    <PaginatedItems
+                      itemsPerPage={itemsPerPage}
+                      items={ProductReviewData}
+                      setItemOffset={setItemOffset}
+                    />
                   </div>
                 </div>
               )}
