@@ -305,8 +305,8 @@ const OngoingRFQ = (props: any) => {
                 </div>
               </div>
             )}
-            {!viewDetails && currentItems?.length !== 0 ? (
-              currentItems?.map((item,index) => (
+            {!viewDetails && OngoingListData?.length !== 0 ? (
+              OngoingListData?.map((item,index) => (
                 <RFQCard
                   data={item}
                   type="open"
@@ -323,12 +323,12 @@ const OngoingRFQ = (props: any) => {
         </div>
       </Spinner>
       <br />
-      <PaginatedItems
+      {/* <PaginatedItems
         itemsPerPage={itemsPerPage}
         items={OngoingListData}
         setItemOffset={setItemOffset}
        
-      />
+      /> */}
     </>
   );
 };

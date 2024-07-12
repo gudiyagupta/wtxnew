@@ -360,8 +360,8 @@ const AcceptedPPD = (props: any) => {
                 </div>
               </div>
             )}
-            {!viewDetails && currentItems?.length !== 0 ? (
-              currentItems?.map((item: any) => (
+            {!viewDetails && ppdAccepredDataList?.length !== 0 ? (
+              ppdAccepredDataList?.map((item: any) => (
                 <RFQCard
                   data={item}
                   type="open"
@@ -377,13 +377,13 @@ const AcceptedPPD = (props: any) => {
           </div>
         </div>
       </Spinner>
-      <br />
+      {/* <br />
       <PaginatedItems
         itemsPerPage={itemsPerPage}
         items={ppdAccepredDataList}
         setItemOffset={setItemOffset}
       
-      />
+      /> */}
     </>
   );
 };

@@ -227,8 +227,8 @@ const CancelledRFQ = (props: any) => {
       <Spinner show={loading || SearchLoading}>
         <div>
           <div className="container rfq-container1 p-0 m-0">
-            {currentItems?.length !== 0 ? (
-              currentItems?.map((item: any) => (
+            {CancelListdata?.length !== 0 ? (
+              CancelListdata?.map((item: any) => (
                 <RFQCard
                   data={item}
                   type="open"
@@ -246,11 +246,11 @@ const CancelledRFQ = (props: any) => {
         </div>
       </Spinner>
       <br />
-      <PaginatedItems
+      {/* <PaginatedItems
         itemsPerPage={itemsPerPage}
         items={CancelListdata}
         setItemOffset={setItemOffset}
-      />
+      /> */}
     </>
   );
 };
