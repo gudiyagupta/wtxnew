@@ -242,7 +242,7 @@ const Filters = (props: any) => {
                             Custom
                           </label>
                         </div>
-                        {showOngoingDetailShow && (
+                        {OngoingDetailCustomSelected && (
                           <div className="container">
                             <div
                               className="row"

@@ -235,7 +235,7 @@ const RfqFilters = (props: any) => {
                             Custom
                           </label>
                         </div>
-                        {showOngoingCustom && (
+                        {OngoingcustomSelected && (
                           <div className="container">
                             <div
                               className="row"

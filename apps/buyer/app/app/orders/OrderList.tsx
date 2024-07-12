@@ -21,39 +21,27 @@ const OrderList = () => {
   const [OrderSearch, SetOrderSearch] = useState<string>('');
   const [SearchLoading, setsearchloading] = useState<boolean>(true);
   const [open, setOpen] = useState(false);
-  const [selectFilter, setSelectFilter] = useState<any>({
-    sortBy: 'oldest_to_latest',
-    postedOn: '',
-    transportedBy: [],
-    status: [],
-    fromDate: null,
-    toDate: null,
+  const [orderFIlter, SetOrderFilter] = useState<any>({
+    asc: false,
   });
+  const [SelectOrderFilter, setSelectOrderFilter] = useState<any>({
+    asc: false,
+  });
+  const [OrderCustomSelected, selectorderCustomSelected] = useState(false);
 
   useEffect(() => {
     // Fetch userid
     const userid = window.localStorage.getItem('userId') || '';
+    SetOrderFilter({ ...SelectOrderFilter, buyerId: userid });
     setUserId(userid);
   }, []);
-
-  const filter: any = {
-    buyerId: userId,
-    ...(selectFilter?.toDate &&
-      selectFilter?.fromDate && {
-        dateFilter: {
-          endDate: selectFilter?.toDate,
-          startDate: selectFilter?.fromDate,
-        },
-      }),
-    asc: selectFilter.sortBy === 'oldest_to_latest' ? true : false,
-    orderStatus: selectFilter?.status?.length ? selectFilter?.status : null,
-    ...(selectFilter.transportedBy?.length === 1 && {
-      transportedBy: selectFilter.transportedBy[0],
-    }),
-  };
   const { data, loading } = useQuery(GET_ORDERS, {
     variables: {
-      input: filter,
+      input: orderFIlter,
+    },
+    skip: !userId, // Skip query execution until userId is set
+    onCompleted: () => {
+      setsearchloading(false);
     },
   });
 
@@ -97,7 +85,7 @@ const OrderList = () => {
       }, 250);
       return () => clearTimeout(timer);
     }
-  }, [OrderSearch, selectFilter, getData]);
+  }, [OrderSearch, orderFIlter, getData]);
 
   const getOrderStatus = (value: any) => {
     switch (value) {
@@ -222,23 +210,25 @@ const OrderList = () => {
                 </table>
               </div>
             </div>
-
-            {open && (
-              <Filters
-                selectFilter={selectFilter}
-                setSelectFilter={setSelectFilter}
-                onClose={() => setOpen(false)}
-              />
-            )}
           </div>
         </div>
         <PaginatedItems
-        itemsPerPage={itemsPerPage}
-        items={orders}
-        setItemOffset={setItemOffset}
-      />
+          itemsPerPage={itemsPerPage}
+          items={orders}
+          setItemOffset={setItemOffset}
+        />
       </Spinner>
-    
+      {open && (
+        <Filters
+          userId={userId}
+          OrderCustomSelected={OrderCustomSelected}
+          selectorderCustomSelected={selectorderCustomSelected}
+          SetOrderFilter={SetOrderFilter}
+          SelectOrderFilter={SelectOrderFilter}
+          setSelectOrderFilter={setSelectOrderFilter}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </>
   );
 };

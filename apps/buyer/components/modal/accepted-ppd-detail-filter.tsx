@@ -147,7 +147,7 @@ const Filters = (props: any) => {
                                 },
                               });
                               setPpdDetailCustomSelected(false);
-                              setAcceptedPPdDetailShow(true);
+                              setAcceptedPPdDetailShow(false);
                             }}
                           />
                           <label
