@@ -16,7 +16,7 @@ import { GET_ORDER_LIST } from 'apps/seller/graphql/queries/order';
 import TableHeader from '../../../components/table-header/TableHeader';
 import useOrder from './useOrder';
 import { removeEmptyKeys } from 'apps/seller/utils/functions';
-import PaginatedItems from 'apps/seller/components/pagination/pagination';
+import PaginatedItems from '../../../../seller/components/pagination/pagination'
 
 interface buyerProps {
   name: string;

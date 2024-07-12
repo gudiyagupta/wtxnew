@@ -9,7 +9,7 @@ import paymentJson from '../../../data/paymentList.json';
 import PaymentHistory from '../../../components/modal/payment-history';
 import { GET_PAYMENT_DETAILS } from '../../../graphql/queries/payment';
 import TableHeader from '../../../components/table-header/TableHeader';
-import PaginatedItems from 'apps/seller/components/pagination/pagination';
+import PaginatedItems from '../../../../seller/components/pagination/pagination'
 
 const PaymentList = () => {
   const [currentSeller, setCurrentSeller] = useState<any>();

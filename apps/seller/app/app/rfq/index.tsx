@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-expressions */
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -62,6 +63,13 @@ const RFQDashboard = () => {
     },
   ]);
 
+  // search states
+  const [openSearchParam, setOpenSearchParam] = useState<string>('');
+  const [invitedSearchParam, setInvitedSearchParam] = useState<string>('');
+  const [OngoingsearchParam, setOngoingSearchParam] = useState<string>('');
+  const [acceptedsearchParam, setAcceptedSearchParam] = useState<string>('');
+  const [cancelsearchParam, setCancelSearchParam] = useState<string>('');
+
   const updateOptions = (index: number) => {
     const updatedStatus = options.map((opt: any, index1: number) => {
       if (index === index1) {
@@ -81,6 +89,47 @@ const RFQDashboard = () => {
       setcurrentSeller(getToken);
     }
   }, []);
+
+
+  // reset search param of unselected tabs
+  useEffect(() => {
+    // open RFQ
+    if (selctedTabIndex === '0') {
+      setInvitedSearchParam('');
+      setOngoingSearchParam('');
+      setAcceptedSearchParam('');
+      setCancelSearchParam('');
+    }
+    // invited RFQ
+    else if (selctedTabIndex === '1') {
+      setOpenSearchParam('');
+      setOngoingSearchParam('');
+      setAcceptedSearchParam('');
+      setCancelSearchParam('');
+    }
+    // ongoing RFQ
+    else if (selctedTabIndex === '2') {
+      setOpenSearchParam('');
+      setInvitedSearchParam('');
+
+      setAcceptedSearchParam('');
+      setCancelSearchParam('');
+    }
+    // accepted RFQ
+    else if (selctedTabIndex === '3') {
+      setOpenSearchParam('');
+      setInvitedSearchParam('');
+      setOngoingSearchParam('');
+      setCancelSearchParam('');
+    }
+    // rejected / canceled RFQ
+    else {
+      setOpenSearchParam('');
+      setInvitedSearchParam('');
+      setOngoingSearchParam('');
+      setAcceptedSearchParam('');
+    }
+  }, [selctedTabIndex]);
 
   return (
     <div className="table-tabs rounded poContainer ">
@@ -102,8 +151,30 @@ const RFQDashboard = () => {
                   statusOptions={['Filter 1']}
                   onFilter={() => {
                     setOpen(!open);
-                  }}
+                  }}             
                   searchPlaceholder="Search"
+                  SearchValue={
+                    selctedTabIndex === '0'
+                      ? openSearchParam
+                      : selctedTabIndex === '1'
+                      ? invitedSearchParam
+                      : selctedTabIndex === '2'
+                      ? OngoingsearchParam
+                      : selctedTabIndex === '3'
+                      ? acceptedsearchParam
+                      : cancelsearchParam
+                  }
+                  onChange={(e: any) => {
+                    selctedTabIndex === '0'
+                      ?  setOpenSearchParam(e.target.value)
+                      : selctedTabIndex === '1'
+                      ?  setInvitedSearchParam(e.target.value)
+                      : selctedTabIndex === '2'
+                      ?  setOngoingSearchParam(e.target.value)
+                      : selctedTabIndex === '3'
+                      ?  setAcceptedSearchParam(e.target.value)
+                      :  setCancelSearchParam(e.target.value);
+                  }}
                 />
               </div>
             </div>
@@ -112,7 +183,7 @@ const RFQDashboard = () => {
       </div>
       {(options[0]?.status || selctedTabIndex === '0') && (
         <>
-          <OpenRFQ openfilter={openfilter} />
+          <OpenRFQ openfilter={openfilter} openSearchParam={openSearchParam} />
         </>
       )}
       {(options[1]?.status || selctedTabIndex === '1') && (
@@ -120,6 +191,7 @@ const RFQDashboard = () => {
           <InvitedRfq
             invitedfilterr={invitedfilter}
             currentSeller={currentSeller}
+            invitedSearchParam={invitedSearchParam}
           />
         </>
       )}
@@ -127,18 +199,21 @@ const RFQDashboard = () => {
         <OnGoingRfq
           Ongoingfilter={Ongoingfilter}
           currentSeller={currentSeller}
+          OngoingsearchParam={OngoingsearchParam}
         />
       )}
       {(options[3]?.status || selctedTabIndex === '3') && (
         <AcceptedRfq
           Acceptedfilter={Acceptedfilter}
           currentSeller={currentSeller}
+          acceptedsearchParam={acceptedsearchParam}
         />
       )}
       {(options[4]?.status || selctedTabIndex === '4') && (
         <RejectedRfq
           Rejectedfilter={Rejectedfilter}
           currentSeller={currentSeller}
+          cancelsearchParam={cancelsearchParam}
         />
       )}
       {open && options[0]?.status ? (

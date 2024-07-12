@@ -9,82 +9,117 @@ import { Spinner } from '@wtx/shared/ui';
 import RFQCard from '../../../components/cards/rfq-card';
 import { GET__INVITED_RFQ_LIST } from '../../../graphql/queries/rfq';
 
-const InvitedRfq = (props:any) => {
+const InvitedRfq = (props: any) => {
   const router = useRouter();
-  const [spinner, showSpinner] = useState<boolean>(true);
+  const [spinner, showSpinner] = useState<boolean>(false);
   const [newArray, setNewArray] = useState<any[]>([]);
-  const {invitedfilterr,currentSeller} =props
+  const { invitedfilterr, currentSeller, invitedSearchParam } = props;
 
-  // let filter: object = {};
-  // if (formData.sortBy !== "") {
-  //   filter = {
-  //     sortBy: formData.sortBy,
-  //   };
-  // }
-
-  // if(formData.rfqPostedDate !== "" || formData.startDate !== "" || formData.endDate !== ""){
-  //   filter={
-  //     ...filter,
-  //     postedDate: {
-  //       postedDateOption: formData.rfqPostedDate === "custom" ? null : formData.rfqPostedDate ? formData.rfqPostedDate  : null,
-  //       startDate: formData.startDate ? formData.startDate :null,
-  //       endDate: formData.endDate ? formData.endDate : null
-  //     }
-  //   }
-  // }
-
+  // api to get invited RFQ list
   const { data, loading } = useQuery(GET__INVITED_RFQ_LIST, {
     variables: {
       filter: invitedfilterr,
-      sellerId:currentSeller
+      sellerId: currentSeller,
     },
   });
 
-  useEffect(() => {
-    if (!loading) {
-      const res = data?.getInvitedRFQList?.data;
-      const updatedArray = res?.map((item: any) => ({
-        id: `${item.id}`,
-        title: 'RFQ ID:',
-        image: `${item.productImage ?? ''}`,
-        title_value: `${item.id}`,
-        subtitle1: `${item.productName}`,
-        subtitle2: 'Quantity Ordered: ',
-        subtitle2_value: `${item.quantity} ${item.unit}`,
-        subtitle3: 'Amount:',
-        // static data
-        subtitle3_value: ` $${(item?.productUnitPrice * item?.quantity).toFixed(2)}`||' N/A',
-        items: [
-          {
-            key: 'RFQ Posted By: ',
-            value: item?.buyerName 
-            ? `${item.buyerName.slice(0, 20)}${item.buyerName.length > 50 ? '...' : ''}` 
-            : "N/A"
-          },
-          {
-            key: 'Send Quotation by: ',
-            value: `${item?.expiryDate ? moment(item?.expiryDate).format('DD/MM/YYYY')  : "N/A"}`,
-          },
-        ],
-        features: [
-          {
-            key: 'Expected Ready for pick up',
-            value: item?.estimateTime ? `${item.estimateTime} days` : "N/A"
-          },
-          {
-            key: 'RFQ Posted On',
-            value: moment(item.createdAt).format('DD/MM/YYYY'),
-          },
-        ],
-      }));
-      setNewArray(updatedArray);
+  // data from api
+  const invitedRFQListData = data?.getInvitedRFQList?.data;
+
+  // map updated list
+  const getUpdatedList = (listData: any) => {
+    const updatedArray = listData?.map((item: any) => ({
+      id: `${item.id}`,
+      title: 'RFQ ID:',
+      image: `${item.productImage ?? ''}`,
+      title_value: `${item.id}`,
+      subtitle1: `${item.productName}`,
+      subtitle2: 'Quantity Ordered: ',
+      subtitle2_value: `${item.quantity} ${item.unit}`,
+      subtitle3: 'Amount:',
+      subtitle3_value:
+        ` $${(item?.productUnitPrice * item?.quantity).toFixed(2)}` || ' N/A',
+      items: [
+        {
+          key: 'RFQ Posted By: ',
+          value: item?.buyerName
+            ? `${item.buyerName.slice(0, 20)}${
+                item.buyerName.length > 50 ? '...' : ''
+              }`
+            : 'N/A',
+        },
+        {
+          key: 'Send Quotation by: ',
+          value: `${
+            item?.expiryDate
+              ? moment(item?.expiryDate).format('DD/MM/YYYY')
+              : 'N/A'
+          }`,
+        },
+      ],
+      features: [
+        {
+          key: 'Expected Ready for pick up',
+          value: item?.estimateTime ? `${item.estimateTime} days` : 'N/A',
+        },
+        {
+          key: 'RFQ Posted On',
+          value: moment(item.createdAt).format('DD/MM/YYYY'),
+        },
+      ],
+    }));
+
+    return updatedArray;
+  };
+
+  // get updated list
+  const getInvitedRFQList = () => {
+    showSpinner(true);
+    try {
+      if (invitedRFQListData) {
+        if (invitedSearchParam === '') {
+          // map updated list
+          const updatedArray = getUpdatedList(invitedRFQListData);
+          setNewArray(updatedArray);
+          showSpinner(false);
+        } else {
+          // filter the result
+          const filtered = invitedRFQListData?.filter((item: any) => {
+            const searchTerm = invitedSearchParam.toLowerCase();
+
+            // based on product name
+            const matchesName = item.productName
+              .toLowerCase()
+              .includes(searchTerm);
+
+            // based on rfq id
+            const matchesRFQID = item.id?.toLowerCase().includes(searchTerm);
+            return matchesName || matchesRFQID;
+          });
+
+          // map updated list
+          const updatedArray = getUpdatedList(filtered);
+
+          setNewArray(updatedArray);
+          showSpinner(false);
+        }
+      }
+    } catch (error) {
+      console.log(error);
       showSpinner(false);
     }
-  }, [data, loading,invitedfilterr]);
+  };
 
+  // update array of list on change of filter or search
+  useEffect(() => {
+    if (invitedRFQListData) {
+      const timer = setTimeout(() => {
+        getInvitedRFQList();
+      }, 250);
+      return () => clearTimeout(timer);
+    }
+  }, [invitedSearchParam, invitedfilterr, invitedRFQListData]);
 
-
-  
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">

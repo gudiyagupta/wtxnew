@@ -7,7 +7,7 @@ import Star from '../../../components/star/star';
 import feesbackStatus from '../../../data/feedback.json';
 import ReviewView from '../../../components/modal/review-view';
 import { GET_REVIEW_LIST } from '../../../graphql/queries/review';
-import PaginatedItems from 'apps/seller/components/pagination/pagination';
+import PaginatedItems from '../../../../seller/components/pagination/pagination'
 
 const ReviewList = () => {
   const [page, setPage] = useState(1);
