@@ -235,7 +235,7 @@ const Filters = (props: any) => {
                             Custom
                           </label>
                         </div>
-                        {showCustom && (
+                        {customSelected && (
                           <div className="container">
                             <div
                               className="row"

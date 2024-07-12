@@ -14,8 +14,18 @@ import {
 import 'react-datepicker/dist/react-datepicker.css';
 
 const Filters = (props: any) => {
-  const { selectFilter, setSelectFilter } = props;
-  const [localState, setLocalState] = useState(selectFilter);
+  const [startDate, SetStartDate] = useState('');
+  const [endDate, SetSEndDate] = useState('');
+  const [customOrderShow, SetCUstomOrderShow] = useState(false);
+  const {
+    userId,
+    OrderCustomSelected,
+    selectorderCustomSelected,
+    SetOrderFilter,
+    SelectOrderFilter,
+    setSelectOrderFilter,
+  } = props;
+  console.log("customOrderShow",customOrderShow)
 
   return (
     <div>
@@ -68,13 +78,13 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="sort_by"
+                            name="asc"
                             id="inlineRadio1"
-                            checked={localState.sortBy === 'oldest_to_latest'}
+                            checked={SelectOrderFilter?.asc === true}
                             onChange={() => {
-                              setLocalState({
-                                ...localState,
-                                sortBy: 'oldest_to_latest',
+                              setSelectOrderFilter({
+                                ...SelectOrderFilter,
+                                asc: true,
                               });
                             }}
                           />
@@ -89,15 +99,13 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="sort_by"
+                            name="asc"
                             id="inlineRadio1"
-                            checked={localState.sortBy === 'latest_to_oldest'}
-                            onChange={(e: any) => {
-                              console.log('i am clicked');
-
-                              setLocalState({
-                                ...localState,
-                                sortBy: 'latest_to_oldest',
+                            checked={SelectOrderFilter?.asc === false}
+                            onChange={() => {
+                              setSelectOrderFilter({
+                                ...SelectOrderFilter,
+                                asc: false,
                               });
                             }}
                           />
@@ -119,23 +127,24 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="posted_on"
+                            name="dateFilter"
                             id="inlineRadio1"
                             checked={
-                              localState?.postedOn?.fromDate === isoDateToday &&
-                              localState?.postedOn?.toDate === isoDateToday
-                            }
-                            value={
-                              localState.postedOn === 'today' ? 'Yes' : 'No'
+                              SelectOrderFilter?.dateFilter?.startDate ===
+                                isoDateToday &&
+                              SelectOrderFilter?.dateFilter?.endDate ===
+                                isoDateToday
                             }
                             onChange={() => {
-                              setLocalState({
-                                ...localState,
-                                postedOn: {
-                                  fromDate: isoDateToday,
-                                  toDate: isoDateToday,
+                              setSelectOrderFilter({
+                                ...SelectOrderFilter,
+                                dateFilter: {
+                                  startDate: isoDateToday,
+                                  endDate: isoDateToday,
                                 },
                               });
+                              selectorderCustomSelected(false);
+                              SetCUstomOrderShow(false);
                             }}
                           />
                           <label
@@ -149,25 +158,22 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="posted_on"
+                            name="dateFilter"
                             id="inlineRadio1"
+                            value="Yes"
                             checked={
-                              localState?.postedOn?.fromDate ===
-                                ThisWeekDate.startDate &&
-                              localState?.postedOn?.toDate ===
-                                ThisWeekDate.endDate
-                            }
-                            value={
-                              localState.postedOn === 'this_week' ? 'Yes' : 'No'
+                              SelectOrderFilter?.dateFilter?.startDate ===
+                                ThisWeekDate?.startDate &&
+                              SelectOrderFilter?.dateFilter?.endDate ===
+                                ThisWeekDate?.endDate
                             }
                             onChange={() => {
-                              setLocalState({
-                                ...localState,
-                                postedOn: {
-                                  fromDate: ThisWeekDate.startDate,
-                                  toDate: ThisWeekDate.endDate,
-                                },
+                              setSelectOrderFilter({
+                                ...SelectOrderFilter,
+                                dateFilter: ThisWeekDate,
                               });
+                              selectorderCustomSelected(false);
+                              SetCUstomOrderShow(false);
                             }}
                           />
                           <label
@@ -181,25 +187,22 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="posted_on"
+                            name="dateFilter"
                             id="inlineRadio1"
+                            value="Yes"
                             checked={
-                              localState?.postedOn?.fromDate ===
-                                ThisNextWeekDate.startDate &&
-                              localState?.postedOn?.toDate ===
-                                ThisNextWeekDate.endDate
-                            }
-                            value={
-                              localState.postedOn === 'next_week' ? 'Yes' : 'No'
+                              SelectOrderFilter?.dateFilter?.startDate ===
+                                ThisNextWeekDate?.startDate &&
+                              SelectOrderFilter?.dateFilter?.endDate ===
+                                ThisNextWeekDate?.endDate
                             }
                             onChange={() => {
-                              setLocalState({
-                                ...localState,
-                                postedOn: {
-                                  fromDate: ThisNextWeekDate.startDate,
-                                  toDate: ThisNextWeekDate.endDate,
-                                },
+                              setSelectOrderFilter({
+                                ...SelectOrderFilter,
+                                dateFilter: ThisNextWeekDate,
                               });
+                              selectorderCustomSelected(false);
+                              SetCUstomOrderShow(false);
                             }}
                           />
                           <label
@@ -213,17 +216,19 @@ const Filters = (props: any) => {
                           <input
                             className="form-check-input"
                             type="radio"
-                            name="posted_on"
+                            name="dateFilter"
                             id="inlineRadio1"
-                            checked={localState.postedOn === 'custom'}
-                            value={
-                              localState.postedOn === 'custom' ? 'Yes' : 'No'
-                            }
+                            checked={OrderCustomSelected}
                             onChange={() => {
-                              setLocalState({
-                                ...localState,
-                                postedOn: 'custom',
+                              setSelectOrderFilter({
+                                ...SelectOrderFilter,
+                                dateFilter: {
+                                  startDate: startDate,
+                                  endDate: endDate,
+                                },
                               });
+                              selectorderCustomSelected(true);
+                              SetCUstomOrderShow(true);
                             }}
                           />
                           <label
@@ -233,7 +238,8 @@ const Filters = (props: any) => {
                             Custom
                           </label>
                         </div>
-                        {localState.postedOn === 'custom' && (
+                      
+                        {OrderCustomSelected && (
                           <div className="container">
                             <div
                               className="row"
@@ -244,32 +250,37 @@ const Filters = (props: any) => {
                                   <DatePicker
                                     showIcon
                                     value={
-                                      localState?.fromDate
-                                        ? moment(localState?.fromDate).format(
-                                            'l'
-                                          )
+                                      selectorderCustomSelected &&
+                                      SelectOrderFilter?.dateFilter?.startDate
+                                        ? moment(
+                                            SelectOrderFilter?.dateFilter
+                                              ?.startDate
+                                          )?.format('l')
                                         : ''
                                     }
                                     placeholderText="From"
                                     autoComplete="off"
-                                    maxDate={moment().toDate()}
-                                    // minDate={
-                                    //   localState?.toDate ?localState?.toDate : ""
-                                    // }
-                                    name="pickup_date"
+                                    maxDate={moment()?.toDate()}
+                                    name="startDate"
                                     icon={
                                       <img
-                                        src={datePickerImage.src}
+                                        src={datePickerImage?.src}
                                         alt="datePciker"
                                         className="cursor-pointer"
                                       />
                                     }
-                                    onChange={(e: any) =>
-                                      setLocalState({
-                                        ...localState,
-                                        fromDate: e,
-                                      })
-                                    }
+                                    onChange={(e: any) => {
+                                      const formattedDate =
+                                        moment(e).toISOString();
+                                      setSelectOrderFilter({
+                                        ...SelectOrderFilter,
+                                        dateFilter: {
+                                          startDate: formattedDate,
+                                          endDate: endDate,
+                                        },
+                                      });
+                                      SetStartDate(formattedDate);
+                                    }}
                                   />
                                 </label>
                               </div>
@@ -278,19 +289,24 @@ const Filters = (props: any) => {
                                   <DatePicker
                                     showIcon
                                     value={
-                                      localState?.toDate
-                                        ? moment(localState?.toDate).format('l')
+                                      OrderCustomSelected &&
+                                      SelectOrderFilter?.dateFilter?.endDate
+                                        ? moment(
+                                            SelectOrderFilter?.dateFilter
+                                              ?.endDate
+                                          )?.format('l')
                                         : ''
                                     }
                                     autoComplete="off"
                                     placeholderText="To"
                                     maxDate={moment().toDate()}
                                     minDate={
-                                      localState?.fromDate
-                                        ? localState?.fromDate
+                                      SelectOrderFilter?.dateFilter?.startDate
+                                        ? SelectOrderFilter?.dateFilter
+                                            ?.startDate
                                         : ''
                                     }
-                                    name="pickup_date"
+                                    name="endDate"
                                     icon={
                                       <img
                                         src={datePickerImage.src}
@@ -298,12 +314,18 @@ const Filters = (props: any) => {
                                         className="cursor-pointer"
                                       />
                                     }
-                                    onChange={(e: any) =>
-                                      setLocalState({
-                                        ...localState,
-                                        toDate: e,
-                                      })
-                                    }
+                                    onChange={(e: any) => {
+                                      const formattedDate =
+                                        moment(e).toISOString();
+                                      setSelectOrderFilter({
+                                        ...SelectOrderFilter,
+                                        dateFilter: {
+                                          startDate: startDate,
+                                          endDate: formattedDate,
+                                        },
+                                      });
+                                      SetSEndDate(formattedDate);
+                                    }}
                                   />
                                 </label>
                               </div>
@@ -329,20 +351,19 @@ const Filters = (props: any) => {
                         <div className="d-flex flex-column">
                           <div className="form-check form-check-inline mt-2">
                             <input
-                              checked={localState.transportedBy.includes('PPD')}
                               className="form-check-input"
-                              type="checkbox"
-                              onChange={() =>
-                                setLocalState({
-                                  ...localState,
-                                  transportedBy: [
-                                    ...localState.transportedBy,
-                                    'PPD',
-                                  ],
-                                })
+                              type="radio"
+                              name="transportedBy"
+                              id="inlineRadio1"
+                              checked={
+                                SelectOrderFilter?.transportedBy === 'PPD'
                               }
-                              value=""
-                              id="flexCheckChecked"
+                              onChange={() => {
+                                setSelectOrderFilter({
+                                  ...SelectOrderFilter,
+                                  transportedBy: 'PPD',
+                                });
+                              }}
                             />
                             <label
                               className="form-check-label-1"
@@ -354,21 +375,18 @@ const Filters = (props: any) => {
                           <div className="form-check form-check-inline mt-2">
                             <input
                               className="form-check-input"
-                              checked={localState.transportedBy.includes(
-                                'Logistics'
-                              )}
-                              type="checkbox"
-                              onChange={() =>
-                                setLocalState({
-                                  ...localState,
-                                  transportedBy: [
-                                    ...localState.transportedBy,
-                                    'Logistics',
-                                  ],
-                                })
+                              type="radio"
+                              name="transportedBy"
+                              id="inlineRadio1"
+                              checked={
+                                SelectOrderFilter?.transportedBy === 'Logistics'
                               }
-                              value=""
-                              id="flexCheckChecked"
+                              onChange={() => {
+                                setSelectOrderFilter({
+                                  ...SelectOrderFilter,
+                                  transportedBy: 'Logistics',
+                                });
+                              }}
                             />
                             <label
                               className="form-check-label-1"
@@ -387,16 +405,18 @@ const Filters = (props: any) => {
                           <div className="form-check form-check-inline mt-2">
                             <input
                               className="form-check-input"
-                              type="checkbox"
-                              value=""
-                              checked={localState.status.includes('OPEN')}
-                              onChange={() =>
-                                setLocalState({
-                                  ...localState,
-                                  status: [...localState.status, 'OPEN'],
-                                })
+                              type="radio"
+                              name="orderStatus"
+                              id="inlineRadio1"
+                              checked={
+                                SelectOrderFilter?.orderStatus === 'OPEN'
                               }
-                              id="flexCheckChecked"
+                              onChange={() => {
+                                setSelectOrderFilter({
+                                  ...SelectOrderFilter,
+                                  orderStatus: 'OPEN',
+                                });
+                              }}
                             />
                             <label
                               className="form-check-label-1"
@@ -408,21 +428,19 @@ const Filters = (props: any) => {
                           <div className="form-check form-check-inline mt-2">
                             <input
                               className="form-check-input"
-                              type="checkbox"
-                              checked={localState.status.includes(
+                              type="radio"
+                              name="orderStatus"
+                              id="inlineRadio1"
+                              checked={
+                                SelectOrderFilter?.orderStatus ===
                                 'READY_FOR_PICKUP_SELLER'
-                              )}
-                              onChange={() =>
-                                setLocalState({
-                                  ...localState,
-                                  status: [
-                                    ...localState.status,
-                                    'READY_FOR_PICKUP_SELLER',
-                                  ],
-                                })
                               }
-                              value=""
-                              id="flexCheckChecked"
+                              onChange={() => {
+                                setSelectOrderFilter({
+                                  ...SelectOrderFilter,
+                                  orderStatus: 'READY_FOR_PICKUP_SELLER',
+                                });
+                              }}
                             />
                             <label
                               className="form-check-label-1"
@@ -434,16 +452,18 @@ const Filters = (props: any) => {
                           <div className="form-check form-check-inline mt-2">
                             <input
                               className="form-check-input"
-                              type="checkbox"
-                              checked={localState.status.includes('IN_TRANSIT')}
-                              onChange={() =>
-                                setLocalState({
-                                  ...localState,
-                                  status: [...localState.status, 'IN_TRANSIT'],
-                                })
+                              type="radio"
+                              name="orderStatus"
+                              id="inlineRadio1"
+                              checked={
+                                SelectOrderFilter?.orderStatus === 'IN_TRANSIT'
                               }
-                              value=""
-                              id="flexCheckChecked"
+                              onChange={() => {
+                                setSelectOrderFilter({
+                                  ...SelectOrderFilter,
+                                  orderStatus: 'IN_TRANSIT',
+                                });
+                              }}
                             />
                             <label
                               className="form-check-label-1"
@@ -455,16 +475,18 @@ const Filters = (props: any) => {
                           <div className="form-check form-check-inline mt-2">
                             <input
                               className="form-check-input"
-                              type="checkbox"
-                              checked={localState.status.includes('PROCESSING')}
-                              onChange={() =>
-                                setLocalState({
-                                  ...localState,
-                                  status: [...localState.status, 'PROCESSING'],
-                                })
+                              type="radio"
+                              name="orderStatus"
+                              id="inlineRadio1"
+                              checked={
+                                SelectOrderFilter?.orderStatus === 'PROCESSING'
                               }
-                              value=""
-                              id="flexCheckChecked"
+                              onChange={() => {
+                                setSelectOrderFilter({
+                                  ...SelectOrderFilter,
+                                  orderStatus: 'PROCESSING',
+                                });
+                              }}
                             />
                             <label
                               className="form-check-label-1"
@@ -476,21 +498,19 @@ const Filters = (props: any) => {
                           <div className="form-check form-check-inline mt-2">
                             <input
                               className="form-check-input"
-                              type="checkbox"
-                              checked={localState.status.includes(
+                              type="radio"
+                              name="orderStatus"
+                              id="inlineRadio1"
+                              checked={
+                                SelectOrderFilter?.orderStatus ===
                                 'READY_FOR_PICKUP_PPD'
-                              )}
-                              onChange={() =>
-                                setLocalState({
-                                  ...localState,
-                                  status: [
-                                    ...localState.status,
-                                    'READY_FOR_PICKUP_PPD',
-                                  ],
-                                })
                               }
-                              value=""
-                              id="flexCheckChecked"
+                              onChange={() => {
+                                setSelectOrderFilter({
+                                  ...SelectOrderFilter,
+                                  orderStatus: 'READY_FOR_PICKUP_PPD',
+                                });
+                              }}
                             />
                             <label
                               className="form-check-label-1"
@@ -502,16 +522,18 @@ const Filters = (props: any) => {
                           <div className="form-check form-check-inline mt-2">
                             <input
                               className="form-check-input"
-                              type="checkbox"
-                              checked={localState.status.includes('DELIVERED')}
-                              onChange={() =>
-                                setLocalState({
-                                  ...localState,
-                                  status: [...localState.status, 'DELIVERED'],
-                                })
+                              type="radio"
+                              name="orderStatus"
+                              id="inlineRadio1"
+                              checked={
+                                SelectOrderFilter?.orderStatus === 'DELIVERED'
                               }
-                              value=""
-                              id="flexCheckChecked"
+                              onChange={() => {
+                                setSelectOrderFilter({
+                                  ...SelectOrderFilter,
+                                  orderStatus: 'DELIVERED',
+                                });
+                              }}
                             />
                             <label
                               className="form-check-label-1"
@@ -523,16 +545,18 @@ const Filters = (props: any) => {
                           <div className="form-check form-check-inline mt-2">
                             <input
                               className="form-check-input"
-                              type="checkbox"
-                              checked={localState.status.includes('RETURNED')}
-                              onChange={() =>
-                                setLocalState({
-                                  ...localState,
-                                  status: [...localState.status, 'RETURNED'],
-                                })
+                              type="radio"
+                              name="orderStatus"
+                              id="inlineRadio1"
+                              checked={
+                                SelectOrderFilter?.orderStatus === 'RETURNED'
                               }
-                              value=""
-                              id="flexCheckChecked"
+                              onChange={() => {
+                                setSelectOrderFilter({
+                                  ...SelectOrderFilter,
+                                  orderStatus: 'RETURNED',
+                                });
+                              }}
                             />
                             <label
                               className="form-check-label-1"
@@ -544,16 +568,18 @@ const Filters = (props: any) => {
                           <div className="form-check form-check-inline mt-2">
                             <input
                               className="form-check-input"
-                              type="checkbox"
-                              checked={localState.status.includes('CANCELLED')}
-                              onChange={() =>
-                                setLocalState({
-                                  ...localState,
-                                  status: [...localState.status, 'CANCELLED'],
-                                })
+                              type="radio"
+                              name="orderStatus"
+                              id="inlineRadio1"
+                              checked={
+                                SelectOrderFilter?.orderStatus === 'CANCELLED'
                               }
-                              value=""
-                              id="flexCheckChecked"
+                              onChange={() => {
+                                setSelectOrderFilter({
+                                  ...SelectOrderFilter,
+                                  orderStatus: 'CANCELLED',
+                                });
+                              }}
                             />
                             <label
                               className="form-check-label-1"
@@ -577,13 +603,14 @@ const Filters = (props: any) => {
                   data-dismiss="modal"
                   onClick={(e: any) => {
                     e.preventDefault();
-                    setLocalState({
-                      sortBy: 'oldest_to_latest',
-                      postedOn: '',
-                      transportedBy: [],
-                      status: [],
-                      fromDate: null,
-                      toDate: null,
+                    selectorderCustomSelected(false);
+                    SetOrderFilter({
+                      asc: false,
+                      buyerId: userId,
+                    });
+                    setSelectOrderFilter({
+                      asc: false,
+                      buyerId: userId,
                     });
                   }}
                 >
@@ -594,15 +621,27 @@ const Filters = (props: any) => {
                   data-dismiss="modal"
                   onClick={(e: any) => {
                     e.preventDefault();
-                    const startDate = moment(localState.fromDate);
-                    const endDate = moment(localState.toDate);
+
+                    const startDate = moment(
+                      SelectOrderFilter?.dateFilter?.startDate
+                    );
+                    const endDate = moment(
+                      SelectOrderFilter?.dateFilter?.endDate
+                    );
 
                     if (startDate.isAfter(endDate)) {
-                      // Start date is after than end date
                       toast.error('Start date is greater than End date');
                       return;
                     }
-                    setSelectFilter(localState);
+                    SetOrderFilter({
+                      ...SelectOrderFilter,
+                      buyerId: userId,
+                    });
+                    setSelectOrderFilter({
+                      ...SelectOrderFilter,
+                      buyerId: userId,
+                    });
+
                     props?.onClose();
                   }}
                 >

@@ -239,7 +239,7 @@ const Filters = (props: any) => {
                             Custom
                           </label>
                         </div>
-                        {customAppectedShow && (
+                        {acceptedPpdCustomSelected && (
                           <div className="container">
                             <div
                               className="row"
