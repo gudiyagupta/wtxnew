@@ -16,7 +16,7 @@ import { GET_ORDER_LIST } from 'apps/seller/graphql/queries/order';
 import TableHeader from '../../../components/table-header/TableHeader';
 import useOrder from './useOrder';
 import { removeEmptyKeys } from 'apps/seller/utils/functions';
-import PaginatedItems from '../../../../seller/components/pagination/pagination'
+import PaginatedItems from '../../../../seller/components/pagination/pagination';
 
 interface buyerProps {
   name: string;
@@ -65,7 +65,6 @@ function OrderList() {
   const [totalOrders, setTotalOrders] = useState<number>(0);
   const [limit, setLimit] = useState(10);
   const [from, setFrom] = useState(0);
-  const [searchParam, setSearchParam] = useState<string>();
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectFilter, setSelectFilter] = useState<any>('all');
   const [itemOffset, setItemOffset] = useState<number>(0);
@@ -74,7 +73,10 @@ function OrderList() {
     direction: 'desc',
     field: 'createdAt',
   });
-
+  // search
+  const [searchParam, setSearchParam] = useState<string>();
+  const [debouncedSearchParam, setDebouncedSearchParam] = useState<string>();
+  
   // filter for api
   const [filterValues, setFilterValues] = useState<any>({
     field: 'createdAt',
@@ -115,10 +117,11 @@ function OrderList() {
   useEffect(() => {
     setProductInput({
       ...productInput,
-      orderNumber: searchParam,
+      orderNumber: debouncedSearchParam,
       filter: removeEmptyKeys(filterValues),
     });
-  }, [filterValues, searchParam]);
+  }, [filterValues, debouncedSearchParam]);
+  
 
   // update filter values
   useEffect(() => {
@@ -191,6 +194,18 @@ function OrderList() {
   const currentItems = orders
     ? orders!.slice(indexOfFirstItem, indexOfLastItem)
     : [];
+
+    
+  // delay api call for search input
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchParam(searchParam);
+    }, 1000);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchParam]);
 
   return (
     <div className="row ">
