@@ -27,12 +27,12 @@
           { 
             "name": "Product Name",
             "key": "name",
-            "status": true
+            "status": false
           },
           { 
             "name": "Status",
             "key": "active",
-            "status": true
+            "status": false
           },
           { 
             "name": "Rating",

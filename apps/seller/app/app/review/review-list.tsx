@@ -7,24 +7,30 @@ import Star from '../../../components/star/star';
 import feesbackStatus from '../../../data/feedback.json';
 import ReviewView from '../../../components/modal/review-view';
 import { GET_REVIEW_LIST } from '../../../graphql/queries/review';
-import PaginatedItems from '../../../../seller/components/pagination/pagination'
+import PaginatedItems from '../../../../seller/components/pagination/pagination';
 
 const ReviewList = () => {
-  const [page, setPage] = useState(1);
-  const [currentSeller, setcurrentSeller] = useState<any>(null);
-  const [ReviewStatus, SetReviewStatus] = useState(undefined);
+  const [currentSeller, setCurrentSeller] = useState<any>(null);
+  const [reviewStatus, setReviewStatus] = useState(undefined);
   const [modal, showModal] = useState<boolean>(false);
   const [keyName, setKeyName] = useState('');
   const [productId, setProductId] = useState<boolean>(false);
   const [statusToggle, setStatusToggle] = useState<boolean>(false);
-  const [limit, setLimit] = useState(100);
+  
   const [itemOffset, setItemOffset] = useState<number>(0);
   const [itemsPerPage] = useState(10); // Set the number of items per page
+  const [searchValue, setSearchValue] = useState('');
+  const [sortingParam, setSortingParam] = useState<any>({
+    direction: 'desc',
+    field: 'rating',
+  });
+  const [updatedReviewList, setUpdatedReviewList] = useState<any>([]);
+  const [currentItems, setCurrentItems] = useState<any>([]);
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
     if (getToken) {
-      setcurrentSeller(getToken);
+      setCurrentSeller(getToken);
     }
   }, []);
 
@@ -35,22 +41,55 @@ const ReviewList = () => {
   const { loading, data } = useQuery(GET_REVIEW_LIST, {
     variables: {
       sellerId: currentSeller,
-      page: page,
-      limit: limit,
       filter: {
-        status: ReviewStatus === 'All' ? undefined : ReviewStatus,
+        status: reviewStatus === 'All' ? undefined : reviewStatus,
+        search: searchValue,
       },
     },
     skip: !currentSeller,
   });
 
-  const ProductReviewData = data?.getProductWiseReviewBySellerId?.data;
+  const productReviewData = data?.getProductWiseReviewBySellerId?.data;
 
-  const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = ProductReviewData
-    ? ProductReviewData.slice(indexOfFirstItem, indexOfLastItem)
-    : [];
+  useEffect(() => {
+    if (productReviewData) {
+      setUpdatedReviewList(productReviewData);
+    }
+  }, [productReviewData]);
+
+  useEffect(() => {
+    if (updatedReviewList) {
+      const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
+      const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+      setCurrentItems(
+        updatedReviewList.slice(indexOfFirstItem, indexOfLastItem)
+      );
+    }
+  }, [updatedReviewList, itemOffset, itemsPerPage]);
+
+  const sortTable = (keyName: string) => {
+    const params = {
+      direction:
+        sortingParam.field === keyName
+          ? sortingParam.direction === 'asc'
+            ? 'desc'
+            : 'asc'
+          : 'asc',
+      field: keyName,
+    };
+    setSortingParam(params);
+
+    const sortedList = [...updatedReviewList].sort((a, b) => {
+      if (params.direction === 'asc') {
+        return a[keyName] > b[keyName] ? 1 : -1;
+      } else {
+        return a[keyName] < b[keyName] ? 1 : -1;
+      }
+    });
+
+    setUpdatedReviewList(sortedList);
+  };
+
   return (
     <section>
       <div className={'container p-0 m-0'}>
@@ -66,13 +105,14 @@ const ReviewList = () => {
                         type="search"
                         placeholder="Search"
                         aria-label="Search"
+                        onChange={(e) => setSearchValue(e.target.value)}
                       />
                     </div>
 
                     <div className="col-lg-2 col-md-4 mar10 col-xs-12">
                       <select
                         className="form-select mx-2"
-                        onChange={(e: any) => SetReviewStatus(e.target.value)}
+                        onChange={(e: any) => setReviewStatus(e.target.value)}
                       >
                         <option value="All">All</option>
                         <option value="ACTIVE">Active</option>
@@ -115,7 +155,7 @@ const ReviewList = () => {
                                 style={{ marginLeft: '5px' }}
                                 onClick={() => {
                                   setKeyName(column?.key);
-                                  // sortTable(column?.key);
+                                  sortTable(column?.key);
                                 }}
                               >
                                 <i
@@ -128,8 +168,8 @@ const ReviewList = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {currentItems && currentItems?.length > 0 ? (
-                          currentItems?.map((item: any, index: number) => (
+                        {currentItems && currentItems.length > 0 ? (
+                          currentItems.map((item: any, index: number) => (
                             <tr className="" key={index}>
                               <td>
                                 <img
@@ -166,7 +206,7 @@ const ReviewList = () => {
                                     className="text-reset cursor-pointer"
                                     data-bs-toggle="dropdown"
                                     aria-expanded="false"
-                                    onClick={(e) => {
+                                    onClick={() => {
                                       setProductId(item?.productId);
                                       showModal(true);
                                     }}
@@ -195,10 +235,10 @@ const ReviewList = () => {
                       </tbody>
                     </table>
                     {/* pagination */}
-                    {currentItems && currentItems?.length > 0 && (
+                    {currentItems && currentItems.length > 0 && (
                       <PaginatedItems
                         itemsPerPage={itemsPerPage}
-                        items={ProductReviewData}
+                        items={updatedReviewList}
                         setItemOffset={setItemOffset}
                       />
                     )}
