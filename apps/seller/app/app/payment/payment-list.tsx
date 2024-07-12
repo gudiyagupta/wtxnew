@@ -28,7 +28,7 @@ const PaymentList = () => {
     field: 'createdAt',
   });
   const [itemOffset, setItemOffset] = useState<number>(0);
-  const [itemsPerPage] = useState(3); // Set the number of items per page
+  const [itemsPerPage] = useState(10); // Set the number of items per page
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -231,13 +231,13 @@ const PaymentList = () => {
                       currentItems?.map((paymnet: any) => {
                         return (
                           <tr key={paymnet?.id} className="cursor-pointer">
-                            <td>
+                            {/* <td>
                               {paymnet?.user?.name
                                 ? paymnet?.user?.name
                                 : 'User'}
-                            </td>
+                            </td> */}
                             <td className="text-center">
-                              {paymnet?.orders?.items[0]?.code || 'n/a'}
+                              {paymnet?.orderNumber || 'N/A'}
                             </td>
                             <td className="text-center">$ {paymnet?.amount}</td>
                             <td className="text-center">{paymnet?.currency}</td>
@@ -251,7 +251,7 @@ const PaymentList = () => {
                               </a>
                             </td>
                             <td className="text-center">
-                              {paymnet?.createdAt?.substring(0, 10)}
+                              {paymnet?.createdAt}
                             </td>
                           </tr>
                         );
@@ -272,11 +272,15 @@ const PaymentList = () => {
             </div>
           </div>
 
-          <PaginatedItems
-            itemsPerPage={itemsPerPage}
-            items={listPayments}
-            setItemOffset={setItemOffset}
-          />
+          {/* pagination */}
+          {currentItems && currentItems?.length > 0 && (
+            <PaginatedItems
+              itemsPerPage={itemsPerPage}
+              items={listPayments}
+              setItemOffset={setItemOffset}
+            />
+          )}
+          
           {/* pagination */}
           {/* {listPayments?.length !== 0 && (
             <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">

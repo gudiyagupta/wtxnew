@@ -194,11 +194,14 @@ const ReviewList = () => {
                         )}
                       </tbody>
                     </table>
-                    <PaginatedItems
-                      itemsPerPage={itemsPerPage}
-                      items={ProductReviewData}
-                      setItemOffset={setItemOffset}
-                    />
+                    {/* pagination */}
+                    {currentItems && currentItems?.length > 0 && (
+                      <PaginatedItems
+                        itemsPerPage={itemsPerPage}
+                        items={ProductReviewData}
+                        setItemOffset={setItemOffset}
+                      />
+                    )}
                   </div>
                 </div>
               )}

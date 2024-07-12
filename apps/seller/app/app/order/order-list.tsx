@@ -319,11 +319,14 @@ function OrderList() {
               </div>
             </div>
           )}
-          <PaginatedItems
-            itemsPerPage={itemsPerPage}
-            items={orders}
-            setItemOffset={setItemOffset}
-          />
+          {/* pagination */}
+          {currentItems && currentItems?.length > 0 && (
+            <PaginatedItems
+              itemsPerPage={itemsPerPage}
+              items={orders}
+              setItemOffset={setItemOffset}
+            />
+          )}
         </div>
       </div>
     </div>

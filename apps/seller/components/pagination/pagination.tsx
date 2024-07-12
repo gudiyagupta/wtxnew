@@ -1,5 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import ReactPaginate from 'react-paginate';
+// css
+import './index.css'
 
 interface PaginatedItemsProps {
   itemsPerPage: number;
@@ -19,7 +21,7 @@ const PaginatedItems: React.FC<PaginatedItemsProps> = ({
 
   return (
     <>
-      <div className="mt-2 nb-8">
+      <div className="mt-6 nb-8">
         <ReactPaginate
           breakLabel="..."
           nextLabel="next >"
