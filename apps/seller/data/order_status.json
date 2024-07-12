@@ -60,37 +60,44 @@
         {
           "name": "Order Number",
           "key": "code",
-          "status": true
+          "status": true,
+          "filterName": "id"
         },
         {
           "name": "Buyer Name",
           "key": "name",
-          "status": false
+          "status": false,
+          "filterName": ""
         },
         {
           "name": "Product Name",
           "key": "Product name",
-          "status": false
+          "status": false,
+          "filterName": ""
         },
         {
           "name": "Status",
           "key": "orderStatus",
-          "status": false
+          "status": false,
+          "filterName": ""
         },
         {
           "name": "Amount",
           "key": "total",
-          "status": true
+          "status": true,
+          "filterName": "total"
         },
         {
           "name": "Created At",
           "key": "orderDate",
-          "status": true
+          "status": true,
+          "filterName": "createdAt"
         },
         {
           "name": "Action",
           "key": "Action",
-          "status": false
+          "status": false,
+          "filterName": ""
         }
       ]
     }
