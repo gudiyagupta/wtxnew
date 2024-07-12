@@ -357,8 +357,8 @@ const RaisedRFQ = (props: any) => {
     <>
       <Spinner show={loading || SearchLoading}>
         <div className="container rfq-container1 p-0 m-0">
-          {currentItems?.length !== 0 ? (
-            currentItems?.map((item: any) => (
+          {RiasedListData?.length !== 0 ? (
+            RiasedListData?.map((item: any) => (
               <RFQCard
                 data={item}
                 type="open"
