@@ -124,13 +124,13 @@ const TransactionList = () => {
             </table>
           )}
         </>
-      </Spinner>
-      <br/>
-      <PaginatedItems
+        <PaginatedItems
         itemsPerPage={itemsPerPage}
         items={listTransactions}
         setItemOffset={setItemOffset}
       />
+      </Spinner>
+      
     </>
   );
 };

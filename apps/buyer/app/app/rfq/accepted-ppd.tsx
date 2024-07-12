@@ -377,13 +377,13 @@ const AcceptedPPD = (props: any) => {
           </div>
         </div>
       </Spinner>
-      <br />
+      {/* <br />
       <PaginatedItems
         itemsPerPage={itemsPerPage}
         items={ppdAccepredDataList}
         setItemOffset={setItemOffset}
       
-      />
+      /> */}
     </>
   );
 };

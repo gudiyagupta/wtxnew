@@ -307,12 +307,12 @@ export default function Id({ params }: Props) {
           onClose={() => setOpen(false)}
         />
       )}
-      <br />
+      {/* <br />
       <PaginatedItems
         itemsPerPage={itemsPerPage}
         items={openlistData}
         setItemOffset={setItemOffset}
-      />
+      /> */}
     </>
   );
 }

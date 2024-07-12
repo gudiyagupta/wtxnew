@@ -246,11 +246,11 @@ const CancelledRFQ = (props: any) => {
         </div>
       </Spinner>
       <br />
-      <PaginatedItems
+      {/* <PaginatedItems
         itemsPerPage={itemsPerPage}
         items={CancelListdata}
         setItemOffset={setItemOffset}
-      />
+      /> */}
     </>
   );
 };

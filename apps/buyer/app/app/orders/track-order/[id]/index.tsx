@@ -1,11 +1,12 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import cargo from '../../../../../assets/cargoVerified.png';
 import { GoogleMap, useLoadScript, Marker } from '@react-google-maps/api';
 // import React from "react";
 import Chart from 'chart.js/auto';
 import { Line } from 'react-chartjs-2';
+import moment from 'moment';
 
 const labels = [
   '15Jul 2024 0h',
@@ -25,48 +26,15 @@ import { Spinner } from '@wtx/shared/ui';
 import toast from 'react-hot-toast';
 const TrackOrder = () => {
   const router = useRouter();
+  const [latitude, setlatitude] = useState(0);
+  const [longitude, setlongitude] = useState(0);
   const { id } = useParams();
-  const [MaxTemp, setMaxTemp] = useState();
-  const [MinTemp, setMinTemp] = useState();
+  const [MaxTemp, setMaxTemp] = useState('');
+  const [maxcData, setMaxcData] = useState('');
+  const [minData, setMinData] = useState('');
+  const [MinTemp, setMinTemp] = useState('');
   const [isloading, setisloading] = useState<boolean>(false);
   Chart.register(CategoryScale);
-  const [productList, setProductList] = useState([
-    {
-      id: '1',
-      timeStamp: '15/07/24 00:00',
-      cargo: '9.0℃',
-      threshold: '5.0℃ ',
-      cargoAlert: 1,
-    },
-    {
-      id: '1',
-      timeStamp: '15/07/24 00:00',
-      cargo: '9.0℃',
-      threshold: '5.0℃ ',
-      cargoAlert: 1,
-    },
-    {
-      id: '1',
-      timeStamp: '15/07/24 00:00',
-      cargo: '9.0℃',
-      threshold: '5.0℃ ',
-      cargoAlert: 1,
-    },
-    {
-      id: '1',
-      timeStamp: '15/07/24 00:00',
-      cargo: '9.0℃',
-      threshold: '5.0℃ ',
-      cargoAlert: 1,
-    },
-    {
-      id: '1',
-      timeStamp: '15/07/24 00:00',
-      cargo: '9.0℃',
-      threshold: '5.0℃ ',
-      cargoAlert: 1,
-    },
-  ]);
   const [setAlert] = useMutation(SET_TEMPERATURE_ALERT);
   const { data: trackData, loading } = useQuery(GET_BUYER_TRACK_ORDER, {
     variables: {
@@ -94,8 +62,8 @@ const TrackOrder = () => {
   };
 
   const center = {
-    lat: 7.2905715, // default latitude
-    lng: 80.6337262, // default longitude
+    lat: latitude, // default latitude
+    lng: longitude, // default longitude
   };
   const { isLoaded, loadError } = useLoadScript({
     googleMapsApiKey: 'AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4',
@@ -104,10 +72,14 @@ const TrackOrder = () => {
   if (loadError) {
     return <div>Error loading maps</div>;
   }
-
-  if (!isLoaded) {
-    return <div>Loading maps</div>;
-  }
+  useEffect(() => {
+    if (TrackOrderDetail) {
+      setlatitude(TrackOrderDetail?.liveLocation?.[0]?.lat);
+      setlongitude(TrackOrderDetail?.liveLocation?.[0]?.lan);
+      setMaxcData(TrackOrderDetail?.maxTemp);
+      setMinData(TrackOrderDetail?.minTemp);
+    }
+  }, [TrackOrderDetail]);
   const getOrderStatus = () => {
     switch (TrackOrderDetail?.orderStatus) {
       case 'OPEN':
@@ -136,14 +108,17 @@ const TrackOrder = () => {
       const { data } = await setAlert({
         variables: {
           input: {
-            maxTemp: MaxTemp,
-            minTemp: MinTemp,
+            maxTemp: MaxTemp === '' ? maxcData : Number(MaxTemp),
+            minTemp: MinTemp === '' ? minData : Number(MinTemp),
             orderId: id,
           },
         },
       });
       if (data?.setAlert?.success) {
         toast.success(data?.setAlert?.message);
+        setTimeout(() => {
+          window.location.reload();
+        }, 300);
       } else {
         toast.error(data?.setAlert?.message);
       }
@@ -155,7 +130,7 @@ const TrackOrder = () => {
     }
   };
   return (
-    <Spinner show={loading}>
+    <Spinner show={loading || !isLoaded}>
       <div className="container mt-4 mb-4 track-order-detail bg-white">
         <div className="h-100 pb-10">
           <div className="d-flex justify-content-between detail-top-box2 ms-2 px-3">
@@ -176,43 +151,21 @@ const TrackOrder = () => {
                 Order Status: {getOrderStatus()?.name}
               </p>
               <p className="mb-1 purchase-title f-18">
-                Estimated Delivery: July 20, 2024
+                Estimated Delivery: {TrackOrderDetail?.estimatedDeliveryDate}
               </p>
             </div>
 
             <ol className="stepper mt-10 ">
-              <li className="active">
-                <p className="tb-title f-16">Order Confirmed</p>
-                <p className="track-title">
-                  {' '}
-                  04-08-2024 <br /> 15:00 (GMT+8)
-                </p>
-              </li>
-              <li className="active">
-                <p className="tb-title f-16">Picked Up</p>
-                <p className="track-title">
-                  {' '}
-                  04-08-2024 <br /> 17:00(GMT+8)
-                </p>
-              </li>
-              <li className="active">
-                <p className="tb-title f-16">In Transit</p>
-              </li>
-              <li className="active">
-                <p className="tb-title f-16">Processing</p>
-              </li>
-
-              <li className="active">
-                <p className="tb-title f-16">Ready for Pickup (Logistics)</p>
-              </li>
-
-              <li className="active">
-                <p className="tb-title f-16">In Transit</p>
-              </li>
-
-              <li>
-                <p className="tb-title f-16">Delivered</p>
-              </li>
+              {TrackOrderDetail?.changeLog?.map((step: any) => (
+                <li key={step.userId} className="active">
+                  <p className="tb-title f-16">{step.orderStatus}</p>
+                  {step.timestamp && (
+                    <p className="track-title">
+                      {moment(step.timestamp)?.format('YY/MM/DD HH:mm')}
+                    </p>
+                  )}
+                </li>
+              ))}
             </ol>
           </div>
           <div className="graph-map-card">
@@ -296,15 +249,15 @@ const TrackOrder = () => {
                 <div className="row text-center mt-2 px-2">
                   <div className="col-4 border">
                     <p className="track-title">Cargo alert</p>
-                    <h5 className="mt-4">0</h5>
+                    <h5 className="mt-4">{TrackOrderDetail?.alertCount}</h5>
                   </div>
                   <div className="col-4 border">
                     <p className="track-title">Cargo temperature (max)</p>
-                    <h5 className="mt-4">19.3&deg;C</h5>
+                    <h5 className="mt-4">{TrackOrderDetail?.maxTemp}&deg;C</h5>
                   </div>
                   <div className="col-4 border">
                     <p className="track-title">Cargo temperature (min)</p>
-                    <h5 className="mt-4">3.6&deg;C</h5>
+                    <h5 className="mt-4">{TrackOrderDetail?.minTemp}&deg;C</h5>
                   </div>
                 </div>
               </div>
@@ -323,10 +276,10 @@ const TrackOrder = () => {
                       <span>Cargo Temperature</span>
                       <span></span>
                     </th>
-                    <th>
+                    {/* <th>
                       <span>Temperature Threshold</span>
                       <span></span>
-                    </th>
+                    </th> */}
                     <th>
                       <span>Cargo Alert</span>
                       <span></span>
@@ -334,28 +287,31 @@ const TrackOrder = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {productList.length !== 0
-                    ? productList.map((product: any) => {
-                        return (
-                          <tr key={product?.id} className="cursor-pointer">
-                            <td>{product?.timeStamp}</td>
-                            <td>{product?.cargo}</td>
-                            <td>{product?.threshold}</td>
-                            <td>
-                              <img
-                                src={cargo?.src}
-                                alt="tick"
-                                width={18}
-                                height={18}
-                              />
-                              <span>
-                                {' '}
-                                {product?.cargoAlert === 1 ? 'Yes' : 'No'}
-                              </span>
-                            </td>
-                          </tr>
-                        );
-                      })
+                  {TrackOrderDetail?.liveTemperature?.length !== 0
+                    ? TrackOrderDetail?.liveTemperature?.map(
+                        (product: any, index: number) => {
+                          return (
+                            <tr key={index} className="cursor-pointer">
+                              <td>
+                                {moment
+                                  ?.unix(product?.timeStamp)
+                                  ?.format('YY/MM/DD HH:mm')}
+                              </td>
+                              <td>{product?.temp}℃ </td>
+                              {/* <td>{product?.threshold}</td> */}
+                              <td>
+                                <img
+                                  src={cargo?.src}
+                                  alt="tick"
+                                  width={18}
+                                  height={18}
+                                />
+                                <span> {product?.alert ? 'Yes' : 'No'}</span>
+                              </td>
+                            </tr>
+                          );
+                        }
+                      )
                     : ''}
                 </tbody>
               </table>
