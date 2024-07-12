@@ -49,11 +49,6 @@
         },
         {
             "tableColumn": [
-                { 
-            "name": "Buyer Name",
-            "key": "name",
-            "status": false
-          },
           { 
             "name": "Order Number",
             "key": "orderNumber",

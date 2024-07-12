@@ -9,6 +9,7 @@ import paymentJson from '../../../data/paymentList.json';
 import PaymentHistory from '../../../components/modal/payment-history';
 import { GET_PAYMENT_DETAILS } from '../../../graphql/queries/payment';
 import TableHeader from '../../../components/table-header/TableHeader';
+import PaginatedItems from 'apps/seller/components/pagination/pagination';
 
 const PaymentList = () => {
   const [currentSeller, setCurrentSeller] = useState<any>();
@@ -26,6 +27,8 @@ const PaymentList = () => {
     direction: 'desc',
     field: 'createdAt',
   });
+  const [itemOffset, setItemOffset] = useState<number>(0);
+  const [itemsPerPage] = useState(10); // Set the number of items per page
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -165,16 +168,12 @@ const PaymentList = () => {
     }
   }, [currentSeller]);
 
-  const indexOfLastItem = page * limit;
-  const indexOfFirstItem = indexOfLastItem - limit;
-  const currentItems = listPayments?.slice(indexOfFirstItem, indexOfLastItem);
-
   const pageNumbers = [];
-  const totalPages = Math.ceil(currentItems?.length / limit);
+  // const totalPages = Math.ceil(currentItems?.length / limit);
 
-  for (let i = 1; i <= totalPages; i++) {
-    pageNumbers.push(i);
-  }
+  // for (let i = 1; i <= totalPages; i++) {
+  //   pageNumbers.push(i);
+  // }
 
   // const totalPages = Math.ceil(totalItems / itemsPerPage);
 
@@ -182,7 +181,11 @@ const PaymentList = () => {
   //   setPage(page);
   //   onPageChange(page);
   // };
-
+  const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentItems = listPayments
+    ? listPayments.slice(indexOfFirstItem, indexOfLastItem)
+    : [];
   return (
     <div className="row ">
       <div className="col-xl-12 col-12 mb-5">
@@ -224,17 +227,17 @@ const PaymentList = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {listPayments?.length !== 0 ? (
-                      listPayments?.map((paymnet: any) => {
+                    {currentItems?.length !== 0 ? (
+                      currentItems?.map((paymnet: any) => {
                         return (
                           <tr key={paymnet?.id} className="cursor-pointer">
-                            <td>
+                            {/* <td>
                               {paymnet?.user?.name
                                 ? paymnet?.user?.name
                                 : 'User'}
-                            </td>
+                            </td> */}
                             <td className="text-center">
-                              {paymnet?.orders?.items[0]?.code || 'n/a'}
+                              {paymnet?.orderNumber || 'N/A'}
                             </td>
                             <td className="text-center">$ {paymnet?.amount}</td>
                             <td className="text-center">{paymnet?.currency}</td>
@@ -248,7 +251,7 @@ const PaymentList = () => {
                               </a>
                             </td>
                             <td className="text-center">
-                              {paymnet?.createdAt?.substring(0, 10)}
+                              {paymnet?.createdAt}
                             </td>
                           </tr>
                         );
@@ -270,7 +273,16 @@ const PaymentList = () => {
           </div>
 
           {/* pagination */}
-          {listPayments?.length !== 0 && (
+          {currentItems && currentItems?.length > 0 && (
+            <PaginatedItems
+              itemsPerPage={itemsPerPage}
+              items={listPayments}
+              setItemOffset={setItemOffset}
+            />
+          )}
+          
+          {/* pagination */}
+          {/* {listPayments?.length !== 0 && (
             <div className=" border-top d-md-flex justify-content-between align-items-center px-6 py-6">
               {count !== 0 && !spinner && (
                 <>
@@ -331,7 +343,7 @@ const PaymentList = () => {
                 </>
               )}
             </div>
-          )}
+          )} */}
           {/* <div className="border-top">
             {!spinner && (
               <>

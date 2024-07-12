@@ -341,8 +341,10 @@ const Filters = (props: any) => {
                   onClick={(e: any) => {
                     e.preventDefault();
                     setRejectedCustomSelected(false);
-                    setRejectedFIlter({});
-                    setSelectRejectedFIlter({});
+                    setRejectedFIlter({asc: true,});
+                    setSelectRejectedFIlter({
+                      asc: true,
+                    });
                   }}
                 >
                   Reset

@@ -16,6 +16,7 @@ import { GET_ORDER_LIST } from 'apps/seller/graphql/queries/order';
 import TableHeader from '../../../components/table-header/TableHeader';
 import useOrder from './useOrder';
 import { removeEmptyKeys } from 'apps/seller/utils/functions';
+import PaginatedItems from 'apps/seller/components/pagination/pagination';
 
 interface buyerProps {
   name: string;
@@ -52,7 +53,10 @@ interface Orders {
 function OrderList() {
   const router = useRouter();
   const { getfilterValue } = useOrder();
-  const sellerID = typeof window !== 'undefined' ? window?.localStorage?.getItem('userId') : null;
+  const sellerID =
+    typeof window !== 'undefined'
+      ? window?.localStorage?.getItem('userId')
+      : null;
   const [currentSeller, setcurrentSeller] = useState<any>(sellerID);
   const [keyName, setKeyName] = useState('');
 
@@ -64,7 +68,8 @@ function OrderList() {
   const [searchParam, setSearchParam] = useState<string>();
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectFilter, setSelectFilter] = useState<any>('all');
-
+  const [itemOffset, setItemOffset] = useState<number>(0);
+  const [itemsPerPage] = useState(10); // Set the number of items per page
   const [sortingParam, setSortingParam] = useState<any>({
     direction: 'desc',
     field: 'createdAt',
@@ -162,15 +167,8 @@ function OrderList() {
     }
   };
 
-  const indexOfLastItem = page * limit;
-  const indexOfFirstItem = indexOfLastItem - limit;
-  const currentItems = orders?.slice(indexOfFirstItem, indexOfLastItem);
-
   const pageNumbers = [];
   let totalPages = 0;
-  if (currentItems) {
-    totalPages = Math.ceil(currentItems?.length / limit ?? 0);
-  }
 
   for (let i = 1; i <= totalPages; i++) {
     pageNumbers.push(i);
@@ -188,6 +186,11 @@ function OrderList() {
     }
   }, [error]);
 
+  const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentItems = orders
+    ? orders!.slice(indexOfFirstItem, indexOfLastItem)
+    : [];
 
   return (
     <div className="row ">
@@ -243,8 +246,8 @@ function OrderList() {
                   </thead>
                   <></>
                   <tbody>
-                    {orders && orders?.length !== 0 ? (
-                      orders!.map((order: Orders) => (
+                    {currentItems && currentItems?.length !== 0 ? (
+                      currentItems!.map((order: Orders) => (
                         <tr
                           key={order.code}
                           onClick={() => router.push(`/app/order/${order?.id}`)}
@@ -315,6 +318,14 @@ function OrderList() {
                 </table>
               </div>
             </div>
+          )}
+          {/* pagination */}
+          {currentItems && currentItems?.length > 0 && (
+            <PaginatedItems
+              itemsPerPage={itemsPerPage}
+              items={orders}
+              setItemOffset={setItemOffset}
+            />
           )}
         </div>
       </div>
