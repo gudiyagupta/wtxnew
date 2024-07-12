@@ -340,12 +340,12 @@ const AcceptedActionNeeded = (props: any) => {
           </div>
         </div>
       </Spinner>
-      <PaginatedItems
+      {/* <PaginatedItems
         itemsPerPage={itemsPerPage}
         items={SellerAccepredData}
         setItemOffset={setItemOffset}
       
-      />
+      /> */}
     </>
   );
 };

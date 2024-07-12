@@ -399,12 +399,12 @@ const RaisedRFQ = (props: any) => {
           />
         )}
       </Spinner>
-      <br />
+      {/* <br />
       <PaginatedItems
         itemsPerPage={itemsPerPage}
         items={RiasedListData}
         setItemOffset={setItemOffset}
-      />
+      /> */}
     </>
   );
 };

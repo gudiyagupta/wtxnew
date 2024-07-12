@@ -232,12 +232,13 @@ const OrderList = () => {
             )}
           </div>
         </div>
-      </Spinner>
-      <PaginatedItems
+        <PaginatedItems
         itemsPerPage={itemsPerPage}
         items={orders}
         setItemOffset={setItemOffset}
       />
+      </Spinner>
+    
     </>
   );
 };
