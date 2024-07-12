@@ -272,8 +272,8 @@ export default function Id({ params }: Props) {
               </div>
             </div>
 
-            {currentItems?.length !== 0 ? (
-              currentItems?.map((item) => (
+            {openlistData?.length !== 0 ? (
+              openlistData?.map((item) => (
                 <>
                   <ViewDetailsCard
                     data={item}

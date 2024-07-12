@@ -323,8 +323,8 @@ const AcceptedActionNeeded = (props: any) => {
       <Spinner show={loading || SearchLoading}>
         <div>
           <div className="container rfq-container1 p-0 m-0">
-            {currentItems?.length !== 0 ? (
-              currentItems?.map((item) => (
+            {SellerAccepredData?.length !== 0 ? (
+              SellerAccepredData?.map((item) => (
                 <RFQCard
                   data={item}
                   type="open"

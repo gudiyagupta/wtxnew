@@ -305,8 +305,8 @@ const OngoingRFQ = (props: any) => {
                 </div>
               </div>
             )}
-            {!viewDetails && currentItems?.length !== 0 ? (
-              currentItems?.map((item,index) => (
+            {!viewDetails && OngoingListData?.length !== 0 ? (
+              OngoingListData?.map((item,index) => (
                 <RFQCard
                   data={item}
                   type="open"
