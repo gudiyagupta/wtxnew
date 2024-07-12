@@ -16,10 +16,12 @@ const ReviewList = () => {
   const [keyName, setKeyName] = useState('');
   const [productId, setProductId] = useState<boolean>(false);
   const [statusToggle, setStatusToggle] = useState<boolean>(false);
-  
+
   const [itemOffset, setItemOffset] = useState<number>(0);
   const [itemsPerPage] = useState(10); // Set the number of items per page
   const [searchValue, setSearchValue] = useState('');
+  const [debouncedSearchValue, setDebouncedSearchValue] = useState('');
+
   const [sortingParam, setSortingParam] = useState<any>({
     direction: 'desc',
     field: 'rating',
@@ -34,6 +36,17 @@ const ReviewList = () => {
     }
   }, []);
 
+  // handle debounced search value
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchValue(searchValue);
+    }, 1000);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchValue]);
+
   const handleClose = () => {
     showModal(false);
   };
@@ -43,7 +56,7 @@ const ReviewList = () => {
       sellerId: currentSeller,
       filter: {
         status: reviewStatus === 'All' ? undefined : reviewStatus,
-        search: searchValue,
+        search: debouncedSearchValue,
       },
     },
     skip: !currentSeller,
