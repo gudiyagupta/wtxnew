@@ -92,7 +92,7 @@ function OrderList() {
     filter: removeEmptyKeys(filterValues),
   });
 
-  const sortTable = (keyName: string) => {
+  const sortTable = (filterName: string) => {
     const params = {
       order:
         sortingParam?.field === keyName
@@ -102,7 +102,14 @@ function OrderList() {
           : 'asc',
     };
     setSortingParam(params);
+
+    setFilterValues({
+      ...filterValues,
+      field: filterName,
+      order: filterValues?.order ==='DESCENDING' ? 'ASCENDING' : 'DESCENDING'
+    })
   };
+
 
   const {
     data,
@@ -250,7 +257,7 @@ function OrderList() {
                             style={{ marginLeft: '5px' }}
                             onClick={() => {
                               setKeyName(column?.key);
-                              sortTable(column?.key);
+                              sortTable(column.filterName);
                             }}
                           >
                             <i className="fa fa-fw fa-sort"></i>
