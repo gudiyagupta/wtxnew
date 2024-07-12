@@ -12,8 +12,9 @@ const AcceptedRfq = (props: any) => {
   const router = useRouter();
   const [spinner, showSpinner] = useState<boolean>(true);
   const [newArray, setNewArray] = useState<any[]>([]);
-  const { Acceptedfilter, currentSeller } = props;
+  const { Acceptedfilter, currentSeller, acceptedsearchParam } = props;
 
+  // api to get accepted RFQ list
   const { data, loading } = useQuery(GET_ACCEPTED_RFQ_LIST, {
     variables: {
       filter: Acceptedfilter,
@@ -21,112 +22,159 @@ const AcceptedRfq = (props: any) => {
     },
   });
 
-  useEffect(() => {
-    if (!loading) {
-      const res = data?.getAcceptedRFQList?.data;
-      const updatedArray = res?.map((item: any) => ({
-        id: `${item.id}`,
-        title: 'RFQ ID:',
-        image:
-          item?.status === 'Invited'
-            ? `${item.productImage}`
-            : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
-        title_value: `${item.id}`,
-        btn_value: `${item.status}`,
-        subtitle1: `${item.productName}`,
-        subtitle2: 'Quantity Ordered: ',
-        subtitle2_value: `${item.quantity} ${item.unit}`,
-        subtitle3: 'Amount:',
-        subtitle3_value: `${
-          item.productUnitPrice ? ` $${(item.productUnitPrice).toFixed(2)}` : ' N/A'
-        }`,
-        buyerId: item?.buyerId,
-        buyerName: item?.buyerName,
-        buyerImage: item?.buyerData?.image,
-        items:
-          item.status === 'Invited'
-            ? [
-                {
-                  key: 'RFQ Posted By: ',
-                  value: `${
-                    item.buyerData?.name
-                      ? item.buyerData?.name
-                      : item?.buyerName
-                      ? item?.buyerName
-                      : 'N/A'
-                  }`,
-                },
+  // data from api
+  const acceptedRFQListData = data?.getAcceptedRFQList?.data;
 
-                {
-                  key: 'Send Quotation by: ',
-                  value: `${
-                    item?.expiryDate
-                      ? moment(item?.expiryDate).format('DD/MM/YYYY')
-                      : 'N/A'
-                  }`,
-                },
-              ]
-            : [
-                {
-                  key: 'RFQ Posted By: ',
-                  value: `${
-                    item.buyerData?.name
-                      ? item.buyerData?.name
-                      : item?.buyerName
-                      ? item?.buyerName
-                      : 'N/A'
-                  }`,
-                },
-              ],
-        features:
-          item.status === 'Invited'
-            ? [
-                {
-                  key: 'Expected Ready for pick up',
-                  value: item?.estimateTime
-                    ? `${item.estimateTime} days`
-                    : 'N/A',
-                },
-                {
-                  key: 'RFQ Posted On',
-                  value: `${
-                    item?.createdAt
-                      ? moment(item.createdAt).format('DD/MM/YYYY')
-                      : 'N/A'
-                  }`,
-                },
-                {
-                  key: 'RFQ Accepted On',
-                  value: `${
-                    item?.updatedAt
-                      ? moment(item?.updatedAt).format('DD/MM/YYYY')
-                      : 'N/A'
-                  }`,
-                },
-              ]
-            : [
-                {
-                  key: 'RFQ Posted On',
-                  value: `${
-                    item?.createdAt
-                      ? moment(item.createdAt).format('DD/MM/YYYY')
-                      : 'N/A'
-                  }`,
-                },
-                {
-                  key: 'RFQ Accepted On',
-                  value: `${
-                    item?.updatedAt
-                      ? moment(item?.updatedAt).format('DD/MM/YYYY')
-                      : 'N/A'
-                  }`,
-                },
-              ],
-      }));
-      setNewArray(updatedArray);
+  // map updated list
+  const getUpdatedList = (listData: any) => {
+    const updatedArray = listData?.map((item: any) => ({
+      id: `${item.id}`,
+      title: 'PO ID:',
+      image:
+        item?.status === 'Invited'
+          ? `${item.productImage}`
+          : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
+      title_value: `${item.sellerPoId}`,
+      btn_value: `${item.status}`,
+      subtitle1: `${item.productName}`,
+      subtitle2: 'Quantity Ordered: ',
+      subtitle2_value: `${item.quantity} ${item.unit}`,
+      subtitle3: 'Amount:',
+      subtitle3_value: `${
+        item.productUnitPrice ? ` $${item.productUnitPrice.toFixed(2)}` : ' N/A'
+      }`,
+      buyerId: item?.buyerId,
+      buyerName: item?.buyerName,
+      buyerImage: item?.buyerData?.image,
+      items:
+        item.status === 'Invited'
+          ? [
+              {
+                key: 'RFQ Posted By: ',
+                value: `${
+                  item.buyerData?.name
+                    ? item.buyerData?.name
+                    : item?.buyerName
+                    ? item?.buyerName
+                    : 'N/A'
+                }`,
+              },
+
+              {
+                key: 'Send Quotation by: ',
+                value: `${
+                  item?.expiryDate
+                    ? moment(item?.expiryDate).format('DD/MM/YYYY')
+                    : 'N/A'
+                }`,
+              },
+            ]
+          : [
+              {
+                key: 'RFQ Posted By: ',
+                value: `${
+                  item.buyerData?.name
+                    ? item.buyerData?.name
+                    : item?.buyerName
+                    ? item?.buyerName
+                    : 'N/A'
+                }`,
+              },
+            ],
+      features:
+        item.status === 'Invited'
+          ? [
+              {
+                key: 'Expected Ready for pick up',
+                value: item?.estimateTime ? `${item.estimateTime} days` : 'N/A',
+              },
+              {
+                key: 'RFQ Posted On',
+                value: `${
+                  item?.createdAt
+                    ? moment(item.createdAt).format('DD/MM/YYYY')
+                    : 'N/A'
+                }`,
+              },
+              {
+                key: 'RFQ Accepted On',
+                value: `${
+                  item?.updatedAt
+                    ? moment(item?.updatedAt).format('DD/MM/YYYY')
+                    : 'N/A'
+                }`,
+              },
+            ]
+          : [
+              {
+                key: 'RFQ Posted On',
+                value: `${
+                  item?.createdAt
+                    ? moment(item.createdAt).format('DD/MM/YYYY')
+                    : 'N/A'
+                }`,
+              },
+              {
+                key: 'RFQ Accepted On',
+                value: `${
+                  item?.updatedAt
+                    ? moment(item?.updatedAt).format('DD/MM/YYYY')
+                    : 'N/A'
+                }`,
+              },
+            ],
+    }));
+
+    return updatedArray;
+  };
+
+  // get updated list
+  const getAcceptedList = () => {
+    showSpinner(true);
+    try {
+      if (acceptedRFQListData) {
+        if (acceptedsearchParam === '') {
+          const updatedArray = getUpdatedList(acceptedRFQListData);
+          setNewArray(updatedArray);
+          showSpinner(false);
+        }
+        // if search param exist
+        else {
+          const filtered = acceptedRFQListData?.filter((item: any) => {
+            const searchTerm = acceptedsearchParam.toLowerCase();
+
+            // based on product name
+            const matchesName = item.productName
+              .toLowerCase()
+              .includes(searchTerm);
+
+            // based on seller po id
+            const matchesRFQID = item.sellerPoId?.toLowerCase().includes(searchTerm);
+            return matchesName || matchesRFQID;
+          });
+
+          // map updated list
+          const updatedArray = getUpdatedList(filtered);
+
+          setNewArray(updatedArray);
+          showSpinner(false);
+        }
+      }
+    } catch (error) {
+      console.log(error);
       showSpinner(false);
     }
-  }, [data, loading, Acceptedfilter]);
+  };
+
+  // update array of list on change of filter or search
+  useEffect(() => {
+    if (acceptedRFQListData) {
+      const timer = setTimeout(() => {
+        getAcceptedList();
+      }, 250);
+      return () => clearTimeout(timer);
+    }
+  }, [acceptedsearchParam, Acceptedfilter, acceptedRFQListData]);
 
   return (
     <div>
@@ -145,7 +193,7 @@ const AcceptedRfq = (props: any) => {
                     router.push(`/app/accepted-rfq-view-quote/${item.id}`)
                   }
                   onSendMessage={() => {
-                    if (item?.buyerId) {     
+                    if (item?.buyerId) {
                       localStorage.setItem(
                         'mDetails',
                         JSON.stringify({
@@ -155,8 +203,8 @@ const AcceptedRfq = (props: any) => {
                         })
                       );
                       router.push('/app/message');
-                    }else{
-                      toast.error("Buyer ID not found")
+                    } else {
+                      toast.error('Buyer ID not found');
                     }
                   }}
                 />

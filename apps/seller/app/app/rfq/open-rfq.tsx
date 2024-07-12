@@ -10,59 +10,110 @@ import { GET_OPEN_RFQ_LIST } from '../../../../seller/graphql/queries/rfq';
 
 const OpenRFQ = (props: any) => {
   const router = useRouter();
-  const [spinner, showSpinner] = useState<boolean>(true);
+  const [spinner, showSpinner] = useState<boolean>(false);
   const [newArray, setNewArray] = useState<any[]>([]);
-  const { openfilter } = props;
 
+  const { openfilter, openSearchParam } = props;
+
+  // api to get open RFQ list
   const { data, loading } = useQuery(GET_OPEN_RFQ_LIST, {
     variables: {
       filter: openfilter,
     },
   });
 
-  useEffect(() => {
-    if (!loading) {
-      const res = data?.getOpenRFQList?.data;
-      const updatedArray = res?.map((item: any) => ({
-        id: `${item?.id}`,
-        title: 'RFQ ID:',
-        image:
-          item?.attachments?.length !== 0
-            ? item?.attachments?.[0]?.url
-            : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"',
-        title_value: `${item?.id}`,
-        subtitle1: `${item?.productName}`,
-        subtitle2: 'Quantity Ordered: ',
-        subtitle2_value: `${item?.quantity} Units`,
-        items: [
-          {
-            key: 'RFQ Posted By: ',
-            value: `${
-              item.buyerData?.name
-                ? item.buyerData?.name
-                : item?.buyerName
-                ? item?.buyerName
-                : 'N/A'
-            }`,
-          },
-        ],
-        features: [
-          {
-            key: 'Current Bids',
-            value: item?.currentBids?.toString()
-              ? item?.currentBids?.toString()
-              : '0',
-          },
-          {
-            key: 'RFQ Posted On',
-            value: moment(item.createdAt).format('DD/MM/YYYY'),
-          },
-        ],
-      }));
-      setNewArray(updatedArray);
+  // data from api
+  const openRFQListData = data?.getOpenRFQList?.data;
+
+  // map updated list
+  const getUpdatedList = (listData: any) => {
+    const updatedArray = listData?.map((item: any) => ({
+      id: `${item?.id}`,
+      title: 'RFQ ID:',
+      image:
+        item?.attachments?.length !== 0
+          ? item?.attachments?.[0]?.url
+          : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"',
+      title_value: `${item?.id}`,
+      subtitle1: `${item?.productName}`,
+      subtitle2: 'Quantity Ordered: ',
+      subtitle2_value: `${item?.quantity} Units`,
+      items: [
+        {
+          key: 'RFQ Posted By: ',
+          value: `${
+            item.buyerData?.name
+              ? item.buyerData?.name
+              : item?.buyerName
+              ? item?.buyerName
+              : 'N/A'
+          }`,
+        },
+      ],
+      features: [
+        {
+          key: 'Current Bids',
+          value: item?.currentBids?.toString()
+            ? item?.currentBids?.toString()
+            : '0',
+        },
+        {
+          key: 'RFQ Posted On',
+          value: moment(item.createdAt).format('DD/MM/YYYY'),
+        },
+      ],
+    }));
+
+    return updatedArray;
+  };
+
+  // get updated list
+  const getOpenList = () => {
+    showSpinner(true);
+    try {
+      if (openRFQListData) {
+        if (openSearchParam === '') {
+          const updatedArray = getUpdatedList(openRFQListData);
+          setNewArray(updatedArray);
+          showSpinner(false);
+        }
+        // if search param exist
+        else {
+          const filtered = openRFQListData?.filter((item: any) => {
+            const searchTerm = openSearchParam.toLowerCase();
+
+            // based on product name
+            const matchesName = item.productName
+              .toLowerCase()
+              .includes(searchTerm);
+
+            // based on rfq id
+            const matchesRFQID = item.id?.toLowerCase().includes(searchTerm);
+            return matchesName || matchesRFQID;
+          });
+
+          // map updated list
+          const updatedArray = getUpdatedList(filtered);
+
+          setNewArray(updatedArray);
+          showSpinner(false);
+        }
+      }
+    } catch (error) {
+      console.log(error);
       showSpinner(false);
     }
-  }, [data, loading, openfilter]);
+  };
+
+  // update array of list on change of filter or search
+  useEffect(() => {
+    if (openRFQListData) {
+      const timer = setTimeout(() => {
+        getOpenList();
+      }, 250);
+      return () => clearTimeout(timer);
+    }
+  }, [openSearchParam, openfilter, openRFQListData]);
 
   return (
     <div>

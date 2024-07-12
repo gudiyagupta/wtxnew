@@ -13,6 +13,7 @@ export interface TableHeaderProps {
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
   isCalendar: boolean;
   selctedTabIndex: number | string;
+  SearchValue: string;
 }
 
 export function TableHeader(props: any) {
@@ -47,11 +48,12 @@ export function TableHeader(props: any) {
                 onSubmit={handleFormSubmit}
               >
                 <input
-                  className="form-control cursor-pointer"
-                  type={props?.searchType ||"text"}
+                  className="form-control search-input"
+                  type={props?.searchType || 'text'}
                   placeholder={props.searchPlaceholder}
                   aria-label="Search"
                   onChange={handleOnChange}
+                  value={props?.SearchValue}
                 />
               </form>
             </div>
