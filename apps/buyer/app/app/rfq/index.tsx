@@ -183,7 +183,7 @@ const RFQ = () => {
                   : selctedTabIndex === '2' && selectedAcceptedTab === '1'
                   ? PpdAccepredsearchParam
                   : selctedTabIndex === '3'
-                  ? CancelsearchParam
+                  ? CancelsearchParam 
                   : ''
               }
               onChange={(e: any) => {
