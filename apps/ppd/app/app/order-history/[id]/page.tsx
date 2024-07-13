@@ -47,6 +47,7 @@ const page = (props: any) => {
   const [flipped, setFlipped] = useState(false);
   const [vanished, setVanished] = useState(false);
   const [initial, setInitial] = useState(false);
+  const [filteredVehicle, setFilteredVehicle] = useState();
 
   const [assignedVehicleType, setAssignedVehicleType] = useState('');
   const [assignedVehickeId, setAssignedVehickeId] = useState('');
@@ -107,7 +108,11 @@ const page = (props: any) => {
   ] = useMutation(ASSIGN_VEHICLE_FOR_ORDER, {
     errorPolicy: 'all',
     onCompleted: (data) => {
-      toast.success(`${data.assignVehicleForOrder.message}`);
+      if (data?.assignVehicleForOrder?.errors) {
+        toast.error(`${data.assignVehicleForOrder.message}`);
+      } else {
+        toast.success(`${data.assignVehicleForOrder.message}`);
+      }
     },
   });
 
@@ -218,6 +223,21 @@ const page = (props: any) => {
   const handleChangeStatus = () => {
     chnageOrderStatus({ variables: { poId: apiData?.sellerPo?.poId } });
   };
+  useEffect(() => {
+    if (vehicleData?.getAllVehiclesList?.data && assignedVehicleType) {
+      let filtered = [];
+      for (let i = 0; i < vehicleData?.getAllVehiclesList?.data.length; i++) {
+        if (
+          vehicleData?.getAllVehiclesList?.data[i].vehicleType ===
+          assignedVehicleType
+        ) {
+          filtered = [...filtered, vehicleData?.getAllVehiclesList?.data[i]];
+        }
+      }
+      setFilteredVehicle(filtered);
+    }
+  }, [assignedVehicleType]);
+
   // useEffect(() => {
   //   if (
   //     (apiData?.orderStatus === 'DELIVERED' ||
@@ -240,6 +260,7 @@ const page = (props: any) => {
       getDriverList();
     }
   }, [openDriverData]);
+
   return (
     <Spinner show={loading}>
       <div className="card mt-5 p-4">
@@ -511,7 +532,7 @@ const page = (props: any) => {
               <div className="row align-items-center">
                 <div className="col-md-3 col-xs-12 mt-3">
                   <select
-                    className="form-select form-select-sm cm-custom-select"
+                    className="form-select form-select-sm cm-custom-select h-40"
                     aria-label="Disabled select example"
                     onChange={handleOpenVehicleTypeChange}
                     value={assignedVehicleType}
@@ -541,19 +562,22 @@ const page = (props: any) => {
                 </div>
                 <div className="col-md-3 col-xs-12 mt-3">
                   <select
-                    className="form-select form-select-sm cm-custom-select"
+                    className="form-select form-select-sm cm-custom-select h-40"
                     aria-label="Disabled select example"
                     value={assignedVehicleNumber}
                     onChange={handleOpenVehicleChange}
-                    disabled={apiData?.orderStatus === 'DELIVERED'}
+                    disabled={
+                      apiData?.orderStatus === 'DELIVERED' ||
+                      filteredVehicle === undefined
+                    }
                     required
                   >
                     <option value="" disabled>
                       Select Vehicle
                     </option>
 
-                    {vehicleData?.getAllVehiclesList?.data?.map(
-                      (number: any, index: number) => (
+                    {filteredVehicle !== undefined &&
+                      filteredVehicle?.map((number: any, index: number) => (
                         <option
                           key={index}
                           value={number?.vehicleNumber}
@@ -561,16 +585,18 @@ const page = (props: any) => {
                         >
                           {number?.vehicleNumber}
                         </option>
-                      )
-                    )}
+                      ))}
                   </select>
                 </div>
 
                 <div className="col-md-3 col-xs-12 mt-3">
                   <select
-                    className="form-select form-select-sm cm-custom-select"
+                    className="form-select form-select-sm cm-custom-select h-40"
                     aria-label="Disabled select example"
-                    disabled={apiData?.orderStatus === 'DELIVERED'}
+                    disabled={
+                      apiData?.orderStatus === 'DELIVERED' ||
+                      filteredVehicle === undefined
+                    }
                     value={assignedDriverId}
                     onChange={handleOpenDriverChange}
                     required
@@ -598,7 +624,7 @@ const page = (props: any) => {
                 {apiData?.orderStatus !== 'DELIVERED' && (
                   <div className="col-md-3 col-xs-12 mt-3">
                     <button
-                      className="status-box ps-3 pe-3"
+                      className="btn-filled width-140px ms-1 status-box ps-3 pe-3"
                       onClick={handleSubmit}
                     >
                       Save

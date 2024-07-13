@@ -1,7 +1,7 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-// import cargo from '../../../../../assets/cargoVerified.png';
+import cargo from '../../../assets/cargoVerified.png';
 import { GoogleMap, useLoadScript, Marker } from '@react-google-maps/api';
 // import React from "react";
 import Chart from 'chart.js/auto';
@@ -16,6 +16,7 @@ const labels = [
 // Create a linear gradient for the line color
 
 import { CategoryScale } from 'chart.js';
+import { GET_PPD_TRACK_ORDER } from 'apps/ppd/graphql/queries';
 // import {
 //   GET_BUYER_TRACK_ORDER,
 //   SET_TEMPERATURE_ALERT,
@@ -28,6 +29,8 @@ const TrackOrder = () => {
   const { id } = useParams();
   const [MaxTemp, setMaxTemp] = useState();
   const [MinTemp, setMinTemp] = useState();
+  const [latitude, setlatitude] = useState(0);
+  const [longitude, setlongitude] = useState(0);
   const [isloading, setisloading] = useState<boolean>(false);
   Chart.register(CategoryScale);
   const [productList, setProductList] = useState([
@@ -68,14 +71,14 @@ const TrackOrder = () => {
     },
   ]);
   // const [setAlert] = useMutation(SET_TEMPERATURE_ALERT);
-  // const { data: trackData, loading } = useQuery(GET_BUYER_TRACK_ORDER, {
-  //   variables: {
-  //     orderId: id,
-  //   },
-  // });
-  // const TrackOrderDetail = trackData?.getOrderTracking?.data;
+  const { data: trackData, loading } = useQuery(GET_PPD_TRACK_ORDER, {
+    variables: {
+      orderId: id,
+    },
+  });
+  const TrackOrderDetail = trackData?.getOrderTracking?.data;
 
-  // console.log('TrackOrderDetail', TrackOrderDetail);
+  console.log('TrackOrderDetail', TrackOrderDetail);
   const data = {
     labels: labels,
     datasets: [
@@ -110,8 +113,7 @@ const TrackOrder = () => {
   }
   const getOrderStatus = () => {
     // TrackOrderDetail?.orderStatus
-    const status:any = "OPEN"
-    switch (status) {
+    switch (TrackOrderDetail?.orderStatus) {
       case 'OPEN':
         return { name: 'Open', class: 'status_open' };
       case 'READY_FOR_PICKUP_SELLER':
@@ -132,6 +134,14 @@ const TrackOrder = () => {
         return;
     }
   };
+  useEffect(() => {
+    if (TrackOrderDetail) {
+      setlatitude(TrackOrderDetail?.liveLocation?.[0]?.lat);
+      setlongitude(TrackOrderDetail?.liveLocation?.[0]?.lan);
+      // setMaxcData(TrackOrderDetail?.maxTemp);
+      // setMinData(TrackOrderDetail?.minTemp);
+    }
+  }, [TrackOrderDetail]);
   // const SetAlertHandler = async () => {
   //   setisloading(true);
   //   try {
@@ -344,12 +354,12 @@ const TrackOrder = () => {
                             <td>{product?.cargo}</td>
                             <td>{product?.threshold}</td>
                             <td>
-                              {/* <img
+                              <img
                                 src={cargo?.src}
                                 alt="tick"
                                 width={18}
                                 height={18}
-                              /> */}
+                              />
                               <span>
                                 {' '}
                                 {product?.cargoAlert === 1 ? 'Yes' : 'No'}
