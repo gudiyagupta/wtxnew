@@ -6,13 +6,14 @@ import { useMutation, useQuery } from '@apollo/client';
 import moment from 'moment';
 import toast from 'react-hot-toast';
 import verifiedTag from '../../../assets/verifiedTag.png';
-import trash from '../../../assets/trash.png';
+
 import AddSellerFarm from '../../../components/modal/addProfileLocation';
 import ForgotPassword from '../../../components/modal/change-password';
 import {
   GET_USER_DETAILS,
   GET_SELLER_FARM_DETAIL,
   DELETE_SELLER_FARM,
+  UPDATE_BANK_DETAILS,
 } from '../../../graphql/queries/profile';
 
 const UserProfile = () => {
@@ -23,6 +24,13 @@ const UserProfile = () => {
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
 
+  const [canEditBankDetails, setCanEditBankDetails] = useState<boolean>(false);
+  const [bankDetailsData, setBankDetailsData] = useState<any>({
+    accountHolderName: null,
+    accountNumber: null,
+    bankName: null,
+    routingNumber: null,
+  });
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
     if (getToken) {
@@ -31,11 +39,15 @@ const UserProfile = () => {
   }, []);
   const [deleteFarmDetails] = useMutation(DELETE_SELLER_FARM);
 
-  const { loading, data } = useQuery(GET_USER_DETAILS, {
+  const {
+    loading,
+    data,
+    refetch: fetchSellerDetails,
+  } = useQuery(GET_USER_DETAILS, {
     variables: {
       sellerId: currentSeller,
     },
-    skip: !currentSeller
+    skip: !currentSeller,
   });
   const { loading: farmLoading, data: sellerFarmDetail } = useQuery(
     GET_SELLER_FARM_DETAIL,
@@ -43,9 +55,39 @@ const UserProfile = () => {
       variables: {
         sellerId: currentSeller,
       },
-      skip: !currentSeller
+      skip: !currentSeller,
     }
   );
+
+  // api - update bank details
+  const [updateBankDetails] = useMutation(UPDATE_BANK_DETAILS);
+
+  // api call - update bank details
+  const handleUpdateBankDetails = async () => {
+    try {
+      const response = await updateBankDetails({
+        variables: {
+          input: {
+            accountHolderName: bankDetailsData.accountHolderName,
+            accountNumber: bankDetailsData.accountNumber,
+            bankName: bankDetailsData.bankName,
+            routingNumber: bankDetailsData.routingNumber,
+          },
+        },
+      });
+
+      if (response?.data?.updateBankDetails?.success) {
+        setCanEditBankDetails(!canEditBankDetails);
+        toast.success('Bank details updated successfully!');
+        fetchSellerDetails();
+      } else {
+        toast.error('Failed to update bank details.');
+      }
+    } catch (error) {
+      toast.error('An error occurred while updating bank details.');
+    }
+  };
+
   useEffect(() => {
     // Get list of countries and states logic start here
     const requestOptions: any = {
@@ -81,6 +123,20 @@ const UserProfile = () => {
   const IdDocument = data?.getSellerDetailsById?.data?.images?.filter(
     (item: any) => item?.desc === 'applicant_id_document'
   );
+
+  // set bank details on get seller details api
+  useEffect(() => {
+    if (data?.getSellerDetailsById?.data) {
+      const sellerData = data?.getSellerDetailsById?.data;
+      setBankDetailsData({
+        accountHolderName: sellerData?.accountHolderName,
+        accountNumber: sellerData?.accountNumber,
+        bankName: sellerData?.bankName,
+        routingNumber: sellerData?.routingNumber,
+      });
+    }
+  }, [data?.getSellerDetailsById?.data]);
+
   const deleteFarm = async (FarmId: any) => {
     try {
       const { data } = await deleteFarmDetails({
@@ -232,7 +288,7 @@ const UserProfile = () => {
                         {IdDocument?.length > 0 && (
                           <>
                             <div className="col-md-6 col-6 col-lg-4 mt-3">
-                            <p className="tit-8">Identity Document</p>
+                              <p className="tit-8">Identity Document</p>
                             </div>
                             <div className="col-md-6 col-6 col-lg-6">
                               <div className="d-flex gap-3">
@@ -301,9 +357,9 @@ const UserProfile = () => {
                           <p className="tit-8">USDA (FSA) Farm Number</p>
                         </div>
                         <div className="col-md-6 col-6 col-lg-5">
-                        <p className="tit-2-a">
-                          {SellerDetail?.usdaNumber || 'N/A'}
-                        </p>
+                          <p className="tit-2-a">
+                            {SellerDetail?.usdaNumber || 'N/A'}
+                          </p>
                         </div>
                       </div>
                       <div className="row">
@@ -655,7 +711,17 @@ const UserProfile = () => {
                                     className="d-flex align-items-center mt-2"
                                     key={index}
                                   >
-                                    <div className={(item?.location?.addressLine?.length>30||item?.location?.addressLine2?.length>30||item?.location?.farmName?.length>30)?"farm_details farm-overflow":"farm_details"}>
+                                    <div
+                                      className={
+                                        item?.location?.addressLine?.length >
+                                          30 ||
+                                        item?.location?.addressLine2?.length >
+                                          30 ||
+                                        item?.location?.farmName?.length > 30
+                                          ? 'farm_details farm-overflow'
+                                          : 'farm_details'
+                                      }
+                                    >
                                       <div className="d-block">
                                         <p className=" tit-1 mb-1">
                                           {item?.farmName}
@@ -693,7 +759,17 @@ const UserProfile = () => {
                         <div className="col-lg-5 col-md-8 bank_info">
                           <div className="d-flex justify-content-between">
                             <h4>Bank Details</h4>
-                            <button className="btn-internal-1">Update</button>
+                            <button
+                              className="btn-internal-1"
+                              onClick={
+                                canEditBankDetails
+                                  ? () => handleUpdateBankDetails()
+                                  : () =>
+                                      setCanEditBankDetails(!canEditBankDetails)
+                              }
+                            >
+                              Update
+                            </button>
                           </div>
                           <div>
                             <div className="mt-2">
@@ -701,7 +777,14 @@ const UserProfile = () => {
                               <input
                                 type="text"
                                 className="form-control"
-                                value="HSBC Bank"
+                                value={bankDetailsData?.bankName}
+                                onChange={(e) =>
+                                  setBankDetailsData({
+                                    ...bankDetailsData,
+                                    bankName: e?.target?.value,
+                                  })
+                                }
+                                disabled={!canEditBankDetails}
                               />
                             </div>
                             <div className="mt-2">
@@ -711,7 +794,14 @@ const UserProfile = () => {
                               <input
                                 type="text"
                                 className="form-control"
-                                value="Test Company"
+                                value={bankDetailsData?.accountHolderName}
+                                onChange={(e) =>
+                                  setBankDetailsData({
+                                    ...bankDetailsData,
+                                    accountHolderName: e?.target?.value,
+                                  })
+                                }
+                                disabled={!canEditBankDetails}
                               />
                             </div>
                             <div className="mt-2">
@@ -719,7 +809,14 @@ const UserProfile = () => {
                               <input
                                 type="text"
                                 className="form-control"
-                                value="HS000012345678"
+                                value={bankDetailsData?.accountNumber}
+                                onChange={(e) =>
+                                  setBankDetailsData({
+                                    ...bankDetailsData,
+                                    accountNumber: e?.target?.value,
+                                  })
+                                }
+                                disabled={!canEditBankDetails}
                               />
                             </div>
                             <div className="mt-2">
@@ -727,7 +824,14 @@ const UserProfile = () => {
                               <input
                                 type="text"
                                 className="form-control"
-                                value="00014582769134452"
+                                value={bankDetailsData?.routingNumber}
+                                onChange={(e) =>
+                                  setBankDetailsData({
+                                    ...bankDetailsData,
+                                    routingNumber: e?.target?.value,
+                                  })
+                                }
+                                disabled={!canEditBankDetails}
                               />
                             </div>
                           </div>
