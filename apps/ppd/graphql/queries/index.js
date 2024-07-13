@@ -106,6 +106,7 @@ query GetRFQViewDetail($input: GetRfqDetail!) {
         boxCount
         measurementUnit
       }
+        furtherNegotiationPossible
       estimatedDeliveryTime {
         address1
         address2
