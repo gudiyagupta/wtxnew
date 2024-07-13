@@ -90,8 +90,8 @@ const page = (props: any) => {
   ] = useLazyQuery(GET_DRIVER_LIST, {
     variables: {
       filter: {
-        vehicleType: assignedVehicleType === '' ? null : assignedVehicleType,
-        vehicleStatus: 'FREE',
+        vehicleType: assignedVehicleType === '' ? null : [assignedVehicleType],
+        vehicleStatus: ['FREE'],
       },
     },
     errorPolicy: 'all',
@@ -218,21 +218,22 @@ const page = (props: any) => {
   const handleChangeStatus = () => {
     chnageOrderStatus({ variables: { poId: apiData?.sellerPo?.poId } });
   };
-  useEffect(() => {
-    if (
-      (apiData?.orderStatus === 'DELIVERED' ||
-        apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
-        apiData?.orderStatus === 'PROCESSING') &&
-      apiData?.assignedDriverId
-    ) {
-      setAssignedVehicleType(apiData?.pickupAddress?.assignedVehicleType);
-      setAssignedVehickeId(apiData?.pickupAddress?.assignedVehicleId);
-      setAssignedVehicleNumber(apiData?.pickupAddress?.assignedVehicleNumber);
-      setAssignedDriverId(apiData?.pickupAddress?.assignedDriverId);
-      setAssignedDriverName(apiData?.pickupAddress?.assignedDriverName);
-      setAssignedDriverNumber(apiData?.pickupAddress?.assignedDriverPhone);
-    }
-  }, [apiData]);
+  // useEffect(() => {
+  //   if (
+  //     (apiData?.orderStatus === 'DELIVERED' ||
+  //       apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
+  //       apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER'  ||
+  //       apiData?.orderStatus === 'PROCESSING') &&
+  //       apiData?.deliveryAddress[0]?.assignedDriverId
+  //   ) {
+  //     setAssignedVehicleType(apiData?.deliveryAddress[0]?.assignedVehicleType);
+  //     setAssignedVehickeId(apiData?.deliveryAddress[0]?.assignedVehicleId);
+  //     setAssignedVehicleNumber(apiData?.deliveryAddress[0]?.assignedVehicleNumber);
+  //     setAssignedDriverId(apiData?.deliveryAddress[0]?.assignedDriverId);
+  //     setAssignedDriverName(apiData?.deliveryAddress[0]?.assignedDriverName);
+  //     setAssignedDriverNumber(apiData?.deliveryAddress[0]?.assignedDriverPhone);
+  //   }
+  // }, [apiData]);
 
   useEffect(() => {
     if (openDriverData !== '') {
@@ -259,19 +260,19 @@ const page = (props: any) => {
             <h4 className="back-button m-0">Order Details</h4>
           </div>
           <div>
-                  {' '}
-                  {(apiData?.orderStatus === 'IN_TRANSIT' ||
-                    apiData?.orderStatus === 'IN_TRANSIT_PPD') && (
-                    <button
-                      className="btn-filled width-140px ms-1"
-                      onClick={() => {
-                        router.push(`/app/track-order?id=${apiData?.id}`);
-                      }}
-                    >
-                      Track Order
-                    </button>
-                  )}
-                </div>
+            {' '}
+            {(apiData?.orderStatus === 'IN_TRANSIT' ||
+              apiData?.orderStatus === 'IN_TRANSIT_PPD') && (
+              <button
+                className="btn-filled width-140px ms-1"
+                onClick={() => {
+                  router.push(`/app/track-order?id=${apiData?.id}`);
+                }}
+              >
+                Track Order
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="">
@@ -466,7 +467,37 @@ const page = (props: any) => {
               </div>
             </div>
           </div>
-        )}        
+        )}
+        {(apiData?.orderStatus === 'DELIVERED' ||
+          apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+          (apiData?.orderStatus === 'PROCESSING' &&
+            !apiData?.shipmentDetails) ||
+          (apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' &&
+            !apiData?.shipmentDetails)) &&
+          apiData?.deliveryAddress[0]?.assignedDriverName &&
+          vehicleData?.getAllVehiclesList?.data?.length > 0 && (
+            <div className="  mt-5">
+              <h5 className="mb-2">Assigned Vehicle and Driver Details:</h5>
+              <div className="row align-items-center">
+                <div className="col-md-2 col-xs-2 mt-3">Driver Name :</div>
+                <div className="col-md-3 col-xs-3 mt-3">
+                  {apiData?.deliveryAddress[0]?.assignedDriverName}
+                </div>
+              </div>
+              <div className="row align-items-center">
+                <div className="col-md-2 col-xs-2 mt-3">Vehicle Number:</div>
+                <div className="col-md-3 col-xs-3 mt-3">
+                  {apiData?.deliveryAddress[0]?.assignedVehicleNumber}
+                </div>
+              </div>
+              <div className="row align-items-center">
+                <div className="col-md-2 col-xs-2 mt-3">Vehicle Type:</div>
+                <div className="col-md-3 col-xs-3 mt-3">
+                  {apiData?.deliveryAddress[0]?.assignedVehicleType}
+                </div>
+              </div>
+            </div>
+          )}
         {(apiData?.orderStatus === 'DELIVERED' ||
           apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
           (apiData?.orderStatus === 'PROCESSING' &&
