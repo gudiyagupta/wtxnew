@@ -1,18 +1,20 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+
 import RFQCard from '../../../components/cards/rfq-card';
 import { GET_REJECTED_RFQ_LIST } from '../../../graphql/queries/rfq';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
-
+import ViewDetailsModal from '../../../components/modal/view-detail-modal';
 const RejectedRfq = (props: any) => {
-  const router = useRouter();
+
 
   const [spinner, showSpinner] = useState<boolean>(true);
   const [newArray, setNewArray] = useState<any[]>([]);
   const { Rejectedfilter, currentSeller, cancelsearchParam } = props;
+  const [open, setOpen] = useState(false);
+  const [detail, setDetail] = useState([]);
 
   // api to get rejected RFQ list
   const { data, loading } = useQuery(GET_REJECTED_RFQ_LIST, {
@@ -123,6 +125,15 @@ const RejectedRfq = (props: any) => {
     }
   };
 
+  // handle popup details
+  const handleDetail = (id: any) => {
+    setOpen(true);
+    const FilterReason = rejectedListData?.filter(
+      (item: any) => item?.id === id
+    );
+    setDetail(FilterReason);
+  };
+
   // update array of list on change of filter or search
   useEffect(() => {
     if (rejectedListData) {
@@ -145,9 +156,7 @@ const RejectedRfq = (props: any) => {
                   type="rejected-rfq"
                   key={item}
                   index={index}
-                  onSendQuote={() =>
-                    router.push(`/app/rejected-rfq-view-quote/${item.id}`)
-                  }
+                  onSendQuote={() => handleDetail(item?.id)}
                 />
               ))}
             </>
@@ -161,6 +170,9 @@ const RejectedRfq = (props: any) => {
           )}
         </Spinner>
       </div>
+
+      {/* view details popup */}
+      {open && <ViewDetailsModal detail={detail} setOpen={setOpen} />}
     </div>
   );
 };
