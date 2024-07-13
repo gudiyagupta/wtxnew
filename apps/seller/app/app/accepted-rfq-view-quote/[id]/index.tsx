@@ -138,7 +138,7 @@ const AcceptedRfqViewQuote = (props: any) => {
     }
   };
 
-  const { data: productInfo } = useQuery(RFQ_BY_QUOTE_ID, {
+  const { data: productInfo, loading: detailsLoading } = useQuery(RFQ_BY_QUOTE_ID, {
     variables: {
       rfqId: id,
       status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
@@ -209,7 +209,9 @@ const AcceptedRfqViewQuote = (props: any) => {
   return (
     <section className="">
       <div className="container">
+        <Spinner show={detailsLoading}>
         <div className="row">
+
           <div className="col-12 col-md-12 col-lg-12">
             <div className="card mt-3">
               <div className="card_header">
@@ -1117,6 +1119,7 @@ const AcceptedRfqViewQuote = (props: any) => {
             </div>
           </div>
         </div>
+        </Spinner>
       </div>
     </section>
   );
