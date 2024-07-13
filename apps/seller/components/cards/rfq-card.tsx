@@ -121,8 +121,15 @@ const RFQCard = (props: any) => {
                   {data?.subtitle2 ? data?.subtitle2 : 'Quantity Ordered:'}
                   {data?.subtitle2_value ? data?.subtitle2_value : '1000Units'}
                   &nbsp;&nbsp;&nbsp;&nbsp;
-                  {data?.subtitle3 ? data?.subtitle3 : 'Quantity Ordered:'}
-                  {data?.subtitle3_value ? data?.subtitle3_value : '1000Units'}
+                  {/* amount */}
+                  {!(type === 'accepted-rfq' && data?.btn_value === 'Open') && (
+                    <>
+                      {data?.subtitle3 ? data?.subtitle3 : 'Quantity Ordered:'}
+                      {data?.subtitle3_value
+                        ? data?.subtitle3_value
+                        : '1000Units'}
+                    </>
+                  )}
                 </p>
               </>
             ) : (
@@ -221,7 +228,7 @@ const RFQCard = (props: any) => {
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
               onClick={() => {
-                onSendMessage()
+                onSendMessage();
                 router.push('/app/message');
               }}
             >
@@ -242,7 +249,7 @@ const RFQCard = (props: any) => {
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
               onClick={() => {
-                onSendMessage()
+                onSendMessage();
               }}
             >
               Message
@@ -333,7 +340,7 @@ const RFQCard = (props: any) => {
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
               onClick={() => {
-                onSendMessage()
+                onSendMessage();
               }}
             >
               Message
