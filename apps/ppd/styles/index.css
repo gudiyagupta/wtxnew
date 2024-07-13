@@ -543,15 +543,17 @@
 }
 
 .cm-custom-select {
-  border-top-left-radius: 0px !important;
-  border-bottom-left-radius: 0px !important;
+
 }
 
 .cm-custom-select:focus {
-  border-color: #dfe2e1 !important;
-  box-shadow: none !important;
+  /* border-color: #dfe2e1 !important;
+  box-shadow: none !important; */
 }
 
+.h-40{
+  height: 40px;
+}
 .x-mark {
   color: #dadada !important;
 }
@@ -3187,6 +3189,8 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   font-size: 18px;
   line-height: 28px;
   color: #000000;
+  text-align: center;
+
 }
 /* stepper */
 .track-order-detail ol.stepper {
@@ -3234,6 +3238,28 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 
 .track-order-detail ol.stepper li:not(.active)::after {
+  content: '';
+  position: absolute;
+  height: var(--b);
+  right: 100%;
+  top: calc((var(--circle) - var(--b)) / 2);
+  width: 100vw;
+}
+
+.track-order-detail-inactive ol.stepper-inactive li::before {
+  content: '';
+  display: block;
+  width: var(--circle);
+  height: var(--circle);
+  background-image: url('../assets/check.png'); /* Replace 'tick-image-url.png' with the path to your tick image */
+  background-size: contain;
+  background-repeat: no-repeat;
+  border-radius: 50%;
+  z-index: 1;
+  /* box-shadow: 0 0 0 5px var(--default-b); Add a border around the tick image */
+}
+
+.track-order-detail-inactive ol.-inactive li:not(.active)::after {
   content: '';
   position: absolute;
   height: var(--b);
