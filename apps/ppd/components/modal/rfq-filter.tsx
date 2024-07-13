@@ -45,7 +45,7 @@ const Filters = (props: any) => {
   const handleReset = (resetForm: () => void) => {
     resetForm(); // Reset the form using Formik's resetForm function
     props.setOpenFormData({
-      sortBy: null,
+      sortBy: "NEW_TO_OLD",
       deliveryDate: null,
       customFromDate: null,
       customToDate: null,
@@ -54,12 +54,13 @@ const Filters = (props: any) => {
   return (
     <Formik
       initialValues={{
-        sortBy: '',
-        deliveryDate: '',
-        customFromDate: null,
-        customToDate: null,
+        sortBy: props.openFormData ? props.openFormData.sortBy :"NEW_TO_OLD",
+        deliveryDate:props.openFormData ? props.openFormData.deliveryDate : '',
+        customFromDate: props.openFormData ? props.openFormData.customFromDate  :null,
+        customToDate: props.openFormData ? props.openFormData.customToDate  : null,
       }}
-      validationSchema={validationSchema}
+      // validationSchema={validationSchema}
+      enableReinitialize
       onSubmit={(values, { setSubmitting }) => {
         props.setOpenFormData(values);
         setSubmitting(false);
@@ -104,6 +105,21 @@ const Filters = (props: any) => {
                         <div className="mb-4">
                           <h2 className="sort-title">Sort By</h2>
                           <div className="d-flex flex-column">
+                          <div className="form-check form-check-inline mt-2">
+                              <Field
+                                className="form-check-input"
+                                type="radio"
+                                name="sortBy"
+                                value="NEW_TO_OLD"
+                                defaultCheked
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="sortBy"
+                              >
+                                Latest To Oldest
+                              </label>
+                            </div>
                             <div className="form-check form-check-inline mt-2">
                               <Field
                                 className="form-check-input"
@@ -118,20 +134,7 @@ const Filters = (props: any) => {
                                 Oldest To Latest
                               </label>
                             </div>
-                            <div className="form-check form-check-inline mt-2">
-                              <Field
-                                className="form-check-input"
-                                type="radio"
-                                name="sortBy"
-                                value="NEW_TO_OLD"
-                              />
-                              <label
-                                className="form-check-label-1"
-                                htmlFor="sortBy"
-                              >
-                                Latest To Oldest
-                              </label>
-                            </div>
+                           
                             <ErrorMessage
                               name="sortBy"
                               component="div"
@@ -219,7 +222,7 @@ const Filters = (props: any) => {
                                               moment(date).format('MM/DD/YYYY')
                                             )
                                           }
-                                          maxDate={moment().toDate()}
+                                          // maxDate={moment().toDate()}
                                           placeholderText="From"
                                           className="form-control"
                                           showIcon
@@ -251,7 +254,7 @@ const Filters = (props: any) => {
                                               moment(date).format('MM/DD/YYYY')
                                             )
                                           }
-                                          maxDate={moment().toDate()}
+                                          minDate={moment(values.customFromDate).toDate()}
                                           placeholderText="To"
                                           className="form-control"
                                           showIcon

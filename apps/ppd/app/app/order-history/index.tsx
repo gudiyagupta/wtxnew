@@ -14,10 +14,26 @@ import { GET_ORDER_HISTORY } from '../../../../ppd/graphql/queries';
 import moment from 'moment';
 
 function OrderHistory(props: any) {
+
   const router = useRouter();
   const [isSearch, setSearch] = useState(null);
+  const [limit, setLimit] = useState(10);
+  const [from, setFrom] = useState(0);
+  const [searchParam, setSearchParam] = useState<string>('');
+  const [expandedRows, setExpandedRows] = useState<number[]>([]);
+  //   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [selectFilter, setSelectFilter] = useState<any>('all');
+  const [count, setCount] = useState<number | null>(null);
+  const [open, setOpen] = useState<boolean>(false);
+  const [page, setPage] = useState(1);
+
+  const [sortingParam, setSortingParam] = useState<any>({
+    direction: 'desc',
+    field: 'createdAt',
+  });
+
   const [orderHistoryFilterData, setOrderHistoryFilterData] = useState({
-    sort: null,
+    sort: "NEW_TO_OLD",
     customFromDate: null,
     customToDate: null,
     orderStatus: [],
@@ -41,30 +57,12 @@ function OrderHistory(props: any) {
     },
     errorPolicy: 'all',
   });
-  const [open, setOpen] = useState<boolean>(false);
-
-  const [page, setPage] = useState(1);
+ 
   const [totalOrders, setTotalOrders] = useState<number>(
     data?.getOrderHistory?.data?.length === 0
       ? 0
       : data?.getOrderHistory?.data?.length
   );
-
-  useEffect(() => {
-    setTotalOrders(data?.getOrderHistory?.data?.length);
-  }, [loading]);
-
-  const [limit, setLimit] = useState(10);
-  const [from, setFrom] = useState(0);
-  const [searchParam, setSearchParam] = useState<string>('');
-  //   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [selectFilter, setSelectFilter] = useState<any>('all');
-  const [count, setCount] = useState<number | null>(null);
-  const [sortingParam, setSortingParam] = useState<any>({
-    direction: 'desc',
-    field: 'createdAt',
-  });
-  const [expandedRows, setExpandedRows] = useState<number[]>([]);
 
   const toggleExpand = (index: number) => {
     const currentIndex = expandedRows.indexOf(index);
@@ -103,8 +101,12 @@ function OrderHistory(props: any) {
     return text;
   }
 
+  useEffect(() => {
+    setTotalOrders(data?.getOrderHistory?.data?.length);
+  }, [loading]);
+
   return (
-    <Spinner show={loading}>
+    
       <div className="container-fluid mt-5 mb-5 bg-white">
         <div className="w-100">
           <div className="d-flex justify-content-between align-items-center w-100">
@@ -137,6 +139,7 @@ function OrderHistory(props: any) {
           {/* <Spinner
               show={data?.getOrderHistory?.data === undefined ? true : false}
             > */}
+            <Spinner show={loading}>
           <div className="card-body p-0">
             <div className="table-responsive">
               <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox">
@@ -169,32 +172,6 @@ function OrderHistory(props: any) {
                           </td>
                           <td>{order?.seller?.businessName}</td>
                           <td>{order.transportedBy}</td>
-                          {/* {order?.poType === 'Ppd' ? (
-                              // ) : (
-                              //   <td
-                              //     onClick={() => toggleExpand(index)}
-                              //     className="order-history-link"
-                              //   >
-                              //     {order?.transportedBy}
-                              //     <img
-                              //       src={
-                              //         expandedRows.includes(index)
-                              //           ? chevronUpIcon?.src
-                              //           : chevronDownIcon?.src
-                              //       }
-                              //       width={24}
-                              //       height={24}
-                              //       alt={
-                              //         expandedRows.includes(index)
-                              //           ? 'Collapse'
-                              //           : 'Expand'
-                              //       }
-                              //       className="ms-3 chevron-expand-icon"
-                              //       onClick={() => toggleExpand(index)}
-                              //     />
-                              //   </td>
-                              // )}
- */}
                           <td>${order?.total}</td>
                           <td>
                             {moment(order?.createdAt).format(
@@ -255,6 +232,7 @@ function OrderHistory(props: any) {
               </table>
             </div>
           </div>
+          </Spinner>
           <div className=" border-top d-md-flex justify-content-between align-items-center px-6 pt-3">
             <span>
               Showing {(page - 1) * limit + 1} to{' '}
@@ -294,7 +272,6 @@ function OrderHistory(props: any) {
           )}
         </div>
       </div>
-    </Spinner>
   );
 }
 

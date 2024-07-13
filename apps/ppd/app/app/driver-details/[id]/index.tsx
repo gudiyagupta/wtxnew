@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 //Static imports
 import Tabs from '../../../../components/tabs';
@@ -13,8 +13,9 @@ import {
   GET_VEHICLE_LIST,
   GET_DRIVER_DETAILS,
   GET_DRIVER_PREVIOUS_VEHICLE_LIST,
+  GET_VEHICLE_DETAILS_BY_ID,
 } from '../../../../graphql/queries/index';
-import { useMutation, useQuery } from '@apollo/client';
+import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import moment, { MomentInput } from 'moment';
 import { DISABLE_DRIVER_MUTATION, REMOVE_DRIVER_MUTATION } from 'apps/ppd/graphql/mutation/query';
@@ -83,7 +84,11 @@ const DriverDetails = (props: any) => {
       getDriverDataId: id,
     },
   });
-
+  const [getVehicleData,{ data: assignedVehicleNumber }] = useLazyQuery(GET_VEHICLE_DETAILS_BY_ID, {
+    variables: {
+      getVehicleDetailById: driverData?.getDriverData?.data?.assignedVehicleId,
+    },
+  });
   const apiData1 = driverData?.getDriverData?.data;
 
   const previousFilter =
@@ -98,7 +103,7 @@ const DriverDetails = (props: any) => {
         errorPolicy: 'all',
       }
     );
-    console.log("driverPreviousVehicleData",driverPreviousVehicleData);
+    console.log("assignedVehicleNumber",assignedVehicleNumber);
     
   const { data: vehicleData, loading: vehicleLoading } = useQuery(
     GET_VEHICLE_LIST,
@@ -184,6 +189,11 @@ const DriverDetails = (props: any) => {
     setOptions(updatedStatus);
   };
 
+  useEffect(()=>{
+    if(driverData?.getDriverData?.data?.assignedVehicleId){
+      getVehicleData()
+    }
+  },[driverData?.getDriverData?.data])
   const handleNavigate = () => {
     router.push(`app/add-new-driver?id=${id}`);
   };
@@ -440,8 +450,8 @@ const DriverDetails = (props: any) => {
                             </div>
                             <div className="col-8">
                               <p className="tit-7">
-                                {apiData1?.assignedVehicleNumber
-                                  ? apiData1?.assignedVehicleNumber
+                                {assignedVehicleNumber?.getVehicleDetailById?.data?.vehicleNumber
+                                  ? assignedVehicleNumber?.getVehicleDetailById?.data?.vehicleNumber
                                   : 'Vehicle not assigned'}
                               </p>
                             </div>

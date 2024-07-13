@@ -26,21 +26,21 @@ const RFQ = () => {
   const [acceptedSearch, setAcceptedSearch] = useState(null);
 
   const [formOpenRfqData, setFormOpenRfqData] = useState({
-    sortBy: null,
+    sortBy: "NEW_TO_OLD",
     deliveryDate: null,
     customFromDate: null,
     customToDate: null,
   });
 
   const [formOnDiscussRfqData, setFormOnDiscussRfqData] = useState({
-    sortBy: null,
+    sortBy: "NEW_TO_OLD",
     deliveryDate: null,
     customFromDate: null,
     customToDate: null,
   });
 
   const [formAcceptedRfqData, setFormAcceptedRfqData] = useState({
-    sortBy: null,
+    sortBy: "NEW_TO_OLD",
     deliveryDate: null,
     customFromDate: null,
     customToDate: null,
@@ -91,7 +91,7 @@ const RFQ = () => {
               to: formOpenRfqData.customToDate,
             },
           },
-          sort: formOpenRfqData.sortBy,
+          sort: formOpenRfqData.sortBy? formOpenRfqData.sortBy : 'NEW_TO_OLD',
         }
       : selctedTabIndex === '1'
       ? {
@@ -104,7 +104,7 @@ const RFQ = () => {
               to: formOnDiscussRfqData.customToDate,
             },
           },
-          sort: formOnDiscussRfqData.sortBy,
+          sort: formOnDiscussRfqData.sortBy || 'NEW_TO_OLD',
         }
       : selctedTabIndex === '2'
       ? {
@@ -117,7 +117,7 @@ const RFQ = () => {
               to: formOnDiscussRfqData.customToDate,
             },
           },
-          sort: formOnDiscussRfqData.sortBy,
+          sort: formOnDiscussRfqData.sortBy || 'NEW_TO_OLD',
         }
       : selctedTabIndex === '3' ? {
         status: 'Rejected',
@@ -129,7 +129,7 @@ const RFQ = () => {
             to: formOnDiscussRfqData.customToDate,
           },
         },
-        sort: formOnDiscussRfqData.sortBy,
+        sort: formOnDiscussRfqData.sortBy || 'NEW_TO_OLD',
       }:{};
 
   const { data, loading, error } = useQuery(GET_RFQ_LIST, {

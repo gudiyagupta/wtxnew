@@ -190,13 +190,17 @@ const AddNewVehicle = (props: any) => {
         onSubmit={(values, { setSubmitting }) => {
           setSubmitting(true);
           const mappedDocuments = values.documents.map((doc: any) => ({
+            name: doc?.name || doc?.desc,
             desc: doc?.name || doc?.desc,
             url: doc?.url,
+            type:doc?.type,
           }));
 
           const mappedImages = values.images.map((image: any) => ({
+            name: image?.name || image?.desc,
             desc: image?.name || image?.desc,
             url: image?.url,
+            type: image?.type,
           }));
 
           const input = {

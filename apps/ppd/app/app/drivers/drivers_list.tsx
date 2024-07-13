@@ -28,12 +28,12 @@ const DriverList = (props: any) => {
 
   apiData?.forEach((item: any, index: number) => {
     const newItem = {
-      title: 'Current Vehicle Number: ',
-      title_value: `${item?.assignedVehicleNumber ? item?.assignedVehicleNumber : "Vehicle not assigned"}`,
+      title: 'License Number: ',
+      title_value: `${item?.licenseNumber}`,
       subtitle1: `${item?.firstName} ${item?.lastName}`,
       subtitle2: 'Driver Phone: ',
       subtitle2_value: `${item?.phone}`,
-      type: `${item?.assignedVehicleNumber ? 'Assigned' : 'Free'}`,
+      type: `${item?.assignedVehicleId ? 'Assigned' : 'Free'}`,
       id: item?.id,
       image:
         item.profilePhoto !== null
@@ -43,10 +43,6 @@ const DriverList = (props: any) => {
         {
           key: 'Email: ',
           value: `${item?.email}`,
-        },
-        {
-          key: 'License Number: ',
-          value: `${item?.licenseNumber}`,
         },
       ],
       features: [
