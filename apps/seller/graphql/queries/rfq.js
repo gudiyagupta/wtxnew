@@ -359,6 +359,7 @@ query GetRejectedRFQList($sellerId: ID!, $filter: FilterRFQInput!) {
       buyerId
       buyerName
       overallPrice
+      stage
       expiryDate
       reason
       quoteId
