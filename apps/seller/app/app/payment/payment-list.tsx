@@ -243,7 +243,7 @@ const PaymentList = () => {
                             <td className="text-center">{paymnet?.currency}</td>
                             <td
                               className="text-center card_link"
-                              onClick={() => handlePaymentClick(paymnet)}
+                              // onClick={() => handlePaymentClick(paymnet)}
                             >
                               <a>
                                 {paymnet?.status.charAt(0).toUpperCase() +
