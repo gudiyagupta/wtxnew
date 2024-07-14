@@ -106,6 +106,7 @@ query GetRFQViewDetail($input: GetRfqDetail!) {
         boxCount
         measurementUnit
       }
+        furtherNegotiationPossible
       estimatedDeliveryTime {
         address1
         address2
@@ -351,6 +352,7 @@ export const GET_DRIVER_LIST = gql`
       addressLine1
       addressLine2
       assignedVehicleNumber
+      assignedVehicleId
       city
       country
       createdAt
@@ -433,7 +435,10 @@ export const VIEW_ORDER_HISTORY = gql`
           pincode
           assignedDriverId
           assignedDriverName
+          assignedVehicleNumber
+          assignedDriverPhone
           assignedVehicleId
+          assignedVehicleType
         }
        pickupAddress {
         assignedDriverId
@@ -719,6 +724,7 @@ export const GET_DRIVER_DETAILS = gql`
     getDriverData(id: $getDriverDataId) {
       data {
         assignedVehicleNumber
+        assignedVehicleId
         city
         createdAt
         dateofBirth
@@ -1019,3 +1025,33 @@ query UnreadCount {
   }
 }
 `
+export const GET_PPD_TRACK_ORDER = gql`
+  query GetOrderTracking($orderId: String!) {
+  getOrderTracking(orderId: $orderId) {
+    data {
+      alertCount
+      changeLog {
+        message
+        orderStatus
+        timestamp
+        userId
+      }
+      estimatedDeliveryDate
+      liveLocation {
+        lan
+        lat
+        timeStamp
+      }
+      liveTemperature {
+        temp
+        timeStamp
+      }
+      maxTemp
+      minTemp
+      orderStatus
+    }
+    message
+    success
+  }
+}
+`;

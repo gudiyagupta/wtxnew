@@ -1,276 +1,354 @@
 'use client';
-import React from 'react';
-import { TableHeader } from '@wtx/shared/ui';
-import Tick from '../../../assets/tick.png';
-import Pending from '../../../assets/pending.png';
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import BackIcon from '../../../assets/Chevron-left.png';
-import greenTickIcon from '../../../assets/greenTick.png';
-import whiteTraingle from '../../../assets/whiteTriangle.png';
-import '../../../styles/stepper.css';
+import React, { useEffect, useState } from 'react';
+import {  useRouter, useSearchParams } from 'next/navigation';
+import { GoogleMap, useLoadScript, Marker } from '@react-google-maps/api';
+import Chart from 'chart.js/auto';
+import { Line } from 'react-chartjs-2';
+import { CategoryScale } from 'chart.js';
+import { useQuery } from '@apollo/client';
+import { Spinner } from '@wtx/shared/ui';
+// import toast from 'react-hot-toast';
 
+import { GET_PPD_TRACK_ORDER } from 'apps/ppd/graphql/queries';
+import cargo from '../../../assets/cargoVerified.png';
+import moment from 'moment';
+
+const labels = [
+  '15Jul 2024 0h',
+  '19Jul 2024 6h',
+  '15Jul 2024 18h',
+  '15Jul 2024 24h',
+];
 const TrackOrder = () => {
+  Chart.register(CategoryScale);
+
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const id = searchParams.get('id');
+  const [MaxTemp, setMaxTemp] = useState();
+  const [MinTemp, setMinTemp] = useState();
+  const [latitude, setlatitude] = useState();
+  const [longitude, setlongitude] = useState();
+  const [map, setMap] = React.useState(null);
+  const [isloading, setisloading] = useState<boolean>(false);
+  const [productList, setProductList] = useState([
+    {
+      id: '1',
+      timeStamp: '15/07/24 00:00',
+      cargo: '9.0℃',
+      threshold: '5.0℃ ',
+      cargoAlert: 1,
+    },
+    {
+      id: '1',
+      timeStamp: '15/07/24 00:00',
+      cargo: '9.0℃',
+      threshold: '5.0℃ ',
+      cargoAlert: 1,
+    },
+    {
+      id: '1',
+      timeStamp: '15/07/24 00:00',
+      cargo: '9.0℃',
+      threshold: '5.0℃ ',
+      cargoAlert: 1,
+    },
+    {
+      id: '1',
+      timeStamp: '15/07/24 00:00',
+      cargo: '9.0℃',
+      threshold: '5.0℃ ',
+      cargoAlert: 1,
+    },
+    {
+      id: '1',
+      timeStamp: '15/07/24 00:00',
+      cargo: '9.0℃',
+      threshold: '5.0℃ ',
+      cargoAlert: 1,
+    },
+  ]);
+
+  const mapContainerStyle = {
+    width: '700px',
+    height: '500px',
+  };
+
+  // const [setAlert] = useMutation(SET_TEMPERATURE_ALERT);
+  const { data: trackData, loading } = useQuery(GET_PPD_TRACK_ORDER, {
+    variables: {
+      orderId: id,
+    },
+  });
+  const TrackOrderDetail = trackData?.getOrderTracking?.data;
+
+  const data = {
+    labels:  TrackOrderDetail?.liveTemperature?.length > 0
+    ? TrackOrderDetail?.liveTemperature?.map((item:any)=>{
+      return moment(item?.timeStamp).format("DD/MM/YYYY HH:MM")
+    }) : ['15Jul 2024 0h','15Jul 2024 0h','15Jul 2024 0h'],
+    datasets: [
+      {
+        label: '', // Empty string to remove the label
+        backgroundColor: 'rgba(76, 223, 232, 1)',
+        borderColor: 'rgba(76, 223, 232, 1)',
+
+        data: TrackOrderDetail?.liveTemperature?.length > 0
+        ? TrackOrderDetail?.liveTemperature?.map((item:any)=>{
+          return +item?.temp?.split(' ')[0]
+        }) : [12,26,72,11],
+      },
+    ],
+  };
+
+  const { isLoaded, loadError } = useLoadScript({
+    googleMapsApiKey: 'AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4',
+  });
+
+  // const onLoad = React.useCallback(function callback(map:any) {
+  //   // This is just an example of getting and using the map instance!!! don't just blindly copy!
+  //   const bounds = new window.google.maps.LatLngBounds(center);
+  //   map.fitBounds(bounds);
+
+  //   setMap(map)
+  // }, [])
+
+  // const onUnmount = React.useCallback(function callback(map:any) {
+  //   setMap(null)
+  // }, [])
+
+  const getOrderStatus = () => {
+    // TrackOrderDetail?.orderStatus
+    switch (TrackOrderDetail?.orderStatus) {
+      case 'OPEN':
+        return { name: 'Open', class: 'status_open' };
+      case 'READY_FOR_PICKUP_SELLER':
+        return { name: 'Ready for pickup', class: 'status_pickup' };
+      case 'IN_TRANSIT_PPD':
+        return { name: 'In Transit PPD', class: 'status_transnit' };
+      case 'IN_TRANSIT':
+        return { name: 'In Transit', class: 'status_transnit' };
+      case 'PROCESSING':
+        return { name: 'Processing', class: 'status_open' };
+      case 'READY_FOR_PICKUP_PPD':
+        return { name: 'Ready for pickup', class: 'status_pickup' };
+      case 'DELIVERED':
+        return { name: 'Delivered', class: 'status_delivered' };
+      case 'RETURNED':
+        return { name: 'Returned', class: 'status_returned' };
+      case 'CANCELLED':
+        return { name: 'Cancelled', class: 'status_returned' };
+      default:
+        return;
+    }
+  };
+
+  useEffect(() => {
+    if (TrackOrderDetail?.liveLocation?.length) {
+      setlatitude(
+        TrackOrderDetail?.liveLocation?.[
+          TrackOrderDetail?.liveLocation?.length + 1
+        ]?.lan
+      );
+      setlongitude(
+        TrackOrderDetail?.liveLocation?.[
+          TrackOrderDetail?.liveLocation?.length + 1
+        ]?.lat
+      );
+      // setMaxcData(TrackOrderDetail?.maxTemp);
+      // setMinData(TrackOrderDetail?.minTemp);
+    }
+  }, [TrackOrderDetail]);
 
   return (
-    <div className="container mt-5">
-      <div className="row">
-        <div className="card">
-          <div className="d-flex align-items-center mt-5">
-            <img
-              className="cursor-pointer"
-              src={BackIcon?.src}
-              alt="close"
+    <Spinner show={isloading}>
+      <div className="container mt-4 mb-4 track-order-detail bg-white">
+        <div className="h-100 pb-10">
+          <div className="d-flex justify-content-between detail-top-box2 ms-2 px-3">
+            <div
+              className="d-flex align-items-center cursor-pointer back-arrow-container mt-3"
               onClick={() => router.back()}
-              width={24}
-              height={24}
-            />
-            <h4 className="mb-0">Track Order</h4>
-          </div>
-          <TableHeader isCalendar={false} />
-          <div className="ps-3">
-            <p className="mb-1 text-dark" style={{ fontSize: '20px' }}>
-              Order Status: Delivered
-            </p>
-            <p className="mb-1 text-dark" style={{ fontSize: '20px' }}>
-              Estimated Delivery: July 20, 2024
-            </p>
-          </div>
-
-          <ol className="stepper">
-            <li className="active">
-              <span>
-                Order <br />
-                Confirmed <br /> 04-08-2024 <br /> 15:00 (GMT+8)
-              </span>{' '}
-            </li>
-            <li className="active">
-              <span>
-                Picked Up <br /> 04-12-2024 <br />
-                17:00 (GMT+8)
-              </span>
-            </li>
-            <li className="active">
-              <span>
-                In Transit <br />
-                <br />
-              </span>
-            </li>
-            <li className="active">
-              <span>
-                Processing <br />
-                <br />
-              </span>
-            </li>
-
-            <li className="active">
-              <span>
-                Ready for <br />
-                Pickup <br />
-                (Logistics)
-                <br />
-              </span>
-            </li>
-
-            <li className="active">
-              <span>
-                In Transit <br />
-                <br />
-              </span>
-            </li>
-
-            <li>
-              <span>
-                Delivered <br />
-                <br />
-              </span>
-            </li>
-          </ol>
-
-          <div className="ps-3 mt-4 mb-4">
-            <h3>Real Time Location</h3>
-            {/* map here */}
-            <p>Map Integration Left here</p>
-          </div>
-
-          <div className="d-flex justify-content-between align-items-center p-3">
-            <div>
-              <h3>Temperature Monitoring</h3>
-            </div>
-            <div className="d-flex align-items-center">
-              <p className="mb-0 me-2">Set Alert (degree celsius)</p>
-              <input type="text" />
-              <button className="status-box">Edit</button>
+            >
+              <i
+                className="fa fa-angle-left back-arrow arrow-icon"
+                aria-hidden="true"
+              ></i>
+              <h5 className="back-button m-0">Track Order</h5>
             </div>
           </div>
-
-          <div className="mt-5 p-3">Graph Integration Here</div>
-
-          <div className="row text-center ">
-            <div className="col-4 border">
-              <h5 className="mt-4">0</h5>
-              <p>Cargo alert</p>
+          <div className="track-card">
+            <div className="ps-3 text-center">
+              <p className="mb-1 purchase-title f-18">
+                Order Status: {getOrderStatus()?.name}
+              </p>
+              <p className="mb-1 purchase-title f-18">
+                Estimated Delivery:{' '}
+                {TrackOrderDetail?.estimatedDeliveryDate
+                  ? moment(TrackOrderDetail?.estimatedDeliveryDate).format(
+                      'DD/MM/YYYY'
+                    )
+                  : 'N/A'}
+              </p>
             </div>
-            <div className="col-4 border">
-              <h5 className="mt-4">19.3&deg;C</h5>
-              <p>Cargo temperature (max)</p>
-            </div>
-            <div className="col-4 border">
-              <h5 className="mt-4">3.6&deg;C</h5>
-              <p>Cargo temperature (min)</p>
+
+            <ol className="stepper mt-10 ">
+              <li className="active">
+                <p className="tb-title f-16">Order Confirmed</p>
+                <p className="track-title">
+                  {' '}
+                  04-08-2024 <br /> 15:00 (GMT+8)
+                </p>
+              </li>
+              <li className="active">
+                <p className="tb-title f-16">Picked Up</p>
+                <p className="track-title">
+                  {' '}
+                  04-08-2024 <br /> 17:00(GMT+8)
+                </p>
+              </li>
+              <li className="activewq">
+                <p className="tb-title f-16">In Transit</p>
+              </li>
+              <li className="active">
+                <p className="tb-title f-16">Processing</p>
+              </li>
+
+              <li className="active">
+                <p className="tb-title f-16">Ready for Pickup (Logistics)</p>
+              </li>
+
+              <li className="active">
+                <p className="tb-title f-16">In Transit</p>
+              </li>
+
+              <li>
+                <p className="tb-title f-16">Delivered</p>
+              </li>
+            </ol>
+          </div>
+          <div className="graph-map-card">
+            <div className="row">
+              <div className="col-12">
+                <div className="ps-3 mt-4 mb-4">
+                  <h3 className="purchase-title f-16">Real Time Location</h3>
+                  {TrackOrderDetail?.liveLocation?.length && isLoaded && (
+                    <GoogleMap
+                      mapContainerStyle={mapContainerStyle}
+                      zoom={10}
+                      center={{
+                        lat:
+                          +TrackOrderDetail?.liveLocation?.[
+                            TrackOrderDetail?.liveLocation?.length - 1
+                          ]?.lan || 72.2905715, // default latitude
+                        lng:
+                          +TrackOrderDetail?.liveLocation?.[
+                            TrackOrderDetail?.liveLocation?.length - 1
+                          ]?.lat || 80.6337262, // default longitude
+                      }}
+                    >
+                      <Marker
+                        position={{
+                          lat:
+                            +TrackOrderDetail?.liveLocation?.[
+                              TrackOrderDetail?.liveLocation?.length - 1
+                            ]?.lan || 72.2905715, // default latitude
+                          lng:
+                            +TrackOrderDetail?.liveLocation?.[
+                              TrackOrderDetail?.liveLocation?.length - 1
+                            ]?.lat || 80.6337262, // default longitude
+                        }}
+                      />
+                    </GoogleMap>
+                  )}
+                </div>
+              </div>
             </div>
             <div className="row">
-              <div className="col border col-lg-10 col-md-6 col-sm-12">
-                <table className="table ">
-                  <thead>
-                    <tr>
-                      <th className="text-start bg-secondary text-white  ">
-                        Timestamp
-                      </th>
-                      <th className="text-end bg-secondary text-white  ">
-                        Cargo temperature
-                      </th>
-                      <th className="text-end bg-secondary text-white ">
-                        Temperature threshold
-                      </th>
-                      <th className="text-end bg-secondary text-white ">
-                        Cargo alert{' '}
-                      </th>
-                      <th className="text-end bg-secondary">
-                        <img
-                          src={whiteTraingle?.src}
-                          alt="traingle"
-                          width={18}
-                          height={18}
-                        />
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr className="custom-row">
-                      <th scope="row" className="font-normal text-start">
-                        2021/05/28 00:00
-                      </th>
-                      <td className="text-end font-weight-bold">9.0&deg;C</td>
-                      <td className="text-end">5.0&deg;C</td>
-                      <td className="text-end">No</td>
-                      <td className="text-end">
-                        <img
-                          src={greenTickIcon?.src}
-                          alt="tick"
-                          width={18}
-                          height={18}
-                        />
-                      </td>
-                    </tr>
-                    <tr className="table-secondary custom-row text-start">
-                      <th scope="row" className="font-normal">
-                        2021/05/28 00:07
-                      </th>
-                      <td className="text-end">9.0&deg;C</td>
-                      <td className="text-end">5.0&deg;C</td>
-                      <td className="text-end">No</td>
-                      <td className="text-end">
-                        <img
-                          src={greenTickIcon?.src}
-                          alt="tick"
-                          width={18}
-                          height={18}
-                        />
-                      </td>
-                    </tr>
-                    <tr className="custom-row">
-                      <th scope="row" className="font-normal text-start">
-                        2021/05/28 00:12
-                      </th>
-                      <td className="text-end">9.1&deg;C</td>
-                      <td className="text-end">5.0&deg;C</td>
-                      <td className="text-end">No</td>
-                      <td className="text-end">
-                        <img
-                          src={greenTickIcon?.src}
-                          alt="tick"
-                          width={18}
-                          height={18}
-                        />
-                      </td>
-                    </tr>
-                    <tr className="table-secondary custom-row text-start">
-                      <th scope="row" className="font-normal">
-                        2021/05/28 00:22
-                      </th>
-                      <td className="text-end">9.1&deg;C</td>
-                      <td className="text-end">5.0&deg;C</td>
-                      <td className="text-end">No</td>
-                      <td className="text-end">
-                        <img
-                          src={greenTickIcon?.src}
-                          alt="tick"
-                          width={18}
-                          height={18}
-                        />
-                      </td>
-                    </tr>
-                    <tr className=" custom-row">
-                      <th scope="row" className="font-normal text-start">
-                        2021/05/28 00:27
-                      </th>
-                      <td className="text-end">9.2&deg;C</td>
-                      <td className="text-end">5.0&deg;C</td>
-                      <td className="text-end">No</td>
-                      <td className="text-end">
-                        <img
-                          src={greenTickIcon?.src}
-                          alt="tick"
-                          width={18}
-                          height={18}
-                        />
-                      </td>
-                    </tr>
-                    <tr className="table-secondary custom-row">
-                      <th scope="row" className="font-normal text-start">
-                        2021/05/28 00:47
-                      </th>
-                      <td className="text-end">9.2&deg;C</td>
-                      <td className="text-end">5.0&deg;C</td>
-                      <td className="text-end">No</td>
-                      <td className="text-end">
-                        <img
-                          src={greenTickIcon?.src}
-                          alt="tick"
-                          width={18}
-                          height={18}
-                        />
-                      </td>
-                    </tr>
-                    <tr className="custom-row">
-                      <th
-                        scope="row"
-                        className="font-normal text-start border-0"
-                      >
-                        2021/05/28 00:52
-                      </th>
-                      <td className="text-end">9.3&deg;C</td>
-                      <td className="text-end">5.0&deg;C</td>
-                      <td className="text-end">No</td>
-                      <td className="text-end">
-                        <img
-                          src={greenTickIcon?.src}
-                          alt="tick"
-                          width={18}
-                          height={18}
-                        />
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+              <div className="col-12 ">
+                <div className="d-flex justify-content-between">
+                  <div className="ps-3 mt-4 mb-4">
+                    <h3 className="purchase-title f-16">
+                      {' '}
+                      Temperature Monitoring
+                    </h3>
+                  </div>
+                </div>
+               {TrackOrderDetail?.liveTemperature?.length > 0 && <div style={{ width: '700px', height: '400px' }}>
+                  <Line data={data} />
+                </div>}
+                <div className="row text-center mt-2 px-2">
+                  <div className="col-4 border">
+                    <p className="track-title">Cargo alert</p>
+                    <h5 className="mt-4">{TrackOrderDetail?.alertCount}</h5>
+                  </div>
+                  <div className="col-4 border">
+                    <p className="track-title">Cargo temperature (max)</p>
+                    <h5 className="mt-4">{TrackOrderDetail?.maxTemp}&deg;C</h5>
+                  </div>
+                  <div className="col-4 border">
+                    <p className="track-title">Cargo temperature (min)</p>
+                    <h5 className="mt-4">{TrackOrderDetail?.minTemp}&deg;C</h5>
+                  </div>
+                </div>
               </div>
+            </div>
+          </div>
+          <div className="card-body p-0 pb-4 mt-3">
+            <div className="table-responsive">
+              <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox ">
+                <thead className="">
+                  <tr>
+                    <th className="w-25">
+                      <span>Time Stamp</span>
+                      <span></span>
+                    </th>
+                    <th>
+                      <span>Cargo Temperature</span>
+                      <span></span>
+                    </th>
+
+                    <th>
+                      <span>Cargo Alert</span>
+                      <span></span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {TrackOrderDetail?.liveTemperature?.length > 0
+                    ? TrackOrderDetail?.liveTemperature?.map(
+                        (product: any, idx: number) => {
+                          return (
+                            <tr key={idx} className="cursor-pointer">
+                              <td>
+                                {moment(product?.timeStamp).format(
+                                  'DD/MM/YYYY HH:MM'
+                                )}
+                              </td>
+                              <td>{product?.temp}</td>
+                              <td>
+                                <img
+                                  src={cargo?.src}
+                                  alt="tick"
+                                  width={18}
+                                  height={18}
+                                />
+                                <span>
+                                  {' '}
+                                  {(+product?.temp?.split(' ')[0] > TrackOrderDetail?.maxTemp || +product?.temp?.split(' ')[0] < TrackOrderDetail?.minTemp) ? 'Yes' : 'No'}
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        }
+                      )
+                    : ''}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </Spinner>
   );
 };
 

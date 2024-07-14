@@ -54,12 +54,12 @@ const Filters = (props: any) => {
   const handleReset = (resetForm: () => void) => {
     resetForm(); // Reset the form using Formik's resetForm function
     props?.setOrderHistoryFilterData({
-      sort: null,
-      customFromDate: null,
-      customToDate: null,
+      sort: props?.orderHistoryFilterData ? props?.orderHistoryFilterData?.sort : "NEW_TO_OLD",
+      customFromDate: props?.orderHistoryFilterData ? props?.orderHistoryFilterData?.sort : null,
+      customToDate: props?.orderHistoryFilterData ? props?.orderHistoryFilterData?.sort : null,
       orderStatus: [],
-      transportedBy: null,
-      postedOn: null,
+      transportedBy: props?.orderHistoryFilterData ? props?.orderHistoryFilterData?.sort : null,
+      postedOn: props?.orderHistoryFilterData ? props?.orderHistoryFilterData?.sort : null,
     });
   };
   return (
@@ -92,14 +92,14 @@ const Filters = (props: any) => {
             </div>
             <Formik
               initialValues={{
-                sortBy: '',
+                sortBy: "NEW_TO_OLD",
                 postedOn: '',
                 customFromDate: null,
                 customToDate: null,
                 transportedBy: [],
                 orderStatus: [],
               }}
-              validationSchema={validationSchema}
+              // validationSchema={validationSchema}
               onSubmit={(values) => {
                 props.setOrderHistoryFilterData(values);
                 props.onClose();
@@ -116,6 +116,17 @@ const Filters = (props: any) => {
                         <div className="col-md-12 col-lg-12 col-sm-12">
                           <div className="mb-4">
                             <h2 className="sort-title">Sort By</h2>
+                            <div className="form-check form-check-inline mt-2">
+                                <Field
+                                  className="form-check-input"
+                                  type="radio"
+                                  name="sortBy"
+                                  value="NEW_TO_OLD"
+                                />
+                                <label className="form-check-label-1">
+                                  Latest To Oldest
+                                </label>
+                              </div>
                             <div className="d-flex flex-column">
                               <div className="form-check form-check-inline mt-2">
                                 <Field
@@ -128,17 +139,7 @@ const Filters = (props: any) => {
                                   Oldest To Latest
                                 </label>
                               </div>
-                              <div className="form-check form-check-inline mt-2">
-                                <Field
-                                  className="form-check-input"
-                                  type="radio"
-                                  name="sortBy"
-                                  value="NEW_TO_OLD"
-                                />
-                                <label className="form-check-label-1">
-                                  Latest To Oldest
-                                </label>
-                              </div>
+                             
                               <ErrorMessage
                                 name="sortBy"
                                 component="div"

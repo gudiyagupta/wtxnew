@@ -58,7 +58,7 @@ const RFQDashboard = () => {
       status: false,
     },
     {
-      name: 'Rejected/Cancelled',
+      name: 'Rejected',
       status: false,
     },
   ]);

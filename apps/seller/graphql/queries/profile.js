@@ -3,8 +3,6 @@ import { gql } from '@apollo/client';
 export const GET_USER_DETAILS =  gql`
 query GetSellerDetailsById($sellerId: ID!) {
   getSellerDetailsById(sellerId: $sellerId) {
-    success
-    message
     data {
       id
       aboutYouInformation {
@@ -82,8 +80,14 @@ query GetSellerDetailsById($sellerId: ID!) {
       usdaNumber
       userStatus
       website
-      image 
+      image
+      bankName
+      accountHolderName
+      accountNumber
+      routingNumber
     }
+    message
+    success
   }
 }
 `
@@ -117,6 +121,16 @@ mutation DeleteFarmDetails($farmId: ID!) {
 export const UPDATE_SELLER_PROFILE=gql`
 mutation UpdateSellerDetailsById($sellerId: ID!, $input: SellerApiInput!) {
   updateSellerDetailsById(sellerId: $sellerId, input: $input) {
+    success
+    message
+  }
+}
+`
+
+// update bank details
+export const UPDATE_BANK_DETAILS = gql`
+mutation UpdateBankDetails($input: SellerBankDetailsInput!) {
+  updateBankDetails(input: $input) {
     success
     message
   }
