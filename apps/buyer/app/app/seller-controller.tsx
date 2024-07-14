@@ -5,14 +5,34 @@ import { useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 
 import { GET_PROFILE_INFO } from '../../graphql/queries';
-import messageIcon from '../../assets/messageIcon.png';
+import messageIcon from '../../assets/message.png';
 import notification from '../../assets/notification.png';
 import { GET_NOTIFICATIONS } from '../../graphql/queries/index';
+import { GET_MSG_UNREAD_COUNT } from 'apps/ppd/graphql/queries';
 
 const SellerController = () => {
   const router = useRouter();
   const [buyerId, setBuyerId] = useState('');
   const { data: notificationData } = useQuery(GET_NOTIFICATIONS);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const { data, refetch } = useQuery(GET_MSG_UNREAD_COUNT, {
+    fetchPolicy: 'network-only',
+  });
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      refetch();
+    }, 10000);
+
+    return () => clearInterval(interval);
+  }, [refetch]);
+
+  useEffect(() => {
+    if (data && data.unreadCount) {
+      setUnreadCount(data.unreadCount.total);
+    }
+  }, [data]);
+
   const list = notificationData?.listNotifications?.items;
   const { data: profileData, loading: profileLoader } = useQuery(
     GET_PROFILE_INFO,
@@ -62,7 +82,11 @@ const SellerController = () => {
             <div className="notification-icon">
               <img src={notification.src} alt="bell" />
               <span className="notification-count">
-                {list?.length > 0 ? list?.length : 0}
+                {list?.length > 0 && list?.length < 98
+                  ? list?.length
+                  : list?.length > 99
+                  ? '99+'
+                  : 0}
               </span>
             </div>
 
@@ -70,7 +94,7 @@ const SellerController = () => {
               Notifications
             </p>
           </a>
-          <div
+          {/* <div
             className="dropdown-menu dropdown-menu-end p-0 nots-menu"
             style={{
               boxShadow: '0px 4px 4px 0px #0000001A',
@@ -142,11 +166,21 @@ const SellerController = () => {
                 <p className="see-all">See all</p>
               </div>
             </div>
-          </div>
+          </div> */}
         </li>
         <li className="dropdown ms-4">
           <a href="/app/message" className="d-flex align-items-center w-auto">
-            <img className="messageIcon" src={messageIcon.src} alt="message" />
+            <div className="notification-icon">
+              <img src={messageIcon.src} alt="bell" />
+              <span className="notification-count">
+                {unreadCount > 0 && unreadCount < 98
+                  ? unreadCount
+                  : unreadCount > 99
+                  ? '99+'
+                  : 0}
+              </span>
+            </div>
+
             <p className="m-0 ms-2 text-primary d-none d-sm-block">Messages</p>
           </a>
         </li>

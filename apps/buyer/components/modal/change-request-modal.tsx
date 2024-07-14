@@ -5,11 +5,14 @@ import { useMutation } from '@apollo/client';
 // Static imports
 import CloseIcon from '../../assets/Close.png';
 import { CHANGE_REQUEST } from '../../graphql/mutation';
+import { useRouter } from 'next/navigation';
 
 const RejectInvitedRfq = (props: any) => {
   const [changeRequest] = useMutation(CHANGE_REQUEST);
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [changeReason, setChangeReason] = useState('');
+  const { quoteData, type } = props;
 
   const cancelRfqRaised = async () => {
     try {
@@ -22,11 +25,36 @@ const RejectInvitedRfq = (props: any) => {
           },
         },
       });
-      if (!data?.requestChange?.success) toast.error(data?.requestChange?.message);
+
+      if (!data?.requestChange?.success)
+        toast.error(data?.requestChange?.message);
       else {
         toast.success('RFQ Change Requested Successfully!');
         props.onClose();
-        props.refetch();
+        if (type === 'PPDRequest') {
+          if (quoteData?.ppdId) {
+            localStorage.setItem(
+              'mDetails',
+              JSON.stringify({
+                ppdId: quoteData?.ppdId,
+                name: quoteData?.ppdName,
+                image: quoteData?.image,
+              })
+            );
+            router.push('/app/message');
+          }
+        } else {
+          if (quoteData?.sellerId)
+            localStorage.setItem(
+              'mDetails',
+              JSON.stringify({
+                sellerId: quoteData?.sellerId,
+                name: quoteData?.sellerName,
+                image: quoteData?.sellerImage?.image,
+              })
+            );
+          router.push('/app/message');
+        }
       }
 
       setLoading(false);

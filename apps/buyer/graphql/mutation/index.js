@@ -1,13 +1,13 @@
 import { gql } from '@apollo/client';
 
 export const CREATE_INVITED_RFQ = gql`
-mutation CreateInvitedRFQ($input: CreateInvitedRFQInput!) {
-  createInvitedRFQ(input: $input) {
-    message
-    success
+  mutation CreateInvitedRFQ($input: CreateInvitedRFQInput!) {
+    createInvitedRFQ(input: $input) {
+      message
+      success
+    }
   }
-}
-`
+`;
 
 export const UPDATE_EMAIL = gql`
   mutation UpdateEmail($email: String!) {
@@ -16,7 +16,7 @@ export const UPDATE_EMAIL = gql`
       success
     }
   }
-`
+`;
 
 export const VALIDATE_EMAIL = gql`
   mutation ValidateEmail($otp: String!) {
@@ -25,7 +25,7 @@ export const VALIDATE_EMAIL = gql`
       success
     }
   }
-`
+`;
 
 export const UPDATE_BUYER = gql`
   mutation UpdateBuyer($input: BuyerUpdateInput!) {
@@ -34,16 +34,16 @@ export const UPDATE_BUYER = gql`
       success
     }
   }
-`
+`;
 
 export const ADD_RATING = gql`
   mutation AddFeedback($input: FeedbackInputs!) {
-  addFeedback(input: $input) {
-    message
-    success
+    addFeedback(input: $input) {
+      message
+      success
+    }
   }
-}
-`
+`;
 export const RAISE_RFQ_PPD = gql`
   mutation RaiseRFQPPD($input: CreatePPDRFQInput!) {
     raiseRFQPPD(input: $input) {
@@ -51,7 +51,7 @@ export const RAISE_RFQ_PPD = gql`
       success
     }
   }
-`
+`;
 
 export const CANCEL_RFQ = gql`
   mutation CancelRFQ($input: CancelRFQInput!) {
@@ -60,7 +60,7 @@ export const CANCEL_RFQ = gql`
       success
     }
   }
-`
+`;
 export const RAISE_RFQ_AGAIN = gql`
   mutation RaiseRFQAgain($input: RaiseRFQAgainInput!) {
     raiseRFQAgain(input: $input) {
@@ -68,7 +68,7 @@ export const RAISE_RFQ_AGAIN = gql`
       success
     }
   }
-`
+`;
 export const CHANGE_REQUEST = gql`
   mutation RequestChange($input: ChangeRequestInput!) {
     requestChange(input: $input) {
@@ -76,7 +76,7 @@ export const CHANGE_REQUEST = gql`
       success
     }
   }
-`
+`;
 
 export const REJECT_QUOTE = gql`
   mutation RejectQuote($input: RejectQuoteInput!) {
@@ -85,7 +85,7 @@ export const REJECT_QUOTE = gql`
       success
     }
   }
-`
+`;
 export const ACCEPT_RFQ = gql`
   mutation AcceptRFQ($input: AcceptRFQInput!) {
     acceptRFQ(input: $input) {
@@ -93,70 +93,86 @@ export const ACCEPT_RFQ = gql`
       success
     }
   }
-`
-export const ACCEPT_PPD_RFQ = gql`
-mutation AcceptRFQPPD($quoteId: String!, $paymentId: String!) {
-  acceptRFQPPD(quoteId: $quoteId, paymentId: $paymentId) {
-    message
-    success
+`;
+export const MARK_UNREAD = gql`
+  mutation MarkQuoteUnread($input: MarkQuoteunreadInput!) {
+    markQuoteUnread(input: $input) {
+      message
+      success
+    }
   }
-}
-`
+`;
+export const MARK_READ = gql`
+  mutation MarkQuoteRead($input: MarkQuoteReadInput!) {
+    markQuoteRead(input: $input) {
+      message
+      success
+    }
+  }
+`;
+export const ACCEPT_PPD_RFQ = gql`
+  mutation AcceptRFQPPD($quoteId: String!, $paymentId: String!) {
+    acceptRFQPPD(quoteId: $quoteId, paymentId: $paymentId) {
+      message
+      success
+    }
+  }
+`;
 
-export const CREATE_CHAT=gql`
-mutation CreateChat($input: CreateChatInput!) {
-  createChat(input: $input) {
-    message
-    success
-    data {
-      id
-      sellerId
-      ppdId
-      updatedAt
-      chatMessageId
-      muted {
-        buyer
-        seller
-        ppd
-      }
-      unreadCount {
-        buyer
-        seller
-        ppd
-      }
-      receiverUser {
-        fullName
-        image
-      }
-      lastMessage {
+export const CREATE_CHAT = gql`
+  mutation CreateChat($input: CreateChatInput!) {
+    createChat(input: $input) {
+      message
+      success
+      data {
         id
-        content {
-          productQuantity
-          productImage
-          text
-          productId
-          productName
-          type
-        }
-        media {
-          url
-          name
-          type
-        }
-        readBy {
+        sellerId
+        ppdId
+        updatedAt
+        chatMessageId
+        muted {
           buyer
           seller
           ppd
         }
-        createdAt
-        updatedAt
-        sender
+        unreadCount {
+          buyer
+          seller
+          ppd
+        }
+        receiverUser {
+          fullName
+          image
+        }
+        lastMessage {
+          id
+          content {
+            productQuantity
+            productImage
+            text
+            productId
+            productName
+            type
+          }
+          media {
+            url
+            name
+            type
+          }
+          readBy {
+            buyer
+            seller
+            ppd
+          }
+          createdAt
+          updatedAt
+          sender
+        }
       }
     }
   }
-}
-`
-export const CREATE_MESSAGE=gql`
+`;
+export const CREATE_MESSAGE = gql`
   mutation CreateMessage($input: CreateMessageInput!) {
     createMessage(input: $input) {
       data {
@@ -187,71 +203,78 @@ export const CREATE_MESSAGE=gql`
       success
     }
   }
-`
+`;
 
-export const CLEAR_CHAT=gql`
-mutation ClearChat($chatId: String!) {
-  clearChat(chatId: $chatId) {
-    message
-    success
+export const CLEAR_CHAT = gql`
+  mutation ClearChat($chatId: String!) {
+    clearChat(chatId: $chatId) {
+      message
+      success
+    }
   }
-}
-`
-export const MUTE_CHAT=gql`
-mutation MuteChat($chatId: String!, $muteSeller: Boolean!, $mutePpd: Boolean!) {
-  muteChat(chatId: $chatId, muteSeller: $muteSeller, mutePPD: $mutePpd) {
-    message
-    success
+`;
+export const MUTE_CHAT = gql`
+  mutation MuteChat(
+    $chatId: String!
+    $muteSeller: Boolean!
+    $mutePpd: Boolean!
+  ) {
+    muteChat(chatId: $chatId, muteSeller: $muteSeller, mutePPD: $mutePpd) {
+      message
+      success
+    }
   }
-}
-`
-export const DELETE_CHAT=gql`
-mutation DeleteChat($chatId: String!) {
-  deleteChat(chatId: $chatId) {
-    success
-    message
+`;
+export const DELETE_CHAT = gql`
+  mutation DeleteChat($chatId: String!) {
+    deleteChat(chatId: $chatId) {
+      success
+      message
+    }
   }
-}
-`
-export const STORE_PLAID_CREDENTIALS=gql`
-mutation StorePlaidCredentials($publicToken: String!, $userType: UserTypes) {
-  storePlaidCredentials(public_token: $publicToken, userType: $userType) {
-    success
-    message
+`;
+export const STORE_PLAID_CREDENTIALS = gql`
+  mutation StorePlaidCredentials($publicToken: String!, $userType: UserTypes) {
+    storePlaidCredentials(public_token: $publicToken, userType: $userType) {
+      success
+      message
+    }
   }
-}
-`
-export const MAKE_TRANSFER=gql`
-mutation MakeTransfer($input: TransferInputs!, $userType: UserTypes) {
-  makeTransfer(input: $input, userType: $userType) {
-    paymentId
-    success
-    message
+`;
+export const MAKE_TRANSFER = gql`
+  mutation MakeTransfer($input: TransferInputs!, $userType: UserTypes) {
+    makeTransfer(input: $input, userType: $userType) {
+      paymentId
+      success
+      message
+    }
   }
-}
-`
-export const DELETE_BANK=gql`
-mutation DeleteBankAccount($accountId: String!, $userType: UserTypes) {
-  deleteBankAccount(accountId: $accountId, userType: $userType) {
-    success
-    message
+`;
+export const DELETE_BANK = gql`
+  mutation DeleteBankAccount($accountId: String!, $userType: UserTypes) {
+    deleteBankAccount(accountId: $accountId, userType: $userType) {
+      success
+      message
+    }
   }
-}
-`
+`;
 // order flow Integration
-export const ADD_LOGISTIC=gql`
-mutation AddLogisticOrder($shippingDetails: ShipmentDetails!, $orderId: String!) {
-  addLogisticOrder(shippingDetails: $shippingDetails, orderId: $orderId) {
-    message
-    success
+export const ADD_LOGISTIC = gql`
+  mutation AddLogisticOrder(
+    $shippingDetails: ShipmentDetails!
+    $orderId: String!
+  ) {
+    addLogisticOrder(shippingDetails: $shippingDetails, orderId: $orderId) {
+      message
+      success
+    }
   }
-}
-`
-export const QR_SCAN_CONFIRM_DELIVERY=gql`
-query ConfirmDelivery($poId: String!, $senderId: String!) {
-  confirmDelivery(poId: $poId, senderId: $senderId) {
-    message
-    success
+`;
+export const QR_SCAN_CONFIRM_DELIVERY = gql`
+  query ConfirmDelivery($poId: String!, $senderId: String!) {
+    confirmDelivery(poId: $poId, senderId: $senderId) {
+      message
+      success
+    }
   }
-}
-`
+`;
