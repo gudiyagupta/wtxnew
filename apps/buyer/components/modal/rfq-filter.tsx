@@ -7,7 +7,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import datePickerImage from '../../assets/datepicker.png';
 import CloseIcon from '../../assets/Close.png';
 import {
-  ThisNextWeekDate,
+  ThisMonthDate,
   ThisWeekDate,
   isoDateToday,
 } from '../number-converter/utils';
@@ -188,14 +188,14 @@ const Filters = (props: any) => {
                             value="Yes"
                             checked={
                               SelectRaisedFilter?.postedOn?.startDate ===
-                                ThisNextWeekDate?.startDate &&
+                                ThisMonthDate?.startDate &&
                               SelectRaisedFilter?.postedOn?.endDate ===
-                                ThisNextWeekDate?.endDate
+                                ThisMonthDate?.endDate
                             }
                             onChange={() => {
                               setSelectRaisedFilter({
                                 ...SelectRaisedFilter,
-                                postedOn: ThisNextWeekDate,
+                                postedOn: ThisMonthDate,
                               });
                               setCustomSelected(false);
                               setShowCustom(false);
@@ -205,7 +205,7 @@ const Filters = (props: any) => {
                             className="form-check-label-1"
                             htmlFor="inlineRadio1"
                           >
-                            Next Week
+                            This Month
                           </label>
                         </div>
 

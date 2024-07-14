@@ -52,6 +52,25 @@ function getNextWeekDates(): { startDate: string; endDate: string } {
     endDate: isoFormat(nextWeekEnd),
   };
 }
+function getCurrentMonthDates(): { startDate: string; endDate: string } {
+  const currentDate = new Date();
+  
+  // Calculate the start of the current month
+  const currentMonthStart = new Date(Date.UTC(currentDate.getUTCFullYear(), currentDate.getUTCMonth(), 1));
+  
+  // Calculate the end of the current month
+  const currentMonthEnd = new Date(Date.UTC(currentDate.getUTCFullYear(), currentDate.getUTCMonth() + 1, 0, 23, 59, 59, 999));
+  
+  const isoFormat = (date: Date) => date.toISOString(); // Function to format date to ISO
+
+  return {
+    startDate: isoFormat(currentMonthStart),
+    endDate: isoFormat(currentMonthEnd),
+  };
+}
+
+// console.log(getCurrentMonthDates());
+
 function getLastMonthDates(): { startDate: string; endDate: string } {
   const currentDate = new Date();
 
@@ -151,6 +170,7 @@ function getLastYearDates(): { startDate: string; endDate: string } {
 export const isoDateToday = getCurrentDateInUTC();
 export const ThisWeekDate = getCurrentWeekDates();
 export const ThisNextWeekDate = getNextWeekDates();
+export const ThisMonthDate=getCurrentMonthDates()
 export const ThisPrevMonth = getLastMonthDates();
 export const ThisPrev6Month = getLast6MonthsDates();
 export const ThisPrevYear = getLastYearDates();
