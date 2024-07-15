@@ -224,7 +224,7 @@ const RFQCard = (props: any) => {
         )}
         {type === 'vehicles' && (
           <div className=" d-flex justify-content-end">
-           {status !== '' ? (
+           {status !== 'FREE' ? (
               <button
                 className="vehicle_status_button"
                 style={{ marginRight: '10px' }}

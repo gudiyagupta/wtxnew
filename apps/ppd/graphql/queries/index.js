@@ -308,6 +308,12 @@ export const GET_DRIVER_PREVIOUS_VEHICLE_LIST = gql`
       vehicleNumber
       vehicleType
       id
+      vehicleImages {
+        name
+        type
+        url
+        desc
+      }
     }
     message
     success

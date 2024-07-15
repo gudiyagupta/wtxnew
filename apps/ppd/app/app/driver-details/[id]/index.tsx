@@ -103,7 +103,6 @@ const DriverDetails = (props: any) => {
         errorPolicy: 'all',
       }
     );
-    console.log("assignedVehicleNumber",assignedVehicleNumber);
     
   const { data: vehicleData, loading: vehicleLoading } = useQuery(
     GET_VEHICLE_LIST,
@@ -123,15 +122,15 @@ const DriverDetails = (props: any) => {
 
   const apiVehicleData = vehicleData?.getAllVehiclesList?.data;
 
-  apiVehicleData?.forEach((item: any, index: number) => {
+  driverPreviousVehicleData?.getDriverPreviousVehicle?.data?.forEach((item: any, index: number) => {
     const newItem = {
       title: '',
       title_value: '',
       subtitle1: item?.vehicleType,
       subtitle2: 'Vehicle Number: ',
       subtitle2_value: item?.vehicleNumber,
-      type: item?.orderStatus,
-      status: item.assignedDriverId,
+      type: item?.status,
+      status: item.status,
       id: item?.id,
       image:
         item?.vehicleImages?.map((item: { url: any }) => item?.url) === ''
@@ -291,7 +290,7 @@ const DriverDetails = (props: any) => {
                     {data?.subtitle2 ? data?.subtitle2 : 'Quantity Ordered:'}
                     {data?.subtitle2_value
                       ? data?.subtitle2_value
-                      : '1000Units'}
+                      : '0 Units'}
                   </p>
                   <div className="position-absolute bottom-0">
                     <p className="tit-5 mt-4">
@@ -331,7 +330,7 @@ const DriverDetails = (props: any) => {
             <Tabs options={options} updateState={updateOptions} />
             {options[0]?.status && (
               <div className="mt-7">
-                <div className="container table-list">
+                <div className="rfq-container table-list">
                   <div className="row">
                     <div className="col-lg-6">
                       <div className="w-100">
@@ -466,7 +465,7 @@ const DriverDetails = (props: any) => {
             {options[1]?.status && (
               <>
                 <div>
-                  <div className="container rfq-container1">
+                  <div className="">
                     {newArray?.length > 0 ? (
                       <>
                         {newArray?.map((item: any, index: number) => (

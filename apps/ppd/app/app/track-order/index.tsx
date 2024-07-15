@@ -10,7 +10,7 @@ import { Spinner } from '@wtx/shared/ui';
 // import toast from 'react-hot-toast';
 
 import { GET_PPD_TRACK_ORDER } from 'apps/ppd/graphql/queries';
-import cargo from '../../../assets/cargoVerified.png';
+import rightVerified from '../../../assets/rightVerified.png';
 import moment from 'moment';
 
 const labels = [
@@ -327,7 +327,7 @@ const TrackOrder = () => {
                               <td>{product?.temp}</td>
                               <td>
                                 <img
-                                  src={cargo?.src}
+                                  src={rightVerified?.src}
                                   alt="tick"
                                   width={18}
                                   height={18}
