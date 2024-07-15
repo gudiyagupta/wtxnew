@@ -608,8 +608,7 @@ const CreateProductLayout = () => {
       setSelectedStorageType(productDetails?.attributes?.storageTypeId);
     }
   }, [getProductDetails]);
-  console.log('selectedSubCategory', selectedSubCategory);
-
+  
   const getProductData = () => {
     showSpinner(true);
     try {

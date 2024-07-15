@@ -1,17 +1,24 @@
 /* eslint-disable */
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import toast from 'react-hot-toast';
 
 // Static imports
 import CloseIcon from '../../assets/Close.png';
-import searchIcon from '../../assets/searchIcon.png';
-import { GoogleMap, useLoadScript, Marker } from '@react-google-maps/api';
+// import searchIcon from '../../assets/searchIcon.png';
+import {
+  GoogleMap,
+  Marker,
+  StandaloneSearchBox,
+  LoadScript,
+  Libraries,
+} from '@react-google-maps/api';
 import { ADD_NEW_FARM } from '../../graphql/mutation/product';
 import { useMutation } from '@apollo/client';
 import { Formik, Form } from 'formik';
 import addFarmValidation from '../../validations/addFarmValidation';
 import dropdown from '../../assets/dropdown.png';
+import GoogleMapComponent from '../GoogleMapComponent';
 
 const mapContainerStyle = {
   width: '467px',
@@ -25,25 +32,29 @@ const center = {
 const AddFarm = (props: any) => {
   const [addFarm, { error }] = useMutation(ADD_NEW_FARM);
   const [currentSeller, setcurrentSeller] = useState<any>(null);
-  const [coordinates, setCoordinates] = useState(center);
   const [loading, setLoading] = useState(false);
   const { cities, countriesAndStates, setCities } = props;
+  // console.log('🚀 ~ AddFarm ~ cities:', cities);
+  // console.log("🚀 ~ AddFarm ~ cities:", cities)
+  // console.log("🚀 ~ AddFarm ~ countriesAndStates:", countriesAndStates)
   const [newErrors, setNewErrors] = useState({
     country: '',
     state: '',
     city: '',
   });
 
-  const handleMapClick = (event: any) => {
-    // event.stopPropagation()
-    const clickedLat = event.latLng.lat();
-    const clickedLng = event.latLng.lng();
-    setCoordinates({
-      lat: clickedLat,
-      lng: clickedLng,
-    });
-  };
-
+  const [initialValues, setInitialValues] = useState({
+    farmName: '',
+    farmNumber: '',
+    location: {
+      addressLine1: '',
+      addressLine2: '',
+      country: '',
+      city: '',
+      state: '',
+      zipCode: '',
+    },
+  });
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
     if (getToken) {
@@ -51,30 +62,184 @@ const AddFarm = (props: any) => {
     }
   }, []);
 
-  const { isLoaded, loadError } = useLoadScript({
-    googleMapsApiKey: 'AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4',
-  });
+  // map -----------------
+  const libraries: Libraries = ['places'];
+  const [coordinates, setCoordinates] = useState(center);
+  const [placeDetails, setPlaceDetails] = useState(null);
+  const searchBoxRef = useRef(null);
+  const mapRef = useRef(null);
+  const serviceRef = useRef(null);
 
-  if (loadError) {
-    return <div>Error loading maps</div>;
-  }
+  const updateAddressFields = (addressValues: any) => {
+    const newInitialValues = { ...initialValues };
+    if (addressValues) {
+      addressValues.forEach((component: any) => {
+        // addressLine1
+        if (component.types.includes('premise')) {
+          newInitialValues.location.addressLine1 = component.long_name;
+        }
+        // addressLine2
+        else if (
+          component.types.includes('sublocality') &&
+          component.types.includes('sublocality_level_1')
+        ) {
+          newInitialValues.location.addressLine2 = component.long_name;
+        }
+        // city
+        else if (component.types.includes('administrative_area_level_3')) {
+          newInitialValues.location.city = component.long_name;
+        }
+        // state
+        else if (component.types.includes('administrative_area_level_1')) {
+          newInitialValues.location.state = component.long_name;
+        }
+        // country
+        else if (
+          component.types.includes('country') &&
+          component.types.includes('political')
+        ) {
+          newInitialValues.location.country = component.long_name;
+        }
+        // zipCode
+        else if (component.types.includes('postal_code')) {
+          // setInitialValues({...initialValues, location: zipCode:component.long_name })
+          newInitialValues.location.zipCode = component.long_name;
+        }
+      });
+    }
 
-  if (!isLoaded) {
-    return <div>Loading maps</div>;
-  }
+    setInitialValues(newInitialValues);
+  };
+
+  const onSearchBoxLoad = (ref: any) => {
+    searchBoxRef.current = ref;
+  };
+
+  const onPlacesChanged = () => {
+    if (searchBoxRef.current) {
+      const places = searchBoxRef.current.getPlaces();
+      if (places.length === 0) return;
+
+      const place = places[0];
+      const location = place.geometry.location;
+      setCoordinates({
+        lat: location.lat(),
+        lng: location.lng(),
+      });
+      setPlaceDetails(place);
+      updateAddressFields(place.address_components);
+    }
+  };
+
+  const handleMapClick = useCallback(
+    (event: any) => {
+      const clickedLat = event.latLng.lat();
+      const clickedLng = event.latLng.lng();
+      setCoordinates({
+        lat: clickedLat,
+        lng: clickedLng,
+      });
+
+      const geocoder = new window.google.maps.Geocoder();
+      geocoder.geocode(
+        { location: { lat: clickedLat, lng: clickedLng } },
+        (results: any, status) => {
+          if (status === 'OK' && results[0]) {
+            const addressComponents = results[0].address_components;
+            // console.log('🚀 ~ AddFarm ~ results[0]:', results[0]);
+            // console.log('🚀 ~ AddFarm ~ addressComponents:', addressComponents);
+            const newInitialValues = { ...initialValues };
+
+            addressComponents.forEach((component: any) => {
+              // addressLine1
+              if (component.types.includes('premise')) {
+                newInitialValues.location.addressLine1 = component.long_name;
+              } else if (
+                (component.types.includes('political') &&
+                  component.types.includes('sublocality') &&
+                  component.types.includes('sublocality_level_3')) ||
+                (component.types.includes('political') &&
+                  component.types.includes('sublocality') &&
+                  component.types.includes('sublocality_level_2'))
+              ) {
+                if (newInitialValues.location.addressLine1) {
+                  newInitialValues.location.addressLine1 += `, ${component.long_name}`;
+                } else {
+                  newInitialValues.location.addressLine1 = component.long_name;
+                }
+              }
+              // addressLine2
+              else if (
+                component.types.includes('sublocality') &&
+                component.types.includes('sublocality_level_1')
+              ) {
+                newInitialValues.location.addressLine2 = component.long_name;
+              }
+              // city
+              else if (
+                component.types.includes('administrative_area_level_3')
+              ) {
+                newInitialValues.location.city = component.long_name;
+              }
+              // state - "administrative_area_level_1"
+              else if (
+                component.types.includes('administrative_area_level_1')
+              ) {
+                newInitialValues.location.state = component.long_name;
+              } else if (
+                component.types.includes('administrative_area_level_3')
+              ) {
+                newInitialValues.location.city = component.long_name;
+              }
+              // country
+              else if (
+                component.types.includes('country') &&
+                component.types.includes('political')
+              ) {
+                newInitialValues.location.country = component.long_name;
+              }
+              // zipCode
+              else if (component.types.includes('postal_code')) {
+                newInitialValues.location.zipCode = component.long_name;
+              }
+            });
+
+            setInitialValues(newInitialValues);
+            setPlaceDetails(results[0]);
+          } else {
+            console.error('Geocoder failed due to: ' + status);
+          }
+        }
+      );
+    },
+    [initialValues]
+  );
+
+  console.log('🚀 ~ AddFarm ~ initialValues:', initialValues?.location);
+
+  useEffect(() => {
+    if (initialValues?.location?.country && initialValues?.location?.state) {
+      fetchCity(
+        initialValues?.location?.country,
+        initialValues?.location?.state
+      );
+    }
+  }, [initialValues]);
+
+  // map -----------------
 
   const handleAddNewFarm = async (values: any) => {
     let countryError = '';
     let stateError = '';
     let cityError = '';
 
-    if (!values.location.country || /[0-9]/.test(values.location.country)) {
+    if (!initialValues.location.country || /[0-9]/.test(initialValues.location.country)) {
       countryError = 'Country name cant contain numbers';
     }
-    if (!values.location.state || /[0-9]/.test(values.location.state)) {
+    if (!initialValues.location.state || /[0-9]/.test(initialValues.location.state)) {
       stateError = 'State name cant contain numbers';
     }
-    if (!values.location.city || /[0-9]/.test(values.location.city)) {
+    if (!initialValues.location.city || /[0-9]/.test(initialValues.location.city)) {
       cityError = 'City name cant contain numbers';
     }
     if (countryError || stateError || cityError) {
@@ -95,7 +260,7 @@ const AddFarm = (props: any) => {
         farmNumber: values.farmNumber.toString(),
         location: {
           ...values.location,
-          zipCode: values.location.zipCode.toString(),
+          zipCode: initialValues.location.zipCode.toString(),
           longitude: coordinates.lat,
           latitude: coordinates.lng,
         },
@@ -128,9 +293,12 @@ const AddFarm = (props: any) => {
       }
     }
   };
+
+
+  // fetch city
   const fetchCity = (country: string, state: string) => {
     const mappingOfCountryCode = countriesAndStates.find(
-      (item: any) => item?.name=== country
+      (item: any) => item?.name === country
     );
     const mappingOfStateCode = mappingOfCountryCode?.states?.find(
       (item1: any) => item1?.name === state
@@ -186,20 +354,7 @@ const AddFarm = (props: any) => {
               />
             </div>
             <Formik
-              initialValues={{
-                farmName: '',
-                farmNumber: '',
-                location: {
-                  // longitude: coordinates.lat,
-                  // latitude: coordinates.lng,
-                  addressLine1: '',
-                  addressLine2: '',
-                  country: '',
-                  city: '',
-                  state: '',
-                  zipCode: '',
-                },
-              }}
+              initialValues={initialValues}
               enableReinitialize
               validationSchema={addFarmValidation}
               onSubmit={(values) => {
@@ -226,11 +381,10 @@ const AddFarm = (props: any) => {
                     <div className="row mt-3 ">
                       <div className="col-6">
                         <label className="form-label-custom" htmlFor="name">
-                            <span className="form-label-custom">
-                            Farm Name{' '}
-                              <span className="text-danger">*</span>
-                            </span>
-                          </label>
+                          <span className="form-label-custom">
+                            Farm Name <span className="text-danger">*</span>
+                          </span>
+                        </label>
                       </div>
                       <div className="col-6">
                         <input
@@ -248,40 +402,45 @@ const AddFarm = (props: any) => {
                     </div>
                     {/* divider */}
                     <hr className=""></hr>
+
                     {/* map */}
                     <div className="container">
                       <div className="row mb-3">
-                        <div className="col-lg-5 mx-auto">
-                          <div className="position-relative search-container">
-                            <input
-                              type="text"
-                              className="form-control"
-                              placeholder="Map Search"
-                            />
-                            <button className="search-button position-absolute">
-                              <img src={searchIcon.src} alt="search-icon" />
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="container">
-                      <div className="row mb-3">
-                        <div className="col-lg-12 w-50 p-0">
+                        <div className="col-lg-12 p-0">
                           <div>
-                            <GoogleMap
-                              mapContainerStyle={mapContainerStyle}
-                              zoom={10}
-                              center={coordinates || center}
-                              onClick={handleMapClick}
+                            <LoadScript
+                              googleMapsApiKey="AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4"
+                              libraries={libraries}
                             >
-                              <Marker position={coordinates} />
-                            </GoogleMap>
+                              {/* search bar of map */}
+                              <StandaloneSearchBox
+                                onLoad={onSearchBoxLoad}
+                                onPlacesChanged={onPlacesChanged}
+                              >
+                                <input
+                                  type="text"
+                                  placeholder="Map Search"
+                                  className="mb-3 form-control"
+                                />
+                                {/* <img src={searchIcon.src} alt="search-icon" /> */}
+                              </StandaloneSearchBox>
+                              <GoogleMap
+                                mapContainerStyle={mapContainerStyle}
+                                zoom={10}
+                                center={coordinates || center}
+                                onClick={handleMapClick}
+                              >
+                                <Marker position={coordinates} />
+                              </GoogleMap>
+                            </LoadScript>
                           </div>
                         </div>
                       </div>
                     </div>
+
+                    {/* other details */}
                     <div className="col-lg-3 col-md-4 col-12 mb-2 mb-lg-0 w-100 mb-3">
+                      {/* USDA (FSA) Farm Number */}
                       <div className="row pb-3">
                         <div className="col-6">
                           <label
@@ -316,6 +475,8 @@ const AddFarm = (props: any) => {
                             )}
                         </div>
                       </div>
+
+                      {/* Address Line 1 */}
                       <div className="row pb-3">
                         <div className="col-6">
                           <label className="form-label-custom" htmlFor="name">
@@ -331,20 +492,26 @@ const AddFarm = (props: any) => {
                             id="addressLine1"
                             className="form-control"
                             name="location.addressLine1"
-                            onChange={handleChange}
-                            value={values.location.addressLine1}
+                            onChange={(e) =>
+                              setInitialValues({
+                                ...initialValues,
+                                location: {
+                                  ...initialValues.location,
+                                  addressLine1: e.target.value,
+                                },
+                              })
+                            }
+                            value={initialValues.location.addressLine1}
                           />
-                          {errors.location &&
-                            errors.location.addressLine1 &&
-                            touched.location &&
-                            touched.location.addressLine1 &&
-                            errors.location && (
-                              <p className="text-danger">
-                                {errors?.location?.addressLine1}
-                              </p>
-                            )}
+                          {!initialValues.location.addressLine1 && (
+                            <p className="text-danger">
+                              {errors?.location?.addressLine1}
+                            </p>
+                          )}
                         </div>
                       </div>
+
+                      {/* Address Line 2 */}
                       <div className="row pb-3">
                         <div className="col-6">
                           <label className="form-label-custom" htmlFor="name">
@@ -360,110 +527,26 @@ const AddFarm = (props: any) => {
                             id="addressLine2"
                             className="form-control"
                             name="location.addressLine2"
-                            value={values.location.addressLine2}
-                            onChange={handleChange}
+                            value={initialValues.location.addressLine2}
+                            onChange={(e) =>
+                              setInitialValues({
+                                ...initialValues,
+                                location: {
+                                  ...initialValues.location,
+                                  addressLine2: e.target.value,
+                                },
+                              })
+                            }
                           />
-                          {errors.location &&
-                            errors.location.addressLine2 &&
-                            touched.location &&
-                            touched.location.addressLine2 &&
-                            errors.location && (
-                              <p className="text-danger">
-                                {errors?.location?.addressLine2}
-                              </p>
-                            )}
+                          {!initialValues.location.addressLine2 && (
+                            <p className="text-danger">
+                              {errors?.location?.addressLine2}
+                            </p>
+                          )}
                         </div>
                       </div>
-                      {/* <div className="row pb-3">
-                        <div className="col-6">
-                          <label className="form-label-custom" htmlFor="name">
-                            <span className="form-label-custom">Country{' '}
-                              <span className="text-danger">*</span></span>
-                          </label>
-                        </div>
-                        <div className="col-6">
-                          <input
-                            type="text"
-                            id="country"
-                            className="form-control"
-                            name="location.country"
-                            value={values.location.country}
-                            onChange={handleChange}
-                          />
-                          {errors.location &&
-                            errors.location.country &&
-                            touched.location &&
-                            touched.location.country &&
-                            errors.location && (
-                              <p className="text-danger">
-                                {errors?.location?.country}
-                              </p>
-                            )}
-                            {newErrors.country &&  <p className="text-danger">
-                                {newErrors.country}
-                              </p> }
-                        </div>
-                      </div>
-                      <div className="row pb-3">
-                        <div className="col-6">
-                          <label className="form-label-custom" htmlFor="name">
-                            <span className="form-label-custom">City{' '}
-                              <span className="text-danger">*</span></span>
-                          </label>
-                        </div>
-                        <div className="col-6">
-                          <input
-                            type="text"
-                            id="city"
-                            className="form-control"
-                            name="location.city"
-                            value={values.location.city}
-                            onChange={handleChange}
-                          />
-                          {errors.location &&
-                            errors.location.city &&
-                            touched.location &&
-                            touched.location.city &&
-                            errors.location && (
-                              <p className="text-danger">
-                                {errors?.location?.city}
-                              </p>
-                            )}
-                            {newErrors.city &&  <p className="text-danger">
-                                {newErrors.city}
-                              </p> }
-                        </div>
-                      </div>
-                      <div className="row pb-3">
-                        <div className="col-6">
-                          <label className="form-label-custom" htmlFor="name">
-                            <span className="form-label-custom">State{' '}
-                              <span className="text-danger">*</span></span>
-                          </label>
-                        </div>
-                        <div className="col-6">
-                          <input
-                            type="text"
-                            id="state"
-                            className="form-control"
-                            name="location.state"
-                            value={values.location.state}
-                            onChange={handleChange}
-                          />
-                          {errors.location &&
-                            errors.location.state &&
-                            touched.location &&
-                            touched.location.state &&
-                            errors.location && (
-                              <p className="text-danger">
-                                {errors?.location?.state}
-                              </p>
-                            )}
-                            {newErrors.state &&  <p className="text-danger">
-                                {newErrors.state}
-                              </p> }
-                        </div>
-                      </div> */}
+
+                      {/* Country */}
                       <div className='row pb-3"'>
                         <div className="col-6">
                           <label className="form-label-custom" htmlFor="name">
@@ -478,8 +561,17 @@ const AddFarm = (props: any) => {
                               placeholder="Country"
                               className="form-control custom-input"
                               name={`location.country`}
-                              onChange={handleChange}
-                              value={values.location.country}
+                              // onChange={handleChange}
+                              onChange={(e) =>
+                                setInitialValues({
+                                  ...initialValues,
+                                  location: {
+                                    ...initialValues.location,
+                                    country: e.target.value,
+                                  },
+                                })
+                              }
+                              value={initialValues.location.country}
                               required
                             >
                               <option value="">Select Country</option>
@@ -497,6 +589,8 @@ const AddFarm = (props: any) => {
                           </div>
                         </div>
                       </div>
+
+                      {/* State */}
                       <div className='row pb-3"'>
                         <div className="col-6">
                           <label className="form-label-custom" htmlFor="name">
@@ -512,28 +606,32 @@ const AddFarm = (props: any) => {
                               placeholder="State"
                               className="form-control custom-input"
                               name={`location.state`}
-                              onChange={(e: any) => {
-                                handleChange(e);
+                              onChange={(e) => {
                                 fetchCity(
                                   values.location.country,
                                   e?.target?.value
                                 );
+                                setInitialValues({
+                                  ...initialValues,
+                                  location: {
+                                    ...initialValues.location,
+                                    state: e.target.value,
+                                  },
+                                });
                               }}
-                              value={values.location.state}
+                              value={initialValues.location.state}
                               required
-                              disabled={!values.location.country?.length}
+                              disabled={!initialValues.location.country?.length}
                             >
                               <option value="">Select State</option>
                               {countriesAndStates
                                 ?.find(
                                   (item1: any) =>
-                                    item1.name === values.location.country
+                                    item1.name ===
+                                    initialValues.location.country
                                 )
                                 ?.states?.map((item: any) => (
-                                  <option
-                                    key={item?.id}
-                                    value={item?.name}
-                                  >
+                                  <option key={item?.id} value={item?.name}>
                                     {item?.name}
                                   </option>
                                 ))}
@@ -546,6 +644,8 @@ const AddFarm = (props: any) => {
                           </div>
                         </div>
                       </div>
+
+                      {/* City */}
                       <div className='row pb-3"'>
                         <div className="col-6">
                           <label className="form-label-custom" htmlFor="name">
@@ -560,9 +660,17 @@ const AddFarm = (props: any) => {
                               placeholder="City"
                               className="form-control custom-input"
                               name={`location.city`}
-                              onChange={handleChange}
-                              value={values.location.city}
-                              disabled={!values.location.state?.length}
+                              onChange={(e) => {
+                                setInitialValues({
+                                  ...initialValues,
+                                  location: {
+                                    ...initialValues.location,
+                                    city: e.target.value,
+                                  },
+                                });
+                              }}
+                              value={initialValues.location.city}
+                              disabled={!initialValues.location.state?.length}
                               required
                             >
                               <option value="">Select City</option>
@@ -581,6 +689,7 @@ const AddFarm = (props: any) => {
                         </div>
                       </div>
 
+                      {/* zip code */}
                       <div className="row pb-3">
                         <div className="col-6">
                           <label className="form-label-custom" htmlFor="name">
@@ -595,28 +704,27 @@ const AddFarm = (props: any) => {
                             id="zipCode"
                             className="form-control"
                             name="location.zipCode"
-                            value={values.location.zipCode}
-                            onChange={handleChange}
+                            value={initialValues.location.zipCode}
+                            // onChange={handleChange}
+                            onChange={(e) =>
+                              setInitialValues({
+                                ...initialValues,
+                                location: {
+                                  ...initialValues.location,
+                                  zipCode: e.target.value,
+                                },
+                              })
+                            }
                           />
-                          {errors.location &&
-                            errors.location.zipCode &&
-                            touched.location &&
-                            touched.location.zipCode &&
-                            errors.location && (
-                              <p className="text-danger">
-                                {errors?.location?.zipCode}
-                              </p>
-                            )}
+                          {!initialValues.location.zipCode && (
+                            <p className="text-danger">
+                              {errors?.location?.zipCode}
+                            </p>
+                          )}
                         </div>
                       </div>
+                      {/* save changes button */}
                       <div className="d-flex justify-content-center align-items-center">
-                        {/* <button
-                          type="submit"
-                          className="btn-custom mt-6 w-30 "
-                          data-dismiss="modal"
-                        >
-                          Save
-                        </button> */}
                         <button
                           type="submit"
                           className="btn-custom mt-6 w-30 "
