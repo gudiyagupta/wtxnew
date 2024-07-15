@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import {  useRouter, useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { GoogleMap, useLoadScript, Marker } from '@react-google-maps/api';
 import Chart from 'chart.js/auto';
 import { Line } from 'react-chartjs-2';
@@ -11,7 +11,10 @@ import { Spinner } from '@wtx/shared/ui';
 
 import { GET_PPD_TRACK_ORDER } from 'apps/ppd/graphql/queries';
 import rightVerified from '../../../assets/rightVerified.png';
+import infoIcon from '../../../assets/info-temp-icon.png';
+
 import moment from 'moment';
+import Stepper from 'apps/ppd/components/stepper/Stepper';
 
 const labels = [
   '15Jul 2024 0h',
@@ -31,6 +34,8 @@ const TrackOrder = () => {
   const [longitude, setlongitude] = useState();
   const [map, setMap] = React.useState(null);
   const [isloading, setisloading] = useState<boolean>(false);
+  const [currentStep, setCurrentStep] = React.useState(0)
+  const NUMBER_OF_STEPS = 7
   const [productList, setProductList] = useState([
     {
       id: '1',
@@ -70,8 +75,8 @@ const TrackOrder = () => {
   ]);
 
   const mapContainerStyle = {
-    width: '700px',
-    height: '500px',
+    width: '300px',
+    height: '450px',
   };
 
   // const [setAlert] = useMutation(SET_TEMPERATURE_ALERT);
@@ -83,20 +88,24 @@ const TrackOrder = () => {
   const TrackOrderDetail = trackData?.getOrderTracking?.data;
 
   const data = {
-    labels:  TrackOrderDetail?.liveTemperature?.length > 0
-    ? TrackOrderDetail?.liveTemperature?.map((item:any)=>{
-      return moment(item?.timeStamp).format("DD/MM/YYYY HH:MM")
-    }) : ['15Jul 2024 0h','15Jul 2024 0h','15Jul 2024 0h'],
+    labels:
+      TrackOrderDetail?.liveTemperature?.length > 0
+        ? TrackOrderDetail?.liveTemperature?.map((item: any) => {
+            return moment(item?.timeStamp).format('DD/MM/YYYY HH:MM');
+          })
+        : ['15Jul 2024 0h', '15Jul 2024 0h', '15Jul 2024 0h'],
     datasets: [
       {
         label: '', // Empty string to remove the label
         backgroundColor: 'rgba(76, 223, 232, 1)',
         borderColor: 'rgba(76, 223, 232, 1)',
 
-        data: TrackOrderDetail?.liveTemperature?.length > 0
-        ? TrackOrderDetail?.liveTemperature?.map((item:any)=>{
-          return +item?.temp?.split(' ')[0]
-        }) : [12,26,72,11],
+        data:
+          TrackOrderDetail?.liveTemperature?.length > 0
+            ? TrackOrderDetail?.liveTemperature?.map((item: any) => {
+                return +item?.temp?.split(' ')[0];
+              })
+            : [12, 26, 72, 11],
       },
     ],
   };
@@ -155,8 +164,16 @@ const TrackOrder = () => {
           TrackOrderDetail?.liveLocation?.length + 1
         ]?.lat
       );
-      // setMaxcData(TrackOrderDetail?.maxTemp);
-      // setMinData(TrackOrderDetail?.minTemp);
+      if(TrackOrderDetail?.liveTemperature?.length > 0){
+        const tempData = TrackOrderDetail?.liveTemperature.map((item: any) => {
+          return +item.temp?.split(' ')[0];
+        });
+        const min: any = Math.min(...tempData);
+        const max: any = Math.max(...tempData);
+  
+        setMaxTemp(max);
+        setMinTemp(min);
+      }
     }
   }, [TrackOrderDetail]);
 
@@ -190,48 +207,18 @@ const TrackOrder = () => {
                   : 'N/A'}
               </p>
             </div>
-
-            <ol className="stepper mt-10 ">
-              <li className="active">
-                <p className="tb-title f-16">Order Confirmed</p>
-                <p className="track-title">
-                  {' '}
-                  04-08-2024 <br /> 15:00 (GMT+8)
-                </p>
-              </li>
-              <li className="active">
-                <p className="tb-title f-16">Picked Up</p>
-                <p className="track-title">
-                  {' '}
-                  04-08-2024 <br /> 17:00(GMT+8)
-                </p>
-              </li>
-              <li className="activewq">
-                <p className="tb-title f-16">In Transit</p>
-              </li>
-              <li className="active">
-                <p className="tb-title f-16">Processing</p>
-              </li>
-
-              <li className="active">
-                <p className="tb-title f-16">Ready for Pickup (Logistics)</p>
-              </li>
-
-              <li className="active">
-                <p className="tb-title f-16">In Transit</p>
-              </li>
-
-              <li>
-                <p className="tb-title f-16">Delivered</p>
-              </li>
-            </ol>
+<div className="custom-stepper">
+<Stepper currentStep={TrackOrderDetail?.changeLog?.length -1} numberOfSteps={NUMBER_OF_STEPS} data={TrackOrderDetail?.changeLog || []}/>
+</div>
           </div>
           <div className="graph-map-card">
             <div className="row">
-              <div className="col-12">
+              <div className="col-4">
                 <div className="ps-3 mt-4 mb-4">
                   <h3 className="purchase-title f-16">Real Time Location</h3>
-                  {TrackOrderDetail?.liveLocation?.length && isLoaded && (
+                </div>
+                <div className="map">
+                {TrackOrderDetail?.liveLocation?.length && isLoaded && (
                     <GoogleMap
                       mapContainerStyle={mapContainerStyle}
                       zoom={10}
@@ -262,9 +249,7 @@ const TrackOrder = () => {
                   )}
                 </div>
               </div>
-            </div>
-            <div className="row">
-              <div className="col-12 ">
+              <div className="col-8 ">
                 <div className="d-flex justify-content-between">
                   <div className="ps-3 mt-4 mb-4">
                     <h3 className="purchase-title f-16">
@@ -273,9 +258,11 @@ const TrackOrder = () => {
                     </h3>
                   </div>
                 </div>
-               {TrackOrderDetail?.liveTemperature?.length > 0 && <div style={{ width: '700px', height: '400px' }}>
-                  <Line data={data} />
-                </div>}
+                {TrackOrderDetail?.liveTemperature?.length > 0 && (
+                  <div style={{ width: '700px', height: '400px' }}>
+                    <Line data={data} />
+                  </div>
+                )}
                 <div className="row text-center mt-2 px-2">
                   <div className="col-4 border">
                     <p className="track-title">Cargo alert</p>
@@ -283,11 +270,11 @@ const TrackOrder = () => {
                   </div>
                   <div className="col-4 border">
                     <p className="track-title">Cargo temperature (max)</p>
-                    <h5 className="mt-4">{TrackOrderDetail?.maxTemp}&deg;C</h5>
+                    <h5 className="mt-4">{MaxTemp || 0}&deg;C</h5>
                   </div>
                   <div className="col-4 border">
                     <p className="track-title">Cargo temperature (min)</p>
-                    <h5 className="mt-4">{TrackOrderDetail?.minTemp}&deg;C</h5>
+                    <h5 className="mt-4">{MinTemp || 0}&deg;C</h5>
                   </div>
                 </div>
               </div>
@@ -327,14 +314,26 @@ const TrackOrder = () => {
                               <td>{product?.temp}</td>
                               <td>
                                 <img
-                                  src={rightVerified?.src}
+                                  src={
+                                    +product?.temp?.split(' ')[0] >
+                                      TrackOrderDetail?.maxTemp ||
+                                    +product?.temp?.split(' ')[0] <
+                                      TrackOrderDetail?.minTemp
+                                      ? infoIcon?.src
+                                      : rightVerified?.src
+                                  }
                                   alt="tick"
                                   width={18}
                                   height={18}
                                 />
                                 <span>
                                   {' '}
-                                  {(+product?.temp?.split(' ')[0] > TrackOrderDetail?.maxTemp || +product?.temp?.split(' ')[0] < TrackOrderDetail?.minTemp) ? 'Yes' : 'No'}
+                                  {+product?.temp?.split(' ')[0] >
+                                    TrackOrderDetail?.maxTemp ||
+                                  +product?.temp?.split(' ')[0] <
+                                    TrackOrderDetail?.minTemp
+                                    ? 'Yes'
+                                    : 'No'}
                                 </span>
                               </td>
                             </tr>
