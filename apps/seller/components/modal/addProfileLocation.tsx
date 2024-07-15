@@ -64,7 +64,7 @@ const AddFarm = (props: any) => {
   const libraries: Libraries = ['places'];
   const [coordinates, setCoordinates] = useState(center);
   const [placeDetails, setPlaceDetails] = useState(null);
-  const searchBoxRef = useRef(null);
+  const searchBoxRef:any = useRef(null);
   const mapRef = useRef(null);
   const serviceRef = useRef(null);
 
