@@ -14,6 +14,7 @@ import rightVerified from '../../../assets/rightVerified.png';
 import infoIcon from '../../../assets/info-temp-icon.png';
 
 import moment from 'moment';
+import Stepper from 'apps/ppd/components/stepper/Stepper';
 
 const labels = [
   '15Jul 2024 0h',
@@ -33,6 +34,8 @@ const TrackOrder = () => {
   const [longitude, setlongitude] = useState();
   const [map, setMap] = React.useState(null);
   const [isloading, setisloading] = useState<boolean>(false);
+  const [currentStep, setCurrentStep] = React.useState(0)
+  const NUMBER_OF_STEPS = 7
   const [productList, setProductList] = useState([
     {
       id: '1',
@@ -72,8 +75,8 @@ const TrackOrder = () => {
   ]);
 
   const mapContainerStyle = {
-    width: '700px',
-    height: '500px',
+    width: '300px',
+    height: '450px',
   };
 
   // const [setAlert] = useMutation(SET_TEMPERATURE_ALERT);
@@ -204,48 +207,18 @@ const TrackOrder = () => {
                   : 'N/A'}
               </p>
             </div>
-
-            <ol className="stepper mt-10 ">
-              <li className="active">
-                <p className="tb-title f-16">Order Confirmed</p>
-                <p className="track-title">
-                  {' '}
-                  04-08-2024 <br /> 15:00 (GMT+8)
-                </p>
-              </li>
-              <li className="inactive">
-                <p className="tb-title f-16">Picked Up</p>
-                <p className="track-title">
-                  {' '}
-                  04-08-2024 <br /> 17:00(GMT+8)
-                </p>
-              </li>
-              <li className="active">
-                <p className="tb-title f-16">In Transit</p>
-              </li>
-              <li className="active">
-                <p className="tb-title f-16">Processing</p>
-              </li>
-
-              <li className="active">
-                <p className="tb-title f-16">Ready for Pickup (Logistics)</p>
-              </li>
-
-              <li className="active">
-                <p className="tb-title f-16">In Transit</p>
-              </li>
-
-              <li>
-                <p className="tb-title f-16">Delivered</p>
-              </li>
-            </ol>
+<div className="custom-stepper">
+<Stepper currentStep={TrackOrderDetail?.changeLog?.length -1} numberOfSteps={NUMBER_OF_STEPS} data={TrackOrderDetail?.changeLog || []}/>
+</div>
           </div>
           <div className="graph-map-card">
             <div className="row">
-              <div className="col-12">
+              <div className="col-4">
                 <div className="ps-3 mt-4 mb-4">
                   <h3 className="purchase-title f-16">Real Time Location</h3>
-                  {TrackOrderDetail?.liveLocation?.length && isLoaded && (
+                </div>
+                <div className="map">
+                {TrackOrderDetail?.liveLocation?.length && isLoaded && (
                     <GoogleMap
                       mapContainerStyle={mapContainerStyle}
                       zoom={10}
@@ -276,9 +249,7 @@ const TrackOrder = () => {
                   )}
                 </div>
               </div>
-            </div>
-            <div className="row">
-              <div className="col-12 ">
+              <div className="col-8 ">
                 <div className="d-flex justify-content-between">
                   <div className="ps-3 mt-4 mb-4">
                     <h3 className="purchase-title f-16">
