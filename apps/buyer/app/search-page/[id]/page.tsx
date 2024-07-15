@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import SearchProduct from 'apps/buyer/components/search-producet/search-product-variant';
 import ReactCountryFlag from 'react-country-flag';
 import 'primeicons/primeicons.css';
@@ -9,53 +9,30 @@ import 'primeflex/primeflex.css';
 import 'primereact/resources/primereact.css';
 import 'primereact/resources/themes/lara-light-indigo/theme.css';
 import ProductCard3 from '../../../components/cards/product-card-3';
+import { useLazyQuery } from '@apollo/client';
+import { SEARCH_PRODUCT_LIST_DATA } from 'apps/buyer/graphql/queries';
+import toast from 'react-hot-toast';
+import { Spinner } from '@wtx/shared/ui';
 
 const SearchPage = (props: any) => {
   const { params } = props;
+  const { id } = params;
+  const [loading, setLoading] = useState<boolean>(false);
+  const [ProductListData, setProductListData] = useState<any>([]);
+  const [min, setMin] = useState<any>('');
+  const [max, setMax] = useState<any>('');
+  const [quantity, setQuantity] = useState<any>('');
+  const [unit, setUnit] = useState<any>('');
+  const [ListProducts] = useLazyQuery(SEARCH_PRODUCT_LIST_DATA);
   const [expand, setExpand] = useState(true);
-  const [value, setValue] = useState(params?.id);
-  const ImageArray = [
-    {
-      itemImageSrc:
-        'https://primefaces.org/cdn/primereact/images/galleria/galleria1.jpg',
-      thumbnailImageSrc:
-        'https://primefaces.org/cdn/primereact/images/galleria/galleria1s.jpg',
-      alt: 'Description for Image 1',
-      title: 'Title 1',
-    },
-    {
-      itemImageSrc:
-        'https://primefaces.org/cdn/primereact/images/galleria/galleria2.jpg',
-      thumbnailImageSrc:
-        'https://primefaces.org/cdn/primereact/images/galleria/galleria2s.jpg',
-      alt: 'Description for Image 2',
-      title: 'Title 2',
-    },
-    {
-      itemImageSrc:
-        'https://primefaces.org/cdn/primereact/images/galleria/galleria3.jpg',
-      thumbnailImageSrc:
-        'https://primefaces.org/cdn/primereact/images/galleria/galleria3s.jpg',
-      alt: 'Description for Image 3',
-      title: 'Title 3',
-    },
-    {
-      itemImageSrc:
-        'https://primefaces.org/cdn/primereact/images/galleria/galleria4.jpg',
-      thumbnailImageSrc:
-        'https://primefaces.org/cdn/primereact/images/galleria/galleria4s.jpg',
-      alt: 'Description for Image 4',
-      title: 'Title 4',
-    },
-    {
-      itemImageSrc:
-        'https://primefaces.org/cdn/primereact/images/galleria/galleria5.jpg',
-      thumbnailImageSrc:
-        'https://primefaces.org/cdn/primereact/images/galleria/galleria5s.jpg',
-      alt: 'Description for Image 5',
-      title: 'Title 5',
-    },
-  ];
+  const [ImageArrayData, setImageArray] = useState<any>([]);
+  const [searchValue, setSearchValue] = useState(id);
+  const [filterValue, setFilterValue] = useState<any>({
+    search: searchValue,
+    minRating: undefined,
+    minOrder: undefined,
+    minMax: undefined,
+  });
 
   const countryArray = [
     { name: 'Austrailia', countryCode: 'AU', value: 'au' },
@@ -73,85 +50,50 @@ const SearchPage = (props: any) => {
     { name: 'India', countryCode: 'IN', value: 'in' },
   ];
 
-  const CardData = [
-    {
-      title:
-        'Fresh Chinese garlic wholesale export prefential price and fresh branded exports',
-      price: '$0.03',
-      quantity: '10,000',
-      orders: 15,
-    },
-    {
-      title:
-        'Fresh Chinese garlic wholesale export prefential price and fresh branded exports',
-      price: '$0.03',
-      quantity: '10,000',
-      orders: 15,
-    },
-    {
-      title:
-        'Fresh Chinese garlic wholesale export prefential price and fresh branded exports',
-      price: '$0.03',
-      quantity: '10,000',
-      orders: 15,
-    },
-    {
-      title:
-        'Fresh Chinese garlic wholesale export prefential price and fresh branded exports',
-      price: '$0.03',
-      quantity: '10,000',
-      orders: 15,
-    },
-    {
-      title:
-        'Fresh Chinese garlic wholesale export prefential price and fresh branded exports',
-      price: '$0.03',
-      quantity: '10,000',
-      orders: 15,
-    },
-    {
-      title:
-        'Fresh Chinese garlic wholesale export prefential price and fresh branded exports',
-      price: '$0.03',
-      quantity: '10,000',
-      orders: 15,
-    },
-    {
-      title:
-        'Fresh Chinese garlic wholesale export prefential price and fresh branded exports',
-      price: '$0.03',
-      quantity: '10,000',
-      orders: 15,
-    },
-    {
-      title:
-        'Fresh Chinese garlic wholesale export prefential price and fresh branded exports',
-      price: '$0.03',
-      quantity: '10,000',
-      orders: 15,
-    },
-    {
-      title:
-        'Fresh Chinese garlic wholesale export prefential price and fresh branded exports',
-      price: '$0.03',
-      quantity: '10,000',
-      orders: 15,
-    },
-    {
-      title:
-        'Fresh Chinese garlic wholesale export prefential price and fresh branded exports',
-      price: '$0.03',
-      quantity: '10,000',
-      orders: 15,
-    },
-    {
-      title:
-        'Fresh Chinese garlic wholesale export prefential price and fresh branded exports',
-      price: '$0.03',
-      quantity: '10,000',
-      orders: 15,
-    },
-  ];
+  const getProductList = async () => {
+    setLoading(true);
+    try {
+      const { data } = await ListProducts({
+        variables: {
+          input: filterValue,
+        },
+      });
+
+      if (data?.listProducts?.success) {
+        const list = data?.listProducts?.items?.map((item: any) => {
+          return {
+            title: item?.name,
+            price: `$ ${item?.unitPrice}`,
+            quantity: item?.minQuantity,
+            orders: 'Quantity Ordered: ',
+          };
+        });
+        const ImageList = data?.listProducts?.items
+          ?.slice(0, 5)
+          ?.map((item: any) => {
+            return {
+              thumbnailImageSrc: item?.image,
+              itemImageSrc: item?.image,
+              alt: 'image',
+              title: item?.name,
+            };
+          });
+        setProductListData(list);
+        setImageArray(ImageList);
+        setLoading(false);
+      } else {
+        toast.error(data?.ListProducts?.message);
+        setLoading(false);
+      }
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+      setLoading(false);
+    }
+  };
+  useEffect(() => {
+    getProductList();
+  }, [params, searchValue]);
 
   return (
     <div className="container-fluid ps-10 pe-10">
@@ -166,7 +108,19 @@ const SearchPage = (props: any) => {
 
           <div>
             <div className="form-check form-check-inline">
-              <input className="form-check-input" type="radio" name="all" />
+              <input
+                className="form-check-input"
+                type="radio"
+                name="minRating"
+                id="inlineRadio1"
+                value="Yes"
+                onChange={(e: any) => {
+                  setFilterValue({
+                    ...filterValue,
+                    minRating: 0,
+                  });
+                }}
+              />
               <label className="form-check-label" htmlFor="customRadio">
                 All
               </label>
@@ -175,7 +129,19 @@ const SearchPage = (props: any) => {
 
           <div>
             <div className="form-check form-check-inline">
-              <input className="form-check-input" type="radio" name="all" />
+              <input
+                className="form-check-input"
+                type="radio"
+                name="minRating"
+                id="inlineRadio1"
+                value="Yes"
+                onChange={(e: any) => {
+                  setFilterValue({
+                    ...filterValue,
+                    minRating: 1,
+                  });
+                }}
+              />
               <label className="form-check-label" htmlFor="customRadio">
                 1.0 & up
               </label>
@@ -184,7 +150,19 @@ const SearchPage = (props: any) => {
 
           <div>
             <div className="form-check form-check-inline">
-              <input className="form-check-input" type="radio" name="all" />
+              <input
+                className="form-check-input"
+                type="radio"
+                name="minRating"
+                id="inlineRadio1"
+                value="Yes"
+                onChange={(e: any) => {
+                  setFilterValue({
+                    ...filterValue,
+                    minRating: 2,
+                  });
+                }}
+              />
               <label className="form-check-label" htmlFor="customRadio">
                 2.0 & up
               </label>
@@ -193,7 +171,19 @@ const SearchPage = (props: any) => {
 
           <div>
             <div className="form-check form-check-inline">
-              <input className="form-check-input" type="radio" name="all" />
+              <input
+                className="form-check-input"
+                type="radio"
+                name="minRating"
+                id="inlineRadio1"
+                value="Yes"
+                onChange={(e: any) => {
+                  setFilterValue({
+                    ...filterValue,
+                    minRating: 3,
+                  });
+                }}
+              />
               <label className="form-check-label" htmlFor="customRadio">
                 3.0 & up
               </label>
@@ -202,7 +192,19 @@ const SearchPage = (props: any) => {
 
           <div>
             <div className="form-check form-check-inline">
-              <input className="form-check-input" type="radio" name="all" />
+              <input
+                className="form-check-input"
+                type="radio"
+                name="minRating"
+                id="inlineRadio1"
+                value="Yes"
+                onChange={(e: any) => {
+                  setFilterValue({
+                    ...filterValue,
+                    minRating: 4,
+                  });
+                }}
+              />
               <label className="form-check-label" htmlFor="customRadio">
                 4.0 & up
               </label>
@@ -211,16 +213,19 @@ const SearchPage = (props: any) => {
 
           <div>
             <div className="form-check form-check-inline">
-              <input className="form-check-input" type="radio" name="all" />
-              <label className="form-check-label" htmlFor="customRadio">
-                4.5 & up
-              </label>
-            </div>
-          </div>
-
-          <div>
-            <div className="form-check form-check-inline">
-              <input className="form-check-input" type="radio" name="all" />
+              <input
+                className="form-check-input"
+                type="radio"
+                name="minRating"
+                id="inlineRadio1"
+                value="Yes"
+                onChange={(e: any) => {
+                  setFilterValue({
+                    ...filterValue,
+                    minRating: 5,
+                  });
+                }}
+              />
               <label className="form-check-label" htmlFor="customRadio">
                 5.0
               </label>
@@ -235,8 +240,20 @@ const SearchPage = (props: any) => {
                   type="text"
                   id="applicant_email_address"
                   className="form-control custom-input"
-                  name="applicant_email_address"
+                  name="min"
                   placeholder="Min"
+                  value={min}
+                  onChange={(e) => {
+                    const minimum = Number(e.target.value);
+                    setFilterValue({
+                      ...filterValue,
+                      minMax: {
+                        max: max,
+                        min: minimum,
+                      },
+                    });
+                    setMin(minimum);
+                  }}
                 />
               </div>
               <span className="align-self-center text-center p-0 minus">-</span>
@@ -246,13 +263,25 @@ const SearchPage = (props: any) => {
                   placeholder="Max"
                   id="applicant_email_address"
                   className="form-control custom-input w-100"
-                  name="applicant_email_address"
+                  name="max"
+                  value={max}
+                  onChange={(e) => {
+                    const maximum = Number(e.target.value);
+                    setFilterValue({
+                      ...filterValue,
+                      minMax: {
+                        max: maximum,
+                        min: min,
+                      },
+                    });
+                    setMax(maximum);
+                  }}
                 />
               </div>
 
-              <div className="col-3 ps-1 ms-1">
+              {/* <div className="col-3 ps-1 ms-1">
                 <button className="btn-filled">OK</button>
-              </div>
+              </div> */}
             </div>
           </div>
 
@@ -265,21 +294,45 @@ const SearchPage = (props: any) => {
                     type="text"
                     id="minOrder"
                     className="form-control custom-input"
-                    name="minOrder"
-                    placeholder=""
+                    name="minQuantity"
+                    value={quantity}
+                    placeholder="quantity"
+                    onChange={(e) => {
+                      const maximum = Number(e.target.value);
+                      setFilterValue({
+                        ...filterValue,
+                        minOrder: {
+                          minQuantity: maximum,
+                          unitType: unit,
+                        },
+                      });
+                      setQuantity(maximum);
+                    }}
                   />
                 </div>
                 <div className="col-4 ps-1 pe-0 ms-2">
-                  <select className="form-select">
+                  <select
+                    className="form-select"
+                    value={unit}
+                    onChange={(e) => {
+                      const unitdata = e.target.value;
+                      setFilterValue({
+                        ...filterValue,
+                        minOrder: {
+                          minQuantity: quantity,
+                          unitType: unitdata,
+                        },
+                      });
+                      setUnit(unitdata);
+                    }}
+                  >
                     <option selected>Unit</option>
-                    <option value="kg">KG</option>
-                    <option value="tons">Tons</option>
-                    <option value="pack">Pack</option>
-                  </select>
-                </div>
 
-                <div className="col-3 ps-1 ms-2">
-                  <button className="btn-filled">OK</button>
+                    <option value="kilograms">KG</option>
+                    <option value="tons">Tons</option>
+                    <option value="meters">M</option>
+                    <option value="units">Units</option>
+                  </select>
                 </div>
               </div>
             </div>
@@ -343,31 +396,23 @@ const SearchPage = (props: any) => {
             )}
           </div>
 
-          {/* <div className="mt-3 mb-4">
-            <h3>Seller Type</h3>
-
-            <div>
-              <div className="form-check form-check-inline">
-                <input className="form-check-input" type="radio" name="all" />
-                <label className="form-check-label" htmlFor="customRadio">
-                  All
-                </label>
-              </div>
-            </div>
-
-            <div>
-              <div className="form-check form-check-inline">
-                <input className="form-check-input" type="radio" name="all" />
-                <label className="form-check-label" htmlFor="customRadio">
-                  Verified Only
-                </label>
-              </div>
-            </div>
-          </div> */}
-
           <div className="d-flex mb-6 mt-10">
-            <button className="btn-filled">Apply</button>
-            <button className="btn-contained ms-2">Reset</button>
+            <button className="btn-filled" onClick={getProductList}>
+              Apply
+            </button>
+            <button
+              className="btn-contained ms-2"
+              onClick={() => {
+                setFilterValue({
+                  search: '',
+                  minRating: undefined,
+                  minOrder: undefined,
+                  minMax: undefined,
+                });
+              }}
+            >
+              Reset
+            </button>
           </div>
         </div>
         <div className="col-md-9">
@@ -375,19 +420,19 @@ const SearchPage = (props: any) => {
             <div className="container p-0 m-0 max-width-none">
               <div className="row p-0 m-0 justify-content-end">
                 <div className="col-lg-4 col-md-6 col-12 p-0 mt-5 mt-md-0">
-                  <form
-                    className="d-flex justify-content-end"
-                    role="search"
-                    // onSubmit={handleFormSubmit}
-                  >
+                  <form className="d-flex justify-content-end" role="search">
                     <input
                       className="form-control max-width-none"
                       type="search"
-                      value={value}
+                      value={searchValue}
                       placeholder="Search"
                       aria-label="Search"
                       onChange={(e: any) => {
-                        setValue(e.target.value);
+                        setFilterValue({
+                          ...filterValue,
+                          search: e.target.value,
+                        });
+                        setSearchValue(e.target.value);
                       }}
                     />
                   </form>
@@ -395,16 +440,27 @@ const SearchPage = (props: any) => {
               </div>
             </div>
           </div>
-          <div className="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3">
-            {CardData?.map((items: any, index: number) => (
-              <ProductCard3
-                key={index}
-                items={items}
-                unique={index}
-                ImageArray={ImageArray}
-              />
-            ))}
-          </div>
+          <Spinner show={loading}>
+            {ProductListData?.length > 0 ? (
+              <div className="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3">
+                {ProductListData?.map((items: any, index: number) => (
+                  <ProductCard3
+                    key={index}
+                    items={items}
+                    unique={index}
+                    ImageArray={ImageArrayData}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="d-flex justify-content-center align-items-center h-25">
+                <h3 className="m-0 text-muted py-4">
+                  <i className="fa fa-warning me-2" />
+                  No Product Available
+                </h3>
+              </div>
+            )}
+          </Spinner>
         </div>
       </div>
     </div>

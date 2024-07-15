@@ -73,21 +73,12 @@ const ProductCard3 = (props: any) => {
             </small>
           </div>
 
-          {/* <div
-            onClick={() =>
-              router.push('/product/f914a625-ae31-4006-935c-bf6109e07ef6')
-            }
-          >
-            <small className="mb-0">
-              {' '}
-              {props?.items?.orders ? props?.items?.orders : 14} orders
-            </small>
-          </div> */}
-
           <a
             type="button"
             onClick={() =>
-              router.push('/product/f914a625-ae31-4006-935c-bf6109e07ef6/seller-id')
+              router.push(
+                '/product/f914a625-ae31-4006-935c-bf6109e07ef6/seller-id'
+              )
             }
             className="link-btn ms-0 link-card-search text-truncate mt-n1"
           >
@@ -112,15 +103,6 @@ const ProductCard3 = (props: any) => {
             />
             <p className="ms-3">CN</p>
           </div>
-
-          {/* <button
-            onClick={() => {
-              router.push('/app/message');
-            }}
-            className="ok-button-rounded bg-white cursor-pointer text-dark"
-          >
-            Chat now
-          </button> */}
         </div>
       </div>
     </div>
