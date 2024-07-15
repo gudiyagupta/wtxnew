@@ -8,6 +8,7 @@ import { useQuery } from '@apollo/client';
 import productListData from '../../../data/product_list.json';
 import TableHeader from '../../../components/table-header/TableHeader';
 import { GET_PRODUCTS } from '../../../graphql/queries/product';
+import PaginatedItems from '../../../../seller/components/pagination/pagination';
 
 const ProductList = () => {
   const [currentSeller, setcurrentSeller] = useState<any>(null);
@@ -29,7 +30,8 @@ const ProductList = () => {
   const [searchParam, setSearchParam] = useState<string>('');
   const [selectFilter, setSelectFilter] = useState<any>('all');
   const [statusToggle, setStatusToggle] = useState<boolean>(false);
-
+  const [itemOffset, setItemOffset] = useState<number>(0);
+  const [itemsPerPage] = useState(10); // Set the number of items per page
   let productInput: any = {
     sellerId: currentSeller,
   };
@@ -68,7 +70,7 @@ const ProductList = () => {
 
   const { loading: productLoading, data } = useQuery(GET_PRODUCTS, {
     variables: productInput,
-    skip: !productInput?.sellerId
+    skip: !productInput?.sellerId,
   });
 
   const currentSellerData = data;
@@ -120,6 +122,12 @@ const ProductList = () => {
       return () => clearTimeout(timer);
     }
   }, [searchParam, selectFilter, currentSellerData]);
+
+  const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentItems = productList
+    ? productList!.slice(indexOfFirstItem, indexOfLastItem)
+    : [];
 
   return (
     <>
@@ -175,8 +183,8 @@ const ProductList = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {productList.length !== 0 ? (
-                        productList.map((product: any) => {
+                      {currentItems.length !== 0 ? (
+                        currentItems.map((product: any) => {
                           return (
                             <tr key={product?.id} className="cursor-pointer">
                               <td>
@@ -266,6 +274,14 @@ const ProductList = () => {
                     </tbody>
                   </table>
                 </div>
+                {/* pagination */}
+                {productList && productList?.length > 0 && (
+                  <PaginatedItems
+                    itemsPerPage={itemsPerPage}
+                    items={productList}
+                    setItemOffset={setItemOffset}
+                  />
+                )}
               </div>
             </Spinner>
           </div>

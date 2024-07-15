@@ -17,7 +17,7 @@ const ReviewView = (props: any) => {
     variables: {
       productId: productId,
     },
-    skip: productId
+    skip: !productId
   });
 
   useEffect(() => {
@@ -79,7 +79,7 @@ const ReviewView = (props: any) => {
               </div>
 
               <>
-                <div className="modal-body">
+                <div className="modal-body overflow-auto mh600px">
                   <div className="container">
                     {productReviewList?.length > 0 ? (
                       <>
