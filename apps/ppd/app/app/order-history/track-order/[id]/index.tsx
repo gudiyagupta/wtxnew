@@ -5,7 +5,7 @@ import { GoogleMap, useLoadScript, Marker } from '@react-google-maps/api';
 // import React from "react";
 import Chart from 'chart.js/auto';
 import { Line } from 'react-chartjs-2';
-import cargo from '../../../assets/rightVerified.png';
+import rightVerified from '../../../../../assets/rightVerified.png';
 
 const labels = [
   '15Jul 2024 0h',
@@ -355,7 +355,7 @@ const TrackOrder = () => {
                             <td>{product?.threshold}</td>
                             <td>
                               <img
-                                src={cargo?.src}
+                                src={rightVerified?.src}
                                 alt="tick"
                                 width={18}
                                 height={18}
