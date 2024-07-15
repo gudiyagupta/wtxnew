@@ -1542,7 +1542,7 @@ const Message = () => {
                                 aria-expanded="false"
                               >
                                 <img
-                                  className="mentionIcon"
+                                  className="mentionIcon top-0"
                                   src={mentionIcon.src}
                                   alt="mention"
                                 />
