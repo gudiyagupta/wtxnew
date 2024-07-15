@@ -17,6 +17,7 @@ const AcceptedActionNeeded = (props: any) => {
   const [itemsPerPage] = useState(5); // Set the number of items per page
   const [SearchLoading, setsearchloading] = useState<boolean>(true);
   const { acceptedsellerfilter, SellerAccepredsearchParam } = props;
+  const currentDate = new Date();
   const { loading, data: RaisedData } = useQuery(BUYER_GET_RFQ_LIST, {
     variables: {
       input: acceptedsellerfilter,
@@ -90,18 +91,32 @@ const AcceptedActionNeeded = (props: any) => {
                     router.push(`/app/rfq/raise-rfq`);
                   },
                 },
-                !item?.ppdPoId &&
+                currentDate > new Date(item?.expiryDate) &&
+                  !item?.ppdPoId &&
                   item?.ppdRFQId && {
                     type: 'outlined',
                     name: 'Raise Again',
                     handler: () => {
-                      router.push(
-                        `/app/rfq/raise-again/${item?.id}/${
-                          item?.openRFQ ? 'Open' : 'Invited'
-                        }`
+                      localStorage.setItem(
+                        'raise-rfq-details',
+                        JSON.stringify(item)
                       );
+                      router.push(`/app/rfq/raise-rfq`);
                     },
                   },
+                // !item?.ppdPoId &&
+                //   item?.ppdRFQId &&
+                // {
+                //     type: 'outlined',
+                //     name: 'Raise Again',
+                //     handler: () => {
+                //       router.push(
+                //         `/app/rfq/raise-again/${item?.id}/${
+                //           item?.openRFQ ? 'Open' : 'Invited'
+                //         }`
+                //       );
+                //     },
+                //   },
                 {
                   type: 'outlined',
                   name: 'Message',
@@ -165,7 +180,9 @@ const AcceptedActionNeeded = (props: any) => {
               .toLowerCase()
               .includes(searchTerm);
 
-            const matchesRFQID = product.sellerPoId?.toLowerCase().includes(searchTerm);
+            const matchesRFQID = product.sellerPoId
+              ?.toLowerCase()
+              .includes(searchTerm);
             return matchesName || matchesRFQID;
           });
           const FilteredData = filtered?.map((item: any) => {
@@ -230,16 +247,17 @@ const AcceptedActionNeeded = (props: any) => {
                     router.push(`/app/rfq/raise-rfq`);
                   },
                 },
-                !item?.ppdPoId &&
+                currentDate > new Date(item?.expiryDate) &&
+                  !item?.ppdPoId &&
                   item?.ppdRFQId && {
                     type: 'outlined',
                     name: 'Raise Again',
                     handler: () => {
-                      router.push(
-                        `/app/rfq/raise-again/${item?.id}/${
-                          item?.openRFQ ? 'Open' : 'Invited'
-                        }`
+                      localStorage.setItem(
+                        'raise-rfq-details',
+                        JSON.stringify(item)
                       );
+                      router.push(`/app/rfq/raise-rfq`);
                     },
                   },
                 {
