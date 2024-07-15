@@ -13,7 +13,6 @@ import './style.css'
 function NftCardPreview(props: any) {
   const [isFlipped, setIsFlipped] = useState(false);
   const { order, onClose } = props;
-  console.log("order",order);
   
   // setTimeout(() => {
   //   onClose();
