@@ -61,6 +61,7 @@ const Carrier = () => {
     const data = {
       pickupAddress: orderData?.pickupAddress,
       dimensions: orderData?.dimensions,
+      deliveryAddress:orderData?.deliveryAddress
     };
     const requestOptions: any = {
       method: 'POST',
@@ -76,6 +77,12 @@ const Carrier = () => {
       );
       const result = await response.json();
       if (result) {
+        if (
+          result?.rates?.length === 0 ||
+          result?.rates?.[0]?.rate_id === null
+        ) {
+          return toast.error('Rate is not available for this carrier.');
+        }
         const FInalResult = [result, { order_id: id }];
         console.log('finalresult', FInalResult);
         setLoading(false);

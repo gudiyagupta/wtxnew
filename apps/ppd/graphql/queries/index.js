@@ -36,6 +36,7 @@ export const GET_RFQ_LIST = gql`
         estimateTime
         expectedPrice
         deliveryAddress
+        isLogisticAssign
         expiryDate
         status
         pickUpAddress
