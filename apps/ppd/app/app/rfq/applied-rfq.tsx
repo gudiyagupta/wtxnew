@@ -63,6 +63,7 @@ const AppliedRFQ = (props: any) => {
       subtitle5: 'Overall Estimated Amount: ',
       subtitle5_value: `$${item?.expectedPrice}`,
       id: item?.id,
+      isLoagistic: `${item?.isLogisticAssign}`
     };
     newArray.push(newItem);
   });
