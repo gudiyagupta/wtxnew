@@ -290,7 +290,7 @@ const DriverDetails = (props: any) => {
                     {data?.subtitle2 ? data?.subtitle2 : 'Quantity Ordered:'}
                     {data?.subtitle2_value
                       ? data?.subtitle2_value
-                      : '1000Units'}
+                      : '0 Units'}
                   </p>
                   <div className="position-absolute bottom-0">
                     <p className="tit-5 mt-4">
