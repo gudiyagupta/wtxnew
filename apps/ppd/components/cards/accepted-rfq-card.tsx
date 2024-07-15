@@ -54,7 +54,8 @@ const AcceptedRFQCard = (props: any) => {
                   </span>
                 </p>
 
-                {index == 2 ? (
+
+                {data?.isLoagistic === true ? (
                   <div className="ms-3">
                     <button className="bg-white order-history-link">
                       Logistics RFQ Raised
@@ -104,16 +105,16 @@ const AcceptedRFQCard = (props: any) => {
               type === 'cancel' ? 'col-lg-4' : 'col-lg-7'
             } d-flex flex-column justify-space-between position-relative right-grid1 p-0`}
           >
-            {type === 'applied' && (
+            {type === 'applied'  && (
               <div className="d-flex justify-content-end mt-sm-4">
-                <button
+              {data?.isLoagistic !== true  &&  <button
                   className="btn-internal-1"
                   style={{ marginRight: '10px' }}
                   onClick={onViewRaiseRFQ}
                   // disabled={index == 2 ? true : false}
                 >
                   Apply for Logistics
-                </button>
+                </button>}
                 <button
                   className="btn-internal-1"
                   style={{ marginRight: '10px' }}

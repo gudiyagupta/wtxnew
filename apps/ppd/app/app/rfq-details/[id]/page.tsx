@@ -37,7 +37,7 @@ const RFQDetails = (props: any) => {
   const [estimateTimeOpenRFQ, setEstimateTimeOpenRFQ] = useState<any>(0);
   const [UpdatedEstimateTime, setUpdatedEstimateTime] = useState<any>(0);
   const [UpdateAdditionalData, setUpdateAdditionalData] = useState<any>(0);
-  const [negotiation,setNegotiation] = useState<boolean>(true)
+  const [negotiation,setNegotiation] = useState<string>('true')
 
   const userId = localStorage.getItem('userId');
 
@@ -110,7 +110,7 @@ const RFQDetails = (props: any) => {
             overallPrice: Number(overAllPrice),
             openRFQPPDId: data?.getRfqViewDetail?.data?.id,
             id: data?.getRfqViewDetail?.data?.quoteId,
-            furtherNegotiationPossible:negotiation,
+            furtherNegotiationPossible:negotiation === 'true' ? true : false,
             estimatedDeliveryTime: [Number(UpdatedEstimateTime)],
             additionalNotes: UpdateAdditionalData,
           },
@@ -144,7 +144,7 @@ const RFQDetails = (props: any) => {
           input: {
             overallPrice: Number(overAllPriceOpenRFQ),
             openRFQPPDId: data?.getRfqViewDetail?.data?.id,
-            furtherNegotiationPossible:negotiation,
+            furtherNegotiationPossible:negotiation === 'true' ? true : false,
             estimatedDeliveryTime: [Number(estimateTimeOpenRFQ)],
             additionalNotes: additionalData,
           },
@@ -879,8 +879,9 @@ const RFQDetails = (props: any) => {
                             type="radio"
                             name="further_negotiable"
                             id="inlineRadio1"
-                            defaultChecked={negotiation} // Check if the value matches 'No'
-                            onChange={(e) => setNegotiation(e.target.checked)}
+                            value='true'
+                            defaultChecked={negotiation === 'true' ? true : false} // Check if the value matches 'No'
+                            onChange={(e) => setNegotiation(e.target.value)}
                           />
                           <label
                             className="form-check-label-1"
@@ -894,10 +895,10 @@ const RFQDetails = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="further_negotiable"
-
+value='false'
                             id="inlineRadio2"
-                            defaultChecked={negotiation} // Check if the value matches 'No'
-                            onChange={(e) => setNegotiation(e.target.checked)}
+                            defaultChecked={negotiation === 'true' ? true : false} // Check if the value matches 'No'
+                            onChange={(e) => setNegotiation(e.target.value)}
                           />
                           <label
                             className="form-check-label-1"
@@ -1587,9 +1588,10 @@ const RFQDetails = (props: any) => {
                             type="radio"
                             name="further_negotiable"
                             id="inlineRadio1"
+                            value="true"
                             disabled={!edit}
-                            defaultChecked={negotiation} // Check if the value matches 'No'
-                            onChange={(e) => setNegotiation(e.target.checked)}
+                            defaultChecked={negotiation === 'true' ? true : false} // Check if the value matches 'No'
+                            onChange={(e) => setNegotiation(e.target.value)}
                           />
                           <label
                             className="form-check-label-1"
@@ -1604,9 +1606,10 @@ const RFQDetails = (props: any) => {
                             type="radio"
                             name="further_negotiable"
                             id="inlineRadio2"
+                            value='false'
                             disabled={!edit}
-                            defaultChecked={negotiation} // Check if the value matches 'No'
-                            onChange={(e) => setNegotiation(e.target.checked)}
+                            defaultChecked={negotiation === 'true' ? true : false} // Check if the value matches 'No'
+                            onChange={(e) => setNegotiation(e.target.value)}
                           />
                           <label
                             className="form-check-label-1"
