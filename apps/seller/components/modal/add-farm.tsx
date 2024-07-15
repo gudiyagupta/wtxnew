@@ -18,7 +18,6 @@ import { useMutation } from '@apollo/client';
 import { Formik, Form } from 'formik';
 import addFarmValidation from '../../validations/addFarmValidation';
 import dropdown from '../../assets/dropdown.png';
-import GoogleMapComponent from '../GoogleMapComponent';
 
 const mapContainerStyle = {
   width: '467px',
@@ -64,7 +63,7 @@ const AddFarm = (props: any) => {
   const libraries: Libraries = ['places'];
   const [coordinates, setCoordinates] = useState(center);
   const [placeDetails, setPlaceDetails] = useState(null);
-  const searchBoxRef = useRef(null);
+  const searchBoxRef:any = useRef(null);
   const mapRef = useRef(null);
   const serviceRef = useRef(null);
 
