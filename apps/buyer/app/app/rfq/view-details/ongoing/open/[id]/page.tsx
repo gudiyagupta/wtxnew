@@ -1,7 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
-import { useQuery } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
@@ -12,6 +12,7 @@ import OngoingDetailFilter from '../../../../../../../components/modal/ongoing-v
 import { TableHeader } from '../../../../../../../components/table-header/TableHeader';
 import ViewDetailsCard from '../../../../../../../components/cards/rfq-card';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
+import { MARK_READ, MARK_UNREAD } from 'apps/buyer/graphql/mutation';
 type Props = {
   params: { id: string };
 };
@@ -34,7 +35,6 @@ export default function Id({ params }: Props) {
     useState(false);
     const [itemOffset, setItemOffset] = useState<number>(0);
     const [itemsPerPage] = useState(5); // Set the number of items per page
-
   const RfqId: any = params?.id;
   const { loading, data: QueteData } = useQuery(GET_ONGOING_OPEN_RFQ_QUOTE, {
     variables: {
@@ -52,7 +52,11 @@ export default function Id({ params }: Props) {
             (item1: any) => item1?.quoteStatus !== 'Rejected'
           )?.map((item: any) => {
             return {
-              successText: item?.quoteUpdated ? 'Quote updated!' : '',
+              successText:  item?.quoteUpdated
+              ? 'Quote Updated'
+              : item?.newQuote
+              ? 'New Quote Received'
+              : '',
               image: item?.productImage,
               productId: item?.productId,
               title: 'Quote ID: ',

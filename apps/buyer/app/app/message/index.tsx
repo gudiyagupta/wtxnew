@@ -84,7 +84,9 @@ const Message = () => {
   const [clearChat] = useMutation(CLEAR_CHAT);
   const [muteChat] = useMutation(MUTE_CHAT);
   const [deleteChat] = useMutation(DELETE_CHAT);
-  const { data, loading, refetch } = useQuery(GET_CHATS);
+  const { data, loading, refetch } = useQuery(GET_CHATS, {
+    fetchPolicy: 'network-only',
+  });
   const {
     data: messageData,
     loading: messageLoader,
@@ -94,8 +96,28 @@ const Message = () => {
       chatId: selectedUser?.id,
     },
     skip: !selectedUser?.id,
+    fetchPolicy: 'network-only',
   });
-  console.log("selectedUser",selectedUser)
+  const intervalRef = useRef<any>();
+
+  useEffect(() => {
+    if (selectedUser?.id) {
+      intervalRef.current = setInterval(() => {
+        refetchMessages();
+      }, 10000); // 10 seconds
+
+      return () => clearInterval(intervalRef.current);
+    }
+  }, [selectedUser, refetchMessages]);
+  useEffect(() => {
+    const interval = setInterval(() => {
+      refetch();
+    }, 10000);
+
+    return () => clearInterval(interval);
+  }, [refetch]);
+
+  console.log('selectedUser', selectedUser);
   const { data: poData, loading: poLoader } = useQuery(MENTION_PO, {
     variables: {
       chatId: selectedUser?.id,
@@ -730,9 +752,9 @@ const Message = () => {
                                       value={searchMessage}
                                       onChange={(e: any) => {
                                         setSearchMessage(e.target.value);
-                                        if(e.target.value === ""){
-                                          SetStartDate("");
-                                          SetEndDate("")
+                                        if (e.target.value === '') {
+                                          SetStartDate('');
+                                          SetEndDate('');
                                           setCustomSelected(false);
                                         }
                                         if (e.target.value) {

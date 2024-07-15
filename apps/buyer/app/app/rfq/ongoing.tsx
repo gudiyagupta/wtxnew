@@ -32,6 +32,12 @@ const OngoingRFQ = (props: any) => {
           const list = RaisedProduct?.map((item: any) => {
             return {
               title: 'RFQ ID:',
+              successText: item?.quote?.quoteUpdated
+                ? 'Quote Updated'
+                : item?.quote?.newQuote
+                ? 'New Quote Received'
+                : '',
+
               title_value: `# ${item?.id}`,
               subtitle1: item?.productName,
               subtitle2: 'Quantity Ordered: ',
@@ -306,7 +312,7 @@ const OngoingRFQ = (props: any) => {
               </div>
             )}
             {!viewDetails && OngoingListData?.length !== 0 ? (
-              OngoingListData?.map((item,index) => (
+              OngoingListData?.map((item, index) => (
                 <RFQCard
                   data={item}
                   type="open"

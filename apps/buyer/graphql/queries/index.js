@@ -1368,91 +1368,94 @@ export const GET_RAISED_RFQ_DETAIL = gql`
   }
 `;
 export const GET_ONGOING_RFQ_DETAIL = gql`
-  query GetRFQDetails($input: GetRFQDetailsInput!) {
-    getRFQDetails(input: $input) {
-      data {
-        HSNCode
-        detailRequirements
-        additionalNotes
+  query Data($input: GetRFQDetailsInput!) {
+  getRFQDetails(input: $input) {
+    data {
+      HSNCode
+      additionalNotes
+      attachments {
+        name
+        type
+        url
+      }
+      category {
+        name
+      }
+      categoryId
+      createdAt
+      detailRequirements
+      unit
+      subCategoryId
+      subCategory {
+        name
+      }
+      sellerName
+      quote {
+        id
+        productId
         productName
-        integrityTracker
-        quantity
-        unit
-        attachments {
-          name
-          type
-          url
-        }
-        estimateTime
-        expiryDate
-        productImage
-        minOrderQuantity
-        sellerName
-        productUnitPrice
-        quote {
-          sellerId
-          sellerImage {
-            image
-          }
-          sellerName
-          ppdId
-          ppdName
-          ppdImage {
-            image
-          }
-          additionalNotes
-          HSNCode
-          id
-          packageDimensions {
-            length
-            weight
-            height
-            unit
-            measurementUnit
-            boxCount
-            width
-          }
-          pickUpAddress {
-            addressLine1
-            addressLine2
-            city
-            country
-            latitude
-            longitude
-            zipCode
-            state
-            usda
-          }
-          overallPrice
-          productName
-          productQuotePrice
-          subCategory {
-            name
-          }
-          subCategoryId
-          productId
-          estimateTime
-          categoryId
-          category {
-            name
-          }
-        }
-        quoteId
-        subCategory {
-          name
-        }
+        productQuotePrice
+        HSNCode
+        categoryId
+        subCategoryId
         category {
           name
         }
-        categoryId
-        createdAt
-        id
-        subCategoryId
+        subCategory {
+          name
+        }
+        overallPrice
+        sellerName
+        estimateTime
+        pickUpAddress {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+        additionalNotes
+        packageDimensions {
+          boxCount
+          height
+          length
+          weight
+          width
+          measurementUnit
+          unit
+        }
+        quoteStatus
+        newQuote
+        quoteUpdated
+        sellerId
+        sellerImage {
+          image
+        }
+        ppdName
+        ppdId
+        ppdImage {
+          image
+        }
+        furtherNegotiationPossible
       }
-      message
-      success
+      estimateTime
+      expiryDate
+      id
+      integrityTracker
+      minOrderQuantity
+      productId
+      productImage
+      productName
+      productUnitPrice
+      quantity
+      quoteId
     }
   }
+}
 `;
 export const GET_ONGOING_OPEN_RFQ_QUOTE = gql`
   query GetQuotesRFQ($input: GetQuotesRFQInput!) {
@@ -1605,48 +1608,47 @@ query GetPoById($poId: String!) {
 }
 `;
 export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
-  query GetPPDRFQDetails($input: GetPPDRFQDetailsInput!) {
-    getPPDRFQDetails(input: $input) {
-      message
-      success
-      data {
-        additionalNotes
-        deliveryAddress {
-          addressLine1
-          addressLine2
-          city
-          country
-          zipCode
-          state
-        }
+query Data($input: GetPPDRFQDetailsInput!) {
+  getPPDRFQDetails(input: $input) {
+    data {
+      productName
+      createdAt
+      overallPrice
+      additionalNotes
+      expectedPrice
+      estimateTime
+      deliveryAddress {
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+      }
+      packageDimensions {
+        boxCount
+        height
+        length
+        weight
+        width
+        measurementUnit
+        unit
+      }
+      sellerPoId
+      quote {
         estimateTime
-        expectedPrice
         overallPrice
-        packageDimensions {
-          boxCount
-          height
-          length
-          weight
-          width
-          measurementUnit
-          unit
+        additionalNotes
+        ppdName
+        ppdId
+        ppdImage {
+          image
         }
-        productName
-        quote {
-          additionalNotes
-          estimateTime
-          overallPrice
-          ppdId
-          ppdImage {
-            image
-          }
-          ppdName
-        }
-        sellerPoId
-        createdAt
+        furtherNegotiationPossible
       }
     }
   }
+}
 `;
 export const RAISE_OPEN_RFQ = gql`
   mutation CreateOpenRFQ($input: CreateOpenRFQInput!) {
@@ -1891,6 +1893,15 @@ export const GET_NOTIFICATIONS = gql`
     }
   }
 `;
+export const GET_UNREAD_COUNT=gql`
+query UnreadCount {
+  unreadCount {
+    message
+    success
+    total
+  }
+}
+`
 // ship engine
 export const VIEW_RFQ_ORDER_HISTORY = gql`
   query ViewOrderHistory($viewOrderHistoryId: String!) {

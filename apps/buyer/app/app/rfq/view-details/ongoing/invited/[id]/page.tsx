@@ -23,6 +23,8 @@ import {
   ACCEPT_RFQ,
   STORE_PLAID_CREDENTIALS,
   MAKE_TRANSFER,
+  MARK_UNREAD,
+  MARK_READ,
 } from '../../../../../../.././graphql/mutation';
 import MovingCard from 'apps/buyer/app/(todo)/nft-minting/page';
 
@@ -49,6 +51,8 @@ export default function Id({ params }: Props) {
 
   const RfqId: any = params?.id;
   const [acceptRFQ] = useMutation(ACCEPT_RFQ);
+  const [markQuoteUnread] = useMutation(MARK_UNREAD);
+  const [markQuoteRead] = useMutation(MARK_READ);
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
@@ -222,7 +226,49 @@ export default function Id({ params }: Props) {
     toast.dismiss(toastId);
     setTranferLoader(false);
   };
-
+  const MarkQuoteUnread = async (QuoteDataId: any) => {
+    try {
+      const { data } = await markQuoteUnread({
+        variables: {
+          input: {
+            quoteId: QuoteDataId,
+          },
+        },
+      });
+      if (data?.markQuoteUnread?.success) {
+        toast.success(data?.markQuoteUnread?.message);
+      } else {
+        toast.error(data?.markQuoteUnread?.message);
+      }
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+    }
+  };
+  const MarkQuoteRead = async () => {
+    try {
+      const { data } = await markQuoteRead({
+        variables: {
+          input: {
+            quoteId: OngoingInviteDetail?.quoteId,
+          },
+        },
+      });
+      if (data?.markQuoteRead?.success) {
+        toast.success(data?.markQuoteRead?.message);
+      } else {
+        // toast.error(data?.markQuoteRead?.message);
+      }
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+    }
+  };
+  useEffect(() => {
+    if (OngoingInviteDetail) {
+      MarkQuoteRead();
+    }
+  }, [OngoingInviteDetail]);
   return (
     <>
       <Spinner show={dataLoader}>
@@ -260,14 +306,22 @@ export default function Id({ params }: Props) {
               >
                 Reject
               </button>
+              {QuoteDetail?.furtherNegotiationPossible && (
+                <button
+                  className="btn-relative me-2 mt-2"
+                  onClick={() => setRequestOpen(true)}
+                  disabled={transferLoader}
+                >
+                  Change Request
+                </button>
+              )}
+
               <button
-                className="btn-relative me-2 mt-2"
-                onClick={() => setRequestOpen(true)}
-                disabled={transferLoader}
+                className="btn-relative mt-2 cursor-pointer"
+                onClick={() => MarkQuoteUnread(OngoingInviteDetail?.quoteId)}
               >
-                Change Request
+                Mark Unread
               </button>
-              <button className="btn-relative mt-2">Mark Unread</button>
             </div>
           </div>
           <div className="p-2">
@@ -790,6 +844,7 @@ export default function Id({ params }: Props) {
               refetch={() => {
                 router.back();
               }}
+              quoteData={QuoteDetail}
               quoteId={OngoingInviteDetail?.quoteId}
               onClose={() => setRequestOpen(false)}
             />

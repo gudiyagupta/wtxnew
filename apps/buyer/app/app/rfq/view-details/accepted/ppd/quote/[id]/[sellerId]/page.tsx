@@ -22,6 +22,8 @@ import {
   ACCEPT_PPD_RFQ,
   STORE_PLAID_CREDENTIALS,
   MAKE_TRANSFER,
+  MARK_UNREAD,
+  MARK_READ,
 } from '../../../../../../../../.././graphql/mutation';
 import BankListModal from '../../../../../../../../../components/modal/select-bank';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -43,6 +45,8 @@ export default function Id({ params }: Props) {
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
   const [isComponentVisible, setIsComponentVisible] = useState(false);
+  const [markQuoteUnread] = useMutation(MARK_UNREAD);
+  const [markQuoteRead] = useMutation(MARK_READ);
   let toastId: any;
 
   const [acceptRFQPPD] = useMutation(ACCEPT_PPD_RFQ);
@@ -211,6 +215,49 @@ export default function Id({ params }: Props) {
     toast.dismiss(toastId);
     setTranferLoader(false);
   };
+  const MarkQuoteUnread = async (QuoteDataId: any) => {
+    try {
+      const { data } = await markQuoteUnread({
+        variables: {
+          input: {
+            quoteId: QuoteDataId,
+          },
+        },
+      });
+      if (data?.markQuoteUnread?.success) {
+        toast.success(data?.markQuoteUnread?.message);
+      } else {
+        toast.error(data?.markQuoteUnread?.message);
+      }
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+    }
+  };
+  const MarkQuoteRead = async () => {
+    try {
+      const { data } = await markQuoteRead({
+        variables: {
+          input: {
+            quoteId: RfqId,
+          },
+        },
+      });
+      if (data?.markQuoteRead?.success) {
+        toast.success(data?.markQuoteRead?.message);
+      } else {
+        // toast.error(data?.markQuoteRead?.message);
+      }
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+    }
+  };
+  useEffect(() => {
+    if (RfqId) {
+      MarkQuoteRead();
+    }
+  }, [RfqId]);
   return (
     <>
       <Spinner show={dataLoader}>
@@ -248,14 +295,22 @@ export default function Id({ params }: Props) {
               >
                 Reject
               </button>
+              {QuoteDetail?.furtherNegotiationPossible && (
+                <button
+                  className="btn-relative me-2 mt-1"
+                  onClick={() => setRequestOpen(true)}
+                  disabled={transferLoader}
+                >
+                  Change Request
+                </button>
+              )}
+
               <button
-                className="btn-relative me-2 mt-1"
-                onClick={() => setRequestOpen(true)}
-                disabled={transferLoader}
+                className="btn-relative mt-1 cursor-pointer"
+                onClick={() => MarkQuoteUnread(RfqId)}
               >
-                Change Request
+                Mark Unread
               </button>
-              <button className="btn-relative mt-1">Mark Unread</button>
             </div>
           </div>
           <div className="p-2">
@@ -735,7 +790,9 @@ export default function Id({ params }: Props) {
               refetch={() => {
                 router.back();
               }}
+              type="PPDRequest"
               quoteId={RfqId}
+              quoteData={QuoteDetail}
               onClose={() => setRequestOpen(false)}
             />
           )}

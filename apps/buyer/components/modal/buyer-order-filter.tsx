@@ -7,7 +7,7 @@ import { toast } from 'react-hot-toast';
 import datePickerImage from '../../assets/datepicker.png';
 import CloseIcon from '../../assets/Close.png';
 import {
-  ThisNextWeekDate,
+  ThisMonthDate,
   ThisWeekDate,
   isoDateToday,
 } from '../number-converter/utils';
@@ -192,14 +192,14 @@ const Filters = (props: any) => {
                             value="Yes"
                             checked={
                               SelectOrderFilter?.dateFilter?.startDate ===
-                                ThisNextWeekDate?.startDate &&
+                                ThisMonthDate?.startDate &&
                               SelectOrderFilter?.dateFilter?.endDate ===
-                                ThisNextWeekDate?.endDate
+                                ThisMonthDate?.endDate
                             }
                             onChange={() => {
                               setSelectOrderFilter({
                                 ...SelectOrderFilter,
-                                dateFilter: ThisNextWeekDate,
+                                dateFilter: ThisMonthDate,
                               });
                               selectorderCustomSelected(false);
                               SetCUstomOrderShow(false);
@@ -209,7 +209,7 @@ const Filters = (props: any) => {
                             className="form-check-label-1"
                             htmlFor="inlineRadio1"
                           >
-                            Next Week
+                            This Month
                           </label>
                         </div>
                         <div className="form-check form-check-inline mt-2">

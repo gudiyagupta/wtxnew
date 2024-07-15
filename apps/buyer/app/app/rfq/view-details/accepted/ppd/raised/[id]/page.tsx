@@ -50,7 +50,11 @@ export default function Id({ params }: Props) {
             (item1: any) => item1?.quoteStatus !== 'Rejected'
           )?.map((item: any) => {
             return {
-              successText: item?.quoteUpdated ? 'Quote updated!' : '',
+              successText:  item?.quoteUpdated
+              ? 'Quote Updated'
+              : item?.newQuote
+              ? 'New Quote Received'
+              : '',
               image: item?.productImage,
               productId: item?.productId,
               title: 'Quote ID: ',
