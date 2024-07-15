@@ -34,9 +34,7 @@ const AddFarm = (props: any) => {
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const { cities, countriesAndStates, setCities } = props;
-  // console.log('🚀 ~ AddFarm ~ cities:', cities);
-  // console.log("🚀 ~ AddFarm ~ cities:", cities)
-  // console.log("🚀 ~ AddFarm ~ countriesAndStates:", countriesAndStates)
+  
   const [newErrors, setNewErrors] = useState({
     country: '',
     state: '',
@@ -146,8 +144,7 @@ const AddFarm = (props: any) => {
         (results: any, status) => {
           if (status === 'OK' && results[0]) {
             const addressComponents = results[0].address_components;
-            // console.log('🚀 ~ AddFarm ~ results[0]:', results[0]);
-            // console.log('🚀 ~ AddFarm ~ addressComponents:', addressComponents);
+            
             const newInitialValues = { ...initialValues };
 
             addressComponents.forEach((component: any) => {
@@ -215,7 +212,6 @@ const AddFarm = (props: any) => {
     [initialValues]
   );
 
-  console.log('🚀 ~ AddFarm ~ initialValues:', initialValues?.location);
 
   useEffect(() => {
     if (initialValues?.location?.country && initialValues?.location?.state) {
@@ -400,6 +396,7 @@ const AddFarm = (props: any) => {
                         )}
                       </div>
                     </div>
+                   
                     {/* divider */}
                     <hr className=""></hr>
 
@@ -723,6 +720,7 @@ const AddFarm = (props: any) => {
                           )}
                         </div>
                       </div>
+
                       {/* save changes button */}
                       <div className="d-flex justify-content-center align-items-center">
                         <button
