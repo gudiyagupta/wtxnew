@@ -78,6 +78,13 @@ const Carrier = () => {
       );
       const result = await response.json();
       if (result) {
+        if (
+          result?.[0]?.rates?.length === 0 ||
+          result?.[0]?.rates?.[0] === undefined ||
+          result?.[0]?.rates?.[0]?.rate_id === null
+        ) {
+          return toast.error('Rate is not available for this carrier');
+        }
         const FInalResult = [result, { order_id: id }];
         console.log('finalresult', FInalResult);
         setLoading(false);
@@ -93,13 +100,10 @@ const Carrier = () => {
     }
   };
   const handleNavigate = (selectedCarrier: any) => {
-   
-    
     CreateShipment(ShipmentDetailData, selectedCarrier);
-
   };
   // Create Shipment
-console.log("ShipmentDetailData",ShipmentDetailData)
+  console.log('ShipmentDetailData', ShipmentDetailData);
   return (
     <Spinner show={isLoading}>
       <div className="container">

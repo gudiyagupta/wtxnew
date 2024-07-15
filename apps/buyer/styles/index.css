@@ -1214,12 +1214,12 @@ td {
   background-color: red;
   color: white;
   border-radius: 50%;
-  height: 16px;
+  height: 19px;
   display: flex;
   justify-content: center;
-  width: 15px;
+  width: 17px;
   align-items: center;
-  font-size: 10px;
+  font-size: 8px;
   font-weight: bold;
 }
 /* animation css */

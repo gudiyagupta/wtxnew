@@ -116,7 +116,7 @@ const RaiseRFQ = (props: any) => {
       expected_delivery_time,
       expected_price,
       rfq_expiry_date,
-      further_negotiable,
+      // further_negotiable,
     } = values;
     const body = {
       additionalNotes: details,
@@ -124,7 +124,7 @@ const RaiseRFQ = (props: any) => {
       estimateTime: expected_delivery_time,
       expectedPrice: expected_price,
       expiryDate: rfq_expiry_date,
-      furtherNegotiationPossible: further_negotiable === 'Yes',
+      // furtherNegotiationPossible: further_negotiable === 'Yes',
       rfqId: productData?.id,
       rfqType: !productData?.openRFQ ? 'Invited' : 'Open',
     };
@@ -191,7 +191,7 @@ const RaiseRFQ = (props: any) => {
             expected_price: '',
             expected_delivery_time: '',
             rfq_expiry_date: '',
-            further_negotiable: 'Yes',
+            // further_negotiable: 'Yes',
           }}
           enableReinitialize
           onSubmit={(values) => {
@@ -775,11 +775,11 @@ const RaiseRFQ = (props: any) => {
                 <p className="text-danger">{errors?.reg_date}</p>
               )} */}
                       </div>
-                      <label className="form-label-custom" htmlFor="name">
+                      {/* <label className="form-label-custom" htmlFor="name">
                         <span className="form-label-custom">
                           Further Negotiation Possible
                         </span>
-                        {/* <span className="form-label-required">*</span> */}
+                  
                       </label>
                       <div className="mb-3">
                         <div className="form-check form-check-inline mt-2">
@@ -788,10 +788,10 @@ const RaiseRFQ = (props: any) => {
                             type="radio"
                             name="further_negotiable"
                             value="Yes"
-                            checked={values.further_negotiable === 'Yes'} // Check if the value matches 'Yes'
+                            checked={values.further_negotiable === 'Yes'} 
                             id="inlineRadio1"
                             onChange={(e) => {
-                              setFieldValue('further_negotiable', 'Yes'); // Set value to 'Yes' when selected
+                              setFieldValue('further_negotiable', 'Yes');
                             }}
                           />
                           <label
@@ -820,7 +820,7 @@ const RaiseRFQ = (props: any) => {
                             No
                           </label>
                         </div>
-                      </div>
+                      </div> */}
                       <div className="mt-5">
                         <button
                           className="btn-filled"

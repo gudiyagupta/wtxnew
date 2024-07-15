@@ -23,6 +23,8 @@ import {
   ACCEPT_RFQ,
   STORE_PLAID_CREDENTIALS,
   MAKE_TRANSFER,
+  MARK_UNREAD,
+  MARK_READ,
 } from '../../../../../../.././../graphql/mutation';
 import BankListModal from '../../../../../../../../components/modal/select-bank';
 import MovingCard from 'apps/buyer/app/(todo)/nft-minting/page';
@@ -44,6 +46,8 @@ export default function Id({ params }: Props) {
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
+  const [markQuoteUnread] = useMutation(MARK_UNREAD);
+  const [markQuoteRead] = useMutation(MARK_READ);
   let toastId: any;
 
   const RfqId: any = params.sellerId;
@@ -168,11 +172,7 @@ export default function Id({ params }: Props) {
         },
       });
       if (data?.makeTransfer?.success) {
-       
-      
-          acceptRFQHandler(data?.makeTransfer?.paymentId);
-       
-      
+        acceptRFQHandler(data?.makeTransfer?.paymentId);
       } else {
         toast.error(data?.makeTransfer?.message);
         toast.dismiss(toastId);
@@ -227,6 +227,49 @@ export default function Id({ params }: Props) {
     toast.dismiss(toastId);
     setTranferLoader(false);
   };
+  const MarkQuoteUnread = async (QuoteDataId: any) => {
+    try {
+      const { data } = await markQuoteUnread({
+        variables: {
+          input: {
+            quoteId: QuoteDataId,
+          },
+        },
+      });
+      if (data?.markQuoteUnread?.success) {
+        toast.success(data?.markQuoteUnread?.message);
+      } else {
+        toast.error(data?.markQuoteUnread?.message);
+      }
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+    }
+  };
+  const MarkQuoteRead = async () => {
+    try {
+      const { data } = await markQuoteRead({
+        variables: {
+          input: {
+            quoteId: QuoteDetail?.id,
+          },
+        },
+      });
+      if (data?.markQuoteRead?.success) {
+        toast.success(data?.markQuoteRead?.message);
+      } else {
+        // toast.error(data?.markQuoteRead?.message);
+      }
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+    }
+  };
+  useEffect(() => {
+    if (QuoteDetail) {
+      MarkQuoteRead();
+    }
+  }, [QuoteDetail]);
 
   return (
     <>
@@ -265,14 +308,21 @@ export default function Id({ params }: Props) {
               >
                 Reject
               </button>
+              {QuoteDetail?.furtherNegotiationPossible && (
+                <button
+                  disabled={transferLoader}
+                  className="btn-relative me-2 mt-1"
+                  onClick={() => setRequestOpen(true)}
+                >
+                  Change Request
+                </button>
+              )}
               <button
-                disabled={transferLoader}
-                className="btn-relative me-2 mt-1"
-                onClick={() => setRequestOpen(true)}
+                className="btn-relative mt-1 cursor-pointer"
+                onClick={() => MarkQuoteUnread(QuoteDetail?.id)}
               >
-                Change Request
+                Mark Unread
               </button>
-              <button className="btn-relative mt-1">Mark Unread</button>
             </div>
           </div>
           <div className="p-2">
@@ -809,7 +859,6 @@ export default function Id({ params }: Props) {
                                 required
                               />
                               <div className="custom-select-dropdown w-50">
-                                
                                 <select
                                   className="form-control"
                                   name="unit"
@@ -891,6 +940,7 @@ export default function Id({ params }: Props) {
               refetch={() => {
                 router.back();
               }}
+              quoteData={QuoteDetail}
               quoteId={QuoteDetail?.id}
               onClose={() => setRequestOpen(false)}
             />
@@ -931,9 +981,12 @@ export default function Id({ params }: Props) {
         </div>
       </Spinner>
       {isComponentVisible && (
-        <MovingCard OngoingInviteDetail={Rfq_Quote_Detail}  show={show}
-        setShow={setShow}
-        onClose={() => setIsComponentVisible(false)} />
+        <MovingCard
+          OngoingInviteDetail={Rfq_Quote_Detail}
+          show={show}
+          setShow={setShow}
+          onClose={() => setIsComponentVisible(false)}
+        />
       )}
     </>
   );
