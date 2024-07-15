@@ -21,6 +21,7 @@ query MentionPO($chatId: String!) {
       quantity
       unit
       rfqType
+      rfqId
       poType
     }
     success
