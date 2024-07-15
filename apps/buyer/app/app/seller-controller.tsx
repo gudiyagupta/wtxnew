@@ -5,7 +5,7 @@ import { useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 
 import { GET_PROFILE_INFO } from '../../graphql/queries';
-import messageIcon from '../../assets/message.png';
+import messageIcon from '../../assets/Message.png';
 import notification from '../../assets/notification.png';
 import { GET_NOTIFICATIONS } from '../../graphql/queries/index';
 import { GET_MSG_UNREAD_COUNT } from 'apps/ppd/graphql/queries';
