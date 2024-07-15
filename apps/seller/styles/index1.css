@@ -991,6 +991,9 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 .mh200px{
   max-height: 200px;
 }
+.mh600px{
+  max-height: 600px;
+}
 .message-fixed-height {
   height: calc(100vh - 342px) !important;
 }
