@@ -80,7 +80,7 @@ const OrderMessageModal = (props: any) => {
             <div className="modal-body modal-fixed-container p-5 py-0">
               <div className="flex-column d-flex">
                 {finalList?.map((item: any, index: number) => (
-                  <div key={index} className="d-flex align-items-center mb-3">
+                  <div key={index} className="d-flex align-items-center mb-3 justify-content-between w-100">
                     <div>
                       <img
                         className="product-img object-fit-cover"
@@ -117,7 +117,7 @@ const OrderMessageModal = (props: any) => {
                     </div>
                     <div className="justify-content-end align-items-center">
                       <input
-                        className="form-check-input custom-check"
+                        className="form-check-input custom-check rounded-1"
                         type="checkbox"
                         value=""
                         checked={

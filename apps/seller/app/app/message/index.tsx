@@ -124,11 +124,11 @@ const Message = () => {
   });
 
   // Subscribe to new chats
-  useSubscription(CREATE_CHAT_SUBSCRIPTION, {
-    onSubscriptionData: ({ subscriptionData }) => {
-      console.log('data from socket', subscriptionData);
-    },
-  });
+  // useSubscription(CREATE_CHAT_SUBSCRIPTION, {
+  //   onSubscriptionData: ({ subscriptionData }) => {
+  //     console.log('data from socket', subscriptionData);
+  //   },
+  // });
 
   // Scroll to the bottom of the chat container when component mounts or when chatContainerRef changes
   useEffect(() => {
@@ -1523,7 +1523,7 @@ const Message = () => {
                             <div className="d-flex">
                               <input
                                 type="text"
-                                className=" card flex justify-content-center form-control chat-textbox2 mention_class"
+                                className=" card flex justify-content-center form-control chat-textbox mention_class"
                                 value={value}
                                 // onInput={handleInputChange}
                                 onChange={(e: any) => setValue(e.target.value)}
@@ -1542,11 +1542,13 @@ const Message = () => {
                                 aria-expanded="false"
                               >
                                 <img
-                                  className="mentionIcon"
+                                  className="mentionIcon top-0"
                                   src={mentionIcon.src}
                                   alt="mention"
                                 />
                               </button>
+                              
+                              {/* mention */}
                               <div className="shadow-sm">
                                 <ul
                                   className="dropdown-menu message-dropdown-menu"
@@ -1575,6 +1577,7 @@ const Message = () => {
                                 </ul>
                               </div>
 
+                              {/* upload button */}
                               <button className="mic-button">
                                 <input
                                   id="fileUpload"
