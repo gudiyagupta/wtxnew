@@ -1279,6 +1279,33 @@ export const BUYER_GET_RFQ_LIST = gql`
   }
 }
 `;
+export const SEARCH_PRODUCT_LIST_DATA=gql`
+query ListProducts($input: ListProductInput!) {
+  listProducts(input: $input) {
+    items {
+      id
+      name
+      image
+      unitPrice
+      discountedPrice
+      minQuantity
+      unitType
+      createdAt
+      rating
+      images {
+        url
+        name
+        type
+      }
+      sellerName
+      sellerId
+      country
+    }
+    message
+    success
+  }
+}
+`
 export const GET_RAISED_RFQ_DETAIL = gql`
   query GetRFQDetails($input: GetRFQDetailsInput!) {
     getRFQDetails(input: $input) {
