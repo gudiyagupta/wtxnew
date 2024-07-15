@@ -31,7 +31,7 @@ const ProductList = () => {
   const [selectFilter, setSelectFilter] = useState<any>('all');
   const [statusToggle, setStatusToggle] = useState<boolean>(false);
   const [itemOffset, setItemOffset] = useState<number>(0);
-  const [itemsPerPage] = useState(2); // Set the number of items per page
+  const [itemsPerPage] = useState(10); // Set the number of items per page
   let productInput: any = {
     sellerId: currentSeller,
   };
