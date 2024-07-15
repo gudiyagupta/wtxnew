@@ -78,10 +78,10 @@ const Carrier = () => {
       );
       const result = await response.json();
       if (result) {
+        console.log('result', result?.rates?.[0]);
         if (
-          result?.[0]?.rates?.length === 0 ||
-          result?.[0]?.rates?.[0] === undefined ||
-          result?.[0]?.rates?.[0]?.rate_id === null
+          result?.rates?.length === 0 ||
+          result?.rates?.[0]?.rate_id === null
         ) {
           return toast.error('Rate is not available for this carrier');
         }
