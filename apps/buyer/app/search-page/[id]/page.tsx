@@ -65,7 +65,8 @@ const SearchPage = (props: any) => {
             title: item?.name,
             price: `$ ${item?.unitPrice}`,
             quantity: item?.minQuantity,
-            orders: 'Quantity Ordered: ',
+            rating: item?.rating
+
           };
         });
         const ImageList = data?.listProducts?.items
