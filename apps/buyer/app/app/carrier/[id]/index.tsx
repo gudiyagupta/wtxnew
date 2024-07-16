@@ -25,7 +25,7 @@ const Carrier = () => {
       carrierData(extractedShipmentData);
     }
   }, []);
-  console.log("data")
+
   // Getting Carrier List Name
   const carrierData = async (orderData: any) => {
     setLoading(true);
