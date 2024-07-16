@@ -11,17 +11,19 @@ const ProductCard3 = (props: any) => {
       <img
         src={item?.itemImageSrc}
         alt={item?.alt}
-        style={{ width: '100%', display: 'block', borderRadius: 10 }}
+        style={{ width: '160px', height: "160px", display: 'block', borderRadius: 10 }}
       />
     );
   };
+  const CountryCode = props?.countryArray?.filter((item: any) => item?.name === props?.items?.country)
+  console.log("CountryCode", CountryCode)
 
   const thumbnailTemplate = (item: any) => {
     return (
       <img
         src={item?.thumbnailImageSrc}
         alt={item?.alt}
-        style={{ display: 'block' }}
+        style={{ display: 'block', width: '160px', height: "160px" }}
       />
     );
   };
@@ -49,31 +51,33 @@ const ProductCard3 = (props: any) => {
           >
             {props?.items?.title
               ? props?.items?.title
-              : 'Fresh Chinese garlic wholesale export prefential price and fresh branded exports'}
+              : ''}
           </p>
 
           <p
             onClick={() =>
-              router.push('/product/f914a625-ae31-4006-935c-bf6109e07ef6')
+              router.push(`/product/${props?.items?.Id}`)
             }
-            className="card-1-label fw-bold fs-4 mb-4 mt-1"
+            className="card-1-label fw-bold fs-5 mb-4 mt-1"
           >
             {' '}
-            {props?.items?.price ? props?.items?.price : '$0.03'}
+            pirce -{props?.items?.price ? props?.items?.price : '$0.03'}
+            <br />
+           Discount - {props?.items?.discount ? props?.items?.discount : '$0.03'}
           </p>
           <div
             onClick={() =>
-              router.push('/product/f914a625-ae31-4006-935c-bf6109e07ef6')
+              router.push(`/product/${props?.items?.Id}`)
             }
           >
             <small className="mb-0">
               Min. Order:{' '}
-              {props?.items?.quantity ? props?.items?.quantity : '50,000'}{' '}
-              pieces
+              {props?.items?.quantity ? props?.items?.quantity : '00'}{' '}
+              {props?.items?.unit ? props?.items?.unit : ''}{' '}
             </small>
           </div>
 
-          <a
+          {/* <a
             type="button"
             onClick={() =>
               router.push(
@@ -83,17 +87,17 @@ const ProductCard3 = (props: any) => {
             className="link-btn ms-0 link-card-search text-truncate mt-n1"
           >
             Garlico for Import and Export
-          </a>
+          </a> */}
 
           <div
-            className="d-flex mt-n3"
+            className="d-flex mt-3"
             onClick={() =>
-              router.push('/product/f914a625-ae31-4006-935c-bf6109e07ef6')
+              router.push(`/product/${props?.items?.Id}`)
             }
           >
             <Star rating={props?.items?.rating} maxRating={5} />
             <ReactCountryFlag
-              countryCode="CN"
+              countryCode={CountryCode?.[0]?.countryCode}
               svg
               style={{
                 width: '1.6em',
@@ -101,7 +105,7 @@ const ProductCard3 = (props: any) => {
                 marginLeft: 10,
               }}
             />
-            <p className="ms-3">CN</p>
+            <p className="ms-3">{CountryCode?.[0]?.countryCode}</p>
           </div>
         </div>
       </div>
