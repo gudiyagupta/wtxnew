@@ -512,8 +512,8 @@ const AddFarm = (props: any) => {
                         <div className="col-6">
                           <label className="form-label-custom" htmlFor="name">
                             <span className="form-label-custom">
-                              Address Line 2{' '}
-                              <span className="text-danger">*</span>
+                              Address Line 2
+                              {/* {' '}<span className="text-danger">*</span> */}
                             </span>
                           </label>
                         </div>
