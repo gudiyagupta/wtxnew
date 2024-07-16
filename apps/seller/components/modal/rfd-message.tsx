@@ -78,12 +78,13 @@ const RFDMessageModal = (props: any) => {
 
             {finalList.length > 0 ? (
               <div className="modal-body modal-fixed-container p-5 py-0">
-                <div className="flex-column d-flex">
+                <div className="flex-column d-flex  overflow-y-auto mh400px">
                   {finalList?.map((item: any, index: number) => (
                     <div key={index} className="d-flex align-items-center mb-3 justify-content-between w-100">
+                      {/* product image */}
                       <div>
                         <img
-                          className="product-img object-fit-cover"
+                          className="product-img object-fit-cover me-2"
                           src={
                             item.productImage ||
                             'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
@@ -91,6 +92,9 @@ const RFDMessageModal = (props: any) => {
                           alt="product"
                         />
                       </div>
+
+                      <div className="d-flex justify-content-between align-items-center w-100 me-2">
+                        {/* product details */}
                       <div className="d-flex flex-column prod-detail1 position-relative h-100">
                         <p className="mb-2">
                           <span className="tit-1">
@@ -117,6 +121,7 @@ const RFDMessageModal = (props: any) => {
                             : 'N/A'}
                         </p>
                       </div>
+                      {/* checkobox */}
                       <div className="justify-content-end align-items-center">
                         <input
                           className="form-check-input custom-check rounded-1"
@@ -150,6 +155,7 @@ const RFDMessageModal = (props: any) => {
                           id={`flexCheckChecked-${index}`}
                           // checked={true}
                         />
+                         </div>
                       </div>
                     </div>
                   ))}

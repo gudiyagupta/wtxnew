@@ -81,6 +81,8 @@ mutation CreateMessage($input: CreateMessageInput!) {
       media {
         url
         desc
+        name
+        type
       }
       readBy {
         buyer
@@ -93,10 +95,12 @@ mutation CreateMessage($input: CreateMessageInput!) {
       mentionedRFQs {
         id
         type
+        status
       }
       mentionedPOs {
         id
         type
+        rfqId
       }
     }
   }
