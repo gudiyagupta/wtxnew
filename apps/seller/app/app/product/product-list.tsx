@@ -9,8 +9,10 @@ import productListData from '../../../data/product_list.json';
 import TableHeader from '../../../components/table-header/TableHeader';
 import { GET_PRODUCTS } from '../../../graphql/queries/product';
 import PaginatedItems from '../../../../seller/components/pagination/pagination';
+import { useRouter } from 'next/navigation';
 
 const ProductList = () => {
+  const router = useRouter();
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [sortingParam, setSortingParam] = useState<any>({
     direction: 'desc',
@@ -186,57 +188,66 @@ const ProductList = () => {
                       {currentItems.length !== 0 ? (
                         currentItems.map((product: any) => {
                           return (
-                            <tr key={product?.id} className="cursor-pointer">
-                              <td>
-                                <Link href={`/app/product/${product?.id}`}>
-                                  <img
-                                    onError={({ currentTarget }) => {
-                                      currentTarget.onerror = null;
-                                      currentTarget.src =
-                                        'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
-                                    }}
-                                    src={
-                                      product?.image ||
-                                      'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
-                                    }
-                                    alt={product?.image}
-                                    style={{ width: '50px', height: 'auto' }}
-                                    className="img-fluid"
-                                  />
-                                </Link>
+                            <tr
+                              key={product?.id}
+                              className="cursor-pointer"
+                              onClick={() =>
+                                router.push(`/app/product/edit/${product?.id}`)
+                              }
+                            >
+                              <td
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  router.push(`/app/product/${product?.id}`);
+                                }}
+                              >
+                                <img
+                                  onError={({ currentTarget }) => {
+                                    currentTarget.onerror = null;
+                                    currentTarget.src =
+                                      'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+                                  }}
+                                  src={
+                                    product?.image ||
+                                    'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+                                  }
+                                  alt={product?.image}
+                                  style={{ width: '50px', height: 'auto' }}
+                                  className="img-fluid"
+                                />
+                              </td>
+                              <td
+                              className='text-reset'
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  router.push(`/app/product/${product?.id}`);
+                                }}
+                              >
+                                {product?.productName
+                                  ? product?.productName.length > 100
+                                    ? `${product?.productName.slice(0, 30)}...`
+                                    : product?.productName
+                                  : 'N/A'}
                               </td>
                               <td>
-                                <Link
-                                  href={`/app/product/${product?.id}`}
-                                  className="text-reset"
-                                >
-                                  {product?.productName
-                                    ? product?.productName.length > 100
-                                      ? `${product?.productName.slice(
-                                          0,
-                                          30
-                                        )}...`
-                                      : product?.productName
-                                    : 'n/a'}
-                                </Link>
-                              </td>
-                              <td>
-                                {product?.farmName ? product?.farmName : 'n/a'}
+                                {product?.farmName ? product?.farmName : 'N/A'}
                               </td>
                               <td>
                                 {product?.productCategoryName
                                   ? product?.productCategoryName
-                                  : 'n/a'}
+                                  : 'N/A'}
                               </td>
                               <td>
                                 {product?.unitPrice
                                   ? product?.unitPrice
-                                  : 'n/a'}
+                                  : 'N/A'}
                               </td>
                               <td>
-                                {product?.unitType ? product?.unitType : 'n/a'}
+                                {product?.unitType ? product?.unitType : 'N/A'}
                               </td>
-                              <td>{product?.stock ? product?.stock : 'n/a'}</td>
+                              <td>{product?.stock ? product?.stock : 'N/A'}</td>
                               <td>
                                 {' '}
                                 {product?.status ? (
@@ -248,7 +259,7 @@ const ProductList = () => {
                               <td>
                                 {product?.createdAt
                                   ? product?.createdAt
-                                  : 'n/a'}
+                                  : 'N/A'}
                               </td>
                               <td>
                                 <Link
