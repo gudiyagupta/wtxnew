@@ -39,7 +39,7 @@ const RFQDetails = (props: any) => {
   const [UpdateAdditionalData, setUpdateAdditionalData] = useState<any>(0);
   const [negotiation,setNegotiation] = useState<string>('true')
 
-  const userId = localStorage.getItem('userId');
+  const userId = window.localStorage.getItem('userId');
 
   const [additionalData, setAdditionalData] = useState<any>('');
 
@@ -168,7 +168,7 @@ const RFQDetails = (props: any) => {
       setOverallPrice(data?.getRfqViewDetail?.data?.overallPrice);
       setEstimateTime(data?.getRfqViewDetail?.data?.estimateTime);
       setUpdatedEstimateTime(
-        data?.getRfqViewDetail?.data?.estimatedDeliveryTime[0]
+        data?.getRfqViewDetail?.data?.estimatedDeliveryTime ? data?.getRfqViewDetail?.data?.estimatedDeliveryTime[0] : ''
       );
       setNegotiation(data?.getRfqViewDetail?.data?.furtherNegotiationPossible)
       setUpdateAdditionalData(
