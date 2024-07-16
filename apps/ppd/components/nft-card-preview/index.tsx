@@ -4,13 +4,16 @@ import moment from 'moment';
 import Image from 'next/image';
 import { useState } from 'react';
 import ReactCardFlip from 'react-card-flip';
+import { useRouter } from 'next/router';
 import Logo from '../../assets/wtx-logo.png';
 import QR from '../../assets/qr.png';
 
 
 import './style.css'
 
+
 function NftCardPreview(props: any) {
+  const router = useRouter();
   const [isFlipped, setIsFlipped] = useState(false);
   const { order, onClose } = props;
   
@@ -158,7 +161,7 @@ function NftCardPreview(props: any) {
                     </button>
                   </div>
                   <div className="mt-3">
-                    <button className="animate-button">
+                    <button className="animate-button" onClick={()=>router.push(`/app/track-order?id=${order?.item?.id}`)}>
                       View Integrity Tracker record
                     </button>
                   </div>
