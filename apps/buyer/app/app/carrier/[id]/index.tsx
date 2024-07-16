@@ -14,7 +14,7 @@ const Carrier = () => {
   const { id } = useParams();
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined') { 
       const shipmentDetails = window?.localStorage?.getItem(
         'BuyerShipmentDetails'
       );
