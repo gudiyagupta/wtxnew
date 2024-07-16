@@ -8,13 +8,13 @@ import { CategoryScale } from 'chart.js';
 import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 // import toast from 'react-hot-toast';
+import moment from 'moment';
+import Stepper from 'apps/ppd/components/stepper/Stepper';
 
 import { GET_PPD_TRACK_ORDER } from 'apps/ppd/graphql/queries';
 import rightVerified from '../../../assets/rightVerified.png';
 import infoIcon from '../../../assets/info-temp-icon.png';
 
-import moment from 'moment';
-import Stepper from 'apps/ppd/components/stepper/Stepper';
 
 const labels = [
   '15Jul 2024 0h',

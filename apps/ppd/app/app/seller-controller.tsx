@@ -81,16 +81,6 @@ const SellerController = () => {
     }
   };
 
-  async function handleLogout() {
-    try {
-      await Auth.signOut();
-      window.localStorage.clear();
-      window.location.href = '/';
-    } catch (error) {
-      console.log(error);
-    }
-  }
-
   const handleNavigate = () => {
     router.push('/app/notifications');
   };
@@ -156,8 +146,8 @@ const SellerController = () => {
                 )}
               </div>
               {list?.length ? (
-                list?.map((item: any) => (
-                  <div className="p-2 d-flex justify-content-between">
+                list?.map((item: any,idx:number) => (
+                  <div className="p-2 d-flex justify-content-between" key={idx}>
                     <span className="message-dot"></span>
                     <h2 className="header-main-1-a">{item?.content}</h2>
                     <div>
