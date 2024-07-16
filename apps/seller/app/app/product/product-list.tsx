@@ -200,7 +200,7 @@ const ProductList = () => {
                                       'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
                                     }
                                     alt={product?.image}
-                                    style={{ width: '50px', height: '50px' }}
+                                    style={{ width: '50px', height: 'auto' }}
                                     className="img-fluid"
                                   />
                                 </Link>
