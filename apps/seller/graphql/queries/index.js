@@ -139,10 +139,12 @@ query SearchMessages($chatId: String!) {
       mentionedRFQs {
         id
         type
+        status
       }
       mentionedPOs {
         id
         type
+        rfqId
       }
     }
   }

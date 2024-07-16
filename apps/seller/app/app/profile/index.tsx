@@ -6,6 +6,7 @@ import { useMutation, useQuery } from '@apollo/client';
 import moment from 'moment';
 import toast from 'react-hot-toast';
 import verifiedTag from '../../../assets/verifiedTag.png';
+import Modal from 'react-bootstrap/Modal';
 
 import AddSellerFarm from '../../../components/modal/addProfileLocation';
 import ForgotPassword from '../../../components/modal/change-password';
@@ -31,6 +32,18 @@ const UserProfile = () => {
     bankName: null,
     routingNumber: null,
   });
+
+  const [show, setShow] = useState(false);
+  const [reviewImage, setReviewImage] = useState('');
+
+  const handleClose = () => setShow(false);
+
+  const handleShow = (image: string) => {
+    console.log('🚀 ~ handleShow ~ image:', image);
+    setShow(true);
+    setReviewImage(image);
+  };
+
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
     if (getToken) {
@@ -460,9 +473,10 @@ const UserProfile = () => {
                         <div className="h-100  image-container1 d-flex rfq-details2">
                           <div className="d-block">
                             <img
-                              className="company_profile_images"
+                              className="company_profile_images cursor-pointer"
                               src={CompanyLogo?.[0]?.url}
                               alt={CompanyLogo?.[0]?.desc}
+                              onClick={() => handleShow(CompanyLogo?.[0]?.url)}
                             />
                           </div>
                         </div>
@@ -485,9 +499,10 @@ const UserProfile = () => {
                                   >
                                     <div className="d-block">
                                       <img
-                                        className="company_profile_images"
+                                        className="company_profile_images cursor-pointer"
                                         src={item.url}
                                         alt={item?.desc}
+                                        onClick={() => handleShow(item?.url)}
                                       />
                                     </div>
                                   </div>
@@ -538,6 +553,7 @@ const UserProfile = () => {
                                         className="company_profile_images"
                                         src={item.url}
                                         alt={item?.desc}
+                                        onClick={() => handleShow(item?.url)}
                                       />
                                     </div>
                                   </div>
@@ -599,9 +615,10 @@ const UserProfile = () => {
                                       >
                                         <div className="d-block">
                                           <img
-                                            className="company_profile_images"
+                                            className="company_profile_images cursor-pointer"
                                             src={item.url}
                                             alt={item?.desc}
+                                            onClick={() => handleShow(item?.url)}
                                           />
                                         </div>
                                       </div>
@@ -653,9 +670,10 @@ const UserProfile = () => {
                                       >
                                         <div className="d-block">
                                           <img
-                                            className="company_profile_images"
+                                            className="company_profile_images cursor-pointer"
                                             src={item.url}
                                             alt={item?.desc}
+                                            onClick={() => handleShow(item?.url)}
                                           />
                                         </div>
                                       </div>
@@ -861,6 +879,17 @@ const UserProfile = () => {
           />
         )}
       </section>
+
+      <Modal size="lg" centered show={show} onHide={handleClose}>
+        <Modal.Header closeButton>
+          {/* <Modal.Title>Review</Modal.Title> */}
+        </Modal.Header>
+        <Modal.Body className="mb-3">
+          <div className="text-center">
+            <img src={reviewImage} alt="review_img" width={400} />
+          </div>
+        </Modal.Body>
+      </Modal>
     </Spinner>
   );
 };

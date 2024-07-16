@@ -31,10 +31,10 @@ import {
   DELETE_CHAT,
   MARK_AS_READ_CHAT,
 } from '../../../graphql/mutation/index';
-import {
-  CREATE_MESSAGE_SUBSCRIPTION,
-  CREATE_CHAT_SUBSCRIPTION,
-} from '../../../graphql/subscription/index';
+// import {
+//   CREATE_MESSAGE_SUBSCRIPTION,
+//   CREATE_CHAT_SUBSCRIPTION,
+// } from '../../../graphql/subscription/index';
 import {
   ThisNextWeekDate,
   ThisPrevMonth,
@@ -115,13 +115,13 @@ const Message = () => {
   });
 
   // Subscribe to new messages
-  useSubscription(CREATE_MESSAGE_SUBSCRIPTION, {
-    onSubscriptionData: ({ subscriptionData }) => {
-      console.log('data from socket', subscriptionData);
-      // chatId
-      // messageId
-    },
-  });
+  // useSubscription(CREATE_MESSAGE_SUBSCRIPTION, {
+  //   onSubscriptionData: ({ subscriptionData }) => {
+  //     console.log('data from socket', subscriptionData);
+  //     // chatId
+  //     // messageId
+  //   },
+  // });
 
   // Subscribe to new chats
   // useSubscription(CREATE_CHAT_SUBSCRIPTION, {
@@ -188,34 +188,32 @@ const Message = () => {
             ? item.buyerId === parsedDetails?.buyerId
             : item.ppdId === parsedDetails?.ppdId
         );
-        
-        if(newUser){
 
+        if (newUser) {
           const existingUserFormattedData = {
             id: '',
-          buyerId: parsedDetails?.buyerId ? parsedDetails?.buyerId : null, // Need attention
-          ppdId: parsedDetails?.ppdId ? parsedDetails?.ppdId : null, // Need attentio
-          updatedAt: '',
-          chatMessageId: '',
-          receiverUser: {
-            image: parsedDetails?.image,
-            fullName: parsedDetails?.name,
-          },
-          muted: {
-            buyer: false,
-            seller: false,
-            ppd: false,
-          },
-          lastMessage: {},
-          unreadCount: {
-            buyer: 0,
-            seller: 0,
-            ppd: 0,
-          },
-          }
+            buyerId: parsedDetails?.buyerId ? parsedDetails?.buyerId : null, // Need attention
+            ppdId: parsedDetails?.ppdId ? parsedDetails?.ppdId : null, // Need attentio
+            updatedAt: '',
+            chatMessageId: '',
+            receiverUser: {
+              image: parsedDetails?.image,
+              fullName: parsedDetails?.name,
+            },
+            muted: {
+              buyer: false,
+              seller: false,
+              ppd: false,
+            },
+            lastMessage: {},
+            unreadCount: {
+              buyer: 0,
+              seller: 0,
+              ppd: 0,
+            },
+          };
           setChatList([existingUserFormattedData, ...cList]);
-          setSelectedUser(existingUserFormattedData)
-          
+          setSelectedUser(existingUserFormattedData);
         }
 
         {
@@ -228,7 +226,7 @@ const Message = () => {
           {
             /* Need Atttention */
           }
-          
+
           const newUserFormattedData = {
             id: '',
             buyerId: parsedDetails?.buyerId ? parsedDetails?.buyerId : null, // Need attention
@@ -336,8 +334,8 @@ const Message = () => {
     setMentionedPoList([]);
     setMentionedRfqList([]);
     setValue('');
-    // mark as read api call 
-    markAsReadHandler()
+    // mark as read api call
+    markAsReadHandler();
   };
 
   const handleBackClick = () => {
@@ -1214,14 +1212,17 @@ const Message = () => {
                                                             key={index}
                                                             onClick={() => {
                                                               if (
-                                                                item?.type ===
-                                                                'Seller' && item?.rfqId
+                                                                // item?.type ===
+                                                                //   'Seller' &&
+                                                                item?.rfqId
                                                               ) {
                                                                 router.push(
                                                                   `/app/accepted-rfq-view-quote/${item?.rfqId}`
                                                                 );
                                                               } else {
-                                                                toast.error("RFQ ID not available")
+                                                                toast.error(
+                                                                  'RFQ ID not available'
+                                                                );
                                                               }
                                                             }}
                                                             className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
@@ -1239,17 +1240,22 @@ const Message = () => {
                                                             key={index}
                                                             onClick={() => {
                                                               if (
-                                                                item?.type ===
-                                                                  'Open' ||
-                                                                item?.type ===
-                                                                  'Invited'
+                                                                item?.status ===
+                                                                'Ongoing_Discussion'
                                                               ) {
                                                                 router.push(
                                                                   `/app/onGoing-rfq-view-quote/${item?.id}`
                                                                 );
-                                                              } else {
+                                                              } else if (
+                                                                item?.status ===
+                                                                'Accepted'
+                                                              ) {
                                                                 router.push(
-                                                                  `/app/onGoing-rfq-view-quote/${item?.id}`
+                                                                  `/app/accepted-rfq-view-quote/${item?.id}`
+                                                                );
+                                                              } else {
+                                                                toast.error(
+                                                                  'Status not available'
                                                                 );
                                                               }
                                                             }}
@@ -1277,6 +1283,7 @@ const Message = () => {
                                                       <span className="mb-0 text-primary ms-5 font-size-10 fw-bold">
                                                         Mentions -{' '}
                                                       </span>
+
                                                       {message?.mentionedPOs?.map(
                                                         (
                                                           item: any,
@@ -1286,14 +1293,17 @@ const Message = () => {
                                                             key={index}
                                                             onClick={() => {
                                                               if (
-                                                                item?.type ===
-                                                                'Seller' && item?.rfqId
+                                                                // item?.type ===
+                                                                //   'Seller' &&
+                                                                item?.rfqId
                                                               ) {
                                                                 router.push(
                                                                   `/app/accepted-rfq-view-quote/${item?.rfqId}`
                                                                 );
                                                               } else {
-                                                                toast.error("RFQ ID not available")
+                                                                toast.error(
+                                                                  'RFQ ID not available'
+                                                                );
                                                               }
                                                             }}
                                                             className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
@@ -1311,17 +1321,22 @@ const Message = () => {
                                                             key={index}
                                                             onClick={() => {
                                                               if (
-                                                                item?.type ===
-                                                                  'Open' ||
-                                                                item?.type ===
-                                                                  'Invited'
+                                                                item?.status ===
+                                                                'Ongoing_Discussion'
                                                               ) {
                                                                 router.push(
                                                                   `/app/onGoing-rfq-view-quote/${item?.id}`
                                                                 );
-                                                              } else {
+                                                              } else if (
+                                                                item?.status ===
+                                                                'Accepted'
+                                                              ) {
                                                                 router.push(
-                                                                  `/app/onGoing-rfq-view-quote/${item?.id}`
+                                                                  `/app/accepted-rfq-view-quote/${item?.id}`
+                                                                );
+                                                              } else {
+                                                                toast.error(
+                                                                  'Status not available'
                                                                 );
                                                               }
                                                             }}
@@ -1547,7 +1562,7 @@ const Message = () => {
                                   alt="mention"
                                 />
                               </button>
-                              
+
                               {/* mention */}
                               <div className="shadow-sm">
                                 <ul
@@ -1599,6 +1614,8 @@ const Message = () => {
                                   />
                                 </label>
                               </button>
+
+                              {/* send button */}
                               <button
                                 className="input-group-buttons object-fit-contain"
                                 onClick={sendMessageHandler}
@@ -1619,6 +1636,7 @@ const Message = () => {
               </div>
             </div>
 
+            {/* mention RFQ  */}
             {openRFD && (
               <RFDMessageModal
                 data={rfqdata}
@@ -1628,6 +1646,8 @@ const Message = () => {
                 rfqLoader={rfqLoader}
               />
             )}
+
+            {/* mention PO */}
             {openMessageOrder && (
               <OrderMessageModal
                 mentionedPoList={mentionedPoList}

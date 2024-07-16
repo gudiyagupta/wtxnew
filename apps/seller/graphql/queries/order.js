@@ -262,6 +262,12 @@ export const GET_ORDER_DETAIL = gql`
           id
           farmId
           image
+          extraImage {
+            url
+            desc
+            name
+            type
+          }
           name
           price
           quantity
