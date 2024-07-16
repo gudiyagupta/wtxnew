@@ -51,12 +51,12 @@ const Notification = () => {
         <div className="col">
           <div className="card p-0 ">
             <div className="border-bottom text-end">
-              <button className="bg-transparent border-0 " type="button">
+            {list.length &&  <button className="bg-transparent border-0 " type="button">
                 <h6 className="see-all mb-0 p-3 ">Mark All As Read</h6>
-              </button>
+              </button> }
             </div>
 
-            {list.lenght ? list?.map((item: any, index: number) => (
+            {list.length ? list?.map((item: any, index: number) => (
               <div
               key={item?.typeId}
               className={`d-flex align-items-center p-3 ${
