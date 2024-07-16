@@ -19,7 +19,7 @@ const addFarmValidation = yup.object({
     addressLine1: yup.string().max(100, 'Must be of maximum 100 letters')
     .trim().required('Address Line 1 is required'),
     addressLine2: yup.string().max(100, 'Must be of maximum 100 letters')
-    .trim().required('Address Line 2 is required'),
+    .trim(),
     country: yup.string().required('Country is required'),
     city: yup.string().required('City is required'),
     state: yup.string().required('State is required'),

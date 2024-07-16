@@ -108,11 +108,7 @@ query GetRFQViewDetail($input: GetRfqDetail!) {
         measurementUnit
       }
         furtherNegotiationPossible
-      estimatedDeliveryTime {
-        address1
-        address2
-        address3
-      }
+      estimatedDeliveryTime 
       expectedPrice
       expiryDate
       id
@@ -1056,6 +1052,23 @@ export const GET_PPD_TRACK_ORDER = gql`
       maxTemp
       minTemp
       orderStatus
+    }
+    message
+    success
+  }
+}
+`;
+
+export const GET_NOTIFICATIONS = gql`
+ query Items {
+  listNotifications {
+    items {
+      content
+      title
+      type
+      typeId
+      createdAt
+      app
     }
     message
     success

@@ -102,12 +102,14 @@ const ProductDetailLayout = () => {
       sellerId: currentSellerId,
       productId: Id,
     },
+    skip:!Id || !currentSellerId
   });
 
   const { data: productReviewsData } = useQuery(GET_PRODUCT_REVIEWS, {
     variables: {
       productId: Id,
     },
+    skip:!Id
   });
 
   const { data: getSellerData } = useQuery(GET_SELLER_DETAIL_FOR_PRODUCT, {
@@ -115,6 +117,7 @@ const ProductDetailLayout = () => {
       // productId: Id,
       productId: Id,
     },
+    skip:!Id
   });
 
   useEffect(() => {
@@ -409,7 +412,7 @@ const ProductDetailLayout = () => {
                               <p className="mb-0">Product Rating</p>
                               <div className="mx-5">
                                 <Star
-                                  rating={item?.rating || 3}
+                                  rating={item?.rating || 0}
                                   maxRating={5}
                                 />
                               </div>
@@ -426,7 +429,7 @@ const ProductDetailLayout = () => {
               </>
               <h5 className="mt-5">Product Rating</h5>
               <div className="col-auto mb-3">
-                <Star rating={avgRatingValue || 2} maxRating={5} />
+                <Star rating={avgRatingValue || 0} maxRating={5} />
               </div>
             </div>
           ) : (

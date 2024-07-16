@@ -275,8 +275,8 @@ const PersonalInfo = (props: any) => {
               value={values.applicant_position}
             >
               <option value="">Select</option>
-              <option value="C2">Position 1</option>
-              <option value="C3">Position 2</option>
+              <option value="Manager">Manager</option>
+              <option value="Others">Others</option>
             </select>
             {errors.applicant_position &&
               touched.applicant_position &&
@@ -337,8 +337,8 @@ const PersonalInfo = (props: any) => {
           value={values.position}
         >
           <option value="">Select</option>
-          <option value="C2">Position 1</option>
-          <option value="C3">Position 2</option>
+          <option value="CEO/Owner">CEO/Owner</option>
+          <option value="Others">Others</option>
         </select>
         {errors.position && touched.position && errors.position && (
           <p className="text-danger">{errors?.position}</p>

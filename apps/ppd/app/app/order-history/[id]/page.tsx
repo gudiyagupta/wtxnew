@@ -280,20 +280,6 @@ const page = (props: any) => {
             ></i>
             <h4 className="back-button m-0">Order Details</h4>
           </div>
-          <div>
-            {' '}
-            {(apiData?.orderStatus === 'IN_TRANSIT' ||
-              apiData?.orderStatus === 'IN_TRANSIT_PPD') && (
-              <button
-                className="btn-filled width-140px ms-1"
-                onClick={() => {
-                  router.push(`/app/track-order?id=${apiData?.id}`);
-                }}
-              >
-                Track Order
-              </button>
-            )}
-          </div>
         </div>
 
         <div className="">
@@ -303,19 +289,40 @@ const page = (props: any) => {
                 <h2 className="mb-0">PO ID: {apiData?.id}</h2>
                 <p className="mb-0 status-box">{apiData?.orderStatus}</p>
               </div>
-              {apiData?.orderStatus === 'OPEN' && (
-                <button className="status-box ps-3 pe-3" onClick={handleCancel}>
-                  Cancel Order
-                </button>
-              )}
-              {apiData?.orderStatus === 'PROCESSING' && (
-                <button
-                  className="status-box ps-3 pe-3"
-                  onClick={handleChangeStatus}
-                >
-                  Change Status
-                </button>
-              )}
+              <div>
+                {apiData?.orderStatus === 'OPEN' && (
+                  <button
+                    className="status-box ps-3 pe-3"
+                    onClick={handleCancel}
+                  >
+                    Cancel Order
+                  </button>
+                )}
+                {apiData?.orderStatus === 'PROCESSING' && (
+                  <button
+                    className="btn-filled width-140px ms-1"
+                    onClick={handleChangeStatus}
+                  >
+                    Change Status
+                  </button>
+                )}
+
+                {(apiData?.orderStatus === 'IN_TRANSIT' ||
+                  apiData?.orderStatus === 'PROCESSING' ||
+                  apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
+                  apiData?.orderStatus === 'DELIVERED' ||
+                  apiData?.orderStatus === 'IN_TRANSIT_PPD') && (
+                  <button
+                    className="btn-filled width-140px ms-1"
+                    onClick={() => {
+                      router.push(`/app/track-order?id=${apiData?.id}`);
+                    }}
+                  >
+                    Track Order
+                  </button>
+                )}
+              </div>
+
               {/* {apiData?.orderStatus === 'IN_TRANSIT' && (
                 <button className="status-box ps-3 pe-3"
                 onClick={()=>router.push(`/app/order-history/track-order/${id}`)}>Track Order</button>
@@ -380,8 +387,23 @@ const page = (props: any) => {
                 <div style={{ width: 150 }}>NFT Card:</div>
                 <div
                   className="link_button view-link mt-1 cursor-pointer"
+                  disabled={
+                    apiData?.orderStatus !== 'IN_TRANSIT' ||
+                    apiData?.orderStatus !== 'PROCESSING' ||
+                    apiData?.orderStatus !== 'READY_FOR_PICKUP_PPD' ||
+                    apiData?.orderStatus !== 'DELIVERED' ||
+                    apiData?.orderStatus !== 'IN_TRANSIT_PPD'
+                  }
                   onClick={() => {
-                    setShowNft(true);
+                    if (
+                      apiData?.orderStatus === 'IN_TRANSIT' ||
+                      apiData?.orderStatus === 'PROCESSING' ||
+                      apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
+                      apiData?.orderStatus === 'DELIVERED' ||
+                      apiData?.orderStatus === 'IN_TRANSIT_PPD'
+                    ) {
+                      setShowNft(true);
+                    }
                   }}
                 >
                   {' '}
@@ -495,27 +517,67 @@ const page = (props: any) => {
             !apiData?.shipmentDetails) ||
           (apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' &&
             !apiData?.shipmentDetails)) &&
-          apiData?.deliveryAddress[0]?.assignedDriverName &&
+          (apiData?.deliveryAddress[0]?.assignedDriverName ||
+            apiData?.pickupAddress?.assignedDriverName) &&
           vehicleData?.getAllVehiclesList?.data?.length > 0 && (
             <div className="  mt-5">
-              <h5 className="mb-2">Assigned Vehicle and Driver Details:</h5>
-              <div className="row align-items-center">
-                <div className="col-md-2 col-xs-2 mt-3">Driver Name :</div>
-                <div className="col-md-3 col-xs-3 mt-3">
-                  {apiData?.deliveryAddress[0]?.assignedDriverName}
+              <div className="row">
+                <div className="col-6">
+                  <h5 className="mb-2">
+                    Assigned Vehicle and Driver Details (Pick Up):
+                  </h5>
+                  <div className="row align-items-center">
+                    <div className="col-md-2 col-xs-2 mt-3">Driver Name :</div>
+                    <div className="col-md-3 col-xs-3 mt-3">
+                      {apiData?.deliveryAddress[0]?.assignedDriverName}
+                    </div>
+                  </div>
+                  <div className="row align-items-center">
+                    <div className="col-md-2 col-xs-2 mt-3">
+                      Vehicle Number:
+                    </div>
+                    <div className="col-md-3 col-xs-3 mt-3">
+                      {apiData?.deliveryAddress[0]?.assignedVehicleNumber}
+                    </div>
+                  </div>
+                  <div className="row align-items-center">
+                    <div className="col-md-2 col-xs-2 mt-3">Vehicle Type:</div>
+                    <div className="col-md-3 col-xs-3 mt-3">
+                      {apiData?.deliveryAddress[0]?.assignedVehicleType}
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <div className="row align-items-center">
-                <div className="col-md-2 col-xs-2 mt-3">Vehicle Number:</div>
-                <div className="col-md-3 col-xs-3 mt-3">
-                  {apiData?.deliveryAddress[0]?.assignedVehicleNumber}
-                </div>
-              </div>
-              <div className="row align-items-center">
-                <div className="col-md-2 col-xs-2 mt-3">Vehicle Type:</div>
-                <div className="col-md-3 col-xs-3 mt-3">
-                  {apiData?.deliveryAddress[0]?.assignedVehicleType}
-                </div>
+                {apiData?.pickupAddress?.assignedDriverName && (
+                  <div className="col-6">
+                    <h5 className="mb-2">
+                      Assigned Vehicle and Driver Details (Delivery):
+                    </h5>
+                    <div className="row align-items-center">
+                      <div className="col-md-2 col-xs-2 mt-3">
+                        Driver Name :
+                      </div>
+                      <div className="col-md-3 col-xs-3 mt-3">
+                        {apiData?.pickupAddress?.assignedDriverName}
+                      </div>
+                    </div>
+                    <div className="row align-items-center">
+                      <div className="col-md-2 col-xs-2 mt-3">
+                        Vehicle Number:
+                      </div>
+                      <div className="col-md-3 col-xs-3 mt-3">
+                        {apiData?.pickupAddress?.assignedVehicleNumber}
+                      </div>
+                    </div>
+                    <div className="row align-items-center">
+                      <div className="col-md-2 col-xs-2 mt-3">
+                        Vehicle Type:
+                      </div>
+                      <div className="col-md-3 col-xs-3 mt-3">
+                        {apiData?.pickupAddress?.assignedVehicleType}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}

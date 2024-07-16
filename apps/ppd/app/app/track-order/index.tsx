@@ -8,13 +8,13 @@ import { CategoryScale } from 'chart.js';
 import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 // import toast from 'react-hot-toast';
+import moment from 'moment';
+import Stepper from 'apps/ppd/components/stepper/Stepper';
 
 import { GET_PPD_TRACK_ORDER } from 'apps/ppd/graphql/queries';
 import rightVerified from '../../../assets/rightVerified.png';
 import infoIcon from '../../../assets/info-temp-icon.png';
 
-import moment from 'moment';
-import Stepper from 'apps/ppd/components/stepper/Stepper';
 
 const labels = [
   '15Jul 2024 0h',
@@ -34,8 +34,8 @@ const TrackOrder = () => {
   const [longitude, setlongitude] = useState();
   const [map, setMap] = React.useState(null);
   const [isloading, setisloading] = useState<boolean>(false);
-  const [currentStep, setCurrentStep] = React.useState(0)
-  const NUMBER_OF_STEPS = 7
+  const [currentStep, setCurrentStep] = React.useState(0);
+  const NUMBER_OF_STEPS = 7;
   const [productList, setProductList] = useState([
     {
       id: '1',
@@ -164,13 +164,13 @@ const TrackOrder = () => {
           TrackOrderDetail?.liveLocation?.length + 1
         ]?.lat
       );
-      if(TrackOrderDetail?.liveTemperature?.length > 0){
+      if (TrackOrderDetail?.liveTemperature?.length > 0) {
         const tempData = TrackOrderDetail?.liveTemperature.map((item: any) => {
           return +item.temp?.split(' ')[0];
         });
         const min: any = Math.min(...tempData);
         const max: any = Math.max(...tempData);
-  
+
         setMaxTemp(max);
         setMinTemp(min);
       }
@@ -207,9 +207,13 @@ const TrackOrder = () => {
                   : 'N/A'}
               </p>
             </div>
-<div className="custom-stepper">
-<Stepper currentStep={TrackOrderDetail?.changeLog?.length -1} numberOfSteps={NUMBER_OF_STEPS} data={TrackOrderDetail?.changeLog || []}/>
-</div>
+            <div className="custom-stepper">
+              <Stepper
+                currentStep={TrackOrderDetail?.changeLog?.length - 1}
+                numberOfSteps={NUMBER_OF_STEPS}
+                data={TrackOrderDetail?.changeLog || []}
+              />
+            </div>
           </div>
           <div className="graph-map-card">
             <div className="row">
@@ -218,7 +222,7 @@ const TrackOrder = () => {
                   <h3 className="purchase-title f-16">Real Time Location</h3>
                 </div>
                 <div className="map">
-                {TrackOrderDetail?.liveLocation?.length && isLoaded && (
+                  {TrackOrderDetail?.liveLocation?.length && isLoaded ? (
                     <GoogleMap
                       mapContainerStyle={mapContainerStyle}
                       zoom={10}
@@ -246,7 +250,7 @@ const TrackOrder = () => {
                         }}
                       />
                     </GoogleMap>
-                  )}
+                  ) : 'No Location found.'}
                 </div>
               </div>
               <div className="col-8 ">
@@ -258,11 +262,11 @@ const TrackOrder = () => {
                     </h3>
                   </div>
                 </div>
-                {TrackOrderDetail?.liveTemperature?.length > 0 && (
+                {TrackOrderDetail?.liveTemperature?.length > 0 ? (
                   <div style={{ width: '700px', height: '400px' }}>
                     <Line data={data} />
                   </div>
-                )}
+                ): <div>No data found</div>}
                 <div className="row text-center mt-2 px-2">
                   <div className="col-4 border">
                     <p className="track-title">Cargo alert</p>
@@ -340,7 +344,7 @@ const TrackOrder = () => {
                           );
                         }
                       )
-                    : ''}
+                    : 'No records found'}
                 </tbody>
               </table>
             </div>
