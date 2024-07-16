@@ -162,8 +162,8 @@ const EditPersonalInfo = (props: any) => {
             value={values.position}
         >
           <option value="">Select</option>
-          <option value="C2">Position 1</option>
-          <option value="C3">Position 2</option>
+          <option value="ceo">CEO/Owner</option>
+          <option value="other">Other</option>
         </select>
         <img
                           src={dropdown.src}
