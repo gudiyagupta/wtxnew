@@ -168,7 +168,7 @@ const RFQDetails = (props: any) => {
       setOverallPrice(data?.getRfqViewDetail?.data?.overallPrice);
       setEstimateTime(data?.getRfqViewDetail?.data?.estimateTime);
       setUpdatedEstimateTime(
-        data?.getRfqViewDetail?.data?.estimatedDeliveryTime?.address1
+        data?.getRfqViewDetail?.data?.estimatedDeliveryTime[0]
       );
       setNegotiation(data?.getRfqViewDetail?.data?.furtherNegotiationPossible)
       setUpdateAdditionalData(
@@ -176,7 +176,6 @@ const RFQDetails = (props: any) => {
       );
     }
   }, [data]);
-  console.log('');
   return (
     <div className="table-tabs rounded rf-det-container">
       <div
@@ -1491,12 +1490,9 @@ value='false'
                   <div className="row">
                     <div className="col-md-5 col-xs-12">
                       <div className="mb-3">
-                        <label
-                          htmlFor="exampleFormControlInput1"
-                          className="form-label"
-                        >
+                      <h6 className="fw-bold">
                           Over all Estimated Price
-                        </label>
+                        </h6>
                         <input
                           type="text"
                           className="form-control form-control-input"
@@ -1508,9 +1504,7 @@ value='false'
                           // disabled={edit ? false : true}
                         />
                       </div>
-                      <p className="fs-5 text-dark fw-bold">
-                        Estimated Delivery Time (Days)
-                      </p>
+                     
                       {/* <div className="mb-3">
                         <label
                           htmlFor="exampleFormControlInput1"
@@ -1544,12 +1538,10 @@ value='false'
                       </div> */}
 
                       <div className="mb-3">
-                        <label
-                          htmlFor="exampleFormControlInput1"
-                          className="form-label"
-                        >
+                      <h6 className="fw-bold">
+                        Estimated Delivery Time (Days)
+                      </h6>
                           {/* For Address 3 */}
-                        </label>
                         <input
                           type="text"
                           className="form-control form-control-input"

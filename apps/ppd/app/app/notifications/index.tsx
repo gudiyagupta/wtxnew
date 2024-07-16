@@ -1,8 +1,13 @@
 import React from 'react';
 import notificationIcon from '../../../assets/bell_icon.png';
+import { useQuery } from '@apollo/client';
+import { GET_NOTIFICATIONS } from 'apps/ppd/graphql/queries';
+import moment from 'moment';
 
 const Notification = () => {
-  const data = [
+  const { data, loading } = useQuery(GET_NOTIFICATIONS);
+  const list = data?.listNotifications?.items;
+  const data1 = [
     {
       text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus at arcu dignissim,',
       time: 'Today 11:35 AM',
@@ -46,13 +51,14 @@ const Notification = () => {
         <div className="col">
           <div className="card p-0 ">
             <div className="border-bottom text-end">
-              <button className="bg-transparent border-0 " type="button">
+            {list.length &&  <button className="bg-transparent border-0 " type="button">
                 <h6 className="see-all mb-0 p-3 ">Mark All As Read</h6>
-              </button>
+              </button> }
             </div>
 
-            {data?.map((item: any, index: number) => (
+            {list.length ? list?.map((item: any, index: number) => (
               <div
+              key={item?.typeId}
               className={`d-flex align-items-center p-3 ${
                 index < 4 ? 'bg-light-blue' : ''
               } ${
@@ -62,7 +68,6 @@ const Notification = () => {
               } ${
                 index === 0 ? 'mt-3' : ''
               }`}
-                key={index}
               >
                 <img
                   src={notificationIcon?.src}
@@ -70,10 +75,12 @@ const Notification = () => {
                   width={32}
                   className="me-2"
                 />
-                <div className="flex-grow-1 me-2">{item.text}</div>
-                <div className="text-end">{item.time}</div>
+                <div className="flex-grow-1 me-2">{item.content}</div>
+                <div className="text-end">{moment(item?.createdAt)?.format('lll')}</div>
               </div>
-            ))}
+              
+            )): 
+            <div>No notification found!</div>}
           </div>
         </div>
       </div>

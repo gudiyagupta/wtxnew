@@ -16,7 +16,7 @@ import step3validationVariant from '../../../validations/step3WithoutPersonalVal
 import BusinessInfo from '../../app/onboarding/business-info';
 import AdditionalBusinessInfo from '../../app/onboarding/additional_business_info';
 import PersonalInfo from '../../app/onboarding/personal_info';
-import { containsComponentDeclaration } from '@nx/react/src/generators/stories/stories';
+// import { containsComponentDeclaration } from '@nx/react/src/generators/stories/stories';
 
 export default function RegisterControl() {
   const [onBoardUser] = useMutation(ONBOARDING_USER, {
@@ -225,7 +225,7 @@ export default function RegisterControl() {
             vatGstApplicable: gst_yes === 'True' ? 'YES' : 'NO',
           };
 
-          console.log(additionalCertificates.length);
+      console.log(additionalCertificates.length);
 
       const body = {
         businessAssociationNumber: farm_number,
@@ -311,7 +311,9 @@ export default function RegisterControl() {
     //     return true;
     //   else return false;
     // });
-
+    if (values?.representative_yes === 'False') {
+      delete values.aboutYouInformation;
+    }
     // if (!validation.includes(false)) {
     submitForm(values);
     // }

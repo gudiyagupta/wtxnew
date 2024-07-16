@@ -91,7 +91,7 @@ const ProductCard3 = (props: any) => {
               router.push('/product/f914a625-ae31-4006-935c-bf6109e07ef6')
             }
           >
-            <Star rating={3} maxRating={5} />
+            <Star rating={props?.items?.rating} maxRating={5} />
             <ReactCountryFlag
               countryCode="CN"
               svg
