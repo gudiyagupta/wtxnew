@@ -1,50 +1,13 @@
 import React from 'react';
-import notificationIcon from '../../../assets/bell_icon.png';
 import { useQuery } from '@apollo/client';
-import { GET_NOTIFICATIONS } from 'apps/ppd/graphql/queries';
 import moment from 'moment';
+import { GET_NOTIFICATIONS } from 'apps/ppd/graphql/queries';
+import notificationIcon from '../../../assets/bell_icon.png';
 
 const Notification = () => {
-  const { data, loading } = useQuery(GET_NOTIFICATIONS);
-  const list = data?.listNotifications?.items;
-  const data1 = [
-    {
-      text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus at arcu dignissim,',
-      time: 'Today 11:35 AM',
-    },
-    {
-      text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus at arcu dignissim,',
-      time: 'Today 11:35 AM',
-    },
-    {
-      text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus at arcu dignissim,',
-      time: 'Today 11:35 AM',
-    },
-    {
-      text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus at arcu dignissim,',
-      time: 'Today 11:35 AM',
-    },
-    {
-      text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus at arcu dignissim,',
-      time: 'Today 11:35 AM',
-    },
-    {
-      text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus at arcu dignissim,',
-      time: 'Today 11:35 AM',
-    },
-    {
-      text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus at arcu dignissim,',
-      time: 'Today 11:35 AM',
-    },
-    {
-      text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus at arcu dignissim,',
-      time: 'Today 11:35 AM',
-    },
-    {
-      text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus at arcu dignissim,',
-      time: 'Today 11:35 AM',
-    },
-  ];
+  // const { data, loading } = useQuery(GET_NOTIFICATIONS);
+  const list:any = [];
+ 
   return (
     <div className="container mt-5">
       <div className="row">
@@ -58,13 +21,13 @@ const Notification = () => {
 
             {list.length ? list?.map((item: any, index: number) => (
               <div
-              key={item?.typeId}
+              key={index}
               className={`d-flex align-items-center p-3 ${
                 index < 4 ? 'bg-light-blue' : ''
               } ${
-                index !== data.length - 1 ? 'custom-border-bottom' : ''
+                index !== list?.length - 1 ? 'custom-border-bottom' : ''
               } ${
-                index === data?.length - 1 ? 'mb-12' : ''
+                index === list?.length - 1 ? 'mb-12' : ''
               } ${
                 index === 0 ? 'mt-3' : ''
               }`}
