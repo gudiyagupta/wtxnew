@@ -33,7 +33,7 @@ const AddFarm = (props: any) => {
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const { cities, countriesAndStates, setCities } = props;
-  
+
   const [newErrors, setNewErrors] = useState({
     country: '',
     state: '',
@@ -63,56 +63,51 @@ const AddFarm = (props: any) => {
   const libraries: Libraries = ['places'];
   const [coordinates, setCoordinates] = useState(center);
   const [placeDetails, setPlaceDetails] = useState(null);
-  const searchBoxRef:any = useRef(null);
-  const mapRef = useRef(null);
-  const serviceRef = useRef(null);
-
-  const updateAddressFields = (addressValues: any) => {
+  const searchBoxRef: any = useRef(null);
+  
+  const updateAddressFields = (addressValues: any, setFieldValue: any) => {
     const newInitialValues = { ...initialValues };
     if (addressValues) {
       addressValues.forEach((component: any) => {
         // addressLine1
         if (component.types.includes('premise')) {
-          newInitialValues.location.addressLine1 = component.long_name;
+          setFieldValue('location.addressLine1', component.long_name);
         }
         // addressLine2
         else if (
           component.types.includes('sublocality') &&
           component.types.includes('sublocality_level_1')
         ) {
-          newInitialValues.location.addressLine2 = component.long_name;
+          setFieldValue('location.addressLine2', component.long_name);
         }
         // city
         else if (component.types.includes('administrative_area_level_3')) {
-          newInitialValues.location.city = component.long_name;
+          setFieldValue('location.city', component.long_name);
         }
         // state
         else if (component.types.includes('administrative_area_level_1')) {
-          newInitialValues.location.state = component.long_name;
+          setFieldValue('location.state', component.long_name);
         }
         // country
         else if (
           component.types.includes('country') &&
           component.types.includes('political')
         ) {
-          newInitialValues.location.country = component.long_name;
+          setFieldValue('location.country', component.long_name);
         }
         // zipCode
         else if (component.types.includes('postal_code')) {
-          // setInitialValues({...initialValues, location: zipCode:component.long_name })
-          newInitialValues.location.zipCode = component.long_name;
+          setFieldValue('location.zipCode', component.long_name);
         }
       });
     }
-
-    setInitialValues(newInitialValues);
   };
 
   const onSearchBoxLoad = (ref: any) => {
     searchBoxRef.current = ref;
   };
 
-  const onPlacesChanged = () => {
+  const onPlacesChanged = (setFieldValue: any) => {
     if (searchBoxRef.current) {
       const places = searchBoxRef.current.getPlaces();
       if (places.length === 0) return;
@@ -124,12 +119,12 @@ const AddFarm = (props: any) => {
         lng: location.lng(),
       });
       setPlaceDetails(place);
-      updateAddressFields(place.address_components);
+      updateAddressFields(place.address_components, setFieldValue);
     }
   };
 
   const handleMapClick = useCallback(
-    (event: any) => {
+    (event: any, setFieldValue: any) => {
       const clickedLat = event.latLng.lat();
       const clickedLng = event.latLng.lng();
       setCoordinates({
@@ -143,13 +138,13 @@ const AddFarm = (props: any) => {
         (results: any, status) => {
           if (status === 'OK' && results[0]) {
             const addressComponents = results[0].address_components;
-            
+
             const newInitialValues = { ...initialValues };
 
             addressComponents.forEach((component: any) => {
               // addressLine1
               if (component.types.includes('premise')) {
-                newInitialValues.location.addressLine1 = component.long_name;
+                setFieldValue('location.addressLine1', component.long_name);
               } else if (
                 (component.types.includes('political') &&
                   component.types.includes('sublocality') &&
@@ -159,48 +154,48 @@ const AddFarm = (props: any) => {
                   component.types.includes('sublocality_level_2'))
               ) {
                 if (newInitialValues.location.addressLine1) {
-                  newInitialValues.location.addressLine1 += `, ${component.long_name}`;
+                  setFieldValue('location.addressLine1', (prev: any) =>
+                    prev
+                      ? `${prev}, ${component.long_name}`
+                      : component.long_name
+                  );
                 } else {
-                  newInitialValues.location.addressLine1 = component.long_name;
+                  setFieldValue('location.addressLine1', component.long_name);
                 }
               }
-              // addressLine2
+              // addressLine2 - sublocality_level_1
               else if (
                 component.types.includes('sublocality') &&
                 component.types.includes('sublocality_level_1')
               ) {
-                newInitialValues.location.addressLine2 = component.long_name;
+                setFieldValue('location.addressLine2', component.long_name);
               }
-              // city
+              // city - administrative_area_level_3
               else if (
                 component.types.includes('administrative_area_level_3')
               ) {
-                newInitialValues.location.city = component.long_name;
+                setFieldValue('location.city', component.long_name);
               }
-              // state - "administrative_area_level_1"
+              // state - administrative_area_level_1
               else if (
                 component.types.includes('administrative_area_level_1')
               ) {
-                newInitialValues.location.state = component.long_name;
-              } else if (
-                component.types.includes('administrative_area_level_3')
-              ) {
-                newInitialValues.location.city = component.long_name;
+                setFieldValue('location.state', component.long_name);
               }
+
               // country
               else if (
                 component.types.includes('country') &&
                 component.types.includes('political')
               ) {
-                newInitialValues.location.country = component.long_name;
+                setFieldValue('location.country', component.long_name);
               }
               // zipCode
               else if (component.types.includes('postal_code')) {
-                newInitialValues.location.zipCode = component.long_name;
+                setFieldValue('location.zipCode', component.long_name);
               }
             });
 
-            setInitialValues(newInitialValues);
             setPlaceDetails(results[0]);
           } else {
             console.error('Geocoder failed due to: ' + status);
@@ -210,7 +205,6 @@ const AddFarm = (props: any) => {
     },
     [initialValues]
   );
-
 
   useEffect(() => {
     if (initialValues?.location?.country && initialValues?.location?.state) {
@@ -228,13 +222,22 @@ const AddFarm = (props: any) => {
     let stateError = '';
     let cityError = '';
 
-    if (!initialValues.location.country || /[0-9]/.test(initialValues.location.country)) {
+    if (
+      !initialValues.location.country ||
+      /[0-9]/.test(initialValues.location.country)
+    ) {
       countryError = 'Country name cant contain numbers';
     }
-    if (!initialValues.location.state || /[0-9]/.test(initialValues.location.state)) {
+    if (
+      !initialValues.location.state ||
+      /[0-9]/.test(initialValues.location.state)
+    ) {
       stateError = 'State name cant contain numbers';
     }
-    if (!initialValues.location.city || /[0-9]/.test(initialValues.location.city)) {
+    if (
+      !initialValues.location.city ||
+      /[0-9]/.test(initialValues.location.city)
+    ) {
       cityError = 'City name cant contain numbers';
     }
     if (countryError || stateError || cityError) {
@@ -288,7 +291,6 @@ const AddFarm = (props: any) => {
       }
     }
   };
-
 
   // fetch city
   const fetchCity = (country: string, state: string) => {
@@ -362,7 +364,7 @@ const AddFarm = (props: any) => {
                 touched,
                 handleChange,
                 handleSubmit,
-                /* and other goodies */
+                setFieldValue,
               }) => (
                 <form onSubmit={handleSubmit}>
                   <div className="modal-header p-6 pb-2 justify-content-center border-0">
@@ -395,7 +397,7 @@ const AddFarm = (props: any) => {
                         )}
                       </div>
                     </div>
-                   
+
                     {/* divider */}
                     <hr className=""></hr>
 
@@ -411,20 +413,23 @@ const AddFarm = (props: any) => {
                               {/* search bar of map */}
                               <StandaloneSearchBox
                                 onLoad={onSearchBoxLoad}
-                                onPlacesChanged={onPlacesChanged}
+                                onPlacesChanged={() =>
+                                  onPlacesChanged(setFieldValue)
+                                }
                               >
                                 <input
                                   type="text"
                                   placeholder="Map Search"
                                   className="mb-3 form-control"
                                 />
-                                {/* <img src={searchIcon.src} alt="search-icon" /> */}
                               </StandaloneSearchBox>
                               <GoogleMap
                                 mapContainerStyle={mapContainerStyle}
                                 zoom={10}
                                 center={coordinates || center}
-                                onClick={handleMapClick}
+                                onClick={(e) =>
+                                  handleMapClick(e, setFieldValue)
+                                }
                               >
                                 <Marker position={coordinates} />
                               </GoogleMap>
@@ -459,8 +464,8 @@ const AddFarm = (props: any) => {
                             id="farmNumber"
                             className="form-control"
                             name="farmNumber"
-                            onChange={handleChange}
                             value={values.farmNumber}
+                            onChange={handleChange}
                           />
                           {errors.farmNumber &&
                             touched.farmNumber &&
@@ -488,18 +493,10 @@ const AddFarm = (props: any) => {
                             id="addressLine1"
                             className="form-control"
                             name="location.addressLine1"
-                            onChange={(e) =>
-                              setInitialValues({
-                                ...initialValues,
-                                location: {
-                                  ...initialValues.location,
-                                  addressLine1: e.target.value,
-                                },
-                              })
-                            }
-                            value={initialValues.location.addressLine1}
+                            value={values.location.addressLine1}
+                            onChange={handleChange}
                           />
-                          {!initialValues.location.addressLine1 && (
+                          {!values.location.addressLine1 && (
                             <p className="text-danger">
                               {errors?.location?.addressLine1}
                             </p>
@@ -523,18 +520,10 @@ const AddFarm = (props: any) => {
                             id="addressLine2"
                             className="form-control"
                             name="location.addressLine2"
-                            value={initialValues.location.addressLine2}
-                            onChange={(e) =>
-                              setInitialValues({
-                                ...initialValues,
-                                location: {
-                                  ...initialValues.location,
-                                  addressLine2: e.target.value,
-                                },
-                              })
-                            }
+                            value={values.location.addressLine2}
+                            onChange={handleChange}
                           />
-                          {!initialValues.location.addressLine2 && (
+                          {!values.location.addressLine2 && (
                             <p className="text-danger">
                               {errors?.location?.addressLine2}
                             </p>
@@ -557,17 +546,8 @@ const AddFarm = (props: any) => {
                               placeholder="Country"
                               className="form-control custom-input"
                               name={`location.country`}
-                              // onChange={handleChange}
-                              onChange={(e) =>
-                                setInitialValues({
-                                  ...initialValues,
-                                  location: {
-                                    ...initialValues.location,
-                                    country: e.target.value,
-                                  },
-                                })
-                              }
-                              value={initialValues.location.country}
+                              value={values.location.country}
+                              onChange={handleChange}
                               required
                             >
                               <option value="">Select Country</option>
@@ -602,29 +582,22 @@ const AddFarm = (props: any) => {
                               placeholder="State"
                               className="form-control custom-input"
                               name={`location.state`}
+                              value={values.location.state}
                               onChange={(e) => {
+                                handleChange(e);
                                 fetchCity(
                                   values.location.country,
                                   e?.target?.value
                                 );
-                                setInitialValues({
-                                  ...initialValues,
-                                  location: {
-                                    ...initialValues.location,
-                                    state: e.target.value,
-                                  },
-                                });
                               }}
-                              value={initialValues.location.state}
+                              disabled={!values.location.country?.length}
                               required
-                              disabled={!initialValues.location.country?.length}
                             >
                               <option value="">Select State</option>
                               {countriesAndStates
                                 ?.find(
                                   (item1: any) =>
-                                    item1.name ===
-                                    initialValues.location.country
+                                    item1.name === values.location.country
                                 )
                                 ?.states?.map((item: any) => (
                                   <option key={item?.id} value={item?.name}>
@@ -656,17 +629,9 @@ const AddFarm = (props: any) => {
                               placeholder="City"
                               className="form-control custom-input"
                               name={`location.city`}
-                              onChange={(e) => {
-                                setInitialValues({
-                                  ...initialValues,
-                                  location: {
-                                    ...initialValues.location,
-                                    city: e.target.value,
-                                  },
-                                });
-                              }}
-                              value={initialValues.location.city}
-                              disabled={!initialValues.location.state?.length}
+                              value={values.location.city}
+                              onChange={handleChange}
+                              disabled={!values.location.state?.length}
                               required
                             >
                               <option value="">Select City</option>
@@ -700,19 +665,10 @@ const AddFarm = (props: any) => {
                             id="zipCode"
                             className="form-control"
                             name="location.zipCode"
-                            value={initialValues.location.zipCode}
-                            // onChange={handleChange}
-                            onChange={(e) =>
-                              setInitialValues({
-                                ...initialValues,
-                                location: {
-                                  ...initialValues.location,
-                                  zipCode: e.target.value,
-                                },
-                              })
-                            }
+                            value={values.location.zipCode}
+                            onChange={handleChange}
                           />
-                          {!initialValues.location.zipCode && (
+                          {!values.location.zipCode && (
                             <p className="text-danger">
                               {errors?.location?.zipCode}
                             </p>
