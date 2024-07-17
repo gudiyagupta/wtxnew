@@ -4,7 +4,7 @@ import moment from 'moment';
 import Image from 'next/image';
 import { useState } from 'react';
 import ReactCardFlip from 'react-card-flip';
-import { useRouter } from 'next/router';
+import { useRouter } from 'next/navigation';
 import Logo from '../../assets/wtx-logo.png';
 import QR from '../../assets/qr.png';
 
