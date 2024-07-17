@@ -216,9 +216,18 @@ export const GET_SELLER = gql`
 `;
 
 export const GET_PRODUCT_SUBCATEGORY = gql`
-  query GetProductSubCategory($getProductSubCategoryId: String!) {
-    getProductSubCategory(id: $getProductSubCategoryId) {
-      data {
+ query GetProductSubCategory($getProductSubCategoryId: String!) {
+  getProductSubCategory(id: $getProductSubCategoryId) {
+    data {
+      active
+      createdAt
+      id
+      image
+      name
+      updatedAt
+      sort
+      productCategoryId
+      productCategory {
         active
         createdAt
         id
@@ -226,96 +235,48 @@ export const GET_PRODUCT_SUBCATEGORY = gql`
         name
         updatedAt
         sort
-        productCategoryId
-        productCategory {
-          active
-          createdAt
-          id
-          image
-          name
-          updatedAt
-          sort
-          productType
-          productSubCategories {
-            active
-            createdAt
-            id
-            image
-            name
-            updatedAt
-            sort
-            productCategoryId
-          }
-          products {
-            id
-            code
-            name
-            description
-            image
-            images {
-              url
-              name
-            }
-            documents
-            unitPrice
-            discountedPrice
-            minQuantity
-            tierPrice
-            unitType
-            taxCategoryId
-            attributes
-            weight
-            active
-            verified
-            taxExempt
-            keywords
-            leadTime
-            rating
-            stock
-            sellerId
-            productSubCategoryId
-            productCategoryId
-            createdAt
-            updatedAt
-          }
-        }
-        products {
-          id
-          code
-          name
-          description
-          image
-          images {
-            url
-            name
-          }
-          documents
-          unitPrice
-          discountedPrice
-          minQuantity
-          tierPrice
-          unitType
-          taxCategoryId
-          attributes
-          weight
-          active
-          verified
-          taxExempt
-          keywords
-          leadTime
-          rating
-          stock
-          sellerId
-          productSubCategoryId
-          productCategoryId
-          createdAt
-          updatedAt
-        }
+        productType
       }
-      message
-      success
+      products {
+        id
+        code
+        name
+        description
+        image
+        images {
+          url
+          name
+          type
+        }
+        documents {
+          url
+          name
+          type
+        }
+        discountedPrice
+        unitPrice
+        minQuantity
+        unitType
+        taxCategoryId
+        attributes
+        active
+        verified
+        taxExempt
+        keywords
+        rating
+        stock
+        sellerId
+        farmId
+        productSubCategoryId
+        productCategoryId
+        createdAt
+        updatedAt
+      }
     }
+    message
+    success
   }
+}
 `;
 
 export const LIST_PRODUCT_CATEGORIES = gql`
