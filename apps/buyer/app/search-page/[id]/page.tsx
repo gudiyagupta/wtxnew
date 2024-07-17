@@ -92,12 +92,12 @@ const SearchPage = (props: any) => {
         setImageArray(ImageList);
         setLoading(false);
       } else {
-        toast.error(data?.ListProducts?.message);
+        // toast.error(data?.ListProducts?.message);
         setLoading(false);
       }
     } catch (err: any) {
       console.log(err);
-      toast.error(err.message);
+      // toast.error(err.message);
       setLoading(false);
     }
   };
