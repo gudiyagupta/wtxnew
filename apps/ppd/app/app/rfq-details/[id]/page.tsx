@@ -37,7 +37,7 @@ const RFQDetails = (props: any) => {
   const [estimateTimeOpenRFQ, setEstimateTimeOpenRFQ] = useState<any>(0);
   const [UpdatedEstimateTime, setUpdatedEstimateTime] = useState<any>(0);
   const [UpdateAdditionalData, setUpdateAdditionalData] = useState<any>(0);
-  const [negotiation,setNegotiation] = useState<string>('true')
+  const [negotiation, setNegotiation] = useState<boolean>(true);
 
   const userId = window.localStorage.getItem('userId');
 
@@ -97,7 +97,6 @@ const RFQDetails = (props: any) => {
     errorPolicy: 'all',
   });
 
-  
   const handleNavToMessage = () => {
     router.push('/app/message');
   };
@@ -110,7 +109,7 @@ const RFQDetails = (props: any) => {
             overallPrice: Number(overAllPrice),
             openRFQPPDId: data?.getRfqViewDetail?.data?.id,
             id: data?.getRfqViewDetail?.data?.quoteId,
-            furtherNegotiationPossible:negotiation === 'true' ? true : false,
+            furtherNegotiationPossible: negotiation === true ? true : false,
             estimatedDeliveryTime: [Number(UpdatedEstimateTime)],
             additionalNotes: UpdateAdditionalData,
           },
@@ -131,20 +130,22 @@ const RFQDetails = (props: any) => {
   };
   const acceptRFQHandler = async () => {
     setisLoading(true);
-    if(overAllPriceOpenRFQ === 0 || overAllPriceOpenRFQ === ''){
-      toast.error('Please add over all estimated price.')
-      return
-    }else if(estimateTimeOpenRFQ === 0 || estimateTimeOpenRFQ === ''){
-      toast.error('Please add estimated delivery time (Days).')
-      return
+    if (overAllPriceOpenRFQ === 0 || overAllPriceOpenRFQ === '') {
+      toast.error('Please add over all estimated price.');
+      return;
+    } else if (estimateTimeOpenRFQ === 0 || estimateTimeOpenRFQ === '') {
+      toast.error('Please add estimated delivery time (Days).');
+      return;
     }
+    console.log('negotiation', negotiation);
+
     try {
       const { data: successRfq } = await sendQuotation({
         variables: {
           input: {
             overallPrice: Number(overAllPriceOpenRFQ),
             openRFQPPDId: data?.getRfqViewDetail?.data?.id,
-            furtherNegotiationPossible:negotiation === 'true' ? true : false,
+            furtherNegotiationPossible:negotiation === true ? true : false,
             estimatedDeliveryTime: [Number(estimateTimeOpenRFQ)],
             additionalNotes: additionalData,
           },
@@ -164,13 +165,15 @@ const RFQDetails = (props: any) => {
     }
   };
   useEffect(() => {
-    if (data) {
+    if (data?.getRfqViewDetail?.data) {
       setOverallPrice(data?.getRfqViewDetail?.data?.overallPrice);
       setEstimateTime(data?.getRfqViewDetail?.data?.estimateTime);
       setUpdatedEstimateTime(
-        data?.getRfqViewDetail?.data?.estimatedDeliveryTime ? data?.getRfqViewDetail?.data?.estimatedDeliveryTime[0] : ''
+        data?.getRfqViewDetail?.data?.estimatedDeliveryTime
+          ? data?.getRfqViewDetail?.data?.estimatedDeliveryTime[0]
+          : ''
       );
-      setNegotiation(data?.getRfqViewDetail?.data?.furtherNegotiationPossible)
+      setNegotiation(data?.getRfqViewDetail?.data?.furtherNegotiationPossible);
       setUpdateAdditionalData(
         data?.getRfqViewDetail?.data?.quoteAdditionalNotes
       );
@@ -804,16 +807,20 @@ const RFQDetails = (props: any) => {
                   <div className="row">
                     <div className="col-md-5 col-xs-12">
                       <div className="mb-3">
-                      <h6 className="fw-bold">Over all Estimated Price</h6>
+                        <h6 className="fw-bold">Over all Estimated Price</h6>
                         <input
                           type="text"
                           className="form-control form-control-input"
                           id="exampleFormControlInput1"
-                          onChange={(e) => setOverallPriceOpenRFQ(e.target.value)}
+                          onChange={(e) =>
+                            setOverallPriceOpenRFQ(e.target.value)
+                          }
                         />
                       </div>
-                      <h6 className="fw-bold">Estimated Delivery Time (Days)</h6>
-                     
+                      <h6 className="fw-bold">
+                        Estimated Delivery Time (Days)
+                      </h6>
+
                       {/* <div className="mb-3">
                         <label
                           htmlFor="exampleFormControlInput1"
@@ -849,7 +856,9 @@ const RFQDetails = (props: any) => {
                           type="text"
                           className="form-control form-control-input"
                           id="exampleFormControlInput1"
-                          onChange={(e) => setEstimateTimeOpenRFQ(e.target.value)}
+                          onChange={(e) =>
+                            setEstimateTimeOpenRFQ(e.target.value)
+                          }
                         />
                       </div>
                     </div>
@@ -866,52 +875,50 @@ const RFQDetails = (props: any) => {
                   />
                 </div>
                 <div className="container mt-3">
-                <div className="row ps-3">
-                <h6 className="fw-bold" >
-                          Further Negotiation Possible
-                        {/* <span className="form-label-required">*</span> */}
-                      </h6>
-                      <div className="mb-3">
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="radio"
-                            name="further_negotiable"
-                            id="inlineRadio1"
-                            value='true'
-                            defaultChecked={negotiation === 'true' ? true : false} // Check if the value matches 'No'
-                            onChange={(e) => setNegotiation(e.target.value)}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            Yes
-                          </label>
-                        </div>
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="radio"
-                            name="further_negotiable"
-value='false'
-                            id="inlineRadio2"
-                            defaultChecked={negotiation === 'true' ? true : false} // Check if the value matches 'No'
-                            onChange={(e) => setNegotiation(e.target.value)}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            No
-                          </label>
-                        </div>
+                  <div className="row ps-3">
+                    <h6 className="fw-bold">
+                      Further Negotiation Possible
+                      {/* <span className="form-label-required">*</span> */}
+                    </h6>
+                    <div className="mb-3">
+                      <div className="form-check form-check-inline mt-2">
+                        <input
+                          className="form-check-input"
+                          type="radio"
+                          name="further_negotiable"
+                          id="inlineRadio1"
+                          defaultChecked={negotiation === true ? true : false} // Check if the value matches 'No'
+                          onClick={(e: any) => setNegotiation(e.target.checked)}
+                        />
+                        <label
+                          className="form-check-label-1"
+                          htmlFor="inlineRadio1"
+                        >
+                          Yes
+                        </label>
                       </div>
+                      <div className="form-check form-check-inline mt-2">
+                        <input
+                          className="form-check-input"
+                          type="radio"
+                          name="further_negotiable"
+                          id="inlineRadio2"
+                          defaultChecked={negotiation === true ? true : false} // Check if the value matches 'No'
+                          onClick={(e: any) => setNegotiation(!e.target.checked)}
+                        />
+                        <label
+                          className="form-check-label-1"
+                          htmlFor="inlineRadio1"
+                        >
+                          No
+                        </label>
+                      </div>
+                    </div>
                   </div>
-                  </div>
-              
-                      <div className="container mt-3">
-                      <div className="row">
+                </div>
+
+                <div className="container mt-3">
+                  <div className="row">
                     <div className="col-md-3 col-xs-12">
                       <button
                         className="btn-internal-5 w-100 mt-5 fs-6"
@@ -1490,9 +1497,7 @@ value='false'
                   <div className="row">
                     <div className="col-md-5 col-xs-12">
                       <div className="mb-3">
-                      <h6 className="fw-bold">
-                          Over all Estimated Price
-                        </h6>
+                        <h6 className="fw-bold">Over all Estimated Price</h6>
                         <input
                           type="text"
                           className="form-control form-control-input"
@@ -1504,7 +1509,7 @@ value='false'
                           // disabled={edit ? false : true}
                         />
                       </div>
-                     
+
                       {/* <div className="mb-3">
                         <label
                           htmlFor="exampleFormControlInput1"
@@ -1538,10 +1543,10 @@ value='false'
                       </div> */}
 
                       <div className="mb-3">
-                      <h6 className="fw-bold">
-                        Estimated Delivery Time (Days)
-                      </h6>
-                          {/* For Address 3 */}
+                        <h6 className="fw-bold">
+                          Estimated Delivery Time (Days)
+                        </h6>
+                        {/* For Address 3 */}
                         <input
                           type="text"
                           className="form-control form-control-input"
@@ -1556,7 +1561,7 @@ value='false'
                     </div>
                   </div>
                 </div>
-               
+
                 <div className="ps-3">
                   <h6 className="fw-bold">Additional notes</h6>
                   <textarea
@@ -1568,51 +1573,49 @@ value='false'
                   />
                 </div>
                 <div className="container mt-3">
-                <div className="row ps-3">
-                <h6 className="fw-bold" >
-                          Further Negotiation Possible
-                        {/* <span className="form-label-required">*</span> */}
-                      </h6>
-                      <div className="mb-3">
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="radio"
-                            name="further_negotiable"
-                            id="inlineRadio1"
-                            value="true"
-                            disabled={!edit}
-                            defaultChecked={negotiation === 'true' ? true : false} // Check if the value matches 'No'
-                            onChange={(e) => setNegotiation(e.target.value)}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            Yes
-                          </label>
-                        </div>
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="radio"
-                            name="further_negotiable"
-                            id="inlineRadio2"
-                            value='false'
-                            disabled={!edit}
-                            defaultChecked={negotiation === 'true' ? true : false} // Check if the value matches 'No'
-                            onChange={(e) => setNegotiation(e.target.value)}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            No
-                          </label>
-                        </div>
+                  <div className="row ps-3">
+                    <h6 className="fw-bold">
+                      Further Negotiation Possible
+                      {/* <span className="form-label-required">*</span> */}
+                    </h6>
+                    <div className="mb-3">
+                      <div className="form-check form-check-inline mt-2">
+                        <input
+                          className="form-check-input"
+                          type="radio"
+                          name="further_negotiable"
+                          id="inlineRadio1"
+                          disabled={!edit}
+                          defaultChecked={negotiation === true ? true : false} // Check if the value matches 'No'
+                          onClick={(e: any) => setNegotiation(e.target.checked)}
+                        />
+                        <label
+                          className="form-check-label-1"
+                          htmlFor="inlineRadio1"
+                        >
+                          Yes
+                        </label>
                       </div>
+                      <div className="form-check form-check-inline mt-2">
+                        <input
+                          className="form-check-input"
+                          type="radio"
+                          name="further_negotiable"
+                          id="inlineRadio2"
+                          disabled={!edit}
+                          defaultChecked={negotiation === true ? true : false} // Check if the value matches 'No'
+                          onClick={(e: any) => setNegotiation(!e.target.checked)}
+                        />
+                        <label
+                          className="form-check-label-1"
+                          htmlFor="inlineRadio1"
+                        >
+                          No
+                        </label>
+                      </div>
+                    </div>
                   </div>
-                  </div>
+                </div>
                 {edit ? (
                   <div className="container mt-3">
                     <div className="row">
@@ -1738,11 +1741,30 @@ value='false'
                       <div className="mt-n-15">
                         <h2 className="table-title1 p-0">To</h2>
                         <p className="tit-7 m-0">
-                          {userData?.getUser?.data?.registrationInformation?.street},{' '}
-                          {userData?.getUser?.data?.registrationInformation?.state},{' '}
-                          {userData?.getUser?.data?.registrationInformation?.city},{' '}
-                          {userData?.getUser?.data?.registrationInformation?.country},{' '}
-                          {userData?.getUser?.data?.registrationInformation?.zipcode}
+                          {
+                            userData?.getUser?.data?.registrationInformation
+                              ?.street
+                          }
+                          ,{' '}
+                          {
+                            userData?.getUser?.data?.registrationInformation
+                              ?.state
+                          }
+                          ,{' '}
+                          {
+                            userData?.getUser?.data?.registrationInformation
+                              ?.city
+                          }
+                          ,{' '}
+                          {
+                            userData?.getUser?.data?.registrationInformation
+                              ?.country
+                          }
+                          ,{' '}
+                          {
+                            userData?.getUser?.data?.registrationInformation
+                              ?.zipcode
+                          }
                         </p>
                       </div>
                       <div className="w-100">
@@ -1752,7 +1774,9 @@ value='false'
                               <p className="tit-8">Phone Number</p>
                             </div>
                             <div className="col-8">
-                              <p className="tit-7">{userData?.getUser?.data?.phone}</p>
+                              <p className="tit-7">
+                                {userData?.getUser?.data?.phone}
+                              </p>
                             </div>
                           </div>
                         </div>
@@ -1762,7 +1786,9 @@ value='false'
                               <p className="tit-8">Email Address</p>
                             </div>
                             <div className="col-8">
-                              <p className="tit-7">{userData?.getUser?.data?.email}</p>
+                              <p className="tit-7">
+                                {userData?.getUser?.data?.email}
+                              </p>
                             </div>
                           </div>
                         </div>
