@@ -38,7 +38,7 @@ export default function SubCategories(props: any) {
       }
     }
   }, [subcategorySearch, subCategory]);
-
+console.log("data")
   return (
     <>
       <div
