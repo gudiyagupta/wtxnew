@@ -341,9 +341,9 @@ const Filters = (props: any) => {
                   onClick={(e: any) => {
                     e.preventDefault();
                     setRejectedCustomSelected(false);
-                    setRejectedFIlter({asc: true,});
+                    setRejectedFIlter({asc: false,});
                     setSelectRejectedFIlter({
-                      asc: true,
+                      asc: false,
                     });
                   }}
                 >

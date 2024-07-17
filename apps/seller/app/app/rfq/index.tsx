@@ -18,26 +18,35 @@ import TableHeader from '../../../components/table-header/TableHeader';
 import RejectedRfq from './rejected-rfq';
 
 const RFQDashboard = () => {
+  const defaultFilter = {
+    sortBy: 'LATEST_TO_OLDEST',
+  };
   const [open, setOpen] = useState(false);
   const [selctedTabIndex, setSelctedTabIndex] = useState('0');
   const [currentSeller, setcurrentSeller] = useState<any>(null);
-  const [openfilter, setOpenFIlter] = useState({});
-  const [selectOpenFIlter, setSelectOpenFIlter] = useState({});
+  // open rfq filter
+  const [openfilter, setOpenFIlter] = useState(defaultFilter);
+  const [selectOpenFIlter, setSelectOpenFIlter] = useState(defaultFilter);
   const [openCustomSelected, setOpenCustomSelected] = useState(false);
-  const [invitedfilter, setInvitedFIlter] = useState({});
-  const [selectInvitedFIlter, setSelectInvitedFIlter] = useState({});
+  // invited rfq filter
+  const [invitedfilter, setInvitedFIlter] = useState(defaultFilter);
+  const [selectInvitedFIlter, setSelectInvitedFIlter] = useState(defaultFilter);
   const [invitedCustomSelected, setInvitedCustomSelected] = useState(false);
-  const [Ongoingfilter, setOngoingFIlter] = useState({});
-  const [selectOngoingFIlter, setSelectOngoingFIlter] = useState({});
+  // ongoing rfq filter
+  const [Ongoingfilter, setOngoingFIlter] = useState(defaultFilter);
+  const [selectOngoingFIlter, setSelectOngoingFIlter] = useState(defaultFilter);
   const [OngoingCustomSelected, setOngoingCustomSelected] = useState(false);
-  const [Acceptedfilter, setAcceptedFIlter] = useState({});
-  const [selectAcceptedFIlter, setSelectAcceptedFIlter] = useState({});
+  // accepted rfq filter
+  const [Acceptedfilter, setAcceptedFIlter] = useState(defaultFilter);
+  const [selectAcceptedFIlter, setSelectAcceptedFIlter] =
+    useState(defaultFilter);
   const [AcceptedCustomSelected, setAcceptedCustomSelected] = useState(false);
+  // rejected rfq filter
   const [Rejectedfilter, setRejectedFIlter] = useState({
-    asc: true,
+    asc: false,
   });
   const [selectRejectedFIlter, setSelectRejectedFIlter] = useState({
-    asc: true,
+    asc: false,
   });
   const [RejectedCustomSelected, setRejectedCustomSelected] = useState(false);
   const [options, setOptions] = useState([
@@ -89,7 +98,6 @@ const RFQDashboard = () => {
       setcurrentSeller(getToken);
     }
   }, []);
-
 
   // reset search param of unselected tabs
   useEffect(() => {
@@ -151,7 +159,7 @@ const RFQDashboard = () => {
                   statusOptions={['Filter 1']}
                   onFilter={() => {
                     setOpen(!open);
-                  }}             
+                  }}
                   searchPlaceholder="Search"
                   SearchValue={
                     selctedTabIndex === '0'
@@ -166,14 +174,14 @@ const RFQDashboard = () => {
                   }
                   onChange={(e: any) => {
                     selctedTabIndex === '0'
-                      ?  setOpenSearchParam(e.target.value)
+                      ? setOpenSearchParam(e.target.value)
                       : selctedTabIndex === '1'
-                      ?  setInvitedSearchParam(e.target.value)
+                      ? setInvitedSearchParam(e.target.value)
                       : selctedTabIndex === '2'
-                      ?  setOngoingSearchParam(e.target.value)
+                      ? setOngoingSearchParam(e.target.value)
                       : selctedTabIndex === '3'
-                      ?  setAcceptedSearchParam(e.target.value)
-                      :  setCancelSearchParam(e.target.value);
+                      ? setAcceptedSearchParam(e.target.value)
+                      : setCancelSearchParam(e.target.value);
                   }}
                 />
               </div>

@@ -321,8 +321,12 @@ const Filters = (props: any) => {
                   onClick={(e: any) => {
                     e.preventDefault();
                     setOpenCustomSelected(false);
-                    setOpenFIlter({});
-                    setSelectOpenFIlter({});
+                    setOpenFIlter({
+                      sortBy: 'LATEST_TO_OLDEST',
+                    });
+                    setSelectOpenFIlter({
+                      sortBy: 'LATEST_TO_OLDEST',
+                    });
                   }}
                 >
                   Reset

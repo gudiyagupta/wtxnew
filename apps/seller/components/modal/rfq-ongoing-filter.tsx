@@ -323,8 +323,12 @@ const Filters = (props: any) => {
                   onClick={(e: any) => {
                     e.preventDefault();
                     setOngoingCustomSelected(false);
-                    setOngoingFIlter({});
-                    setSelectOngoingFIlter({});
+                    setOngoingFIlter({
+                      sortBy: 'LATEST_TO_OLDEST',
+                    });
+                    setSelectOngoingFIlter({
+                      sortBy: 'LATEST_TO_OLDEST',
+                    });
                   }}
                 >
                   Reset

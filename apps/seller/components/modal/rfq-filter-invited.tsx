@@ -323,8 +323,12 @@ const Filters = (props: any) => {
                   onClick={(e: any) => {
                     e.preventDefault();
                     setInvitedCustomSelected(false);
-                    setInvitedFIlter({});
-                    setSelectInvitedFIlter({});
+                    setInvitedFIlter({
+                      sortBy: 'LATEST_TO_OLDEST',
+                    });
+                    setSelectInvitedFIlter({
+                      sortBy: 'LATEST_TO_OLDEST',
+                    });
                   }}
                 >
                   Reset
