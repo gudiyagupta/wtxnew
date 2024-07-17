@@ -11,19 +11,26 @@ const ProductCard3 = (props: any) => {
       <img
         src={item?.itemImageSrc}
         alt={item?.alt}
-        style={{ width: '160px', height: "160px", display: 'block', borderRadius: 10 }}
+        style={{
+          width: '160px',
+          height: '160px',
+          display: 'block',
+          borderRadius: 10,
+        }}
       />
     );
   };
-  const CountryCode = props?.countryArray?.filter((item: any) => item?.name === props?.items?.country)
-  console.log("CountryCode", CountryCode)
+  const CountryCode = props?.countryArray?.filter(
+    (item: any) => item?.name === props?.items?.country
+  );
+  console.log('CountryCode', CountryCode);
 
   const thumbnailTemplate = (item: any) => {
     return (
       <img
         src={item?.thumbnailImageSrc}
         alt={item?.alt}
-        style={{ display: 'block', width: '160px', height: "160px" }}
+        style={{ display: 'block', width: '160px', height: '160px' }}
       />
     );
   };
@@ -49,27 +56,31 @@ const ProductCard3 = (props: any) => {
             }
             className="w-100 multiline-truncate text-left text-title-card"
           >
-            {props?.items?.title
-              ? props?.items?.title
-              : ''}
+            {props?.items?.title ? props?.items?.title : ''}
           </p>
+          {props?.items?.discount ? (
+            <p
+              className="card-1-label"
+              onClick={() => router.push(`/product/${props?.items?.Id}`)}
+            >
+              Price:{' '}
+              <span className="text-strike-through">
+                {props?.items?.price}
+              </span>
+              <span className="ms-2 fw-bold">{props?.items?.discount}</span>
+            </p>
+          ) : (
+            <p
+              className="card-1-label"
+              onClick={() => router.push(`/product/${props?.items?.Id}`)}
+            >
+              {props?.items?.price
+                ? `Price: ${props?.items?.price}`
+                : 'Price: N/A'}
+            </p>
+          )}
 
-          <p
-            onClick={() =>
-              router.push(`/product/${props?.items?.Id}`)
-            }
-            className="card-1-label fw-bold fs-5 mb-4 mt-1"
-          >
-            {' '}
-            pirce -{props?.items?.price ? props?.items?.price : '$0.03'}
-            <br />
-           Discount - {props?.items?.discount ? props?.items?.discount : '$0.03'}
-          </p>
-          <div
-            onClick={() =>
-              router.push(`/product/${props?.items?.Id}`)
-            }
-          >
+          <div onClick={() => router.push(`/product/${props?.items?.Id}`)}>
             <small className="mb-0">
               Min. Order:{' '}
               {props?.items?.quantity ? props?.items?.quantity : '00'}{' '}
@@ -77,23 +88,9 @@ const ProductCard3 = (props: any) => {
             </small>
           </div>
 
-          {/* <a
-            type="button"
-            onClick={() =>
-              router.push(
-                '/product/f914a625-ae31-4006-935c-bf6109e07ef6/seller-id'
-              )
-            }
-            className="link-btn ms-0 link-card-search text-truncate mt-n1"
-          >
-            Garlico for Import and Export
-          </a> */}
-
           <div
             className="d-flex mt-3"
-            onClick={() =>
-              router.push(`/product/${props?.items?.Id}`)
-            }
+            onClick={() => router.push(`/product/${props?.items?.Id}`)}
           >
             <Star rating={props?.items?.rating} maxRating={5} />
             <ReactCountryFlag

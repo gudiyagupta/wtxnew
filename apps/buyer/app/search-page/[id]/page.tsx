@@ -1,6 +1,5 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import SearchProduct from 'apps/buyer/components/search-producet/search-product-variant';
 import ReactCountryFlag from 'react-country-flag';
 import 'primeicons/primeicons.css';
 import arrowDown from '../../../assets/arrow-down.png';
@@ -104,7 +103,7 @@ const SearchPage = (props: any) => {
   };
   useEffect(() => {
     getProductList();
-  }, [params, searchValue]);
+  }, [searchValue]);
   useEffect(() => {
     if (countrySearch === '') {
       setCountryData(countryArray);
@@ -315,18 +314,22 @@ const SearchPage = (props: any) => {
               <div className="row align-items-center">
                 <div className="col-4 p-0">
                   <input
-                    type="text"
+                    type="number"
                     id="minOrder"
                     className="form-control custom-input"
-                    name="sellerCountry"
+                    name="minOrder"
                     value={quantity}
                     placeholder="quantity"
                     onChange={(e) => {
-                      const maximum = Number(e.target.value);
+                      const quantity = Number(e.target.value);
                       setFilterValue({
                         ...filterValue,
-                        sellerCountry: e.target.value,
+                        minOrder: {
+                          minQuantity: quantity,
+                          unitType: unit,
+                        },
                       });
+                      setQuantity(quantity);
                     }}
                   />
                 </div>
@@ -406,51 +409,52 @@ const SearchPage = (props: any) => {
                     </div>
 
                     <div className="parent-country-div">
-                      { CountryData && CountryData?.map((country: any, index: number) => (
-                        <div className="form-check custom-check" key={index}>
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            id={country?.value}
-                            name={`${country?.name}`.toLowerCase()}
-                            onChange={(e) => {
-                              const isChecked = e.target.checked;
-                              const countryName = country?.name;
+                      {CountryData &&
+                        CountryData?.map((country: any, index: number) => (
+                          <div className="form-check custom-check" key={index}>
+                            <input
+                              className="form-check-input"
+                              type="checkbox"
+                              id={country?.value}
+                              name={`${country?.name}`.toLowerCase()}
+                              onChange={(e) => {
+                                const isChecked = e.target.checked;
+                                const countryName = country?.name;
 
-                              // Create a new array with the updated values
-                              const updatedSellerCountry = isChecked
-                                ? [...filterValue?.sellerCountry, countryName]
-                                : filterValue?.sellerCountry?.filter(
-                                    (name: string) => name !== countryName
-                                  );
+                                // Create a new array with the updated values
+                                const updatedSellerCountry = isChecked
+                                  ? [...filterValue?.sellerCountry, countryName]
+                                  : filterValue?.sellerCountry?.filter(
+                                      (name: string) => name !== countryName
+                                    );
 
-                              // Update the state with the new array
-                              setFilterValue({
-                                ...filterValue,
-                                sellerCountry: updatedSellerCountry,
-                              });
-                            }}
-                          />
-                          <label
-                            className="form-check-label"
-                            htmlFor="flexCheckDefault"
-                          >
-                            <div className="d-flex align-items-center">
-                              <ReactCountryFlag
-                                countryCode={country?.countryCode}
-                                svg
-                                style={{
-                                  width: '1.6em',
-                                  height: '1.6em',
-                                }}
-                              />
-                              <p className="checkbox-label1 mb-0 ms-3">
-                                {country?.name}
-                              </p>
-                            </div>
-                          </label>
-                        </div>
-                      ))}
+                                // Update the state with the new array
+                                setFilterValue({
+                                  ...filterValue,
+                                  sellerCountry: updatedSellerCountry,
+                                });
+                              }}
+                            />
+                            <label
+                              className="form-check-label"
+                              htmlFor="flexCheckDefault"
+                            >
+                              <div className="d-flex align-items-center">
+                                <ReactCountryFlag
+                                  countryCode={country?.countryCode}
+                                  svg
+                                  style={{
+                                    width: '1.6em',
+                                    height: '1.6em',
+                                  }}
+                                />
+                                <p className="checkbox-label1 mb-0 ms-3">
+                                  {country?.name}
+                                </p>
+                              </div>
+                            </label>
+                          </div>
+                        ))}
                     </div>
                   </div>
                 </div>
@@ -472,6 +476,11 @@ const SearchPage = (props: any) => {
                   minMax: undefined,
                   sellerCountry: [],
                 });
+                setQuantity('');
+                setMax('');
+                setMin('');
+                setUnit('');
+                SetCountrySearch('');
               }}
             >
               Reset
