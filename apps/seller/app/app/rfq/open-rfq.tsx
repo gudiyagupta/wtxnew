@@ -37,7 +37,7 @@ const OpenRFQ = (props: any) => {
       title_value: `${item?.id}`,
       subtitle1: `${item?.productName}`,
       subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: `${item?.quantity} Units`,
+      subtitle2_value: `${item?.quantity} ${item?.unit}`,
       items: [
         {
           key: 'RFQ Posted By: ',
@@ -59,7 +59,7 @@ const OpenRFQ = (props: any) => {
         },
         {
           key: 'RFQ Posted On',
-          value: moment(item.createdAt).format('DD/MM/YYYY'),
+          value: moment(item.createdAt).format('MM/DD/YYYY'),
         },
       ],
     }));

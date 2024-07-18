@@ -127,7 +127,7 @@ const RFQCard = (props: any) => {
                       {data?.subtitle3 ? data?.subtitle3 : 'Quantity Ordered:'}
                       {data?.subtitle3_value
                         ? data?.subtitle3_value
-                        : '1000Units'}
+                        : 'N/A'}
                     </>
                   )}
                 </p>
