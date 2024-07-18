@@ -251,7 +251,7 @@ const DashboardControl = () => {
                 </div>
                 {/* chart */}
                 <div className={`card-body`}>
-                  {PieDataResult?.dataSet?.length ? (
+                  {PieChartData ? (
                     <DoughnutChart
                       data={PieDataResult || []}
                       total={PieDataResult?.dataSet?.length}
