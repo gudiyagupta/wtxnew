@@ -107,6 +107,10 @@ query GetRFQViewDetail($input: GetRfqDetail!) {
         boxCount
         measurementUnit
       }
+        changeRequest {
+        message
+        read
+      }
         furtherNegotiationPossible
       estimatedDeliveryTime 
       expectedPrice

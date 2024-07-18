@@ -136,7 +136,7 @@ export default function RegisterControl() {
         localStorage.setItem("refreshToken", data?.buyerSignin?.refreshToken)
         localStorage.setItem("userId", data?.buyerSignin?.userId)
         if(data?.buyerSignin?.onboardedStatus)
-          {window.location.href = '/app/dashboard';}
+          {window.location.href = '/';}
         else
           window.location.href = '/onboarding';
         setLoading(false);
