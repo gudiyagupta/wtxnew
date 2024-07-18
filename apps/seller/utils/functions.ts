@@ -20,3 +20,12 @@ export const handleDownload = (url: any, name: any) => {
   link.click();
   document.body.removeChild(link);
 };
+
+export const openImageInNewTab = (url: any, ) => {
+  const link = document.createElement('a');
+  link.href = url;
+  link.target = '_blank';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};

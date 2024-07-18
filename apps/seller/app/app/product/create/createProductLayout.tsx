@@ -537,7 +537,7 @@ const CreateProductLayout = () => {
       sellerId: currentSellerId,
       productId: id,
     },
-    skip: !currentSellerId || !id
+    skip: !currentSellerId || !id,
   });
 
   const { data: productCategoryData } = useQuery(GET_PRODUCT_CATEGORY, {
@@ -546,14 +546,14 @@ const CreateProductLayout = () => {
     },
   });
 
-  const { data: productSubCategoryData } = useQuery(
-    GET_PRODUCT_SUB_CATEGORIES,
-    {
+  // api - get product subcategory
+  const { data: productSubCategoryData, refetch: refetchSubcategoryList } =
+    useQuery(GET_PRODUCT_SUB_CATEGORIES, {
       variables: {
-        // sellerId: currentSellerId?.userId,
+        categoryId: selectedCategory,
       },
-    }
-  );
+      skip: !selectedCategory,
+    });
 
   const { data: productStorageData } = useQuery(GET_STORAGE_DETAILS, {
     variables: {},
@@ -565,7 +565,7 @@ const CreateProductLayout = () => {
       variables: {
         sellerId: currentSellerId,
       },
-      skip: !currentSellerId
+      skip: !currentSellerId,
     }
   );
 
@@ -608,7 +608,7 @@ const CreateProductLayout = () => {
       setSelectedStorageType(productDetails?.attributes?.storageTypeId);
     }
   }, [getProductDetails]);
-  
+
   const getProductData = () => {
     showSpinner(true);
     try {
@@ -729,6 +729,12 @@ const CreateProductLayout = () => {
     return `${today.getFullYear()}-${month}-${day}`;
   };
 
+  // function to handle get subcategory based on category id
+  const handleGetSubCategoryList = (categoryId: string) => {
+    setSelectedCategory(categoryId);
+    if (selectedCategory) refetchSubcategoryList();
+  };
+
   return (
     <>
       <Spinner show={spinner}>
@@ -783,8 +789,7 @@ const CreateProductLayout = () => {
                                       productName: inputValue,
                                     }));
                                   }
-                                }
-                              }
+                                }}
                               />
                               {errors.productName && touched.productName && (
                                 <p className="text-danger">
@@ -808,6 +813,7 @@ const CreateProductLayout = () => {
                                       ...prev,
                                       category: e.target.value,
                                     }));
+                                    handleGetSubCategoryList(e.target.value);
                                   }}
                                   // defaultValue={getProductDetails?.getProductDetailsById?.data?.productCategoryName}
                                   // selected={selectedCategory}
@@ -857,15 +863,18 @@ const CreateProductLayout = () => {
                                     <option value="">Select subcategory</option>
                                   )}
 
-                                  {subCategoryList?.map((item, index) => (
-                                    <option
-                                      value={item.id}
-                                      key={index}
-                                      selected={item.id === selectedSubCategory}
-                                    >
-                                      {item.name ? item.name : ''}
-                                    </option>
-                                  ))}
+                                  {subCategoryList &&
+                                    subCategoryList?.map((item, index) => (
+                                      <option
+                                        value={item.id}
+                                        key={index}
+                                        selected={
+                                          item.id === selectedSubCategory
+                                        }
+                                      >
+                                        {item.name ? item.name : ''}
+                                      </option>
+                                    ))}
                                 </select>
 
                                 {errors.subCategory && touched.subCategory && (
@@ -1138,7 +1147,9 @@ const CreateProductLayout = () => {
                                     const inputValue = e.target.value;
                                     // Check if the input is not negative
                                     if (
-                                      inputValue === '' || (parseInt(inputValue) >= 1 && parseInt(inputValue) <= 9999999999)
+                                      inputValue === '' ||
+                                      (parseInt(inputValue) >= 1 &&
+                                        parseInt(inputValue) <= 9999999999)
                                     ) {
                                       setFormData((prev: any) => ({
                                         ...prev,

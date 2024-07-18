@@ -25,6 +25,7 @@ import trash from '../../../../assets/trash.png';
 import { OPEN_RFQ_SEND_QUOTE_FORM } from '../../../../graphql/mutation/rfq';
 import { GET_OPEN_RFQ_LIST } from '../../../../graphql/queries/rfq';
 import openRfqFormValidation from '../../../../validations/openRfqFormValidation';
+import { openImageInNewTab } from 'apps/seller/utils/functions';
 
 interface Product {
   productName: string;
@@ -224,7 +225,7 @@ const RfqOpenSendQuote = (props: any) => {
     variables: {
       sellerId: currentSeller,
     },
-    skip: !currentSeller
+    skip: !currentSeller,
   });
 
   const productListData = data?.getProductsBySellerId?.data;
@@ -265,7 +266,7 @@ const RfqOpenSendQuote = (props: any) => {
 
       const input: any = {
         subCategoryId: selectedSubCategoryId,
-        productQuotePrice: parseInt(formData.productQuotePrice),
+        productQuotePrice: parseFloat(formData.productQuotePrice).toFixed(2),
         productId: productId,
         overallPrice: parseInt(formData.estimatedInvoiceAmount),
         furtherNegotiationPossible:
@@ -320,7 +321,7 @@ const RfqOpenSendQuote = (props: any) => {
         sellerId: currentSeller,
         productId: productId,
       },
-      skip: !currentSeller || !productId
+      skip: !currentSeller || !productId,
     }
   );
 
@@ -329,7 +330,7 @@ const RfqOpenSendQuote = (props: any) => {
       sellerId: currentSeller,
       productId: productId,
     },
-    skip: !currentSeller || !productId
+    skip: !currentSeller || !productId,
   });
 
   const { data: subCategoryData } = useQuery(GET_PRODUCT_SUB_CATEGORIES, {
@@ -337,7 +338,7 @@ const RfqOpenSendQuote = (props: any) => {
       sellerId: currentSeller,
       productId: productId,
     },
-    skip: !currentSeller || !productId
+    skip: !currentSeller || !productId,
   });
 
   const { data: farmData } = useQuery(GET_FARM_DETAILS, {
@@ -345,7 +346,7 @@ const RfqOpenSendQuote = (props: any) => {
       sellerId: currentSeller,
       productId: productId,
     },
-    skip: !currentSeller
+    skip: !currentSeller,
   });
 
   useEffect(() => {
@@ -372,8 +373,8 @@ const RfqOpenSendQuote = (props: any) => {
         setSelectedProduct(res?.id);
         setSelectedCategory(matchedCategory?.name);
         setSelectedSubCategory(matchedSubCategory?.name);
-        setSelectedSubCategoryId(matchedSubCategory?.id)
-        setSelectedCategoryId(matchedCategory?.id)
+        setSelectedSubCategoryId(matchedSubCategory?.id);
+        setSelectedCategoryId(matchedCategory?.id);
         setFormData({
           ...formData,
           product: res?.id,
@@ -395,15 +396,6 @@ const RfqOpenSendQuote = (props: any) => {
     } finally {
       setShowSpinner(false);
     }
-  };
-
-  const handleDownload = (url: any, name: any) => {
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = name;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
   };
 
   return (
@@ -516,49 +508,45 @@ const RfqOpenSendQuote = (props: any) => {
                             {attachments?.map((item, index) => (
                               <div
                                 key={index}
-                                className="col-lg-3 col-md-4 d-flex mt-2  col-9"
+                                className="col-lg-3 col-md-4 d-flex mt-2  col-9 cursor-pointer"
+                                onClick={() => openImageInNewTab(item?.url)}
                               >
-                                <div className='d-flex'>
-                                  
-                                {item?.type === 'type' ? (
-                                  <img
-                                    src={galleryBlack.src}
-                                    className="rfq_images"
-                                    alt="gallery"
-                                  />
-                                ) : item?.type === 'pdf' ? (
-                                  <img
-                                    src={pdfPic.src}
-                                    className="rfq_images"
-                                    alt="gallery"
-                                  />
-                                ) : item?.type === 'article' ? (
-                                  <img
-                                    src={article.src}
-                                    className="rfq_images"
-                                    alt="gallery"
-                                  />
-                                ) : (
-                                  <img
-                                    src={galleryBlack.src}
-                                    className="rfq_images"
-                                    alt="gallery"
-                                  />
-                                )}
-
+                                <div className="d-flex">
+                                  {item?.type === 'type' ? (
+                                    <img
+                                      src={galleryBlack.src}
+                                      className="rfq_images"
+                                      alt="gallery"
+                                    />
+                                  ) : item?.type === 'pdf' ? (
+                                    <img
+                                      src={pdfPic.src}
+                                      className="rfq_images"
+                                      alt="gallery"
+                                    />
+                                  ) : item?.type === 'article' ? (
+                                    <img
+                                      src={article.src}
+                                      className="rfq_images"
+                                      alt="gallery"
+                                    />
+                                  ) : (
+                                    <img
+                                      src={galleryBlack.src}
+                                      className="rfq_images"
+                                      alt="gallery"
+                                    />
+                                  )}
                                 </div>
-                                <div className='d-flex justify-content-between'>
-                                <p className="mb-0 ms-2 me-8 product_info">
-                                  {item?.name}
-                                </p>
-                                <img
-                                  src={download.src}
-                                  className="rfq_images cursor-pointer"
-                                  alt="gallery"
-                                  onClick={() =>
-                                    handleDownload(item?.url, item?.name)
-                                  }
-                                />
+                                <div className="d-flex justify-content-between">
+                                  <p className="mb-0 ms-2 me-8 product_info">
+                                    {item?.name}
+                                  </p>
+                                  <img
+                                    src={download.src}
+                                    className="rfq_images "
+                                    alt="gallery"
+                                  />
                                 </div>
                               </div>
                             ))}
@@ -610,7 +598,6 @@ const RfqOpenSendQuote = (props: any) => {
                               </p>
                             </div>
                           </div>
-                         
                         </div>
                         <div className="col-12 col-md-6 col-lg-5">
                           <div className="row">
@@ -643,7 +630,11 @@ const RfqOpenSendQuote = (props: any) => {
                               <p className="tit-8">Avg orders/year</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">{rfqDetails?.quantity ? rfqDetails?.quantity : 'N/A'}</p>
+                              <p className="tit-2-a">
+                                {rfqDetails?.quantity
+                                  ? rfqDetails?.quantity
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                         </div>
@@ -756,14 +747,7 @@ const RfqOpenSendQuote = (props: any) => {
                                       id="productQuotePrice"
                                       className="form-control custom-input"
                                       name="productQuotePrice"
-                                      onKeyDown={(event) => {
-                                        if (
-                                          event.key == '.' ||
-                                          event.key === '-'
-                                        ) {
-                                          event.preventDefault();
-                                        }
-                                      }}
+                                      min={0}
                                       value={formData?.productQuotePrice}
                                       onChange={(e) => {
                                         setFormData((prev: any) => ({
@@ -790,13 +774,17 @@ const RfqOpenSendQuote = (props: any) => {
                                       id="estimatedPreparationTime"
                                       className="form-control custom-input"
                                       name="estimatedPreparationTime"
+                                      min={0}
+                                      max={999}
                                       value={formData?.estimatedPreparationTime}
                                       onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          estimatedPreparationTime:
-                                            e.target.value,
-                                        }));
+                                        if (e?.target?.value?.length <= 3) {
+                                          setFormData((prev: any) => ({
+                                            ...prev,
+                                            estimatedPreparationTime:
+                                              e.target.value,
+                                          }));
+                                        }
                                       }}
                                     />
                                     {errors.estimatedPreparationTime &&
@@ -1021,9 +1009,19 @@ const RfqOpenSendQuote = (props: any) => {
                                                   id="length"
                                                   className="form-control "
                                                   placeholder="L"
+                                                  min={0}
+                                                  step={1}
                                                   value={
                                                     packageItem.dimension.length
                                                   }
+                                                  onKeyDown={(event) => {
+                                                    if (
+                                                      event.key == '.' ||
+                                                      event.key === '-'
+                                                    ) {
+                                                      event.preventDefault();
+                                                    }
+                                                  }}
                                                   onChange={(e) =>
                                                     handleDimensionChange(
                                                       index,
@@ -1044,7 +1042,17 @@ const RfqOpenSendQuote = (props: any) => {
                                                   type="number"
                                                   id="width"
                                                   className="form-control"
+                                                  min={0}
+                                                  step={1}
                                                   placeholder="W"
+                                                  onKeyDown={(event) => {
+                                                    if (
+                                                      event.key == '.' ||
+                                                      event.key === '-'
+                                                    ) {
+                                                      event.preventDefault();
+                                                    }
+                                                  }}
                                                   onChange={(e) =>
                                                     handleDimensionChange(
                                                       index,
@@ -1066,6 +1074,16 @@ const RfqOpenSendQuote = (props: any) => {
                                                   id="height"
                                                   className="form-control"
                                                   placeholder="H"
+                                                  min={0}
+                                                  step={1}
+                                                  onKeyDown={(event) => {
+                                                    if (
+                                                      event.key == '.' ||
+                                                      event.key === '-'
+                                                    ) {
+                                                      event.preventDefault();
+                                                    }
+                                                  }}
                                                   onChange={(e) =>
                                                     handleDimensionChange(
                                                       index,
@@ -1122,11 +1140,13 @@ const RfqOpenSendQuote = (props: any) => {
                                                 <input
                                                   type="number"
                                                   id="weight"
+                                                  min={0}
                                                   className="form-control me-2 w-50"
                                                   placeholder=""
                                                   value={
                                                     packageItem.weight.noOfboxes
                                                   }
+                                                  
                                                   onChange={(e) =>
                                                     handleWeightChange(
                                                       index,
@@ -1170,6 +1190,8 @@ const RfqOpenSendQuote = (props: any) => {
                                                 </select>
                                               </div>
                                             </div>
+                                            
+                                            {/* # No. of Boxes */}
                                             <div className="col-lg-6">
                                               <label
                                                 htmlFor="boxes"
@@ -1181,9 +1203,19 @@ const RfqOpenSendQuote = (props: any) => {
                                                 type="number"
                                                 id="boxes"
                                                 className="form-control"
+                                                min={0}
+                                                step={1}
                                                 value={
                                                   packageItem.numberOfBoxes
                                                 }
+                                                onKeyDown={(event) => {
+                                                  if (
+                                                    event.key == '.' ||
+                                                    event.key === '-'
+                                                  ) {
+                                                    event.preventDefault();
+                                                  }
+                                                }}
                                                 onChange={(e) =>
                                                   handleNumberOfBoxesChange(
                                                     index,
