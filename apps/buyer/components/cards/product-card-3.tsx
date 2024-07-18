@@ -51,9 +51,7 @@ const ProductCard3 = (props: any) => {
 
         <div className="card-body mt-2">
           <p
-            onClick={() =>
-              router.push('/product/f914a625-ae31-4006-935c-bf6109e07ef6')
-            }
+          onClick={() => router.push(`/product/${props?.items?.Id}`)}
             className="w-100 multiline-truncate text-left text-title-card"
           >
             {props?.items?.title ? props?.items?.title : ''}
