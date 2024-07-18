@@ -39,8 +39,8 @@ const RejectedRfq = (props: any) => {
       subtitle2: 'Quantity Ordered: ',
       subtitle2_value: `${item.quantity} ${item.unit}`,
       subtitle3: 'Amount:',
-      subtitle3_value: item.productUnitPrice
-        ? ` $${item.productUnitPrice}`
+      subtitle3_value: item.overallPrice
+        ? ` $${item.overallPrice}`
         : ' N/A',
       items: [
         {
