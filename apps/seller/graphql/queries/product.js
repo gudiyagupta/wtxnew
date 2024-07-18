@@ -68,21 +68,21 @@ export const GET_PRODUCT_CATEGORY = gql`
 `;
 
 export const GET_PRODUCT_SUB_CATEGORIES = gql`
-  query ListProductSubCategories {
-    listProductSubCategories {
-      data {
-        active
-        createdAt
-        id
-        image
-        name
-        productCategoryId
-        updatedAt
-      }
-      message
-      success
+query listProductSubCategories($categoryId: ID) {
+  listProductSubCategories(categoryId: $categoryId) {
+    data {
+      id
+      active
+      createdAt
+      image
+      name
+      productCategoryId
+      updatedAt 
     }
+    message
+    success
   }
+}
 `;
 
 export const GET_STORAGE_DETAILS = gql`
