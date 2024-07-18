@@ -25,6 +25,8 @@ import trash from '../../../../assets/trash.png';
 import { OPEN_RFQ_SEND_QUOTE_FORM } from '../../../../graphql/mutation/rfq';
 import { GET_OPEN_RFQ_LIST } from '../../../../graphql/queries/rfq';
 import openRfqFormValidation from '../../../../validations/openRfqFormValidation';
+import { openImageInNewTab } from 'apps/seller/utils/functions';
+
 
 interface Product {
   productName: string;
@@ -224,7 +226,7 @@ const RfqOpenSendQuote = (props: any) => {
     variables: {
       sellerId: currentSeller,
     },
-    skip: !currentSeller
+    skip: !currentSeller,
   });
 
   const productListData = data?.getProductsBySellerId?.data;
@@ -320,7 +322,7 @@ const RfqOpenSendQuote = (props: any) => {
         sellerId: currentSeller,
         productId: productId,
       },
-      skip: !currentSeller || !productId
+      skip: !currentSeller || !productId,
     }
   );
 
@@ -329,7 +331,7 @@ const RfqOpenSendQuote = (props: any) => {
       sellerId: currentSeller,
       productId: productId,
     },
-    skip: !currentSeller || !productId
+    skip: !currentSeller || !productId,
   });
 
   const { data: subCategoryData } = useQuery(GET_PRODUCT_SUB_CATEGORIES, {
@@ -337,7 +339,7 @@ const RfqOpenSendQuote = (props: any) => {
       sellerId: currentSeller,
       productId: productId,
     },
-    skip: !currentSeller || !productId
+    skip: !currentSeller || !productId,
   });
 
   const { data: farmData } = useQuery(GET_FARM_DETAILS, {
@@ -345,7 +347,7 @@ const RfqOpenSendQuote = (props: any) => {
       sellerId: currentSeller,
       productId: productId,
     },
-    skip: !currentSeller
+    skip: !currentSeller,
   });
 
   useEffect(() => {
@@ -372,8 +374,8 @@ const RfqOpenSendQuote = (props: any) => {
         setSelectedProduct(res?.id);
         setSelectedCategory(matchedCategory?.name);
         setSelectedSubCategory(matchedSubCategory?.name);
-        setSelectedSubCategoryId(matchedSubCategory?.id)
-        setSelectedCategoryId(matchedCategory?.id)
+        setSelectedSubCategoryId(matchedSubCategory?.id);
+        setSelectedCategoryId(matchedCategory?.id);
         setFormData({
           ...formData,
           product: res?.id,
@@ -397,14 +399,7 @@ const RfqOpenSendQuote = (props: any) => {
     }
   };
 
-  const handleDownload = (url: any, name: any) => {
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = name;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+  
 
   return (
     <section className="">
@@ -516,49 +511,47 @@ const RfqOpenSendQuote = (props: any) => {
                             {attachments?.map((item, index) => (
                               <div
                                 key={index}
-                                className="col-lg-3 col-md-4 d-flex mt-2  col-9"
+                                className="col-lg-3 col-md-4 d-flex mt-2  col-9 cursor-pointer"
+                                onClick={() =>
+                                  openImageInNewTab(item?.url, )
+                                }
                               >
-                                <div className='d-flex'>
-                                  
-                                {item?.type === 'type' ? (
-                                  <img
-                                    src={galleryBlack.src}
-                                    className="rfq_images"
-                                    alt="gallery"
-                                  />
-                                ) : item?.type === 'pdf' ? (
-                                  <img
-                                    src={pdfPic.src}
-                                    className="rfq_images"
-                                    alt="gallery"
-                                  />
-                                ) : item?.type === 'article' ? (
-                                  <img
-                                    src={article.src}
-                                    className="rfq_images"
-                                    alt="gallery"
-                                  />
-                                ) : (
-                                  <img
-                                    src={galleryBlack.src}
-                                    className="rfq_images"
-                                    alt="gallery"
-                                  />
-                                )}
-
+                                <div className="d-flex">
+                                  {item?.type === 'type' ? (
+                                    <img
+                                      src={galleryBlack.src}
+                                      className="rfq_images"
+                                      alt="gallery"
+                                    />
+                                  ) : item?.type === 'pdf' ? (
+                                    <img
+                                      src={pdfPic.src}
+                                      className="rfq_images"
+                                      alt="gallery"
+                                    />
+                                  ) : item?.type === 'article' ? (
+                                    <img
+                                      src={article.src}
+                                      className="rfq_images"
+                                      alt="gallery"
+                                    />
+                                  ) : (
+                                    <img
+                                      src={galleryBlack.src}
+                                      className="rfq_images"
+                                      alt="gallery"
+                                    />
+                                  )}
                                 </div>
-                                <div className='d-flex justify-content-between'>
-                                <p className="mb-0 ms-2 me-8 product_info">
-                                  {item?.name}
-                                </p>
-                                <img
-                                  src={download.src}
-                                  className="rfq_images cursor-pointer"
-                                  alt="gallery"
-                                  onClick={() =>
-                                    handleDownload(item?.url, item?.name)
-                                  }
-                                />
+                                <div className="d-flex justify-content-between">
+                                  <p className="mb-0 ms-2 me-8 product_info">
+                                    {item?.name}
+                                  </p>
+                                  <img
+                                    src={download.src}
+                                    className="rfq_images "
+                                    alt="gallery"
+                                  />
                                 </div>
                               </div>
                             ))}
@@ -610,7 +603,6 @@ const RfqOpenSendQuote = (props: any) => {
                               </p>
                             </div>
                           </div>
-                         
                         </div>
                         <div className="col-12 col-md-6 col-lg-5">
                           <div className="row">
@@ -643,7 +635,11 @@ const RfqOpenSendQuote = (props: any) => {
                               <p className="tit-8">Avg orders/year</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">{rfqDetails?.quantity ? rfqDetails?.quantity : 'N/A'}</p>
+                              <p className="tit-2-a">
+                                {rfqDetails?.quantity
+                                  ? rfqDetails?.quantity
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                         </div>
