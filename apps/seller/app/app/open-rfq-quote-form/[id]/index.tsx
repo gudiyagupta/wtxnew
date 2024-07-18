@@ -27,7 +27,6 @@ import { GET_OPEN_RFQ_LIST } from '../../../../graphql/queries/rfq';
 import openRfqFormValidation from '../../../../validations/openRfqFormValidation';
 import { openImageInNewTab } from 'apps/seller/utils/functions';
 
-
 interface Product {
   productName: string;
   id: string;
@@ -267,7 +266,7 @@ const RfqOpenSendQuote = (props: any) => {
 
       const input: any = {
         subCategoryId: selectedSubCategoryId,
-        productQuotePrice: parseInt(formData.productQuotePrice),
+        productQuotePrice: parseFloat(formData.productQuotePrice).toFixed(2),
         productId: productId,
         overallPrice: parseInt(formData.estimatedInvoiceAmount),
         furtherNegotiationPossible:
@@ -399,8 +398,6 @@ const RfqOpenSendQuote = (props: any) => {
     }
   };
 
-  
-
   return (
     <section className="">
       <div className="container">
@@ -512,9 +509,7 @@ const RfqOpenSendQuote = (props: any) => {
                               <div
                                 key={index}
                                 className="col-lg-3 col-md-4 d-flex mt-2  col-9 cursor-pointer"
-                                onClick={() =>
-                                  openImageInNewTab(item?.url, )
-                                }
+                                onClick={() => openImageInNewTab(item?.url)}
                               >
                                 <div className="d-flex">
                                   {item?.type === 'type' ? (
@@ -752,14 +747,7 @@ const RfqOpenSendQuote = (props: any) => {
                                       id="productQuotePrice"
                                       className="form-control custom-input"
                                       name="productQuotePrice"
-                                      onKeyDown={(event) => {
-                                        if (
-                                          event.key == '.' ||
-                                          event.key === '-'
-                                        ) {
-                                          event.preventDefault();
-                                        }
-                                      }}
+                                      min={0}
                                       value={formData?.productQuotePrice}
                                       onChange={(e) => {
                                         setFormData((prev: any) => ({
@@ -786,13 +774,17 @@ const RfqOpenSendQuote = (props: any) => {
                                       id="estimatedPreparationTime"
                                       className="form-control custom-input"
                                       name="estimatedPreparationTime"
+                                      min={0}
+                                      max={999}
                                       value={formData?.estimatedPreparationTime}
                                       onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          estimatedPreparationTime:
-                                            e.target.value,
-                                        }));
+                                        if (e?.target?.value?.length <= 3) {
+                                          setFormData((prev: any) => ({
+                                            ...prev,
+                                            estimatedPreparationTime:
+                                              e.target.value,
+                                          }));
+                                        }
                                       }}
                                     />
                                     {errors.estimatedPreparationTime &&
