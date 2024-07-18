@@ -236,12 +236,15 @@ const RFQDetails = (props: any) => {
                   <p className="m-0 add_package_div_css me-3">
                     Current Bid: {data?.getRfqViewDetail?.data?.currentBids}
                   </p>
-                  <button
+                  {
+                    data?.getRfqViewDetail?.data?.changeRequest!==null &&  <button
                     className="btn-assign btn-sm me-3"
                     onClick={() => setEdit(true)}
                   >
                     Update Quote
                   </button>
+                  }
+                 
                   <button
                     className="add-vehicle-update-btn btn-sm"
                     onClick={handleNavToMessage}
