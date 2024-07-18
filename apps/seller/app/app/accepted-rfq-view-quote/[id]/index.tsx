@@ -604,7 +604,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                   id="description"
                                   className="form-control custom-input"
                                   name="description"
-                                  value={formData?.productQuotePrice}
+                                  value={(parseFloat(formData?.productQuotePrice)).toFixed(2)}
                                   disabled
                                 />
                               </div>
@@ -619,7 +619,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                   id="description"
                                   className="form-control custom-input"
                                   name="description"
-                                  value={formData?.estimatedInvoiceAmount}
+                                  value={(parseFloat(formData?.estimatedInvoiceAmount)).toFixed(2)}
                                   disabled
                                 />
                               </div>
