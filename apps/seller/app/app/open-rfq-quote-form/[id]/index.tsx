@@ -1009,9 +1009,19 @@ const RfqOpenSendQuote = (props: any) => {
                                                   id="length"
                                                   className="form-control "
                                                   placeholder="L"
+                                                  min={0}
+                                                  step={1}
                                                   value={
                                                     packageItem.dimension.length
                                                   }
+                                                  onKeyDown={(event) => {
+                                                    if (
+                                                      event.key == '.' ||
+                                                      event.key === '-'
+                                                    ) {
+                                                      event.preventDefault();
+                                                    }
+                                                  }}
                                                   onChange={(e) =>
                                                     handleDimensionChange(
                                                       index,
@@ -1032,7 +1042,17 @@ const RfqOpenSendQuote = (props: any) => {
                                                   type="number"
                                                   id="width"
                                                   className="form-control"
+                                                  min={0}
+                                                  step={1}
                                                   placeholder="W"
+                                                  onKeyDown={(event) => {
+                                                    if (
+                                                      event.key == '.' ||
+                                                      event.key === '-'
+                                                    ) {
+                                                      event.preventDefault();
+                                                    }
+                                                  }}
                                                   onChange={(e) =>
                                                     handleDimensionChange(
                                                       index,
@@ -1054,6 +1074,16 @@ const RfqOpenSendQuote = (props: any) => {
                                                   id="height"
                                                   className="form-control"
                                                   placeholder="H"
+                                                  min={0}
+                                                  step={1}
+                                                  onKeyDown={(event) => {
+                                                    if (
+                                                      event.key == '.' ||
+                                                      event.key === '-'
+                                                    ) {
+                                                      event.preventDefault();
+                                                    }
+                                                  }}
                                                   onChange={(e) =>
                                                     handleDimensionChange(
                                                       index,
@@ -1110,11 +1140,13 @@ const RfqOpenSendQuote = (props: any) => {
                                                 <input
                                                   type="number"
                                                   id="weight"
+                                                  min={0}
                                                   className="form-control me-2 w-50"
                                                   placeholder=""
                                                   value={
                                                     packageItem.weight.noOfboxes
                                                   }
+                                                  
                                                   onChange={(e) =>
                                                     handleWeightChange(
                                                       index,
@@ -1158,6 +1190,8 @@ const RfqOpenSendQuote = (props: any) => {
                                                 </select>
                                               </div>
                                             </div>
+                                            
+                                            {/* # No. of Boxes */}
                                             <div className="col-lg-6">
                                               <label
                                                 htmlFor="boxes"
@@ -1169,9 +1203,19 @@ const RfqOpenSendQuote = (props: any) => {
                                                 type="number"
                                                 id="boxes"
                                                 className="form-control"
+                                                min={0}
+                                                step={1}
                                                 value={
                                                   packageItem.numberOfBoxes
                                                 }
+                                                onKeyDown={(event) => {
+                                                  if (
+                                                    event.key == '.' ||
+                                                    event.key === '-'
+                                                  ) {
+                                                    event.preventDefault();
+                                                  }
+                                                }}
                                                 onChange={(e) =>
                                                   handleNumberOfBoxesChange(
                                                     index,
