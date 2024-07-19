@@ -24,7 +24,9 @@ import {
 import { useMutation, useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import toast from 'react-hot-toast';
+import Stepper from 'apps/buyer/components/stepper/stepper';
 const TrackOrder = () => {
+  Chart.register(CategoryScale);
   const router = useRouter();
   const [latitude, setlatitude] = useState(0);
   const [longitude, setlongitude] = useState(0);
@@ -33,6 +35,7 @@ const TrackOrder = () => {
   const [maxcData, setMaxcData] = useState('');
   const [minData, setMinData] = useState('');
   const [MinTemp, setMinTemp] = useState('');
+  const NUMBER_OF_STEPS = 7;
   const [isloading, setisloading] = useState<boolean>(false);
   Chart.register(CategoryScale);
   const [setAlert] = useMutation(SET_TEMPERATURE_ALERT);
@@ -45,17 +48,28 @@ const TrackOrder = () => {
 
   console.log('TrackOrderDetail', TrackOrderDetail);
   const data = {
-    labels: labels,
+    labels:
+      TrackOrderDetail?.liveTemperature?.length > 0
+        ? TrackOrderDetail?.liveTemperature?.map((item: any) => {
+            return moment(item?.timeStamp).format('DD/MM/YYYY HH:MM');
+          })
+        : ['15Jul 2024 0h', '15Jul 2024 0h', '15Jul 2024 0h'],
     datasets: [
       {
         label: '', // Empty string to remove the label
         backgroundColor: 'rgba(76, 223, 232, 1)',
         borderColor: 'rgba(76, 223, 232, 1)',
 
-        data: [10, 18, 15, 20, 38, 27, 30, 40],
+        data:
+          TrackOrderDetail?.liveTemperature?.length > 0
+            ? TrackOrderDetail?.liveTemperature?.map((item: any) => {
+                return +item?.temp?.split(' ')[0];
+              })
+            : [12, 26, 72, 11],
       },
     ],
   };
+
   const mapContainerStyle = {
     width: '280px',
     height: '340px',
@@ -73,39 +87,65 @@ const TrackOrder = () => {
     return <div>Error loading maps</div>;
   }
   useEffect(() => {
+    if (TrackOrderDetail?.liveLocation?.length) {
+      setlatitude(
+        TrackOrderDetail?.liveLocation?.[
+          TrackOrderDetail?.liveLocation?.length + 1
+        ]?.lan
+      );
+      setlongitude(
+        TrackOrderDetail?.liveLocation?.[
+          TrackOrderDetail?.liveLocation?.length + 1
+        ]?.lat
+      );
+      if (TrackOrderDetail?.liveTemperature?.length > 0) {
+        const tempData = TrackOrderDetail?.liveTemperature.map((item: any) => {
+          return +item.temp?.split(' ')[0];
+        });
+        const min: any = Math.min(...tempData);
+        const max: any = Math.max(...tempData);
+
+        setMaxTemp(max);
+        setMinTemp(min);
+  
+      }
+    }
+  }, [TrackOrderDetail]);
+  useEffect(() => {
     if (TrackOrderDetail) {
-      setlatitude(TrackOrderDetail?.liveLocation?.[0]?.lat);
-      setlongitude(TrackOrderDetail?.liveLocation?.[0]?.lan);
       setMaxcData(TrackOrderDetail?.maxTemp);
       setMinData(TrackOrderDetail?.minTemp);
     }
   }, [TrackOrderDetail]);
   const getOrderStatus = () => {
-    switch (TrackOrderDetail?.orderStatus) {
-      case 'OPEN':
-        return { name: 'Open', class: 'status_open' };
-      case 'READY_FOR_PICKUP_SELLER':
-        return { name: 'Ready for pickup', class: 'status_pickup' };
-      case 'IN_TRANSIT':
-        return { name: 'In Transit', class: 'status_transnit' };
-      case 'PROCESSING':
-        return { name: 'Processing', class: 'status_open' };
-      case 'READY_FOR_PICKUP_PPD':
-        return { name: 'Ready for pickup', class: 'status_pickup' };
-      case 'DELIVERED':
-        return { name: 'Delivered', class: 'status_delivered' };
-      case 'RETURNED':
-        return { name: 'Returned', class: 'status_returned' };
-      case 'CANCELLED':
-        return { name: 'Cancelled', class: 'status_returned' };
-      default:
-        return;
-    }
-  };
+ 
+  switch (TrackOrderDetail?.orderStatus) {
+    case 'OPEN':
+      return { name: 'Open', class: 'status_open' };
+    case 'READY_FOR_PICKUP_SELLER':
+      return { name: 'Ready for pickup', class: 'status_pickup' };
+    case 'IN_TRANSIT_PPD':
+      return { name: 'In Transit PPD', class: 'status_transnit' };
+    case 'IN_TRANSIT':
+      return { name: 'In Transit', class: 'status_transnit' };
+    case 'PROCESSING':
+      return { name: 'Processing', class: 'status_open' };
+    case 'READY_FOR_PICKUP_PPD':
+      return { name: 'Ready for pickup', class: 'status_pickup' };
+    case 'DELIVERED':
+      return { name: 'Delivered', class: 'status_delivered' };
+    case 'RETURNED':
+      return { name: 'Returned', class: 'status_returned' };
+    case 'CANCELLED':
+      return { name: 'Cancelled', class: 'status_returned' };
+    default:
+      return;
+  }
+  }
   const SetAlertHandler = async () => {
     setisloading(true);
     try {
-      const { data } = await setAlert({
+      const { data } = await setAlert({ 
         variables: {
           input: {
             maxTemp: MaxTemp === '' ? maxcData : Number(MaxTemp),
@@ -151,11 +191,22 @@ const TrackOrder = () => {
                 Order Status: {getOrderStatus()?.name}
               </p>
               <p className="mb-1 purchase-title f-18">
-                Estimated Delivery: {TrackOrderDetail?.estimatedDeliveryDate}
+                Estimated Delivery:   {TrackOrderDetail?.estimatedDeliveryDate
+                  ? moment(TrackOrderDetail?.estimatedDeliveryDate).format(
+                      'DD/MM/YYYY'
+                    )
+                  : 'N/A'}
               </p>
             </div>
+            <div className="custom-stepper">
+              <Stepper
+                currentStep={TrackOrderDetail?.changeLog?.length - 1}
+                numberOfSteps={NUMBER_OF_STEPS}
+                data={TrackOrderDetail?.changeLog || []}
+              />
+            </div>
 
-            <ol className="stepper mt-10 ">
+            {/* <ol className="stepper mt-10 ">
               {TrackOrderDetail?.changeLog?.map((step: any) => (
                 <li key={step.userId} className="active">
                   <p className="tb-title f-16">{step.orderStatus}</p>
@@ -166,7 +217,7 @@ const TrackOrder = () => {
                   )}
                 </li>
               ))}
-            </ol>
+            </ol> */}
           </div>
           <div className="graph-map-card">
             <div className="row">
@@ -249,15 +300,15 @@ const TrackOrder = () => {
                 <div className="row text-center mt-2 px-2">
                   <div className="col-4 border">
                     <p className="track-title">Cargo alert</p>
-                    <h5 className="mt-4">{TrackOrderDetail?.alertCount}</h5>
+                    <h5 className="mt-4">{TrackOrderDetail?.alertCount||"0"}</h5>
                   </div>
                   <div className="col-4 border">
                     <p className="track-title">Cargo temperature (max)</p>
-                    <h5 className="mt-4">{TrackOrderDetail?.maxTemp}&deg;C</h5>
+                    <h5 className="mt-4">{TrackOrderDetail?.maxTemp||"0"}&deg;C</h5>
                   </div>
                   <div className="col-4 border">
                     <p className="track-title">Cargo temperature (min)</p>
-                    <h5 className="mt-4">{TrackOrderDetail?.minTemp}&deg;C</h5>
+                    <h5 className="mt-4">{TrackOrderDetail?.minTemp||"0"}&deg;C</h5>
                   </div>
                 </div>
               </div>
@@ -276,10 +327,6 @@ const TrackOrder = () => {
                       <span>Cargo Temperature</span>
                       <span></span>
                     </th>
-                    {/* <th>
-                      <span>Temperature Threshold</span>
-                      <span></span>
-                    </th> */}
                     <th>
                       <span>Cargo Alert</span>
                       <span></span>
@@ -297,7 +344,7 @@ const TrackOrder = () => {
                                   ?.unix(product?.timeStamp)
                                   ?.format('YY/MM/DD HH:mm')}
                               </td>
-                              <td>{product?.temp}℃ </td>
+                              <td>{product?.temp} </td>
                               {/* <td>{product?.threshold}</td> */}
                               <td>
                                 <img

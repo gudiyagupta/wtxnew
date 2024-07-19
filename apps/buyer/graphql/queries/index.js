@@ -2029,6 +2029,8 @@ export const GET_BUYER_TRACK_ORDER = gql`
       data {
         orderStatus
         estimatedDeliveryDate
+        integrityTracker
+        isPPD
         changeLog {
           userId
           message
