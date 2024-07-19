@@ -70,7 +70,7 @@ const RejectedRfq = (props: any) => {
         },
         {
           key: 'RFQ Posted On',
-          value: formatDate(item.createdAt,'MM/DD/YYYY'),
+          value: item.createdAt ? formatDate(item.createdAt,'MM/DD/YYYY') : "N/A",
         },
         {
           key: 'RFQ Rejected On',
