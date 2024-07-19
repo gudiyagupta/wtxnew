@@ -375,6 +375,10 @@ query getProductByQuoteID($rfqId: ID!, $status: Status) {
     data {
       subCategoryName
       subCategoryId
+       changeRequest {
+        message
+        read
+      }
       productQuotePrice
       productId
       pickUpAddress {

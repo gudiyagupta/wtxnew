@@ -500,7 +500,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
       );
     }
   }, [productDetailData]);
-
+  console.log(" productInfo?.getProductByQuoteID?.data?.changeReques", productInfo?.getProductByQuoteID?.data?.changeRequest)
   return (
     <section className="">
       <div className="container">
@@ -522,7 +522,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                           Ongoing RFQ
                         </h5>
                       </div>
-                      <button
+                      {
+                       productInfo?.getProductByQuoteID?.data?.changeRequest?.length>0 &&    <button
                         className="btn btn-submit mb-1"
                         disabled={loading}
                         type="submit"
@@ -542,6 +543,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                           </>
                         )}
                       </button>
+                      }
+                   
                     </div>
                   </div>
                   <div className="row mb-3">
