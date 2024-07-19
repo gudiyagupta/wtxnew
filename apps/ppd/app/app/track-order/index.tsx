@@ -229,7 +229,7 @@ const TrackOrder = () => {
                 <div className="row text-center mt-2 px-2">
                   <div className="col-4 border">
                     <p className="track-title">Cargo alert</p>
-                    <h5 className="mt-4">{TrackOrderDetail?.alertCount}</h5>
+                    <h5 className="mt-4">{TrackOrderDetail?.alertCount || 0}</h5>
                   </div>
                   <div className="col-4 border">
                     <p className="track-title">Cargo temperature (max)</p>
