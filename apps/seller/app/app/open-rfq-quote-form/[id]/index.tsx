@@ -266,9 +266,9 @@ const RfqOpenSendQuote = (props: any) => {
 
       const input: any = {
         subCategoryId: selectedSubCategoryId,
-        productQuotePrice: parseFloat(formData.productQuotePrice).toFixed(2),
+        productQuotePrice: parseFloat(formData.productQuotePrice),
         productId: productId,
-        overallPrice: parseInt(formData.estimatedInvoiceAmount),
+        overallPrice: parseFloat(formData.estimatedInvoiceAmount),
         furtherNegotiationPossible:
           formData.furtherNegotiationPossible === 'Yes' ? true : false,
         estimateTime: [parseInt(formData.estimatedPreparationTime)],
@@ -745,7 +745,6 @@ const RfqOpenSendQuote = (props: any) => {
                                       id="productQuotePrice"
                                       className="form-control custom-input"
                                       name="productQuotePrice"
-                                      min={0}
                                       value={formData?.productQuotePrice}
                                       onChange={(e) => {
                                         setFormData((prev: any) => ({
@@ -782,6 +781,14 @@ const RfqOpenSendQuote = (props: any) => {
                                             estimatedPreparationTime:
                                               e.target.value,
                                           }));
+                                        }
+                                      }}
+                                      onKeyDown={(event) => {
+                                        if (
+                                          event.key == '.' ||
+                                          event.key === '-'
+                                        ) {
+                                          event.preventDefault();
                                         }
                                       }}
                                     />
@@ -1144,7 +1151,6 @@ const RfqOpenSendQuote = (props: any) => {
                                                   value={
                                                     packageItem.weight.noOfboxes
                                                   }
-                                                  
                                                   onChange={(e) =>
                                                     handleWeightChange(
                                                       index,
@@ -1188,7 +1194,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                 </select>
                                               </div>
                                             </div>
-                                            
+
                                             {/* # No. of Boxes */}
                                             <div className="col-lg-6">
                                               <label
