@@ -31,6 +31,7 @@ import {
   ONGOING_RFQ_UPDATE,
 } from '../../../../graphql/mutation/rfq';
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
+import { formatDate } from 'apps/seller/utils/functions';
 // import { handleDownload } from '../../../../../seller/utils/functions';
 
 interface RfqProps {
@@ -575,13 +576,11 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 <div className="col-md-6 col-6">
                                   <p className="tit-8">Quote Sent On</p>
                                 </div>
-                                {/* static data */}
+                                
                                 <div className="col-md-6 col-6">
                                   <p className="tit-2-a">
                                     {rfqDetails?.updatedAt
-                                      ? moment(rfqDetails?.updatedAt).format(
-                                          'MM/DD/YYYY HH:mm:ss'
-                                        )
+                                      ? formatDate(rfqDetails?.updatedAt)
                                       : 'N/A'}
                                   </p>
                                 </div>
@@ -639,9 +638,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 <div className="col-md-6 col-6">
                                   <p className="tit-2-a">
                                     {' '}
-                                    {moment(rfqDetails?.createdAt).format(
-                                      'MM/DD/YYYY HH:mm:ss'
-                                    )}
+                                    {formatDate(rfqDetails?.createdAt)}
                                   </p>
                                 </div>
                               </div>
@@ -687,9 +684,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               <div className="col-md-6 col-6">
                                 <p className="tit-2-a">
                                   {' '}
-                                  {moment(rfqDetails?.createdAt).format(
-                                    'MM/DD/YYYY HH:mm:ss'
-                                  )}
+                                  {formatDate(rfqDetails?.createdAt)}
                                 </p>
                               </div>
                             </div>

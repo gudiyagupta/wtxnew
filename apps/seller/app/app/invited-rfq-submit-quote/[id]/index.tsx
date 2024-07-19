@@ -15,6 +15,7 @@ import { INVITED_RFQ_SEND_QUOTE_FORM } from '../../../../graphql/mutation/rfq';
 import { GET__INVITED_RFQ_LIST } from '../../../../graphql/queries/rfq';
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
 import { GET_PRODUCT_DETAILS } from '../../../../graphql/queries/product';
+import { formatDate } from 'apps/seller/utils/functions';
 
 interface Dimension {
   length: string;
@@ -369,9 +370,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               <p className="tit-2-a">
                                 {' '}
                                 {rfqDetails?.expiryDate
-                                  ? moment(rfqDetails?.expiryDate).format(
-                                      'MM/DD/YYYY HH:mm:ss'
-                                    )
+                                  ? formatDate(rfqDetails?.expiryDate)
                                   : 'N/A'}
                               </p>
                             </div>
@@ -439,9 +438,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                               <p className="tit-2-a">
                                 {' '}
                                 {rfqDetails?.createdAt
-                                  ? moment(rfqDetails?.createdAt).format(
-                                      'MM/DD/YYYY HH:mm:ss'
-                                    )
+                                  ? formatDate(rfqDetails?.createdAt)
                                   : 'N/A'}
                               </p>
                             </div>

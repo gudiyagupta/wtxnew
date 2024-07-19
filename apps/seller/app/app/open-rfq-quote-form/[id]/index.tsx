@@ -25,7 +25,7 @@ import trash from '../../../../assets/trash.png';
 import { OPEN_RFQ_SEND_QUOTE_FORM } from '../../../../graphql/mutation/rfq';
 import { GET_OPEN_RFQ_LIST } from '../../../../graphql/queries/rfq';
 import openRfqFormValidation from '../../../../validations/openRfqFormValidation';
-import { openImageInNewTab } from 'apps/seller/utils/functions';
+import { formatDate, openImageInNewTab } from 'apps/seller/utils/functions';
 
 interface Product {
   productName: string;
@@ -455,9 +455,7 @@ const RfqOpenSendQuote = (props: any) => {
                               <p className="tit-2-a">
                                 {' '}
                                 {rfqDetails?.createdAt
-                                  ? moment(rfqDetails?.createdAt).format(
-                                      'MM/DD/YYYY HH:mm:ss'
-                                    )
+                                  ? formatDate(rfqDetails?.createdAt)
                                   : 'N/A'}
                               </p>
                             </div>

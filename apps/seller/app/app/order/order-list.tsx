@@ -15,7 +15,7 @@ import orderStatusData from '../../../data/order_status.json';
 import { GET_ORDER_LIST } from 'apps/seller/graphql/queries/order';
 import TableHeader from '../../../components/table-header/TableHeader';
 import useOrder from './useOrder';
-import { removeEmptyKeys } from 'apps/seller/utils/functions';
+import { formatDate, removeEmptyKeys } from 'apps/seller/utils/functions';
 import PaginatedItems from '../../../../seller/components/pagination/pagination';
 
 interface buyerProps {
@@ -76,7 +76,7 @@ function OrderList() {
   // search
   const [searchParam, setSearchParam] = useState<string>();
   const [debouncedSearchParam, setDebouncedSearchParam] = useState<string>();
-  
+
   // filter for api
   const [filterValues, setFilterValues] = useState<any>({
     field: 'createdAt',
@@ -106,10 +106,9 @@ function OrderList() {
     setFilterValues({
       ...filterValues,
       field: filterName,
-      order: filterValues?.order ==='DESCENDING' ? 'ASCENDING' : 'DESCENDING'
-    })
+      order: filterValues?.order === 'DESCENDING' ? 'ASCENDING' : 'DESCENDING',
+    });
   };
-
 
   const {
     data,
@@ -128,7 +127,6 @@ function OrderList() {
       filter: removeEmptyKeys(filterValues),
     });
   }, [filterValues, debouncedSearchParam]);
-  
 
   // update filter values
   useEffect(() => {
@@ -202,7 +200,6 @@ function OrderList() {
     ? orders!.slice(indexOfFirstItem, indexOfLastItem)
     : [];
 
-    
   // delay api call for search input
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -314,7 +311,11 @@ function OrderList() {
                               : order.total}
                           </td>
                           {/* Created At */}
-                          <td>{order.createdAt}</td>
+                          <td>
+                            {order?.createdAt
+                              ? formatDate(order?.createdAt)
+                              : 'N/A'}
+                          </td>
                           {/* Action */}
                           <td>
                             <Link
