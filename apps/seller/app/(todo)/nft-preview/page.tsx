@@ -119,7 +119,7 @@ function NftCardPreview(props: any) {
                   style={{ height: '100%' }}
                 >
                   <div>
-                    <div>Po Id:{order?.sellerPo?.poId} </div>
+                    <div>PO ID:{order?.sellerPo?.poId} </div>
                     <div>Order Date: {formatDate(order?.createdAt)}</div>
                     <div>Pick Up Date: {formatDate(order?.pickupDate)} </div>
                   </div>
@@ -141,7 +141,7 @@ function NftCardPreview(props: any) {
                   </div>
                   <div className="mt-3">
                     <div className="nft-subtitle"> Payment Details</div>
-                    <div> {order?.total}</div>
+                    <div>  Wire Transfer </div>
                   </div>
                   <div className="mt-3">
                     <button className="animate-button">
