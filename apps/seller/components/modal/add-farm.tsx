@@ -66,7 +66,7 @@ const AddFarm = (props: any) => {
   const searchBoxRef: any = useRef(null);
   
   const updateAddressFields = (addressValues: any, setFieldValue: any) => {
-    const newInitialValues = { ...initialValues };
+    
     if (addressValues) {
       addressValues.forEach((component: any) => {
         // addressLine1
@@ -465,7 +465,11 @@ const AddFarm = (props: any) => {
                             className="form-control"
                             name="farmNumber"
                             value={values.farmNumber}
-                            onChange={handleChange}
+                            onChange={(e)=>{
+                              if(e?.target?.value?.length <= 20){
+                                setFieldValue("farmNumber",e?.target?.value)
+                              }
+                            }}
                           />
                           {errors.farmNumber &&
                             touched.farmNumber &&
