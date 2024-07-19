@@ -1053,6 +1053,8 @@ export const GET_PPD_TRACK_ORDER = gql`
         temp
         timeStamp
       }
+      isPPD
+      integrityTracker
       maxTemp
       minTemp
       orderStatus
