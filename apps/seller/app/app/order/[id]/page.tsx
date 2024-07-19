@@ -1,6 +1,5 @@
 'use client';
 // third party modules
-import moment from 'moment';
 import { useEffect, useState } from 'react';
 import { Button, Modal } from 'react-bootstrap';
 import toast, { Toaster } from 'react-hot-toast';
@@ -18,6 +17,7 @@ import { useMutation, useQuery } from '@apollo/client';
 import NftCardPreview from '../../../../../seller/app/(todo)/nft-preview/page';
 import { Spinner } from '@wtx/shared/ui';
 import NftSentCard from '../../../../../seller/app/(todo)/nft-sent/page';
+import { formatDate } from 'apps/seller/utils/functions';
 
 interface buyerProps {
   name: string;
@@ -99,20 +99,17 @@ export default function OrderDetails({ params }: any) {
       orderId: id,
     },
   });
-  const {
-    data: checkOrderDatra,
-    refetch,
-  } = useQuery(CheckOrderStatus, {
+  const { data: checkOrderDatra, refetch } = useQuery(CheckOrderStatus, {
     variables: {
       orderId: id,
       orderStatus: orderDetails?.orderStatus,
     },
     fetchPolicy: 'network-only', // Ensures it always fetches the latest data
-    skip: !id || !orderDetails?.orderStatus
+    skip: !id || !orderDetails?.orderStatus,
   });
 
   const OrderStatusCheckInfo = checkOrderDatra?.orderStatusCheck?.data;
-  
+
   useEffect(() => {
     let interval: any;
     if (orderDetails?.orderStatus === 'READY_FOR_PICKUP_SELLER') {
@@ -133,7 +130,7 @@ export default function OrderDetails({ params }: any) {
       }
     };
   }, [orderDetails, refetch]);
-  
+
   const OrderData = orderDetailData?.getOrderDetailsById?.data;
   useEffect(() => {
     if (orderDetailData) {
@@ -243,7 +240,7 @@ export default function OrderDetails({ params }: any) {
   //     setshowNftReceivedCard(true);
   //   }
   // }, [OrderStatusCheckInfo,orderDetails]);
-  
+
   return (
     <>
       <Toaster />
@@ -390,10 +387,7 @@ export default function OrderDetails({ params }: any) {
                             <br />
                             Pickup date & time -{' '}
                             <span className="text-dark">
-                              {moment(orderDetails?.pickupDate)
-                                .local()
-                                .format('D-MMM-YY, HH:mm')
-                                .toString()}
+                              {formatDate(orderDetails?.pickupDate)}
                             </span>
                             <br />
                           </p>
@@ -411,10 +405,7 @@ export default function OrderDetails({ params }: any) {
                             <br />
                             Order Date:{' '}
                             <span className="text-dark">
-                              {moment(orderDetails?.orderDate)
-                                .local()
-                                .format('D-MMM-YY, HH:mm')
-                                .toString()}
+                              {formatDate(orderDetails?.orderDate)}
                             </span>
                             <br />
                             Order Total:{' '}

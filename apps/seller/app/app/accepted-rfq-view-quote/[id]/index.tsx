@@ -12,6 +12,7 @@ import {
   GET_ACCEPTED_RFQ_LIST,
   RFQ_BY_QUOTE_ID,
 } from '../../../..//graphql/queries/rfq';
+import { formatDate } from 'apps/seller/utils/functions';
 
 interface RfqProps {
   id: string;
@@ -287,9 +288,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                   <div className="col-md-6 col-6">
                                     <p className="tit-2-a">
                                       {rfqDetails?.updatedAt
-                                        ? moment(rfqDetails?.updatedAt).format(
-                                            'MM/DD/YYYY HH:mm:ss'
-                                          )
+                                        ? formatDate(rfqDetails?.updatedAt)
                                         : 'N/A'}
                                     </p>
                                   </div>
@@ -353,9 +352,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                   <div className="col-md-6 col-6">
                                     <p className="tit-2-a">
                                       {' '}
-                                      {moment(rfqDetails?.createdAt).format(
-                                        'MM/DD/YYYY HH:mm:ss'
-                                      )}
+                                      {formatDate(rfqDetails?.createdAt)}
                                     </p>
                                   </div>
                                 </div>
@@ -404,9 +401,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                   <div className="col-md-6 col-6">
                                     <p className="tit-2-a">
                                       {' '}
-                                      {moment(rfqDetails?.createdAt).format(
-                                        'MM/DD/YYYY HH:mm:ss'
-                                      )}
+                                      {formatDate(rfqDetails?.createdAt)}
                                     </p>
                                   </div>
                                 </div>
