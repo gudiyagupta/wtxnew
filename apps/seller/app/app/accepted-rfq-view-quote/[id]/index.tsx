@@ -33,6 +33,7 @@ interface RfqProps {
   subCategoryName: string;
   updatedAt: string;
   sellerPoId: string;
+  productUnitPrice: string
 }
 interface Dimension {
   length: string;
@@ -428,10 +429,10 @@ const AcceptedRfqViewQuote = (props: any) => {
                                     </div>
                                     <div className="col-md-6 col-6">
                                       <p className="tit-2-a">
-                                        {formData?.productQuotePrice &&
+                                        {rfqDetails?.productUnitPrice &&
                                         rfqDetails?.quantity
                                           ? `$ ${
-                                              (parseFloat(formData?.productQuotePrice) *
+                                              (parseFloat(rfqDetails?.productUnitPrice) *
                                               parseInt(rfqDetails?.quantity)).toFixed(2)
                                             }`
                                           : 'N/A'}
