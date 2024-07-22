@@ -39,7 +39,7 @@ const VehiclesList = (props: any) => {
       items: [
         {
           key: 'Added Date',
-          value: `${moment(item?.createdAt).format('DD/MM/YYYY')}`,
+          value: `${moment(item?.createdAt).format('MM/DD/YYYY')}`,
         },
       ],
       type: `${

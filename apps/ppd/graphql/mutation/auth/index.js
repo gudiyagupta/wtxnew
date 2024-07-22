@@ -10,6 +10,16 @@ export const SIGNUP_USER = gql`
   }
 `;
 
+export const UPDATE_USER_DATA = gql`
+mutation UpdateProfile($input: ProfileInputs!) {
+  updateProfile(input: $input) {
+    success
+    message
+    errors
+    
+  }
+}
+`
 export const ONBOARDING_USER = gql`
   mutation ppdOnboarding($input: PpdOnboardingInputs!) {
     ppdOnboarding(input: $input) {

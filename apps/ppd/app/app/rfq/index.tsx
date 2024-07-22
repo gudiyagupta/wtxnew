@@ -60,7 +60,7 @@ const RFQ = () => {
       status: false,
     },
     {
-      name: 'Cancelled/ rejected',
+      name: 'Rejected',
       status: false,
     },
   ]);

@@ -39,7 +39,7 @@ const OpenRFQ = (props: any) => {
         },
         {
           key: 'Send Quotation By: ',
-          value: moment(item?.expiryDate).format('DD/MM/YYYY'),
+          value: moment(item?.expiryDate).format('MM/DD/YYYY'),
         },
       ],
       features: [

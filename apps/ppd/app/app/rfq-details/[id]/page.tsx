@@ -372,7 +372,7 @@ const RFQDetails = (props: any) => {
                           <p className="titles-7">
                             {moment(
                               data?.getRfqViewDetail?.data?.createdAt
-                            ).format('DD/MM/YYYY')}
+                            ).format('MM/DD/YYYY')}
                           </p>
                         </div>
                       </div>
@@ -684,7 +684,7 @@ const RFQDetails = (props: any) => {
                             {' '}
                             {moment(
                               data?.getRfqViewDetail?.data?.expiryDate
-                            ).format('DD/MM/YYYY')}
+                            ).format('MM/DD/YYYY')}
                           </p>
                         </div>
                       </div>
@@ -1054,7 +1054,7 @@ const RFQDetails = (props: any) => {
                           <p className="titles-7">
                             {moment(
                               data?.getRfqViewDetail?.data?.createdAt
-                            ).format('DD/MM/YYYY')}
+                            ).format('MM/DD/YYYY')}
                           </p>
                         </div>
                       </div>
@@ -1366,7 +1366,7 @@ const RFQDetails = (props: any) => {
                           <p className="titles-7 text-end">
                             {moment(
                               data?.getRfqViewDetail?.data?.expiryDate
-                            ).format('DD/MM/YYYY')}
+                            ).format('MM/DD/YYYY')}
                           </p>
                         </div>
                       </div>
@@ -1703,7 +1703,7 @@ const RFQDetails = (props: any) => {
                                 {moment(
                                   acceptedData?.viewOrderHistory?.data?.sellerPo
                                     ?.date
-                                ).format('DD/MM/YYYY')}
+                                ).format('MM/DD/YYYY')}
                               </p>
                             </div>
                           </div>
@@ -2489,7 +2489,7 @@ const RFQDetails = (props: any) => {
                           <p className="titles-7">
                             {moment(
                               data?.getRfqViewDetail?.data?.createdAt
-                            ).format('DD/MM/YYYY')}
+                            ).format('MM/DD/YYYY')}
                           </p>
                         </div>
                       </div>
@@ -2801,7 +2801,7 @@ const RFQDetails = (props: any) => {
                           <p className="titles-7 text-end">
                             {moment(
                               data?.getRfqViewDetail?.data?.expiryDate
-                            ).format('DD/MM/YYYY')}
+                            ).format('MM/DD/YYYY')}
                           </p>
                         </div>
                       </div>
