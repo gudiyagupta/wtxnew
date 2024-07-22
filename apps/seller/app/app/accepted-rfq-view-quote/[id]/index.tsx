@@ -246,7 +246,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                   <p className="tit-8">RFQ ID</p>
                                 </div>
                                 <div className="col-md-6 col-6">
-                                  <p className="tit-2-a">{rfqDetails?.id}</p>
+                                  <p className="tit-2-a">#{rfqDetails?.id}</p>
                                 </div>
                               </div>
                               {rfqStatus !== 'Open' && (
@@ -259,7 +259,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                     <div className="col-md-6 col-6">
                                       <p className="tit-2-a">
                                         {rfqDetails?.quoteId
-                                          ? rfqDetails?.quoteId
+                                          ? `#${rfqDetails?.quoteId}`
                                           : 'N/A'}
                                       </p>
                                     </div>
@@ -273,7 +273,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                     <div className="col-md-6 col-6">
                                       <p className="tit-2-a">
                                         {rfqDetails?.sellerPoId
-                                          ? rfqDetails?.sellerPoId
+                                          ? `#${rfqDetails?.sellerPoId}`
                                           : 'N/A'}
                                       </p>
                                     </div>
@@ -431,7 +431,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                       <p className="tit-2-a">
                                         {rfqDetails?.productUnitPrice &&
                                         rfqDetails?.quantity
-                                          ? `$ ${
+                                          ? `$${
                                               (parseFloat(rfqDetails?.productUnitPrice) *
                                               parseInt(rfqDetails?.quantity)).toFixed(2)
                                             }`
