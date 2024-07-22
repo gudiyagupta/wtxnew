@@ -5,25 +5,26 @@ import moment from 'moment';
 import './stepper.css';
 
 export default function Stepper(props: any) {
-  const { currentStep, numberOfSteps, data } = props;
+  const { currentStep, numberOfSteps, data,Detail } = props;
   const activeColor = (index: number) =>
     currentStep >= index ? 'bar-green' : 'bar-yellow';
-  const isFinalStep = (index: number) => index === numberOfSteps - 1;
+  const isPpdFinalStep = (index: number) => index === numberOfSteps - 1;
+  const isFinalStep = (index: number) => index === numberOfSteps - 4;
   const ppdlabel = [
     {
-      name: 'Order Created',
+      name: 'Open',
     },
     {
-      name: 'Order picked By seller',
+      name: 'Ready for Pickup (Seller)',
     },
     {
-      name: 'In Transit ppd',
+      name: 'In Transit (PPD)',
     },
     {
       name: 'Processing',
     },
     {
-      name: 'Order picked By ppd',
+      name: 'Ready for Pickup (PPD)',
     },
     {
       name: 'In Transit',
@@ -34,10 +35,10 @@ export default function Stepper(props: any) {
   ];
   const label = [
     {
-      name: 'Order Created',
+      name: 'Open',
     },
     {
-      name: 'Order picked By seller',
+      name: 'Ready for Pickup (Seller)',
     },
     {
       name: 'In Transit',
@@ -49,7 +50,7 @@ export default function Stepper(props: any) {
   return (
     <>
       <div className="d-flex align-items-center justify-content-center">
-        {data?.isPPD ? (
+        {Detail?.isPPD ? (
           <>
             {ppdlabel?.map((_, index) => (
               <React.Fragment key={index}>
@@ -62,10 +63,10 @@ export default function Stepper(props: any) {
                   <div className="stepper-label">
                     {_.name} <br></br>
                     {index < data.length &&
-                      moment(data[index]?.timestamp).format('MM/DD/YYYY HH:MM')}
+                          moment(data[index]?.timestamp).format('MM/DD/YY HH mm')}
                   </div>
                 </div>
-                {isFinalStep(index) ? null : (
+                {isPpdFinalStep(index) ? null : (
                   <div className={`w-12 h-1 ${activeColor(index)}`}></div>
                 )}
               </React.Fragment>
@@ -84,7 +85,8 @@ export default function Stepper(props: any) {
                   <div className="stepper-label">
                     {_.name} <br></br>
                     {index < data.length &&
-                      moment(data[index]?.timestamp).format('MM/DD/YYYY HH:MM')}
+                          
+                      moment(data[index]?.timestamp).format('MM/DD/YY HH mm')}
                   </div>
                 </div>
                 {isFinalStep(index) ? null : (

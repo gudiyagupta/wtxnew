@@ -48,9 +48,9 @@ const TrackOrder = () => {
     labels:
       TrackOrderDetail?.liveTemperature?.length > 0
         ? TrackOrderDetail?.liveTemperature?.map((item: any) => {
-            return moment(item?.timeStamp).format('DD/MM/YYYY HH:MM');
+            return moment(item?.timeStamp)?.format('MM/DD/YY HH mm');
           })
-        : ['15Jul 2024 0h', '15Jul 2024 0h', '15Jul 2024 0h'],
+        : [],
     datasets: [
       {
         label: '', // Empty string to remove the label
@@ -62,7 +62,7 @@ const TrackOrder = () => {
             ? TrackOrderDetail?.liveTemperature?.map((item: any) => {
                 return +item?.temp?.split(' ')[0];
               })
-            : [12, 26, 72, 11],
+            : [],
       },
     ],
   };
@@ -97,11 +97,12 @@ const TrackOrder = () => {
         const min: any = Math.min(...tempData);
         const max: any = Math.max(...tempData);
 
-        setMaxTemp(TrackOrderDetail?.maxTemp);
-        setMinTemp(TrackOrderDetail?.minTemp);
       }
     }
+    setMaxTemp(TrackOrderDetail?.maxTemp);
+    setMinTemp(TrackOrderDetail?.minTemp);
   }, [TrackOrderDetail]);
+
 
   const findMinMaxTemperatures = (LiveTempData: TemperatureData[]) => {
     if (LiveTempData?.length === 0) {
@@ -229,7 +230,8 @@ const TrackOrder = () => {
               <Stepper
                 currentStep={TrackOrderDetail?.changeLog?.length - 1}
                 numberOfSteps={NUMBER_OF_STEPS}
-                data={TrackOrderDetail || []}
+                Detail={TrackOrderDetail || []}
+                data={TrackOrderDetail?.changeLog || []}
               />
             </div>
           </div>
@@ -267,7 +269,12 @@ const TrackOrder = () => {
                       )}
                     </GoogleMap>
                   ) : (
-                    'No Location found.'
+                    <div className='d-flex align-items-center justify-content-center' style={{height:"350px"}}>
+                      <h5>
+                      No Location found
+
+                      </h5>
+                      </div>
                   )}
                 </div>
               </div>
@@ -393,9 +400,8 @@ const TrackOrder = () => {
                             return (
                               <tr key={idx} className="cursor-pointer">
                                 <td>
-                                  {moment(product?.timeStamp).format(
-                                    'DD/MM/YYYY HH:MM'
-                                  )}
+                                {moment(product?.timeStamp)?.format('MM/DD/YY HH mm')}
+                                 
                                 </td>
                                 <td>{product?.temp}</td>
                                 <td>
@@ -417,7 +423,7 @@ const TrackOrder = () => {
                         )
                       ) : (
                         <tr>
-                          <td colSpan={3}>No records found</td>
+                          <td colSpan={3} className='text-center'>No records found</td>
                         </tr>
                       )}
                     </tbody>
