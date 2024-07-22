@@ -12,22 +12,22 @@ const label =[
     name:'Order Created'
   },
   {
-    name:'Order picked'
+    name:'Ready for Pickup (Seller)'
   },
   {
-    name:'In Transit'
+    name:'In Transit (PPD)'
   },
   {
     name:'Processing'
   },
   {
+    name:'Ready for Pickup (PPD)'
+  },
+  {
+    name:'In Transit'
+  },
+  {
     name:'Delivered'
-  },
-  {
-    name:'Returned'
-  },
-  {
-    name:'Cancel'
   }
 ]
   return (
@@ -35,8 +35,8 @@ const label =[
       {label.map((_, index) => (
         <React.Fragment key={index}>
           <div className={`w-6 h-6 rounded-full stepper-title`}>
-            <img src={currentStep >= index ? rightVerified?.src : info?.src} height={18} width={18}/>
-            <div className='stepper-label'>{_.name} <br></br>{index < data.length && moment(data[index]?.timestamp).format("MM/DD/YYYY HH:MM")}</div>
+            <img src={currentStep >= index -1 ? rightVerified?.src : info?.src} height={18} width={18}/>
+            <div className='stepper-label'>{_.name} <br></br>{index < data?.changeLog?.length && moment(data?.changeLog[index]?.timestamp).format("MM/DD/YYYY HH:MM")}</div>
             </div>
           {isFinalStep(index) ? null : <div className={`w-12 h-1 ${activeColor(index)}`}></div>}
         </React.Fragment>

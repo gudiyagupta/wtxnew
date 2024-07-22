@@ -4,9 +4,9 @@ import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card';
 import { GET_ACCEPTED_RFQ_LIST } from '../../../graphql/queries/rfq';
 import { useQuery } from '@apollo/client';
-import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
 import toast from 'react-hot-toast';
+import { formatDate } from 'apps/seller/utils/functions';
 
 const AcceptedRfq = (props: any) => {
   const router = useRouter();
@@ -64,7 +64,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'Send Quotation by: ',
                 value: `${
                   item?.expiryDate
-                    ? moment(item?.expiryDate).format('DD/MM/YYYY')
+                    ? formatDate(item?.expiryDate,'MM/DD/YYYY')
                     : 'N/A'
                 }`,
               },
@@ -92,7 +92,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'RFQ Posted On',
                 value: `${
                   item?.createdAt
-                    ? moment(item.createdAt).format('DD/MM/YYYY')
+                    ? formatDate(item.createdAt,'MM/DD/YYYY')
                     : 'N/A'
                 }`,
               },
@@ -100,7 +100,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'RFQ Accepted On',
                 value: `${
                   item?.updatedAt
-                    ? moment(item?.updatedAt).format('DD/MM/YYYY')
+                    ? formatDate(item.updatedAt,'MM/DD/YYYY') 
                     : 'N/A'
                 }`,
               },
@@ -110,7 +110,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'RFQ Posted On',
                 value: `${
                   item?.createdAt
-                    ? moment(item.createdAt).format('DD/MM/YYYY')
+                    ? formatDate(item.createdAt,'MM/DD/YYYY')
                     : 'N/A'
                 }`,
               },
@@ -118,7 +118,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'RFQ Accepted On',
                 value: `${
                   item?.updatedAt
-                    ? moment(item?.updatedAt).format('DD/MM/YYYY')
+                    ? formatDate(item.updatedAt,'MM/DD/YYYY') 
                     : 'N/A'
                 }`,
               },

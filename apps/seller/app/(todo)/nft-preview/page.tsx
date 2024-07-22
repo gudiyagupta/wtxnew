@@ -1,11 +1,11 @@
 'use client';
 
-import moment from 'moment';
 import Image from 'next/image';
 import { useState } from 'react';
 import ReactCardFlip from 'react-card-flip';
 import QR from '../../../assets/qr.png';
 import Logo from '../../../assets/wtx-logo.png';
+import { formatDate } from 'apps/seller/utils/functions';
 
 function NftCardPreview(props: any) {
   const [isFlipped, setIsFlipped] = useState(false);
@@ -91,15 +91,17 @@ function NftCardPreview(props: any) {
                   )}
                   {/* other product images if any */}
                   {order?.item?.extraImage &&
-                    order?.item?.extraImage.slice(0, 2).map((i: any, index: number) => (
-                      <div className="nft-product-card" key={index}>
-                        <img
-                          src={i?.url}
-                          alt="product-img"
-                          className="nft-product-image"
-                        />
-                      </div>
-                    ))}
+                    order?.item?.extraImage
+                      .slice(0, 2)
+                      .map((i: any, index: number) => (
+                        <div className="nft-product-card" key={index}>
+                          <img
+                            src={i?.url}
+                            alt="product-img"
+                            className="nft-product-image"
+                          />
+                        </div>
+                      ))}
                 </div>
               </div>
             </div>
@@ -117,21 +119,9 @@ function NftCardPreview(props: any) {
                   style={{ height: '100%' }}
                 >
                   <div>
-                    <div>Po Id:{order?.sellerPo?.poId} </div>
-                    <div>
-                      Order Date:{' '}
-                      {moment(order?.createdAt)
-                        .local()
-                        .format('D-MMM-YY, HH:mm')
-                        .toString()}
-                    </div>
-                    <div>
-                      Pick Up Date:{' '}
-                      {moment(order?.pickupDate)
-                        .local()
-                        .format('D-MMM-YY, HH:mm')
-                        .toString()}{' '}
-                    </div>
+                    <div>PO ID:{order?.sellerPo?.poId} </div>
+                    <div>Order Date: {formatDate(order?.createdAt)}</div>
+                    <div>Pick Up Date: {formatDate(order?.pickupDate)} </div>
                   </div>
                   <div className="mt-3">
                     <div className="nft-subtitle"> Delivery Address</div>
@@ -151,7 +141,7 @@ function NftCardPreview(props: any) {
                   </div>
                   <div className="mt-3">
                     <div className="nft-subtitle"> Payment Details</div>
-                    <div> {order?.total}</div>
+                    <div>  Wire Transfer </div>
                   </div>
                   <div className="mt-3">
                     <button className="animate-button">

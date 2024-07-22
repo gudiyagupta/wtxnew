@@ -15,13 +15,6 @@ import { GET_PPD_TRACK_ORDER } from 'apps/ppd/graphql/queries';
 import rightVerified from '../../../assets/rightVerified.png';
 import infoIcon from '../../../assets/info-temp-icon.png';
 
-
-const labels = [
-  '15Jul 2024 0h',
-  '19Jul 2024 6h',
-  '15Jul 2024 18h',
-  '15Jul 2024 24h',
-];
 const TrackOrder = () => {
   Chart.register(CategoryScale);
 
@@ -36,43 +29,6 @@ const TrackOrder = () => {
   const [isloading, setisloading] = useState<boolean>(false);
   const [currentStep, setCurrentStep] = React.useState(0);
   const NUMBER_OF_STEPS = 7;
-  const [productList, setProductList] = useState([
-    {
-      id: '1',
-      timeStamp: '15/07/24 00:00',
-      cargo: '9.0℃',
-      threshold: '5.0℃ ',
-      cargoAlert: 1,
-    },
-    {
-      id: '1',
-      timeStamp: '15/07/24 00:00',
-      cargo: '9.0℃',
-      threshold: '5.0℃ ',
-      cargoAlert: 1,
-    },
-    {
-      id: '1',
-      timeStamp: '15/07/24 00:00',
-      cargo: '9.0℃',
-      threshold: '5.0℃ ',
-      cargoAlert: 1,
-    },
-    {
-      id: '1',
-      timeStamp: '15/07/24 00:00',
-      cargo: '9.0℃',
-      threshold: '5.0℃ ',
-      cargoAlert: 1,
-    },
-    {
-      id: '1',
-      timeStamp: '15/07/24 00:00',
-      cargo: '9.0℃',
-      threshold: '5.0℃ ',
-      cargoAlert: 1,
-    },
-  ]);
 
   const mapContainerStyle = {
     width: '300px',
@@ -178,7 +134,7 @@ const TrackOrder = () => {
   }, [TrackOrderDetail]);
 
   return (
-    <Spinner show={isloading}>
+    <Spinner show={loading}>
       <div className="container mt-4 mb-4 track-order-detail bg-white">
         <div className="h-100 pb-10">
           <div className="d-flex justify-content-between detail-top-box2 ms-2 px-3">
@@ -193,7 +149,7 @@ const TrackOrder = () => {
               <h5 className="back-button m-0">Track Order</h5>
             </div>
           </div>
-          <div className="track-card">
+          <div className="track-card mt-4">
             <div className="ps-3 text-center">
               <p className="mb-1 purchase-title f-18">
                 Order Status: {getOrderStatus()?.name}
@@ -211,17 +167,17 @@ const TrackOrder = () => {
               <Stepper
                 currentStep={TrackOrderDetail?.changeLog?.length - 1}
                 numberOfSteps={NUMBER_OF_STEPS}
-                data={TrackOrderDetail?.changeLog || []}
+                data={TrackOrderDetail || []}
               />
             </div>
           </div>
           <div className="graph-map-card">
-            <div className="row">
-              <div className="col-4">
-                <div className="ps-3 mt-4 mb-4">
+            <div className="row" style={{padding: '0 30px'}}>
+              <div className="col-4 ps-3">
+                <div className="mt-4 mb-4">
                   <h3 className="purchase-title f-16">Real Time Location</h3>
                 </div>
-                <div className="map">
+                <div className="map ">
                   {TrackOrderDetail?.liveLocation?.length && isLoaded ? (
                     <GoogleMap
                       mapContainerStyle={mapContainerStyle}
@@ -237,25 +193,26 @@ const TrackOrder = () => {
                           ]?.lat || 80.6337262, // default longitude
                       }}
                     >
-                      <Marker
-                        position={{
-                          lat:
-                            +TrackOrderDetail?.liveLocation?.[
-                              TrackOrderDetail?.liveLocation?.length - 1
-                            ]?.lan || 72.2905715, // default latitude
-                          lng:
-                            +TrackOrderDetail?.liveLocation?.[
-                              TrackOrderDetail?.liveLocation?.length - 1
-                            ]?.lat || 80.6337262, // default longitude
-                        }}
-                      />
+                      {TrackOrderDetail?.liveLocation?.map(
+                        (marker: any, idx: number) => (
+                          <Marker
+                            key={idx}
+                            position={{
+                              lat: +marker?.lan || 72.2905715, // default latitude
+                              lng: +marker?.lat || 80.6337262, // default longitude
+                            }}
+                          />
+                        )
+                      )}
                     </GoogleMap>
-                  ) : 'No Location found.'}
+                  ) : (
+                    'No Location found.'
+                  )}
                 </div>
               </div>
-              <div className="col-8 ">
+             {TrackOrderDetail?.integrityTracker && <div className="col-8 ps-3 ">
                 <div className="d-flex justify-content-between">
-                  <div className="ps-3 mt-4 mb-4">
+                  <div className="mt-4 mb-4">
                     <h3 className="purchase-title f-16">
                       {' '}
                       Temperature Monitoring
@@ -266,11 +223,13 @@ const TrackOrder = () => {
                   <div style={{ width: '700px', height: '400px' }}>
                     <Line data={data} />
                   </div>
-                ): <div>No data found</div>}
+                ) : (
+                  <div>No data found</div>
+                )}
                 <div className="row text-center mt-2 px-2">
                   <div className="col-4 border">
                     <p className="track-title">Cargo alert</p>
-                    <h5 className="mt-4">{TrackOrderDetail?.alertCount}</h5>
+                    <h5 className="mt-4">{TrackOrderDetail?.alertCount || 0}</h5>
                   </div>
                   <div className="col-4 border">
                     <p className="track-title">Cargo temperature (max)</p>
@@ -281,10 +240,10 @@ const TrackOrder = () => {
                     <h5 className="mt-4">{MinTemp || 0}&deg;C</h5>
                   </div>
                 </div>
-              </div>
+              </div>}
             </div>
           </div>
-          <div className="card-body p-0 pb-4 mt-3">
+         {TrackOrderDetail?.integrityTracker && <div className="card-body p-0 pb-4 mt-3">
             <div className="table-responsive">
               <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox ">
                 <thead className="">
@@ -344,11 +303,11 @@ const TrackOrder = () => {
                           );
                         }
                       )
-                    : 'No records found'}
+                    :<tr><td colSpan={3}>No records found</td></tr>}
                 </tbody>
               </table>
             </div>
-          </div>
+          </div>}
         </div>
       </div>
     </Spinner>

@@ -3,12 +3,12 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
-import moment from 'moment';
 
 // static imports
 import RFQCard from '../../../components/cards/rfq-card';
 import { GET_ONGOING_RFQ_LIST } from '../../../graphql/queries/rfq';
 import toast from 'react-hot-toast';
+import { formatDate } from 'apps/seller/utils/functions';
 
 const OnGoingRfq = (props: any) => {
   const router = useRouter();
@@ -60,7 +60,7 @@ const OnGoingRfq = (props: any) => {
                 // static data
                 value: `${
                   item?.expiryDate
-                    ? moment(item?.expiryDate).format('DD/MM/YYYY')
+                    ? formatDate(item?.expiryDate,'MM/DD/YYYY')
                     : 'N/A'
                 }`,
               },
@@ -80,13 +80,13 @@ const OnGoingRfq = (props: any) => {
               },
               {
                 key: 'RFQ Posted On',
-                value: moment(item.createdAt).format('DD/MM/YYYY'),
+                value: item.createdAt ? formatDate(item.createdAt,'MM/DD/YYYY') : "N/A",
               },
             ]
           : [
               {
                 key: 'RFQ Posted On',
-                value: moment(item.createdAt).format('DD/MM/YYYY'),
+                value: item.createdAt ? formatDate(item.createdAt,'MM/DD/YYYY') : "N/A",
               },
             ],
     }));

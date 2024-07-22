@@ -3,7 +3,6 @@ import { Spinner } from '@wtx/shared/ui';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
-import moment from 'moment';
 import toast from 'react-hot-toast';
 import verifiedTag from '../../../assets/verifiedTag.png';
 import Modal from 'react-bootstrap/Modal';
@@ -16,6 +15,7 @@ import {
   DELETE_SELLER_FARM,
   UPDATE_BANK_DETAILS,
 } from '../../../graphql/queries/profile';
+import { formatDate } from 'apps/seller/utils/functions';
 
 const UserProfile = () => {
   const router = useRouter();
@@ -281,10 +281,8 @@ const UserProfile = () => {
                         </div>
                         <div className="col-md-6 col-6 col-lg-6">
                           <p className="tit-2-a">
-                            {moment(SellerDetail?.createdAt)
-                              .local()
-                              .format('D-MMM-YY, HH:mm')
-                              .toString() || 'N/A'}
+                            {formatDate(SellerDetail?.createdAt)
+                              }
                           </p>
                         </div>
                       </div>

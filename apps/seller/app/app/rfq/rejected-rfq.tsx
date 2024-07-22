@@ -4,9 +4,10 @@ import React, { useState, useEffect } from 'react';
 import RFQCard from '../../../components/cards/rfq-card';
 import { GET_REJECTED_RFQ_LIST } from '../../../graphql/queries/rfq';
 import { useQuery } from '@apollo/client';
-import moment from 'moment';
+
 import { Spinner } from '@wtx/shared/ui';
 import ViewDetailsModal from '../../../components/modal/view-detail-modal';
+import { formatDate } from 'apps/seller/utils/functions';
 const RejectedRfq = (props: any) => {
 
 
@@ -57,7 +58,7 @@ const RejectedRfq = (props: any) => {
           key: 'Send Quotation by: ',
           value: `${
             item?.expiryDate
-              ? moment(item?.expiryDate).format('DD/MM/YYYY')
+              ? formatDate(item?.expiryDate,'MM/DD/YYYY')
               : 'N/A'
           }`,
         },
@@ -69,13 +70,13 @@ const RejectedRfq = (props: any) => {
         },
         {
           key: 'RFQ Posted On',
-          value: moment(item.createdAt).format('DD/MM/YYYY'),
+          value: item.createdAt ? formatDate(item.createdAt,'MM/DD/YYYY') : "N/A",
         },
         {
           key: 'RFQ Rejected On',
           value: `${
             item?.updatedAt
-              ? moment(item?.updatedAt).format('DD/MM/YYYY')
+              ? formatDate(item?.updatedAt,'MM/DD/YYYY')
               : 'N/A'
           }`,
         },
