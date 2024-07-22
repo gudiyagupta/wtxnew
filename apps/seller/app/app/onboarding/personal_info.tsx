@@ -217,7 +217,7 @@ const PersonalInfo = (props: any) => {
                         width={160}
                         style={{
                           cursor: 'pointer',
-                          objectFit: 'cover',
+                          objectFit: 'contain',
                           borderRadius: 7,
                         }}
                       />
@@ -419,7 +419,7 @@ const PersonalInfo = (props: any) => {
                     width={160}
                     style={{
                       cursor: 'pointer',
-                      objectFit: 'cover',
+                      objectFit: 'contain',
                       borderRadius: 7,
                     }}
                   />

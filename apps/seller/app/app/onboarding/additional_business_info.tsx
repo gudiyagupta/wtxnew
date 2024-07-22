@@ -570,7 +570,7 @@ const AdditionalBusinessInfo = (props: any) => {
               src={values?.company_logo?.url}
               height={100}
               width={160}
-              style={{ cursor: 'pointer', objectFit: 'cover', borderRadius: 7 }}
+              style={{ cursor: 'pointer', objectFit: 'contain', borderRadius: 7 }}
               alt=""
               className="preview"
             />
@@ -631,7 +631,7 @@ const AdditionalBusinessInfo = (props: any) => {
                 width={160}
                 style={{
                   cursor: 'pointer',
-                  objectFit: 'cover',
+                  objectFit: 'contain',
                   borderRadius: 7,
                 }}
               >
@@ -656,7 +656,7 @@ const AdditionalBusinessInfo = (props: any) => {
                     width={160}
                     style={{
                       cursor: 'pointer',
-                      objectFit: 'cover',
+                      objectFit: 'contain',
                       borderRadius: 7,
                     }}
                   />
@@ -727,7 +727,7 @@ const AdditionalBusinessInfo = (props: any) => {
                 width={160}
                 style={{
                   cursor: 'pointer',
-                  objectFit: 'cover',
+                  objectFit: 'contain',
                   borderRadius: 7,
                 }}
               >
@@ -752,7 +752,7 @@ const AdditionalBusinessInfo = (props: any) => {
                     width={160}
                     style={{
                       cursor: 'pointer',
-                      objectFit: 'cover',
+                      objectFit: 'contain',
                       borderRadius: 7,
                     }}
                   />

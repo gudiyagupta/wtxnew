@@ -96,12 +96,21 @@ const BusinessInfo = (props: any) => {
           <span className="form-label-required">*</span>
         </label>
         <input
-          type="text"
+          type="number"
           id="farm_number"
           className="form-control custom-input"
           name="farm_number"
-          onChange={handleChange}
           value={values.farm_number}
+          onChange={(e) => {
+            if (e?.target?.value?.length <= 20) {
+              setFieldValue('farm_number', e?.target?.value);
+            }
+          }}
+          onKeyDown={(event) => {
+            if (event.key == '.' || event.key === '-') {
+              event.preventDefault();
+            }
+          }}
         />
         {errors.farm_number && touched.farm_number && errors.farm_number && (
           <p className="text-danger">{errors?.farm_number}</p>
