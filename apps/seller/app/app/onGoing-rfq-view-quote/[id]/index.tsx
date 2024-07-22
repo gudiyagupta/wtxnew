@@ -141,7 +141,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
     variables: {
       sellerId: currentSeller,
     },
-    skip: !currentSeller
+    skip: !currentSeller,
   });
 
   const productListData = data?.getProductsBySellerId?.data;
@@ -151,7 +151,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
       sellerId: currentSeller,
       productId: productId,
     },
-    skip: !currentSeller
+    skip: !currentSeller,
   });
 
   const { data: subCategoryData } = useQuery(GET_PRODUCT_SUB_CATEGORIES, {
@@ -159,7 +159,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
       sellerId: currentSeller,
       productId: productId,
     },
-    skip: !currentSeller
+    skip: !currentSeller,
   });
 
   useEffect(() => {
@@ -231,7 +231,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
     variables: {
       sellerId: currentSeller,
     },
-    skip: !currentSeller
+    skip: !currentSeller,
   });
 
   useEffect(() => {
@@ -486,7 +486,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
         sellerId: currentSeller,
         productId: productId,
       },
-      skip: !currentSeller
+      skip: !currentSeller,
     }
   );
 
@@ -500,7 +500,10 @@ const OngoingRfqSumbitQuote = (props: any) => {
       );
     }
   }, [productDetailData]);
-  console.log(" productInfo?.getProductByQuoteID?.data?.changeReques", productInfo?.getProductByQuoteID?.data?.changeRequest)
+  console.log(
+    ' productInfo?.getProductByQuoteID?.data?.changeReques',
+    productInfo?.getProductByQuoteID?.data?.changeRequest
+  );
   return (
     <section className="">
       <div className="container">
@@ -522,29 +525,29 @@ const OngoingRfqSumbitQuote = (props: any) => {
                           Ongoing RFQ
                         </h5>
                       </div>
-                      {
-                       productInfo?.getProductByQuoteID?.data?.changeRequest?.length>0 &&    <button
-                        className="btn btn-submit mb-1"
-                        disabled={loading}
-                        type="submit"
-                        onClick={() => setIsUpdating(!isUpdating)}
-                        // onClick={(e) => onSubmit(e, 'update')}
-                      >
-                        {!loading ? (
-                          'Update Quote'
-                        ) : (
-                          <>
-                            <span
-                              className="spinner-border spinner-border-sm loader-btn"
-                              role="status"
-                              aria-hidden="true"
-                            ></span>
-                            <span className="sr-only">Loading...</span>
-                          </>
-                        )}
-                      </button>
-                      }
-                   
+                      {productInfo?.getProductByQuoteID?.data?.changeRequest
+                        ?.length > 0 && (
+                        <button
+                          className="btn btn-submit mb-1"
+                          disabled={loading}
+                          type="submit"
+                          onClick={() => setIsUpdating(!isUpdating)}
+                          // onClick={(e) => onSubmit(e, 'update')}
+                        >
+                          {!loading ? (
+                            'Update Quote'
+                          ) : (
+                            <>
+                              <span
+                                className="spinner-border spinner-border-sm loader-btn"
+                                role="status"
+                                aria-hidden="true"
+                              ></span>
+                              <span className="sr-only">Loading...</span>
+                            </>
+                          )}
+                        </button>
+                      )}
                     </div>
                   </div>
                   <div className="row mb-3">
@@ -579,7 +582,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 <div className="col-md-6 col-6">
                                   <p className="tit-8">Quote Sent On</p>
                                 </div>
-                                
+
                                 <div className="col-md-6 col-6">
                                   <p className="tit-2-a">
                                     {rfqDetails?.updatedAt
@@ -698,7 +701,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 <p className="tit-8">Qty for Quote</p>
                               </div>
                               <div className="col-md-6 col-6">
-                                <p className="tit-11">
+                                <p className="tit-2-a">
                                   {rfqDetails?.quantity
                                     ? `${rfqDetails?.quantity} ${rfqDetails?.unit}`
                                     : 'N/A'}
@@ -713,14 +716,14 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 <div className="col-md-6 col-6">
                                   <p className="tit-8">Estimated Price</p>
                                 </div>
-                                {/* static data */}
+
                                 <div className="col-md-6 col-6">
-                                  <p className="tit-11">
+                                  <p className="tit-2-a">
                                     {rfqDetails?.productUnitPrice &&
                                     rfqDetails?.quantity
                                       ? `$ ${
-                                          rfqDetails?.productUnitPrice *
-                                          rfqDetails?.quantity
+                                          (rfqDetails?.productUnitPrice *
+                                          rfqDetails?.quantity).toFixed(2)
                                         }`
                                       : 'N/A'}
                                   </p>
