@@ -371,7 +371,7 @@ const AddFarm = (props: any) => {
                       Add New Farm
                     </h5>
                   </div>
-                  
+
                   <div className="modal-body">
                     {/* farm name */}
                     <div className="row mt-3 ">
@@ -470,6 +470,11 @@ const AddFarm = (props: any) => {
                             }}
                             value={values.farmNumber}
                             maxLength={20}
+                            onKeyDown={(event) => {
+                              if (event.key == '.' || event.key === '-') {
+                                event.preventDefault();
+                              }
+                            }}
                           />
                           {errors.farmNumber &&
                             touched.farmNumber &&

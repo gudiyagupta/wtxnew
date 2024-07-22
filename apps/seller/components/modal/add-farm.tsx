@@ -64,9 +64,8 @@ const AddFarm = (props: any) => {
   const [coordinates, setCoordinates] = useState(center);
   const [placeDetails, setPlaceDetails] = useState(null);
   const searchBoxRef: any = useRef(null);
-  
+
   const updateAddressFields = (addressValues: any, setFieldValue: any) => {
-    
     if (addressValues) {
       addressValues.forEach((component: any) => {
         // addressLine1
@@ -465,9 +464,14 @@ const AddFarm = (props: any) => {
                             className="form-control"
                             name="farmNumber"
                             value={values.farmNumber}
-                            onChange={(e)=>{
-                              if(e?.target?.value?.length <= 20){
-                                setFieldValue("farmNumber",e?.target?.value)
+                            onChange={(e) => {
+                              if (e?.target?.value?.length <= 20) {
+                                setFieldValue('farmNumber', e?.target?.value);
+                              }
+                            }}
+                            onKeyDown={(event) => {
+                              if (event.key == '.' || event.key === '-') {
+                                event.preventDefault();
                               }
                             }}
                           />
