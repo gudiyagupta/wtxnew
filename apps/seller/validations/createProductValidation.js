@@ -28,7 +28,7 @@ const createProductValidation = yup.object({
     .required('Unit is required'),
     availableQuantity: yup
     .number()
-    .min(10, 'Must be at least 10')
+    .min(1, 'Must be at least 1')
     .required('Available Quantity is required'),
     actualPrice: yup
     .number()
