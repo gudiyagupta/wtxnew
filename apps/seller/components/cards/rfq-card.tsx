@@ -122,12 +122,14 @@ const RFQCard = (props: any) => {
                   {data?.subtitle2_value ? data?.subtitle2_value : '1000Units'}
                   &nbsp;&nbsp;&nbsp;&nbsp;
                   {/* amount */}
-                  {!(type === 'accepted-rfq' && data?.btn_value === 'Open') && (
+                  {/* don't show amount for open RFQ of type on-going-rfq / accepted-rfq */}
+                  {!(
+                    (type === 'accepted-rfq' || type === 'on-going-rfq') &&
+                    data?.btn_value === 'Open'
+                  ) && (
                     <>
                       {data?.subtitle3 ? data?.subtitle3 : 'Quantity Ordered:'}
-                      {data?.subtitle3_value
-                        ? data?.subtitle3_value
-                        : 'N/A'}
+                      {data?.subtitle3_value ? data?.subtitle3_value : 'N/A'}
                     </>
                   )}
                 </p>
