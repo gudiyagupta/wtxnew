@@ -404,7 +404,7 @@ useEffect(() => {
                       // onBlur={handleBlur}
                     />
                     <label
-                      className="form-check-label ps-3"
+                      className="form-check-label"
                       htmlFor="flexCheckDefault"
                     >
                       <p className="checkbox-label1 m-0">
