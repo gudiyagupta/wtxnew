@@ -270,7 +270,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                     </div>
 
                                     <div className="col-md-6 col-6">
-                                      <p className="tit-11">
+                                      <p className="tit-2-a">
                                         {rfqDetails?.sellerPoId
                                           ? rfqDetails?.sellerPoId
                                           : 'N/A'}

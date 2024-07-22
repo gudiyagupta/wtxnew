@@ -464,8 +464,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                 ${' '}
                                 {rfqDetails?.productUnitPrice
                                   ? `${
-                                      parseInt(rfqDetails?.productUnitPrice) *
-                                      parseInt(rfqDetails?.quantity)
+                                      (parseFloat(rfqDetails?.productUnitPrice) *
+                                      parseInt(rfqDetails?.quantity)).toFixed(2)
                                     }`
                                   : 'N/A'}
                               </p>
