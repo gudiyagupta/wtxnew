@@ -1,19 +1,19 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import cargo from '../../../../../assets/cargoVerified.png';
 import { GoogleMap, useLoadScript, Marker } from '@react-google-maps/api';
+import rightVerified from '../../../../../assets/rightVerified.png';
+import infoIcon from '../../../../../assets/info-temp-icon.png';
 // import React from "react";
 import Chart from 'chart.js/auto';
 import { Line } from 'react-chartjs-2';
 import moment from 'moment';
+interface TemperatureData {
+  temp: string; // Assuming temperature is in string format like '35.09 °C'
+  timeStamp: string;
+  alert: boolean;
+}
 
-const labels = [
-  '15Jul 2024 0h',
-  '19Jul 2024 6h',
-  '15Jul 2024 18h',
-  '15Jul 2024 24h',
-];
 // Create a linear gradient for the line color
 
 import { CategoryScale } from 'chart.js';
@@ -32,8 +32,6 @@ const TrackOrder = () => {
   const [longitude, setlongitude] = useState(0);
   const { id } = useParams();
   const [MaxTemp, setMaxTemp] = useState('');
-  const [maxcData, setMaxcData] = useState('');
-  const [minData, setMinData] = useState('');
   const [MinTemp, setMinTemp] = useState('');
   const NUMBER_OF_STEPS = 7;
   const [isloading, setisloading] = useState<boolean>(false);
@@ -45,8 +43,7 @@ const TrackOrder = () => {
     },
   });
   const TrackOrderDetail = trackData?.getOrderTracking?.data;
-
-  console.log('TrackOrderDetail', TrackOrderDetail);
+  const LiveTempData = trackData?.getOrderTracking?.data?.liveTemperature;
   const data = {
     labels:
       TrackOrderDetail?.liveTemperature?.length > 0
@@ -71,13 +68,8 @@ const TrackOrder = () => {
   };
 
   const mapContainerStyle = {
-    width: '280px',
-    height: '340px',
-  };
-
-  const center = {
-    lat: latitude, // default latitude
-    lng: longitude, // default longitude
+    width: '300px',
+    height: '420px',
   };
   const { isLoaded, loadError } = useLoadScript({
     googleMapsApiKey: 'AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4',
@@ -105,55 +97,89 @@ const TrackOrder = () => {
         const min: any = Math.min(...tempData);
         const max: any = Math.max(...tempData);
 
-        setMaxTemp(max);
-        setMinTemp(min);
-  
+        setMaxTemp(TrackOrderDetail?.maxTemp);
+        setMinTemp(TrackOrderDetail?.minTemp);
       }
     }
   }, [TrackOrderDetail]);
-  useEffect(() => {
-    if (TrackOrderDetail) {
-      setMaxcData(TrackOrderDetail?.maxTemp);
-      setMinData(TrackOrderDetail?.minTemp);
+
+  const findMinMaxTemperatures = (LiveTempData: TemperatureData[]) => {
+    if (LiveTempData?.length === 0) {
+      return { minTemp: null, maxTemp: null };
     }
-  }, [TrackOrderDetail]);
+
+    // Initialize minTemp and maxTemp with the first element
+    let minTemp = LiveTempData?.[0];
+    let maxTemp = LiveTempData?.[0];
+    let alertCount = 0;
+
+    // Iterate through the array to find min and max temperatures
+    LiveTempData?.forEach((item) => {
+      // Extract numeric value from temperature string (assuming format 'XX.XX °C')
+      const temperature = parseFloat(item?.temp?.split(' ')?.[0]);
+
+      // Update minTemp if current temperature is lower
+      if (parseFloat(minTemp?.temp?.split(' ')?.[0]) > temperature) {
+        minTemp = item;
+      }
+
+      // Update maxTemp if current temperature is higher
+      if (parseFloat(maxTemp?.temp?.split(' ')?.[0]) < temperature) {
+        maxTemp = item;
+      }
+      if (item.alert) {
+        alertCount++;
+      }
+    });
+
+    return { minTemp, maxTemp, alertCount };
+  };
+
+  // Usage
+  const { minTemp, maxTemp, alertCount } = findMinMaxTemperatures(LiveTempData);
+
   const getOrderStatus = () => {
- 
-  switch (TrackOrderDetail?.orderStatus) {
-    case 'OPEN':
-      return { name: 'Open', class: 'status_open' };
-    case 'READY_FOR_PICKUP_SELLER':
-      return { name: 'Ready for pickup', class: 'status_pickup' };
-    case 'IN_TRANSIT_PPD':
-      return { name: 'In Transit PPD', class: 'status_transnit' };
-    case 'IN_TRANSIT':
-      return { name: 'In Transit', class: 'status_transnit' };
-    case 'PROCESSING':
-      return { name: 'Processing', class: 'status_open' };
-    case 'READY_FOR_PICKUP_PPD':
-      return { name: 'Ready for pickup', class: 'status_pickup' };
-    case 'DELIVERED':
-      return { name: 'Delivered', class: 'status_delivered' };
-    case 'RETURNED':
-      return { name: 'Returned', class: 'status_returned' };
-    case 'CANCELLED':
-      return { name: 'Cancelled', class: 'status_returned' };
-    default:
-      return;
-  }
-  }
+    switch (TrackOrderDetail?.orderStatus) {
+      case 'OPEN':
+        return { name: 'Open', class: 'status_open' };
+      case 'READY_FOR_PICKUP_SELLER':
+        return { name: 'Ready for pickup', class: 'status_pickup' };
+      case 'IN_TRANSIT_PPD':
+        return { name: 'In Transit PPD', class: 'status_transnit' };
+      case 'IN_TRANSIT':
+        return { name: 'In Transit', class: 'status_transnit' };
+      case 'PROCESSING':
+        return { name: 'Processing', class: 'status_open' };
+      case 'READY_FOR_PICKUP_PPD':
+        return { name: 'Ready for pickup', class: 'status_pickup' };
+      case 'DELIVERED':
+        return { name: 'Delivered', class: 'status_delivered' };
+      case 'RETURNED':
+        return { name: 'Returned', class: 'status_returned' };
+      case 'CANCELLED':
+        return { name: 'Cancelled', class: 'status_returned' };
+      default:
+        return;
+    }
+  };
   const SetAlertHandler = async () => {
     setisloading(true);
     try {
-      const { data } = await setAlert({ 
+      if (Number(MinTemp) === 0 || Number(MaxTemp) === 0) {
+        toast.error('min and max temperature are mandatory');
+        return;
+      }
+
+      const { data } = await setAlert({
         variables: {
           input: {
-            maxTemp: MaxTemp === '' ? maxcData : Number(MaxTemp),
-            minTemp: MinTemp === '' ? minData : Number(MinTemp),
+            maxTemp: Number(MaxTemp),
+            minTemp: Number(MinTemp),
             orderId: id,
           },
         },
       });
+
       if (data?.setAlert?.success) {
         toast.success(data?.setAlert?.message);
         setTimeout(() => {
@@ -185,13 +211,14 @@ const TrackOrder = () => {
               <h5 className="back-button m-0">Track Order</h5>
             </div>
           </div>
-          <div className="track-card">
+          <div className="track-card mt-4 mb-4">
             <div className="ps-3 text-center">
               <p className="mb-1 purchase-title f-18">
                 Order Status: {getOrderStatus()?.name}
               </p>
               <p className="mb-1 purchase-title f-18">
-                Estimated Delivery:   {TrackOrderDetail?.estimatedDeliveryDate
+                Estimated Delivery:{' '}
+                {TrackOrderDetail?.estimatedDeliveryDate
                   ? moment(TrackOrderDetail?.estimatedDeliveryDate).format(
                       'DD/MM/YYYY'
                     )
@@ -202,35 +229,46 @@ const TrackOrder = () => {
               <Stepper
                 currentStep={TrackOrderDetail?.changeLog?.length - 1}
                 numberOfSteps={NUMBER_OF_STEPS}
-                data={TrackOrderDetail?.changeLog || []}
+                data={TrackOrderDetail || []}
               />
             </div>
-
-            {/* <ol className="stepper mt-10 ">
-              {TrackOrderDetail?.changeLog?.map((step: any) => (
-                <li key={step.userId} className="active">
-                  <p className="tb-title f-16">{step.orderStatus}</p>
-                  {step.timestamp && (
-                    <p className="track-title">
-                      {moment(step.timestamp)?.format('YY/MM/DD HH:mm')}
-                    </p>
-                  )}
-                </li>
-              ))}
-            </ol> */}
           </div>
+
           <div className="graph-map-card">
             <div className="row">
               <div className="col-4">
                 <div className="ps-3 mt-4 mb-4">
                   <h3 className="purchase-title f-16">Real Time Location</h3>
-                  <GoogleMap
-                    mapContainerStyle={mapContainerStyle}
-                    zoom={10}
-                    center={center}
-                  >
-                    <Marker position={center} />
-                  </GoogleMap>
+                  {TrackOrderDetail?.liveLocation?.length > 0 ? (
+                    <GoogleMap
+                      mapContainerStyle={mapContainerStyle}
+                      zoom={10}
+                      center={{
+                        lat:
+                          +TrackOrderDetail?.liveLocation?.[
+                            TrackOrderDetail?.liveLocation?.length - 1
+                          ]?.lat || 72.2905715, // default latitude
+                        lng:
+                          +TrackOrderDetail?.liveLocation?.[
+                            TrackOrderDetail?.liveLocation?.length - 1
+                          ]?.lan || 80.6337262, // default longitude
+                      }}
+                    >
+                      {TrackOrderDetail?.liveLocation?.map(
+                        (marker: any, idx: number) => (
+                          <Marker
+                            key={idx}
+                            position={{
+                              lat: +marker?.lat || 72.2905715, // default latitude
+                              lng: +marker?.lan || 80.6337262, // default longitude
+                            }}
+                          />
+                        )
+                      )}
+                    </GoogleMap>
+                  ) : (
+                    'No Location found.'
+                  )}
                 </div>
               </div>
               <div className="col-8 ">
@@ -251,12 +289,12 @@ const TrackOrder = () => {
                     >
                       <div className="d-flex gap-2 align-items-center">
                         <div>
-                          <label className="track-label">Higher Than (c)</label>
+                          <label className="track-label">Higher Than (°C)</label>
                         </div>
                         <div>
                           <input
                             type="number"
-                            placeholder="10"
+                            placeholder="0"
                             style={{ width: '150px' }}
                             value={MaxTemp}
                             onChange={(e: any) => setMaxTemp(e.target.value)}
@@ -272,13 +310,13 @@ const TrackOrder = () => {
                       </div>
                       <div className="d-flex gap-2 align-items-center">
                         <div>
-                          <label className="track-label">Lower Than (c)</label>
+                          <label className="track-label">Lower Than (°C)</label>
                         </div>
                         <div>
                           <input
                             type="number"
                             style={{ width: '150px' }}
-                            placeholder="40"
+                            placeholder="0"
                             value={MinTemp}
                             onChange={(e: any) => setMinTemp(e.target.value)}
                           />
@@ -294,76 +332,100 @@ const TrackOrder = () => {
                     </div>
                   </div>
                 </div>
-                <div style={{ width: '100%', height: '210px' }}>
-                  <Line data={data} />
-                </div>
-                <div className="row text-center mt-2 px-2">
-                  <div className="col-4 border">
-                    <p className="track-title">Cargo alert</p>
-                    <h5 className="mt-4">{TrackOrderDetail?.alertCount||"0"}</h5>
-                  </div>
-                  <div className="col-4 border">
-                    <p className="track-title">Cargo temperature (max)</p>
-                    <h5 className="mt-4">{TrackOrderDetail?.maxTemp||"0"}&deg;C</h5>
-                  </div>
-                  <div className="col-4 border">
-                    <p className="track-title">Cargo temperature (min)</p>
-                    <h5 className="mt-4">{TrackOrderDetail?.minTemp||"0"}&deg;C</h5>
-                  </div>
-                </div>
+                {TrackOrderDetail?.integrityTracker ? (
+                  <>
+                    <div style={{ width: '100%', height: '350px' }}>
+                      <Line data={data} />
+                    </div>
+                    <div className="row text-center mt-2 px-2">
+                      <div className="col-4 border">
+                        <p className="track-title">Cargo alert</p>
+                        <h5 className="mt-4">{alertCount || '0'}</h5>
+                      </div>
+                      <div className="col-4 border">
+                        <p className="track-title">Cargo temperature (max)</p>
+                        <h5 className="mt-4">{maxTemp?.temp || '0°C'}</h5>
+                      </div>
+                      <div className="col-4 border">
+                        <p className="track-title">Cargo temperature (min)</p>
+                        <h5 className="mt-4">{minTemp?.temp || '0°C'}</h5>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="blurred-background">
+                      <p>
+                        Integrity tracker is not associated with this order.
+                      </p>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           </div>
-          <div className="card-body p-0 pb-4 mt-3">
-            <div className="table-responsive">
-              <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox ">
-                <thead className="">
-                  <tr>
-                    <th className="w-25">
-                      <span>Time Stamp</span>
-                      <span></span>
-                    </th>
-                    <th>
-                      <span>Cargo Temperature</span>
-                      <span></span>
-                    </th>
-                    <th>
-                      <span>Cargo Alert</span>
-                      <span></span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {TrackOrderDetail?.liveTemperature?.length !== 0
-                    ? TrackOrderDetail?.liveTemperature?.map(
-                        (product: any, index: number) => {
-                          return (
-                            <tr key={index} className="cursor-pointer">
-                              <td>
-                                {moment
-                                  ?.unix(product?.timeStamp)
-                                  ?.format('YY/MM/DD HH:mm')}
-                              </td>
-                              <td>{product?.temp} </td>
-                              {/* <td>{product?.threshold}</td> */}
-                              <td>
-                                <img
-                                  src={cargo?.src}
-                                  alt="tick"
-                                  width={18}
-                                  height={18}
-                                />
-                                <span> {product?.alert ? 'Yes' : 'No'}</span>
-                              </td>
-                            </tr>
-                          );
-                        }
-                      )
-                    : ''}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          {TrackOrderDetail?.integrityTracker && (
+            <>
+              <div className="card-body p-0 pb-4 mt-3">
+                <div className="table-responsive">
+                  <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox ">
+                    <thead className="">
+                      <tr>
+                        <th className="w-25">
+                          <span>Time Stamp</span>
+                          <span></span>
+                        </th>
+                        <th>
+                          <span>Cargo Temperature</span>
+                          <span></span>
+                        </th>
+                        <th>
+                          <span>Cargo Alert</span>
+                          <span></span>
+                        </th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {TrackOrderDetail?.liveTemperature?.length > 0 ? (
+                        TrackOrderDetail?.liveTemperature?.map(
+                          (product: any, idx: number) => {
+                            return (
+                              <tr key={idx} className="cursor-pointer">
+                                <td>
+                                  {moment(product?.timeStamp).format(
+                                    'DD/MM/YYYY HH:MM'
+                                  )}
+                                </td>
+                                <td>{product?.temp}</td>
+                                <td>
+                                  <img
+                                    src={
+                                      product?.alert
+                                        ? rightVerified?.src
+                                        : infoIcon?.src
+                                    }
+                                    alt="tick"
+                                    width={18}
+                                    height={18}
+                                  />
+                                  <span> {product?.alert ? 'Yes' : 'No'}</span>
+                                </td>
+                              </tr>
+                            );
+                          }
+                        )
+                      ) : (
+                        <tr>
+                          <td colSpan={3}>No records found</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </Spinner>
