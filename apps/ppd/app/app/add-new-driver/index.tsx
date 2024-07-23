@@ -16,7 +16,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import addDriverValidation from '../../../validations/addDriverValidation';
 import dropdown from '../../../assets/dropdown.png';
 import datepickerImage from '../../../assets/datepicker.png';
-import { ADD_NEW_DRIVER, UPDATE_DRIVER } from 'apps/ppd/graphql/mutation/query';
+import { ADD_NEW_DRIVER, UPDATE_DRIVER, UPDATE_DRIVER_PASSWORD } from 'apps/ppd/graphql/mutation/query';
 import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
 import { GET_DRIVER_DETAILS, GET_VEHICLE_LIST } from 'apps/ppd/graphql/queries';
 import editDriverValidation from 'apps/ppd/validations/editDriverValidation';
@@ -39,6 +39,8 @@ const AddNewDriverControl = (props: any) => {
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [states, setStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
+  const [newPass, setNewPass] = useState<any>('');
+
   const router = useRouter();
 
   const LicenseAndProfilePhotoUpdater: React.FC<
@@ -85,6 +87,17 @@ const AddNewDriverControl = (props: any) => {
     },
   });
 
+  const [updateDriverPass] = useMutation(UPDATE_DRIVER_PASSWORD,{
+    errorPolicy: 'all',
+    onCompleted: (data) => {
+      toast.success(`${data.updateDriverPassword.message}`);
+      if (data.updateDriverPassword.success === false) {
+        return;
+      } else {
+        window.location.href = '/app/drivers';
+      }
+    },
+  })
   const { data } = useQuery(GET_VEHICLE_LIST, {
     variables: {
       filter: {
@@ -224,6 +237,24 @@ const AddNewDriverControl = (props: any) => {
   const handleRemoveImage = (url: any, setState: any) => {
     setState((prev: any) => prev.filter((item: any) => item?.url !== url));
   };
+
+  const handleUpdatePass = () =>{
+    console.log("DELETE",newPass);
+    if(newPass !== ''){
+      
+      updateDriverPass({
+        variables: { input:{
+          newPassword:newPass,
+          id:id
+        } },
+      })
+    }
+    else{
+      toast.error("Please enter new password.")
+    }
+
+    
+  }
   // const selectOptions = [...new Set(vehicleData?.map((item:any) => {
   //   return {
   //     value: item?.vehicleType,
@@ -868,8 +899,8 @@ const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findInd
                       id="password"
                       className="form-control custom-input"
                       name="password"
-                      onChange={handleChange}
-                      value={values.password}
+                      onChange={(e)=> setNewPass(e.target.value)}
+                      value={newPass}
                       autoComplete="off"
                     />
 
@@ -878,7 +909,7 @@ const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findInd
                     )}
                   </div>
 
-                  <button type="button" className="add-vehicle-update-btn mt-3">
+                  <button type="button" className="add-vehicle-update-btn mt-3" onClick={handleUpdatePass}>
                     Update Password
                   </button>
                 </div>

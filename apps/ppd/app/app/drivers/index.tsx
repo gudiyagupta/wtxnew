@@ -17,7 +17,7 @@ const RFQ = () => {
 
   const [driverFilterData, setDriverFilterData] = useState({
     vehicleType: null,
-    sort: null,
+    sort: 'NEW_TO_OLD',
     experience: {
       max: null,
       min: null,
@@ -32,7 +32,7 @@ const RFQ = () => {
         vehicleType: null,
         sort:
           driverFilterData.sort == '' || driverFilterData.sort == null
-            ? null
+            ? 'NEW_TO_OLD'
             : driverFilterData.sort,
         experience:
           (driverFilterData.experience.min === null &&
