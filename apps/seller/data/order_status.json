@@ -21,6 +21,11 @@
       "order_css": "badge bg-gray-200 text-dark"
     },
     {
+      "orderStatus": "IN_TRANSIT_PPD",
+      "search_value": "In transit ppd",
+      "order_css": "badge bg-gray-300 text-dark"
+    },
+    {
       "orderStatus": "PROCESSING",
       "search_value": "processing",
       "order_css": "badge bg-light-info text-dark"

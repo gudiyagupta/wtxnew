@@ -296,7 +296,29 @@ export default function OrderDetails({ params }: any) {
                     </div>
 
                     {/* select option */}
-                    <div className="mb-2" style={{ width: '180px' }}>
+                    <div className="mb-2">
+                      {orderDetails?.orderStatus ===
+                        'READY_FOR_PICKUP_SELLER' && (
+                        <button className="btn btn-secondary pb-2 mx-2"
+                        onClick={() => {
+                          if (orderDetails?.buyerId) {
+                            localStorage.setItem(
+                              'mDetails',
+                              JSON.stringify({
+                                buyerId: orderDetails?.buyerId,
+                                name: orderDetails?.buyer?.fullName,
+                                image: orderDetails?.item?.buyerImage,
+                              })
+                            );
+                            router.push('/app/message');
+                          } else {
+                            toast.error('Buyer ID not found');
+                          }
+                        }}
+                         >
+                          Message for Pickup Seller
+                        </button>
+                      )}
                       {/* {orderDetails?.orderStatus !== 'OPEN' && (
                           <Select
                             placeholder="Change Order Status"

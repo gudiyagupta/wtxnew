@@ -301,7 +301,11 @@ const DashboardControl = () => {
                                   <td>#{order?.orderNumber}</td>
                                   <td>{order?.buyerName}</td>
                                   <td>{formattedDate}</td>
-                                  <td>${order?.total}</td>
+                                  <td>
+                                    {order?.total
+                                      ? `$${(order?.total).toFixed(2)}`
+                                      : 'N/A'}
+                                  </td>
                                   <td>
                                     <span
                                       className={`badge ${statusColorClass} text-dark-primary`}
