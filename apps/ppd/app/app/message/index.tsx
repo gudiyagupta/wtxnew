@@ -1348,11 +1348,11 @@ const Message = () => {
                                                                 'Invited'
                                                             ) {
                                                               router.push(
-                                                                `/app/rfq/view-details/ongoing/open/${item?.id}`
+                                                                `/app/rfq-details/invited-${item?.id}`
                                                               );
                                                             } else {
                                                               router.push(
-                                                                `/app/rfq/view-details/accepted/ppd/raised/${item?.id}`
+                                                                `/app/rfq-details/applied-${item?.id}`
                                                               );
                                                             }
                                                           }}

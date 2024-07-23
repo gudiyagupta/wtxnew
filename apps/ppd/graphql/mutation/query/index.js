@@ -80,6 +80,15 @@ export const UPDATE_DRIVER = gql`
 }
 `;
 
+export const UPDATE_DRIVER_PASSWORD = gql`
+mutation UpdateDriverPassword($input: UpdateDriverPasswordInputs!) {
+  updateDriverPassword(input: $input) {
+    success
+    message
+    errors
+  }
+}
+`
 export const CANCEL_ORDER = gql`
 mutation CancelOrder($cancelOrderId: String!) {
   cancelOrder(id: $cancelOrderId) {
