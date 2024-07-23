@@ -7,6 +7,7 @@ import React from 'react';
 
 import { ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL } from 'apps/buyer/graphql/queries';
 import numberToWords from 'apps/buyer/components/number-converter/page';
+import { formatDecimalPrice } from '../../../../accepted-action-needed';
 
 type Props = {
   params: { id: string };
@@ -265,7 +266,8 @@ export default function Id({ params }: Props) {
                     <div className="col-6">
                       <p className="tit-7 d-flex justify-content-end">
                         {' '}
-                        {Accepted_Seller_Deytail?.total}
+                        {formatDecimalPrice(Accepted_Seller_Deytail?.total)}
+                     
                       </p>
                     </div>
                   </div>
@@ -368,9 +370,9 @@ export default function Id({ params }: Props) {
                       <div className="col-8">
                         <p className="tit-7">
                           {moment(Accepted_Seller_Deytail?.pickupDate)
-                            .local()
+                           
                             .format('D-MMM-YY, HH:mm')
-                            .toString()}
+}
                         </p>
                       </div>
                     </div>

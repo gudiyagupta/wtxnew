@@ -13,6 +13,7 @@ import QRCodeModal from '../../../../components/modal/qr-code-modal';
 import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import { Spinner } from '@wtx/shared/ui';
 import NftReceivedCard from 'apps/buyer/app/(todo)/nft-received/page';
+import { formatDecimalPrice } from '../../rfq/accepted-action-needed';
 
 type Props = {
   params: { id: string };
@@ -169,7 +170,7 @@ export default function Id({ params }: Props) {
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
-                            {order?.seller?.phone || 'N/A'}
+                            +91 {order?.seller?.phone || 'N/A'}
                           </p>
                         </div>
                       </div>
@@ -212,7 +213,7 @@ export default function Id({ params }: Props) {
                           <p className="tit-8">Total Amount</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7">${order?.total || 'N/A'}</p>
+                          <p className="tit-7">{formatDecimalPrice(order?.total)||'N/A'}</p>
                         </div>
                       </div>
                     </div>

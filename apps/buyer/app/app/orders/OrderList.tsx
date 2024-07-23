@@ -11,6 +11,7 @@ import { GET_ORDERS } from '../../../graphql/queries';
 import TableHeader from '../../../components/table-header/TableHeader';
 import Filters from '../../../components/modal/buyer-order-filter';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
+import { formatDecimalPrice } from '../rfq/accepted-action-needed';
 
 const OrderList = () => {
   const router = useRouter();
@@ -180,7 +181,7 @@ const OrderList = () => {
                             </td>
                             <td>{product?.seller?.businessName || 'N/A'}</td>
                             <td>{product?.transportedBy || 'Action Needed'}</td>
-                            <td>{`$ ${product?.total}`}</td>
+                            <td> {formatDecimalPrice(product?.total)}</td>
                             <td>{moment(product?.createdAt).format('lll')}</td>
                             <td>
                               {getOrderStatus(product?.orderStatus)?.name}
