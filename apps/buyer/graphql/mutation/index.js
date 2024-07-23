@@ -263,8 +263,9 @@ export const ADD_LOGISTIC = gql`
   mutation AddLogisticOrder(
     $shippingDetails: ShipmentDetails!
     $orderId: String!
+    $deliveryAddress: DeliveryAddressInput
   ) {
-    addLogisticOrder(shippingDetails: $shippingDetails, orderId: $orderId) {
+    addLogisticOrder(shippingDetails: $shippingDetails, orderId: $orderId, deliveryAddress: $deliveryAddress) {
       message
       success
     }
