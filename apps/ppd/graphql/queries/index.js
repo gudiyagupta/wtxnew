@@ -1033,34 +1033,34 @@ query UnreadCount {
 }
 `
 export const GET_PPD_TRACK_ORDER = gql`
-  query GetOrderTracking($orderId: String!) {
+ query GetOrderTracking($orderId: String!) {
   getOrderTracking(orderId: $orderId) {
+    success
+    message
     data {
-      alertCount
-      changeLog {
-        message
-        orderStatus
-        timestamp
-        userId
-      }
+      orderStatus
       estimatedDeliveryDate
+      changeLog {
+        userId
+        message
+        timestamp
+        orderStatus
+      }
       liveLocation {
-        lan
         lat
+        lan
         timeStamp
       }
       liveTemperature {
         temp
         timeStamp
       }
-      isPPD
-      integrityTracker
+      alertCount
       maxTemp
       minTemp
-      orderStatus
+      isPPD
+      integrityTracker
     }
-    message
-    success
   }
 }
 `;
