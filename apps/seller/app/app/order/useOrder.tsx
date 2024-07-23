@@ -13,7 +13,7 @@ const useOrder = () => {
 
   // filter value of dropdown to send in api
   const getfilterValue = (value: string) => {
-    return filterArr[value] || 'OPEN';
+    return filterArr[value] || 'N/A';
   };
   return { getfilterValue };
 };
