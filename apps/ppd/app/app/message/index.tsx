@@ -1237,7 +1237,7 @@ const Message = () => {
                                                   message?.mentionedRFQs
                                                     ?.length > 0) && (
                                                   <div className="">
-                                                    <span className="mb-0 text-primary ms-5 font-size-10 fw-bold">
+                                                    <span className="mb-0 text-primary font-size-10 fw-bold">
                                                       Mentions -{' '}
                                                     </span>
                                                     {message?.mentionedPOs?.map(
@@ -1306,7 +1306,7 @@ const Message = () => {
                                                   message?.mentionedRFQs
                                                     ?.length > 0) && (
                                                   <div className="">
-                                                    <span className="mb-0 text-primary ms-5 font-size-10 fw-bold">
+                                                    <span className="mb-0 text-primary font-size-10 fw-bold">
                                                       Mentions -{' '}
                                                     </span>
                                                     {message?.mentionedPOs?.map(

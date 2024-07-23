@@ -96,7 +96,7 @@ const RFQ = () => {
                           </span>
                         </td>
                         <td>
-                          {moment(transaction?.createdAt).format('MM-DD-YYYY')}
+                          {moment(transaction?.createdAt).format('MM/DD/YYYY')}
                         </td>
                       </tr>
                     )

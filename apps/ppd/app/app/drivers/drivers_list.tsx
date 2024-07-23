@@ -48,7 +48,7 @@ const DriverList = (props: any) => {
       features: [
         {
           key: 'Added Date',
-          value: `${moment(item?.createdAt).format('DD/MM/YY')}`,
+          value: `${moment(item?.createdAt).format('DD/MM/YYYY')}`,
         },
       ],
     };

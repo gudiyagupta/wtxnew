@@ -127,12 +127,12 @@ function NftCardPreview(props: any) {
                       Order Date:{' '}
                       {moment(order?.createdAt)
                         .local()
-                        .format('D-MMM-YY, HH:mm')
+                        .format('MM/DD/YYYY, HH:mm')
                         .toString()}
                     </div>
                     <div>Pick Up Date:  {moment(order?.pickupDate)
                         .local()
-                        .format('D-MMM-YY, HH:mm')
+                        .format('MM/DD/YYYY, HH:mm')
                         .toString()} </div>
                   </div>
                   <div className="mt-3">

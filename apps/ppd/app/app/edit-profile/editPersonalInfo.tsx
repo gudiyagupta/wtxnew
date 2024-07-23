@@ -6,6 +6,7 @@ import dropdown from '../../../assets/dropdown.png';
 const EditPersonalInfo = (props: any) => {
   const { handleChange, values, touched, errors, setFieldValue, setPersonal } =
     props;
+console.log("VALUES",values);
 
   // Id document Upload
   const handleChangeProfile = async (e: any) => {
@@ -98,7 +99,7 @@ const EditPersonalInfo = (props: any) => {
             className="form-check-input"
             type="radio"
             name="representative_yes"
-            // checked={values?.representative_yes === 'True'}
+            checked={values?.representative_yes === 'True'}
             id="inlineRadio1"
             value="Yes"
             onChange={(e) => {
@@ -117,7 +118,7 @@ const EditPersonalInfo = (props: any) => {
             type="radio"
             name="representative_no"
             id="inlineRadio2"
-            // checked={values?.representative_no === 'True'}
+            checked={values?.representative_no === 'True'}
             value="No"
             onChange={(e) => {
               setFieldValue('representative_no', 'True');
@@ -240,12 +241,12 @@ const EditPersonalInfo = (props: any) => {
         </label>
         <div className="d-flex gap-2">
           {values?.id_document?.map((img: any, ind: any) => (
-            <div key={img} className="mx-2 position-relative mb-3">
+            <div key={ind} className="mx-2 position-relative mb-3">
               <div className="d-flex gap-2">
-                <a href={img} target="_blank">
+                <a href={img.url} target="_blank">
                   <img
                     alt="product_image"
-                    src={img}
+                    src={img.url}
                     height={100}
                     width={160}
                     style={{

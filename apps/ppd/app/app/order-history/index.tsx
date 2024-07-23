@@ -175,7 +175,7 @@ function OrderHistory(props: any) {
                           <td>${order?.total}</td>
                           <td>
                             {moment(order?.createdAt).format(
-                              'MM-DD-YYYY HH:mm'
+                              'MM/DD/YYYY, HH:mm'
                             )}
                           </td>
                           <td>
@@ -211,7 +211,7 @@ function OrderHistory(props: any) {
                               order?.ppdPo?.poId,
                               `$` + order?.total,
                               moment(order?.createdAt).format(
-                                'MM-DD-YYYY HH:mm'
+                                'MM/DD/YYYY, HH:mm'
                               ),
                               order?.orderStatus == 'READY_FOR_PICKUP'
                                 ? 'Ready for Pickup (PPD)'
