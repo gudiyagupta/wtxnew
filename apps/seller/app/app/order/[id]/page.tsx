@@ -245,8 +245,19 @@ export default function OrderDetails({ params }: any) {
     <>
       <Toaster />
       <div className="text-end py-5">
-        {orderDetails?.orderStatus === 'IN_TRANSIT' && (
-          <button className="btn btn-outline-secondary sub_button mx-4">
+        {
+        (orderDetails?.orderStatus === 'IN_TRANSIT' ||
+          orderDetails?.orderStatus === 'IN_TRANSIT_PPD'||
+           orderDetails?.orderStatus === 'PROCESSING'||
+            orderDetails?.orderStatus === 'DELIVERED'||
+             orderDetails?.orderStatus === 'READY_FOR_PICKUP_PPD'
+        )
+        && (
+          <button className="btn btn-outline-secondary sub_button mx-4"
+          onClick={() => {
+            router.push(`/app/order/track-order/${id}`);
+          }}
+          >
             Track your order
           </button>
         )}

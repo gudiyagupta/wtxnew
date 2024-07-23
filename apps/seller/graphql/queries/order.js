@@ -454,3 +454,46 @@ query OrderStatusCheck($orderId: String!, $orderStatus: OrderStatus!) {
   }
 }
 `
+// api to get track order details
+export const GET_TRACK_ORDER_DETAILS=gql`query getOrderTracking($orderId: String!) {
+  getOrderTracking(orderId: $orderId) {
+    data {
+      estimatedDeliveryDate
+      changeLog {
+        userId
+        message
+        timestamp
+        orderStatus
+      }
+      liveLocation {
+        lat
+        lan
+        timeStamp
+      }
+      liveTemperature {
+        temp
+        timeStamp
+      }
+      alertCount
+      maxTemp
+      minTemp
+      isPPD
+      integrityTracker
+      farmLocation {
+        lat
+        lan
+        addressLine1
+        addressLine2
+        city
+        country
+        latitude
+        longitude
+        state
+        zipCode
+      }
+      orderStatus
+    }
+    message
+    success
+  }
+}`
