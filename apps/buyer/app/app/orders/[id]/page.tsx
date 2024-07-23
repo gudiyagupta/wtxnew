@@ -91,7 +91,11 @@ export default function Id({ params }: Props) {
                 <div>
                   {' '}
                   {(order?.orderStatus === 'IN_TRANSIT' ||
-                    order?.orderStatus === 'IN_TRANSIT_PPD') && (
+                    order?.orderStatus === 'IN_TRANSIT_PPD'||
+                     order?.orderStatus === 'PROCESSING'||
+                      order?.orderStatus === 'DELIVERED'||
+                       order?.orderStatus === 'READY_FOR_PICKUP_PPD'
+                  ) && (
                     <button
                       className="btn-filled width-140px ms-1"
                       onClick={() => {
