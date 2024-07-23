@@ -140,7 +140,6 @@ export default function SecondStep(props: any) {
   const filteredMediaId = apiData?.images?.filter(function (item: any) {
     return item.desc === 'id_document'
   })
-  console.log("LOGO",filteredMediaLogo,filteredMediaId);
   
 
   // To check whether we or on mobile view or Desktop view
@@ -196,12 +195,13 @@ export default function SecondStep(props: any) {
         city,
         country,
       } = values;
+console.log("id_document",id_document);
 
       const regCertificates = reg_certificate
         ? await reg_certificate?.map((cert: any) => {
             return {
               desc: 'reg_certificate',
-              url: cert.name,
+              url: cert.name || cert.url,
             };
           })
         : [];
@@ -209,7 +209,7 @@ export default function SecondStep(props: any) {
         ? await company_images_videos.map((item: any) => {
             return {
               desc: 'company_images_videos',
-              url: item.name,
+              url: item.name || item.url,
             };
           })
         : [];
@@ -217,7 +217,7 @@ export default function SecondStep(props: any) {
         ? await awards_recognition.map((item: any) => {
             return {
               desc: 'awards_recognition',
-              url: item.name || item.desc,
+              url: item.name || item.url,
             };
           })
         : [];
@@ -233,7 +233,7 @@ export default function SecondStep(props: any) {
         ? await gst_certificate?.map((cert: any) => {
             return {
               desc: 'gst_certificate',
-              url: cert.name || cert.desc,
+              url: cert.name || cert.url,
             };
           })
         : [];
@@ -241,7 +241,7 @@ export default function SecondStep(props: any) {
         ? await id_document?.map((ids: any) => {
             return {
               desc: 'id_document',
-              url: ids,
+              url:  ids.url,
             };
           })
         : [];
@@ -249,7 +249,7 @@ export default function SecondStep(props: any) {
         ? await applicant_id_document?.map((ids: any) => {
             return {
               desc: 'applicant_id_document',
-              url: ids,
+              url: ids.url,
             };
           })
         : [];
@@ -283,6 +283,7 @@ export default function SecondStep(props: any) {
           vatGstApplicable: gst_yes === 'True' ? 'YES' : 'NO',
           vatGstRegistrationNo: gst_number,
         },
+        id:localStorage.getItem('userId'),
         additionalBusinessInformation: {
           typeOfBusiness: business_type,
           typeOfIndustry: industry_type,
@@ -307,6 +308,8 @@ export default function SecondStep(props: any) {
           identityDocumentNo: applicant_id_document_number,
         },
       };
+      console.log("BODY",body);
+      
       const { data } = await userDataUpdate({
         variables: {
           input: body,
