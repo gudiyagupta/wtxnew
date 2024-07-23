@@ -1157,6 +1157,14 @@ const CreateProductLayout = () => {
                                       }));
                                     }
                                   }}
+                                  onKeyDown={(event) => {
+                                    if (
+                                      event.key == '.' ||
+                                      event.key === '-'
+                                    ) {
+                                      event.preventDefault();
+                                    }
+                                  }}
                                 />
                                 {errors.availableQuantity &&
                                   touched.availableQuantity && (
