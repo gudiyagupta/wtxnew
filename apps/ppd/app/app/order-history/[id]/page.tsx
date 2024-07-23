@@ -367,7 +367,7 @@ const page = (props: any) => {
                   Order Date:
                 </sapn>
 
-                {moment(apiData?.createdAt).format('DD-MM-YYYY HH:mm')}
+                {moment(apiData?.createdAt).format('MM/DD/YYYY, HH:mm')}
               </p>
               <p>
                 <sapn style={{ width: 150, display: 'inline-block' }}>

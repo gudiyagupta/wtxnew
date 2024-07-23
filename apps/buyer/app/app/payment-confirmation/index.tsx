@@ -46,13 +46,12 @@ const Carrier = () => {
         extractedCarrierData?.[0]?.shipment?.shipments?.[0],
         extractedCarrierData?.[0].rates?.[0],
         extractedLabelData,
-        storePaymentId
+        storePaymentId,
+        extractedShipmentDetails
+
       );
     }
   }, []);
-  console.log('labelData', labelData);
-  console.log('shipmentDetails', shipmentDetails);
-  console.log('carrierDataRateDetail', carrierDataRateDetail);
   const handleNavigate = () => {
     window.location.href = `/app/orders`;
   };
@@ -61,7 +60,8 @@ const Carrier = () => {
     logisticData: any,
     RateData: any,
     labelDataformat: any,
-    storePaymentId: any
+    storePaymentId: any,
+    extractedShipmentDetails:any
   ) => {
     try {
       setloading(true);
@@ -83,7 +83,9 @@ const Carrier = () => {
             packages: [
               {
                 packageCode: logisticData?.packages?.[0]?.package_code,
-                packageId: Number(labelDataformat?.labels?.packages?.[0]?.package_id),
+                packageId: Number(
+                  labelDataformat?.labels?.packages?.[0]?.package_id
+                ),
                 sequence: labelDataformat?.labels?.packages?.[0]?.sequence,
                 trackingNumber:
                   labelDataformat?.labels?.packages?.[0]?.tracking_number,
@@ -95,6 +97,14 @@ const Carrier = () => {
             shipmentId: logisticData?.shipment_id,
             trackingLink: labelDataformat?.labels?.tracking_url,
             trackingNumber: labelDataformat?.labels?.tracking_number,
+          },
+          deliveryAddress: {
+            addressLine1: extractedShipmentDetails?.deliveryAddress?.addressLine1,
+            addressLine2: extractedShipmentDetails?.deliveryAddress?.addressLine2,
+            city: extractedShipmentDetails?.deliveryAddress?.city,
+            country: extractedShipmentDetails?.deliveryAddress?.country,
+            state:  extractedShipmentDetails?.deliveryAddress?.state,
+            zipCode:  extractedShipmentDetails?.deliveryAddress?.zipCode,
           },
         },
       });

@@ -47,7 +47,7 @@ const TrackOrder = () => {
     labels:
       TrackOrderDetail?.liveTemperature?.length > 0
         ? TrackOrderDetail?.liveTemperature?.map((item: any) => {
-            return moment(item?.timeStamp).format('DD/MM/YYYY HH:MM');
+            return moment(item?.timeStamp).format('MM/DD/YYYY, HH:MM');
           })
         : ['15Jul 2024 0h', '15Jul 2024 0h', '15Jul 2024 0h'],
     datasets: [
@@ -158,7 +158,7 @@ const TrackOrder = () => {
                 Estimated Delivery:{' '}
                 {TrackOrderDetail?.estimatedDeliveryDate
                   ? moment(TrackOrderDetail?.estimatedDeliveryDate).format(
-                      'DD/MM/YYYY'
+                      'MM/DD/YYYY'
                     )
                   : 'N/A'}
               </p>
@@ -271,7 +271,7 @@ const TrackOrder = () => {
                             <tr key={idx} className="cursor-pointer">
                               <td>
                                 {moment(product?.timeStamp).format(
-                                  'DD/MM/YYYY HH:MM'
+                                  'MM/DD/YYYY, HH:MM'
                                 )}
                               </td>
                               <td>{product?.temp}</td>

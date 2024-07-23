@@ -36,7 +36,7 @@ const label =[
         <React.Fragment key={index}>
           <div className={`w-6 h-6 rounded-full stepper-title`}>
             <img src={currentStep >= index -1 ? rightVerified?.src : info?.src} height={18} width={18}/>
-            <div className='stepper-label'>{_.name} <br></br>{index < data?.changeLog?.length && moment(data?.changeLog[index]?.timestamp).format("MM/DD/YYYY HH:MM")}</div>
+            <div className='stepper-label'>{_.name} <br></br>{index < data?.changeLog?.length && moment(data?.changeLog[index]?.timestamp).format("MM/DD/YYYY, HH:MM")}</div>
             </div>
           {isFinalStep(index) ? null : <div className={`w-12 h-1 ${activeColor(index)}`}></div>}
         </React.Fragment>

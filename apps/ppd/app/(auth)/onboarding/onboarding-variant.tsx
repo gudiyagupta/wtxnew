@@ -259,12 +259,12 @@ export default function RegisterControl() {
           businessPhone: business_phone.toString(),
           companyWebsite: company_website,
           aboutCompany: company_description,
-          ...(additionalCertificates.length === 0
-            ? { additionalCertificate: additionalCertificateNumbers }
-            : {
-                additionalCertificate: additionalCertificates,
-              }),
-          certificateNo: additionalCertificateNumbers,
+          // ...(additionalCertificates.length === 0
+          //   ? { additionalCertificate: additionalCertificateNumbers }
+          //   : {
+          //       additionalCertificate: additionalCertificates,
+          //     }),
+          // certificateNo: additionalCertificateNumbers,
         },
         legalRepresentation: representative_yes === 'True' ? 'YES' : 'NO',
         representativeInformation: {

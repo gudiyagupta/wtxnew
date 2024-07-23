@@ -254,7 +254,7 @@ const VehicleDetails = (props: any) => {
           {options[1]?.status && (
             <>
               <div>
-                <div className="container">
+                <div className="">
                   {newArray?.length > 0 ? (
                     <Spinner show={driverLoading}>
                       {newArray?.map((item: any, index: number) => (

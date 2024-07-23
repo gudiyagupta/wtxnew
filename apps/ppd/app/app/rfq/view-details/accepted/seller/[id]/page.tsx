@@ -78,7 +78,7 @@ export default function Id({ params }: Props) {
                               : Accepted_Seller_Deytail?.sellerPo?.date
                           )
                             .local()
-                            .format('D-MMM-YY')
+                            .format('MM/DD/YYYY')
                             .toString()}
                         </p>
                       </div>
@@ -369,7 +369,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-7">
                           {moment(Accepted_Seller_Deytail?.pickupDate)
                             .local()
-                            .format('D-MMM-YY, HH:mm')
+                            .format('MM/DD/YYYY, HH:mm')
                             .toString()}
                         </p>
                       </div>
