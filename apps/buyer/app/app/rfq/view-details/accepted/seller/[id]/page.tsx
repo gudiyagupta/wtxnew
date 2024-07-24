@@ -371,7 +371,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-7">
                           {moment(Accepted_Seller_Deytail?.pickupDate)
                            
-                            .format('D-MMM-YY, HH:mm')
+                            .format('MM/DD/YYYY HH:mm')
 }
                         </p>
                       </div>

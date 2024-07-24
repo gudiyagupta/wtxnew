@@ -170,7 +170,7 @@ export default function Id({ params }: Props) {
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
-                            +91 {order?.seller?.phone || 'N/A'}
+                             {order?.seller?.phone || 'N/A'}
                           </p>
                         </div>
                       </div>

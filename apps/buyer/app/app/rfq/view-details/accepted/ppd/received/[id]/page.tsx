@@ -358,7 +358,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-7">
                           {moment(Accepted_Ppd_Po_Detail?.pickupDate)
                             .local()
-                            .format('D-MMM-YY, HH:mm')
+                            .format('MM/DD/YYYY HH:mm')
                             .toString()}
                         </p>
                       </div>
