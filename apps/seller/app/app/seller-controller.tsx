@@ -4,6 +4,8 @@ import { GraphQLQuery } from '@aws-amplify/api';
 import { API, Auth } from 'aws-amplify';
 import { useEffect, useState } from 'react';
 import { GET_USER_DETAILS } from '../../graphql/queries/profile';
+import { GET_MSG_UNREAD_COUNT } from 'apps/seller/graphql/queries';
+import messageIcon from '../../../seller/assets/Message.png';
 
 const SellerController = () => {
   const [currentSeller, setcurrentSeller] = useState<any>(null);
@@ -17,11 +19,16 @@ const SellerController = () => {
     }
   }, []);
 
+  // api - msg unread count
+  const { data: unreadCount } = useQuery(GET_MSG_UNREAD_COUNT, {
+    pollInterval: 10000,
+  });
+
   const { data } = useQuery(GET_USER_DETAILS, {
     variables: {
       sellerId: currentSeller,
     },
-    skip: !currentSeller
+    skip: !currentSeller,
   });
   const SellerDetail = data?.getSellerDetailsById?.data;
   const handleGetPresentSeller = async (data: any) => {
@@ -56,6 +63,7 @@ const SellerController = () => {
   return (
     <div>
       <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
+        {/* notification */}
         <li className="dropdown ms-4">
           <a
             href=""
@@ -142,6 +150,22 @@ const SellerController = () => {
             </div>
           </div>
         </li>
+
+        {/* message */}
+        <li className="dropdown ms-4">
+          <a href="/app/message" className="d-flex align-items-center w-auto">
+            <div className="notification-icon">
+              <img src={messageIcon.src} alt="bell" height={32} width={32} />
+              {unreadCount?.unreadCount?.total > 0 && (
+                <span className="notification-count text-center d-flex align-items-center justify-content-center">
+                  {unreadCount?.unreadCount?.total}
+                </span>
+              )}
+            </div>
+          </a>
+        </li>
+
+        {/* profile */}
         <li className="dropdown ms-4">
           <a
             href=""
@@ -149,7 +173,7 @@ const SellerController = () => {
             data-bs-toggle="dropdown"
             aria-expanded="false"
           >
-            {SellerDetail?.image? (
+            {SellerDetail?.image ? (
               <img
                 src={SellerDetail?.image}
                 width={200}
