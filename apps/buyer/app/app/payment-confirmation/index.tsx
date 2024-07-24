@@ -53,7 +53,6 @@ const Carrier = () => {
       );
     }
   }, []);
-  console.log("")
   const handleNavigate = () => {
     window.location.href = `/app/orders`;
   };
