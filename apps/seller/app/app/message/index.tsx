@@ -6,6 +6,8 @@ import { Storage } from 'aws-amplify';
 import moment from 'moment';
 import { useRouter } from 'next/navigation';
 
+import './index.css'
+
 // Static imports
 import searchIcon from '../../../assets/searchIcon.png';
 import moreIcon from '../../../assets/moreIcon.png';
