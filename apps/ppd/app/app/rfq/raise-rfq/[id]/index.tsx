@@ -224,7 +224,7 @@ const ViewRaiseRFQ = (props: any) => {
           phone: values?.phone,
           zipCode: values?.zipCode,
           state: values?.state,
-          pickupDate: values?.pickupDate,
+          ship_date: values?.pickupDate,
         },
         deliveryAddress: {
           addressLine1:
@@ -243,7 +243,6 @@ const ViewRaiseRFQ = (props: any) => {
         },
         dimensions: newPackageDimensions,
       };
-      console.log('newbody', NewBody);
       const data = JSON.stringify(NewBody);
       window?.localStorage?.setItem('ppdshipmentDetails', data);
       window?.localStorage?.setItem(
