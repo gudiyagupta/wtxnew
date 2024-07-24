@@ -10,6 +10,7 @@ import moment from 'moment';
 
 import numberToWords from 'apps/buyer/components/number-converter/page';
 import dropdown from '../../../../../../../../assets/dropdown.png';
+import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 type Props = {
   params: { id: string };
 };
@@ -75,9 +76,9 @@ export default function Id({ params }: Props) {
                         <p className="tit-7">
                           {' '}
                           {moment(Accepted_Ppd_Po_Detail?.ppdPo?.date)
-                            .local()
-                            .format('D-MMM-YY')
-                            .toString()}
+                           
+                             .format('D-MMM-YY, HH:mm')
+                            }
                         </p>
                       </div>
                     </div>
@@ -253,7 +254,8 @@ export default function Id({ params }: Props) {
                     <div className="col-6">
                       <p className="tit-7 d-flex justify-content-end">
                         {' '}
-                        {Accepted_Ppd_Po_Detail?.total}
+                        {formatDecimalPrice(Accepted_Ppd_Po_Detail?.total)}
+                        
                       </p>
                     </div>
                   </div>
@@ -356,7 +358,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-7">
                           {moment(Accepted_Ppd_Po_Detail?.pickupDate)
                             .local()
-                            .format('D-MMM-YY, HH:mm')
+                            .format('MM/DD/YYYY HH:mm')
                             .toString()}
                         </p>
                       </div>

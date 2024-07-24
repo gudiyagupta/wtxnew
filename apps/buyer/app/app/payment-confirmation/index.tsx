@@ -27,7 +27,7 @@ const Carrier = () => {
       const extractedLabelData = storedLabelData
         ? JSON.parse(storedLabelData)
         : null;
-
+        console.log("extractedCarrierData",extractedCarrierData)
       setCarrierDataShipDetail(
         extractedCarrierData?.[0].shipment?.shipments?.[0]
       );
@@ -43,6 +43,7 @@ const Carrier = () => {
       setShipmentDetails(extractedShipmentDetails);
       handleAddLogistic(
         extractedCarrierData?.[1]?.order_id,
+        extractedCarrierData?.[1]?.DeliveryDate,
         extractedCarrierData?.[0]?.shipment?.shipments?.[0],
         extractedCarrierData?.[0].rates?.[0],
         extractedLabelData,
@@ -57,6 +58,7 @@ const Carrier = () => {
   };
   const handleAddLogistic = async (
     order_id: any,
+    delivertDate:any,
     logisticData: any,
     RateData: any,
     labelDataformat: any,
@@ -72,6 +74,7 @@ const Carrier = () => {
             carrierCode: RateData?.carrier_code,
             carrierId: logisticData?.carrier_id,
             chargeEvent: labelDataformat?.labels?.charge_event,
+            deliveryDate:delivertDate,
             displayScheme: labelDataformat?.labels?.display_scheme,
             insuranceCost: labelDataformat?.labels?.insurance_cost,
             isInternational: labelDataformat?.labels?.is_international,
