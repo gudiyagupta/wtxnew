@@ -137,15 +137,14 @@ const RFQDetails = (props: any) => {
       toast.error('Please add estimated delivery time (Days).');
       return;
     }
-    console.log('negotiation', negotiation);
 
     try {
       const { data: successRfq } = await sendQuotation({
         variables: {
           input: {
-            overallPrice: Number(overAllPriceOpenRFQ),
+            overallPrice: +Number(overAllPriceOpenRFQ).toFixed(2),
             openRFQPPDId: data?.getRfqViewDetail?.data?.id,
-            furtherNegotiationPossible:negotiation === true ? true : false,
+            furtherNegotiationPossible: negotiation === true ? true : false,
             estimatedDeliveryTime: [Number(estimateTimeOpenRFQ)],
             additionalNotes: additionalData,
           },
@@ -236,15 +235,15 @@ const RFQDetails = (props: any) => {
                   <p className="m-0 add_package_div_css me-3">
                     Current Bid: {data?.getRfqViewDetail?.data?.currentBids}
                   </p>
-                  {
-                    data?.getRfqViewDetail?.data?.changeRequest!==null &&  <button
-                    className="btn-assign btn-sm me-3"
-                    onClick={() => setEdit(true)}
-                  >
-                    Update Quote
-                  </button>
-                  }
-                 
+                  {data?.getRfqViewDetail?.data?.changeRequest !== null && (
+                    <button
+                      className="btn-assign btn-sm me-3"
+                      onClick={() => setEdit(true)}
+                    >
+                      Update Quote
+                    </button>
+                  )}
+
                   <button
                     className="add-vehicle-update-btn btn-sm"
                     onClick={handleNavToMessage}
@@ -856,12 +855,16 @@ const RFQDetails = (props: any) => {
 
                       <div className="mb-3">
                         <input
-                          type="text"
+                          type="number"
                           className="form-control form-control-input"
                           id="exampleFormControlInput1"
-                          onChange={(e) =>
-                            setEstimateTimeOpenRFQ(e.target.value)
-                          }
+                          onChange={(e) => {
+                            if (e?.target?.value?.length <= 3) {
+                              setEstimateTimeOpenRFQ(e.target.value);
+                            }
+                          }}
+                          min="0"
+                          max="999"
                         />
                       </div>
                     </div>
@@ -907,7 +910,9 @@ const RFQDetails = (props: any) => {
                           name="further_negotiable"
                           id="inlineRadio2"
                           defaultChecked={negotiation === true ? true : false} // Check if the value matches 'No'
-                          onClick={(e: any) => setNegotiation(!e.target.checked)}
+                          onClick={(e: any) =>
+                            setNegotiation(!e.target.checked)
+                          }
                         />
                         <label
                           className="form-check-label-1"
@@ -1593,7 +1598,9 @@ const RFQDetails = (props: any) => {
                           id="inlineRadio2"
                           disabled={!edit}
                           defaultChecked={negotiation === true ? true : false} // Check if the value matches 'No'
-                          onClick={(e: any) => setNegotiation(!e.target.checked)}
+                          onClick={(e: any) =>
+                            setNegotiation(!e.target.checked)
+                          }
                         />
                         <label
                           className="form-check-label-1"
@@ -2513,7 +2520,7 @@ const RFQDetails = (props: any) => {
                   <div className="mb-3">
                     <h2 className="table-title1 mt-4">Cancellation Reason</h2>
                     <p className="titles-8">
-                      {data?.getRfqViewDetail?.data?.reason || 'N/A'}
+                      {data?.getRfqViewDetail?.data?.cancelledReason || 'N/A'}
                     </p>
                   </div>
                 ) : (

@@ -34,7 +34,8 @@ function NftCardPreview(props: any) {
         role="dialog"
         aria-labelledby="exampleModalCenterTitle"
         aria-hidden="true"
-        onClick={() => onClose()}
+        onAbort={() => onClose()}
+        // onClick={() => onClose()}
       >
         <div
           className="modal-dialog-centered modal-sm justify-content-center mt-6"
@@ -88,30 +89,21 @@ function NftCardPreview(props: any) {
                   </div>
                 </div>
                 <div className="sub-inner-nft-card-2">
-                  <div className="nft-product-card">
-                    <img
-                      src="https://images.immediate.co.uk/production/volatile/sites/30/2021/02/almonds-9e25ce7.jpg"
-                      alt="product-img"
-                      className="nft-product-image"
-                    />
-                  </div>
-                  <div className="nft-product-card">
-                    <img
-                      src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAAzM5XCUj5hW4SdbmJbKlui9yhXwkMIFxtcRId9UyuP_GLYOW8rByZa_YdGgN99cJlfA&usqp=CAU"
-                      alt="product-img"
-                      className="nft-product-image"
-                    />
-                  </div>
-                  <div className="nft-product-card">
-                    <img
-                      src="https://resize.indiatvnews.com/en/resize/newbucket/1200_-/2017/03/fun-facts-of-almonds-2-1490952314.jpg"
-                      alt="product-img"
-                      className="nft-product-image"
-                    />
-                  </div>
+                  {order?.item?.extraImage?.map((item:any,index:number)=>
+                   <div className="nft-product-card" key={index}>
+                   <img
+                     src={item?.url}
+                     alt={`product-img-${index}`}
+                     className="nft-product-image"
+                   />
+                 </div>
+                  )}
+                 
+                 
                 </div>
               </div>
             </div>
+
             <div
               className="nft-card cursor-pointer"
               onClick={() => setIsFlipped(!isFlipped)}
