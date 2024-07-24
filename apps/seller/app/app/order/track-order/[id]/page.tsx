@@ -161,39 +161,7 @@ const TrackOrder = () => {
         return;
     }
   };
-  const SetAlertHandler = async () => {
-    setisloading(true);
-    try {
-      if (Number(MinTemp) === 0 || Number(MaxTemp) === 0) {
-        toast.error('min and max temperature are mandatory');
-        return;
-      }
-
-      const { data } = await setAlert({
-        variables: {
-          input: {
-            maxTemp: Number(MaxTemp),
-            minTemp: Number(MinTemp),
-            orderId: id,
-          },
-        },
-      });
-
-      if (data?.setAlert?.success) {
-        toast.success(data?.setAlert?.message);
-        setTimeout(() => {
-          window.location.reload();
-        }, 300);
-      } else {
-        toast.error(data?.setAlert?.message);
-      }
-      setisloading(false);
-    } catch (err: any) {
-      console.log(err);
-      toast.error(err.message);
-      setisloading(false);
-    }
-  };
+  
   return (
     <Spinner show={loading || !isLoaded}>
       <div className="container mt-4 mb-4 track-order-detail bg-white">

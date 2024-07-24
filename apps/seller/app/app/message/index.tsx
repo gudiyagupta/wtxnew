@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
-import { useQuery, useMutation, useSubscription } from '@apollo/client';
+import { useQuery, useMutation } from '@apollo/client';
 import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import moment from 'moment';
@@ -113,6 +113,25 @@ const Message = () => {
     },
     skip: !selectedUser?.id,
   });
+  const intervalRef = useRef<any>();
+
+  useEffect(() => {
+    if (selectedUser?.id) {
+      intervalRef.current = setInterval(() => {
+        refetchMessages();
+      }, 10000); // 10 seconds
+
+      return () => clearInterval(intervalRef.current);
+    }
+  }, [selectedUser, refetchMessages]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      refetch();
+    }, 10000);
+
+    return () => clearInterval(interval);
+  }, [refetch]);
 
   // Subscribe to new messages
   // useSubscription(CREATE_MESSAGE_SUBSCRIPTION, {
