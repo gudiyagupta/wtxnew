@@ -680,11 +680,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                       min={0}
                                       max={999}
                                       onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          estimatedPreparationTime:
-                                            e.target.value,
-                                        }));
+                                        if (e?.target?.value?.length <= 3) {
+                                          setFormData((prev: any) => ({
+                                            ...prev,
+                                            estimatedPreparationTime:
+                                              e.target.value,
+                                          }));
+                                        }
                                       }}
                                       onKeyDown={(event) => {
                                         if (
