@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 import ReactCardFlip from 'react-card-flip';
 import { useRouter } from 'next/navigation';
+import Modal from 'react-bootstrap/Modal';
 import Logo from '../../assets/wtx-logo.png';
 import QR from '../../assets/qr.png';
 
@@ -15,32 +16,13 @@ import './style.css'
 function NftCardPreview(props: any) {
   const router = useRouter();
   const [isFlipped, setIsFlipped] = useState(false);
-  const { order, onClose } = props;
+  const { order, onClose ,show} = props;
   
   // setTimeout(() => {
   //   onClose();
   // }, 10000);
   return (
-    <div className="modal-wrapper">
-      <div
-        className="modal show d-block"
-        style={{
-          background: ' #00000080',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-        id="exampleModalCenter"
-        role="dialog"
-        aria-labelledby="exampleModalCenterTitle"
-        aria-hidden="true"
-        onAbort={() => onClose()}
-        // onClick={() => onClose()}
-      >
-        <div
-          className="modal-dialog-centered modal-sm justify-content-center mt-6"
-          role="document"
-        >
+    <Modal show={show} onHide={onClose} contentClassName="bg-transparent" centered>
           <ReactCardFlip
             isFlipped={isFlipped}
             flipDirection="horizontal"
@@ -161,9 +143,7 @@ function NftCardPreview(props: any) {
               </div>
             </div>
           </ReactCardFlip>
-        </div>
-      </div>
-    </div>
+          </Modal>
   );
 }
 
