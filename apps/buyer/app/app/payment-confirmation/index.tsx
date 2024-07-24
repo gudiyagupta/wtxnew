@@ -160,7 +160,7 @@ const Carrier = () => {
                 </p>
                 <p>
                   <b>Scheduled Pickup Date: </b>{' '}
-                  {shipmentDetails?.pickupAddress?.pickupDate}
+                  {shipmentDetails?.pickupAddress?.ship_date}
                 </p>
                 <div className="row">
                   <div className="col-md-4 col-xs-12 ">
