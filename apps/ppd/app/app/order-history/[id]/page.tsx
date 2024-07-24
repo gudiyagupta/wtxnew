@@ -750,9 +750,7 @@ const page = (props: any) => {
         )}
       </div>
 
-      {showNft && (
-        <NftCardPreview order={apiData} onClose={() => setShowNft(false)} />
-      )}
+        <NftCardPreview order={apiData} show={showNft} onClose={() => setShowNft(false)} />
       {openQRModal && (
         <QRCodeModal
           onClose={() => setOpenQRModal(false)}

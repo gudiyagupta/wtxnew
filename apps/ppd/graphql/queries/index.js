@@ -416,6 +416,12 @@ export const VIEW_ORDER_HISTORY = gql`
           unit
           quantity
           image
+        extraImage {
+          url
+          desc
+          name
+          type
+        }
         }
         sellerPo {
         poId
