@@ -163,10 +163,10 @@ export default function Id(props: Props) {
                             product?.seller?.registrationInformation?.state ??
                             ''
                           }, ${
-                            product?.seller?.registrationInformation?.zipcode ??
-                            ''
-                          }, ${
                             product?.seller?.registrationInformation?.country ??
+                            ''
+                          },  ${
+                            product?.seller?.registrationInformation?.zipcode ??
                             ''
                           }`}
                         </p>
