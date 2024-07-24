@@ -581,7 +581,7 @@ const page = (props: any) => {
               </div>
             </div>
           )}
-        {(apiData?.orderStatus === 'DELIVERED' ||
+        {(
           apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
           (apiData?.orderStatus === 'PROCESSING' &&
             !apiData?.shipmentDetails) ||
