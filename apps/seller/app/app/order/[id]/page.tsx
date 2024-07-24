@@ -433,17 +433,20 @@ export default function OrderDetails({ params }: any) {
                           <p className="mb-1 lh-lg">
                             Order ID:{' '}
                             <span className="text-dark">
-                              {orderDetails?.id ? orderDetails?.id : ''}
+                              {orderDetails?.id ? `#${orderDetails?.id}` : ''}
                             </span>
                             <br />
                             Order Date:{' '}
                             <span className="text-dark">
-                              {formatDate(orderDetails?.orderDate)}
+                              {orderDetails?.createdAt ? formatDate(orderDetails?.createdAt) : 'N/A'}
                             </span>
                             <br />
                             Order Total:{' '}
                             <span className="text-dark">
-                              ${(orderDetails?.total ?? 0).toFixed(2)}
+                              {
+                                orderDetails?.item?.price * orderDetails?.item?.quantity ? 
+                                `$${(orderDetails?.item?.price * orderDetails?.item?.quantity).toFixed(2)}` : 'N/A'
+                              }
                             </span>
                             <br />
                             Integrity Tracker Required:{' '}
@@ -564,7 +567,10 @@ export default function OrderDetails({ params }: any) {
                             Overall Estimated Invoice Amount
                           </td>
                           <td className="fw-medium text-dark pb-2">
-                            ${(orderDetails?.subTotal ?? 0).toFixed(2)}
+                          {
+                                orderDetails?.item?.price * orderDetails?.item?.quantity ? 
+                                `$${(orderDetails?.item?.price * orderDetails?.item?.quantity).toFixed(2)}` : 'N/A'
+                              }
                           </td>
                         </tr>
                         {/* <tr>
@@ -598,8 +604,10 @@ export default function OrderDetails({ params }: any) {
                           </td>
                           <td className="fw-semi-bold text-dark pb-2">
                             <strong>
-                              {' '}
-                              ${(orderDetails?.total ?? 0).toFixed(2)}
+                            {
+                                orderDetails?.item?.price * orderDetails?.item?.quantity ? 
+                                `$${(orderDetails?.item?.price * orderDetails?.item?.quantity).toFixed(2)}` : 'N/A'
+                              }
                             </strong>
                           </td>
                         </tr>
