@@ -43,6 +43,8 @@ export default function Id({ params }: Props) {
     switch (order?.orderStatus) {
       case 'OPEN':
         return { name: 'Open', class: 'status_open' };
+        case 'IN_TRANSIT_PPD':
+          return { name: 'In transit ppd', class: 'status_transnit' };
       case 'READY_FOR_PICKUP_SELLER':
         return { name: 'Ready for pickup', class: 'status_pickup' };
       case 'IN_TRANSIT':

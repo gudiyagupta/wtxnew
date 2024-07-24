@@ -623,7 +623,7 @@ export default function Id({ params }: Props) {
                                     disabled
                                   >
                                     <option value={item.unit}>
-                                      {item.unit || 'N/A'}
+                                      {item.unit?.toUpperCase() || 'N/A'}
                                     </option>
                                   </select>
                                   <img
@@ -662,7 +662,7 @@ export default function Id({ params }: Props) {
                                     disabled
                                   >
                                     <option value={item.measurementUnit}>
-                                      {item.measurementUnit || 'N/A'}
+                                      {item.measurementUnit?.toUpperCase() || 'N/A'}
                                     </option>
                                   </select>
                                   <img

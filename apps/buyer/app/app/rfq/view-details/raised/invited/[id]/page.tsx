@@ -13,6 +13,7 @@ import ConfirmationModal from '../../../../../../../components/modal/confirmatio
 import { GET_RAISED_RFQ_DETAIL } from '../../../../../../../graphql/queries';
 import Counter from '../../../../../../../components/cartCounter/cartCounter';
 import CancelOpenRfq from '../../../../../../../components/modal/cancel-rfq-modal';
+import { formatDecimalPrice } from '../../../../accepted-action-needed';
 
 type Props = {
   params: { id: string };
@@ -126,9 +127,9 @@ export default function Id({ params }: Props) {
                         <div className="col-md-8 p-0 m-0 d-flex align-items-center justify-space-between flex-column flex-sm-row">
                           <h6 className="d-flex me-5 rfq-title3">
                             USD{' '}
-                            {Math.round(
-                              RaisedOpenDetail?.productUnitPrice || 'N/A'
-                            )}
+                            {formatDecimalPrice(   RaisedOpenDetail?.productUnitPrice 
+                                )}
+                           
                             /
                             <p className="rfq-title1 m-0">
                               {RaisedOpenDetail?.unit || 'N/A'}
@@ -151,10 +152,9 @@ export default function Id({ params }: Props) {
                           />
                           <h6 className="d-flex ms-5 me-5 rfq-title3">
                             USD{' '}
-                            {Math.round(
-                              RaisedOpenDetail?.productUnitPrice *
-                                RaisedOpenDetail?.quantity
-                            )}
+                                {formatDecimalPrice( RaisedOpenDetail?.productUnitPrice *
+                                RaisedOpenDetail?.quantity)}
+                             
                           </h6>
                         </div>
                       </div>

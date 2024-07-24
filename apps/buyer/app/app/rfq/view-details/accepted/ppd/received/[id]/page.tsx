@@ -11,6 +11,7 @@ import moment from 'moment';
 import numberToWords from 'apps/buyer/components/number-converter/page';
 import dropdown from '../../../../../../../../assets/dropdown.png';
 import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
+import parse from 'html-react-parser';
 type Props = {
   params: { id: string };
 };
@@ -75,10 +76,9 @@ export default function Id({ params }: Props) {
                       <div className="col-8">
                         <p className="tit-7">
                           {' '}
-                          {moment(Accepted_Ppd_Po_Detail?.ppdPo?.date)
-                           
-                             .format('D-MMM-YY, HH:mm')
-                            }
+                          {moment(Accepted_Ppd_Po_Detail?.ppdPo?.date).format(
+                            'D-MMM-YY, HH:mm'
+                          )}
                         </p>
                       </div>
                     </div>
@@ -255,7 +255,6 @@ export default function Id({ params }: Props) {
                       <p className="tit-7 d-flex justify-content-end">
                         {' '}
                         {formatDecimalPrice(Accepted_Ppd_Po_Detail?.total)}
-                        
                       </p>
                     </div>
                   </div>
@@ -416,17 +415,17 @@ export default function Id({ params }: Props) {
                         value={item.height}
                         required
                       />
-                      <div className="custom-select-dropdown w-50">
+                       <div className="custom-select-dropdown w-50">
                         <select
                           className="form-control"
-                          name="unit"
+                          name="weight_unit"
                           // onChange={handleChange}
-                          value={item.unit || 'N/A'}
+                          value={item.measurementUnit}
                           required
                           disabled
                         >
-                          <option value={item.unit}>
-                            {item.unit || 'N/A'}
+                          <option value={item.measurementUnit?.toUpperCase()}>
+                            {item.measurementUnit || 'N/A'}
                           </option>
                         </select>
                         <img
@@ -435,6 +434,7 @@ export default function Id({ params }: Props) {
                           alt="dropdown"
                         />
                       </div>
+                    
                     </div>
                   </div>
                   <div className="col-12 col-sm-3 p-0 m-0 mt-2 mt-sm-0">
@@ -453,17 +453,17 @@ export default function Id({ params }: Props) {
                         value={item.weight}
                         required
                       />
-                      <div className="custom-select-dropdown w-50">
+                       <div className="custom-select-dropdown w-50">
                         <select
                           className="form-control"
-                          name="weight_unit"
+                          name="unit"
                           // onChange={handleChange}
-                          value={item.measurementUnit}
+                          value={item.unit || 'N/A'}
                           required
                           disabled
                         >
-                          <option value={item.measurementUnit}>
-                            {item.measurementUnit || 'N/A'}
+                          <option value={item.unit?.toUpperCase()}>
+                            {item.unit || 'N/A'}
                           </option>
                         </select>
                         <img
@@ -500,7 +500,9 @@ export default function Id({ params }: Props) {
                 Packaging Requirements and Additional Notes:
               </h2>
               <p className="tit-8 mt-n-15 mt-3">
-                {Accepted_Ppd_Po_Detail?.notes || 'N/A'}
+                {(Accepted_Ppd_Po_Detail?.notes &&
+                  parse(Accepted_Ppd_Po_Detail?.notes)) ||
+                  'N/A'}
               </p>
             </div>
           </div>
