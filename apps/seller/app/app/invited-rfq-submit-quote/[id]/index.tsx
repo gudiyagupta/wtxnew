@@ -193,7 +193,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
         estimateTime: [parseInt(formData.estimatedPreparationTime)],
         furtherNegotiationPossible:
           formData.furtherNegotiationPossible === 'Yes' ? true : false,
-        overallPrice: parseInt(formData.estimatedInvoiceAmount),
+        overallPrice: parseFloat(formData.estimatedInvoiceAmount),
         packageDimensions: newPackageDimensions,
         pickUpAddress: {
           zipCode: formData?.zipCode,
@@ -205,7 +205,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
         },
         productId: formData?.product,
         subCategoryId: formData?.subCategory,
-        productQuotePrice: parseInt(formData.productQuotePrice),
+        productQuotePrice: parseFloat(formData.productQuotePrice),
       };
       const { data } = await sendForm({
         variables: {
@@ -677,12 +677,22 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                       className="form-control custom-input"
                                       name="estimatedPreparationTime"
                                       value={formData?.estimatedPreparationTime}
+                                      min={0}
+                                      max={999}
                                       onChange={(e) => {
                                         setFormData((prev: any) => ({
                                           ...prev,
                                           estimatedPreparationTime:
                                             e.target.value,
                                         }));
+                                      }}
+                                      onKeyDown={(event) => {
+                                        if (
+                                          event.key == '.' ||
+                                          event.key === '-'
+                                        ) {
+                                          event.preventDefault();
+                                        }
                                       }}
                                     />
                                     {errors.estimatedPreparationTime &&
@@ -853,6 +863,16 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                   value={
                                                     packageItem.dimension.length
                                                   }
+                                                  min={0}
+                                                  step={1}
+                                                  onKeyDown={(event) => {
+                                                    if (
+                                                      event.key == '.' ||
+                                                      event.key === '-'
+                                                    ) {
+                                                      event.preventDefault();
+                                                    }
+                                                  }}
                                                   onChange={(e) =>
                                                     handleDimensionChange(
                                                       index,
@@ -874,6 +894,16 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                   id="width"
                                                   className="form-control"
                                                   placeholder="W"
+                                                  min={0}
+                                                  step={1}
+                                                  onKeyDown={(event) => {
+                                                    if (
+                                                      event.key == '.' ||
+                                                      event.key === '-'
+                                                    ) {
+                                                      event.preventDefault();
+                                                    }
+                                                  }}
                                                   onChange={(e) =>
                                                     handleDimensionChange(
                                                       index,
@@ -895,6 +925,16 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                   id="height"
                                                   className="form-control"
                                                   placeholder="H"
+                                                  min={0}
+                                                  step={1}
+                                                  onKeyDown={(event) => {
+                                                    if (
+                                                      event.key == '.' ||
+                                                      event.key === '-'
+                                                    ) {
+                                                      event.preventDefault();
+                                                    }
+                                                  }}
                                                   onChange={(e) =>
                                                     handleDimensionChange(
                                                       index,
@@ -953,6 +993,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                   id="weight"
                                                   className="form-control me-2 w-50"
                                                   placeholder=""
+                                                  min={0}
                                                   value={
                                                     packageItem.weight.noOfboxes
                                                   }
@@ -963,6 +1004,14 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                       e.target.value
                                                     )
                                                   }
+                                                  onKeyDown={(event) => {
+                                                    if (
+                                                      event.key == '.' ||
+                                                      event.key === '-'
+                                                    ) {
+                                                      event.preventDefault();
+                                                    }
+                                                  }}
                                                 />
                                                 <select
                                                   className="input-group-text dropdown_small_screen"
