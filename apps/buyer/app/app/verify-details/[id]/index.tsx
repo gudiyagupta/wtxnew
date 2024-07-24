@@ -170,6 +170,7 @@ const VerifyShipmentDetails = (props: any) => {
       const extractedCarrierData = storedCarrierData
         ? JSON.parse(storedCarrierData)
         : null;
+        console.log("extractedCarrierData",extractedCarrierData)
       setCarrierDataShipDetail(
         extractedCarrierData?.[0]?.shipment?.shipments?.[0]
       );

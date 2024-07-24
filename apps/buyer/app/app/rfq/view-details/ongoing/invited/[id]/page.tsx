@@ -27,6 +27,7 @@ import {
   MARK_READ,
 } from '../../../../../../.././graphql/mutation';
 import MovingCard from 'apps/buyer/app/(todo)/nft-minting/page';
+import { formatDecimalPrice } from '../../../../accepted-action-needed';
 
 type Props = {
   params: { id: string };
@@ -427,8 +428,7 @@ export default function Id({ params }: Props) {
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
-                            ${' '}
-                            {Math.round(
+                            {formatDecimalPrice(
                               OngoingInviteDetail?.productUnitPrice *
                                 OngoingInviteDetail?.quantity
                             ) || 'N/A'}
@@ -483,8 +483,10 @@ export default function Id({ params }: Props) {
           </div>
           <Formik
             initialValues={{
-              product_quote_price: QuoteDetail?.productQuotePrice || 'N/A',
-              overall_invoice_amount: QuoteDetail?.overallPrice || 'N/A',
+              product_quote_price:
+                formatDecimalPrice(QuoteDetail?.productQuotePrice) || 'N/A',
+              overall_invoice_amount:
+                formatDecimalPrice(QuoteDetail?.overallPrice) || 'N/A',
               estimated_preparation_time:
                 QuoteDetail?.estimateTime?.[0] || 'N/A',
               street: QuoteDetail?.pickUpAddress?.addressLine1 || 'N/A',
@@ -726,7 +728,8 @@ export default function Id({ params }: Props) {
                                     disabled
                                   >
                                     <option value={item?.measurementUnit}>
-                                      {item?.measurementUnit || 'N/A'}
+                                      {item?.measurementUnit?.toUpperCase() ||
+                                        'N/A'}
                                     </option>
                                   </select>
 
@@ -768,7 +771,7 @@ export default function Id({ params }: Props) {
                                     disabled
                                   >
                                     <option value={item?.unit}>
-                                      {item?.unit || 'N/A'}
+                                      {item?.unit?.toUpperCase() || 'N/A'}
                                     </option>
                                   </select>
                                   <img

@@ -28,6 +28,7 @@ import {
 } from '../../../../../../.././../graphql/mutation';
 import BankListModal from '../../../../../../../../components/modal/select-bank';
 import MovingCard from 'apps/buyer/app/(todo)/nft-minting/page';
+import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -416,10 +417,10 @@ export default function Id({ params }: Props) {
               category: QuoteDetail?.category?.name || 'N/A',
               hsn_code: `#${QuoteDetail?.HSNCode}`,
               subcategory: QuoteDetail?.subCategory?.name || 'N/A',
-              product_quote_price:
-                Math.round(QuoteDetail?.productQuotePrice) || 'N/A',
-              overall_invoice_amount:
-                Math.round(QuoteDetail?.overallPrice) || 'N/A',
+              product_quote_price:formatDecimalPrice(QuoteDetail?.productQuotePrice)
+                || 'N/A',
+              overall_invoice_amount:formatDecimalPrice(QuoteDetail?.overallPrice)
+                 || 'N/A',
               estimated_preparation_time: QuoteDetail?.estimateTime?.[0],
               street: QuoteDetail?.pickUpAddress?.addressLine1 || 'N/A',
               country: QuoteDetail?.pickUpAddress?.country || 'N/A',
@@ -829,7 +830,7 @@ export default function Id({ params }: Props) {
                                   disabled
                                 >
                                   <option value={item?.measurementUnit}>
-                                    {item?.measurementUnit || 'N/A'}
+                                    {item?.measurementUnit?.toUpperCase() || 'N/A'}
                                   </option>
                                 </select>
                                 <img
@@ -868,7 +869,7 @@ export default function Id({ params }: Props) {
                                   disabled
                                 >
                                   <option value={item?.unit}>
-                                    {item?.unit || 'N/A'}
+                                    {item?.unit?.toUpperCase() || 'N/A'}
                                   </option>
                                 </select>
                                 <img

@@ -6,6 +6,7 @@ import moment from 'moment';
 import { GET_TRANSACTIONS } from '../../../graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
+import { formatDecimalPrice } from '../rfq/accepted-action-needed';
 
 const TransactionList = () => {
   const [listTransactions, setListTransactions] = useState([]);
@@ -95,7 +96,7 @@ const TransactionList = () => {
                     return (
                       <tr key={i}>
                         <td className="w-20">{listTransaction.orderId}</td>
-                        <td>{listTransaction?.amount}</td>
+                        <td>{formatDecimalPrice(listTransaction?.amount)}</td>
                         <td>{listTransaction?.currency}</td>
                         <td>
                           {
