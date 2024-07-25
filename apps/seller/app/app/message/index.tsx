@@ -966,7 +966,7 @@ const Message = () => {
                         >
                           <div className="mt-0">
                             <div className="pt-2 ms-1 chat-container">
-                              {searchMessage?.length > 0 && (
+                              {/* {searchMessage?.length > 0 && (
                                 <div
                                   className=""
                                   style={{ marginTop: '0px !important' }}
@@ -1086,7 +1086,7 @@ const Message = () => {
                                     Mentioned PO
                                   </button>
                                 </div>
-                              )}
+                              )} */}
                               <div
                                 className={`${
                                   searchMessage?.length
