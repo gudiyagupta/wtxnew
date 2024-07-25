@@ -506,7 +506,7 @@ export default function OrderDetails({ params }: any) {
 
                   {/* Tracking Link */}
                   {/* need to change link address once data added from backend */}
-                  <div className="  mb-3">
+                  {orderDetails?.shipmentDetails?.trackingNumber && <div className="  mb-3">
                     <div className="row">
                       <div className="d-flex align-items-center">
                         <h6 className="mb-0">
@@ -514,22 +514,19 @@ export default function OrderDetails({ params }: any) {
                           <span>
                             <Link
                               href={
-                                orderDetails?.shipmentDetails
-                                  ? orderDetails?.shipmentDetails?.labelDownload
-                                      ?.href
+                                orderDetails?.shipmentDetails?.trackingLink
+                                  ? orderDetails?.shipmentDetails?.trackingLink
                                   : ''
                               }
                               className="fs-6 link_button"
                               target={
-                                orderDetails?.shipmentDetails?.labelDownload
-                                  ?.href
+                                orderDetails?.shipmentDetails?.trackingLink
                                   ? '_blank'
                                   : '_self'
                               }
                               onClick={(e) => {
                                 if (
-                                  !orderDetails?.shipmentDetails?.labelDownload
-                                    ?.href
+                                  !orderDetails?.shipmentDetails?.trackingLink
                                 ) {
                                   e.preventDefault(); 
                                   toast.error('Link not available');
@@ -543,7 +540,7 @@ export default function OrderDetails({ params }: any) {
                         </h6>
                       </div>
                     </div>
-                  </div>
+                  </div>}
 
                   <div className="col-8 ">
                     <div className="d-flex card_link">
