@@ -132,7 +132,7 @@ export default function Id({ params }: Props) {
                       'N/A'}
                     ,{Accepted_Seller_Deytail?.pickupAddress?.city || 'N/A'},
                     {Accepted_Seller_Deytail?.pickupAddress.country || 'N/A'},
-                    {Accepted_Seller_Deytail?.pickupAddress?.zipCode || 'N/A'},
+                    {Accepted_Seller_Deytail?.pickupAddress?.zipCode || 'N/A'}
                   </p>
                 </div>
                 <div className="w-100">
@@ -178,7 +178,7 @@ export default function Id({ params }: Props) {
                       'N/A'}
                     ,{Accepted_Seller_Deytail?.buyer?.address?.city || 'N/A'},
                     {Accepted_Seller_Deytail?.buyer?.address?.country || 'N/A'},
-                    {Accepted_Seller_Deytail?.buyer?.address?.zipCode || 'N/A'},
+                    {Accepted_Seller_Deytail?.buyer?.address?.zipCode || 'N/A'}
                   </p>
                 </div>
                 <div className="w-100">
