@@ -178,6 +178,8 @@ const RFQDetails = (props: any) => {
       );
     }
   }, [data]);
+  console.log("negotiation",negotiation);
+  
   return (
     <div className="table-tabs rounded rf-det-container">
       <div
@@ -893,7 +895,7 @@ const RFQDetails = (props: any) => {
                           type="radio"
                           name="further_negotiable"
                           id="inlineRadio1"
-                          defaultChecked={negotiation === true ? true : false} // Check if the value matches 'No'
+                          defaultChecked={negotiation === true} // Check if the value matches 'No'
                           onClick={(e: any) => setNegotiation(e.target.checked)}
                         />
                         <label
@@ -909,7 +911,7 @@ const RFQDetails = (props: any) => {
                           type="radio"
                           name="further_negotiable"
                           id="inlineRadio2"
-                          defaultChecked={negotiation === true ? true : false} // Check if the value matches 'No'
+                          defaultChecked={negotiation === false}
                           onClick={(e: any) =>
                             setNegotiation(!e.target.checked)
                           }
@@ -1580,7 +1582,7 @@ const RFQDetails = (props: any) => {
                           name="further_negotiable"
                           id="inlineRadio1"
                           disabled={!edit}
-                          defaultChecked={negotiation === true ? true : false} // Check if the value matches 'No'
+                          defaultChecked={negotiation === true} // Check if the value matches 'No'
                           onClick={(e: any) => setNegotiation(e.target.checked)}
                         />
                         <label
@@ -1597,7 +1599,7 @@ const RFQDetails = (props: any) => {
                           name="further_negotiable"
                           id="inlineRadio2"
                           disabled={!edit}
-                          defaultChecked={negotiation === true ? true : false} // Check if the value matches 'No'
+                          defaultChecked={negotiation === false} // Check if the value matches 'No'
                           onClick={(e: any) =>
                             setNegotiation(!e.target.checked)
                           }

@@ -67,21 +67,22 @@ export default function RegisterControl() {
                   <img src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zbewh2yk9zd.png" width="500" alt="" className="img-reg" />
                   <p className='reg-title'>Seller</p>
                 </div>
-            </div>
-            <div className="d-flex justify-content-center gap-2 mb-5">
-            <div className={`reg-container ${selected === "PPD" && 'reg-selected'}`} onClick={() => {
+                <div className={`reg-container ${selected === "PPD" && 'reg-selected'}`} onClick={() => {
                   setSelected("PPD")
                 }}>
                   <img src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-bsmq4yxhfbr.png" width="500" alt="" className="img-reg" />
                   <p className='reg-title'>Packers, Processors & Distributors Signup</p>
                 </div>
-                <div className={`reg-container ${selected === "Log" && 'reg-selected'}`} onClick={() => {
+            </div>
+            {/* <div className="d-flex justify-content-center gap-2 mb-5"> */}
+           
+                {/* <div className={`reg-container ${selected === "Log" && 'reg-selected'}`} onClick={() => {
                   setSelected("Log")
                 }}>
                   <img src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-7v5jf0t8o2g.png" width="500" alt="" className="img-reg" />
                   <p className='reg-title'>Logistics</p>
-                </div>
-            </div>
+                </div> 
+            </div> */}
             <div className='d-flex justify-content-center align-items-center mb-10'>
               <button
                     disabled={selected.length === 0}

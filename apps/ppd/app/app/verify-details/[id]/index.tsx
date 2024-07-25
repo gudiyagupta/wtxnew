@@ -211,9 +211,13 @@ const VerifyShipmentDetails = (props: any) => {
         requestOptions
       );
       const result = await response.json();
-      if (result) {
+      if (result?.shipment) {
         window?.localStorage?.setItem('ppdLabelData', JSON.stringify(result));
         toast.success('Label Created Successfully!');
+      }
+      else{
+        toast.error(result?.Error?.errors[0]?.message || "Label not created yet.");
+        window?.localStorage?.removeItem('ppdLabelData');
       }
     } catch (error) {
       console.log('error', error);
@@ -619,6 +623,8 @@ const VerifyShipmentDetails = (props: any) => {
               </button>
             </div>
           </div>
+
+
 
           {open && <Filters onClose={() => setOpen(false)} />}
           {bankListOpen && (
