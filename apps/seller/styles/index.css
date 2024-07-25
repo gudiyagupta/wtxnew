@@ -570,7 +570,9 @@
   letter-spacing: 0em;
   color: #1a96f0;
 }
-
+.link_button:hover{
+  color: #1a96f0;
+}
 .link_button_delete {
   font-size: 14px;
   font-weight: 400;

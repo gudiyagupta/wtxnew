@@ -18,6 +18,7 @@ import NftCardPreview from '../../../../../seller/app/(todo)/nft-preview/page';
 import { Spinner } from '@wtx/shared/ui';
 import NftSentCard from '../../../../../seller/app/(todo)/nft-sent/page';
 import { formatDate } from 'apps/seller/utils/functions';
+import Link from 'next/link';
 
 interface buyerProps {
   name: string;
@@ -245,18 +246,16 @@ export default function OrderDetails({ params }: any) {
     <>
       <Toaster />
       <div className="text-end py-5">
-        {
-        (orderDetails?.orderStatus === 'IN_TRANSIT' ||
-          orderDetails?.orderStatus === 'IN_TRANSIT_PPD'||
-           orderDetails?.orderStatus === 'PROCESSING'||
-            orderDetails?.orderStatus === 'DELIVERED'||
-             orderDetails?.orderStatus === 'READY_FOR_PICKUP_PPD'
-        )
-        && (
-          <button className="btn btn-outline-secondary sub_button mx-4"
-          onClick={() => {
-            router.push(`/app/order/track-order/${id}`);
-          }}
+        {(orderDetails?.orderStatus === 'IN_TRANSIT' ||
+          orderDetails?.orderStatus === 'IN_TRANSIT_PPD' ||
+          orderDetails?.orderStatus === 'PROCESSING' ||
+          orderDetails?.orderStatus === 'DELIVERED' ||
+          orderDetails?.orderStatus === 'READY_FOR_PICKUP_PPD') && (
+          <button
+            className="btn btn-outline-secondary sub_button mx-4"
+            onClick={() => {
+              router.push(`/app/order/track-order/${id}`);
+            }}
           >
             Track your order
           </button>
@@ -310,23 +309,24 @@ export default function OrderDetails({ params }: any) {
                     <div className="mb-2">
                       {orderDetails?.orderStatus ===
                         'READY_FOR_PICKUP_SELLER' && (
-                        <button className="btn btn-secondary pb-2 mx-2"
-                        onClick={() => {
-                          if (orderDetails?.buyerId) {
-                            localStorage.setItem(
-                              'mDetails',
-                              JSON.stringify({
-                                buyerId: orderDetails?.buyerId,
-                                name: orderDetails?.buyer?.fullName,
-                                image: orderDetails?.item?.buyerImage,
-                              })
-                            );
-                            router.push('/app/message');
-                          } else {
-                            toast.error('Buyer ID not found');
-                          }
-                        }}
-                         >
+                        <button
+                          className="btn btn-secondary pb-2 mx-2"
+                          onClick={() => {
+                            if (orderDetails?.buyerId) {
+                              localStorage.setItem(
+                                'mDetails',
+                                JSON.stringify({
+                                  buyerId: orderDetails?.buyerId,
+                                  name: orderDetails?.buyer?.fullName,
+                                  image: orderDetails?.item?.buyerImage,
+                                })
+                              );
+                              router.push('/app/message');
+                            } else {
+                              toast.error('Buyer ID not found');
+                            }
+                          }}
+                        >
                           Message for Pickup Seller
                         </button>
                       )}
@@ -438,15 +438,20 @@ export default function OrderDetails({ params }: any) {
                             <br />
                             Order Date:{' '}
                             <span className="text-dark">
-                              {orderDetails?.createdAt ? formatDate(orderDetails?.createdAt) : 'N/A'}
+                              {orderDetails?.createdAt
+                                ? formatDate(orderDetails?.createdAt)
+                                : 'N/A'}
                             </span>
                             <br />
                             Order Total:{' '}
                             <span className="text-dark">
-                              {
-                                orderDetails?.item?.price * orderDetails?.item?.quantity ? 
-                                `$${(orderDetails?.item?.price * orderDetails?.item?.quantity).toFixed(2)}` : 'N/A'
-                              }
+                              {orderDetails?.item?.price *
+                              orderDetails?.item?.quantity
+                                ? `$${(
+                                    orderDetails?.item?.price *
+                                    orderDetails?.item?.quantity
+                                  ).toFixed(2)}`
+                                : 'N/A'}
                             </span>
                             <br />
                             Integrity Tracker Required:{' '}
@@ -458,11 +463,89 @@ export default function OrderDetails({ params }: any) {
                       </div>
                     </div>
                   </div>
-                  {/* Static data */}
+
+                  {/* Logistics Label */}
+                  <div className="  mb-3">
+                    <div className="row">
+                      <div className="d-flex align-items-center">
+                        <h6 className="mb-0">
+                          Logistics Label -{' '}
+                          <span>
+                            <Link
+                              href={
+                                orderDetails?.shipmentDetails
+                                  ? orderDetails?.shipmentDetails?.labelDownload
+                                      ?.href
+                                  : ''
+                              }
+                              className="fs-6 link_button"
+                              target={
+                                orderDetails?.shipmentDetails?.labelDownload
+                                  ?.href
+                                  ? '_blank'
+                                  : '_self'
+                              }
+                              onClick={(e) => {
+                                if (
+                                  !orderDetails?.shipmentDetails?.labelDownload
+                                    ?.href
+                                ) {
+                                  e.preventDefault();
+                                  toast.error('Link not available');
+                                }
+                                e.stopPropagation();
+                              }}
+                            >
+                              Click here to view
+                            </Link>
+                          </span>
+                        </h6>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Tracking Link */}
+                  {/* need to change link address once data added from backend */}
+                  {orderDetails?.shipmentDetails?.trackingNumber && <div className="  mb-3">
+                    <div className="row">
+                      <div className="d-flex align-items-center">
+                        <h6 className="mb-0">
+                        Tracking Link -{' '}
+                          <span>
+                            <Link
+                              href={
+                                orderDetails?.shipmentDetails?.trackingLink
+                                  ? orderDetails?.shipmentDetails?.trackingLink
+                                  : ''
+                              }
+                              className="fs-6 link_button"
+                              target={
+                                orderDetails?.shipmentDetails?.trackingLink
+                                  ? '_blank'
+                                  : '_self'
+                              }
+                              onClick={(e) => {
+                                if (
+                                  !orderDetails?.shipmentDetails?.trackingLink
+                                ) {
+                                  e.preventDefault(); 
+                                  toast.error('Link not available');
+                                }
+                                e.stopPropagation();
+                              }}
+                            >
+                              Click here to view
+                            </Link>
+                          </span>
+                        </h6>
+                      </div>
+                    </div>
+                  </div>}
+
                   <div className="col-8 ">
                     <div className="d-flex card_link">
                       <div className="d-flex gap-2 align-items-center justify-content-center">
-                        <p>NFT Card - </p>
+                        <h6>NFT Card - </h6>
                         <p
                           className="link_button view-link mt-1 cursor-pointer"
                           onClick={() => {
@@ -567,10 +650,13 @@ export default function OrderDetails({ params }: any) {
                             Overall Estimated Invoice Amount
                           </td>
                           <td className="fw-medium text-dark pb-2">
-                          {
-                                orderDetails?.item?.price * orderDetails?.item?.quantity ? 
-                                `$${(orderDetails?.item?.price * orderDetails?.item?.quantity).toFixed(2)}` : 'N/A'
-                              }
+                            {orderDetails?.item?.price *
+                            orderDetails?.item?.quantity
+                              ? `$${(
+                                  orderDetails?.item?.price *
+                                  orderDetails?.item?.quantity
+                                ).toFixed(2)}`
+                              : 'N/A'}
                           </td>
                         </tr>
                         {/* <tr>
@@ -604,10 +690,13 @@ export default function OrderDetails({ params }: any) {
                           </td>
                           <td className="fw-semi-bold text-dark pb-2">
                             <strong>
-                            {
-                                orderDetails?.item?.price * orderDetails?.item?.quantity ? 
-                                `$${(orderDetails?.item?.price * orderDetails?.item?.quantity).toFixed(2)}` : 'N/A'
-                              }
+                              {orderDetails?.item?.price *
+                              orderDetails?.item?.quantity
+                                ? `$${(
+                                    orderDetails?.item?.price *
+                                    orderDetails?.item?.quantity
+                                  ).toFixed(2)}`
+                                : 'N/A'}
                             </strong>
                           </td>
                         </tr>

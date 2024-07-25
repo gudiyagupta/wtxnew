@@ -1012,7 +1012,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                           id="category"
                                           className="form-control custom-input"
                                           name="category"
-                                          value={selectedCategory}
+                                          value={formData?.category}
                                           disabled
                                         />
                                         {errors.category &&
@@ -1034,7 +1034,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                           id="subCategory"
                                           className="form-control custom-input"
                                           name="subCategory"
-                                          value={selectedSubCategory}
+                                          value={formData?.subCategory}
                                           // disabled={
                                           //   selectedSubCategory ? true : false
                                           // }

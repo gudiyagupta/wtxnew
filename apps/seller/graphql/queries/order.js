@@ -228,6 +228,7 @@ export const GET_ORDER_DETAIL = gql`
           email
           fullName
           phone
+          image
           id
           name
         }
@@ -415,6 +416,9 @@ export const GET_ORDER_DETAIL = gql`
           discontinueReason
           discontinueDescription
           ppdUser
+        }
+        nftDetails {
+          nftHolder
         }
       }
       success

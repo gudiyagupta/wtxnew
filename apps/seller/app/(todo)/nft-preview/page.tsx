@@ -3,6 +3,8 @@
 import Image from 'next/image';
 import { useState } from 'react';
 import ReactCardFlip from 'react-card-flip';
+import { useRouter } from 'next/navigation';
+
 import QR from '../../../assets/qr.png';
 import Logo from '../../../assets/wtx-logo.png';
 import { formatDate } from 'apps/seller/utils/functions';
@@ -10,7 +12,7 @@ import { formatDate } from 'apps/seller/utils/functions';
 function NftCardPreview(props: any) {
   const [isFlipped, setIsFlipped] = useState(false);
   const { order, onClose } = props;
-
+  const router = useRouter();
   return (
     <div className="modal-wrapper">
       <div
@@ -141,16 +143,35 @@ function NftCardPreview(props: any) {
                   </div>
                   <div className="mt-3">
                     <div className="nft-subtitle"> Payment Details</div>
-                    <div>  Wire Transfer </div>
+                    <div> Wire Transfer </div>
                   </div>
+
                   <div className="mt-3">
-                    <button className="animate-button">
+                    <button
+                      className="animate-button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (
+                          order?.orderStatus !== 'OPEN' ||
+                          order?.orderStatus !== 'READY_FOR_PICKUP_SELLER'
+                        ) {
+                          onClose();
+                          router.push(`/app/order/track-order/${order?.id}`);
+                        }
+                      }}
+                    >
                       View Live Location
                     </button>
                   </div>
+
                   {order?.integrityTracker && (
                     <div className="mt-3">
-                      <button className="animate-button">
+                      <button
+                        className="animate-button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                        }}
+                      >
                         View Integrity Tracker record
                       </button>
                     </div>

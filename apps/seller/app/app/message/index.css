@@ -25,3 +25,13 @@
     letter-spacing: 0em;
     color: white;
 }
+.chat-content-height, .chat-content-height1 {
+    height: calc(100vh - 410px);
+}
+
+.chat-content-height, .chat-fixed-height {
+    overflow: auto;
+    box-sizing: border-box;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
