@@ -440,6 +440,8 @@ export const VIEW_ORDER_HISTORY = gql`
         labelLayout
         labelId
         labelFormat
+        trackingNumber
+        trackingLink
       }
         deliveryAddress {
           addressLine1
