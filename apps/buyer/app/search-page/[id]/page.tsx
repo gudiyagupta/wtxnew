@@ -73,23 +73,26 @@ const SearchPage = (props: any) => {
             rating: item?.rating,
             country: item?.country,
             Id: item?.id,
+            thumbnailImageSrc: item?.image,
+            itemImageSrc: item?.images,
+         
           };
         });
-        const ImageList = data?.listProducts?.items
-          ?.slice(0, 5)
-          ?.map((item: any) => {
-            return {
-              thumbnailImageSrc: item?.image,
-              itemImageSrc: item?.image,
+        // const ImageList = data?.listProducts?.items
+          
+        //   ?.map((item: any) => {
+        //     return {
+        //       thumbnailImageSrc: item?.image,
+        //       itemImageSrc: item?.images,
 
-              alt: 'image',
-              title: item?.name,
-            };
-          });
+        //       alt: 'image',
+        //       title: item?.name,
+        //     };
+        //   });
 
         // setCountryData(ProdutCountryCode)
         setProductListData(list);
-        setImageArray(ImageList);
+        // setImageArray(ImageList);
         setLoading(false);
       } else {
         // toast.error(data?.ListProducts?.message);
@@ -349,11 +352,11 @@ const SearchPage = (props: any) => {
                       setUnit(unitdata);
                     }}
                   >
-                    <option selected>Unit</option>
+                    <option selected>Select</option>
 
-                    <option value="kilograms">KG</option>
                     <option value="tons">Tons</option>
-                    <option value="meters">Metre</option>
+                    <option value="kilograms">Kilogram</option>
+                    <option value="meters">Meters</option>
                     <option value="units">Units</option>
                   </select>
                 </div>
@@ -520,7 +523,7 @@ const SearchPage = (props: any) => {
                     key={index}
                     items={items}
                     unique={index}
-                    ImageArray={ImageArrayData}
+                    // ImageArray={ImageArrayData}
                     countryArray={countryArray}
                   />
                 ))}
