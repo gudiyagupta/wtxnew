@@ -390,7 +390,7 @@ const page = (props: any) => {
                 <div
                   className="link_button view-link mt-1 cursor-pointer"
                   onClick={() => {
-                      setShowNft(true);
+                    setShowNft(true);
                   }}
                 >
                   {' '}
@@ -482,6 +482,32 @@ const page = (props: any) => {
             </div>
           </div>
         )}
+
+        {apiData?.shipmentDetails?.trackingNumber && (
+          <div className="  mb-3">
+            <div className="row">
+              <div className="d-flex align-items-center">
+                <h5 className="mb-0">
+                  Tracking Link:{' '}
+                  <span>
+                    <Link
+                      href={
+                        apiData?.shipmentDetails
+                          ? apiData?.shipmentDetails?.trackingLink
+                          : ''
+                      }
+                      className="fs-6 order-history-link"
+                      target="_black"
+                    >
+                      Click here to view
+                    </Link>
+                  </span>
+                </h5>
+              </div>
+            </div>
+          </div>
+        )}
+
         {apiData?.orderStatus === 'DELIVERED' && (
           <div className="  mt-5">
             <h5 className="mb-2">Buyer Delivery Details:</h5>
@@ -492,7 +518,9 @@ const page = (props: any) => {
                   {apiData?.deliveryAddress[0]?.addressLine2 || 'addressLine2'},
                   {apiData?.deliveryAddress[0]?.city || 'city'},
                   {apiData?.deliveryAddress[0]?.country || 'country'},
-                  {apiData?.deliveryAddress[0]?.zipCode || apiData?.deliveryAddress[0]?.pincode || 'zipCode'}
+                  {apiData?.deliveryAddress[0]?.zipCode ||
+                    apiData?.deliveryAddress[0]?.pincode ||
+                    'zipCode'}
                 </p>
               </div>
             </div>
@@ -568,8 +596,7 @@ const page = (props: any) => {
               </div>
             </div>
           )}
-        {(
-          apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+        {(apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
           (apiData?.orderStatus === 'PROCESSING' &&
             !apiData?.shipmentDetails) ||
           (apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' &&
@@ -737,7 +764,11 @@ const page = (props: any) => {
         )}
       </div>
 
-        <NftCardPreview order={apiData} show={showNft} onClose={() => setShowNft(false)} />
+      <NftCardPreview
+        order={apiData}
+        show={showNft}
+        onClose={() => setShowNft(false)}
+      />
       {openQRModal && (
         <QRCodeModal
           onClose={() => setOpenQRModal(false)}
