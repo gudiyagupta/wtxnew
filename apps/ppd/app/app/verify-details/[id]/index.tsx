@@ -561,7 +561,7 @@ const VerifyShipmentDetails = (props: any) => {
                   min={new Date().toISOString().split('T')[0]}
                   name="pickupDate"
                   className="cursor-pointer mt-1 ship-dropdown form-control"
-                  value={shipmentDetails?.pickupAddress?.pickupDate}
+                  value={shipmentDetails?.pickupAddress?.ship_date}
                   disabled
                 />
               </div>

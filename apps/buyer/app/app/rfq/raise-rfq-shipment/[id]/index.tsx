@@ -266,7 +266,7 @@ const ViewRaiseRFQ = () => {
           phone: values?.phone,
           zipCode: values?.zipCode,
           state: values?.state,
-          pickupDate: values?.pickupDate,
+          ship_date: values?.pickupDate,
         },
         deliveryAddress: values?.deliveryAddress,
         dimensions: newPackageDimensions,
