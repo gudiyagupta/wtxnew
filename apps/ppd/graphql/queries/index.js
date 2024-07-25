@@ -183,6 +183,7 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
         email
         firstName
         lastName
+        fullName
         phone
       }
       cancelledBy

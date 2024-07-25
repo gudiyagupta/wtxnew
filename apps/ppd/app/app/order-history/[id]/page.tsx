@@ -505,7 +505,7 @@ const page = (props: any) => {
                   {apiData?.deliveryAddress[0]?.addressLine2 || 'addressLine2'},
                   {apiData?.deliveryAddress[0]?.city || 'city'},
                   {apiData?.deliveryAddress[0]?.country || 'country'},
-                  {apiData?.deliveryAddress[0]?.zipCode || 'zipCode'},
+                  {apiData?.deliveryAddress[0]?.zipCode || apiData?.deliveryAddress[0]?.pincode || 'zipCode'}
                 </p>
               </div>
             </div>
