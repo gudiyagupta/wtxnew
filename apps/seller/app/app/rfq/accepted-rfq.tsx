@@ -41,7 +41,7 @@ const AcceptedRfq = (props: any) => {
       subtitle2_value: `${item.quantity} ${item.unit}`,
       subtitle3: 'Amount:',
       subtitle3_value: `${
-        item.productUnitPrice ? ` $${item.productUnitPrice.toFixed(2)}` : ' N/A'
+        item.productUnitPrice ? ` $${(item.productUnitPrice * item.quantity).toFixed(2)}` : ' N/A'
       }`,
       buyerId: item?.buyerId,
       buyerName: item?.buyerName,

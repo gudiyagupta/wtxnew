@@ -1158,6 +1158,14 @@ const RfqOpenSendQuote = (props: any) => {
                                                       e.target.value
                                                     )
                                                   }
+                                                  onKeyDown={(event) => {
+                                                    if (
+                                                      event.key == '.' ||
+                                                      event.key === '-'
+                                                    ) {
+                                                      event.preventDefault();
+                                                    }
+                                                  }}
                                                 />
                                                 <select
                                                   className="input-group-text dropdown_small_screen"
@@ -1207,8 +1215,8 @@ const RfqOpenSendQuote = (props: any) => {
                                                 type="number"
                                                 id="boxes"
                                                 className="form-control"
-                                                min={0}
-                                                step={1}
+                                                step="1"
+                                                min="1"
                                                 value={
                                                   packageItem.numberOfBoxes
                                                 }

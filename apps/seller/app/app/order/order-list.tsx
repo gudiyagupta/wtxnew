@@ -38,7 +38,7 @@ interface Orders {
   id: string;
   orderDate: string;
   orderStatus: string;
-  total: number | string;
+  total: number;
   code: string;
   orderNumber: string;
   buyerName: string;
@@ -306,9 +306,9 @@ function OrderList() {
                           {/* Amount */}
                           <td>
                             $
-                            {typeof order.total === 'string'
-                              ? order.total
-                              : order.total}
+                            {
+                               order.total ? 
+                               (order.total).toFixed(2) : 'N/A'}
                           </td>
                           {/* Created At */}
                           <td>
