@@ -205,10 +205,10 @@ const TrackOrder = () => {
               <div className="col-4">
                 <div className="ps-3 mt-4 mb-4">
                   <h3 className="purchase-title f-16">Real Time Location</h3>
-                  {TrackOrderDetail?.liveLocation?.length > 0 ? (
+                  {/* {TrackOrderDetail?.liveLocation?.length > 0 ? ( */}
                     <GoogleMap
                       mapContainerStyle={mapContainerStyle}
-                      zoom={10}
+                      zoom={5}
                       center={{
                         lat:
                           +TrackOrderDetail?.liveLocation?.[
@@ -220,26 +220,26 @@ const TrackOrder = () => {
                           ]?.lan || 80.6337262, // default longitude
                       }}
                     >
-                      {TrackOrderDetail?.liveLocation?.map(
+                      { TrackOrderDetail?.liveLocation?.length && TrackOrderDetail?.liveLocation?.map(
                         (marker: any, idx: number) => (
                           <Marker
                             key={idx}
                             position={{
-                              lat: +marker?.lat || 72.2905715, // default latitude
-                              lng: +marker?.lan || 80.6337262, // default longitude
+                              lat: +marker?.lat, // default latitude
+                              lng: +marker?.lan, // default longitude
                             }}
                           />
                         )
                       )}
                     </GoogleMap>
-                  ) : (
+                  {/* ) : (
                     <div
                       className="d-flex align-items-center justify-content-center border"
                       style={{ height: '350px' }}
                     >
                       <h5>No Location found</h5>
                     </div>
-                  )}
+                  )} */}
                 </div>
               </div>
               <div className="col-8 ">
