@@ -48,8 +48,8 @@ const NftSentCard = (props: any) => {
     handleClick();
   }, []);
   setTimeout(() => {
-    setshowNftReceivedCard(false);
     handleGetOrderDetails()
+    setshowNftReceivedCard(false);
   }, 5000);
 
   return (
