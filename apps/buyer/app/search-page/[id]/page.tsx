@@ -16,17 +16,18 @@ import { Spinner } from '@wtx/shared/ui';
 const SearchPage = (props: any) => {
   const { params } = props;
   const { id } = params;
+
   const [loading, setLoading] = useState<boolean>(false);
   const [ProductListData, setProductListData] = useState<any>([]);
   const [min, setMin] = useState<any>('');
   const [max, setMax] = useState<any>('');
   const [quantity, setQuantity] = useState<any>('');
   const [countrySearch, SetCountrySearch] = useState('');
+  const [resetClick, setresetClick] = useState<boolean>(true);
   const [unit, setUnit] = useState<any>('');
   const [ListProducts] = useLazyQuery(SEARCH_PRODUCT_LIST_DATA);
   const [expand, setExpand] = useState(true);
-  const [ImageArrayData, setImageArray] = useState<any>([]);
-  const [searchValue, setSearchValue] = useState(id);
+  const [searchValue, setSearchValue] = useState<any>(id);
   const [CountryData, setCountryData] = useState<any>('');
   const [filterValue, setFilterValue] = useState<any>({
     search: searchValue,
@@ -35,6 +36,12 @@ const SearchPage = (props: any) => {
     minMax: undefined,
     sellerCountry: [],
   });
+  // useEffect(() => {
+  //   if (typeof window !== 'undefined') {
+  //     const storedSearchValue = localStorage?.getItem('searchValue') || '';
+  //     setSearchValue(storedSearchValue);
+  //   }
+  // }, []);
 
   const countryArray = [
     { name: 'United States', countryCode: 'US', value: 'us' },
@@ -52,7 +59,6 @@ const SearchPage = (props: any) => {
     { name: 'Egypt', countryCode: 'EG', value: 'eg' },
     { name: 'India', countryCode: 'IN', value: 'in' },
   ];
-
   const getProductList = async () => {
     setLoading(true);
     try {
@@ -75,11 +81,10 @@ const SearchPage = (props: any) => {
             Id: item?.id,
             thumbnailImageSrc: item?.image,
             itemImageSrc: item?.images,
-         
           };
         });
         // const ImageList = data?.listProducts?.items
-          
+
         //   ?.map((item: any) => {
         //     return {
         //       thumbnailImageSrc: item?.image,
@@ -106,7 +111,7 @@ const SearchPage = (props: any) => {
   };
   useEffect(() => {
     getProductList();
-  }, [searchValue]);
+  }, [searchValue, resetClick]);
   useEffect(() => {
     if (countrySearch === '') {
       setCountryData(countryArray);
@@ -418,11 +423,15 @@ const SearchPage = (props: any) => {
                             <input
                               className="form-check-input"
                               type="checkbox"
+                              checked={filterValue?.sellerCountry?.includes(
+                                country?.name
+                              )}
                               id={country?.value}
                               name={`${country?.name}`.toLowerCase()}
                               onChange={(e) => {
                                 const isChecked = e.target.checked;
                                 const countryName = country?.name;
+                                // setIsChecked(e.target.checked)
 
                                 // Create a new array with the updated values
                                 const updatedSellerCountry = isChecked
@@ -473,7 +482,7 @@ const SearchPage = (props: any) => {
               className="btn-contained ms-2"
               onClick={() => {
                 setFilterValue({
-                  search: '',
+                  search: searchValue,
                   minRating: undefined,
                   minOrder: undefined,
                   minMax: undefined,
@@ -484,6 +493,8 @@ const SearchPage = (props: any) => {
                 setMin('');
                 setUnit('');
                 SetCountrySearch('');
+
+                setresetClick(!resetClick);
               }}
             >
               Reset
@@ -507,6 +518,7 @@ const SearchPage = (props: any) => {
                           ...filterValue,
                           search: e.target.value,
                         });
+                        localStorage.setItem('searchValue', e.target.value);
                         setSearchValue(e.target.value);
                       }}
                     />
