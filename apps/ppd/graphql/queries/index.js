@@ -31,6 +31,7 @@ export const GET_RFQ_LIST = gql`
         productImage
         productName
         quantity
+        canApplyForLogistic
         createdAt
         currentBids
         estimateTime
@@ -58,12 +59,8 @@ export const GET_RFQ_LIST = gql`
 `;
 
 export const GET_ORDER_HISTORY = gql`
-  query GetOrderHistory(
-    $filter: OrderFilter
-    $sort: SortingKey
-    $search: String
-  ) {
-    getOrderHistory(filter: $filter, sort: $sort, search: $search) {
+query GetOrderHistory($search: String, $filter: OrderFilter, $sort: SortingKey) {
+  getOrderHistory(search: $search, filter: $filter, sort: $sort) {
       data {
         id
         createdAt
@@ -85,6 +82,10 @@ export const GET_ORDER_HISTORY = gql`
           assignedDriverId
           assignedDriverName
           assignedVehicleId
+        }
+        shipmentDetails {
+        shipmentId
+        labelId
         }
         transportedBy
       }
@@ -183,6 +184,7 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
         email
         firstName
         lastName
+        fullName
         phone
       }
       cancelledBy
@@ -438,6 +440,8 @@ export const VIEW_ORDER_HISTORY = gql`
         labelLayout
         labelId
         labelFormat
+        trackingNumber
+        trackingLink
       }
         deliveryAddress {
           addressLine1

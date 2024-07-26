@@ -426,8 +426,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
         setFormData({
           ...formData,
           product: res?.productId,
-          category: res?.categoryId,
-          subCategory: res?.subCategoryId,
+          category: res?.categoryName,
+          subCategory: res?.subCategoryName,
           productQuotePrice: parseFloat(res?.productQuotePrice).toFixed(2),
           estimatedInvoiceAmount: parseFloat(res?.overallPrice).toFixed(2),
           addressLine1: res?.pickUpAddress?.addressLine1,
@@ -486,24 +486,21 @@ const OngoingRfqSumbitQuote = (props: any) => {
         sellerId: currentSeller,
         productId: productId,
       },
-      skip: !currentSeller,
+      skip: !currentSeller || !productId,
     }
   );
 
   useEffect(() => {
-    if (productDetailData) {
+    if (productInfo) {
       setSelectedCategory(
-        productDetailData?.getProductDetailsById?.data?.productCategoryName
+        productInfo?.getProductDetailsById?.data?.categoryName
       );
       setSelectedSubCategory(
-        productDetailData?.getProductDetailsById?.data?.productSubCategoryId
+        productInfo?.getProductDetailsById?.data?.subCategoryName
       );
     }
-  }, [productDetailData]);
-  console.log(
-    ' productInfo?.getProductByQuoteID?.data?.changeReques',
-    productInfo?.getProductByQuoteID?.data?.changeRequest
-  );
+  }, [productInfo]);
+
   return (
     <section className="">
       <div className="container">
@@ -1017,7 +1014,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                           id="category"
                                           className="form-control custom-input"
                                           name="category"
-                                          value={selectedCategory}
+                                          value={formData?.category}
                                           disabled
                                         />
                                         {errors.category &&
@@ -1039,7 +1036,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                           id="subCategory"
                                           className="form-control custom-input"
                                           name="subCategory"
-                                          value={selectedSubCategory}
+                                          value={formData?.subCategory}
                                           // disabled={
                                           //   selectedSubCategory ? true : false
                                           // }

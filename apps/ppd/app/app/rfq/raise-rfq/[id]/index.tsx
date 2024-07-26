@@ -10,6 +10,7 @@ import { VIEW_RFQ_ORDER_HISTORY } from '../../../../../graphql/queries/index';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { Spinner } from '@wtx/shared/ui';
+import moment from 'moment';
 interface Dimension {
   length: string;
   width: string;
@@ -224,7 +225,7 @@ const ViewRaiseRFQ = (props: any) => {
           phone: values?.phone,
           zipCode: values?.zipCode,
           state: values?.state,
-          ship_date: values?.pickupDate,
+          ship_date: values?.pickupDate
         },
         deliveryAddress: {
           addressLine1:
