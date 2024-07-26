@@ -16,7 +16,6 @@ const ProductCard3 = (props: any) => {
   const onItemChange = (event: any) => {
     setCurrentIndex(event.index);
   };
-  console.log('ImgArray', ImgArray);
   const CountryCode = props?.countryArray?.filter(
     (item: any) => item?.name === props?.items?.country
   );
@@ -30,14 +29,16 @@ const ProductCard3 = (props: any) => {
       />
     );
   };
-  useEffect(() => {
-    setGalleryImages(images);
-  }, [images]);
+  // useEffect(() => {
+  
+  //     setGalleryImages(images);
+    
+  // }, [images]);
   return (
     <div className="col cursor-pointer" key={props?.unique}>
       <div className="card">
         <Galleria
-          value={galleryImages}
+          value={images}
           className="card-product-img p-0"
           circular
           showItemNavigators

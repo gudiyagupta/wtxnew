@@ -15,6 +15,8 @@ export default function TopRanking(props: any) {
   const router = useRouter();
   const [options, setOptions] = useState<any>([]);
   const [selectedCategory, setSelectedCategory] = useState<any>();
+  const [subcategorySearch, setSubcategorySearch] = useState('');
+  const [listData, setListData] = useState<any>([]);
 
   const { data, loading } = useQuery(SEARCH_PRODUCTS, {
     variables: {
@@ -64,8 +66,25 @@ export default function TopRanking(props: any) {
     });
     setOptions(updatedStatus);
   };
+  useEffect(() => {
+    if (data) {
+      if (subcategorySearch === '') {
+        setListData(data?.searchProducts?.items);
+      } else {
+        const filteredData = data?.searchProducts?.items?.filter(
+          (product: any) => {
+            const searchTerm = subcategorySearch.toLowerCase();
 
-  const listTopRankings = data?.searchProducts?.items;
+            const matchesName = product.name.toLowerCase().includes(searchTerm);
+
+            return matchesName;
+          }
+        );
+        setListData(filteredData);
+      }
+    }
+  }, [subcategorySearch, data]);
+  // const listTopRankings = data?.searchProducts?.items;
 
   return (
     <>
@@ -95,9 +114,10 @@ export default function TopRanking(props: any) {
                   <input
                     className="form-control max-width-none"
                     type="search"
+                    value={subcategorySearch}
                     placeholder="Search"
                     aria-label="Search"
-                    // onChange={handleOnChange}
+                    onChange={(e) => setSubcategorySearch(e.target.value)}
                   />
                 </form>
               </div>
@@ -107,13 +127,13 @@ export default function TopRanking(props: any) {
         <div className="overflow-hidden">
           <Tabs options={options} updateState={updateOptions} />
         </div>
-        {listTopRankings?.length ? (
+        {listData?.length ? (
           <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
             <div className="row p-0">
-              {listTopRankings?.map((item: any) => {
+              {listData?.map((item: any) => {
                 return (
                   <ProductCard1
-                  subCategory={true}
+                    subCategory={true}
                     key={item.key}
                     item={item}
                     limit={5}

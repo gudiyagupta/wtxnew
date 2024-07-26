@@ -79,13 +79,29 @@ function NftCardPreview(props: any) {
                   </div>
                 </div>
                 <div className="sub-inner-nft-card-2">
-                  <div className="nft-product-card">
-                    <img
-                      src={order?.item?.image}
-                      alt="product-img"
-                      className="nft-product-image"
-                    />
-                  </div>
+                  {/* product image */}
+                  {order?.item?.image && (
+                    <div className="nft-product-card">
+                      <img
+                        src={order?.item?.image}
+                        alt="product-img"
+                        className="nft-product-image"
+                      />
+                    </div>
+                  )}
+                  {/* other product images if any */}
+                  {order?.item?.extraImage &&
+                    order?.item?.extraImage
+                      .slice(0, 2)
+                      .map((i: any, index: number) => (
+                        <div className="nft-product-card" key={index}>
+                          <img
+                            src={i?.url}
+                            alt="product-img"
+                            className="nft-product-image"
+                          />
+                        </div>
+                      ))}
                 </div>
               </div>
             </div>
@@ -104,10 +120,13 @@ function NftCardPreview(props: any) {
                       Order Date:{' '}
                       {moment(order?.createdAt)
                         .local()
-                        .format('D-MMM-YY, HH:mm')
+                        .format('MM/DD/YYYY HH:mm')
                         .toString()}
                     </div>
-                    <div>Pick Up date: California Gold </div>
+                    <div>Pick Up date:   {moment(order?.pickupDate)
+                        .local()
+                        .format('MM/DD/YYYY HH:mm')
+                        .toString()} </div>
                   </div>
                   <div className="mt-3">
                     <div className="nft-subtitle"> Delivery Address</div>

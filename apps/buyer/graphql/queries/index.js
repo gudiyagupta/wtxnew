@@ -1030,6 +1030,7 @@ query Data($getOrderId: String!) {
   getOrder(id: $getOrderId) {
     data {
       id
+      pickupDate
       createdAt
       notes
       currency
@@ -1052,6 +1053,11 @@ query Data($getOrderId: String!) {
         price
         unit
         quantity
+        extraImage {
+          url
+          name
+          type
+        }
       }
       buyer {
         fullName

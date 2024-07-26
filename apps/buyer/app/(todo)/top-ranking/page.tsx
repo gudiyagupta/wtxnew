@@ -11,6 +11,8 @@ export default function TopRanking(props: any) {
   const router = useRouter();
   const [options, setOptions] = useState<any>([]);
   const [selectedCategory, setSelectedCategory] = useState<any>();
+  const [subcategorySearch, setSubcategorySearch] = useState('');
+  const [listData, setListData] = useState<any>([]);
 
   const { data, loading } = useQuery(TopRankings, {
     variables: {
@@ -57,8 +59,28 @@ export default function TopRanking(props: any) {
     });
     setOptions(updatedStatus);
   };
+  useEffect(() => {
+    if (data) {
+      if (subcategorySearch === '') {
+        setListData(data?.topRankingProducts?.items);
+      } else {
+        const filteredData =
+        data?.topRankingProducts?.items?.filter(
+            (product: any) => {
+              const searchTerm = subcategorySearch.toLowerCase();
 
-  const listTopRankings = data?.topRankingProducts?.items;
+              const matchesName = product.subcategoryName
+                .toLowerCase()
+                .includes(searchTerm);
+
+              return matchesName;
+            }
+          );
+        setListData(filteredData);
+      }
+    }
+  }, [subcategorySearch, data]);
+  // const listTopRankings = data?.topRankingProducts?.items;
 
   return (
     <>
@@ -90,6 +112,8 @@ export default function TopRanking(props: any) {
                     type="search"
                     placeholder="Search"
                     aria-label="Search"
+                    value={subcategorySearch}
+                    onChange={(e) => setSubcategorySearch(e.target.value)}
                     // onChange={handleOnChange}
                   />
                 </form>
@@ -100,10 +124,10 @@ export default function TopRanking(props: any) {
         <div className="overflow-hidden">
           <Tabs options={options} updateState={updateOptions} />
         </div>
-        {listTopRankings ? (
+        {listData?.length>0 ? (
           <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
             <div className="row p-0">
-              {listTopRankings.map((item: any) => {
+              {listData?.map((item: any) => {
                 return (
                   <div
                     key={item}
@@ -158,8 +182,8 @@ export default function TopRanking(props: any) {
                                 </p>
                                 <p className="card-1-label">
                                   Price:{' '}
-                                  {item1?.listPrice
-                                    ? `$${item1?.listPrice}`
+                                  {item1?.unitPrice
+                                    ? `$${item1?.unitPrice}`
                                     : 'N/A'}
                                 </p>
                                 <p
@@ -167,7 +191,7 @@ export default function TopRanking(props: any) {
                                   style={{ fontSize: '14px', color: 'inherit' }}
                                 >
                                   Min Order :{' '}
-                                  {item1?.minQuantity ? '10 tons' : 'N/A'}
+                                  {item1?.minQuantity ? item1?.minQuantity+" "+item1?.unitType : 'N/A'}
                                 </p>
                               </div>
                             </a>
