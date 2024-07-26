@@ -87,7 +87,7 @@ export default function OrderDetails({ params }: any) {
   const [shouldPoll, setShouldPoll] = useState(false);
   const [GenerateQRData] = useMutation(GENERATE_RQ_CODE_SELLER);
   const [updateOrderStatus] = useMutation(UPDATE_ORDER_STATUS);
-  
+
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
     if (getToken) {
@@ -388,23 +388,37 @@ export default function OrderDetails({ params }: any) {
                           <h6>Pickup By & From</h6>
                           <p className="mb-1 lh-lg">
                             {/* need the ba update for these fields */}
-                            {orderDetails?.ppd && <>
-                            PPD -{' '}
-                            <span className="text-dark">
-                              {orderDetails?.ppd?.registeredBusinessName ||
-                                'N/A'}
-                            </span>
-                            <br />
-                            </>}
+                            {orderDetails?.transportedBy === 'PPD' && (
+                              <>
+                                PPD -{' '}
+                                <span className="text-dark">
+                                  {orderDetails?.ppd?.registeredBusinessName ||
+                                    'N/A'}
+                                </span>
+                                <br />
+                              </>
+                            )}
+                            {/* Driver */}
                             {orderDetails?.ppd && orderDetails?.driverData && (
                               <>
                                 Driver -{' '}
                                 <span className="text-dark">
                                   {orderDetails?.driverData?.phone}
                                 </span>
+                                <br />
                               </>
                             )}
-                            <br />
+                            {/* logistics */}
+                            {orderDetails?.shipmentDetails && (
+                              <>
+                                Logistics -{' '}
+                                <span className="text-dark">
+                                  {orderDetails?.shipmentDetails?.carrierCode ||
+                                    'N/A'}
+                                </span>
+                                <br />
+                              </>
+                            )}
                             Pick up Address -{' '}
                             <span className="text-dark">
                               {`${
@@ -453,12 +467,8 @@ export default function OrderDetails({ params }: any) {
                             <br />
                             Order Total:{' '}
                             <span className="text-dark">
-                              {orderDetails?.item?.price *
-                              orderDetails?.item?.quantity
-                                ? `$${(
-                                    orderDetails?.item?.price *
-                                    orderDetails?.item?.quantity
-                                  ).toFixed(2)}`
+                              {orderDetails?.total
+                                ? `$${orderDetails.total.toFixed(2)}`
                                 : 'N/A'}
                             </span>
                             <br />
@@ -641,12 +651,8 @@ export default function OrderDetails({ params }: any) {
                             Overall Estimated Invoice Amount
                           </td>
                           <td className="fw-medium text-dark pb-2">
-                            {orderDetails?.item?.price *
-                            orderDetails?.item?.quantity
-                              ? `$${(
-                                  orderDetails?.item?.price *
-                                  orderDetails?.item?.quantity
-                                ).toFixed(2)}`
+                            {orderDetails?.total
+                              ? `$${orderDetails.total.toFixed(2)}`
                               : 'N/A'}
                           </td>
                         </tr>
@@ -681,13 +687,9 @@ export default function OrderDetails({ params }: any) {
                           </td>
                           <td className="fw-semi-bold text-dark pb-2">
                             <strong>
-                              {orderDetails?.item?.price *
-                              orderDetails?.item?.quantity
-                                ? `$${(
-                                    orderDetails?.item?.price *
-                                    orderDetails?.item?.quantity
-                                  ).toFixed(2)}`
-                                : 'N/A'}
+                            {orderDetails?.total
+                              ? `$${orderDetails.total.toFixed(2)}`
+                              : 'N/A'}
                             </strong>
                           </td>
                         </tr>
