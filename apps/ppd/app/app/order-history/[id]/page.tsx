@@ -533,8 +533,7 @@ const page = (props: any) => {
           (apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' &&
             !apiData?.shipmentDetails)) &&
           (apiData?.deliveryAddress[0]?.assignedDriverName ||
-            apiData?.pickupAddress?.assignedDriverName) &&
-          vehicleData?.getAllVehiclesList?.data?.length > 0 && (
+            apiData?.pickupAddress?.assignedDriverName) &&(
             <div className="  mt-5">
               <div className="row">
                 <div className="col-6">
