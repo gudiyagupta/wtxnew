@@ -11,6 +11,7 @@ const SellerController = () => {
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [seller, setSeller] = useState<any>({});
   const [sellers, setSellers] = useState<any>({});
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(true)
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -21,7 +22,7 @@ const SellerController = () => {
 
   // api - msg unread count
   const { data: unreadCount } = useQuery(GET_MSG_UNREAD_COUNT, {
-    pollInterval: 10000,
+    pollInterval: isLoggedIn ? 10000 : false,
   });
 
   const { data } = useQuery(GET_USER_DETAILS, {
@@ -52,6 +53,7 @@ const SellerController = () => {
 
   async function handleLogout() {
     try {
+      setIsLoggedIn(false)
       await Auth.signOut();
       window.localStorage.clear();
       window.location.href = '/';
