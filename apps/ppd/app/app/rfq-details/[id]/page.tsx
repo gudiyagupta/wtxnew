@@ -237,7 +237,7 @@ const RFQDetails = (props: any) => {
                   <p className="m-0 add_package_div_css me-3">
                     Current Bid: {data?.getRfqViewDetail?.data?.currentBids}
                   </p>
-                  {data?.getRfqViewDetail?.data?.changeRequest !== null && (
+                  {(data?.getRfqViewDetail?.data?.changeRequest !== null && data?.getRfqViewDetail?.data?.furtherNegotiationPossible )&& (
                     <button
                       className="btn-assign btn-sm me-3"
                       onClick={() => setEdit(true)}

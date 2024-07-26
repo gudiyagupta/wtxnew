@@ -523,28 +523,30 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         </h5>
                       </div>
                       {productInfo?.getProductByQuoteID?.data?.changeRequest
-                        ?.length > 0 && (
-                        <button
-                          className="btn btn-submit mb-1"
-                          disabled={loading}
-                          type="submit"
-                          onClick={() => setIsUpdating(!isUpdating)}
-                          // onClick={(e) => onSubmit(e, 'update')}
-                        >
-                          {!loading ? (
-                            'Update Quote'
-                          ) : (
-                            <>
-                              <span
-                                className="spinner-border spinner-border-sm loader-btn"
-                                role="status"
-                                aria-hidden="true"
-                              ></span>
-                              <span className="sr-only">Loading...</span>
-                            </>
-                          )}
-                        </button>
-                      )}
+                        ?.length > 0 &&
+                        productInfo?.getProductByQuoteID?.data
+                          ?.furtherNegotiationPossible && (
+                          <button
+                            className="btn btn-submit mb-1"
+                            disabled={loading}
+                            type="submit"
+                            onClick={() => setIsUpdating(!isUpdating)}
+                            // onClick={(e) => onSubmit(e, 'update')}
+                          >
+                            {!loading ? (
+                              'Update Quote'
+                            ) : (
+                              <>
+                                <span
+                                  className="spinner-border spinner-border-sm loader-btn"
+                                  role="status"
+                                  aria-hidden="true"
+                                ></span>
+                                <span className="sr-only">Loading...</span>
+                              </>
+                            )}
+                          </button>
+                        )}
                     </div>
                   </div>
                   <div className="row mb-3">
@@ -718,10 +720,10 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                   <p className="tit-2-a">
                                     {rfqDetails?.productUnitPrice &&
                                     rfqDetails?.quantity
-                                      ? `$${
-                                          (rfqDetails?.productUnitPrice *
-                                          rfqDetails?.quantity).toFixed(2)
-                                        }`
+                                      ? `$${(
+                                          rfqDetails?.productUnitPrice *
+                                          rfqDetails?.quantity
+                                        ).toFixed(2)}`
                                       : 'N/A'}
                                   </p>
                                 </div>
