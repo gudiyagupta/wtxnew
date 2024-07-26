@@ -203,7 +203,7 @@ const EditProfileControl = () => {
                       : 'title-second-completed'
                   } md-step-title`}
                 >
-                  Professional Details
+                  Media Files
                 </div>
 
                 <div className="md-step-bar-left"></div>

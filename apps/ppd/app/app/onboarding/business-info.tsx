@@ -4,11 +4,21 @@ import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 import countriesList from '../../../data/countries.json';
 import dropdown from '../../../assets/dropdown.png';
+import { ErrorMessage } from 'formik';
+import Select from 'react-select';
+import makeAnimated from 'react-select/animated';
 
 const BusinessInfo = (props: any) => {
-  const { handleChange, values, touched, errors, setFieldValue } = props;
+  const { handleChange, values, touched, errors, setFieldValue ,handleBlur} = props;
   const [isLoading, setIsLoading] = useState(false);
+  const animatedComponents = makeAnimated();
 
+  const ServiceProvidedIn = countriesList.map((item:any,idx:number)=>{
+    return {
+      label:item?.name,
+      value:item?.code,
+    }
+  })
   // Upload Registration certificate documents
   const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
@@ -97,17 +107,59 @@ const BusinessInfo = (props: any) => {
         </label>
         <input
           type="text"
-          id="farm_number"
+          id="businessAssociationNumber"
           className="form-control custom-input"
-          name="farm_number"
+          name="businessAssociationNumber"
           onChange={handleChange}
-          value={values.farm_number}
+          value={values.businessAssociationNumber}
         />
-        {errors.farm_number && touched.farm_number && errors.farm_number && (
-          <p className="text-danger">{errors?.farm_number}</p>
+        {errors.businessAssociationNumber && touched.businessAssociationNumber && errors.businessAssociationNumber && (
+          <p className="text-danger">{errors?.businessAssociationNumber}</p>
         )}
       </div>
+      <div className="mb-3">
+        <label className="form-label-custom" htmlFor="name">
+          <span className="form-label-custom">Service Provide in</span>
+          <span className="form-label-required">*</span>
+        </label>
+        <Select
+                      isMulti
+                      name="serviceProvidedIn"
+                      options={ServiceProvidedIn}
+                      className="basic-multi-select"
+                      classNamePrefix="select"
+                      components={animatedComponents}
+                      noOptionsMessage={({ inputValue }) =>
+                        `No result found for "${inputValue}"`
+                      }
+                      value={
+                        values?.ServiceProvidedIn
+                      }
+                      onChange={(selectedOptions) => {
+                        setFieldValue('serviceProvidedIn', selectedOptions);
+                      }}
+                      onBlur={handleBlur('serviceProvidedIn')}
+                    />
 
+                    <ErrorMessage
+                      name="serviceProvidedIn"
+                      component="p"
+                      className="mt-2 text-danger"
+                    />
+        {/* <input
+          type="text"
+          id="business_name"
+          className="form-control custom-input"
+          name="business_name"
+          onChange={handleChange}
+          value={values.business_name}
+        />
+        {errors.business_name &&
+          touched.business_name &&
+          errors.business_name && (
+            <p className="text-danger">{errors?.business_name}</p>
+          )} */}
+      </div>
       <h3 className="info-title">Registration Information</h3>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">

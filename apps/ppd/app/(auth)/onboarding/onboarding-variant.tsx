@@ -45,7 +45,7 @@ export default function RegisterControl() {
   const [step, setStep] = useState(1);
   const [initialValues, setInitialValues] = useState({
     // Business Information
-    farm_number: '',
+    businessAssociationNumber: '',
     // Registration Information
     business_name: '',
     country: 'US',
@@ -53,6 +53,7 @@ export default function RegisterControl() {
     state: '',
     city: '',
     zipcode: '',
+    serviceProvidedIn:[],
     reg_certificate: [],
     reg_number: '',
     // Tax Information
@@ -114,7 +115,7 @@ export default function RegisterControl() {
     try {
       setLoading(true);
       const {
-        farm_number,
+        businessAssociationNumber,
         full_name,
         representative_yes,
         email_address,
@@ -152,7 +153,7 @@ export default function RegisterControl() {
         ? await reg_certificate?.map((cert: any) => {
             return {
               desc: 'reg_certificate',
-              url: cert.name,
+              url: cert.url,
             };
           })
         : [];
@@ -160,7 +161,7 @@ export default function RegisterControl() {
         ? await company_images_videos.map((item: any) => {
             return {
               desc: 'company_images_videos',
-              url: item.name,
+              url: item.url,
             };
           })
         : [];
@@ -168,7 +169,7 @@ export default function RegisterControl() {
         ? await awards_recognition.map((item: any) => {
             return {
               desc: 'awards_recognition',
-              url: item.name,
+              url: item.url,
             };
           })
         : [];
@@ -184,7 +185,7 @@ export default function RegisterControl() {
         ? await gst_certificate?.map((cert: any) => {
             return {
               desc: 'gst_certificate',
-              url: cert.name,
+              url: cert.url,
             };
           })
         : [];
@@ -228,7 +229,7 @@ export default function RegisterControl() {
       console.log(additionalCertificates.length);
 
       const body = {
-        businessAssociationNumber: farm_number,
+        businessAssociationNumber: businessAssociationNumber,
         images: [
           ...companyLogos,
           ...copmanyImageDocuments,
@@ -250,7 +251,7 @@ export default function RegisterControl() {
           zipcode: zipcode.toString(),
           businessRegistrationNo: reg_number,
         },
-        serviceProvidedIn: 'ppd',
+        serviceProvidedIn: values.serviceProvidedIn.map((item:any)=>item.label),
         taxInformation,
         additionalBusinessInformation: {
           typeOfBusiness: business_type,
@@ -398,6 +399,7 @@ export default function RegisterControl() {
                   validateForm,
                   handleSubmit,
                   setFieldValue,
+                  handleBlur,
                   isValid,
                   /* and other goodies */
                 }) => (
@@ -410,6 +412,7 @@ export default function RegisterControl() {
                         values={values}
                         touched={touched}
                         errors={errors}
+                        handleBlur={handleBlur}
                       />
                       <AdditionalBusinessInfo
                         setAdditionalDocuments={setAdditionalDocuments}

@@ -335,18 +335,21 @@ const ProfileControl = () => {
                       </div>
                     </div>
 
-                    {/* <div className="d-flex align-items-center mb-7  info-item1">
+                    <div className="d-flex align-items-center mb-7  info-item1">
                       <div className="row w-100 mt-3">
                         <div className="col-4">
                           <p className="tit-8">Services Provided In </p>
                         </div>
                         <div className="col-6">
-                          <p className="tit-7">
-                            {data?.getUser?.data?.serviceProvidedIn}
+                          <p className='tit-7'>
+                          {data?.getUser?.data?.serviceProvidedIn.map((item:any,idx:number)=>(
+                            <span className="">{item} {data?.getUser?.data?.serviceProvidedIn.length === idx+1 ? '' : ','} </span>
+                          ))}
                           </p>
+                         
                         </div>
                       </div>
-                    </div> */}
+                    </div>
                   </div>
                 </div>
               </div>
