@@ -87,37 +87,38 @@ export default function OrderDetails({ params }: any) {
   const [shouldPoll, setShouldPoll] = useState(false);
   const [GenerateQRData] = useMutation(GENERATE_RQ_CODE_SELLER);
   const [updateOrderStatus] = useMutation(UPDATE_ORDER_STATUS);
-  // const [orderStatusCheck] = useQuery(CheckOrderStatus);
+  
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }
   }, []);
-  const { data: orderDetailData, refetch: refetchOrderDetails } = useQuery(GET_ORDER_DETAIL, {
-    variables: {
-      sellerId: currentSeller,
-      orderId: id,
-    },
-  });
 
-  // api - call every 10s to check updated order status
-  const { data: checkOrderData } = useQuery(
-    CheckOrderStatus,
+  // get order details by id
+  const { data: orderDetailData, refetch: refetchOrderDetails } = useQuery(
+    GET_ORDER_DETAIL,
     {
-      pollInterval:
-        showQr && orderDetails?.orderStatus === 'READY_FOR_PICKUP_SELLER'
-          ? 5000
-          : false,
       variables: {
+        sellerId: currentSeller,
         orderId: id,
-        orderStatus: orderDetails?.orderStatus,
       },
-      fetchPolicy: 'network-only', // Ensures it always fetches the latest data
-      skip:
-        !id || !showQr,
     }
   );
+
+  // api - call every 10s to check updated order status
+  const { data: checkOrderData } = useQuery(CheckOrderStatus, {
+    pollInterval:
+      showQr && orderDetails?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+        ? 5000
+        : 0,
+    variables: {
+      orderId: id,
+      orderStatus: orderDetails?.orderStatus,
+    },
+    fetchPolicy: 'network-only',
+    skip: !id || !showQr,
+  });
 
   const OrderStatusCheckInfo = checkOrderData?.orderStatusCheck?.data;
 
@@ -364,11 +365,10 @@ export default function OrderDetails({ params }: any) {
                         </>
                       )}
                     </div>
-                    {/* button */}
                   </div>
                   <div className="mt-8">
                     <div className="row">
-                      {/* address */}
+                      {/* Customer Details */}
                       <div className="col-lg-4 col-md-4 col-12">
                         <div className="mb-6">
                           <h6>Customer Details</h6>
@@ -381,49 +381,60 @@ export default function OrderDetails({ params }: any) {
                           </p>
                         </div>
                       </div>
-                      {/* Static data */}
+
+                      {/* Pickup By & From */}
                       <div className="col-lg-4 col-md-4 col-12">
                         <div className="mb-6">
                           <h6>Pickup By & From</h6>
                           <p className="mb-1 lh-lg">
                             {/* need the ba update for these fields */}
+                            {orderDetails?.ppd && <>
                             PPD -{' '}
                             <span className="text-dark">
                               {orderDetails?.ppd?.registeredBusinessName ||
                                 'N/A'}
                             </span>
                             <br />
-                            Driver -{' '}
-                            <span className="text-dark">+1 132 412 5234</span>
+                            </>}
+                            {orderDetails?.ppd && orderDetails?.driverData && (
+                              <>
+                                Driver -{' '}
+                                <span className="text-dark">
+                                  {orderDetails?.driverData?.phone}
+                                </span>
+                              </>
+                            )}
                             <br />
                             Pick up Address -{' '}
                             <span className="text-dark">
                               {`${
-                                deliveryAddress?.addressLine1
-                                  ? deliveryAddress?.addressLine1
+                                orderDetails?.pickupAddress?.addressLine1
+                                  ? orderDetails?.pickupAddress?.addressLine1
                                   : 'N/A'
                               }
                                ${
-                                 deliveryAddress?.addressLine2 &&
-                                 deliveryAddress?.addressLine2
+                                 orderDetails?.pickupAddress?.addressLine2 &&
+                                 orderDetails?.pickupAddress?.addressLine2
                                }`}
                               <br />
-                              {`${deliveryAddress?.city},${deliveryAddress?.state}, ${deliveryAddress?.country}`}
-                              <br />
-                              {deliveryAddress?.pincode
-                                ? deliveryAddress?.pincode
+                              {`${orderDetails?.pickupAddress?.city}, ${orderDetails?.pickupAddress?.state}, ${orderDetails?.pickupAddress?.country}`}
+                              {orderDetails?.pickupAddress?.pincode
+                                ? ` - ${orderDetails?.pickupAddress?.pincode}`
                                 : ''}
                             </span>
                             <br />
                             Pickup date & time -{' '}
                             <span className="text-dark">
-                              {formatDate(orderDetails?.pickupDate)}
+                              {orderDetails?.pickupDate
+                                ? formatDate(OrderData?.pickupDate)
+                                : 'N/A'}
                             </span>
                             <br />
                           </p>
                         </div>
                       </div>
-                      {/* address */}
+
+                      {/* Order Details */}
                       <div className="col-lg-4 col-md-4 col-12">
                         <div className="mb-6">
                           <h6>Order Details</h6>
@@ -462,76 +473,20 @@ export default function OrderDetails({ params }: any) {
                   </div>
 
                   {/* Logistics Label */}
-                  <div className="  mb-3">
-                    <div className="row">
-                      <div className="d-flex align-items-center">
-                        <h6 className="mb-0">
-                          Logistics Label -{' '}
-                          <span>
-                            <Link
-                              href={
-                                orderDetails?.shipmentDetails
-                                  ? orderDetails?.shipmentDetails?.labelDownload
-                                      ?.href
-                                  : ''
-                              }
-                              className="fs-6 link_button"
-                              target={
-                                orderDetails?.shipmentDetails?.labelDownload
-                                  ?.href
-                                  ? '_blank'
-                                  : '_self'
-                              }
-                              onClick={(e) => {
-                                if (
-                                  !orderDetails?.shipmentDetails?.labelDownload
-                                    ?.href
-                                ) {
-                                  e.preventDefault();
-                                  toast.error('Link not available');
-                                }
-                                e.stopPropagation();
-                              }}
-                            >
-                              Click here to view
-                            </Link>
-                          </span>
-                        </h6>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Tracking Link */}
-                  {/* need to change link address once data added from backend */}
-                  {orderDetails?.shipmentDetails?.trackingNumber && (
+                  {orderDetails?.shipmentDetails?.labelDownload?.href && (
                     <div className="  mb-3">
                       <div className="row">
                         <div className="d-flex align-items-center">
                           <h6 className="mb-0">
-                            Tracking Link -{' '}
+                            Logistics Label -{' '}
                             <span>
                               <Link
                                 href={
-                                  orderDetails?.shipmentDetails?.trackingLink
-                                    ? orderDetails?.shipmentDetails
-                                        ?.trackingLink
-                                    : ''
+                                  orderDetails?.shipmentDetails?.labelDownload
+                                    ?.href
                                 }
                                 className="fs-6 link_button"
-                                target={
-                                  orderDetails?.shipmentDetails?.trackingLink
-                                    ? '_blank'
-                                    : '_self'
-                                }
-                                onClick={(e) => {
-                                  if (
-                                    !orderDetails?.shipmentDetails?.trackingLink
-                                  ) {
-                                    e.preventDefault();
-                                    toast.error('Link not available');
-                                  }
-                                  e.stopPropagation();
-                                }}
+                                target="_blank"
                               >
                                 Click here to view
                               </Link>
@@ -542,8 +497,35 @@ export default function OrderDetails({ params }: any) {
                     </div>
                   )}
 
+                  {/* Tracking Link */}
+                  {/* need to check link address once data added from backend */}
+                  {orderDetails?.shipmentDetails?.trackingNumber &&
+                    orderDetails?.shipmentDetails?.trackingLink && (
+                      <div className="  mb-3">
+                        <div className="row">
+                          <div className="d-flex align-items-center">
+                            <h6 className="mb-0">
+                              Tracking Link -{' '}
+                              <span>
+                                <Link
+                                  href={
+                                    orderDetails?.shipmentDetails?.trackingLink
+                                  }
+                                  className="fs-6 link_button"
+                                  target="_blank"
+                                >
+                                  Click here to view
+                                </Link>
+                              </span>
+                            </h6>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
                   <div className="col-8 ">
                     <div className="d-flex card_link">
+                      {/* NFT Card */}
                       <div className="d-flex gap-2 align-items-center justify-content-center">
                         <h6>NFT Card - </h6>
                         <p
@@ -556,11 +538,20 @@ export default function OrderDetails({ params }: any) {
                         </p>
                       </div>
 
-                      <h6 className="m-auto">Current Owner - PPD</h6>
+                      {/* Current Owner */}
+                      <h6 className="m-auto">
+                        Current Owner -{' '}
+                        {orderDetails?.nftDetails?.nftHolder
+                          ? orderDetails?.nftDetails?.nftHolder === 'PPD_Driver'
+                            ? 'PPD Driver'
+                            : orderDetails?.nftDetails?.nftHolder
+                          : 'N/A'}
+                      </h6>
                     </div>
                   </div>
                 </>
               </div>
+
               <div className="row">
                 <div className="col-12">
                   <div className="table-responsive">
@@ -744,7 +735,7 @@ export default function OrderDetails({ params }: any) {
             handleClick={handleClick}
             order={OrderData}
             setshowNftReceivedCard={setshowNftReceivedCard}
-            handleGetOrderDetails={()=>refetchOrderDetails()}
+            handleGetOrderDetails={() => refetchOrderDetails()}
           />
         )}
       </Spinner>

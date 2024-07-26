@@ -22,7 +22,7 @@ const SellerController = () => {
 
   // api - msg unread count
   const { data: unreadCount } = useQuery(GET_MSG_UNREAD_COUNT, {
-    pollInterval: isLoggedIn ? 10000 : false,
+    pollInterval: isLoggedIn ? 10000 : 0,
   });
 
   const { data } = useQuery(GET_USER_DETAILS, {

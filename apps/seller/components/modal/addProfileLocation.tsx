@@ -18,6 +18,7 @@ import {
 import { ADD_NEW_FARM } from '../../graphql/mutation/product';
 import addFarmValidation from '../../validations/addFarmValidation';
 import dropdown from '../../assets/dropdown.png';
+import { removeEmptyKeys } from 'apps/seller/utils/functions';
 
 const mapContainerStyle = {
   width: '467px',
@@ -223,20 +224,20 @@ const AddFarm = (props: any) => {
     let cityError = '';
 
     if (
-      !initialValues.location.country ||
-      /[0-9]/.test(initialValues.location.country)
+      !values.location.country ||
+      /[0-9]/.test(values.location.country)
     ) {
       countryError = 'Country name cant contain numbers';
     }
     if (
-      !initialValues.location.state ||
-      /[0-9]/.test(initialValues.location.state)
+      !values.location.state ||
+      /[0-9]/.test(values.location.state)
     ) {
       stateError = 'State name cant contain numbers';
     }
     if (
-      !initialValues.location.city ||
-      /[0-9]/.test(initialValues.location.city)
+      !values.location.city ||
+      /[0-9]/.test(values.location.city)
     ) {
       cityError = 'City name cant contain numbers';
     }
@@ -258,18 +259,18 @@ const AddFarm = (props: any) => {
         farmNumber: values.farmNumber.toString(),
         location: {
           ...values.location,
-          zipCode: initialValues.location.zipCode.toString(),
-          longitude: coordinates.lat,
-          latitude: coordinates.lng,
+          zipCode: values.location.zipCode.toString(),
+          longitude: coordinates?.lat || "",
+          latitude: coordinates?.lng || "",
         },
       };
-      if (
-        FarmInput.location.latitude === 80.6337262 &&
-        FarmInput.location.longitude === 7.2905715
-      ) {
-        toast.error('Please choose a location on the map!');
-        return;
-      }
+      // if (
+      //   FarmInput.location.latitude === 80.6337262 &&
+      //   FarmInput.location.longitude === 7.2905715
+      // ) {
+      //   toast.error('Please choose a location on the map!');
+      //   return;
+      // }
 
       const { data } = await addFarm({
         variables: {

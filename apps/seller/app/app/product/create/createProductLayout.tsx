@@ -205,6 +205,7 @@ const CreateProductLayout = () => {
       .catch((error) => console.log('error', error));
     // Get list of countries and states logic end here
   }, []);
+
   // Get list of cities based on country and state
   const fetchCity = (country: string, state: string) => {
     const mappingOfCountryCode = countriesAndStates.find(
@@ -1758,6 +1759,7 @@ const CreateProductLayout = () => {
           cities={cities}
           countriesAndStates={countriesAndStates}
           setCities={setCities}
+          fetchCity={fetchCity}
         />
       )}
     </>
