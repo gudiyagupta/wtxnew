@@ -94,7 +94,7 @@ export default function OrderDetails({ params }: any) {
       setcurrentSeller(getToken);
     }
   }, []);
-  const { data: orderDetailData } = useQuery(GET_ORDER_DETAIL, {
+  const { data: orderDetailData, refetch: refetchOrderDetails } = useQuery(GET_ORDER_DETAIL, {
     variables: {
       sellerId: currentSeller,
       orderId: id,
@@ -102,41 +102,24 @@ export default function OrderDetails({ params }: any) {
   });
 
   // api - call every 10s to check updated order status
-  const { data: checkOrderData, refetchOrderStatus } = useQuery(
+  const { data: checkOrderData } = useQuery(
     CheckOrderStatus,
     {
+      pollInterval:
+        showQr && orderDetails?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+          ? 5000
+          : false,
       variables: {
         orderId: id,
         orderStatus: orderDetails?.orderStatus,
       },
       fetchPolicy: 'network-only', // Ensures it always fetches the latest data
-      skip: !id || !orderDetails?.orderStatus,
+      skip:
+        !id || !showQr,
     }
   );
 
   const OrderStatusCheckInfo = checkOrderData?.orderStatusCheck?.data;
-
-  // calling order status api every 10s
-  useEffect(() => {
-    let interval: any;
-    if (orderDetails?.orderStatus === 'READY_FOR_PICKUP_SELLER') {
-      setShouldPoll(true);
-      interval = setInterval(() => {
-        refetchOrderStatus();
-      }, 10000); // 10 seconds in milliseconds
-    } else {
-      setShouldPoll(false);
-      if (interval) {
-        clearInterval(interval);
-      }
-    }
-
-    return () => {
-      if (interval) {
-        clearInterval(interval);
-      }
-    };
-  }, [orderDetails, refetchOrderStatus]);
 
   const OrderData = orderDetailData?.getOrderDetailsById?.data;
   useEffect(() => {
@@ -239,25 +222,22 @@ export default function OrderDetails({ params }: any) {
   };
 
   // NOTE : commenting this code until animantion is not done
-  // useEffect(() => {
-  //   if (
-  //     (OrderStatusCheckInfo?.isVerified &&
-  //       OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT_PPD') ||
-  //     OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT'
-  //   ) {
-  //     // close QR modal
-  //     if(showQr) handleClose();
+  useEffect(() => {
+    if (
+      OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT_PPD' ||
+      OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT'
+    ) {
+      // close QR modal
+      if (showQr) handleClose();
 
-  //     // need to call order details api ?
+      // show card animation after 2s interval
+      const timer = setTimeout(() => {
+        setshowNftReceivedCard(true);
+      }, 2000);
 
-  //     // show card animation after 2s interval
-  //     const timer = setTimeout(() => {
-  //       setshowNftReceivedCard(true);
-  //     }, 2000);
-
-  //     return () => clearTimeout(timer);
-  //   }
-  // }, [OrderStatusCheckInfo]);
+      return () => clearTimeout(timer);
+    }
+  }, [OrderStatusCheckInfo]);
 
   return (
     <>
@@ -764,6 +744,7 @@ export default function OrderDetails({ params }: any) {
             handleClick={handleClick}
             order={OrderData}
             setshowNftReceivedCard={setshowNftReceivedCard}
+            handleGetOrderDetails={()=>refetchOrderDetails()}
           />
         )}
       </Spinner>

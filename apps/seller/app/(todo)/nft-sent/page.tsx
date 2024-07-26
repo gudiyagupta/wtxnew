@@ -16,6 +16,7 @@ const NftSentCard = (props: any) => {
     handleClick,
     order,
     setshowNftReceivedCard,
+    handleGetOrderDetails
   } = props;
 
   const { scale } = useSpring({
@@ -48,6 +49,7 @@ const NftSentCard = (props: any) => {
   }, []);
   setTimeout(() => {
     setshowNftReceivedCard(false);
+    handleGetOrderDetails()
   }, 5000);
 
   return (
