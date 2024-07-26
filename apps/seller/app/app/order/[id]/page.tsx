@@ -84,7 +84,6 @@ export default function OrderDetails({ params }: any) {
   const [isLoading, setIsLoading] = useState(true);
   const [show, setShow] = useState(false);
   const [currentSeller, setcurrentSeller] = useState<any>(null);
-  const [shouldPoll, setShouldPoll] = useState(false);
   const [GenerateQRData] = useMutation(GENERATE_RQ_CODE_SELLER);
   const [updateOrderStatus] = useMutation(UPDATE_ORDER_STATUS);
 
@@ -234,7 +233,7 @@ export default function OrderDetails({ params }: any) {
       // show card animation after 2s interval
       const timer = setTimeout(() => {
         setshowNftReceivedCard(true);
-      }, 2000);
+      }, 1000);
 
       return () => clearTimeout(timer);
     }
@@ -737,7 +736,7 @@ export default function OrderDetails({ params }: any) {
             handleClick={handleClick}
             order={OrderData}
             setshowNftReceivedCard={setshowNftReceivedCard}
-            handleGetOrderDetails={() => refetchOrderDetails()}
+            handleGetOrderDetails={refetchOrderDetails}
           />
         )}
       </Spinner>
