@@ -94,43 +94,32 @@ export default function OrderDetails({ params }: any) {
       setcurrentSeller(getToken);
     }
   }, []);
-  const { data: orderDetailData } = useQuery(GET_ORDER_DETAIL, {
+  const { data: orderDetailData, refetch: refetchOrderDetails } = useQuery(GET_ORDER_DETAIL, {
     variables: {
       sellerId: currentSeller,
       orderId: id,
     },
   });
-  const { data: checkOrderDatra, refetch } = useQuery(CheckOrderStatus, {
-    variables: {
-      orderId: id,
-      orderStatus: orderDetails?.orderStatus,
-    },
-    fetchPolicy: 'network-only', // Ensures it always fetches the latest data
-    skip: !id || !orderDetails?.orderStatus,
-  });
 
-  const OrderStatusCheckInfo = checkOrderDatra?.orderStatusCheck?.data;
-
-  useEffect(() => {
-    let interval: any;
-    if (orderDetails?.orderStatus === 'READY_FOR_PICKUP_SELLER') {
-      setShouldPoll(true);
-      interval = setInterval(() => {
-        refetch();
-      }, 10000); // 10 seconds in milliseconds
-    } else {
-      setShouldPoll(false);
-      if (interval) {
-        clearInterval(interval);
-      }
+  // api - call every 10s to check updated order status
+  const { data: checkOrderData } = useQuery(
+    CheckOrderStatus,
+    {
+      pollInterval:
+        showQr && orderDetails?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+          ? 5000
+          : false,
+      variables: {
+        orderId: id,
+        orderStatus: orderDetails?.orderStatus,
+      },
+      fetchPolicy: 'network-only', // Ensures it always fetches the latest data
+      skip:
+        !id || !showQr,
     }
+  );
 
-    return () => {
-      if (interval) {
-        clearInterval(interval);
-      }
-    };
-  }, [orderDetails, refetch]);
+  const OrderStatusCheckInfo = checkOrderData?.orderStatusCheck?.data;
 
   const OrderData = orderDetailData?.getOrderDetailsById?.data;
   useEffect(() => {
@@ -233,14 +222,22 @@ export default function OrderDetails({ params }: any) {
   };
 
   // NOTE : commenting this code until animantion is not done
-  // useEffect(() => {
-  //   if (
-  //     OrderStatusCheckInfo?.isVerified &&
-  //     orderDetails?.orderStatus === 'READY_FOR_PICKUP_SELLER'
-  //   ) {
-  //     setshowNftReceivedCard(true);
-  //   }
-  // }, [OrderStatusCheckInfo,orderDetails]);
+  useEffect(() => {
+    if (
+      OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT_PPD' ||
+      OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT'
+    ) {
+      // close QR modal
+      if (showQr) handleClose();
+
+      // show card animation after 2s interval
+      const timer = setTimeout(() => {
+        setshowNftReceivedCard(true);
+      }, 2000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [OrderStatusCheckInfo]);
 
   return (
     <>
@@ -506,41 +503,44 @@ export default function OrderDetails({ params }: any) {
 
                   {/* Tracking Link */}
                   {/* need to change link address once data added from backend */}
-                  {orderDetails?.shipmentDetails?.trackingNumber && <div className="  mb-3">
-                    <div className="row">
-                      <div className="d-flex align-items-center">
-                        <h6 className="mb-0">
-                        Tracking Link -{' '}
-                          <span>
-                            <Link
-                              href={
-                                orderDetails?.shipmentDetails?.trackingLink
-                                  ? orderDetails?.shipmentDetails?.trackingLink
-                                  : ''
-                              }
-                              className="fs-6 link_button"
-                              target={
-                                orderDetails?.shipmentDetails?.trackingLink
-                                  ? '_blank'
-                                  : '_self'
-                              }
-                              onClick={(e) => {
-                                if (
-                                  !orderDetails?.shipmentDetails?.trackingLink
-                                ) {
-                                  e.preventDefault(); 
-                                  toast.error('Link not available');
+                  {orderDetails?.shipmentDetails?.trackingNumber && (
+                    <div className="  mb-3">
+                      <div className="row">
+                        <div className="d-flex align-items-center">
+                          <h6 className="mb-0">
+                            Tracking Link -{' '}
+                            <span>
+                              <Link
+                                href={
+                                  orderDetails?.shipmentDetails?.trackingLink
+                                    ? orderDetails?.shipmentDetails
+                                        ?.trackingLink
+                                    : ''
                                 }
-                                e.stopPropagation();
-                              }}
-                            >
-                              Click here to view
-                            </Link>
-                          </span>
-                        </h6>
+                                className="fs-6 link_button"
+                                target={
+                                  orderDetails?.shipmentDetails?.trackingLink
+                                    ? '_blank'
+                                    : '_self'
+                                }
+                                onClick={(e) => {
+                                  if (
+                                    !orderDetails?.shipmentDetails?.trackingLink
+                                  ) {
+                                    e.preventDefault();
+                                    toast.error('Link not available');
+                                  }
+                                  e.stopPropagation();
+                                }}
+                              >
+                                Click here to view
+                              </Link>
+                            </span>
+                          </h6>
+                        </div>
                       </div>
                     </div>
-                  </div>}
+                  )}
 
                   <div className="col-8 ">
                     <div className="d-flex card_link">
@@ -744,6 +744,7 @@ export default function OrderDetails({ params }: any) {
             handleClick={handleClick}
             order={OrderData}
             setshowNftReceivedCard={setshowNftReceivedCard}
+            handleGetOrderDetails={()=>refetchOrderDetails()}
           />
         )}
       </Spinner>
