@@ -92,7 +92,7 @@ const EditBusinessInfo = (props: any) => {
       <h3 className="info-title">Business Information</h3>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
-          <span className="form-label-custom">USDA (FSA) Farm Number</span>
+          <span className="form-label-custom">Business Association Number</span>
           <span className="form-label-required">*</span>
         </label>
         <input

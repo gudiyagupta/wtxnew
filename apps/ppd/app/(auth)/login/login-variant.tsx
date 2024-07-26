@@ -52,9 +52,9 @@ export default function RegisterControl() {
           localStorage.setItem("idToken", accessToken)
           localStorage.setItem("refreshToken", accessToken)
           if(data?.verifySocialLogin?.onboardedStatus === "false")
-            window.location.href = '/onboarding';
+            router.push('/onboarding')
           else
-            window.location.href = '/app/dashboard';
+          router.push('/app/dashboard')
         }
       setAccessToken("")
     }catch(err){
@@ -100,6 +100,7 @@ export default function RegisterControl() {
         },
       },
     });
+    debugger
     if (!data?.resendOtp?.success) toast.error(data?.resendOtp?.message);
     else {
       toast.success('Otp sent succesfully!');
@@ -129,11 +130,12 @@ export default function RegisterControl() {
         localStorage.setItem('idToken', data?.ppdSignin?.idToken);
         localStorage.setItem('refreshToken', data?.ppdSignin?.refreshToken);
         if (data?.ppdSignin?.onboardedStatus)
-          window.location.href = '/app/dashboard';
-        else window.location.href = '/onboarding';
+          router.push('/app/dashboard')
+          else  router.push('/onboarding');
         setLoading(false);
       } else {
-        if (data?.ppdSignin?.message === 'User is not confirmed.') {
+        if (data?.ppdSignin?.isEmailVerified === false) {
+          setShowVerification(true);
           showOtpModal(values);
         } else toast.error(data?.ppdSignin?.message);
         setLoading(false);
