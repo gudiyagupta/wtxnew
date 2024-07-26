@@ -212,7 +212,7 @@ const ProfileControl = () => {
                     <div className="d-flex align-items-center   info-item1">
                       <div className="row w-100 mt-3">
                         <div className="col-4">
-                          <p className="tit-8">USDA (FSA) Farm Number</p>
+                          <p className="tit-8">Business Association Number</p>
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
@@ -335,7 +335,7 @@ const ProfileControl = () => {
                       </div>
                     </div>
 
-                    <div className="d-flex align-items-center mb-7  info-item1">
+                    {/* <div className="d-flex align-items-center mb-7  info-item1">
                       <div className="row w-100 mt-3">
                         <div className="col-4">
                           <p className="tit-8">Services Provided In </p>
@@ -346,7 +346,7 @@ const ProfileControl = () => {
                           </p>
                         </div>
                       </div>
-                    </div>
+                    </div> */}
                   </div>
                 </div>
               </div>

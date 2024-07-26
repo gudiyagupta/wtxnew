@@ -29,6 +29,8 @@ const OtpPage = ({ backButton, successHandler, title, email } : IProps) => {
     const [isTimerActive, setIsTimerActive] = useState(false);
 
     const resendOtp = async() => {
+      console.log("here opt");
+      
       const { data } = await sendOtp({
         variables: {
           input: {
@@ -70,11 +72,11 @@ const OtpPage = ({ backButton, successHandler, title, email } : IProps) => {
       }
     }
 
-    useEffect(() => {
-      if(global?.window && !show){
-        // setShow(true)
-      }
-    },[])
+    // useEffect(() => {
+    //   if(global?.window && !show){
+    //     // setShow(true)
+    //   }
+    // },[])
   
     useEffect(() => {
         let interval:any;

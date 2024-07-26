@@ -71,18 +71,21 @@ export const VERIFY_OTP = gql`
 `;
 
 export const LOGIN_USER = gql`
-  mutation ppdSignin($input: SigninInputs!) {
-    ppdSignin(input: $input) {
-      accessToken
-      refreshToken
-      idToken
-      success
-      message
-      errors
-      onboardedStatus
-      userId
-    }
+  mutation PpdSignin($input: SigninInputs!) {
+  ppdSignin(input: $input) {
+    accessToken
+    refreshToken
+    idToken
+    success
+    message
+    onboardedStatus
+    errors
+    userType
+    userId
+    isEmailVerified
+    email
   }
+}
 `;
 
 export const LOGOUT_USER = gql`
