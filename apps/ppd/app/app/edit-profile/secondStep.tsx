@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 
 // Static imports
 import { ONBOARDING_USER, UPDATE_USER_DATA } from '../../../graphql/mutation/auth';
-import validationSchema from '../../../validations/onboardingValidation';
+import validationSchema from '../../../validations/editProfileValidation';
 import validationSchema1 from '../../../validations/onboardingWithoutPersonalProfileValidation';
 import step1validation from '../../../validations/step1validation';
 import step2validation from '../../../validations/step2validation';
@@ -48,7 +48,7 @@ export default function SecondStep(props: any) {
   const apiData = props?.data;
   const [initialValues, setInitialValues] = useState({
     // Business Information
-    farm_number: apiData?.businessAssociationNumber || '',
+    businessAssociationNumber: apiData?.businessAssociationNumber || '',
     // Registration Information
     business_name: apiData?.registrationInformation?.businessName || '',
     country: apiData?.registrationInformation?.country || 'US',
@@ -117,31 +117,6 @@ export default function SecondStep(props: any) {
       apiData?.aboutCompanyaboutYouInformation?.identityDocumentNo || '',
   });
 
-  const filteredMediaRegCer = apiData?.documents?.filter(function (item: any) {
-    return item.desc === 'reg_certificate'
-  })
-  const filteredMediaAdditionalCer = apiData?.documents?.filter(function (
-    item: any
-  ) {
-    return item.desc === 'additional_certificate_document'
-  })
-  const filteredMediaLogo = apiData?.images?.filter(function (item: any) {
-    return item.desc === 'company_logo'
-  })
-  const filteredMediaAward = apiData?.images?.filter(function (item: any) {
-    return item.desc === 'awards_recognition'
-  })
-  const filteredMediaVatGst = apiData?.images?.filter(function (item: any) {
-    return item.desc === 'vat_gst'
-  })
-  const filteredMediaCompanyAssets = apiData?.images?.filter(function (item: any) {
-    return item.desc === 'company_images_videos'
-  })
-  const filteredMediaId = apiData?.images?.filter(function (item: any) {
-    return item.desc === 'id_document'
-  })
-  
-
   // To check whether we or on mobile view or Desktop view
   useEffect(() => {
     const handleResize = () => {
@@ -162,7 +137,7 @@ export default function SecondStep(props: any) {
     try {
       setLoading(true);
       const {
-        farm_number,
+        businessAssociationNumber,
         full_name,
         representative_yes,
         email_address,
@@ -195,7 +170,6 @@ export default function SecondStep(props: any) {
         city,
         country,
       } = values;
-console.log("id_document",id_document);
 
       const regCertificates = reg_certificate
         ? await reg_certificate?.map((cert: any) => {
@@ -260,7 +234,9 @@ console.log("id_document",id_document);
       //   (cert: any) => cert.certificate_number
       // );
       const body = {
-        usdaNumber: farm_number,
+        businessAssociationNumber: businessAssociationNumber,
+        fullName:full_name,
+        country:country,
         images: [
           ...companyLogos,
           ...regCertificates,
@@ -378,19 +354,19 @@ console.log("id_document",id_document);
           <Formik
             initialValues={initialValues}
             enableReinitialize
-            validationSchema={
-              !isMobile
-                ? personal
-                  ? validationSchema
-                  : validationSchema1
-                : step === 1
-                ? step1validation
-                : step === 2
-                ? step2validation
-                : personal
-                ? step3validation
-                : step3validationVariant
-            }
+            // validationSchema={
+            //   !isMobile
+            //     ? personal
+            //       ? validationSchema
+            //       : validationSchema1
+            //     : step === 1
+            //     ? step1validation
+            //     : step === 2
+            //     ? step2validation
+            //     : personal
+            //     ? step3validation
+            //     : step3validationVariant
+            // }
             onSubmit={(values, { setSubmitting }) => {
               if (isMobile) {
                 step < 3 && setStep(step + 1);
@@ -415,13 +391,7 @@ console.log("id_document",id_document);
               <form onSubmit={handleSubmit}>
                 {/* Desktop View */}
                 <div className="display-lg-screen">
-                  <EditBusinessInfo
-                    setFieldValue={setFieldValue}
-                    handleChange={handleChange}
-                    values={values}
-                    touched={touched}
-                    errors={errors}
-                  />
+                 
                   <EditAdditionalBusinessInfo
                     setAdditionalDocuments={setAdditionalDocuments}
                     additionalDocuments={additionalDocuments}
@@ -435,14 +405,14 @@ console.log("id_document",id_document);
                     touched={touched}
                     errors={errors}
                   />
-                  <EditPersonalInfo
+                  {/* <EditPersonalInfo
                     setPersonal={setPersonal}
                     setFieldValue={setFieldValue}
                     handleChange={handleChange}
                     values={values}
                     touched={touched}
                     errors={errors}
-                  />
+                  /> */}
                 </div>
 
                 {/* Mobile View */}

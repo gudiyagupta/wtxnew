@@ -240,7 +240,7 @@ const AddNewDriverControl = (props: any) => {
 
   const handleUpdatePass = () =>{
     console.log("DELETE",newPass);
-    if(newPass !== ''){
+    if(newPass !== '' && id){
       
       updateDriverPass({
         variables: { input:{
@@ -899,7 +899,7 @@ const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findInd
                       id="password"
                       className="form-control custom-input"
                       name="password"
-                      onChange={(e)=> setNewPass(e.target.value)}
+                      onChange={(e)=> {setFieldValue('password', e.target.value);setNewPass(e.target.value)}}
                       value={newPass}
                       autoComplete="off"
                     />
