@@ -16,6 +16,7 @@ import {
 import { useMutation, useQuery } from '@apollo/client';
 import moment from 'moment';
 import { MARK_AS_READ_MUTATION } from 'apps/ppd/graphql/mutation/query';
+import FcmTokenComp from 'apps/ppd/components/firebaseForeground/firebaseForeground';
 
 const SellerController = () => {
   const [seller, setSeller] = useState<any>({});
@@ -27,12 +28,12 @@ const SellerController = () => {
     pollInterval: 10000,
   });
 
-  const [markAsReadNotification] = useMutation(MARK_AS_READ_MUTATION)
-  const { data, loading } = useQuery(GET_NOTIFICATIONS, {
+  const [markAsReadNotification] = useMutation(MARK_AS_READ_MUTATION);
+  const { data, loading ,refetch} = useQuery(GET_NOTIFICATIONS, {
     pollInterval: 10000,
   });
   const list = data?.listNotifications?.notificationList;
-  
+
   // useEffect(() => {
   //     try {
   //         if (typeof window !== 'undefined' && window.localStorage) {
@@ -50,21 +51,21 @@ const SellerController = () => {
   //     }
   // }, [])
 
-  async function getUserInfo() {
-    try {
-      let user: any = await Auth.currentAuthenticatedUser();
-      const currentUser = await API.graphql<GraphQLQuery<any>>({
-        query: customGetUser,
-        variables: {
-          id: user?.attributes?.sub,
-        },
-      });
-      setUser(currentUser?.data?.getUser);
-    } catch (error) {
-      console.log(error);
-      window.location.href = '/';
-    }
-  }
+  // async function getUserInfo() {
+  //   try {
+  //     let user: any = await Auth.currentAuthenticatedUser();
+  //     const currentUser = await API.graphql<GraphQLQuery<any>>({
+  //       query: customGetUser,
+  //       variables: {
+  //         id: user?.attributes?.sub,
+  //       },
+  //     });
+  //     setUser(currentUser?.data?.getUser);
+  //   } catch (error) {
+  //     console.log(error);
+  //     window.location.href = '/';
+  //   }
+  // }
 
   const handleGetPresentSeller = async (data: any) => {
     try {
@@ -92,23 +93,24 @@ const SellerController = () => {
     router.push('/app/profile');
   };
 
-  const handleMarkAsRead = async (index:string) => {
-
+  const handleMarkAsRead = async (index: string) => {
     try {
       const { data } = await markAsReadNotification({
         variables: {
-          index: index || ''
+          index: index || '',
         },
       });
-      console.log("data",data)
-    }catch(err){
-console.log("Error",err);
-
+      if(data?.markNotificationAsRead?.success){
+        refetch()
+      }
+      console.log('data', data);
+    } catch (err) {
+      console.log('Error', err);
     }
-  
-  }
+  };
   return (
     <div>
+      <FcmTokenComp />
       <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
         {/* <p className='mt-3'>Welcome, {user?.name}</p> */}
         <li className="dropdown ms-4">
@@ -117,7 +119,7 @@ console.log("Error",err);
             role="button"
             data-bs-toggle="dropdown"
             aria-expanded="false"
-            className='position-relative'
+            className="position-relative"
           >
             <img
               src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-7nt53eowbn5.png"
@@ -125,7 +127,7 @@ console.log("Error",err);
               height={24}
               width={24}
             />
-             <div className="msg-count">
+            <div className="msg-count">
               {data?.listNotifications?.unreadCount || 0}
             </div>
           </a>
@@ -164,30 +166,41 @@ console.log("Error",err);
                         alt="tick"
                       />
                     </span>
-                    <span className='cursor-pointer' onClick={()=>handleMarkAsRead('')}> Mark all as read</span>
+                    <span
+                      className="cursor-pointer"
+                      onClick={() => handleMarkAsRead('')}
+                    >
+                      {' '}
+                      Mark all as read
+                    </span>
                   </div>
                 )}
               </div>
-              <div className='notification-wrapper'>
-              {list?.length ? (
-                list?.slice(0,10)?.map((item: any,idx:number) => (
-                  <div className="p-2 d-flex justify-content-between align-items-center cursor-pointer" key={idx} onClick={()=>handleMarkAsRead(item?.index)}>
-                    <div className="d-flex align-items-center w-370">
-                     {!item?.read && <div className="message-dot"></div>}
-                    <div className="header-main-1-a">  {item?.content}</div>
+              <div className="notification-wrapper">
+                {list?.length ? (
+                  list?.slice(0, 5)?.map((item: any, idx: number) => (
+                    <div
+                      className="p-2 d-flex justify-content-between align-items-center cursor-pointer"
+                      key={idx}
+                      onClick={() => handleMarkAsRead(item?.index)}
+                    >
+                      <div className="d-flex align-items-center w-370">
+                        {!item?.read && <div className="message-dot"></div>}
+                        <div className="header-main-1-a">{item?.content}</div>
+                      </div>
+                      <div>
+                        <span>{moment(item?.createdAt)?.format('MMM DD YYYY,HH:MM')}</span>
+                      </div>
                     </div>
-                    <div>
-                      <span>{moment(item?.createdAt)?.format('lll')}</span>
-                    </div>
+                  ))
+                ) : (
+                  <div className="text-center mb-3">
+                    Notification not found!
                   </div>
-                ))
-              ) : (
-                <div className="text-center mb-3">Notification not found!</div>
-              )}
-
+                )}
               </div>
-            
-              {list?.length > 10 ? (
+
+              {list?.length > 5 ? (
                 <div>
                   <p className="see-all" onClick={handleNavigate}>
                     See all

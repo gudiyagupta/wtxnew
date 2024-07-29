@@ -28,6 +28,19 @@ mutation MarkNotificationAsRead($index: String) {
   }
 }
 `
+export const CREATE_PUSH_NOTIFICATION = gql`
+mutation CreateUserDevice($input: CreateUserDeviceInput!) {
+  createUserDevice(input: $input) {
+    success
+    message
+    data {
+      type
+      token
+      userId
+    }
+  }
+}
+`
 export const DISABLE_DRIVER_MUTATION = gql`
  mutation DisablePpdDriver($input: DisableDriverInputs!) {
   disablePpdDriver(input: $input) {
