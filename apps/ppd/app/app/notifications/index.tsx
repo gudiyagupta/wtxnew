@@ -2,6 +2,7 @@
 import React from 'react';
 import { useQuery, useMutation } from '@apollo/client';
 import moment from 'moment';
+import { useRouter } from 'next/navigation';
 
 import { GET_NOTIFICATIONS } from 'apps/ppd/graphql/queries';
 import { MARK_AS_READ_MUTATION } from 'apps/ppd/graphql/mutation/query';
@@ -11,19 +12,35 @@ const Notification = () => {
     pollInterval: 10000,
   });
   const [markAsReadNotification] = useMutation(MARK_AS_READ_MUTATION);
+  const router = useRouter();
 
   const list = data?.listNotifications?.notificationList;
 
-  const handleMarkAsRead = async (index: string) => {
+  const handleNotificationRedirection = (data: any) => {
+    switch (data?.type) {
+      case 'CHAT':
+        return router.push('app/message');
+      case 'RFQ':
+        return router.push('app/rfq');
+      case 'PAYMENT':
+        return router.push('app/transactions');
+      case 'ORDER':
+        return router.push(`/app/order-history/${data?.typeId}`);
+
+      default:
+        break;
+    }
+  };
+  const handleMarkAsRead = async (data: any, index: string) => {
     try {
-      const { data } = await markAsReadNotification({
+      const { data:newData } = await markAsReadNotification({
         variables: {
           index: index || '',
         },
       });
-      console.log('data', data);
-      if (data?.markNotificationAsRead?.success) {
+      if (newData?.markNotificationAsRead?.success) {
         refetch();
+        handleNotificationRedirection(data);
       }
     } catch (err) {
       console.log('Error', err);
@@ -40,7 +57,7 @@ const Notification = () => {
                 <button className="bg-transparent border-0 " type="button">
                   <h6
                     className="see-all mb-0 p-3 cursor-pointer"
-                    onClick={() => handleMarkAsRead('')}
+                    onClick={() => handleMarkAsRead(null,'')}
                   >
                     Mark All As Read
                   </h6>
@@ -55,7 +72,7 @@ const Notification = () => {
                       !item?.read ? 'notification-active' : ''
                     }`}
                     key={idx}
-                    onClick={() => handleMarkAsRead(item?.index)}
+                    onClick={() => handleMarkAsRead(item,item?.index)}
                   >
                     <div className="d-flex align-items-center w-85">
                       <div className=" me-2">
