@@ -4,16 +4,18 @@ import { getAuth, GoogleAuthProvider, OAuthProvider } from 'firebase/auth'
 
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAH2au_p7ZmQVYpjhaQ_PjDD36HM7jeerk",
-  authDomain: "wtxapps-7ad7d.firebaseapp.com",
-  projectId: "wtxapps-7ad7d",
-  storageBucket: "wtxapps-7ad7d.appspot.com",
-  messagingSenderId: "608431094145",
-  appId: "1:608431094145:web:8d768f1e624de7aba11080"
+  apiKey: "AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4",
+  authDomain: "wtx-dev.firebaseapp.com",
+  projectId: "wtx-dev",
+  storageBucket: "wtx-dev.appspot.com",
+  messagingSenderId: "354920912153",
+  appId: "1:354920912153:web:16594bcc89165af4e0a188",
+  measurementId: "G-VMGGL1DC44"
 };
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
+// const messaging = getMessaging(app);
 const auth = getAuth(app)
 const provider = new GoogleAuthProvider()
 const appleProvider = new OAuthProvider('apple.com');

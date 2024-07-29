@@ -1,17 +1,24 @@
 'use client';
-import { useQuery } from '@apollo/client';
+import { useQuery, useMutation } from '@apollo/client';
 import { GraphQLQuery } from '@aws-amplify/api';
 import { API, Auth } from 'aws-amplify';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import { useRouter } from 'next/navigation';
+
+import messageIcon from '../../../seller/assets/Message.png';
+import { formatDate } from 'apps/seller/utils/functions';
+import { GET_NOTIFICATION_LIST } from 'apps/seller/graphql/queries/notifications';
+import { MARK_AS_READ_NOTIFICATION } from 'apps/seller/graphql/mutation/notifications';
 import { GET_USER_DETAILS } from '../../graphql/queries/profile';
 import { GET_MSG_UNREAD_COUNT } from 'apps/seller/graphql/queries';
-import messageIcon from '../../../seller/assets/Message.png';
 
 const SellerController = () => {
+  const router = useRouter();
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [seller, setSeller] = useState<any>({});
   const [sellers, setSellers] = useState<any>({});
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(true)
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(true);
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -25,6 +32,34 @@ const SellerController = () => {
     pollInterval: isLoggedIn ? 10000 : 0,
   });
 
+  // api - get notification list
+  const {
+    data: notificationData,
+    loading: notificationListLoading,
+    refetch: refetchNotification,
+  } = useQuery(GET_NOTIFICATION_LIST);
+
+  const notificationList =
+    notificationData?.listNotifications?.notificationList;
+
+  // api - mark as read
+  const [markAsReadAction] = useMutation(MARK_AS_READ_NOTIFICATION);
+
+  // function to call api - mark as read all notification
+  const handleMarkAsRead = async () => {
+    try {
+      const { data } = await markAsReadAction();
+      if (data?.markNotificationAsRead?.success) {
+        toast.success(data?.markNotificationAsRead?.message)
+        refetchNotification();
+      } else {
+        toast.error(data?.markNotificationAsRead?.message);
+      }
+    } catch (error: any) {
+      console.log(error);
+    }
+  };
+
   const { data } = useQuery(GET_USER_DETAILS, {
     variables: {
       sellerId: currentSeller,
@@ -32,6 +67,7 @@ const SellerController = () => {
     skip: !currentSeller,
   });
   const SellerDetail = data?.getSellerDetailsById?.data;
+
   const handleGetPresentSeller = async (data: any) => {
     try {
       const presentSellerData: any = await API.graphql<GraphQLQuery<any>>({
@@ -53,7 +89,7 @@ const SellerController = () => {
 
   async function handleLogout() {
     try {
-      setIsLoggedIn(false)
+      setIsLoggedIn(false);
       await Auth.signOut();
       window.localStorage.clear();
       window.location.href = '/';
@@ -77,78 +113,78 @@ const SellerController = () => {
               src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-7nt53eowbn5.png"
               alt="bell"
             />
+            {/* unread count */}
+            {notificationData &&
+              notificationData?.listNotifications &&
+              notificationData?.listNotifications?.unreadCount > 0 && (
+                <span className="notification-count text-center d-flex align-items-center justify-content-center">
+                  {parseInt(notificationData?.listNotifications?.unreadCount)}
+                </span>
+              )}
           </a>
           <div
             className="dropdown-menu dropdown-menu-end p-0 nots-menu"
             style={{
               boxShadow: '0px 4px 4px 0px #0000001A',
-              height: '410px',
               width: '562px',
             }}
           >
             <div className="border-top px-1 py-1">
               <div className="p-2 d-flex align-items-center justify-content-between">
                 <h2 className="header-main-2">Notifications</h2>
-                <div>
-                  <span>
-                    <img
-                      src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-kouc5tc75p.png"
-                      alt="tick"
-                    />
-                  </span>
-                  <span> Mark as all read</span>
+                {notificationData &&
+                  notificationData?.listNotifications &&
+                  notificationData?.listNotifications?.unreadCount > 0 && (
+                    <div className="cursor-pointer" onClick={handleMarkAsRead}>
+                      <span>
+                        <img
+                          src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-kouc5tc75p.png"
+                          alt="tick"
+                        />
+                      </span>
+                      <span> Mark as all read</span>
+                    </div>
+                  )}
+              </div>
+
+              {/* notification list */}
+              <div className="overflow-y-auto mh400px">
+                {notificationList ? (
+                  notificationList?.length > 0 &&
+                  notificationList.slice(0, 10).map((item: any) => (
+                    <>
+                      <div>
+                        <div
+                          key={item?.typeId}
+                          className={`${
+                            !item?.read ? 'bg-light-info' : ''
+                          } p-2 d-flex justify-content-between`}
+                        >
+                          <div className="d-flex col-9">
+                            {!item?.read && (
+                              <span className="message-dot me-2"></span>
+                            )}
+                            <h2 className="header-main-1-a">{item?.content}</h2>
+                          </div>
+                          <div className='text-end'>
+                            <span>{formatDate(item?.createdAt, 'lll')}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </>
+                  ))
+                ) : (
+                  <div className="d-flex align-items-center justify-content-center h100px">
+                    No notifications found
+                  </div>
+                )}
+              </div>
+              {/* see all */}
+              {notificationList && notificationList?.length > 0 && (
+                <div onClick={() => router.push('/app/notifications')}>
+                  <p className="see-all">See all</p>
                 </div>
-              </div>
-              <div className="p-2 d-flex justify-content-between">
-                <span className="message-dot"></span>
-                <h2 className="header-main-1-a">
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                  Elementum tortor, vitae tris....
-                </h2>
-                <div>
-                  <span>11:00 AM</span>
-                </div>
-              </div>
-              <div className="p-2 d-flex justify-content-between">
-                <span className="message-dot"></span>
-                <h2 className="header-main-1-a">
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                  Elementum tortor, vitae tris....
-                </h2>
-                <div>
-                  <span>11:00 AM</span>
-                </div>
-              </div>
-              <div className="p-2 d-flex justify-content-between">
-                <h2 className="header-main-1-b">
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                  Elementum tortor, vitae tris....
-                </h2>
-                <div>
-                  <span>11:00 AM</span>
-                </div>
-              </div>
-              <div className="p-2 d-flex justify-content-between">
-                <h2 className="header-main-1-b">
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                  Elementum tortor, vitae tris....
-                </h2>
-                <div>
-                  <span>11:00 AM</span>
-                </div>
-              </div>
-              <div className="p-2 d-flex justify-content-between">
-                <h2 className="header-main-1-b">
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                  Elementum tortor, vitae tris....
-                </h2>
-                <div>
-                  <span>11:00 AM</span>
-                </div>
-              </div>
-              <div>
-                <p className="see-all">See all</p>
-              </div>
+              )}
             </div>
           </div>
         </li>
