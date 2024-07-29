@@ -19,6 +19,15 @@ export const UPDATE_VEHICLE_MUTATION = gql`
 }
 `;
 
+export const MARK_AS_READ_MUTATION = gql`
+mutation MarkNotificationAsRead($index: String) {
+  markNotificationAsRead(index: $index) {
+    success
+    message
+    errors
+  }
+}
+`
 export const DISABLE_DRIVER_MUTATION = gql`
  mutation DisablePpdDriver($input: DisableDriverInputs!) {
   disablePpdDriver(input: $input) {

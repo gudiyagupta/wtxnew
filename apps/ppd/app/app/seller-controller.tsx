@@ -13,8 +13,9 @@ import {
   GET_MSG_UNREAD_COUNT,
   GET_NOTIFICATIONS,
 } from 'apps/ppd/graphql/queries';
-import { useQuery } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import moment from 'moment';
+import { MARK_AS_READ_MUTATION } from 'apps/ppd/graphql/mutation/query';
 
 const SellerController = () => {
   const [seller, setSeller] = useState<any>({});
@@ -25,10 +26,13 @@ const SellerController = () => {
   const { data: unreadCount } = useQuery(GET_MSG_UNREAD_COUNT, {
     pollInterval: 10000,
   });
+
+  const [markAsReadNotification] = useMutation(MARK_AS_READ_MUTATION)
   const { data, loading } = useQuery(GET_NOTIFICATIONS, {
     pollInterval: 10000,
   });
-  const list = data?.listNotifications?.items;
+  const list = data?.listNotifications?.notificationList;
+  
   // useEffect(() => {
   //     try {
   //         if (typeof window !== 'undefined' && window.localStorage) {
@@ -88,6 +92,21 @@ const SellerController = () => {
     router.push('/app/profile');
   };
 
+  const handleMarkAsRead = async (index:string) => {
+
+    try {
+      const { data } = await markAsReadNotification({
+        variables: {
+          index: index || ''
+        },
+      });
+      console.log("data",data)
+    }catch(err){
+console.log("Error",err);
+
+    }
+  
+  }
   return (
     <div>
       <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
@@ -98,6 +117,7 @@ const SellerController = () => {
             role="button"
             data-bs-toggle="dropdown"
             aria-expanded="false"
+            className='position-relative'
           >
             <img
               src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-7nt53eowbn5.png"
@@ -105,6 +125,9 @@ const SellerController = () => {
               height={24}
               width={24}
             />
+             <div className="msg-count">
+              {data?.listNotifications?.unreadCount || 0}
+            </div>
           </a>
           <Link
             href="/app/message"
@@ -125,12 +148,12 @@ const SellerController = () => {
             className="dropdown-menu dropdown-menu-end p-0 nots-menu"
             style={{
               boxShadow: '0px 4px 4px 0px #0000001A',
-              maxHeight: '410px',
+              maxHeight: 'auto',
               height: 'auto',
               width: '562px',
             }}
           >
-            <div className="border-top px-1 py-1">
+            <div className="border-top px-1 py-1 notification-wrapper-scroll">
               <div className="p-2 d-flex align-items-center justify-content-between">
                 <h2 className="header-main-2">Notifications</h2>
                 {list?.length && (
@@ -141,15 +164,18 @@ const SellerController = () => {
                         alt="tick"
                       />
                     </span>
-                    <span> Mark as all read</span>
+                    <span className='cursor-pointer' onClick={()=>handleMarkAsRead('')}> Mark all as read</span>
                   </div>
                 )}
               </div>
+              <div className='notification-wrapper'>
               {list?.length ? (
-                list?.map((item: any,idx:number) => (
-                  <div className="p-2 d-flex justify-content-between" key={idx}>
-                    <span className="message-dot"></span>
-                    <h2 className="header-main-1-a">{item?.content}</h2>
+                list?.slice(0,10)?.map((item: any,idx:number) => (
+                  <div className="p-2 d-flex justify-content-between align-items-center cursor-pointer" key={idx} onClick={()=>handleMarkAsRead(item?.index)}>
+                    <div className="d-flex align-items-center w-370">
+                     {!item?.read && <div className="message-dot"></div>}
+                    <div className="header-main-1-a">  {item?.content}</div>
+                    </div>
                     <div>
                       <span>{moment(item?.createdAt)?.format('lll')}</span>
                     </div>
@@ -159,7 +185,9 @@ const SellerController = () => {
                 <div className="text-center mb-3">Notification not found!</div>
               )}
 
-              {list?.length > 4 ? (
+              </div>
+            
+              {list?.length > 10 ? (
                 <div>
                   <p className="see-all" onClick={handleNavigate}>
                     See all
