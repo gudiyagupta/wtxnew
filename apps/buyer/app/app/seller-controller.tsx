@@ -15,8 +15,13 @@ import toast from 'react-hot-toast';
 const SellerController = () => {
   const router = useRouter();
   const [buyerId, setBuyerId] = useState('');
-  const { data: notificationData } = useQuery(GET_NOTIFICATIONS);
+  const [list, setList] = useState<any>([]);
+  const { data: notificationData, refetch: listapi } = useQuery(
+    GET_NOTIFICATIONS,
+    { fetchPolicy: 'network-only' }
+  );
   const [markNotificationAsRead] = useMutation(READ_NOTIFICATION);
+
   const [unreadCount, setUnreadCount] = useState(0);
   const { data, refetch } = useQuery(GET_MSG_UNREAD_COUNT, {
     fetchPolicy: 'network-only',
@@ -25,18 +30,22 @@ const SellerController = () => {
   useEffect(() => {
     const interval = setInterval(() => {
       refetch();
+      listapi();
     }, 10000);
 
     return () => clearInterval(interval);
-  }, [refetch]);
+  }, [refetch, listapi]);
 
   useEffect(() => {
     if (data && data.unreadCount) {
       setUnreadCount(data.unreadCount.total);
     }
   }, [data]);
-
-  const list = notificationData?.listNotifications?.notificationList;
+  useEffect(() => {
+    if (notificationData && notificationData?.listNotifications) {
+      setList(notificationData?.listNotifications?.notificationList);
+    }
+  }, [notificationData]);
   const CountNumber = Number(notificationData?.listNotifications?.unreadCount);
   const { data: profileData, loading: profileLoader } = useQuery(
     GET_PROFILE_INFO,
