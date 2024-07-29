@@ -83,7 +83,7 @@ const SellerController = () => {
   };
   const MarkNotificationRead = async (
     AllRead: any,
-    indexId: any,
+    indexId?: any,
     read?: boolean,
     typeId?: any,
     type?: any
@@ -100,12 +100,11 @@ const SellerController = () => {
         : '';
       return; // Exit the function to avoid making the API call
     }
+    console.log('indexedId', indexId);
     try {
       const { data } = await markNotificationAsRead({
         variables: {
-          input: {
-            index: AllRead ? undefined : indexId,
-          },
+          index: AllRead === 'allread' ? undefined : indexId,
         },
       });
       if (data?.markNotificationAsRead?.success) {
@@ -162,12 +161,12 @@ const SellerController = () => {
               overflowY: 'scroll',
             }}
           >
-            {CountNumber > 0 ? (
+            {list?.length > 0 ? (
               <div className="border-top px-2 py-1">
                 <div className="p-2 d-flex align-items-center justify-content-between">
                   <h2 className="header-main-2">Notifications</h2>
                   <div
-                    onClick={() => MarkNotificationRead(true, undefined)}
+                    onClick={() => MarkNotificationRead('allread')}
                     className="cursor-pointer "
                   >
                     <span>
@@ -188,9 +187,9 @@ const SellerController = () => {
                       className="d-flex w-100"
                       onClick={() =>
                         MarkNotificationRead(
-                          false,
+                          'read',
                           item?.index,
-                          item?.read,
+                          !item?.read,
                           item?.typeId,
                           item?.type
                         )
