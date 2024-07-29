@@ -29,7 +29,7 @@ const SellerController = () => {
   });
 
   const [markAsReadNotification] = useMutation(MARK_AS_READ_MUTATION);
-  const { data, loading ,refetch} = useQuery(GET_NOTIFICATIONS, {
+  const { data, loading, refetch } = useQuery(GET_NOTIFICATIONS, {
     pollInterval: 10000,
   });
   const list = data?.listNotifications?.notificationList;
@@ -93,21 +93,37 @@ const SellerController = () => {
     router.push('/app/profile');
   };
 
-  const handleMarkAsRead = async (index: string) => {
+  const handleNotificationRedirection = (data: any) => {
+    switch (data?.type) {
+      case 'CHAT':
+        return router.push('app/message');
+      case 'RFQ':
+        return router.push('app/rfq');
+      case 'PAYMENT':
+        return router.push('app/transactions');
+      case 'ORDER':
+        return router.push(`/app/order-history/${data?.typeId}`);
+
+      default:
+        break;
+    }
+  };
+  const handleMarkAsRead = async (data: any, index: string) => {
     try {
-      const { data } = await markAsReadNotification({
+      const { data:newData } = await markAsReadNotification({
         variables: {
           index: index || '',
         },
       });
-      if(data?.markNotificationAsRead?.success){
-        refetch()
+      if (newData?.markNotificationAsRead?.success) {
+        refetch();
+        handleNotificationRedirection(data);
       }
-      console.log('data', data);
     } catch (err) {
       console.log('Error', err);
     }
   };
+  
   return (
     <div>
       <FcmTokenComp />
@@ -168,7 +184,7 @@ const SellerController = () => {
                     </span>
                     <span
                       className="cursor-pointer"
-                      onClick={() => handleMarkAsRead('')}
+                      onClick={() => handleMarkAsRead(null, '')}
                     >
                       {' '}
                       Mark all as read
@@ -182,14 +198,16 @@ const SellerController = () => {
                     <div
                       className="p-2 d-flex justify-content-between align-items-center cursor-pointer"
                       key={idx}
-                      onClick={() => handleMarkAsRead(item?.index)}
+                      onClick={() => handleMarkAsRead(item, item?.index)}
                     >
                       <div className="d-flex align-items-center w-370">
                         {!item?.read && <div className="message-dot"></div>}
                         <div className="header-main-1-a">{item?.content}</div>
                       </div>
                       <div>
-                        <span>{moment(item?.createdAt)?.format('MMM DD YYYY,HH:MM')}</span>
+                        <span>
+                          {moment(item?.createdAt)?.format('MMM DD YYYY,HH:MM')}
+                        </span>
                       </div>
                     </div>
                   ))
