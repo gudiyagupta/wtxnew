@@ -49,8 +49,8 @@ const SellerController = () => {
   const handleMarkAsRead = async () => {
     try {
       const { data } = await markAsReadAction();
-      console.log(data);
       if (data?.markNotificationAsRead?.success) {
+        toast.success(data?.markNotificationAsRead?.message)
         refetchNotification();
       } else {
         toast.error(data?.markNotificationAsRead?.message);
