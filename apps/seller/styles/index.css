@@ -558,6 +558,12 @@
   color: #183b59;
 }
 
+.h100vh{
+  height: 100vh;
+}
+.h100px{
+  height: 100px;
+}
 .table > tbody > tr:nth-child(odd) > td,
 .table > tbody > tr:nth-child(odd) > th {
   background-color: #fafafa !important;
