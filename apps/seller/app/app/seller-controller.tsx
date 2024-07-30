@@ -37,7 +37,9 @@ const SellerController = () => {
     data: notificationData,
     loading: notificationListLoading,
     refetch: refetchNotification,
-  } = useQuery(GET_NOTIFICATION_LIST);
+  } = useQuery(GET_NOTIFICATION_LIST, {
+    pollInterval: 10000,
+  });
 
   const notificationList =
     notificationData?.listNotifications?.notificationList;

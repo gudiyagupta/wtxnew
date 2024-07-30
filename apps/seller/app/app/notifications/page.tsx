@@ -105,7 +105,7 @@ const Notifications = () => {
               </>
             ) : (
               <>
-                {notificationList &&
+                {notificationList ? (
                   notificationList?.length > 0 &&
                   notificationList?.map((item: any) => (
                     <div
@@ -136,7 +136,14 @@ const Notifications = () => {
                         <span>{formatDate(item?.createdAt, 'lll')}</span>
                       </div>
                     </div>
-                  ))}
+                  ))
+                ) : (
+                  <>
+                    <div className="d-flex align-items-center justify-content-center h100px">
+                      No notifications found
+                    </div>
+                  </>
+                )}
               </>
             )}
           </div>
