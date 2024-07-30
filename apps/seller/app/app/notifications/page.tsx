@@ -97,7 +97,7 @@ const Notifications = () => {
             {notificationListLoading ? (
               <>
                 <div
-                  className="d-flex justify-content-center align-items-lg-center"
+                  className="d-flex justify-content-center align-items-center"
                   style={{ height: '30rem' }}
                 >
                   <div className="spinner-border primary" role="status"></div>
