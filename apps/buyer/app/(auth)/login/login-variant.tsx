@@ -9,84 +9,82 @@ import { useMutation, useQuery } from '@apollo/client';
 import { signInWithPopup } from 'firebase/auth';
 
 // Static imports
-import { auth, provider, appleProvider} from '../../../firebase';
+import { auth, provider, appleProvider } from '../../../firebase';
 import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import { LOGIN_USER, SEND_OTP } from '../../../graphql/mutation/auth';
 import OtpPage from '../../../components/modal/otp';
 import validationSchema from '../../../validations/loginValidation';
+import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 
 export default function RegisterControl() {
   const router = useRouter();
   const [loginUser] = useMutation(LOGIN_USER);
+  const [fcmCalled, setFCMCalled] = useState(false);
   const [accessToken, setAccessToken] = useState({
-    accessToken: "",
-    idToken: "",
-    refreshToken: ""
-  })
-  const {data} = useQuery(VERIFY_SOCIAL_LOGIN, {
+    accessToken: '',
+    idToken: '',
+    refreshToken: '',
+  });
+  const { data } = useQuery(VERIFY_SOCIAL_LOGIN, {
     variables: {
-      token: accessToken?.accessToken
+      token: accessToken?.accessToken,
     },
   });
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(false);
   const [sendOtp] = useMutation(SEND_OTP);
   const [showVerification, setShowVerification] = useState(false);
   const [show, setShow] = useState({
     old: false,
-    new: false
-})
+    new: false,
+  });
   const [initialValues, setInitialValues] = useState({
     email: '',
     password: '',
   });
 
   const validateAuth = () => {
-    const loggedIn = window.localStorage.getItem("accessToken")
+    const loggedIn = window.localStorage.getItem('accessToken');
     return loggedIn;
-  }
+  };
 
-  const verifySignInWithSocials = async() => {
-    try{
-      if (!data?.verifySocialLogin?.success){
-          toast.error(data?.verifySocialLogin?.message);
-      }
-        else {
-          toast.success("Logged in Successfully");
-          localStorage.setItem("accessToken", accessToken?.accessToken )
-          localStorage.setItem("idToken", accessToken?.idToken)
-          localStorage.setItem("refreshToken", accessToken?.refreshToken)
-          localStorage.setItem("userId", data?.verifySocialLogin?.userId)
-          if(data?.verifySocialLogin?.onboardedStatus === "false")
-           {
-             window.location.href = '/onboarding';
-            }
-          else
-            {
-              window.location.href = '/app/dashboard';
-            }
+  const verifySignInWithSocials = async () => {
+    try {
+      if (!data?.verifySocialLogin?.success) {
+        toast.error(data?.verifySocialLogin?.message);
+      } else {
+        setFCMCalled(true);
+        toast.success('Logged in Successfully');
+        localStorage.setItem('accessToken', accessToken?.accessToken);
+        localStorage.setItem('idToken', accessToken?.idToken);
+        localStorage.setItem('refreshToken', accessToken?.refreshToken);
+        localStorage.setItem('userId', data?.verifySocialLogin?.userId);
+        if (data?.verifySocialLogin?.onboardedStatus === 'false') {
+          window.location.href = '/onboarding';
+        } else {
+          window.location.href = '/app/dashboard';
         }
+      }
       setAccessToken({
-        accessToken: "",
-        idToken: "",
-        refreshToken: ""
-      })
-    }catch(err){
-      console.log("err", err);
-      
+        accessToken: '',
+        idToken: '',
+        refreshToken: '',
+      });
+    } catch (err) {
+      console.log('err', err);
     }
-  }
+  };
 
   useEffect(() => {
-    if(data?.verifySocialLogin?.success && accessToken.accessToken.length){
-      verifySignInWithSocials()
+    if (data?.verifySocialLogin?.success && accessToken.accessToken.length) {
+      verifySignInWithSocials();
     }
-  }, [data])
+  }, [data]);
 
   useEffect(() => {
-    if(validateAuth()){
-      router.push("/app/dashboard")
+    if (validateAuth()) {
+      router.push('/app/dashboard');
     }
-  }, [])
+  }, []);
 
   const backToSignup = () => {
     setShowVerification(false);
@@ -94,79 +92,74 @@ export default function RegisterControl() {
 
   const successHandler = () => {
     setShowVerification(false);
-    setInitialValues({ email: '', password: '', });
+    setInitialValues({ email: '', password: '' });
   };
 
-
-  const showOtpModal = async(values:any) => {
+  const showOtpModal = async (values: any) => {
     const { data } = await sendOtp({
       variables: {
         input: {
-          email: values.email
+          email: values.email,
         },
       },
     });
-    if (!data?.resendOtp?.success)
-        toast.error(data?.resendOtp?.message);
-      else {
-        toast.success("Otp sent succesfully!");
-        setShowVerification(true);
-        setInitialValues(values);
-      }
-      setLoading(false);
-  }
+    if (!data?.resendOtp?.success) toast.error(data?.resendOtp?.message);
+    else {
+      toast.success('Otp sent succesfully!');
+      setShowVerification(true);
+      setInitialValues(values);
+    }
+    setLoading(false);
+  };
 
   // Login user
-  const handleLoginSubmit = async(values:any) => {
+  const handleLoginSubmit = async (values: any) => {
     setLoading(true);
     const { email, password } = values;
-    try{
+    try {
       const { data } = await loginUser({
         variables: {
           input: {
             email,
-            password
+            password,
           },
         },
       });
-      if (data?.buyerSignin?.success){
-        toast.success("Logged in Successfully");
-        localStorage.setItem("accessToken", data?.buyerSignin?.accessToken )
-        localStorage.setItem("idToken", data?.buyerSignin?.idToken)
-        localStorage.setItem("refreshToken", data?.buyerSignin?.refreshToken)
-        localStorage.setItem("userId", data?.buyerSignin?.userId)
-        if(data?.buyerSignin?.onboardedStatus)
-          {window.location.href = '/';}
-        else
-          window.location.href = '/onboarding';
+      if (data?.buyerSignin?.success) {
+        setFCMCalled(true);
+        toast.success('Logged in Successfully');
+        localStorage.setItem('accessToken', data?.buyerSignin?.accessToken);
+        localStorage.setItem('idToken', data?.buyerSignin?.idToken);
+        localStorage.setItem('refreshToken', data?.buyerSignin?.refreshToken);
+        localStorage.setItem('userId', data?.buyerSignin?.userId);
+        if (data?.buyerSignin?.onboardedStatus) {
+          window.location.href = '/';
+        } else window.location.href = '/onboarding';
         setLoading(false);
-      }
-      else{
-        if(data?.buyerSignin?.message === "User is not confirmed"){
-          showOtpModal(values)
-        }
-        else{
-        toast.error(data?.buyerSignin?.message)
-        setLoading(false);
+      } else {
+        if (data?.buyerSignin?.message === 'User is not confirmed') {
+          showOtpModal(values);
+        } else {
+          toast.error(data?.buyerSignin?.message);
+          setLoading(false);
         }
       }
-    }
-    catch(err:any){
+    } catch (err: any) {
       console.log(err);
-      toast.error(err.message)
+      toast.error(err.message);
       setLoading(false);
     }
-  }
+  };
 
   return (
-    <div
-      className="col-12 col-md-12 col-xl-12 sign_up_container p-4"
-    >
+    <div className="col-12 col-md-12 col-xl-12 sign_up_container p-4">
       <div
         className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"
         style={{ margin: '40px 20px' }}
       >
-          { !showVerification ? <div className="col-lg-11 mx-auto bac">
+        {fcmCalled && <FcmTokenComp />}
+        {!showVerification ? (
+          <div className="col-lg-11 mx-auto bac">
             <div className="d-flex justify-content-center mb-4 mt-6">
               <h2 className="text-center fs-1 header-main">Sign In </h2>
             </div>
@@ -176,7 +169,7 @@ export default function RegisterControl() {
               validationSchema={validationSchema}
               onSubmit={(values) => {
                 console.log('values', values);
-                handleLoginSubmit(values)
+                handleLoginSubmit(values);
               }}
             >
               {({
@@ -214,27 +207,40 @@ export default function RegisterControl() {
                       {/* <span className="form-label-required">*</span> */}
                     </label>
                     <div className="input-group flex-nowrap">
-                        <input
-                            type={`${!show?.new ? 'password' : 'text'}`}
-                            id="password"
-                            className="form-control custom-input"
-                            name="password"
-                            onChange={handleChange}
-                            value={values.password}
-                        />
-                        <span onClick={(e) => {
-                            e.preventDefault()
-                            setShow({...show, new:!show.new})
-                            }} className="input-group-text cursor-pointer" id="addon-wrapping">
-                        <i className={`feather-icon icon-${!show?.new ? 'eye' : 'eye-off'} me-2`}></i>
-                        </span>
-                     </div>
+                      <input
+                        type={`${!show?.new ? 'password' : 'text'}`}
+                        id="password"
+                        className="form-control custom-input"
+                        name="password"
+                        onChange={handleChange}
+                        value={values.password}
+                      />
+                      <span
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setShow({ ...show, new: !show.new });
+                        }}
+                        className="input-group-text cursor-pointer"
+                        id="addon-wrapping"
+                      >
+                        <i
+                          className={`feather-icon icon-${
+                            !show?.new ? 'eye' : 'eye-off'
+                          } me-2`}
+                        ></i>
+                      </span>
+                    </div>
                     {errors.password && touched.password && errors.password && (
                       <p className="text-danger">{errors?.password}</p>
                     )}
                   </div>
-                  <div className='d-flex justify-content-end'>
-                    <p className='checkbox-label' onClick={() =>  router.push('/forgot-password')}>Forgot password?</p>
+                  <div className="d-flex justify-content-end">
+                    <p
+                      className="checkbox-label"
+                      onClick={() => router.push('/forgot-password')}
+                    >
+                      Forgot password?
+                    </p>
                   </div>
 
                   <div className="d-grid gap-2">
@@ -243,10 +249,18 @@ export default function RegisterControl() {
                       disabled={loading}
                       className="btn-custom mb-4 mt-6"
                     >
-                    {!loading ? 'Sign In' : <>
-                      <span className="spinner-border spinner-border-sm loader-btn" role="status" aria-hidden="true"></span>
-                      <span className="sr-only">     Loading...</span>
-                      </> }
+                      {!loading ? (
+                        'Sign In'
+                      ) : (
+                        <>
+                          <span
+                            className="spinner-border spinner-border-sm loader-btn"
+                            role="status"
+                            aria-hidden="true"
+                          ></span>
+                          <span className="sr-only"> Loading...</span>
+                        </>
+                      )}
                     </button>
                   </div>
                   <div className="d-flex align-items-center justify-content-center">
@@ -256,22 +270,22 @@ export default function RegisterControl() {
                     <button
                       // disabled={loading}
                       onClick={(e) => {
-                        try{
+                        try {
                           e.preventDefault();
-                          signInWithPopup(auth, provider).then((data:any) =>{
-                            // console.log("dtaa", data);
-                            setAccessToken({
-                              accessToken: data.user.accessToken,
-                              idToken: data._tokenResponse.idToken,
-                              refreshToken: data._tokenResponse.refreshToken
+                          signInWithPopup(auth, provider)
+                            .then((data: any) => {
+                              // console.log("dtaa", data);
+                              setAccessToken({
+                                accessToken: data.user.accessToken,
+                                idToken: data._tokenResponse.idToken,
+                                refreshToken: data._tokenResponse.refreshToken,
+                              });
+                              // console.log("data from firebase", data);
+                              // verifySignInWithSocials(data);
                             })
-                            // console.log("data from firebase", data);
-                            // verifySignInWithSocials(data);
-
-                          }).catch(err => console.log("err", err))
-                        }
-                        catch(err){
-                          console.log("err", err);
+                            .catch((err) => console.log('err', err));
+                        } catch (err) {
+                          console.log('err', err);
                         }
                       }}
                       className="btn-custom1 mb-2 mt-4"
@@ -279,68 +293,72 @@ export default function RegisterControl() {
                       <img
                         src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-o6hmfy3x2dn.png"
                         alt="Google"
-                        className='social-icons'
+                        className="social-icons"
                       />
                       Sign In with Google
                     </button>
                     <button
                       // disabled={loading}
                       onClick={(e) => {
-                        try{
+                        try {
                           e.preventDefault();
-                          signInWithPopup(auth, appleProvider).then((data:any) =>{
-                            setAccessToken({
-                              accessToken: data.user.accessToken,
-                              idToken: data._tokenResponse.idToken,
-                              refreshToken: data._tokenResponse.refreshToken
+                          signInWithPopup(auth, appleProvider)
+                            .then((data: any) => {
+                              setAccessToken({
+                                accessToken: data.user.accessToken,
+                                idToken: data._tokenResponse.idToken,
+                                refreshToken: data._tokenResponse.refreshToken,
+                              });
                             })
-                          }).catch(error => {
-                            console.log(error.message);
-                          });
-                      }
-                      catch(err){
-                        console.log("err", err);
-                      }
+                            .catch((error) => {
+                              console.log(error.message);
+                            });
+                        } catch (err) {
+                          console.log('err', err);
+                        }
                       }}
                       className="btn-custom1 mb-2 mt-4"
                     >
                       <img
                         src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-qyizah1tymq.png"
                         alt="Google"
-                        className='social-icons'
+                        className="social-icons"
                       />
                       Sign In with Apple
                     </button>
                   </div>
                   <div>
-                  <div className='d-flex justify-content-center mt-4 mb-8'>
-                    <label
+                    <div className="d-flex justify-content-center mt-4 mb-8">
+                      <label
                         className="form-check-label"
                         htmlFor="flexCheckDefault"
-                        >
+                      >
                         <p className="checkbox-label1">
-                            {' '}
-                            Don't have an account?{' '}
-                            <a onClick={() => router.push('/user-selection')} className="checkbox-label">
-                                Sign Up{' '}
-                            </a>
+                          {' '}
+                          Don't have an account?{' '}
+                          <a
+                            onClick={() => router.push('/user-selection')}
+                            className="checkbox-label"
+                          >
+                            Sign Up{' '}
+                          </a>
                         </p>
-                        </label>
+                      </label>
                     </div>
                   </div>
                 </form>
               )}
             </Formik>
           </div>
-          : (
-            <OtpPage
-              title="Validate OTP"
-              backButton={backToSignup}
-              email={initialValues?.email}
-              successHandler={successHandler}
-              type=""
-            />
-          )}
+        ) : (
+          <OtpPage
+            title="Validate OTP"
+            backButton={backToSignup}
+            email={initialValues?.email}
+            successHandler={successHandler}
+            type=""
+          />
+        )}
       </div>
     </div>
   );

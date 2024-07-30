@@ -1907,6 +1907,14 @@ query UnreadCount {
   }
 }
 `
+export const LOGOUTFCMTOEKN = gql`
+mutation DeleteUserDevice($deleteUserDeviceId: String!) {
+  deleteUserDevice(id: $deleteUserDeviceId) {
+    message
+    success
+  }
+}
+`
 // ship engine
 export const VIEW_RFQ_ORDER_HISTORY = gql`
   query ViewOrderHistory($viewOrderHistoryId: String!) {
