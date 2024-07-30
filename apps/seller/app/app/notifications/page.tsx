@@ -94,38 +94,51 @@ const Notifications = () => {
 
           {/* notification list */}
           <div className="bg-white rounded-2">
-            {notificationList &&
-              notificationList?.length > 0 &&
-              notificationList?.map((item: any) => (
+            {notificationListLoading ? (
+              <>
                 <div
-                  key={item?.typeId}
-                  className={`${
-                    !item?.read ? 'bg-light-info' : ''
-                  } d-flex justify-content-between cursor-pointer nots-container p-3 `}
-                  onClick={() => {
-                    if (item?.type) handleMessageRedirection(item?.type);
-                    if (!item?.read) handleMarkAsRead(item?.index);
-                  }}
+                  className="d-flex justify-content-center align-items-lg-center"
+                  style={{ height: '30rem' }}
                 >
-                  <div className="d-flex align-items-center w-100">
-                    {/* content */}
-                    <h2 className="header-main-1-a">
-                      <div className="d-flex">
-                        {/* if unread, show dot */}
-                        {!item?.read && (
-                          <span className="message-dot me-2"></span>
-                        )}
-                        {item?.content}
-                      </div>
-                    </h2>
-                  </div>
-
-                  {/* time */}
-                  <div className="w-15 text-end">
-                    <span>{formatDate(item?.createdAt, 'lll')}</span>
-                  </div>
+                  <div className="spinner-border primary" role="status"></div>
                 </div>
-              ))}
+              </>
+            ) : (
+              <>
+                {notificationList &&
+                  notificationList?.length > 0 &&
+                  notificationList?.map((item: any) => (
+                    <div
+                      key={item?.typeId}
+                      className={`${
+                        !item?.read ? 'bg-light-info' : ''
+                      } d-flex justify-content-between cursor-pointer nots-container p-3 `}
+                      onClick={() => {
+                        if (item?.type) handleMessageRedirection(item?.type);
+                        if (!item?.read) handleMarkAsRead(item?.index);
+                      }}
+                    >
+                      <div className="d-flex align-items-center w-100">
+                        {/* content */}
+                        <h2 className="header-main-1-a">
+                          <div className="d-flex">
+                            {/* if unread, show dot */}
+                            {!item?.read && (
+                              <span className="message-dot me-2"></span>
+                            )}
+                            {item?.content}
+                          </div>
+                        </h2>
+                      </div>
+
+                      {/* time */}
+                      <div className="w-15 text-end">
+                        <span>{formatDate(item?.createdAt, 'lll')}</span>
+                      </div>
+                    </div>
+                  ))}
+              </>
+            )}
           </div>
         </div>
       </div>
