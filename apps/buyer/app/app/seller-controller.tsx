@@ -11,6 +11,7 @@ import { GET_NOTIFICATIONS } from '../../graphql/queries/index';
 import { GET_MSG_UNREAD_COUNT } from 'apps/ppd/graphql/queries';
 import moment from 'moment';
 import toast from 'react-hot-toast';
+import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 
 const SellerController = () => {
   const router = useRouter();
@@ -128,6 +129,7 @@ const SellerController = () => {
 
   return (
     <div>
+       <FcmTokenComp />
       <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
         <li className="dropdown ms-4">
           <a
