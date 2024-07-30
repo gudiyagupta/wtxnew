@@ -1,6 +1,7 @@
 'use client';
 import { useQuery, useMutation } from '@apollo/client';
 import toast from 'react-hot-toast';
+import { useRouter } from 'next/navigation';
 
 import { GET_NOTIFICATION_LIST } from 'apps/seller/graphql/queries/notifications';
 import { MARK_AS_READ_NOTIFICATION } from 'apps/seller/graphql/mutation/notifications';
@@ -9,6 +10,7 @@ import { formatDate } from 'apps/seller/utils/functions';
 // import './index.css';
 
 const Notifications = () => {
+  const router = useRouter();
   // api - get notification list
   const {
     data: notificationData,
@@ -27,15 +29,42 @@ const Notifications = () => {
     const variables = index ? { index: index } : {};
     try {
       const { data } = await markAsReadAction({ variables });
-      console.log(data);
       if (data?.markNotificationAsRead?.success) {
-        toast.success(data?.markNotificationAsRead?.message);
+        if (!index) toast.success(data?.markNotificationAsRead?.message);
         refetchNotification();
       } else {
         toast.error(data?.markNotificationAsRead?.message);
       }
     } catch (error: any) {
       console.log(error);
+    }
+  };
+
+  // redirection route
+  const getRedirectionRoute = (type: string) => {
+    switch (type) {
+      case 'RFQ':
+        return '/app/rfq';
+      case 'CHAT':
+        return '/app/message';
+      case 'QUOTE':
+        return '/app/rfq';
+      case 'PAYMENT':
+        return '/app/payment';
+      case 'ORDER':
+        return '/app/order';
+      case 'PRODUCT':
+        return '/app/product';
+      default:
+        return '/app/notifications';
+    }
+  };
+
+  // function to handle message redirection
+  const handleMessageRedirection = (type: string) => {
+    if (type !== '' && type !== 'OTHER') {
+      const route = getRedirectionRoute(type);
+      router.push(route);
     }
   };
 
@@ -74,7 +103,8 @@ const Notifications = () => {
                     !item?.read ? 'bg-light-info' : ''
                   } d-flex justify-content-between cursor-pointer nots-container p-3 `}
                   onClick={() => {
-                    handleMarkAsRead(item?.index);
+                    if (item?.type) handleMessageRedirection(item?.type);
+                    if (!item?.read) handleMarkAsRead(item?.index);
                   }}
                 >
                   <div className="d-flex align-items-center w-100">
