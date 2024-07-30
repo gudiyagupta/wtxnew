@@ -178,7 +178,7 @@ const RFQDetails = (props: any) => {
       );
     }
   }, [data]);
-  console.log("negotiation",negotiation);
+  // console.log("negotiation",negotiation);
   
   return (
     <div className="table-tabs rounded rf-det-container">
@@ -1726,7 +1726,7 @@ const RFQDetails = (props: any) => {
                             <div className="col-8">
                               <p className="tit-7">
                                 {
-                                  acceptedData?.viewOrderHistory?.data?.sellerPo
+                                  acceptedData?.viewOrderHistory?.data?.ppdPo
                                     ?.quoteId
                                 }
                               </p>

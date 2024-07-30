@@ -40,14 +40,23 @@ const AddNewDriverControl = (props: any) => {
   const [states, setStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
   const [newPass, setNewPass] = useState<any>('');
+  const [autoComplete,setAutoComplete] = useState<any>('')
 
+  const [location,setLocation] = useState({
+    address1:'',
+    address2:'',
+    country:'',
+    state:'',
+    city:'',
+    pincode:'',
+  })
   const router = useRouter();
-
+  
   const LicenseAndProfilePhotoUpdater: React.FC<
-    LicenseAndProfilePhotoUpdaterProps
+  LicenseAndProfilePhotoUpdaterProps
   > = ({ license, profilePhoto }) => {
+    
     const { setFieldValue } = useFormikContext();
-
     useEffect(() => {
       setFieldValue('license', license);
     }, [license]);
@@ -114,6 +123,104 @@ const AddNewDriverControl = (props: any) => {
   });
   const vehicleData = data?.getAllVehiclesList?.data;
   const getDriveData: any = driverData?.getDriverData?.data;
+
+ const  handlePlaceSelect = () =>{
+  console.log("ADD");
+
+    let addressObject:any = autoComplete.getPlace()
+    let address = addressObject.address_components
+    console.log("ADD",address);
+    
+    // setFieldValue("address1",address[0].long_name)
+    // setFieldValue("address2",address[1].long_name)
+    // setFieldValue("country",address[7].long_name)
+    // setFieldValue("state",address[6].long_name)
+    // setFieldValue("city",address[4].long_name)
+    // setFieldValue("pincode",address[8].long_name)
+
+    // this.setState({
+    //   name: addressObject.name,
+    //   street_address: `${address[0].long_name} ${address[1].long_name}`,
+    //   city: address[4].long_name,
+    //   state: address[6].short_name,
+    //   zip_code: address[8].short_name,
+    //   googleMapLink: addressObject.url
+    // })
+  }
+
+  useEffect(()=>{
+    const autocomplete:any = new google.maps.places.Autocomplete(document.getElementById('address1') as HTMLInputElement)
+    
+      google.maps.event.addListener(autocomplete, 'place_changed',()=>{
+        const place = autocomplete.getPlace()
+        console.log("place",place);
+    let address = place.address_components
+    for (const item of place.address_components) {
+    switch (item.types[0]) {
+      case 'street_number':
+        {setLocation((prev)=>({
+          ...prev,
+          address1:item.long_name,
+          
+         }))
+        break;}
+        case 'route':
+        {  setLocation((prev)=>({
+            ...prev,
+            address2:item.long_name,
+            
+           }))
+        break;}
+        case 'country':
+         { setLocation((prev)=>({
+            ...prev,
+            country:item.long_name,
+           }))
+        break;}
+        case 'administrative_area_level_1':
+         { setLocation((prev)=>({
+            ...prev,
+            state:item.long_name,
+           }))
+        break;}
+        case 'locality':
+          {setLocation((prev)=>({
+            ...prev,
+            city:item.long_name,
+           }))
+        break;}
+        case 'postal_code':
+          {setLocation((prev)=>({
+            ...prev,
+          
+            pincode:item.long_name,
+           }))
+        break;}
+      default:
+        break;
+    }
+   }
+   console.log("Location",location);
+   
+   const selectedCountryData = countriesAndStates.find(
+    (item: any) => item?.name === location.state,
+  );
+  console.log("selectedCountryData",selectedCountryData);
+  
+  setStates(selectedCountryData?.states || []);
+   getCities(address[6].long_name,address[7].long_name)
+    // setFieldValue("address1",address[0].long_name)
+    // setFieldValue("address2",address[1].long_name)
+    // setFieldValue("country",address[7].long_name)
+    // setFieldValue("state",address[6].long_name)
+    // setFieldValue("city",address[4].long_name)
+    // setFieldValue("pincode",address[8].long_name)
+
+        
+      })
+      // autoComplete.addListener("place_changed", handlePlaceSelect)
+  },[])
+
   // Get list of countries and states
   useEffect(() => {
     const fetchData = async () => {
@@ -169,7 +276,7 @@ const AddNewDriverControl = (props: any) => {
   const getCities = async (e: any, country: string) => {
     const raw = {
       country: country,
-      state: e.target.value,
+      state: e,
     };
 
     const requestOptions: any = {
@@ -324,9 +431,6 @@ const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findInd
           last_name: id ? getDriveData?.lastName : '',
           email: id ? getDriveData?.email : '',
           phone: id ? getDriveData?.phone : undefined,
-          country: id ? getDriveData?.country : '',
-          state: id ? getDriveData?.state : '',
-          city: id ? getDriveData?.city : '',
           date_of_birth: id ? getDriveData?.dateofBirth : '',
           experience: id ? getDriveData?.experience : '',
           license_number: id ? getDriveData?.licenseNumber : '',
@@ -336,11 +440,16 @@ const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findInd
             : profilePhoto,
           password: '',
           showPassword : id ? true : false, 
-          address1: id ? getDriveData?.addressLine1 : '',
-          address2: id ? getDriveData?.addressLine2 : '',
+          address1: id ? getDriveData?.addressLine1 : location.address1,
+          address2: id ? getDriveData?.addressLine2 : location.address2,
+          country: id ? getDriveData?.country : location.country,
+          state: id ? getDriveData?.state : location.state,
+          city: id ? getDriveData?.city : location.city,
+          pincode:id ? getDriveData?.city : location.pincode,
+
           vehicle_type: id ? getDriveData?.VehicleType : allVehicles,
         }}
-        enableReinitialize={id ? true : false}
+        enableReinitialize
         validationSchema={id ? editDriverValidation : addDriverValidation}
         onSubmit={(values, { setSubmitting }) => {
           
@@ -361,6 +470,7 @@ const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findInd
             password: values.password,
             addressLine1: values.address1,
             addressLine2: values.address2,
+            pincode:values.pincode
           };
           {
             id
@@ -442,6 +552,41 @@ const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findInd
                       )}
                     </div>
                   </div>
+
+                  <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="name">
+                      <span className="form-label-custom">Address Line 1</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="address1"
+                      className="form-control custom-input"
+                      name="address1"
+                      onChange={handleChange}
+                      value={values.address1}
+                    />
+                    {errors.address1 && touched.address1 && errors.address1 && (
+                      <p className="text-danger mt-2">{!errors?.address1}</p>
+                    )}
+                  </div>
+
+                  <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="name">
+                      <span className="form-label-custom">Address Line 2</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="address2"
+                      className="form-control custom-input"
+                      name="address2"
+                      onChange={handleChange}
+                      value={values.address2}
+                    />
+                    {errors.address2 && touched.address2 && errors.address2 && (
+                      <p className="text-danger mt-2">{!errors?.address2}</p>
+                    )}
+                  </div>
+
                   <div className="mb-3">
                   
                         <label className="form-label-custom" htmlFor="email">
@@ -482,6 +627,7 @@ const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findInd
                         <p className="text-danger mt-2">{!errors?.country}</p>
                       )}
                   </div>
+
                   <div className="mb-3">
                   
                         <label className="form-label-custom" htmlFor="email">
@@ -496,7 +642,7 @@ const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findInd
                             name="state"
                             onChange={(e: any) => {
                               handleChange(e);
-                              getCities(e, values.country);
+                              getCities(e.target.value, values.country);
                             }}
                             value={values.state}
                           >
@@ -519,6 +665,7 @@ const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findInd
                       <p className="text-danger mt-2">{!errors?.state}</p>
                     )}
                   </div>
+
                   <div className="mb-3">
                    
                         <label className="form-label-custom" htmlFor="email">
@@ -554,40 +701,22 @@ const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findInd
                     )}
                   </div>
 
-                  <div className="mb-3">
-                    <label className="form-label-custom" htmlFor="name">
-                      <span className="form-label-custom">Address Line 1</span>
+               <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="pincode">
+                      <span className="form-label-custom">Pincode</span>
                     </label>
                     <input
                       type="text"
-                      id="address1"
+                      id="pincode"
                       className="form-control custom-input"
-                      name="address1"
+                      name="pincode"
                       onChange={handleChange}
-                      value={values.address1}
+                      value={values.pincode}
                     />
-                    {errors.address1 && touched.address1 && errors.address1 && (
-                      <p className="text-danger mt-2">{!errors?.address1}</p>
+                    {errors.pincode && touched.pincode && errors.pincode && (
+                      <p className="text-danger mt-2">{!errors?.pincode}</p>
                     )}
                   </div>
-
-                  <div className="mb-3">
-                    <label className="form-label-custom" htmlFor="name">
-                      <span className="form-label-custom">Address Line 2</span>
-                    </label>
-                    <input
-                      type="text"
-                      id="address2"
-                      className="form-control custom-input"
-                      name="address2"
-                      onChange={handleChange}
-                      value={values.address2}
-                    />
-                    {errors.address2 && touched.address2 && errors.address2 && (
-                      <p className="text-danger mt-2">{!errors?.address2}</p>
-                    )}
-                  </div>
-
                   <div className="mb-3 add-vehicle">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Date of birth</span>
