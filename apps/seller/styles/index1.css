@@ -15,6 +15,12 @@
   outline: none;
   cursor: pointer;
 }
+.h100vh{
+  height: 100vh;
+}
+.h100px{
+  height: 100px;
+}
 .search-button img {
   height: 20px;
   color: #8a9599;

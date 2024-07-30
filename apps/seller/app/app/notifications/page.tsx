@@ -1,0 +1,106 @@
+'use client';
+import { useQuery, useMutation } from '@apollo/client';
+import toast from 'react-hot-toast';
+
+import { GET_NOTIFICATION_LIST } from 'apps/seller/graphql/queries/notifications';
+import { MARK_AS_READ_NOTIFICATION } from 'apps/seller/graphql/mutation/notifications';
+import { formatDate } from 'apps/seller/utils/functions';
+
+// import './index.css';
+
+const Notifications = () => {
+  // api - get notification list
+  const {
+    data: notificationData,
+    loading: notificationListLoading,
+    refetch: refetchNotification,
+  } = useQuery(GET_NOTIFICATION_LIST);
+
+  const notificationList =
+    notificationData?.listNotifications?.notificationList;
+
+  // api - mark as read
+  const [markAsReadAction] = useMutation(MARK_AS_READ_NOTIFICATION);
+
+  // function to call api - mark as read all notification
+  const handleMarkAsRead = async (index?: string) => {
+    const variables = index ? { index: index } : {};
+    try {
+      const { data } = await markAsReadAction({ variables });
+      console.log(data);
+      if (data?.markNotificationAsRead?.success) {
+        toast.success(data?.markNotificationAsRead?.message);
+        refetchNotification();
+      } else {
+        toast.error(data?.markNotificationAsRead?.message);
+      }
+    } catch (error: any) {
+      console.log(error);
+    }
+  };
+
+  return (
+    <div className="">
+      <div className="">
+        <div className="">
+          <div className="p-2 d-flex align-items-center justify-content-between">
+            {/* title */}
+            <h2 className="header-main-2">Notifications</h2>
+            {/* Mark as all read */}
+            {notificationList && notificationList?.length > 0 && (
+              <div
+                className="cursor-pointer"
+                onClick={() => handleMarkAsRead()}
+              >
+                <span>
+                  <img
+                    src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-kouc5tc75p.png"
+                    alt="tick"
+                  />
+                </span>
+                <span> Mark as all read</span>
+              </div>
+            )}
+          </div>
+
+          {/* notification list */}
+          <div className="bg-white rounded-2">
+            {notificationList &&
+              notificationList?.length > 0 &&
+              notificationList?.map((item: any) => (
+                <div
+                  key={item?.typeId}
+                  className={`${
+                    !item?.read ? 'bg-light-info' : ''
+                  } d-flex justify-content-between cursor-pointer nots-container p-3 `}
+                  onClick={() => {
+                    handleMarkAsRead(item?.index);
+                  }}
+                >
+                  <div className="d-flex align-items-center w-100">
+                    {/* content */}
+                    <h2 className="header-main-1-a">
+                      <div className="d-flex">
+                        {/* if unread, show dot */}
+                        {!item?.read && (
+                          <span className="message-dot me-2"></span>
+                        )}
+                        {item?.content}
+                      </div>
+                    </h2>
+                  </div>
+
+                  {/* time */}
+                  <div className="w-15 text-end">
+                    <span>{formatDate(item?.createdAt, 'lll')}</span>
+                  </div>
+                </div>
+              ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Notifications;

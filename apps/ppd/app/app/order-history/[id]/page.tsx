@@ -95,6 +95,7 @@ const page = (props: any) => {
       filter: {
         vehicleType: assignedVehicleType === '' ? null : [assignedVehicleType],
         vehicleStatus: ['FREE'],
+        driverStatus:"Active"
       },
     },
     errorPolicy: 'all',
