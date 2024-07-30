@@ -21,7 +21,14 @@
 .bar-yellow{
   background: #FFBF3A;
 }
-
+.read-dot {
+  height: 8px;
+  width: 8px;
+  border-radius: 50%;
+  background: #fff;
+  margin-left:7px;
+  margin-top: 3px;
+}
 
 .animate-button {
   width: 230px;

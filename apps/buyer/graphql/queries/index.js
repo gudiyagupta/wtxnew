@@ -1872,20 +1872,31 @@ export const GET_TRANSACTIONS = gql`
   }
 `;
 export const GET_NOTIFICATIONS = gql`
-  query ListNotifications {
-    listNotifications {
-      items {
-        app
-        content
-        createdAt
-        title
-        type
-        typeId
-      }
-      success
-      message
+ query ListNotifications {
+  listNotifications {
+    message
+    notificationList {
+      app
+      content
+      createdAt
+      title
+      type
+      typeId
+      read
+      index
     }
+    success
+    unreadCount
   }
+}
+`;
+export const READ_NOTIFICATION = gql`
+mutation MarkNotificationAsRead($index: String) {
+  markNotificationAsRead(index: $index) {
+    message
+    success
+  }
+}
 `;
 export const GET_UNREAD_COUNT=gql`
 query UnreadCount {

@@ -3220,6 +3220,12 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 .w-370{
   width: 370px;
 }
+.notification-active{
+  background-color: #CADDF8;
+}
+.w-85{
+  width: 85%;
+}
 .h-6{
   height: 18px;
 }
