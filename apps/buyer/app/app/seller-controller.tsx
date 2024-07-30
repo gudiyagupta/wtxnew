@@ -191,7 +191,7 @@ const SellerController = () => {
                         MarkNotificationRead(
                           'read',
                           item?.index,
-                          !item?.read,
+                          item?.read,
                           item?.typeId,
                           item?.type
                         )
