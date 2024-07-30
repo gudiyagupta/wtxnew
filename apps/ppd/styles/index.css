@@ -1552,7 +1552,7 @@
   color: #0f283e;
   font-size: 14px !important;
   font-weight: 400;
-  width: 80%;
+  width: 60%;
 }
 
 .header-main-1-b {
@@ -1567,8 +1567,8 @@
   width: 8px;
   border-radius: 50%;
   background: #2d9cdb;
-  margin-right: -18px;
-  margin-top: 3px;
+  margin-right: 10px;
+  /* margin-top: 3px; */
 }
 
 .see-all {
@@ -2745,6 +2745,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   line-height: 28px;
   margin-bottom: 20px;
 }
+
 .address_type_label {
   font-size: 14px;
   font-weight: 400;
@@ -3215,6 +3216,15 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 .w-6{
   width: 18px;
+}
+.w-370{
+  width: 370px;
+}
+.notification-active{
+  background-color: #CADDF8;
+}
+.w-85{
+  width: 85%;
 }
 .h-6{
   height: 18px;

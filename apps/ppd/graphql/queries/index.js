@@ -1076,18 +1076,21 @@ export const GET_PPD_TRACK_ORDER = gql`
 `;
 
 export const GET_NOTIFICATIONS = gql`
- query Items {
+query ListNotifications {
   listNotifications {
-    items {
+    unreadCount
+    notificationList {
+      app
       content
+      createdAt
       title
       type
       typeId
-      createdAt
-      app
+      read
+      index
     }
-    message
     success
+    message
   }
 }
 `;
