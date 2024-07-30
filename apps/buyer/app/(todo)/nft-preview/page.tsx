@@ -6,11 +6,14 @@ import { useState } from 'react';
 import ReactCardFlip from 'react-card-flip';
 import Logo from '../../../assets/wtx-logo.png';
 import QR from '../../../assets/qr.png';
+import { useRouter } from 'next/navigation';
 
 function NftCardPreview(props: any) {
+  const router = useRouter();
+
   const [isFlipped, setIsFlipped] = useState(false);
   const { order, onClose } = props;
-  console.log('order', order);
+
   return (
     <div className="modal-wrapper">
       <div
@@ -123,10 +126,13 @@ function NftCardPreview(props: any) {
                         .format('MM/DD/YYYY HH:mm')
                         .toString()}
                     </div>
-                    <div>Pick Up date:   {moment(order?.pickupDate)
+                    <div>
+                      Pick Up date:{' '}
+                      {moment(order?.pickupDate)
                         .local()
                         .format('MM/DD/YYYY HH:mm')
-                        .toString()} </div>
+                        .toString()}{' '}
+                    </div>
                   </div>
                   <div className="mt-3">
                     <div className="nft-subtitle"> Delivery Address</div>
@@ -149,15 +155,35 @@ function NftCardPreview(props: any) {
                     <div> {order?.total}</div>
                   </div>
                   <div className="mt-3">
-                    <button className="animate-button">
+                    <button
+                      className="animate-button"
+                      disabled={
+                        order.orderStatus === 'OPEN' ||
+                        order.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                      }
+                      onClick={() => {
+                        router.push(`/app/orders/track-order/${order?.id}`);
+                      }}
+                    >
                       View Live Location
                     </button>
                   </div>
-                  <div className="mt-3">
-                    <button className="animate-button">
-                      View Integrity Tracker record
-                    </button>
-                  </div>
+                  {order?.integrityTracker && (
+                    <div className="mt-3">
+                      <button
+                        className="animate-button"
+                        disabled={
+                          order.orderStatus === 'OPEN' ||
+                          order.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                        }
+                        onClick={() => {
+                          router.push(`/app/orders/track-order/${order?.id}`);
+                        }}
+                      >
+                        View Integrity Tracker record
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
