@@ -11,7 +11,10 @@ import { formatDate } from 'apps/seller/utils/functions';
 import { GET_NOTIFICATION_LIST } from 'apps/seller/graphql/queries/notifications';
 import { MARK_AS_READ_NOTIFICATION } from 'apps/seller/graphql/mutation/notifications';
 import { GET_USER_DETAILS } from '../../graphql/queries/profile';
-import { GET_MSG_UNREAD_COUNT } from 'apps/seller/graphql/queries';
+import {
+  GET_MSG_UNREAD_COUNT,
+  LOGOUTFCMTOEKN,
+} from 'apps/seller/graphql/queries';
 
 const SellerController = () => {
   const router = useRouter();
@@ -38,8 +41,11 @@ const SellerController = () => {
     loading: notificationListLoading,
     refetch: refetchNotification,
   } = useQuery(GET_NOTIFICATION_LIST, {
-    pollInterval: 10000,
+    pollInterval: isLoggedIn ? 10000 : 0,
   });
+
+  // api - delete fcm token
+  const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
 
   const notificationList =
     notificationData?.listNotifications?.notificationList;
@@ -119,6 +125,13 @@ const SellerController = () => {
   };
 
   async function handleLogout() {
+    const id = localStorage.getItem('FcmTokenId');
+      const data = await deleteFCMToken({
+      variables: {
+        deleteUserDeviceId: id,
+      },
+    });
+
     try {
       setIsLoggedIn(false);
       await Auth.signOut();

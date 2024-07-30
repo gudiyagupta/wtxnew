@@ -161,3 +161,12 @@ query UnreadCount {
   }
 }
 `
+
+// delete user device
+export const LOGOUTFCMTOEKN = gql`
+mutation DeleteUserDevice($deleteUserDeviceId: String!) {
+  deleteUserDevice(id: $deleteUserDeviceId) {
+    success
+    message
+  }
+}`
