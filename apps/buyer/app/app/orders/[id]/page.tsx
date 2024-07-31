@@ -41,6 +41,10 @@ export default function Id({ params }: Props) {
 
   const getOrderStatus = () => {
     switch (order?.orderStatus) {
+      case 'PAYMENT_INITIATED':
+        return { name: 'Payment Initiated', class: 'status_open' };
+        case 'PAYMENT_FAILED':
+          return { name: 'Payment Failed', class: 'status_open' };
       case 'OPEN':
         return { name: 'Open', class: 'status_open' };
       case 'IN_TRANSIT_PPD':
