@@ -143,10 +143,10 @@ const AddNewDriverControl = (props: any) => {
     let country:any
     google.maps.event.addListener(autocomplete, 'place_changed',async () => {
       const place = autocomplete.getPlace();
-      let address = place.address_components;
-      let newAdd =[]
-      let newAdd1 =[]
-      let temp
+      let address:any = place.address_components;
+      let newAdd:any=[]
+      let newAdd1:any =[]
+      let temp:any;
       const requestOptions = {
         method: 'GET',
         redirect: 'follow' as RequestRedirect,
@@ -262,7 +262,7 @@ const AddNewDriverControl = (props: any) => {
             break;
         }
       }
-      let selectedCountryData = await temp.find(
+      let selectedCountryData:any = await temp.find(
         (item: any) => item?.name === country
       );
       
