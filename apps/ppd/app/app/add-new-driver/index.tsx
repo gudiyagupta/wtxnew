@@ -1,8 +1,8 @@
 'use client';
 
+import React, { useEffect, useState } from 'react';
 import { ErrorMessage, Formik, useFormikContext } from 'formik';
 import { useRouter, useSearchParams } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import PhoneInput from 'react-phone-number-input';
@@ -12,14 +12,20 @@ import Select from 'react-select';
 import makeAnimated from 'react-select/animated';
 
 // Static imports
-import 'react-datepicker/dist/react-datepicker.css';
-import addDriverValidation from '../../../validations/addDriverValidation';
-import dropdown from '../../../assets/dropdown.png';
-import datepickerImage from '../../../assets/datepicker.png';
-import { ADD_NEW_DRIVER, UPDATE_DRIVER, UPDATE_DRIVER_PASSWORD } from 'apps/ppd/graphql/mutation/query';
+import {
+  ADD_NEW_DRIVER,
+  UPDATE_DRIVER,
+  UPDATE_DRIVER_PASSWORD,
+} from 'apps/ppd/graphql/mutation/query';
 import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
 import { GET_DRIVER_DETAILS, GET_VEHICLE_LIST } from 'apps/ppd/graphql/queries';
 import editDriverValidation from 'apps/ppd/validations/editDriverValidation';
+import addDriverValidation from '../../../validations/addDriverValidation';
+import dropdown from '../../../assets/dropdown.png';
+import datepickerImage from '../../../assets/datepicker.png';
+
+
+import 'react-datepicker/dist/react-datepicker.css';
 
 interface LicenseAndProfilePhotoUpdaterProps {
   license: any[];
@@ -29,10 +35,13 @@ interface LicenseAndProfilePhotoUpdaterProps {
 
 const AddNewDriverControl = (props: any) => {
   // const { params } = props;
+
   const searchParams = useSearchParams();
+  const router = useRouter();
   const id = searchParams.get('id');
   const animatedComponents = makeAnimated();
-  const [isLoading, setIsLoading] = useState(false);
+
+  // const [isLoading, setIsLoading] = useState(false);
   const [license, setLicense] = useState<any>([]);
   const [profilePhoto, setProfilePhoto] = useState<any>([]);
   const [allVehicles, setAllVehicles] = useState<any>([]);
@@ -40,22 +49,21 @@ const AddNewDriverControl = (props: any) => {
   const [states, setStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
   const [newPass, setNewPass] = useState<any>('');
-  const [autoComplete,setAutoComplete] = useState<any>('')
 
-  const [location,setLocation] = useState({
-    address1:'',
-    address2:'',
-    country:'',
-    state:'',
-    city:'',
-    pincode:'',
-  })
-  const router = useRouter();
-  
+  // const [autoComplete, setAutoComplete] = useState<any>('');
+
+  const [location, setLocation] = useState({
+    address1: '',
+    address2: '',
+    country: '',
+    state: '',
+    city: '',
+    pincode: '',
+  });
+
   const LicenseAndProfilePhotoUpdater: React.FC<
-  LicenseAndProfilePhotoUpdaterProps
+    LicenseAndProfilePhotoUpdaterProps
   > = ({ license, profilePhoto }) => {
-    
     const { setFieldValue } = useFormikContext();
     useEffect(() => {
       setFieldValue('license', license);
@@ -96,7 +104,7 @@ const AddNewDriverControl = (props: any) => {
     },
   });
 
-  const [updateDriverPass] = useMutation(UPDATE_DRIVER_PASSWORD,{
+  const [updateDriverPass] = useMutation(UPDATE_DRIVER_PASSWORD, {
     errorPolicy: 'all',
     onCompleted: (data) => {
       toast.success(`${data.updateDriverPassword.message}`);
@@ -106,7 +114,7 @@ const AddNewDriverControl = (props: any) => {
         window.location.href = '/app/drivers';
       }
     },
-  })
+  });
   const { data } = useQuery(GET_VEHICLE_LIST, {
     variables: {
       filter: {
@@ -116,130 +124,179 @@ const AddNewDriverControl = (props: any) => {
     errorPolicy: 'all',
   });
 
-  const [getDriverDetails, { data: driverData, loading }] = useLazyQuery(GET_DRIVER_DETAILS, {
-    variables: {
-      getDriverDataId: id,
-    },
-  });
+  const [getDriverDetails, { data: driverData, loading }] = useLazyQuery(
+    GET_DRIVER_DETAILS,
+    {
+      variables: {
+        getDriverDataId: id,
+      },
+    }
+  );
   const vehicleData = data?.getAllVehiclesList?.data;
   const getDriveData: any = driverData?.getDriverData?.data;
 
- const  handlePlaceSelect = () =>{
-  console.log("ADD");
-
-    let addressObject:any = autoComplete.getPlace()
-    let address = addressObject.address_components
-    console.log("ADD",address);
-    
-    // setFieldValue("address1",address[0].long_name)
-    // setFieldValue("address2",address[1].long_name)
-    // setFieldValue("country",address[7].long_name)
-    // setFieldValue("state",address[6].long_name)
-    // setFieldValue("city",address[4].long_name)
-    // setFieldValue("pincode",address[8].long_name)
-
-    // this.setState({
-    //   name: addressObject.name,
-    //   street_address: `${address[0].long_name} ${address[1].long_name}`,
-    //   city: address[4].long_name,
-    //   state: address[6].short_name,
-    //   zip_code: address[8].short_name,
-    //   googleMapLink: addressObject.url
-    // })
-  }
-
-  useEffect(()=>{
-    const autocomplete:any = new google.maps.places.Autocomplete(document.getElementById('address1') as HTMLInputElement)
-    
-      google.maps.event.addListener(autocomplete, 'place_changed',()=>{
-        const place = autocomplete.getPlace()
-        console.log("place",place);
-    let address = place.address_components
-    for (const item of place.address_components) {
-    switch (item.types[0]) {
-      case 'street_number':
-        {setLocation((prev)=>({
-          ...prev,
-          address1:item.long_name,
-          
-         }))
-        break;}
-        case 'route':
-        {  setLocation((prev)=>({
-            ...prev,
-            address2:item.long_name,
-            
-           }))
-        break;}
-        case 'country':
-         { setLocation((prev)=>({
-            ...prev,
-            country:item.long_name,
-           }))
-        break;}
-        case 'administrative_area_level_1':
-         { setLocation((prev)=>({
-            ...prev,
-            state:item.long_name,
-           }))
-        break;}
-        case 'locality':
-          {setLocation((prev)=>({
-            ...prev,
-            city:item.long_name,
-           }))
-        break;}
-        case 'postal_code':
-          {setLocation((prev)=>({
-            ...prev,
-          
-            pincode:item.long_name,
-           }))
-        break;}
-      default:
-        break;
-    }
-   }
-   console.log("Location",location);
-   
-   const selectedCountryData = countriesAndStates.find(
-    (item: any) => item?.name === location.state,
-  );
-  console.log("selectedCountryData",selectedCountryData);
-  
-  setStates(selectedCountryData?.states || []);
-   getCities(address[6].long_name,address[7].long_name)
-    // setFieldValue("address1",address[0].long_name)
-    // setFieldValue("address2",address[1].long_name)
-    // setFieldValue("country",address[7].long_name)
-    // setFieldValue("state",address[6].long_name)
-    // setFieldValue("city",address[4].long_name)
-    // setFieldValue("pincode",address[8].long_name)
-
-        
-      })
-      // autoComplete.addListener("place_changed", handlePlaceSelect)
-  },[])
-
-  // Get list of countries and states
   useEffect(() => {
-    const fetchData = async () => {
+    const autocomplete: any = new google.maps.places.Autocomplete(
+      document.getElementById('address1') as HTMLInputElement
+    );
+    let state:any;
+    let country:any
+    google.maps.event.addListener(autocomplete, 'place_changed',async () => {
+      const place = autocomplete.getPlace();
+      let address = place.address_components;
+      let newAdd =[]
+      let newAdd1 =[]
+      let temp
       const requestOptions = {
         method: 'GET',
         redirect: 'follow' as RequestRedirect,
       };
-
+  
       try {
         const response = await fetch(
           'https://countriesnow.space/api/v0.1/countries/states',
           requestOptions
         );
         const result = await response.json();
-        setCountriesAndStates(result?.data);
+       temp = result?.data;
       } catch (error) {
         console.log('error', error);
       }
+      for (const item of place.address_components) {
+        switch (item.types[0]) {
+          case 'floor':{
+            newAdd.push(item?.long_name)
+            break;
+          }
+          case 'neighborhood':{
+            newAdd.push(item?.long_name)
+            break;
+          }
+          case 'premise':{
+            newAdd.push(item?.long_name)
+            break;
+          }
+          case 'room':{
+            newAdd.push(item?.long_name)
+            break;
+          }
+          case 'route':{
+            newAdd.push(item?.long_name)
+            break;
+          }
+          case 'street_number':{
+            newAdd.push(item?.long_name)
+            break;
+          }
+          case 'subpremise':{
+            newAdd.push(item?.long_name)
+            break;
+          }
+
+          case 'intersection':{
+            newAdd1.push(item?.long_name)
+            break;
+          }
+          case 'landmark':{
+            newAdd1.push(item?.long_name)
+            break;
+          }
+          case 'sublocality':{
+            newAdd1.push(item?.long_name)
+            break;
+          }
+          case 'sublocality_level_1':{
+            newAdd1.push(item?.long_name)
+            break;
+          }
+          case 'sublocality_level_2':{
+            newAdd1.push(item?.long_name)
+            break;
+          }
+          case 'sublocality_level_3':{
+            newAdd1.push(item?.long_name)
+            break;
+          }
+          case 'sublocality_level_4':{
+            newAdd1.push(item?.long_name)
+            break;
+          }
+          case 'sublocality_level_5':{
+            newAdd1.push(item?.long_name)
+            break;
+          }
+
+          case 'country': {
+            country =item?.long_name
+            setLocation((prev) => ({
+              ...prev,
+              address1: newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
+              address2: newAdd1.join(' '),
+              country: item.long_name,
+            }));
+            break;
+          }
+          case 'administrative_area_level_1': {
+            state = item?.long_name
+            setLocation((prev) => ({
+              ...prev,
+              state: item.long_name,
+            }));
+            break;
+          }
+          case 'locality': {
+            setLocation((prev) => ({
+              ...prev,
+              city: item.long_name,
+            }));
+            break;
+          }
+          case 'postal_code': {
+            setLocation((prev) => ({
+              ...prev,
+              pincode: item.long_name,
+            }));
+            break;
+          }
+          default:
+            break;
+        }
+      }
+      let selectedCountryData = await temp.find(
+        (item: any) => item?.name === country
+      );
+      
+      setStates(selectedCountryData?.states || []);
+      getCities(state, country);
+      // setFieldValue("address1",address[0].long_name)
+      // setFieldValue("address2",address[1].long_name)
+      // setFieldValue("country",address[7].long_name)
+      // setFieldValue("state",address[6].long_name)
+      // setFieldValue("city",address[4].long_name)
+      // setFieldValue("pincode",address[8].long_name)
+    });
+    // autoComplete.addListener("place_changed", handlePlaceSelect)
+  }, []);
+  const fetchData = async () => {
+    const requestOptions = {
+      method: 'GET',
+      redirect: 'follow' as RequestRedirect,
     };
+
+    try {
+      const response = await fetch(
+        'https://countriesnow.space/api/v0.1/countries/states',
+        requestOptions
+      );
+      const result = await response.json();
+      setCountriesAndStates(result?.data);
+    } catch (error) {
+      console.log('error', error);
+    }
+  };
+  // Get list of countries and states
+  useEffect(() => {
+   
 
     fetchData();
     setAllVehicles(getDriveData?.VehicleType);
@@ -257,12 +314,12 @@ const AddNewDriverControl = (props: any) => {
         };
       }
     );
-    if(id){
+    if (id) {
       setLicense(new_licence);
       setProfilePhoto(new_profile);
-      getDriverDetails()
+      getDriverDetails();
     }
-  }, [getDriveData,id]);
+  }, [getDriveData, id]);
 
   const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedCountry = e.target.value;
@@ -300,7 +357,7 @@ const AddNewDriverControl = (props: any) => {
 
   const handleUploadImg = async (
     e: React.ChangeEvent<HTMLInputElement>,
-    state: any={},
+    state: any = {},
     setState: any
   ) => {
     let toastId;
@@ -309,7 +366,7 @@ const AddNewDriverControl = (props: any) => {
       if (e.target.files && e.target.files.length > 0) {
         toastId = toast.loading('Uploading...');
 
-        const file:any = e.target.files[0];
+        const file: any = e.target.files[0];
         const result: any = await Storage.put(
           `WTX-${Math.random().toString(36).substring(2, 15)}.${
             file.name.split('.')[1]
@@ -317,10 +374,9 @@ const AddNewDriverControl = (props: any) => {
           file,
           { contentType: file.type }
         );
-        
+
         const url = await Storage.get(result.key, { level: 'public' });
         const ImageUrl = url.split('?')[0];
-
 
         const newState = [...state];
         const temp: any = {};
@@ -328,7 +384,7 @@ const AddNewDriverControl = (props: any) => {
         temp.name = result?.key;
         temp.type = file?.type.substring(0, file?.type.indexOf('/'));
         temp.url = ImageUrl;
-        console.log("here-2",temp);
+        console.log('here-2', temp);
 
         newState.push(temp);
         setState(newState);
@@ -345,42 +401,46 @@ const AddNewDriverControl = (props: any) => {
     setState((prev: any) => prev.filter((item: any) => item?.url !== url));
   };
 
-  const handleUpdatePass = () =>{
-    console.log("DELETE",newPass);
-    if(newPass !== '' && id){
-      
+  const handleUpdatePass = () => {
+    console.log('DELETE', newPass);
+    if (newPass !== '' && id) {
       updateDriverPass({
-        variables: { input:{
-          newPassword:newPass,
-          id:id
-        } },
-      })
+        variables: {
+          input: {
+            newPassword: newPass,
+            id: id,
+          },
+        },
+      });
+    } else {
+      toast.error('Please enter new password.');
     }
-    else{
-      toast.error("Please enter new password.")
-    }
-
-    
-  }
+  };
   // const selectOptions = [...new Set(vehicleData?.map((item:any) => {
   //   return {
   //     value: item?.vehicleType,
   //     label: item?.vehicleType,
   //   };
-  // }))]; 
-const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findIndex((s:any) => a.vehicleType === s.vehicleType) === i)?.map((item: any) => {
-  return {
-    value: item?.vehicleType,
-    label: item?.vehicleType,
-  };
-});
-  
-// const selectOptions = UniqueselectOptions?.map((item: any) => {
-//   return {
-//     value: item?.vehicleType,
-//     label: item?.vehicleType,
-//   };
-// });
+  // }))];
+  const selectOptions = vehicleData
+    ?.filter(
+      (a: any, i: any) =>
+        vehicleData?.findIndex((s: any) => a.vehicleType === s.vehicleType) ===
+        i
+    )
+    ?.map((item: any) => {
+      return {
+        value: item?.vehicleType,
+        label: item?.vehicleType,
+      };
+    });
+
+  // const selectOptions = UniqueselectOptions?.map((item: any) => {
+  //   return {
+  //     value: item?.vehicleType,
+  //     label: item?.vehicleType,
+  //   };
+  // });
   const handleAddDriver = (input: any, setSubmitting: any) => {
     addNewDriver({
       variables: { input },
@@ -398,9 +458,9 @@ const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findInd
       ...input,
       id: id,
     };
-    delete param.password
+    delete param.password;
     updateDriver({
-      variables: { input:param },
+      variables: { input: param },
     })
       .then(() => {
         setSubmitting(false);
@@ -410,6 +470,7 @@ const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findInd
         setSubmitting(false);
       });
   };
+  
   return (
     <div className="table-tabs rounded rf-det-container position-relative">
       <div className="d-flex justify-content-between detail-top-box2">
@@ -439,20 +500,19 @@ const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findInd
             ? getDriveData?.profilePhoto
             : profilePhoto,
           password: '',
-          showPassword : id ? true : false, 
+          showPassword: id ? true : false,
           address1: id ? getDriveData?.addressLine1 : location.address1,
           address2: id ? getDriveData?.addressLine2 : location.address2,
           country: id ? getDriveData?.country : location.country,
           state: id ? getDriveData?.state : location.state,
           city: id ? getDriveData?.city : location.city,
-          pincode:id ? getDriveData?.city : location.pincode,
+          pincode: id ? getDriveData?.city : location.pincode,
 
           vehicle_type: id ? getDriveData?.VehicleType : allVehicles,
         }}
         enableReinitialize
         validationSchema={id ? editDriverValidation : addDriverValidation}
         onSubmit={(values, { setSubmitting }) => {
-          
           const input = {
             firstName: values.first_name,
             lastName: values.last_name,
@@ -470,7 +530,7 @@ const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findInd
             password: values.password,
             addressLine1: values.address1,
             addressLine2: values.address2,
-            pincode:values.pincode
+            pincode: values.pincode,
           };
           {
             id
@@ -588,14 +648,19 @@ const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findInd
                   </div>
 
                   <div className="mb-3">
-                  
-                        <label className="form-label-custom" htmlFor="email">
-                          <span className="form-label-custom">Country</span>
-                          <span className="form-label-required">*</span>
-                        </label>
-                        <div className="custom-select-dropdown">
-                          {id ?  <input  className="form-control custom-input" value={getDriveData?.country} disabled /> : <>
-                          
+                    <label className="form-label-custom" htmlFor="email">
+                      <span className="form-label-custom">Country</span>
+                      <span className="form-label-required">*</span>
+                    </label>
+                    <div className="custom-select-dropdown">
+                      {id ? (
+                        <input
+                          className="form-control custom-input"
+                          value={getDriveData?.country}
+                          disabled
+                        />
+                      ) : (
+                        <>
                           <select
                             className="form-control"
                             name="country"
@@ -617,9 +682,10 @@ const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findInd
                             className="dropdown-icon"
                             alt="dropdown"
                           />
-                          </>}
-                        </div>
-                    
+                        </>
+                      )}
+                    </div>
+
                     {!id &&
                       errors.country &&
                       touched.country &&
@@ -629,14 +695,18 @@ const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findInd
                   </div>
 
                   <div className="mb-3">
-                  
-                        <label className="form-label-custom" htmlFor="email">
-                          <span className="form-label-custom">State</span>
-                        </label>
-                        <div className="custom-select-dropdown">
-                       {id ?  <input  className="form-control custom-input" value={getDriveData?.state} disabled /> : 
-
-                       <>
+                    <label className="form-label-custom" htmlFor="email">
+                      <span className="form-label-custom">State</span>
+                    </label>
+                    <div className="custom-select-dropdown">
+                      {id ? (
+                        <input
+                          className="form-control custom-input"
+                          value={getDriveData?.state}
+                          disabled
+                        />
+                      ) : (
+                        <>
                           <select
                             className="form-control"
                             name="state"
@@ -658,22 +728,28 @@ const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findInd
                             className="dropdown-icon"
                             alt="dropdown"
                           />
-                       </>}
-                        </div>
-                     
+                        </>
+                      )}
+                    </div>
+
                     {!id && errors.state && touched.state && errors.state && (
                       <p className="text-danger mt-2">{!errors?.state}</p>
                     )}
                   </div>
 
                   <div className="mb-3">
-                   
-                        <label className="form-label-custom" htmlFor="email">
-                          <span className="form-label-custom">City</span>
-                        </label>
-                        <div className="custom-select-dropdown">
-                      {id ? <input  className="form-control custom-input" value={getDriveData?.city} disabled /> : <>
-                      
+                    <label className="form-label-custom" htmlFor="email">
+                      <span className="form-label-custom">City</span>
+                    </label>
+                    <div className="custom-select-dropdown">
+                      {id ? (
+                        <input
+                          className="form-control custom-input"
+                          value={getDriveData?.city}
+                          disabled
+                        />
+                      ) : (
+                        <>
                           <select
                             className="form-control"
                             name="city"
@@ -692,16 +768,16 @@ const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findInd
                             className="dropdown-icon"
                             alt="dropdown"
                           />
-                      </>}
+                        </>
+                      )}
+                    </div>
 
-                        </div>
-                    
                     {!id && errors.city && touched.city && errors.city && (
                       <p className="text-danger mt-2">{!errors?.city}</p>
                     )}
                   </div>
 
-               <div className="mb-3">
+                  <div className="mb-3">
                     <label className="form-label-custom" htmlFor="pincode">
                       <span className="form-label-custom">Pincode</span>
                     </label>
@@ -1028,7 +1104,10 @@ const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findInd
                       id="password"
                       className="form-control custom-input"
                       name="password"
-                      onChange={(e)=> {setFieldValue('password', e.target.value);setNewPass(e.target.value)}}
+                      onChange={(e) => {
+                        setFieldValue('password', e.target.value);
+                        setNewPass(e.target.value);
+                      }}
                       value={newPass}
                       autoComplete="off"
                     />
@@ -1038,7 +1117,11 @@ const selectOptions=  vehicleData?.filter((a:any, i:any) => vehicleData?.findInd
                     )}
                   </div>
 
-                  <button type="button" className="add-vehicle-update-btn mt-3" onClick={handleUpdatePass}>
+                  <button
+                    type="button"
+                    className="add-vehicle-update-btn mt-3"
+                    onClick={handleUpdatePass}
+                  >
                     Update Password
                   </button>
                 </div>
