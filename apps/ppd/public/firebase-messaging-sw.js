@@ -73,10 +73,27 @@ messaging.onBackgroundMessage((payload) => {
     return self.registration.showNotification(title, notificationOptions);
 });
 
+const getRedirectionRoute = (type,id) => {
+    switch (type) {
+      case 'RFQ':
+        return '/app/rfq';
+      case 'CHAT':
+        return '/app/message';
+      case 'QUOTE':
+        return '/app/rfq';
+      case 'PAYMENT':
+        return '/app/transactions';
+      case 'ORDER':
+        return `/app/order-history/${id}`;
+      default:
+        return '/app/notification';
+    }
+  };
 self.addEventListener('notificationclick', (event) => {
     console.log("HERE",event?.notification?.data);
-    if (event?.notification?.data && event?.notification?.data?.link) {
-        self.clients.openWindow(event.notification.data.link);
+    if (event?.notification?.data && event?.notification?.data?.type) {
+
+        self.clients.openWindow(`${`https://devppd.worldtradex.com${getRedirectionRoute(event?.notification?.data?.type,event?.notification?.data?.event?.notification?.data?.typeId)}`}`);
     }
 
     // close notification after click
