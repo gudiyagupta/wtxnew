@@ -77,9 +77,33 @@ messaging.onBackgroundMessage((payload) => {
   return self.registration.showNotification(title, notificationOptions);
 });
 
+const getRedirectionRoute = (type) => {
+  switch (type) {
+    case 'RFQ':
+      return '/app/rfq';
+    case 'CHAT':
+      return '/app/message';
+    case 'QUOTE':
+      return '/app/rfq';
+    case 'PAYMENT':
+      return '/app/payment';
+    case 'ORDER':
+      return '/app/order';
+    case 'PRODUCT':
+      return '/app/product';
+    default:
+      return '/app/notifications';
+  }
+};
+
 self.addEventListener('notificationclick', (event) => {
-  if (event?.notification?.data && event?.notification?.data?.link) {
-    self.clients.openWindow(event.notification.data.link);
+  // redirection route
+  if (event?.notification?.data && event?.notification?.data?.type) {
+    self.clients.openWindow(
+      `${`https://devseller.worldtradex.com${getRedirectionRoute(
+        event?.notification?.data?.type
+      )}`}`
+    );
   }
 
   // close notification after click
