@@ -530,129 +530,131 @@ const RaiseRFQ = (props: any) => {
                   >
                     Package Dimension/Weight
                   </label>
-                  {values?.package_dimension.map((item: any) => (
-                    <div key={item} className="container p-0 m-0 mt-2">
-                      <div className="row p-0 m-0">
-                        <div className="col-12 col-sm-6 m-0 p-0">
-                          <label className="form-label-custom" htmlFor="name">
-                            <span className="form-label-custom">
-                              Dimension (L x W x H Per Box)
-                            </span>
-                            {/* <span className="form-label-required">*</span> */}
-                          </label>
-                          <div className="d-flex align-items-center">
-                            <span className="form-label-custom me-2">L</span>
-                            <input
-                              type="text"
-                              id="quantity"
-                              disabled
-                              className="form-control custom-input w-50 me-2"
-                              name="length"
-                              onChange={handleChange}
-                              value={item.length}
-                              required
-                            />
-                            <span className="form-label-custom me-2">W</span>
-                            <input
-                              type="text"
-                              id="quantity"
-                              disabled
-                              className="form-control custom-input w-50 me-2"
-                              name="width"
-                              onChange={handleChange}
-                              value={item.width}
-                              required
-                            />
-                            <span className="form-label-custom me-2">H</span>
-                            <input
-                              type="text"
-                              id="quantity"
-                              disabled
-                              className="form-control custom-input w-50 me-2"
-                              name="height"
-                              onChange={handleChange}
-                              value={item.height}
-                              required
-                            />
-                            <div className="custom-select-dropdown w-50">
-                              <select
-                                className="form-control"
-                                name="measurementUnit"
-                                onChange={handleChange}
-                                value={item.measurementUnit}
-                                required
+                  {values?.package_dimension.map((item: any) => {
+                    return (
+                      <div key={item} className="container p-0 m-0 mt-2">
+                        <div className="row p-0 m-0">
+                          <div className="col-12 col-sm-6 m-0 p-0">
+                            <label className="form-label-custom" htmlFor="name">
+                              <span className="form-label-custom">
+                                Dimension (L x W x H Per Box)
+                              </span>
+                              {/* <span className="form-label-required">*</span> */}
+                            </label>
+                            <div className="d-flex align-items-center">
+                              <span className="form-label-custom me-2">L</span>
+                              <input
+                                type="text"
+                                id="quantity"
                                 disabled
-                              >
-                                <option value="cm">CM</option>
-                                <option value="inch">INCH</option>
-                              </select>
-                              <img
-                                src={dropdown.src}
-                                className="dropdown-icon"
-                                alt="dropdown"
+                                className="form-control custom-input w-50 me-2"
+                                name="length"
+                                onChange={handleChange}
+                                value={item.length}
+                                required
                               />
+                              <span className="form-label-custom me-2">W</span>
+                              <input
+                                type="text"
+                                id="quantity"
+                                disabled
+                                className="form-control custom-input w-50 me-2"
+                                name="width"
+                                onChange={handleChange}
+                                value={item.width}
+                                required
+                              />
+                              <span className="form-label-custom me-2">H</span>
+                              <input
+                                type="text"
+                                id="quantity"
+                                disabled
+                                className="form-control custom-input w-50 me-2"
+                                name="height"
+                                onChange={handleChange}
+                                value={item.height}
+                                required
+                              />
+                              <div className="custom-select-dropdown w-50">
+                                <select
+                                  className="form-control"
+                                  name="measurementUnit"
+                                  onChange={handleChange}
+                                  value={item.measurementUnit}
+                                  required
+                                  disabled
+                                >
+                                  <option value="cm">CM</option>
+                                  <option value="in">IN</option>
+                                </select>
+                                <img
+                                  src={dropdown.src}
+                                  className="dropdown-icon"
+                                  alt="dropdown"
+                                />
+                              </div>
                             </div>
                           </div>
-                        </div>
-                        <div className="col-12 col-sm-3 p-0 m-0 mt-2 mt-sm-0">
-                          <label className="form-label-custom" htmlFor="name">
-                            <span className="form-label-custom ms-2">
-                              Weight(Per Box)
-                            </span>
-                            {/* <span className="form-label-required">*</span> */}
-                          </label>
-                          <div className="d-flex align-items-center">
+                          <div className="col-12 col-sm-3 p-0 m-0 mt-2 mt-sm-0">
+                            <label className="form-label-custom" htmlFor="name">
+                              <span className="form-label-custom ms-2">
+                                Weight(Per Box)
+                              </span>
+                              {/* <span className="form-label-required">*</span> */}
+                            </label>
+                            <div className="d-flex align-items-center">
+                              <input
+                                type="text"
+                                id="quantity"
+                                disabled
+                                className="form-control custom-input w-50 ms-2 me-2"
+                                name="weight"
+                                onChange={handleChange}
+                                value={item.weight}
+                                required
+                              />
+                              <div className="custom-select-dropdown w-50">
+                                <select
+                                  className="form-control"
+                                  name="unit"
+                                  onChange={handleChange}
+                                  value={item.unit}
+                                  required
+                                  disabled
+                                >
+                                  <option value="kg">KG</option>
+                                  <option value="lbs">LBS</option>
+                                </select>
+                                <img
+                                  src={dropdown.src}
+                                  className="dropdown-icon"
+                                  alt="dropdown"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                          <div className="col-12 col-sm-2 p-0 m-0 mt-2 mt-sm-0">
+                            <label className="form-label-custom" htmlFor="name">
+                              <span className="form-label-custom ms-2">
+                                # of Boxes
+                              </span>
+                              {/* <span className="form-label-required">*</span> */}
+                            </label>
                             <input
                               type="text"
                               id="quantity"
                               disabled
-                              className="form-control custom-input w-50 ms-2 me-2"
-                              name="weight"
+                              className="form-control custom-input w-50 ms-2"
+                              name="boxCount"
                               onChange={handleChange}
-                              value={item.weight}
+                              value={item.boxCount}
                               required
                             />
-                            <div className="custom-select-dropdown w-50">
-                              <select
-                                className="form-control"
-                                name="unit"
-                                onChange={handleChange}
-                                value={item.unit}
-                                required
-                                disabled
-                              >
-                                <option value="kg">KG</option>
-                                <option value="lbs">LBS</option>
-                              </select>
-                              <img
-                                src={dropdown.src}
-                                className="dropdown-icon"
-                                alt="dropdown"
-                              />
-                            </div>
                           </div>
-                        </div>
-                        <div className="col-12 col-sm-2 p-0 m-0 mt-2 mt-sm-0">
-                          <label className="form-label-custom" htmlFor="name">
-                            <span className="form-label-custom ms-2">
-                              # of Boxes
-                            </span>
-                            {/* <span className="form-label-required">*</span> */}
-                          </label>
-                          <input
-                            type="text"
-                            id="quantity"
-                            disabled
-                            className="form-control custom-input w-50 ms-2"
-                            name="boxCount"
-                            onChange={handleChange}
-                            value={item.boxCount}
-                            required
-                          />
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
                 <div className="mb-3 mt-2 add-raise-details">
                   <div className="d-flex align-items-center">
