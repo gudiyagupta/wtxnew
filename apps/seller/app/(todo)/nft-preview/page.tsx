@@ -9,7 +9,7 @@ import QR from '../../../assets/qr.png';
 import Logo from '../../../assets/wtx-logo.png';
 import { formatDate } from 'apps/seller/utils/functions';
 
-function NftCardPreview(props: any) {
+const  NftCardPreview = (props: any) => {
   const [isFlipped, setIsFlipped] = useState(false);
   const { order, onClose } = props;
   const router = useRouter();

@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { Button, Modal } from 'react-bootstrap';
 import toast, { Toaster } from 'react-hot-toast';
 import { useParams, useRouter } from 'next/navigation';
+import { Spinner } from '@wtx/shared/ui';
+import Link from 'next/link';
 // custom
 import OrderDataListing from '../../../../data/order_status.json';
 import PickupQr from '../../../../components/modal/pickup-qr';
@@ -14,11 +16,9 @@ import {
   CheckOrderStatus,
 } from '../../../../graphql/queries/order';
 import { useMutation, useQuery } from '@apollo/client';
-import NftCardPreview from '../../../../../seller/app/(todo)/nft-preview/page';
-import { Spinner } from '@wtx/shared/ui';
-import NftSentCard from '../../../../../seller/app/(todo)/nft-sent/page';
 import { formatDate } from 'apps/seller/utils/functions';
-import Link from 'next/link';
+import NftSentCard from 'apps/seller/app/(todo)/nft-sent/page';
+import NftCardPreview from 'apps/seller/app/(todo)/nft-preview/page';
 
 interface buyerProps {
   name: string;

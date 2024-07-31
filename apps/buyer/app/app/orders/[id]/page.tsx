@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
+import { Spinner } from '@wtx/shared/ui';
 import Link from 'next/link';
 import moment from 'moment';
 import { toast } from 'react-hot-toast';
@@ -10,10 +11,9 @@ import { toast } from 'react-hot-toast';
 import { GET_ORDER_DETAILS } from '../../../../graphql/queries';
 import AddReview from '../add-review';
 import QRCodeModal from '../../../../components/modal/qr-code-modal';
-import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
-import { Spinner } from '@wtx/shared/ui';
-import NftReceivedCard from 'apps/buyer/app/(todo)/nft-received/page';
 import { formatDecimalPrice } from '../../rfq/accepted-action-needed';
+import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
+import NftReceivedCard from 'apps/buyer/app/(todo)/nft-received/page';
 
 type Props = {
   params: { id: string };
