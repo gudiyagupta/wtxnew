@@ -16,7 +16,7 @@ import { Spinner } from '@wtx/shared/ui';
 const SearchPage = (props: any) => {
   const { params } = props;
   const { id } = params;
-
+  const NewId=id?.replace(/%20/g, ' ')
   const [loading, setLoading] = useState<boolean>(false);
   const [ProductListData, setProductListData] = useState<any>([]);
   const [min, setMin] = useState<any>('');
@@ -27,7 +27,7 @@ const SearchPage = (props: any) => {
   const [unit, setUnit] = useState<any>('');
   const [ListProducts] = useLazyQuery(SEARCH_PRODUCT_LIST_DATA);
   const [expand, setExpand] = useState(true);
-  const [searchValue, setSearchValue] = useState<any>(id);
+  const [searchValue, setSearchValue] = useState<any>(NewId);
   const [CountryData, setCountryData] = useState<any>('');
   const [filterValue, setFilterValue] = useState<any>({
     search: searchValue,
