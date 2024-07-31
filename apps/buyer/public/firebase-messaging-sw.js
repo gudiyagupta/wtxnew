@@ -100,7 +100,7 @@ importScripts(
     // redirection route
     
     if (event?.notification?.data && event?.notification?.data?.type) {
-      self.clients.openWindow(`${`https://devbuyer.worldtradex.com${getRedirectionRoute(event?.notification?.data?.type)}`}`)
+      self.clients.openWindow(`${`https://devbuyer.worldtradex.com${getRedirectionRoute(event?.notification?.data?.typeId)}`}`)
       
     }
   
