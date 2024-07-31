@@ -8,19 +8,26 @@ import { useRef } from 'react';
 import { useAnimationFrame } from 'framer-motion';
 
 const MovingCard = (props: any) => {
-  const { showNFTCard, OngoingInviteDetail, isCardMove } = props;
+  const {
+    showNFTCard,
+    OngoingInviteDetail,
+    isCardMove,
+    countdown,
+    showRedirectButton,
+    redirectToRFQ,
+  } = props;
   const ref = useRef<any>(null);
   // const [res, setRes] = useState(true);
-  useAnimationFrame((t: any,d:any) => {
+  useAnimationFrame((t: any, d: any) => {
     // const rotate = Math.sin(t / 800) * 200;
     const y = (1 + Math.sin(t / 900)) * -50;
     const x = (1 + Math.sin(t / 800)) * -50;
-   
-    if(ref){
+
+    if (ref) {
       ref.current.style.transform = `translateY(${y}px) translateX(${x}px)`;
     }
     // if (isCardMove) {
-      
+
     // } else {
     //   // ref.current.style.transform = `rotatey(${rotate}deg) rotatey(${rotate}deg)  `;
     //   ref.current.style.transform = `rotateY(${rotate}deg)`;
@@ -35,15 +42,33 @@ const MovingCard = (props: any) => {
   // }, [show]);
 
   console.log('OngoingInviteDetail flip-card-animation', OngoingInviteDetail);
+  console.log(
+    'isCardMove',
+    isCardMove,
+    'cccccccccc',
+    countdown,
+    'bbbbbbbbbbb',
+    showRedirectButton
+  );
   return (
     <>
+      {countdown && countdown > 0 && (
+        <p className="m-2">Redirecting in {countdown} seconds...</p>
+      )}
+      {showRedirectButton && (
+        <button className="btn-relative m-2" onClick={redirectToRFQ}>
+          Redirect Now
+        </button>
+      )}
       <div
-        className={`nft-card cursor-pointer ${!isCardMove && !showNFTCard ? 'flip-card-animation' : ''} ${!showNFTCard ? 'nft-card-blur' : ''}`}
+        className={`nft-card cursor-pointer ${
+          !isCardMove && !showNFTCard ? 'flip-card-animation' : ''
+        } ${!showNFTCard ? 'nft-card-blur' : ''}`}
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
         }}
-        ref={isCardMove ? ref :  null}
+        ref={isCardMove ? ref : null}
       >
         <div className="inner-nft-card">
           <div className="sub-inner-nft-card-1 d-flex align-items-center justify-content-center flex-column">

@@ -18,6 +18,11 @@
     "name": "Transaction History",
     "icon": "",
     "href": "/app/transactions"
+  },
+  {
+    "name": "Dispute Management",
+    "id": "dispute-management",
+    "icon": "",
+    "href": "https://solulab5404.zendesk.com/"
   }
 ]
-

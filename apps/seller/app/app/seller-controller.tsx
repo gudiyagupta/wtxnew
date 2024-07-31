@@ -37,7 +37,9 @@ const SellerController = () => {
     data: notificationData,
     loading: notificationListLoading,
     refetch: refetchNotification,
-  } = useQuery(GET_NOTIFICATION_LIST);
+  } = useQuery(GET_NOTIFICATION_LIST, {
+    pollInterval: 10000,
+  });
 
   const notificationList =
     notificationData?.listNotifications?.notificationList;
@@ -46,17 +48,46 @@ const SellerController = () => {
   const [markAsReadAction] = useMutation(MARK_AS_READ_NOTIFICATION);
 
   // function to call api - mark as read all notification
-  const handleMarkAsRead = async () => {
+  const handleMarkAsRead = async (index?: string) => {
+    const variables = index ? { index: index } : {};
     try {
-      const { data } = await markAsReadAction();
+      const { data } = await markAsReadAction({ variables });
       if (data?.markNotificationAsRead?.success) {
-        toast.success(data?.markNotificationAsRead?.message)
+        if (!index) toast.success(data?.markNotificationAsRead?.message);
         refetchNotification();
       } else {
         toast.error(data?.markNotificationAsRead?.message);
       }
     } catch (error: any) {
       console.log(error);
+    }
+  };
+
+  // redirection route
+  const getRedirectionRoute = (type: string) => {
+    switch (type) {
+      case 'RFQ':
+        return '/app/rfq';
+      case 'CHAT':
+        return '/app/message';
+      case 'QUOTE':
+        return '/app/rfq';
+      case 'PAYMENT':
+        return '/app/payment';
+      case 'ORDER':
+        return '/app/order';
+      case 'PRODUCT':
+        return '/app/product';
+      default:
+        return '/app/notifications';
+    }
+  };
+
+  // function to handle message redirection
+  const handleMessageRedirection = (type: string) => {
+    if (type !== '' && type !== 'OTHER') {
+      const route = getRedirectionRoute(type);
+      router.push(route);
     }
   };
 
@@ -135,7 +166,10 @@ const SellerController = () => {
                 {notificationData &&
                   notificationData?.listNotifications &&
                   notificationData?.listNotifications?.unreadCount > 0 && (
-                    <div className="cursor-pointer" onClick={handleMarkAsRead}>
+                    <div
+                      className="cursor-pointer"
+                      onClick={() => handleMarkAsRead()}
+                    >
                       <span>
                         <img
                           src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-kouc5tc75p.png"
@@ -151,22 +185,29 @@ const SellerController = () => {
               <div className="overflow-y-auto mh400px">
                 {notificationList ? (
                   notificationList?.length > 0 &&
-                  notificationList.slice(0, 10).map((item: any) => (
+                  notificationList.slice(0, 5).map((item: any) => (
                     <>
                       <div>
                         <div
                           key={item?.typeId}
                           className={`${
                             !item?.read ? 'bg-light-info' : ''
-                          } p-2 d-flex justify-content-between`}
+                          } p-2 d-flex justify-content-between cursor-pointer`}
+                          onClick={() => {
+                            if (item?.type)
+                              handleMessageRedirection(item?.type);
+                            if (!item?.read) handleMarkAsRead(item?.index);
+                          }}
                         >
+                          {/* content */}
                           <div className="d-flex col-9">
+                            {/* if unread, show dot */}
                             {!item?.read && (
                               <span className="message-dot me-2"></span>
                             )}
                             <h2 className="header-main-1-a">{item?.content}</h2>
                           </div>
-                          <div className='text-end'>
+                          <div className="text-end">
                             <span>{formatDate(item?.createdAt, 'lll')}</span>
                           </div>
                         </div>
@@ -180,7 +221,7 @@ const SellerController = () => {
                 )}
               </div>
               {/* see all */}
-              {notificationList && notificationList?.length > 0 && (
+              {notificationList && notificationList?.length > 5 && (
                 <div onClick={() => router.push('/app/notifications')}>
                   <p className="see-all">See all</p>
                 </div>

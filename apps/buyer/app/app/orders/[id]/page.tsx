@@ -43,8 +43,8 @@ export default function Id({ params }: Props) {
     switch (order?.orderStatus) {
       case 'OPEN':
         return { name: 'Open', class: 'status_open' };
-        case 'IN_TRANSIT_PPD':
-          return { name: 'In transit ppd', class: 'status_transnit' };
+      case 'IN_TRANSIT_PPD':
+        return { name: 'In transit ppd', class: 'status_transnit' };
       case 'READY_FOR_PICKUP_SELLER':
         return { name: 'Ready for pickup', class: 'status_pickup' };
       case 'IN_TRANSIT':
@@ -67,7 +67,8 @@ export default function Id({ params }: Props) {
     if (!flipped) {
       setFlipped(true);
     }
-  }
+  };
+
   return (
     <Spinner show={loading}>
       <div className="container mt-4 mb-4 bg-white">
@@ -94,11 +95,10 @@ export default function Id({ params }: Props) {
                 <div>
                   {' '}
                   {(order?.orderStatus === 'IN_TRANSIT' ||
-                    order?.orderStatus === 'IN_TRANSIT_PPD'||
-                     order?.orderStatus === 'PROCESSING'||
-                      order?.orderStatus === 'DELIVERED'||
-                       order?.orderStatus === 'READY_FOR_PICKUP_PPD'
-                  ) && (
+                    order?.orderStatus === 'IN_TRANSIT_PPD' ||
+                    order?.orderStatus === 'PROCESSING' ||
+                    order?.orderStatus === 'DELIVERED' ||
+                    order?.orderStatus === 'READY_FOR_PICKUP_PPD') && (
                     <button
                       className="btn-filled width-140px ms-1"
                       onClick={() => {
@@ -172,7 +172,7 @@ export default function Id({ params }: Props) {
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
-                             {order?.seller?.phone || 'N/A'}
+                            {order?.seller?.phone || 'N/A'}
                           </p>
                         </div>
                       </div>
@@ -215,7 +215,9 @@ export default function Id({ params }: Props) {
                           <p className="tit-8">Total Amount</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7">{formatDecimalPrice(order?.total)||'N/A'}</p>
+                          <p className="tit-7">
+                            {formatDecimalPrice(order?.total) || 'N/A'}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -316,6 +318,28 @@ export default function Id({ params }: Props) {
                     Click here to View
                   </Link>
                 </p>
+              </div>
+            )}
+            {order?.shippingDetails && (
+              <div className="  mb-3">
+                <div className="row">
+                  <div className="d-flex align-items-center">
+                    <h5 className="mb-0">
+                      Tracking Link:{' '}
+                      <span>
+                        <a
+                          onClick={() => {
+                            router.push(`/app/orders/track-order/${orderId}`);
+                          }}
+                          className="fs-6 order-history-link"
+                          target="_black"
+                        >
+                          Click here to view
+                        </a>
+                      </span>
+                    </h5>
+                  </div>
+                </div>
               </div>
             )}
           </div>

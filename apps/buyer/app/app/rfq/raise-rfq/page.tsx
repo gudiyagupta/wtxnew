@@ -63,7 +63,7 @@ const RaiseRFQ = (props: any) => {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          {productData?.sellerPoId || 'N/A'}
+                          {productData?.sellerPoId || productData?.id || 'N/A'}
                         </p>
                       </div>
                     </div>

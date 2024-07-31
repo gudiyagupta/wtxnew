@@ -49,6 +49,8 @@ export default function Id({ params }: Props) {
   const [isCardMove, setCardMove] = useState(true);
   const [showNFTCard, setShowNFTCard] = useState(false);
   let toastId: any;
+  const [countdown, setCountdown] = useState(10);
+  const [showRedirectButton, setShowRedirectButton] = useState(false);
 
   const RfqId: any = params?.id;
   const [acceptRFQ] = useMutation(ACCEPT_RFQ);
@@ -206,14 +208,31 @@ export default function Id({ params }: Props) {
       if (data?.acceptRFQ?.success) {
         setCardMove(false);
         setShowNFTCard(true);
-        setTimeout(() => {
-          setShow(true);
-          toast.success(data?.acceptRFQ?.message);
-          setIsComponentVisible(false);
-          window.location.href = '/app/rfq';
-          refetchBankList();
-          setAcceptOpen(false);
-        }, 5000);
+        setCountdown(10);
+        const timer = setInterval(() => {
+          setCountdown((prevCountdown) => {
+            const newCountdown = prevCountdown - 1;
+            if (newCountdown <= 1) {
+              clearInterval(timer);
+              redirectToRFQ();
+            }
+            return newCountdown;
+          });
+        }, 1000);
+        // setTimeout(() => {
+        setShow(true);
+        toast.success(data?.acceptRFQ?.message);
+        setIsComponentVisible(false);
+        setShowRedirectButton(true); // Show the "Redirect Now" button
+        localStorage.setItem(
+          'raise-rfq-details',
+          JSON.stringify(OngoingInviteDetail)
+        );
+        router.push(`/app/rfq/raise-rfq`);
+        // window.location.href = '/app/rfq';
+        refetchBankList();
+        setAcceptOpen(false);
+        // }, 10000);
       } else {
         toast.error(data?.acceptRFQ?.message);
         setIsComponentVisible(false);
@@ -227,6 +246,58 @@ export default function Id({ params }: Props) {
     toast.dismiss(toastId);
     setTranferLoader(false);
   };
+
+  // const acceptRFQHandler = async (paymentId: any) => {
+  //   setLoading(true);
+  //   try {
+  //     const { data } = await acceptRFQ({
+  //       variables: {
+  //         input: {
+  //           quoteId: OngoingInviteDetail?.quoteId,
+  //           rfqType: 'Invited',
+  //           rfqId: RfqId,
+  //           paymentId,
+  //         },
+  //       },
+  //     });
+  //     if (data?.acceptRFQ?.success) {
+  //       setShowNFTCard(true);
+  //       setCountdown(10); // Start countdown from 10
+  //       const timer = setInterval(() => {
+  //         setCountdown((prevCountdown) => {
+  //           if (prevCountdown <= 1) {
+  //             clearInterval(timer);
+  //             redirectToRFQ();
+  //           }
+  //           return prevCountdown - 1;
+  //         });
+  //       }, 5000);
+  //       toast.success(data?.acceptRFQ?.message);
+  //       setShowRedirectButton(true); // Show the "Redirect Now" button
+  //       setIsComponentVisible(false);
+  //       localStorage.setItem(
+  //         'raise-rfq-details',
+  //         JSON.stringify(OngoingInviteDetail)
+  //       );
+  //     } else {
+  //       toast.error(data?.acceptRFQ?.message);
+  //       setIsComponentVisible(false);
+  //     }
+  //     setLoading(false);
+  //   } catch (err: any) {
+  //     console.log(err);
+  //     toast.error(err.message);
+  //     setLoading(false);
+  //   }
+  //   toast.dismiss(toastId.current);
+  //   setTranferLoader(false);
+  // };
+
+  const redirectToRFQ = () => {
+    router.push(`/app/rfq/raise-rfq`);
+    setShowRedirectButton(false);
+  };
+
   const MarkQuoteUnread = async (QuoteDataId: any) => {
     try {
       const { data } = await markQuoteUnread({
@@ -892,6 +963,9 @@ export default function Id({ params }: Props) {
         <MovingCard
           OngoingInviteDetail={OngoingInviteDetail}
           isCardMove={isCardMove}
+          countdown={countdown}
+          showRedirectButton={showRedirectButton}
+          redirectToRFQ={redirectToRFQ}
           showNFTCard={showNFTCard}
         />
       )}
