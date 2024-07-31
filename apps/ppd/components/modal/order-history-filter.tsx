@@ -52,6 +52,8 @@ const validationSchema = Yup.object()
 
 const Filters = (props: any) => {
   const status_array = [
+    { name: 'Payment Initiated', value: 'PAYMENT_INITIATED' },
+    { name: 'Payment Failed', value: 'PAYMENT_FAILED' },
     { name: 'Open', value: 'OPEN' },
     { name: 'Ready for Pickup (Seller)', value: 'READY_FOR_PICKUP_SELLER' },
     { name: 'In Transit (PPD)', value: 'IN_TRANSIT_PPD' },

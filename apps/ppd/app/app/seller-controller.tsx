@@ -16,7 +16,6 @@ import {
 import { useMutation, useQuery } from '@apollo/client';
 import moment from 'moment';
 import { MARK_AS_READ_MUTATION } from 'apps/ppd/graphql/mutation/query';
-import FcmTokenComp from 'apps/ppd/components/firebaseForeground/firebaseForeground';
 
 const SellerController = () => {
   const [seller, setSeller] = useState<any>({});
@@ -126,7 +125,6 @@ const SellerController = () => {
   
   return (
     <div>
-      <FcmTokenComp />
       <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
         {/* <p className='mt-3'>Welcome, {user?.name}</p> */}
         <li className="dropdown ms-4">

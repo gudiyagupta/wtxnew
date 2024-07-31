@@ -1,7 +1,4 @@
 "use client"
-
-import { Auth, API } from 'aws-amplify';
-import { GraphQLQuery } from '@aws-amplify/api';
 import { useMutation } from '@apollo/client';
 import headerData from '../../data/header.json';
 import {useEffect,useState} from "react"
@@ -16,36 +13,6 @@ export function PublicHeader() {
     errorPolicy: 'all',
   })
   const [show,setShow] = useState(false)
-  const [cognitoData,setCognitoData] = useState<any>({})
-
-//   useEffect(() => {
-//     Auth.currentAuthenticatedUser().then(async (user: any) => {
-//         const sellers: any = await API.graphql<GraphQLQuery<any>>({
-//             query: sellerUsersByUserId,
-//             variables: {
-//                 userId: user.attributes.sub
-//             }
-//         })
-//         if (sellers.data?.sellerUsersByUserId?.items?.length > 0) {
-//             localStorage.setItem('sellers', JSON.stringify(sellers.data?.sellerUsersByUserId?.items))
-//             localStorage.setItem('seller', JSON.stringify(sellers?.data?.sellerUsersByUserId?.items[0]))
-//           if (sellers.data?.sellerUsersByUserId?.items.some((data: any) => data?.seller?.verified && data?.seller?.active)){
-//             // window.location.href = '/app/dashboard';
-//             setShow(true)
-//           }else{
-//             // window.location.href = '/account-pending'
-//             setShow(false)
-//           }
-//         } else {
-//             localStorage.setItem('sellers', JSON.stringify([]))
-//             localStorage.setItem('seller', JSON.stringify({}))
-//             setShow(false)
-//             // window.location.href = '/onboarding';
-//         }
-//     }).catch((error: any) => {
-//         console.error('error', error)
-//     })
-// }, [])
 
   async function checkAuth() {
     try {

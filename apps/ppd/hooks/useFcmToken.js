@@ -24,6 +24,8 @@ const useFcmToken = () => {
 
   useEffect(() => {
     const retrieveToken = async () => {
+      const UUID = create_UUID()
+      localStorage.setItem("FcmTokenId",UUID)
       try {
         if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
           const messaging = getMessaging(firebaseApp);
@@ -36,6 +38,7 @@ const useFcmToken = () => {
             const currentToken = await getToken(messaging, {
               vapidKey: FIREBASR_VAPID_KEY, // Replace with your Firebase project's VAPID key
             });
+            const id = localStorage.getItem("FcmTokenId")
             const { data } = await createPushNotification({
               variables: {
                 input: {
@@ -43,7 +46,7 @@ const useFcmToken = () => {
                   "type": 'WEB',
                   "token": currentToken,
                   "app": 'PPD',
-                  "id": create_UUID()
+                  "id": id,
                 }
               },
             });
