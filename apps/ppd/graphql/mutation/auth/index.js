@@ -88,6 +88,14 @@ export const LOGIN_USER = gql`
 }
 `;
 
+export const LOGOUTFCMTOEKN = gql`
+mutation DeleteUserDevice($deleteUserDeviceId: String!) {
+  deleteUserDevice(id: $deleteUserDeviceId) {
+    success
+    message
+  }
+}
+`
 export const LOGOUT_USER = gql`
   mutation sellerLogout($token: String!) {
     sellerLogout(token: $token) {

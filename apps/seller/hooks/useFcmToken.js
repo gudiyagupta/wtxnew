@@ -2,9 +2,9 @@
 import { useEffect, useState } from 'react';
 import { getMessaging, getToken } from 'firebase/messaging';
 import { useMutation } from '@apollo/client';
-import firebaseApp from '../firebase';
 import { CREATE_PUSH_NOTIFICATION } from '../graphql/mutation/notifications';
 import { FIREBASR_VAPID_KEY } from '../constants/env';
+import { firebaseApp } from '../firebase';
 
 const useFcmToken = () => {
   const [token, setToken] = useState('');

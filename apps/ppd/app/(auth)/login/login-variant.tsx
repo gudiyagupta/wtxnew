@@ -11,12 +11,14 @@ import { useMutation, useQuery } from '@apollo/client';
 import OtpPage from '../../../components/modal/otp';
 import { LOGIN_USER, SEND_OTP } from '../../../graphql/mutation/auth';
 import validationSchema from '../../../validations/loginValidation';
-import { auth, provider, appleProvider} from '../../../firebase';
+import { auth, provider, appleProvider } from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
 import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
+import FcmTokenComp from 'apps/ppd/components/firebaseForeground/firebaseForeground';
 
 export default function RegisterControl() {
   const router = useRouter();
+  const [fcmCalled, setFCMCalled] = useState(false);
   const [sendOtp] = useMutation(SEND_OTP, {
     errorPolicy: 'all',
   });
@@ -33,41 +35,38 @@ export default function RegisterControl() {
     email: '',
     password: '',
   });
-  const [accessToken, setAccessToken] = useState("")
-  const {data} = useQuery(VERIFY_SOCIAL_LOGIN, {
+  const [accessToken, setAccessToken] = useState('');
+  const { data } = useQuery(VERIFY_SOCIAL_LOGIN, {
     variables: {
-      token: accessToken
+      token: accessToken,
     },
     errorPolicy: 'all',
   });
 
-  const verifySignInWithSocials = async() => {
-    try{
-      if (!data?.verifySocialLogin?.success){
-          toast.error(data?.verifySocialLogin?.message);
+  const verifySignInWithSocials = async () => {
+    try {
+      if (!data?.verifySocialLogin?.success) {
+        toast.error(data?.verifySocialLogin?.message);
+      } else {
+        toast.success('Logged in Successfully');
+        localStorage.setItem('accessToken', accessToken);
+        localStorage.setItem('idToken', accessToken);
+        localStorage.setItem('refreshToken', accessToken);
+        if (data?.verifySocialLogin?.onboardedStatus === 'false')
+          router.push('/onboarding');
+        else router.push('/app/dashboard');
       }
-        else {
-          toast.success("Logged in Successfully");
-          localStorage.setItem("accessToken", accessToken )
-          localStorage.setItem("idToken", accessToken)
-          localStorage.setItem("refreshToken", accessToken)
-          if(data?.verifySocialLogin?.onboardedStatus === "false")
-            router.push('/onboarding')
-          else
-          router.push('/app/dashboard')
-        }
-      setAccessToken("")
-    }catch(err){
-      console.log("err", err);
-  
+      setAccessToken('');
+    } catch (err) {
+      console.log('err', err);
     }
-  }
-  
+  };
+
   useEffect(() => {
-    if(data?.verifySocialLogin?.success && accessToken.length){
-      verifySignInWithSocials()
+    if (data?.verifySocialLogin?.success && accessToken.length) {
+      verifySignInWithSocials();
     }
-  }, [data])
+  }, [data]);
 
   const validateAuth = () => {
     const loggedIn = localStorage.getItem('accessToken');
@@ -100,7 +99,7 @@ export default function RegisterControl() {
         },
       },
     });
-    debugger
+    debugger;
     if (!data?.resendOtp?.success) toast.error(data?.resendOtp?.message);
     else {
       toast.success('Otp sent succesfully!');
@@ -124,14 +123,16 @@ export default function RegisterControl() {
         },
       });
       if (data?.ppdSignin?.success) {
+        setFCMCalled(true);
         toast.success('Logged in Successfully');
         localStorage.setItem('userId', data?.ppdSignin?.userId);
         localStorage.setItem('accessToken', data?.ppdSignin?.accessToken);
         localStorage.setItem('idToken', data?.ppdSignin?.idToken);
         localStorage.setItem('refreshToken', data?.ppdSignin?.refreshToken);
-        if (data?.ppdSignin?.onboardedStatus)
-          router.push('/app/dashboard')
-          else  router.push('/onboarding');
+
+        if (data?.ppdSignin?.onboardedStatus) {
+          router.push('/app/dashboard');
+        } else router.push('/onboarding');
         setLoading(false);
       } else {
         if (data?.ppdSignin?.isEmailVerified === false) {
@@ -153,6 +154,7 @@ export default function RegisterControl() {
         className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"
         style={{ margin: '40px 20px' }}
       >
+        {fcmCalled && <FcmTokenComp />}
         {!showVerification ? (
           <div className="col-lg-11 mx-auto bac">
             <div className="d-flex justify-content-center mb-4 mt-6">
@@ -264,17 +266,17 @@ export default function RegisterControl() {
                     <button
                       // disabled={loading}
                       onClick={(e) => {
-                        try{
+                        try {
                           e.preventDefault();
-                          signInWithPopup(auth, provider).then((data:any) =>{
-                            setAccessToken(data.user.accessToken)
-                            // console.log("data from firebase", data);
-                            // verifySignInWithSocials(data);
-
-                          }).catch(err => console.log("err", err))
-                        }
-                        catch(err){
-                          console.log("err", err);
+                          signInWithPopup(auth, provider)
+                            .then((data: any) => {
+                              setAccessToken(data.user.accessToken);
+                              // console.log("data from firebase", data);
+                              // verifySignInWithSocials(data);
+                            })
+                            .catch((err) => console.log('err', err));
+                        } catch (err) {
+                          console.log('err', err);
                         }
                       }}
                       className="btn-custom1 mb-2 mt-4"
@@ -289,16 +291,18 @@ export default function RegisterControl() {
                     <button
                       // disabled={loading}
                       onClick={(e) => {
-                        try{
+                        try {
                           e.preventDefault();
-                          signInWithPopup(auth, appleProvider).then((data:any) =>{
-                            setAccessToken(data.user.accessToken)
-                          }).catch(error => {
-                            console.log(error.message);
-                          });
-                        }
-                        catch(err){
-                          console.log("err", err);
+                          signInWithPopup(auth, appleProvider)
+                            .then((data: any) => {
+                              setAccessToken(data.user.accessToken);
+                              
+                            })
+                            .catch((error) => {
+                              console.log(error.message);
+                            });
+                        } catch (err) {
+                          console.log('err', err);
                         }
                       }}
                       className="btn-custom1 mb-2 mt-4"
