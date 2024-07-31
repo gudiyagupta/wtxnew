@@ -402,7 +402,7 @@ const ProfileControl = () => {
                             ,{' '}
                             {
                               data?.getUser?.data?.registrationInformation
-                                ?.zipCode
+                                ?.zipcode
                             }
                           </p>
                         </div>

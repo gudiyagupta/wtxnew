@@ -296,8 +296,6 @@ const AddNewDriverControl = (props: any) => {
   };
   // Get list of countries and states
   useEffect(() => {
-   
-
     fetchData();
     setAllVehicles(getDriveData?.VehicleType);
     const new_licence = getDriveData?.license?.map((item: any, idx: number) => {
