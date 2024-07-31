@@ -4,13 +4,18 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 
-import { GET_PROFILE_INFO, READ_NOTIFICATION } from '../../graphql/queries';
+import {
+  GET_PROFILE_INFO,
+  LOGOUTFCMTOEKN,
+  READ_NOTIFICATION,
+} from '../../graphql/queries';
 import messageIcon from '../../assets/Message.png';
 import notification from '../../assets/notification.png';
 import { GET_NOTIFICATIONS } from '../../graphql/queries/index';
 import { GET_MSG_UNREAD_COUNT } from 'apps/ppd/graphql/queries';
 import moment from 'moment';
 import toast from 'react-hot-toast';
+// import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 
 const SellerController = () => {
   const router = useRouter();
@@ -20,6 +25,7 @@ const SellerController = () => {
     GET_NOTIFICATIONS,
     { fetchPolicy: 'network-only' }
   );
+  const [deleteUserDevice] = useMutation(LOGOUTFCMTOEKN);
   const [markNotificationAsRead] = useMutation(READ_NOTIFICATION);
 
   const [unreadCount, setUnreadCount] = useState(0);
@@ -75,15 +81,24 @@ const SellerController = () => {
   }, []);
   console.log('list', list);
   console.log('CountNumber', CountNumber);
-
   const handleLogout = async () => {
-    localStorage.clear();
-    // await Auth.signOut();
-    window.location.href = '/login';
+    const id = localStorage.getItem('FcmTokenId');
+    const data = await deleteUserDevice({
+      variables: {
+        deleteUserDeviceId: id,
+      },
+    });
+
+    console.log('data', data);
+    if (data) {
+      // Auth.signOut()
+      window.localStorage.clear();
+      window.location.href = '/login';
+    }
   };
   const MarkNotificationRead = async (
     AllRead: any,
-    indexId: any,
+    indexId?: any,
     read?: boolean,
     typeId?: any,
     type?: any
@@ -100,12 +115,11 @@ const SellerController = () => {
         : '';
       return; // Exit the function to avoid making the API call
     }
+    console.log('indexedId', indexId);
     try {
       const { data } = await markNotificationAsRead({
         variables: {
-          input: {
-            index: AllRead ? undefined : indexId,
-          },
+          index: AllRead === 'allread' ? undefined : indexId,
         },
       });
       if (data?.markNotificationAsRead?.success) {
@@ -129,6 +143,7 @@ const SellerController = () => {
 
   return (
     <div>
+      {/* <FcmTokenComp /> */}
       <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
         <li className="dropdown ms-4">
           <a
@@ -162,12 +177,12 @@ const SellerController = () => {
               overflowY: 'scroll',
             }}
           >
-            {CountNumber > 0 ? (
+            {list?.length > 0 ? (
               <div className="border-top px-2 py-1">
                 <div className="p-2 d-flex align-items-center justify-content-between">
                   <h2 className="header-main-2">Notifications</h2>
                   <div
-                    onClick={() => MarkNotificationRead(true, undefined)}
+                    onClick={() => MarkNotificationRead('allread')}
                     className="cursor-pointer "
                   >
                     <span>
@@ -188,7 +203,7 @@ const SellerController = () => {
                       className="d-flex w-100"
                       onClick={() =>
                         MarkNotificationRead(
-                          false,
+                          'read',
                           item?.index,
                           item?.read,
                           item?.typeId,
