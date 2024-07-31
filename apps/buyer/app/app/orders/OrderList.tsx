@@ -90,6 +90,10 @@ const OrderList = () => {
 
   const getOrderStatus = (value: any) => {
     switch (value) {
+      case 'PAYMENT_INITIATED':
+        return { name: 'Payment Initiated', class: 'status_open' };
+        case 'PAYMENT_FAILED':
+          return { name: 'Payment Failed', class: 'status_open' };
       case 'OPEN':
         return { name: 'Open', class: 'status_open' };
       case 'READY_FOR_PICKUP_SELLER':
