@@ -279,3 +279,17 @@ export const QR_SCAN_CONFIRM_DELIVERY = gql`
     }
   }
 `;
+
+export const CREATE_PUSH_NOTIFICATION=gql`
+mutation CreateUserDevice($input: CreateUserDeviceInput!) {
+  createUserDevice(input: $input) {
+    data {
+      type
+      token
+      userId
+    }
+    message
+    success
+  }
+}
+`

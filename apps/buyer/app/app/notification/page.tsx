@@ -15,7 +15,7 @@ const Notification = () => {
   const CountNumber = Number(data?.listNotifications?.unreadCount);
   const MarkNotificationRead = async (
     AllRead: any,
-    indexId: any,
+    indexId?: any,
     read?: boolean,
     typeId?: any,
     type?: any
@@ -32,12 +32,11 @@ const Notification = () => {
         : '';
       return; // Exit the function to avoid making the API call
     }
+    console.log('indexedId', indexId);
     try {
       const { data } = await markNotificationAsRead({
         variables: {
-          input: {
-            index: AllRead ? undefined : indexId,
-          },
+          index: AllRead === 'allread' ? undefined : indexId,
         },
       });
       if (data?.markNotificationAsRead?.success) {
@@ -50,7 +49,6 @@ const Notification = () => {
           : type === 'ORDER'
           ? router.push(`app/orders/track-order/${typeId}`)
           : '';
-        refetch();
       } else {
         toast.error(data?.markQuoteUnread?.message);
       }
@@ -67,7 +65,8 @@ const Notification = () => {
             <h2 className="header-main-2">Notifications</h2>
             {CountNumber > 0 && (
               <div
-                onClick={() => MarkNotificationRead(true, undefined)}
+              onClick={() => MarkNotificationRead('allread')}
+               
                 className="cursor-pointer "
               >
                 <span>
@@ -80,7 +79,7 @@ const Notification = () => {
               </div>
             )}
           </div>
-          {CountNumber > 0 ? (
+          {list?.length  > 0 ? (
             <>
               {list?.map((item: any) => (
                 <div
@@ -91,7 +90,7 @@ const Notification = () => {
                     className="d-flex w-100"
                     onClick={() =>
                       MarkNotificationRead(
-                        false,
+                        'read',
                         item?.index,
                         item?.read,
                         item?.typeId,
