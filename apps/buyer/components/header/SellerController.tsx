@@ -4,7 +4,12 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 
-import { GET_NOTIFICATIONS, GET_PROFILE_INFO, LOGOUTFCMTOEKN, READ_NOTIFICATION } from '../../graphql/queries';
+import {
+  GET_NOTIFICATIONS,
+  GET_PROFILE_INFO,
+  LOGOUTFCMTOEKN,
+  READ_NOTIFICATION,
+} from '../../graphql/queries';
 import messageIcon from '../../assets/Message.png';
 import notification from '../../assets/notification.png';
 import { GET_MSG_UNREAD_COUNT } from 'apps/ppd/graphql/queries';
@@ -25,7 +30,6 @@ const SellerController = () => {
   const { data, refetch } = useQuery(GET_MSG_UNREAD_COUNT, {
     fetchPolicy: 'network-only',
   });
-
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -73,15 +77,14 @@ const SellerController = () => {
   useEffect(() => {
     getBuyerID();
   }, []);
-  const [profileName, setProfileName] = useState("")
+  const [profileName, setProfileName] = useState('');
 
   useEffect(() => {
     if (buyerData) {
       localStorage.setItem('profile', JSON.stringify(buyerData));
-      setProfileName(buyerData?.fullName)
+      setProfileName(buyerData?.fullName);
     }
   }, [buyerData]);
-
 
   useEffect(() => {
     getBuyerID();
@@ -118,6 +121,8 @@ const SellerController = () => {
         ? router.push('app/transactions')
         : type === 'ORDER'
         ? router.push(`app/orders/track-order/${typeId}`)
+        : type === 'QUOTE'
+        ? router.push('app/rfq')
         : '';
       return; // Exit the function to avoid making the API call
     }
@@ -137,6 +142,8 @@ const SellerController = () => {
           ? router.push('app/transactions')
           : type === 'ORDER'
           ? router.push(`app/orders/track-order/${typeId}`)
+          : type === 'QUOTE'
+          ? router.push('app/rfq')
           : '';
       } else {
         toast.error(data?.markQuoteUnread?.message);

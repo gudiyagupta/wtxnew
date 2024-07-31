@@ -29,6 +29,8 @@ const Notification = () => {
         ? router.push('app/transactions')
         : type === 'ORDER'
         ? router.push(`app/orders/track-order/${typeId}`)
+        : type === 'QUOTE'
+        ? router.push('app/rfq')
         : '';
       return; // Exit the function to avoid making the API call
     }
