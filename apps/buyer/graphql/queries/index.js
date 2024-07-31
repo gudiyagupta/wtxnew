@@ -1907,7 +1907,6 @@ export const GET_UNREAD_COUNT = gql`
       total
     }
   }
-}
 `
 export const LOGOUTFCMTOEKN = gql`
 mutation DeleteUserDevice($deleteUserDeviceId: String!) {
