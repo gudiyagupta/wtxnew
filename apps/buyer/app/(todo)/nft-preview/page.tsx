@@ -41,7 +41,7 @@ function NftCardPreview(props: any) {
             flipSpeedBackToFront={3}
           >
             <div
-              className="nft-card cursor-pointer"
+              className="nft-card cursor-pointer nft-card-order"
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -109,7 +109,7 @@ function NftCardPreview(props: any) {
               </div>
             </div>
             <div
-              className="nft-card cursor-pointer"
+              className="nft-card cursor-pointer nft-card-order"
               onClick={() => setIsFlipped(!isFlipped)}
             >
               <div className="inner-nft-card">

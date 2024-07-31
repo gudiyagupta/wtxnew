@@ -1545,15 +1545,15 @@ input:disabled {
   word-break: break-word;
   width: 340px;
   height: 520px;
-  /* position: absolute; */
-  /* top: 30%; */
-  /* left: 42%; */
+  position: absolute;
+  top: 30%;
+  left: 42%;
   border-radius: 24px;
   background-repeat: no-repeat !important;
   background-size: 100% 100% !important;
   /* opacity: 0px; */
   /* border: 2px solid linear-gradient(207.44deg, #00ff00 1.94%, #ffe400 99.05%) !important; */
-  position: relative;
+  /* position: relative; */
   background: url('../assets/nft-front.png');
   display: flex;
   align-items: center;
@@ -1565,6 +1565,12 @@ input:disabled {
   /* overflow: hidden; */
   /* To ensure the pseudo-element is properly clipped */
   /* border-image-source: ; */
+}
+
+.nft-card-order {
+  position: relative !important;
+  left: unset !important;
+  top: unset !important;
 }
 
 .nft-product-card {
