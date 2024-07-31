@@ -1,14 +1,14 @@
 'use client';
-
+import { useState } from 'react';
 import moment from 'moment';
 import Image from 'next/image';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import ReactCardFlip from 'react-card-flip';
+
 import Logo from '../../../assets/wtx-logo.png';
 import QR from '../../../assets/qr.png';
-import { useRouter } from 'next/navigation';
 
-function NftCardPreview(props: any) {
+const NftCardPreview = (props: any)=> {
   const router = useRouter();
 
   const [isFlipped, setIsFlipped] = useState(false);
@@ -158,8 +158,8 @@ function NftCardPreview(props: any) {
                     <button
                       className="animate-button"
                       disabled={
-                        order.orderStatus === 'OPEN' ||
-                        order.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                        order?.orderStatus === 'OPEN' ||
+                        order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
                       }
                       onClick={() => {
                         router.push(`/app/orders/track-order/${order?.id}`);
@@ -173,8 +173,8 @@ function NftCardPreview(props: any) {
                       <button
                         className="animate-button"
                         disabled={
-                          order.orderStatus === 'OPEN' ||
-                          order.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                          order?.orderStatus === 'OPEN' ||
+                          order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
                         }
                         onClick={() => {
                           router.push(`/app/orders/track-order/${order?.id}`);
