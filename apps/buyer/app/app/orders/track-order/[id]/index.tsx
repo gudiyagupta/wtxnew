@@ -13,6 +13,15 @@ interface TemperatureData {
   timeStamp: string;
   alert: boolean;
 }
+interface TemperatureRecord {
+  timeStamp: string;
+  temp: number;
+  alert: boolean;
+}
+
+interface TrackOrderDetail {
+  liveTemperature?: TemperatureRecord[];
+}
 
 // Create a linear gradient for the line color
 
@@ -163,6 +172,23 @@ const TrackOrder = () => {
         return;
     }
   };
+  const truncateToMinute = (timestamp: string): string => {
+    return moment(timestamp)?.startOf('minute')?.toISOString();
+  };
+
+  // Filter out records with duplicate timestamps based on minute precision
+  const uniqueRecords: TemperatureRecord[] = TrackOrderDetail?.liveTemperature
+    ? TrackOrderDetail?.liveTemperature?.reduce((acc: TemperatureRecord[], current: TemperatureRecord) => {
+        const truncatedCurrent = truncateToMinute(current?.timeStamp);
+        const exists = acc?.some(item => truncateToMinute(item?.timeStamp) === truncatedCurrent);
+        if (!exists) {
+          return [...acc, current];
+        }
+        return acc;
+      }, [])
+    : [];
+
+  console.log("uniqueRecords",uniqueRecords)
   const SetAlertHandler = async () => {
     setisloading(true);
     try {
@@ -394,12 +420,13 @@ const TrackOrder = () => {
                     </thead>
 
                     <tbody>
-                      {TrackOrderDetail?.liveTemperature?.length > 0 ? (
-                        TrackOrderDetail?.liveTemperature?.map(
+                      {uniqueRecords?.length > 0 ? (
+                        uniqueRecords?.map(
                           (product: any, idx: number) => {
                             return (
                               <tr key={idx} className="cursor-pointer">
                                 <td>
+                                
                                 {moment(product?.timeStamp)?.format('MM/DD/YY HH mm')}
                                  
                                 </td>
