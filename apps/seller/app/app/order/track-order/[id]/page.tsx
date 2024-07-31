@@ -12,16 +12,26 @@ import infoIcon from '../../../../../assets/info-temp-icon.png';
 
 import Chart from 'chart.js/auto';
 import { CategoryScale } from 'chart.js';
+import moment from 'moment';
 import Stepper from 'apps/buyer/components/stepper/stepper';
 import { GET_TRACK_ORDER_DETAILS } from 'apps/seller/graphql/queries/order';
 import { formatDate } from 'apps/seller/utils/functions';
 
-import './index.css'
+import './index.css';
 
 interface TemperatureData {
   temp: string; // Assuming temp is in string format like '35.09 °C'
   timeStamp: string;
   alert: boolean;
+}
+interface TemperatureRecord {
+  timeStamp: string;
+  temp: number;
+  alert: boolean;
+}
+
+interface TrackOrderDetail {
+  liveTemperature?: TemperatureRecord[];
 }
 
 const TrackOrder = () => {
@@ -39,7 +49,7 @@ const TrackOrder = () => {
     variables: {
       orderId: id,
     },
-    skip:!id
+    skip: !id,
   });
 
   const TrackOrderDetail = trackData?.getOrderTracking?.data;
@@ -78,6 +88,7 @@ const TrackOrder = () => {
   if (loadError) {
     return <div>Error loading maps</div>;
   }
+
   useEffect(() => {
     if (TrackOrderDetail?.liveLocation?.length) {
       setlatitude(
@@ -162,6 +173,27 @@ const TrackOrder = () => {
     }
   };
   
+  const truncateToMinute = (timestamp: string): string => {
+    return moment(timestamp).startOf('minute').toISOString();
+  };
+
+  // Filter out records with duplicate timestamps based on minute precision
+  const uniqueRecords: TemperatureRecord[] = TrackOrderDetail?.liveTemperature
+    ? TrackOrderDetail.liveTemperature.reduce(
+        (acc: TemperatureRecord[], current: TemperatureRecord) => {
+          const truncatedCurrent = truncateToMinute(current.timeStamp);
+          const exists = acc.some(
+            (item) => truncateToMinute(item.timeStamp) === truncatedCurrent
+          );
+          if (!exists) {
+            return [...acc, current];
+          }
+          return acc;
+        },
+        []
+      )
+    : [];
+
   return (
     <Spinner show={loading || !isLoaded}>
       <div className="container mt-4 mb-4 track-order-detail bg-white">
@@ -186,7 +218,10 @@ const TrackOrder = () => {
               <p className="mb-1 purchase-title f-18">
                 Estimated Delivery:{' '}
                 {TrackOrderDetail?.estimatedDeliveryDate
-                  ? formatDate(TrackOrderDetail?.estimatedDeliveryDate,'MM/DD/YYYY')
+                  ? formatDate(
+                      TrackOrderDetail?.estimatedDeliveryDate,
+                      'MM/DD/YYYY'
+                    )
                   : 'N/A'}
               </p>
             </div>
@@ -206,21 +241,22 @@ const TrackOrder = () => {
                 <div className="ps-3 mt-4 mb-4">
                   <h3 className="purchase-title f-16">Real Time Location</h3>
                   {/* {TrackOrderDetail?.liveLocation?.length > 0 ? ( */}
-                    <GoogleMap
-                      mapContainerStyle={mapContainerStyle}
-                      zoom={5}
-                      center={{
-                        lat:
-                          +TrackOrderDetail?.liveLocation?.[
-                            TrackOrderDetail?.liveLocation?.length - 1
-                          ]?.lat || 72.2905715, // default latitude
-                        lng:
-                          +TrackOrderDetail?.liveLocation?.[
-                            TrackOrderDetail?.liveLocation?.length - 1
-                          ]?.lan || 80.6337262, // default longitude
-                      }}
-                    >
-                      { TrackOrderDetail?.liveLocation?.length && TrackOrderDetail?.liveLocation?.map(
+                  <GoogleMap
+                    mapContainerStyle={mapContainerStyle}
+                    zoom={5}
+                    center={{
+                      lat:
+                        +TrackOrderDetail?.liveLocation?.[
+                          TrackOrderDetail?.liveLocation?.length - 1
+                        ]?.lat || 72.2905715, // default latitude
+                      lng:
+                        +TrackOrderDetail?.liveLocation?.[
+                          TrackOrderDetail?.liveLocation?.length - 1
+                        ]?.lan || 80.6337262, // default longitude
+                    }}
+                  >
+                    {TrackOrderDetail?.liveLocation?.length &&
+                      TrackOrderDetail?.liveLocation?.map(
                         (marker: any, idx: number) => (
                           <Marker
                             key={idx}
@@ -231,7 +267,7 @@ const TrackOrder = () => {
                           />
                         )
                       )}
-                    </GoogleMap>
+                  </GoogleMap>
                   {/* ) : (
                     <div
                       className="d-flex align-items-center justify-content-center border"
@@ -306,13 +342,14 @@ const TrackOrder = () => {
                     </thead>
 
                     <tbody>
-                      {TrackOrderDetail?.liveTemperature?.length > 0 ? (
-                        TrackOrderDetail?.liveTemperature?.map(
+                      {uniqueRecords?.length > 0 ? (
+                        uniqueRecords?.map(
                           (product: any, idx: number) => {
                             return (
                               <tr key={idx} className="cursor-pointer">
                                 <td>
-                                  {formatDate(product?.timeStamp,
+                                  {formatDate(
+                                    product?.timeStamp,
                                     'MM/DD/YY, HH:mm'
                                   )}
                                 </td>
