@@ -1,0 +1,65 @@
+export interface Product {
+  productName: string;
+  id: string;
+}
+
+export interface Dimension {
+  length: string;
+  width: string;
+  height: string;
+  unit: string;
+}
+export interface Weight {
+  noOfboxes: string;
+  unit: string;
+}
+
+export interface Package {
+  id: number;
+  dimension: Dimension;
+  weight: Weight;
+  numberOfBoxes: string;
+}
+
+export interface RfqProps {
+  id: string;
+  productName: string;
+  createdAt: string;
+  quantity: string;
+  unit: string;
+  detailRequirements: string;
+  integrityTracker: boolean;
+}
+export interface businessAddressProps {
+  address_line1: string;
+  address_line2: string;
+  city: string;
+  country: string;
+  state: string;
+  postal_code: string;
+}
+
+export interface businessProps {
+  fullName: string;
+  name: string;
+  businessName: string;
+  createdAt: string;
+  phone: string;
+  businessType: string;
+}
+
+export interface attachmentProps {
+  name: string;
+  item: string;
+  url: string;
+  type: string;
+}
+
+export interface AddressUpdaterProps {
+  address1: any;
+  address2: any;
+  country: any;
+  state: any;
+  city: any;
+  pincode: any;
+}

@@ -162,7 +162,8 @@ const SellerController = () => {
               notificationData?.listNotifications &&
               notificationData?.listNotifications?.unreadCount > 0 && (
                 <span className="notification-count text-center d-flex align-items-center justify-content-center">
-                  {parseInt(notificationData?.listNotifications?.unreadCount)}
+                  {notificationData?.listNotifications?.unreadCount > 99 ? "99+" :  parseInt(notificationData?.listNotifications?.unreadCount)}
+                  
                 </span>
               )}
           </a>
