@@ -59,9 +59,9 @@ export default function RegisterControl() {
         localStorage.setItem('refreshToken', accessToken?.refreshToken);
         localStorage.setItem('userId', data?.verifySocialLogin?.userId);
         if (data?.verifySocialLogin?.onboardedStatus === 'false') {
-          window.location.href = '/onboarding';
+          router.push('/onboarding');
         } else {
-          window.location.href = '/app/dashboard';
+          router.push('/app/dashboard');
         }
       }
       setAccessToken({
@@ -133,8 +133,8 @@ export default function RegisterControl() {
         localStorage.setItem('refreshToken', data?.buyerSignin?.refreshToken);
         localStorage.setItem('userId', data?.buyerSignin?.userId);
         if (data?.buyerSignin?.onboardedStatus) {
-          window.location.href = '/';
-        } else window.location.href = '/onboarding';
+          router.push('/');
+        } else router.push('/onboarding');
         setLoading(false);
       } else {
         if (data?.buyerSignin?.message === 'User is not confirmed') {
@@ -150,6 +150,7 @@ export default function RegisterControl() {
       setLoading(false);
     }
   };
+console.log("fcmCalled",fcmCalled);
 
   return (
     <div className="col-12 col-md-12 col-xl-12 sign_up_container p-4">

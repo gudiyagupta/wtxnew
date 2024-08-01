@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 
 export default function FcmTokenComp() {
   const { fcmToken, notificationPermissionStatus } = useFcmToken();
-console.log("Token",fcmToken);
+console.log("Foreground Token",fcmToken);
   useEffect(() => {
     if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
       if (notificationPermissionStatus === 'granted') {
