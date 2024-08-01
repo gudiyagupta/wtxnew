@@ -834,7 +834,7 @@ const Message = () => {
                                         </p>
                                       </a>
                                     </li>
-                                    <li>
+                                    {/* <li>
                                       <a
                                         className="dropdown-item"
                                         onClick={() => deleteChatHandler()}
@@ -843,7 +843,7 @@ const Message = () => {
                                           Delete Chat
                                         </p>
                                       </a>
-                                    </li>
+                                    </li> */}
                                   </ul>
                                 </div>
                               </button>
@@ -872,7 +872,7 @@ const Message = () => {
                                   style={{ marginTop: '0px !important' }}
                                 >
                                   <div className="custom-select-dropdown w-25">
-                                    <select
+                                    {/* <select
                                       className="form-control selectpicker"
                                       name="unit"
                                       onChange={(e: any) => {
@@ -909,7 +909,7 @@ const Message = () => {
                                           updatedMessageList
                                         );
                                       }}
-                                      // value={values.unit}
+                                    
                                       required
                                     >
                                       <option value="">Date</option>
@@ -928,12 +928,12 @@ const Message = () => {
                                       <option value="Custom Date">
                                         Custom Date
                                       </option>
-                                    </select>
-                                    <img
+                                    </select> */}
+                                    {/* <img
                                       src={dropdown.src}
                                       className="dropdown-icon"
                                       alt="dropdown"
-                                    />
+                                    /> */}
                                   </div>
                                   {customSelected && (
                                     <>
@@ -948,7 +948,7 @@ const Message = () => {
                                             }
                                             placeholderText="From"
                                             autoComplete="off"
-                                            // maxDate={moment()?.toDate()}
+                                         
                                             name="startDate"
                                             icon={
                                               <img
@@ -962,7 +962,7 @@ const Message = () => {
                                                 const currentDateStart =
                                                   normalizeDate(new Date(e));
 
-                                                // Step 2: Create another date for comparison and normalize it
+                                           
                                                 const currentDateEnd =
                                                   normalizeDate(
                                                     new Date(endDate)
@@ -997,7 +997,7 @@ const Message = () => {
                                           />
                                         </label>
                                       </div>
-                                      <div className="p-0 w-20 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
+                                      {/* <div className="p-0 w-20 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
                                         <label className="w-100">
                                           <DatePicker
                                             showIcon
@@ -1052,10 +1052,10 @@ const Message = () => {
                                             }}
                                           />
                                         </label>
-                                      </div>
+                                      </div> */}
                                     </>
                                   )}
-                                  <button
+                                  {/* <button
                                     onClick={() => {
                                       setFilters({
                                         ...filters,
@@ -1082,8 +1082,8 @@ const Message = () => {
                                     }`}
                                   >
                                     Mentioned RFQ
-                                  </button>
-                                  <button
+                                  </button> */}
+                                  {/* <button
                                     onClick={() => {
                                       setFilters({
                                         ...filters,
@@ -1110,7 +1110,7 @@ const Message = () => {
                                     }`}
                                   >
                                     Mentioned PO
-                                  </button>
+                                  </button> */}
                                 </div>
                               )}
                               <div
