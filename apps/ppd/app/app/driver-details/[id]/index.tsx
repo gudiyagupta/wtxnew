@@ -35,6 +35,7 @@ const DriverDetails = (props: any) => {
     status: string;
     items: never[];
     features: never[];
+    isCurrent:any;
   }[] = [];
 
   const { id } = useParams();
@@ -138,6 +139,7 @@ const DriverDetails = (props: any) => {
           : item?.vehicleImages?.map((item: { url: any }) => item?.url),
       items: [],
       features: [],
+      isCurrent: item?.assignedDriverId
     };
     newArray.push(newItem);
   });
@@ -479,6 +481,8 @@ const DriverDetails = (props: any) => {
                             onView={() =>
                               router.push(`/app/rfq-details/applied-${item.id}`)
                             }
+                            vehicleId={id}
+                            isCurrent={item?.isCurrent}
                           />
                         ))}
                       </>
