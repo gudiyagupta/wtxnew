@@ -22,6 +22,13 @@ interface TemperatureData {
   timeStamp: string;
   alert: boolean;
 }
+interface TemperatureRecord {
+  timeStamp: string;
+  temp: number;
+  alert: boolean;
+}
+
+
 const TrackOrder = () => {
   Chart.register(CategoryScale);
   const router = useRouter();
@@ -163,39 +170,21 @@ const TrackOrder = () => {
         return;
     }
   };
-  const SetAlertHandler = async () => {
-    setisloading(true);
-    try {
-      if (Number(MinTemp) === 0 || Number(MaxTemp) === 0) {
-        toast.error('min and max temperature are mandatory');
-        return;
-      }
-
-      const { data } = await setAlert({
-        variables: {
-          input: {
-            maxTemp: Number(MaxTemp),
-            minTemp: Number(MinTemp),
-            orderId: id,
-          },
-        },
-      });
-
-      if (data?.setAlert?.success) {
-        toast.success(data?.setAlert?.message);
-        setTimeout(() => {
-          window.location.reload();
-        }, 300);
-      } else {
-        toast.error(data?.setAlert?.message);
-      }
-      setisloading(false);
-    } catch (err: any) {
-      console.log(err);
-      toast.error(err.message);
-      setisloading(false);
-    }
+  const truncateToMinute = (timestamp: string): string => {
+    return moment(timestamp)?.startOf('minute')?.toISOString();
   };
+
+  // Filter out records with duplicate timestamps based on minute precision
+  const uniqueRecords: TemperatureRecord[] = TrackOrderDetail?.liveTemperature
+    ? TrackOrderDetail?.liveTemperature?.reduce((acc: TemperatureRecord[], current: TemperatureRecord) => {
+        const truncatedCurrent = truncateToMinute(current?.timeStamp);
+        const exists = acc?.some(item => truncateToMinute(item?.timeStamp) === truncatedCurrent);
+        if (!exists) {
+          return [...acc, current];
+        }
+        return acc;
+      }, [])
+    : [];
   return (
     <Spinner show={loading || !isLoaded}>
       <div className="container mt-4 mb-4 track-order-detail bg-white">
@@ -343,8 +332,8 @@ const TrackOrder = () => {
                     </thead>
 
                     <tbody>
-                      {TrackOrderDetail?.liveTemperature?.length > 0 ? (
-                        TrackOrderDetail?.liveTemperature?.map(
+                      {uniqueRecords?.length > 0 ? (
+                        uniqueRecords?.map(
                           (product: any, idx: number) => {
                             return (
                               <tr key={idx} className="cursor-pointer">

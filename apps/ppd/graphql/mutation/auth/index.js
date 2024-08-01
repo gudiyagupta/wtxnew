@@ -63,9 +63,17 @@ export const FORGOT_PASSWORD = gql`
 export const VERIFY_OTP = gql`
   mutation signupOtpVerify($input: OtpVerifyInputs!) {
     signupOtpVerify(input: $input) {
-      success
-      message
-      errors
+       success
+    message
+    errors
+    accessToken
+    idToken
+    refreshToken
+    onboardedStatus
+    userType
+    userId
+    isEmailVerified
+    email
     }
   }
 `;

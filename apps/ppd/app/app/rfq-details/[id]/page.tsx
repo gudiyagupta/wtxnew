@@ -34,7 +34,7 @@ const RFQDetails = (props: any) => {
   const [overAllPrice, setOverallPrice] = useState<any>(0);
   const [estimateTime, setEstimateTime] = useState<any>(0);
   const [overAllPriceOpenRFQ, setOverallPriceOpenRFQ] = useState<any>(0);
-  const [estimateTimeOpenRFQ, setEstimateTimeOpenRFQ] = useState<any>(0);
+  const [estimateTimeOpenRFQ, setEstimateTimeOpenRFQ] = useState<any>('');
   const [UpdatedEstimateTime, setUpdatedEstimateTime] = useState<any>(0);
   const [UpdateAdditionalData, setUpdateAdditionalData] = useState<any>(0);
   const [negotiation, setNegotiation] = useState<boolean>(true);
@@ -172,13 +172,12 @@ const RFQDetails = (props: any) => {
           ? data?.getRfqViewDetail?.data?.estimatedDeliveryTime[0]
           : ''
       );
-      setNegotiation(data?.getRfqViewDetail?.data?.furtherNegotiationPossible);
+      setNegotiation(data?.getRfqViewDetail?.data?.furtherNegotiationPossible === null ? true : data?.getRfqViewDetail?.data?.furtherNegotiationPossible);
       setUpdateAdditionalData(
         data?.getRfqViewDetail?.data?.quoteAdditionalNotes
       );
     }
   }, [data]);
-  // console.log("negotiation",negotiation);
   
   return (
     <div className="table-tabs rounded rf-det-container">
@@ -817,7 +816,7 @@ const RFQDetails = (props: any) => {
                           className="form-control form-control-input"
                           id="exampleFormControlInput1"
                           onChange={(e) =>
-                            setOverallPriceOpenRFQ(e.target.value)
+                              setOverallPriceOpenRFQ(e.target.value)
                           }
                         />
                       </div>
@@ -860,6 +859,7 @@ const RFQDetails = (props: any) => {
                           type="number"
                           className="form-control form-control-input"
                           id="exampleFormControlInput1"
+                          value={estimateTimeOpenRFQ}
                           onChange={(e) => {
                             if (e?.target?.value?.length <= 3) {
                               setEstimateTimeOpenRFQ(e.target.value);
