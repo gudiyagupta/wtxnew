@@ -90,9 +90,14 @@ const AddNewVehicle = (props: any) => {
   });
   const [updateVehicle] = useMutation(UPDATE_VEHICLE_MUTATION, {
     errorPolicy: 'all',
-    onCompleted: () => {
-      toast.success('Vehicle updated succesfully');
-      window.location.href = '/app/vehicles';
+    onCompleted: (data) => {
+if(data?.updateVehicles?.success){
+  toast.success('Vehicle updated succesfully');
+  router.push('/app/vehicles');
+}else{
+  toast.error(data?.updateVehicles?.message);
+}
+     
     },
   });
   const handleUploadDocx = async (
