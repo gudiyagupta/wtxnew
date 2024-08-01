@@ -68,16 +68,26 @@ const DriverDetails = (props: any) => {
   ]);
   const [disableDriver] = useMutation(DISABLE_DRIVER_MUTATION, {
     errorPolicy: 'all',
-    onCompleted: () => {
-      toast.success('Driver disabled succesfully');
-      window.location.href="/app/drivers"
+    onCompleted: (data) => {
+      if(data?.disablePpdDriver?.success){
+        toast.success('Driver disabled succesfully');
+        window.location.href="/app/drivers"
+      }else{
+        toast.error(data?.disablePpdDriver?.message);
+      }
+     
     },
   });
   const [removeDriver] = useMutation(REMOVE_DRIVER_MUTATION, {
     errorPolicy: 'all',
-    onCompleted: () => {
-      toast.success('Driver removerd succesfully');
-      window.location.href="/app/drivers"
+    onCompleted: (data) => {
+      if(data?.removePpdDriver?.success){
+        toast.success('Driver removed succesfully');
+        window.location.href="/app/drivers"
+      }else{
+        toast.error(data?.removePpdDriver?.message);
+
+      }
     },
   });
   const { data: driverData, loading } = useQuery(GET_DRIVER_DETAILS, {
