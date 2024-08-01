@@ -84,14 +84,14 @@ const QRCodeModal = (props) => {
               style={{ width: 300 }}
             >
               <div
-                className="position-absolute"
-                style={{ right: '10px', top: '10px' }}
+                className="position-absolute cursor-pointer"
+                style={{ right: '10px', top: '10px' ,zIndex:999}}
               >
                 <img
                   src={CloseIcon.src}
                   alt="close"
                   className="cursor-pointer"
-                  onClick={props.onClose}
+                  onClick={()=>props.onClose()}
                 />
               </div>
 
