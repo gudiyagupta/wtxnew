@@ -1,8 +1,9 @@
 'use client'
+import { firebaseApp } from 'apps/buyer/firebase';
+import useFcmToken from 'apps/buyer/hooks/useFcmToken';
 import { getMessaging, onMessage } from 'firebase/messaging';
 import { useEffect } from 'react';
-import useFcmToken from 'apps/buyer/hooks/useFcmToken';
-import { firebaseApp } from 'apps/buyer/firebase';
+
 export default function FcmTokenComp() {
   const { fcmToken, notificationPermissionStatus } = useFcmToken();
 console.log("Token",fcmToken);
