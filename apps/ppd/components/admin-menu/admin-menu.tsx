@@ -15,7 +15,7 @@ export function AdminMenu() {
           items && items.map((item: any, index: number) => {
             return (
               <li className={`nav-item ${pathname === item?.href && 'menu-background rounded'}`} key={index} >
-                <Link className='nav-link' href={item.href}>
+                <Link className='nav-link' href={item.href} target={item?.name === 'Disputes' ? '_blank' : '_self'}>
                   <div className='d-flex align-items-center'>
                     <span className='nav-link-icon'>
                       <i className={`bi bi-${item.icon} ${pathname === item?.href && 'menu-active'}`} />

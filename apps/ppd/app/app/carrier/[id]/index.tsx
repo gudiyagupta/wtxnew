@@ -76,7 +76,7 @@ const Carrier = () => {
         requestOptions
       );
       const result = await response.json();
-      if (result) {
+      if (!result?.Error) {
         if (
           result?.rates?.length === 0 ||
           result?.rates?.[0]?.rate_id === null
@@ -84,7 +84,6 @@ const Carrier = () => {
           return toast.error('Rate is not available for this carrier.');
         }
         const FInalResult = [result, { order_id: id }];
-        console.log('finalresult', FInalResult);
         setLoading(false);
         window?.localStorage?.setItem(
           'ppdcarriedData',
@@ -92,6 +91,9 @@ const Carrier = () => {
         );
         toast.success('Shipment Created Successfully!');
         window.location.href = `/app/verify-details/${id}`;
+      }else{
+        toast.error(result?.Error?.errors[0]?.message);
+
       }
     } catch (error) {
       console.log('error', error);
@@ -138,9 +140,9 @@ const Carrier = () => {
                             item?.length > 6 ? 'row accordian-scroll' : 'row'
                           }
                         >
-                          {item?.map((Citem: any, i: any) => {
+                          
+                          {item?.filter((item:any) => item.rates > 0)?.map((Citem: any, i: any) => {
                             return (
-                              Citem?.rates > 0 && (
                                 <>
                                   <div
                                     key={i}
@@ -174,7 +176,6 @@ const Carrier = () => {
                                     </div>
                                   </div>
                                 </>
-                              )
                             );
                           })}
                         </div>

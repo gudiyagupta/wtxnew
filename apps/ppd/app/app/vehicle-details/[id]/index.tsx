@@ -72,6 +72,12 @@ const VehicleDetails = (props: any) => {
       toast.success('Updated vehicle status succesfully');
       window.location.href="/app/vehicles"
       }else{
+        setModalState({
+          open: false,
+          title: '',
+          msg: '',
+          type: '',
+        })
         toast.error(data?.discontinueVehicleById?.message);
       }
      

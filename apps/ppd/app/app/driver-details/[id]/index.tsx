@@ -73,6 +73,12 @@ const DriverDetails = (props: any) => {
         toast.success('Driver disabled succesfully');
         window.location.href="/app/drivers"
       }else{
+        setModalState({
+          open: false,
+          title: '',
+          msg: '',
+          type: '',
+        })
         toast.error(data?.disablePpdDriver?.message);
       }
      
@@ -85,6 +91,12 @@ const DriverDetails = (props: any) => {
         toast.success('Driver removed succesfully');
         window.location.href="/app/drivers"
       }else{
+        setModalState({
+          open: false,
+          title: '',
+          msg: '',
+          type: '',
+        })
         toast.error(data?.removePpdDriver?.message);
 
       }
