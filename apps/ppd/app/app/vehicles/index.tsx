@@ -84,17 +84,23 @@ const RFQ = () => {
   });
   const [discontinueVehicle] = useMutation(DISCONTINUE_VEHICLE_MUTATION, {
     errorPolicy: 'all',
-    onCompleted: () => {
-      setModalState({
-        open: false,
-        title: '',
-        msg: '',
-        type: '',
-        id:'',
-        status:'',
-      })
-      refetch()
-      toast.success('Updated vehicle status succesfully');
+    onCompleted: (data) => {
+      if(data?.discontinueVehicleById?.success){
+        setModalState({
+          open: false,
+          title: '',
+          msg: '',
+          type: '',
+          id:'',
+          status:'',
+        })
+        refetch()
+        toast.success('Updated vehicle status succesfully');
+      }else{
+        toast.error(data?.discontinueVehicleById?.message);
+
+      }
+    
     },
   });
 
