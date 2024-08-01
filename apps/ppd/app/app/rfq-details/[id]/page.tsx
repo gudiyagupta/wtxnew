@@ -178,7 +178,6 @@ const RFQDetails = (props: any) => {
       );
     }
   }, [data]);
-  console.log("negotiation",negotiation);
   
   return (
     <div className="table-tabs rounded rf-det-container">
