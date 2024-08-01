@@ -97,6 +97,14 @@ const RFQ = () => {
         refetch()
         toast.success('Updated vehicle status succesfully');
       }else{
+        setModalState({
+          open: false,
+          title: '',
+          msg: '',
+          type: '',
+          id:'',
+          status:'',
+        })
         toast.error(data?.discontinueVehicleById?.message);
 
       }
@@ -104,7 +112,6 @@ const RFQ = () => {
     },
   });
 
-  const [disContinueOpen, setDisContinueOpen] = useState(false);
   const handleDiscontinue=()=>{
     discontinueVehicle({variables:{input:{id:modalState.id,status: modalState.status === 'InActive' ? 'Active' : 'InActive'}}})
   }
