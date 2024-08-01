@@ -1,11 +1,12 @@
 'use client'
 import { getMessaging, onMessage } from 'firebase/messaging';
 import { useEffect } from 'react';
-import useFcmToken from 'apps/buyer/hooks/useFcmToken';
 import { firebaseApp } from 'apps/buyer/firebase';
+import useFcmToken from 'apps/buyer/hooks/useFcmToken';
+
 export default function FcmTokenComp() {
   const { fcmToken, notificationPermissionStatus } = useFcmToken();
-console.log("Token",fcmToken);
+console.log("Foreground Token",fcmToken);
   useEffect(() => {
     if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
       if (notificationPermissionStatus === 'granted') {
