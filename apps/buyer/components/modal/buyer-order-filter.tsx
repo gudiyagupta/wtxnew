@@ -402,6 +402,52 @@ const Filters = (props: any) => {
                       <div className="mb-2">
                         <h2 className="sort-title">Status</h2>
                         <div className="d-flex flex-column">
+                        <div className="form-check form-check-inline mt-2">
+                            <input
+                              className="form-check-input"
+                              type="radio"
+                              name="orderStatus"
+                              id="inlineRadio1"
+                              checked={
+                                SelectOrderFilter?.orderStatus === 'PAYMENT_INITIATED'
+                              }
+                              onChange={() => {
+                                setSelectOrderFilter({
+                                  ...SelectOrderFilter,
+                                  orderStatus: 'PAYMENT_INITIATED',
+                                });
+                              }}
+                            />
+                            <label
+                              className="form-check-label-1"
+                              htmlFor="inlineRadio1"
+                            >
+                              Payment Initiated
+                            </label>
+                          </div>
+                          <div className="form-check form-check-inline mt-2">
+                            <input
+                              className="form-check-input"
+                              type="radio"
+                              name="orderStatus"
+                              id="inlineRadio1"
+                              checked={
+                                SelectOrderFilter?.orderStatus === 'PAYMENT_FAILED'
+                              }
+                              onChange={() => {
+                                setSelectOrderFilter({
+                                  ...SelectOrderFilter,
+                                  orderStatus: 'PAYMENT_FAILED',
+                                });
+                              }}
+                            />
+                            <label
+                              className="form-check-label-1"
+                              htmlFor="inlineRadio1"
+                            >
+                              Payment Failed
+                            </label>
+                          </div>
                           <div className="form-check form-check-inline mt-2">
                             <input
                               className="form-check-input"
