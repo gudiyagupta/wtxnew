@@ -61,9 +61,9 @@ export const ProductCard1 = (props: any) => {
                   Popularity Score: {item?.rating || 0}
                 </p>
               )}
-              {category && (
+              {/* {category && (
                 <p className="mb-0 font-size-14">14 days in top 3</p>
-              )}
+              )} */}
             </div>
           </div>
         </div>

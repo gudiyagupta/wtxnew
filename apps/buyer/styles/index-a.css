@@ -46,7 +46,7 @@
 }
 
 .card-2-image {
-  height: 100% !important;
+  height: 70px!important;
   object-fit: cover;
   border-radius: 10px;
   width: 100%;

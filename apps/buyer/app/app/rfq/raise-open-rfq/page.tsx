@@ -312,7 +312,7 @@ const ViewRaisedDetails = () => {
                       htmlFor="textarea-input"
                       className="form-label-custom"
                     >
-                      Attachement
+                      Attachments
                     </label>
                     <p className="text-danger font-size-14">
                       Max File Size: 10MB, Types Supported: jpg, jpeg, png, pdf,
@@ -384,6 +384,8 @@ const ViewRaisedDetails = () => {
                                       values?.attachments?.filter(
                                         (item: any, ind: any) => ind !== i
                                       );
+
+                                    setFiles(updatedMedias);
                                     setFieldValue('attachments', updatedMedias);
                                   }}
                                 ></i>
@@ -412,6 +414,7 @@ const ViewRaisedDetails = () => {
                                       values?.attachments?.filter(
                                         (item: any, ind: any) => ind !== i
                                       );
+                                    setFiles(updatedMedias);
                                     setFieldValue('attachments', updatedMedias);
                                   }}
                                 ></i>
