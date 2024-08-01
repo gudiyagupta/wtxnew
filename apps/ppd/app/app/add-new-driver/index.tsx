@@ -33,6 +33,10 @@ interface LicenseAndProfilePhotoUpdaterProps {
   allVehicles: any[];
 }
 
+interface AddressUpdaterProps {
+  address1:any; address2 :any;country:any;state:any; city:any;pincode:any;
+}
+
 const AddNewDriverControl = (props: any) => {
   // const { params } = props;
 
@@ -79,6 +83,33 @@ const AddNewDriverControl = (props: any) => {
 
     return null;
   };
+
+  const AddressUpdater: React.FC<
+  AddressUpdaterProps
+> = ({ address1, address2 ,country,state, city,pincode}) => {
+  const { setFieldValue } = useFormikContext();
+  useEffect(() => {
+    setFieldValue('address1', location.address1);
+  }, [address1]);
+  useEffect(() => {
+    setFieldValue('address2', location.address2);
+  }, [address2]);
+  useEffect(() => {
+    setFieldValue('country', location.country);
+  }, [country]);
+  useEffect(() => {
+    setFieldValue('state', location.state);
+  }, [state]);
+  useEffect(() => {
+    setFieldValue('city', location.city);
+  }, [city]);
+  useEffect(() => {
+    setFieldValue('pincode', location.pincode);
+  }, [pincode]);
+
+
+  return null;
+};
 
   const [addNewDriver] = useMutation(ADD_NEW_DRIVER, {
     errorPolicy: 'all',
@@ -238,6 +269,7 @@ const AddNewDriverControl = (props: any) => {
           }
           case 'administrative_area_level_1': {
             state = item?.long_name
+         
             setLocation((prev) => ({
               ...prev,
               state: item.long_name,
@@ -468,6 +500,9 @@ const AddNewDriverControl = (props: any) => {
         setSubmitting(false);
       });
   };
+//   const liftFun =(setFieldValue:any)=>{
+// return setFieldValue
+//   }
   
   return (
     <div className="table-tabs rounded rf-det-container position-relative">
@@ -508,7 +543,7 @@ const AddNewDriverControl = (props: any) => {
 
           vehicle_type: id ? getDriveData?.VehicleType : allVehicles,
         }}
-        enableReinitialize
+        enableReinitialize={id ? true : false}
         validationSchema={id ? editDriverValidation : addDriverValidation}
         onSubmit={(values, { setSubmitting }) => {
           const input = {
@@ -610,7 +645,14 @@ const AddNewDriverControl = (props: any) => {
                       )}
                     </div>
                   </div>
-
+                  <AddressUpdater
+                     address1={location.address1}
+                     address2={location.address2}
+                     country={location.country}
+                     state={location.state}
+                     city={location.city}
+                     pincode={location.pincode}
+                  />
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="name">
                       <span className="form-label-custom">Address Line 1</span>
@@ -791,6 +833,7 @@ const AddNewDriverControl = (props: any) => {
                       <p className="text-danger mt-2">{!errors?.pincode}</p>
                     )}
                   </div>
+
                   <div className="mb-3 add-vehicle">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Date of birth</span>
