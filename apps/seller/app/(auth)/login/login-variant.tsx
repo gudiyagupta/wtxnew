@@ -108,11 +108,12 @@ export default function RegisterControl() {
     setLoading(false);
   };
 
-  // Login user
+  // function to handle login 
   const handleLoginSubmit = async (values: any) => {
     setLoading(true);
     const { email, password } = values;
     try {
+      // api call - login
       const { data } = await loginUser({
         variables: {
           input: {
@@ -121,6 +122,7 @@ export default function RegisterControl() {
           },
         },
       });
+      // if success - redirect to dashboard / onboarding
       if (data?.sellerSignin?.success) {
         setFCMCalled(true);
         toast.success('Logged in Successfully');
@@ -135,11 +137,11 @@ export default function RegisterControl() {
         if (data?.sellerSignin?.onboardedStatus) {
           router.push('/app/dashboard');
         } else {
-          window.location.href = '/onboarding';
+          router.push('/onboarding')
         }
         setLoading(false);
       } else {
-        if (data?.sellerSignin?.message === 'User is not confirmed.') {
+        if (!data?.sellerSignin?.isEmailVerified) {
           showOtpModal(values);
         } else toast.error(data?.sellerSignin?.message);
         setLoading(false);
