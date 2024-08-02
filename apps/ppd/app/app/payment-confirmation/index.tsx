@@ -94,6 +94,7 @@ const Carrier = () => {
             trackingLink: labelDataformat?.labels?.tracking_url,
             trackingNumber: labelDataformat?.labels?.tracking_number,
           },
+          paymentId:localStorage.getItem('ppdPaymentId')
         },
       });
       if (!data?.addLogisticOrder?.success)

@@ -20,7 +20,7 @@ const PickupQr = (props: any) => {
       >
         <div className="modal-dialog modal-dialog-centered" role="document">
           <div className="modal-content position-relative">
-            <div className="position-absolute close_icon">
+            <div className="position-absolute close_icon cursor-pointer"  onClick={props.onClose} style={{zIndex:999}}>
               <img
                 src={CloseIcon.src}
                 alt="close"

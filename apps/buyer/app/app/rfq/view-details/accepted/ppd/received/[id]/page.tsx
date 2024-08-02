@@ -116,12 +116,13 @@ export default function Id({ params }: Props) {
                     {' '}
                     {Accepted_Ppd_Po_Detail?.ppd?.businessName || 'N/A'}
                   </p>
-                  {Accepted_Ppd_Po_Detail?.pickupAddress?.addressLine1 || 'N/A'}
+                  {Accepted_Ppd_Po_Detail?.ppd?.address?.addressLine1 || 'N/A'}
                   ,
-                  {Accepted_Ppd_Po_Detail?.pickupAddress?.addressLine2 || 'N/A'}
-                  ,{Accepted_Ppd_Po_Detail?.pickupAddress?.city || 'N/A'},
-                  {Accepted_Ppd_Po_Detail?.pickupAddress.country || 'N/A'},
-                  {Accepted_Ppd_Po_Detail?.pickupAddress?.zipCode || 'N/A'},
+                  {Accepted_Ppd_Po_Detail?.ppd?.address?.addressLine2 &&Accepted_Ppd_Po_Detail?.ppd?.address?.addressLine2}
+                  ,{Accepted_Ppd_Po_Detail?.ppd?.address?.city || 'N/A'},
+                  {Accepted_Ppd_Po_Detail?.ppd?.address?.state || 'N/A'},
+                  {Accepted_Ppd_Po_Detail?.ppd?.address.country || 'N/A'},
+                  {Accepted_Ppd_Po_Detail?.ppd?.address?.zipCode || 'N/A'},
                 </div>
                 <div className="w-100">
                   <div className="d-flex align-items-center info-item1">
@@ -162,9 +163,10 @@ export default function Id({ params }: Props) {
                     {Accepted_Ppd_Po_Detail?.buyer?.address?.addressLine1 ||
                       'N/A'}
                     ,
-                    {Accepted_Ppd_Po_Detail?.buyer?.address?.addressLine2 ||
-                      'N/A'}
+                    {Accepted_Ppd_Po_Detail?.buyer?.address?.addressLine2  && Accepted_Ppd_Po_Detail?.buyer?.address?.addressLine2 
+                      }
                     ,{Accepted_Ppd_Po_Detail?.buyer?.address?.city || 'N/A'},
+                    {Accepted_Ppd_Po_Detail?.buyer?.address?.state || 'N/A'},
                     {Accepted_Ppd_Po_Detail?.buyer?.address?.country || 'N/A'},
                     {Accepted_Ppd_Po_Detail?.buyer?.address?.zipCode || 'N/A'},
                   </p>

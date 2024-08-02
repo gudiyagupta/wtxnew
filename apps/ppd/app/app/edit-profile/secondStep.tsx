@@ -237,54 +237,54 @@ export default function SecondStep(props: any) {
         businessAssociationNumber: businessAssociationNumber,
         fullName:full_name,
         country:country,
+
         images: [
-          ...companyLogos,
-          ...regCertificates,
+          // ...companyLogos,
+          // ...regCertificates,
           ...copmanyImageDocuments,
           ...copmanyAwardsDocuments,
-          ...idDocuments,
-          ...appilicationIdDocuments,
+          // ...idDocuments,
+          // ...appilicationIdDocuments,
         ],
-        documents: [...gstCerificates, ...additionalDocuments],
-        registrationInformation: {
-          businessName: business_name,
-          country,
-          state,
-          city,
-          street: address_line,
-          zipcode: zipcode.toString(),
-          businessRegistrationNo: reg_number,
-        },
-        taxInformation: {
-          vatGstApplicable: gst_yes === 'True' ? 'YES' : 'NO',
-          vatGstRegistrationNo: gst_number,
-        },
+        ...(gstCerificates.length || additionalDocuments.length ? {documents: [...gstCerificates, ...additionalDocuments]} : {}),
+        // registrationInformation: {
+        //   businessName: business_name,
+        //   country,
+        //   state,
+        //   city,
+        //   street: address_line,
+        //   zipcode: zipcode.toString(),
+        //   businessRegistrationNo: reg_number,
+        // },
+        // taxInformation: {
+        //   vatGstApplicable: gst_yes === 'True' ? 'YES' : 'NO',
+        //   vatGstRegistrationNo: gst_number,
+        // },
         id:localStorage.getItem('userId'),
-        additionalBusinessInformation: {
-          typeOfBusiness: business_type,
-          typeOfIndustry: industry_type,
-          businessEmailId: business_email,
-          businessPhone: business_phone.toString(),
-          companyWebsite: company_website,
-          aboutCompany: company_description,
-          // additionalCertificate: additionalCertificates,
-          // certificateNo: additionalCertificateNumbers,
-        },
-        legalRepresentation: representative_yes === 'True' ? 'YES' : 'NO',
-        representativeInformation: {
-          fullName: full_name,
-          position,
-          email: email_address,
-          identityDocumentNo: id_document_number,
-        },
-        aboutYouInformation: {
-          fullName: applicant_full_name,
-          position: applicant_position,
-          email: applicant_email_address,
-          identityDocumentNo: applicant_id_document_number,
-        },
+        // additionalBusinessInformation: {
+        //   typeOfBusiness: business_type,
+        //   typeOfIndustry: industry_type,
+        //   businessEmailId: business_email,
+        //   businessPhone: business_phone.toString(),
+        //   companyWebsite: company_website,
+        //   aboutCompany: company_description,
+        //   // additionalCertificate: additionalCertificates,
+        //   // certificateNo: additionalCertificateNumbers,
+        // },
+        // legalRepresentation: representative_yes === 'True' ? 'YES' : 'NO',
+        // representativeInformation: {
+        //   fullName: full_name,
+        //   position,
+        //   email: email_address,
+        //   identityDocumentNo: id_document_number,
+        // },
+        // aboutYouInformation: {
+        //   fullName: applicant_full_name,
+        //   position: applicant_position,
+        //   email: applicant_email_address,
+        //   identityDocumentNo: applicant_id_document_number,
+        // },
       };
-      console.log("BODY",body);
       
       const { data } = await userDataUpdate({
         variables: {
@@ -292,10 +292,10 @@ export default function SecondStep(props: any) {
         },
       });
 
-      if (!data?.ppdOnboarding?.success)
-        toast.error(data?.ppdOnboarding?.message);
+      if (!data?.updateProfile?.success)
+        toast.error(data?.updateProfile?.message);
       else {
-        toast.success(data?.ppdOnboarding?.message);
+        toast.success(data?.updateProfile?.message);
         router.push('/app/dashboard');
       }
       setLoading(false);
