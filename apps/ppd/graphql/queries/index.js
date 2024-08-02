@@ -10,10 +10,11 @@ export const VERIFY_SOCIAL_LOGIN = gql`
   }
 `;
 export const ADD_LOGISTIC=gql`
-mutation AddLogisticOrder($orderId: String!, $shippingDetails: ShipmentDetails!) {
-  addLogisticOrder(orderId: $orderId, shippingDetails: $shippingDetails) {
-    message
+mutation AddLogisticOrder($orderId: String!, $shippingDetails: ShipmentDetails!, $paymentId: String) {
+  addLogisticOrder(orderId: $orderId, shippingDetails: $shippingDetails, paymentId: $paymentId) {
     success
+    message
+    errors
   }
 }
 `
