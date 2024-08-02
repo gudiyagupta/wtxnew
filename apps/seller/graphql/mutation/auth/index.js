@@ -46,7 +46,7 @@ export const VERIFY_OTP = gql`
 `
 
 export const LOGIN_USER = gql`
-  mutation sellerSignin($input: SigninInputs!) {
+  mutation SellerSignin($input: SigninInputs!) {
     sellerSignin(input: $input) {
       accessToken
       refreshToken
@@ -55,9 +55,11 @@ export const LOGIN_USER = gql`
       message
       onboardedStatus
       userId
+      isEmailVerified
+      email
     }
   }
-`
+`;
 
 export const LOGOUT_USER = gql`
   mutation sellerLogout($token: String!) {
