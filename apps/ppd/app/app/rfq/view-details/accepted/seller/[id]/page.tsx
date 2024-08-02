@@ -125,14 +125,14 @@ export default function Id({ params }: Props) {
                     {Accepted_Seller_Deytail?.seller?.businessName || 'N/A'}
                   </p>
                   <p className="tit-7 m-0 mb-3 mt-1">
-                    {Accepted_Seller_Deytail?.pickupAddress?.addressLine1 ||
+                    {Accepted_Seller_Deytail?.seller?.address?.addressLine1 ||
                       'N/A'}
                     ,
-                    {Accepted_Seller_Deytail?.pickupAddress?.addressLine2 ||
+                    {Accepted_Seller_Deytail?.seller?.address?.addressLine2 ||
                       'N/A'}
-                    ,{Accepted_Seller_Deytail?.pickupAddress?.city || 'N/A'},
-                    {Accepted_Seller_Deytail?.pickupAddress.country || 'N/A'},
-                    {Accepted_Seller_Deytail?.pickupAddress?.zipCode || 'N/A'}
+                    ,{Accepted_Seller_Deytail?.seller?.address?.city || 'N/A'},
+                    {Accepted_Seller_Deytail?.seller?.address?.country || 'N/A'},
+                    {Accepted_Seller_Deytail?.seller?.address?.zipCode || 'N/A'}
                   </p>
                 </div>
                 <div className="w-100">
