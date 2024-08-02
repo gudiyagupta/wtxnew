@@ -178,7 +178,7 @@ const RfqOpenSendQuote = (props: any) => {
     if (getToken) {
       setcurrentSeller(getToken);
     }
-    fetchData()
+    fetchData();
   }, []);
 
   const getCities = async (e: any, country: string) => {
@@ -207,142 +207,144 @@ const RfqOpenSendQuote = (props: any) => {
   };
 
   useEffect(() => {
-    const autocomplete: any = new google.maps.places.Autocomplete(
-      document.getElementById('addressLine1') as HTMLInputElement
-    );
-    let state: any;
-    let country: any;
-    google.maps.event.addListener(autocomplete, 'place_changed', async () => {
-      console.log('called listener');
-      const place = autocomplete.getPlace();
-      let address: any = place.address_components;
-      let newAdd: any = [];
-      let newAdd1: any = [];
-      let temp: any;
-      const requestOptions = {
-        method: 'GET',
-        redirect: 'follow' as RequestRedirect,
-      };
-
-      try {
-        const response = await fetch(
-          'https://countriesnow.space/api/v0.1/countries/states',
-          requestOptions
-        );
-        const result = await response.json();
-        temp = result?.data;
-        setCountriesAndStates(result?.data);
-      } catch (error) {
-        console.log('error', error);
-      }
-      for (const item of place.address_components) {
-        switch (item.types[0]) {
-          case 'floor': {
-            newAdd.push(item?.long_name);
-            break;
-          }
-          case 'neighborhood': {
-            newAdd.push(item?.long_name);
-            break;
-          }
-          case 'premise': {
-            newAdd.push(item?.long_name);
-            break;
-          }
-          case 'room': {
-            newAdd.push(item?.long_name);
-            break;
-          }
-          case 'route': {
-            newAdd.push(item?.long_name);
-            break;
-          }
-          case 'street_number': {
-            newAdd.push(item?.long_name);
-            break;
-          }
-          case 'subpremise': {
-            newAdd.push(item?.long_name);
-            break;
-          }
-
-          case 'intersection': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-          case 'landmark': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-          case 'sublocality': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-          case 'sublocality_level_1': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-          case 'sublocality_level_2': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-          case 'sublocality_level_3': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-          case 'sublocality_level_4': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-          case 'sublocality_level_5': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-
-          case 'country': {
-            country = item?.long_name;
-            setLocation((prev) => ({
-              ...prev,
-              address1:
-                newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
-              address2: newAdd1.join(' '),
-              country: item.long_name,
-            }));
-            break;
-          }
-          case 'administrative_area_level_1': {
-            state = item?.long_name;
-            setLocation((prev) => ({
-              ...prev,
-              state: item.long_name,
-            }));
-            break;
-          }
-          case 'locality': {
-            setLocation((prev) => ({
-              ...prev,
-              city: item.long_name,
-            }));
-            break;
-          }
-          case 'postal_code': {
-            setLocation((prev) => ({
-              ...prev,
-              pincode: item.long_name,
-            }));
-            break;
-          }
-          default:
-            break;
-        }
-      }
-      let selectedCountryData: any = await temp.find(
-        (item: any) => item?.name === country
+    setTimeout(() => {
+      const autocomplete: any = new google.maps.places.Autocomplete(
+        document.getElementById('addressLine1') as HTMLInputElement
       );
+      let state: any;
+      let country: any;
+      google.maps.event.addListener(autocomplete, 'place_changed', async () => {
+        console.log('called listener');
+        const place = autocomplete.getPlace();
+        let address: any = place.address_components;
+        let newAdd: any = [];
+        let newAdd1: any = [];
+        let temp: any;
+        const requestOptions = {
+          method: 'GET',
+          redirect: 'follow' as RequestRedirect,
+        };
 
-      setStates(selectedCountryData?.states || []);
-      getCities(state, country);
-    });
+        try {
+          const response = await fetch(
+            'https://countriesnow.space/api/v0.1/countries/states',
+            requestOptions
+          );
+          const result = await response.json();
+          temp = result?.data;
+          setCountriesAndStates(result?.data);
+        } catch (error) {
+          console.log('error', error);
+        }
+        for (const item of place.address_components) {
+          switch (item.types[0]) {
+            case 'floor': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'neighborhood': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'premise': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'room': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'route': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'street_number': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'subpremise': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+
+            case 'intersection': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'landmark': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_1': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_2': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_3': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_4': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_5': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+
+            case 'country': {
+              country = item?.long_name;
+              setLocation((prev) => ({
+                ...prev,
+                address1:
+                  newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
+                address2: newAdd1.join(' '),
+                country: item.long_name,
+              }));
+              break;
+            }
+            case 'administrative_area_level_1': {
+              state = item?.long_name;
+              setLocation((prev) => ({
+                ...prev,
+                state: item.long_name,
+              }));
+              break;
+            }
+            case 'locality': {
+              setLocation((prev) => ({
+                ...prev,
+                city: item.long_name,
+              }));
+              break;
+            }
+            case 'postal_code': {
+              setLocation((prev) => ({
+                ...prev,
+                pincode: item.long_name,
+              }));
+              break;
+            }
+            default:
+              break;
+          }
+        }
+        let selectedCountryData: any = await temp.find(
+          (item: any) => item?.name === country
+        );
+
+        setStates(selectedCountryData?.states || []);
+        getCities(state, country);
+      });
+    }, 1000);
     // autoComplete.addListener("place_changed", handlePlaceSelect)
   }, []);
 

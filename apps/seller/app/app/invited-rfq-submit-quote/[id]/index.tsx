@@ -379,6 +379,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
   };
 
   useEffect(() => {
+    setTimeout(() => {
     const autocomplete: any = new google.maps.places.Autocomplete(
       document.getElementById('addressLine1') as HTMLInputElement
     );
@@ -515,6 +516,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
       setStates(selectedCountryData?.states || []);
       getCities(state, country);
     });
+  }, 1000);
     // autoComplete.addListener("place_changed", handlePlaceSelect)
   }, []);
 
