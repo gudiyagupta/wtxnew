@@ -309,6 +309,7 @@ const AddNewDriverControl = (props: any) => {
     });
     // autoComplete.addListener("place_changed", handlePlaceSelect)
   }, []);
+
   const fetchData = async () => {
     const requestOptions = {
       method: 'GET',
@@ -326,6 +327,7 @@ const AddNewDriverControl = (props: any) => {
       console.log('error', error);
     }
   };
+  
   // Get list of countries and states
   useEffect(() => {
     fetchData();

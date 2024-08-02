@@ -256,6 +256,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
     if (getToken) {
       setcurrentSeller(getToken);
     }
+    fetchData()
   }, []);
 
   const { data: productDetailData, loading: productInfoLoading } = useQuery(
@@ -357,6 +358,24 @@ const InvitedRfqSumbitQuote = (props: any) => {
         setCities(result?.data);
       })
       .catch((error) => console.log('error', error));
+  };
+
+  const fetchData = async () => {
+    const requestOptions = {
+      method: 'GET',
+      redirect: 'follow' as RequestRedirect,
+    };
+
+    try {
+      const response = await fetch(
+        'https://countriesnow.space/api/v0.1/countries/states',
+        requestOptions
+      );
+      const result = await response.json();
+      setCountriesAndStates(result?.data);
+    } catch (error) {
+      console.log('error', error);
+    }
   };
 
   useEffect(() => {
