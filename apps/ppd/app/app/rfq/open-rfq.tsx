@@ -28,7 +28,7 @@ const OpenRFQ = (props: any) => {
       id: item?.id,
       subtitle1: `${item?.productName}`,
       subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: `${item?.quantity} Units`,
+      subtitle2_value: `${item?.quantity} ${item?.unit}`,
       buyerId:item?.buyerId,
       buyerName:item?.buyerName,
       buyerImage:'',

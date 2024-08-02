@@ -299,6 +299,7 @@ const EditProfileControl = () => {
                             className="form-control custom-input"
                             name="email"
                             onChange={handleChange}
+                            disabled
                             value={values.email}
                           />
                           {errors.email && touched.email && errors.email && (
