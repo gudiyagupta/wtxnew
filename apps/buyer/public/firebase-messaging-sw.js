@@ -78,8 +78,8 @@ importScripts(
   }); 
   
   
-  const getRedirectionRoute = (type) => {
-    switch (type) {
+  const getRedirectionRoute = (data) => {
+    switch (data?.type) {
       case 'RFQ':
         return '/app/rfq';
       case 'CHAT':
@@ -100,7 +100,7 @@ importScripts(
     // redirection route
     
     if (event?.notification?.data && event?.notification?.data?.type) {
-      self.clients.openWindow(`${`https://devbuyer.worldtradex.com${getRedirectionRoute(event?.notification?.data?.typeId)}`}`)
+      self.clients.openWindow(`${`https://devbuyer.worldtradex.com${getRedirectionRoute(event?.notification?.data)}`}`)
       
     }
   

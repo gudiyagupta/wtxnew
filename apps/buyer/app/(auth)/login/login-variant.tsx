@@ -150,7 +150,6 @@ export default function RegisterControl() {
       setLoading(false);
     }
   };
-console.log("fcmCalled",fcmCalled);
 
   return (
     <div className="col-12 col-md-12 col-xl-12 sign_up_container p-4">
