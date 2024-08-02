@@ -173,7 +173,7 @@ export default function RootLayout({
           </nav>
           <main className="w-100">
             <section
-              className="container-fluid back-content h100vh"
+              className="container-fluid back-content"
               style={{ paddingTop: '91px', paddingBottom: '30px' }}
             >
               {children}
