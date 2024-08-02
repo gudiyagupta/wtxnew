@@ -1,6 +1,6 @@
 'use client';
 import dynamic from 'next/dynamic';
-import { Formik, FieldArray } from 'formik';
+import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-hot-toast';
@@ -16,6 +16,7 @@ import raiseRfqValidation from '../../../../validations/raiseRfqValidation';
 import { RAISE_RFQ_PPD } from '../../../../graphql/mutation';
 import { GET_RAISED_RFQ_DETAIL } from '../../../../graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
+import RFQDetails from '../view-details';
 
 const DynamicBundledEditor = dynamic(
   () => import('../../../../components/text-editor/variant'),
@@ -30,10 +31,10 @@ const RaiseRFQ = (props: any) => {
   const [productData, setProductData] = useState<any>({});
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
-  const [loading, setLoading] = useState(false);
-  const [cityLoader, setCityLoader] = useState(false);
+  const [states, setStates] = useState<any>([]);
 
-  // Get raised rfq api call
+  const [loading, setLoading] = useState(false);
+
   const { loading: detailsLoader, data } = useQuery(GET_RAISED_RFQ_DETAIL, {
     variables: {
       input: {
@@ -44,6 +45,40 @@ const RaiseRFQ = (props: any) => {
     skip: !productData?.id,
   });
   const raisedDetails = data?.getRFQDetails?.data;
+  const { productName, quote, additionalNotes, estimateTime, expiryDate } =
+    raisedDetails || '';
+
+  const [initialValues, setInitialValues] = useState({
+    product_name: productName,
+    overall_invoice_amount: quote?.overallPrice,
+    pickup_address: {
+      addressLine1: quote?.pickUpAddress?.addressLine1,
+      addressLine2: quote?.pickUpAddress?.addressLine2,
+      country: quote?.pickUpAddress?.country,
+      state: quote?.pickUpAddress?.state,
+      city: quote?.pickUpAddress?.city,
+      zipCode: quote?.pickUpAddress?.zipCode,
+    },
+    delivery_address: {
+      addressLine1: '',
+      addressLine2: '',
+      country: '',
+      state: '',
+      city: '',
+      zipCode: '',
+    },
+
+    package_dimension: quote?.packageDimensions || [],
+    details: additionalNotes,
+    expected_price: '',
+    expected_delivery_time: estimateTime,
+    rfq_expiry_date: expiryDate,
+    // further_negotiable
+  });
+
+  // Get raised rfq api call
+
+  // const { setFieldValue } = useFormikContext();
 
   // Get list of countries and states
   useEffect(() => {
@@ -52,6 +87,9 @@ const RaiseRFQ = (props: any) => {
     );
     setProductData(details);
 
+    // Get list of countries and states logic start here
+  }, []);
+  useEffect(() => {
     // Get list of countries and states logic start here
     const requestOptions: any = {
       method: 'GET',
@@ -62,18 +100,32 @@ const RaiseRFQ = (props: any) => {
       'https://countriesnow.space/api/v0.1/countries/states',
       requestOptions
     )
-      .then((response) => response.json())
+      .then((response) => response?.json())
       .then((result) => {
         setCountriesAndStates(result?.data);
       })
       .catch((error) => console.log('error', error));
     // Get list of countries and states logic end here
   }, []);
-
-  // Get list of cities based on country and state
+  const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const selectedCountry = e.target.value;
+    const selectedCountryData = countriesAndStates.find(
+      (item: any) => item?.name === selectedCountry
+    );
+    setStates(selectedCountryData?.states || []);
+    setCities([]);
+    setInitialValues((prevValues) => ({
+      ...prevValues,
+      delivery_address: {
+        ...prevValues.delivery_address,
+        country: selectedCountry,
+        state: '', // Reset state
+        city: '', // Reset city
+      },
+    }));
+  };
   const fetchCity = (country: string, state: string) => {
-    setCityLoader(true);
-    const mappingOfCountryCode = countriesAndStates.find(
+    const mappingOfCountryCode = countriesAndStates?.find(
       (item: any) => item?.name === country
     );
     const mappingOfStateCode = mappingOfCountryCode?.states?.find(
@@ -96,18 +148,68 @@ const RaiseRFQ = (props: any) => {
       'https://countriesnow.space/api/v0.1/countries/state/cities',
       requestOptions
     )
-      .then((response) => response.json())
+      .then((response) => response?.json())
       .then((result) => {
         setCities(result?.data);
-        setCityLoader(false);
       })
-      .catch((error) => {
-        toast.error(error);
-        setCityLoader(false);
-      });
+      .catch((error) => console.log('error', error));
+  };
+  const getCities = async (state: string, country: string) => {
+    const raw = {
+      country: country,
+      state: state,
+    };
+
+    const requestOptions: any = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(raw),
+    };
+
+    try {
+      const response = await fetch(
+        'https://countriesnow.space/api/v0.1/countries/state/cities',
+        requestOptions
+      );
+      const result = await response.json();
+      setCities(result?.data);
+    } catch (error) {
+      console.log('error', error);
+    }
   };
 
   // Create Raise Rfq PPD api call
+
+  useEffect(() => {
+    setInitialValues({
+      product_name: raisedDetails?.productName,
+      overall_invoice_amount: raisedDetails?.quote?.overallPrice,
+      pickup_address: {
+        addressLine1: raisedDetails?.quote?.pickUpAddress?.addressLine1,
+        addressLine2: raisedDetails?.quote?.pickUpAddress?.addressLine2,
+        country: raisedDetails?.quote?.pickUpAddress?.country,
+        state: raisedDetails?.quote?.pickUpAddress?.state,
+        city: raisedDetails?.quote?.pickUpAddress?.city,
+        zipCode: raisedDetails?.quote?.pickUpAddress?.zipCode,
+      },
+      delivery_address: {
+        addressLine1: '',
+        addressLine2: '',
+        country: '',
+        state: '',
+        city: '',
+        zipCode: '',
+      },
+
+      package_dimension: raisedDetails?.quote?.packageDimensions || [],
+      details: '',
+      expected_price: '',
+      expected_delivery_time: '',
+      rfq_expiry_date: '',
+    });
+  }, [raisedDetails]);
   const handleSubmit = async (values: any) => {
     setLoading(true);
     const {
@@ -116,11 +218,10 @@ const RaiseRFQ = (props: any) => {
       expected_delivery_time,
       expected_price,
       rfq_expiry_date,
-      // further_negotiable,
     } = values;
     const body = {
       additionalNotes: details,
-      deliveryAddress: delivery_address,
+      deliveryAddress: [delivery_address],
       estimateTime: expected_delivery_time,
       expectedPrice: expected_price,
       expiryDate: rfq_expiry_date,
@@ -128,6 +229,7 @@ const RaiseRFQ = (props: any) => {
       rfqId: productData?.id,
       rfqType: !productData?.openRFQ ? 'Invited' : 'Open',
     };
+    console.log('body', body);
     try {
       const { data } = await createRaiseRfqPpd({
         variables: {
@@ -147,7 +249,189 @@ const RaiseRFQ = (props: any) => {
       setLoading(false);
     }
   };
+  console.log('raisedDetails', raisedDetails);
+  useEffect(() => {
+    setTimeout(() => {
+      const autocomplete: any = new google.maps.places.Autocomplete(
+        document.getElementById('addressLine1') as HTMLInputElement
+      );
+      let state: any;
+      let country: any;
+      google.maps.event.addListener(autocomplete, 'place_changed', async () => {
+        const place = autocomplete.getPlace();
+        let address: any = place.address_components;
+        let newAdd: any = [];
+        let newAdd1: any = [];
+        let temp: any;
+        const requestOptions = {
+          method: 'GET',
+          redirect: 'follow' as RequestRedirect,
+        };
 
+        try {
+          const response = await fetch(
+            'https://countriesnow.space/api/v0.1/countries/states',
+            requestOptions
+          );
+          const result = await response.json();
+          temp = result?.data;
+        } catch (error) {
+          console.log('error', error);
+        }
+        for (const item of place.address_components) {
+          switch (item.types[0]) {
+            case 'floor': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'neighborhood': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'premise': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'room': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'route': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'street_number': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'subpremise': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+
+            case 'intersection': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'landmark': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_1': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_2': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_3': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_4': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_5': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+
+            case 'country': {
+              country = item?.long_name;
+              setInitialValues((prevValues) => ({
+                ...prevValues,
+                delivery_address: {
+                  ...prevValues.delivery_address,
+                  country: item.long_name,
+                  addressLine1:
+                    newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
+                  addressLine2: newAdd1.join(' '),
+                },
+              }));
+
+              break;
+            }
+            case 'administrative_area_level_1': {
+              state = item?.long_name;
+              setInitialValues((prevValues) => ({
+                ...prevValues,
+                delivery_address: {
+                  ...prevValues.delivery_address,
+                  state: item.long_name,
+                },
+              }));
+              // formik.setFieldValue('state', item.long_name);
+              break;
+            }
+            case 'locality': {
+              setInitialValues((prevValues) => ({
+                ...prevValues,
+                delivery_address: {
+                  ...prevValues.delivery_address,
+                  city: item.long_name,
+                },
+              }));
+              // formik.setFieldValue('city', item.long_name);
+              break;
+            }
+            case 'postal_code': {
+              setInitialValues((prevValues) => ({
+                ...prevValues,
+                delivery_address: {
+                  ...prevValues.delivery_address,
+                  zipCode: item.long_name,
+                },
+              }));
+              // formik.setFieldValue('zipCode', item.long_name);
+              break;
+            }
+            default:
+              break;
+          }
+        }
+        let selectedCountryData: any = await temp.find(
+          (item: any) => item?.name === country
+        );
+        setStates(selectedCountryData?.states || []);
+        getCities(state, country);
+      });
+    }, 1000);
+    // autoComplete.addListener("place_changed", handlePlaceSelect)
+  }, []);
+  useEffect(() => {
+    setInitialValues({
+      product_name: productName,
+      overall_invoice_amount: quote?.overallPrice,
+      pickup_address: {
+        addressLine1: quote?.pickUpAddress?.addressLine1,
+        addressLine2: quote?.pickUpAddress?.addressLine2,
+        country: quote?.pickUpAddress?.country,
+        state: quote?.pickUpAddress?.state,
+        city: quote?.pickUpAddress?.city,
+        zipCode: quote?.pickUpAddress?.zipCode,
+      },
+      delivery_address: {
+        addressLine1: '',
+        addressLine2: '',
+        country: '',
+        state: '',
+        city: '',
+        zipCode: '',
+      },
+
+      package_dimension: quote?.packageDimensions || [],
+      details: additionalNotes,
+      expected_price: '',
+      expected_delivery_time: estimateTime,
+      rfq_expiry_date: expiryDate,
+    });
+  }, [raisedDetails]);
   return (
     <Spinner show={detailsLoader}>
       <div className="table-tabs rounded rf-det-container position-relative mt-2">
@@ -165,41 +449,14 @@ const RaiseRFQ = (props: any) => {
           </div>
         </div>
         <Formik
-          initialValues={{
-            product_name: raisedDetails?.productName,
-            overall_invoice_amount: raisedDetails?.quote?.overallPrice,
-            pickup_address: {
-              addressLine1: raisedDetails?.quote?.pickUpAddress?.addressLine1,
-              addressLine2: raisedDetails?.quote?.pickUpAddress?.addressLine2,
-              country: raisedDetails?.quote?.pickUpAddress?.country,
-              state: raisedDetails?.quote?.pickUpAddress?.state,
-              city: raisedDetails?.quote?.pickUpAddress?.city,
-              zipCode: raisedDetails?.quote?.pickUpAddress?.zipCode,
-            },
-            delivery_address: [
-              {
-                addressLine1: '',
-                addressLine2: '',
-                country: '',
-                state: '',
-                city: '',
-                zipCode: '',
-              },
-            ],
-            package_dimension: raisedDetails?.quote?.packageDimensions || [],
-            details: ``,
-            expected_price: '',
-            expected_delivery_time: '',
-            rfq_expiry_date: '',
-            // further_negotiable: 'Yes',
-          }}
+          initialValues={initialValues}
           enableReinitialize
           onSubmit={(values) => {
             console.log('values', values);
             handleSubmit(values);
             // router.push('/app/rfq');
           }}
-          validationSchema={raiseRfqValidation}
+          // validationSchema={raiseRfqValidation}
         >
           {({
             values,
@@ -329,197 +586,138 @@ const RaiseRFQ = (props: any) => {
                           required
                         />
                       </div>
-                      <FieldArray name="delivery_address">
-                        {({ push, remove }) => (
-                          <div>
-                            {values.delivery_address.map(
-                              (address: any, index: number) => (
-                                <div key={index}>
-                                  <label
-                                    htmlFor="textarea-input"
-                                    className="form-big-label mb-3"
-                                  >
-                                    Delivery Address {index + 1}
-                                  </label>
-                                  <div className="mb-3">
-                                    <input
-                                      type="text"
-                                      id="name"
-                                      placeholder="Address Line 1"
-                                      className="form-control custom-input"
-                                      name={`delivery_address.${index}.addressLine1`}
-                                      onChange={handleChange}
-                                      value={
-                                        values.delivery_address[index]
-                                          .addressLine1
-                                      }
-                                      required
-                                    />
-                                  </div>
-                                  <div className="mb-3">
-                                    <input
-                                      type="text"
-                                      id="name"
-                                      placeholder="Address Line 2"
-                                      className="form-control custom-input"
-                                      name={`delivery_address.${index}.addressLine2`}
-                                      onChange={handleChange}
-                                      value={
-                                        values.delivery_address[index]
-                                          .addressLine2
-                                      }
-                                    />
-                                  </div>
-                                  <div className="mb-3 custom-select-dropdown">
-                                    <select
-                                      placeholder="Country"
-                                      className="form-control custom-input"
-                                      name={`delivery_address.${index}.country`}
-                                      onChange={handleChange}
-                                      value={
-                                        values.delivery_address[index].country
-                                      }
-                                      required
-                                    >
-                                      <option value="">Select Country</option>
-                                      {countriesAndStates?.map((item: any) => (
-                                        <option
-                                          key={item?.id}
-                                          value={item?.name}
-                                        >
-                                          {item?.name}
-                                        </option>
-                                      ))}
-                                    </select>
-                                    <img
-                                      src={dropdown.src}
-                                      className="dropdown-icon"
-                                      alt="dropdown"
-                                    />
-                                  </div>
-                                  <div className="mb-3 custom-select-dropdown">
-                                    <select
-                                      placeholder="State"
-                                      className="form-control custom-input"
-                                      name={`delivery_address.${index}.state`}
-                                      onChange={(e: any) => {
-                                        handleChange(e);
-                                        fetchCity(
-                                          values.delivery_address[index]
-                                            .country,
-                                          e?.target?.value
-                                        );
-                                      }}
-                                      value={
-                                        values.delivery_address[index].state
-                                      }
-                                      required
-                                      disabled={
-                                        !values.delivery_address[index].country
-                                          ?.length
-                                      }
-                                    >
-                                      <option value="">Select State</option>
-                                      {countriesAndStates
-                                        ?.find(
-                                          (item1: any) =>
-                                            item1.name ===
-                                            values.delivery_address[index]
-                                              .country
-                                        )
-                                        ?.states?.map((item: any) => (
-                                          <option
-                                            key={item?.id}
-                                            value={item?.name}
-                                          >
-                                            {item?.name}
-                                          </option>
-                                        ))}
-                                    </select>
-                                    <img
-                                      src={dropdown.src}
-                                      className="dropdown-icon"
-                                      alt="dropdown"
-                                    />
-                                  </div>
-                                  <div className="mb-3 custom-select-dropdown">
-                                    <select
-                                      placeholder="City"
-                                      className="form-control custom-input"
-                                      name={`delivery_address.${index}.city`}
-                                      onChange={handleChange}
-                                      value={
-                                        values.delivery_address[index].city
-                                      }
-                                      disabled={
-                                        !values.delivery_address[index].state
-                                          ?.length || cityLoader
-                                      }
-                                      required
-                                    >
-                                      <option value="">
-                                        {cityLoader
-                                          ? 'Loading...'
-                                          : 'Select City'}
-                                      </option>
-                                      {cities?.map((item: any) => (
-                                        <option key={item?.id} value={item}>
-                                          {item}
-                                        </option>
-                                      ))}
-                                    </select>
-                                    <img
-                                      src={dropdown.src}
-                                      className="dropdown-icon"
-                                      alt="dropdown"
-                                    />
-                                  </div>
-                                  <div className="mb-3">
-                                    <input
-                                      type="text"
-                                      id="name"
-                                      placeholder="Zip Code"
-                                      className="form-control custom-input"
-                                      name={`delivery_address.${index}.zipCode`}
-                                      onChange={handleChange}
-                                      value={
-                                        values.delivery_address[index].zipCode
-                                      }
-                                      required
-                                    />
-                                  </div>
-                                  {index !== 0 && (
-                                    <button
-                                      type="button"
-                                      className="btn-reject mb-5 w-100"
-                                      onClick={() => remove(index)}
-                                      style={{ height: '40px' }}
-                                    >
-                                      Remove Address
-                                    </button>
-                                  )}
-                                </div>
-                              )
-                            )}
-                            <button
-                              type="button"
-                              className="btn-contained mb-5 w-100"
-                              onClick={() =>
-                                push({
-                                  addressLine1: '',
-                                  addressLine2: '',
-                                  country: '',
-                                  state: '',
-                                  city: '',
-                                  zipCode: '',
-                                })
-                              }
-                            >
-                              Add more delivery address
-                            </button>
+
+                      <div>
+                        <div>
+                          <label
+                            htmlFor="textarea-input"
+                            className="form-big-label mb-3"
+                          >
+                            Delivery Address
+                          </label>
+                          <div className="mb-3">
+                            <input
+                              type="text"
+                              id="addressLine1"
+                              className="form-control custom-input"
+                              placeholder="2 Street"
+                              name={`delivery_address.addressLine1`}
+                              value={values?.delivery_address?.addressLine1}
+                              onChange={handleChange}
+                              required
+                            />
                           </div>
-                        )}
-                      </FieldArray>
+                          <div className="mb-3">
+                            <input
+                              type="text"
+                              id="addressLine2"
+                              className="form-control custom-input"
+                              placeholder="2 Street"
+                              name={`delivery_address.addressLine2`}
+                              value={values?.delivery_address?.addressLine2}
+                              onChange={handleChange}
+                            />
+                          </div>
+                          <div className="mb-3 custom-select-dropdown">
+                            <select
+                              className="form-control custom-input"
+                              name={`delivery_address.country`}
+                              onChange={(e: any) => {
+                                handleChange(e);
+                                handleCountryChange(e);
+                              }}
+                              value={values?.delivery_address?.country}
+                              required
+                            >
+                              <option value="">Select</option>
+                              {countriesAndStates?.map(
+                                (item: any, index: number) => (
+                                  <option key={index} value={item?.name}>
+                                    {item?.name}
+                                  </option>
+                                )
+                              )}
+                            </select>
+                            <img
+                              src={dropdown.src}
+                              className="dropdown-icon"
+                              alt="dropdown"
+                            />
+                          </div>
+                          <div className="mb-3 custom-select-dropdown">
+                            <select
+                              className="form-control"
+                              name={`delivery_address.state`}
+                              value={values?.delivery_address?.state}
+                              onChange={async (e: any) => {
+                                handleChange(e);
+                                await fetchCity(
+                                  values?.delivery_address?.country,
+                                  e.target.value
+                                );
+                                setInitialValues((prevValues) => ({
+                                  ...prevValues,
+                                  delivery_address: {
+                                    ...prevValues.delivery_address,
+                                    city: '',
+                                  },
+                                }));
+                              }}
+                              required
+                            >
+                              <option value="">Select</option>
+                              {countriesAndStates
+                                ?.find(
+                                  (item1: any) =>
+                                    item1.name ===
+                                    values.delivery_address?.country
+                                )
+                                ?.states?.map((item: any) => (
+                                  <option key={item?.id} value={item?.name}>
+                                    {item?.name}
+                                  </option>
+                                ))}
+                            </select>
+                            <img
+                              src={dropdown.src}
+                              className="dropdown-icon"
+                              alt="dropdown"
+                            />
+                          </div>
+                          <div className="mb-3 custom-select-dropdown">
+                            <select
+                              className="form-control"
+                              name={`delivery_address.city`}
+                              value={values?.delivery_address?.city}
+                              onChange={handleChange}
+                            >
+                              <option value="">Select</option>
+                              {cities?.map((item: any, index: number) => (
+                                <option key={index} value={item}>
+                                  {item}
+                                </option>
+                              ))}
+                            </select>
+                            <img
+                              src={dropdown.src}
+                              className="dropdown-icon"
+                              alt="dropdown"
+                            />
+                          </div>
+                          <div className="mb-3">
+                            <input
+                              type="text"
+                              id="zipCode"
+                              className="form-control"
+                              placeholder="22002"
+                              value={values.delivery_address.zipCode}
+                              name={`delivery_address.zipCode`}
+                              onChange={handleChange}
+                              required
+                            />
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
