@@ -190,7 +190,7 @@ export default function Id({ params }: Props) {
       else openPlaid();
     }
   };
-
+console.log("OngoingInviteDetail",OngoingInviteDetail)
   // Create accept Rfq  api call
   const acceptRFQHandler = async (paymentId: any) => {
     setLoading(true);
@@ -217,7 +217,7 @@ export default function Id({ params }: Props) {
 
         localStorage.setItem(
           'raise-rfq-details',
-          JSON.stringify(OngoingInviteDetail)
+          JSON.stringify(data?.acceptRFQ?.data)
         );
         refetchBankList();
 
@@ -237,6 +237,7 @@ export default function Id({ params }: Props) {
   };
 
   const redirectToRFQ = () => {
+    
     router.push(`/app/rfq/raise-rfq`);
     setShowRedirectButton(false);
   };
