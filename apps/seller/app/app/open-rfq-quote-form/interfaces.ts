@@ -63,3 +63,21 @@ export interface AddressUpdaterProps {
   city: any;
   pincode: any;
 }
+
+export interface InvitedRfqProps {
+  id: string;
+  productName: string;
+  createdAt: string;
+  quantity: string;
+  unit: string;
+  detailRequirements: string;
+  expiryDate: string;
+  integrityTracker: boolean;
+  HSNCode: string;
+  estimateTime: string;
+  additionalNotes: string;
+  buyerName: string;
+  categoryName: string;
+  subCategoryName: string;
+  productUnitPrice: string;
+}

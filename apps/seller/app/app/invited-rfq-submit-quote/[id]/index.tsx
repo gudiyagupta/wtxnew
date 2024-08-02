@@ -2,7 +2,7 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
-import { Formik } from 'formik';
+import { Formik, useFormikContext } from 'formik';
 import { useMutation, useQuery } from '@apollo/client';
 import toast from 'react-hot-toast';
 import moment from 'moment';
@@ -16,61 +16,15 @@ import { GET__INVITED_RFQ_LIST } from '../../../../graphql/queries/rfq';
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
 import { GET_PRODUCT_DETAILS } from '../../../../graphql/queries/product';
 import { formatDate } from 'apps/seller/utils/functions';
-
-interface Dimension {
-  length: string;
-  width: string;
-  height: string;
-  unit: string;
-}
-interface Weight {
-  noOfboxes: string;
-  unit: string;
-}
-
-interface Package {
-  id: number;
-  dimension: Dimension;
-  weight: Weight;
-  numberOfBoxes: string;
-}
-
-interface RfqProps {
-  id: string;
-  productName: string;
-  createdAt: string;
-  quantity: string;
-  unit: string;
-  detailRequirements: string;
-  expiryDate: string;
-  integrityTracker: boolean;
-  HSNCode: string;
-  estimateTime: string;
-  additionalNotes: string;
-  buyerName: string;
-  categoryName: string;
-  subCategoryName: string;
-  productUnitPrice: string;
-}
-
-interface businessProps {
-  businessName: string;
-  fullName: string;
-  businessType: string;
-  createdAt: string;
-  name: string;
-  address: any;
-  phone: string;
-}
-
-interface address {
-  addressLine1: string;
-  addressLine2: string;
-  city: string;
-  country: string;
-  state: string;
-  zipCode: string;
-}
+import {
+  AddressUpdaterProps,
+  businessProps,
+  Dimension,
+  InvitedRfqProps,
+  Package,
+  Weight,
+} from '../../open-rfq-quote-form/interfaces';
+import AddressComponent from '../../open-rfq-quote-form/AddressComponent';
 
 const InvitedRfqSumbitQuote = (props: any) => {
   const { id } = useParams();
@@ -78,11 +32,24 @@ const InvitedRfqSumbitQuote = (props: any) => {
   const [showSpinner, setShowSpinner] = useState(false);
   const [productId, setProductId] = useState('');
   const [rfqStatus, setRfqStatus] = useState('');
-  const [rfqDetails, setRfqDetails] = useState<RfqProps>();
+  const [rfqDetails, setRfqDetails] = useState<InvitedRfqProps>();
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
   const [sendForm] = useMutation(INVITED_RFQ_SEND_QUOTE_FORM);
   const [error, setError] = useState('');
   const [currentSeller, setcurrentSeller] = useState<any>(null);
+
+  const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
+  const [states, setStates] = useState<any>([]);
+  const [cities, setCities] = useState<any>([]);
+
+  const [location, setLocation] = useState({
+    address1: '',
+    address2: '',
+    country: '',
+    state: '',
+    city: '',
+    pincode: '',
+  });
 
   const [formData, setFormData] = useState({
     category: '',
@@ -243,7 +210,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
       variables: {
         sellerId: currentSeller,
       },
-      skip: !currentSeller
+      skip: !currentSeller,
     }
   );
 
@@ -298,7 +265,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
         sellerId: currentSeller,
         productId: productId,
       },
-      skip: !currentSeller
+      skip: !currentSeller,
     }
   );
 
@@ -326,6 +293,213 @@ const InvitedRfqSumbitQuote = (props: any) => {
       setShowSpinner(false);
     }
   };
+
+  const AddressUpdater: React.FC<AddressUpdaterProps> = ({
+    address1,
+    address2,
+    country,
+    state,
+    city,
+    pincode,
+  }) => {
+    const { setFieldValue } = useFormikContext();
+    useEffect(() => {
+      setFieldValue('addressLine1', location.address1);
+    }, [address1]);
+    useEffect(() => {
+      setFieldValue('addressLine2', location.address2);
+    }, [address2]);
+    useEffect(() => {
+      setFieldValue('country', location.country);
+    }, [country]);
+    useEffect(() => {
+      setFieldValue('state', location.state);
+    }, [state]);
+    useEffect(() => {
+      setFieldValue('city', location.city);
+    }, [city]);
+    useEffect(() => {
+      setFieldValue('zipCode', location.pincode);
+    }, [pincode]);
+
+    return null;
+  };
+
+  const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const selectedCountry = e.target.value;
+    const selectedCountryData = countriesAndStates.find(
+      (item: any) => item?.name === selectedCountry
+    );
+    setStates(selectedCountryData?.states || []);
+    setCities([]);
+  };
+  
+  const getCities = async (e: any, country: string) => {
+    const raw = {
+      country: country,
+      state: e,
+    };
+
+    const requestOptions: any = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(raw),
+    };
+
+    await fetch(
+      'https://countriesnow.space/api/v0.1/countries/state/cities',
+      requestOptions
+    )
+      .then((response) => response.json())
+      .then((result) => {
+        setCities(result?.data);
+      })
+      .catch((error) => console.log('error', error));
+  };
+
+  useEffect(() => {
+    const autocomplete: any = new google.maps.places.Autocomplete(
+      document.getElementById('addressLine1') as HTMLInputElement
+    );
+    let state: any;
+    let country: any;
+    google.maps.event.addListener(autocomplete, 'place_changed', async () => {
+      console.log('called listener');
+      const place = autocomplete.getPlace();
+      let address: any = place.address_components;
+      let newAdd: any = [];
+      let newAdd1: any = [];
+      let temp: any;
+      const requestOptions = {
+        method: 'GET',
+        redirect: 'follow' as RequestRedirect,
+      };
+
+      try {
+        const response = await fetch(
+          'https://countriesnow.space/api/v0.1/countries/states',
+          requestOptions
+        );
+        const result = await response.json();
+        temp = result?.data;
+        setCountriesAndStates(result?.data);
+      } catch (error) {
+        console.log('error', error);
+      }
+      for (const item of place.address_components) {
+        switch (item.types[0]) {
+          case 'floor': {
+            newAdd.push(item?.long_name);
+            break;
+          }
+          case 'neighborhood': {
+            newAdd.push(item?.long_name);
+            break;
+          }
+          case 'premise': {
+            newAdd.push(item?.long_name);
+            break;
+          }
+          case 'room': {
+            newAdd.push(item?.long_name);
+            break;
+          }
+          case 'route': {
+            newAdd.push(item?.long_name);
+            break;
+          }
+          case 'street_number': {
+            newAdd.push(item?.long_name);
+            break;
+          }
+          case 'subpremise': {
+            newAdd.push(item?.long_name);
+            break;
+          }
+
+          case 'intersection': {
+            newAdd1.push(item?.long_name);
+            break;
+          }
+          case 'landmark': {
+            newAdd1.push(item?.long_name);
+            break;
+          }
+          case 'sublocality': {
+            newAdd1.push(item?.long_name);
+            break;
+          }
+          case 'sublocality_level_1': {
+            newAdd1.push(item?.long_name);
+            break;
+          }
+          case 'sublocality_level_2': {
+            newAdd1.push(item?.long_name);
+            break;
+          }
+          case 'sublocality_level_3': {
+            newAdd1.push(item?.long_name);
+            break;
+          }
+          case 'sublocality_level_4': {
+            newAdd1.push(item?.long_name);
+            break;
+          }
+          case 'sublocality_level_5': {
+            newAdd1.push(item?.long_name);
+            break;
+          }
+
+          case 'country': {
+            country = item?.long_name;
+            setLocation((prev) => ({
+              ...prev,
+              address1:
+                newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
+              address2: newAdd1.join(' '),
+              country: item.long_name,
+            }));
+            break;
+          }
+          case 'administrative_area_level_1': {
+            state = item?.long_name;
+            setLocation((prev) => ({
+              ...prev,
+              state: item.long_name,
+            }));
+            break;
+          }
+          case 'locality': {
+            setLocation((prev) => ({
+              ...prev,
+              city: item.long_name,
+            }));
+            break;
+          }
+          case 'postal_code': {
+            setLocation((prev) => ({
+              ...prev,
+              pincode: item.long_name,
+            }));
+            break;
+          }
+          default:
+            break;
+        }
+      }
+      let selectedCountryData: any = await temp.find(
+        (item: any) => item?.name === country
+      );
+
+      setStates(selectedCountryData?.states || []);
+      getCities(state, country);
+    });
+    // autoComplete.addListener("place_changed", handlePlaceSelect)
+  }, []);
+
+
   return (
     <section className="">
       <div className="container">
@@ -462,10 +636,10 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">
                                 {rfqDetails?.productUnitPrice
-                                  ? `$${
-                                      (parseFloat(rfqDetails?.productUnitPrice) *
-                                      parseInt(rfqDetails?.quantity)).toFixed(2)
-                                    }`
+                                  ? `$${(
+                                      parseFloat(rfqDetails?.productUnitPrice) *
+                                      parseInt(rfqDetails?.quantity)
+                                    ).toFixed(2)}`
                                   : 'N/A'}
                               </p>
                             </div>
@@ -707,129 +881,31 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                 </div>
                               </div>
                             </div>
+
+                            {/* Pickup Address */}
                             <h5 className="mb-2 mt-4">Pickup Address</h5>
                             <div className="row">
                               <div className="col-12 col-md-6 col-lg-5 mt-3">
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <input
-                                      type="text"
-                                      id="addressLine1"
-                                      placeholder="Address Line 1"
-                                      className="form-control custom-input"
-                                      name="addressLine1"
-                                      value={formData?.addressLine1}
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          addressLine1: e.target.value,
-                                        }));
-                                      }}
-                                    />
-                                    {errors.addressLine1 &&
-                                      touched.addressLine1 && (
-                                        <p className="text-danger">
-                                          {errors.addressLine1}
-                                        </p>
-                                      )}
-                                    <input
-                                      type="text"
-                                      id="addressLine2"
-                                      name="addressLine2"
-                                      placeholder="Address Line 2"
-                                      className="form-control custom-input mt-3"
-                                      value={formData?.addressLine2}
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          addressLine2: e.target.value,
-                                        }));
-                                      }}
-                                    />
-                                    {errors.addressLine2 &&
-                                      touched.addressLine2 && (
-                                        <p className="text-danger">
-                                          {errors.addressLine2}
-                                        </p>
-                                      )}
-                                    <input
-                                      type="text"
-                                      id="country"
-                                      className="form-control custom-input mt-3"
-                                      name="country"
-                                      placeholder="Country"
-                                      value={formData?.country}
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          country: e.target.value,
-                                        }));
-                                      }}
-                                    />
-                                    {errors.country && touched.country && (
-                                      <p className="text-danger">
-                                        {errors.country}
-                                      </p>
-                                    )}
-                                    <input
-                                      type="text"
-                                      id="city"
-                                      name="city"
-                                      placeholder="City"
-                                      className="form-control custom-input mt-3"
-                                      value={formData?.city}
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          city: e.target.value,
-                                        }));
-                                      }}
-                                    />
-                                    {errors.city && touched.city && (
-                                      <p className="text-danger">
-                                        {errors.city}
-                                      </p>
-                                    )}
-                                    <input
-                                      type="text"
-                                      id="state"
-                                      className="form-control custom-input mt-3"
-                                      name="state"
-                                      placeholder="State"
-                                      value={formData?.state}
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          state: e.target.value,
-                                        }));
-                                      }}
-                                    />
-                                    {errors.state && touched.state && (
-                                      <p className="text-danger">
-                                        {errors.state}
-                                      </p>
-                                    )}
-                                    <input
-                                      type="number"
-                                      id="description"
-                                      className="form-control custom-input mt-3"
-                                      name="zipCode"
-                                      placeholder="Zip Code"
-                                      value={formData?.zipCode}
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          zipCode: e.target.value,
-                                        }));
-                                      }}
-                                    />
-                                    {errors.zipCode && touched.zipCode && (
-                                      <p className="text-danger">
-                                        {errors.zipCode}
-                                      </p>
-                                    )}
-                                  </div>
-                                </div>
+                              <AddressUpdater
+                                  address1={location.address1}
+                                  address2={location.address2}
+                                  country={location.country}
+                                  state={location.state}
+                                  city={location.city}
+                                  pincode={location.pincode}
+                                />
+                                {/* address component */}
+                                <AddressComponent
+                                  values={values}
+                                  errors={errors}
+                                  touched={touched}
+                                  handleChange={handleChange}
+                                  handleCountryChange={handleCountryChange}
+                                  countriesAndStates={countriesAndStates}
+                                  getCities={getCities}
+                                  states={states}
+                                  cities={cities}
+                                />
                               </div>
                             </div>
                             <div className="row">
@@ -1071,7 +1147,10 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                   )
                                                 }
                                                 onKeyPress={(e) => {
-                                                  if (e.key === '.' || e.key === '-') {
+                                                  if (
+                                                    e.key === '.' ||
+                                                    e.key === '-'
+                                                  ) {
                                                     e.preventDefault();
                                                   }
                                                 }}
