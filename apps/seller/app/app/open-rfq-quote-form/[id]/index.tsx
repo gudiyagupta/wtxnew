@@ -178,6 +178,7 @@ const RfqOpenSendQuote = (props: any) => {
     if (getToken) {
       setcurrentSeller(getToken);
     }
+    fetchData()
   }, []);
 
   const getCities = async (e: any, country: string) => {
