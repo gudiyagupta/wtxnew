@@ -87,12 +87,18 @@ export const REJECT_QUOTE = gql`
   }
 `;
 export const ACCEPT_RFQ = gql`
-  mutation AcceptRFQ($input: AcceptRFQInput!) {
-    acceptRFQ(input: $input) {
-      message
-      success
+mutation AcceptRFQ($input: AcceptRFQInput!) {
+  acceptRFQ(input: $input) {
+    data {
+      openRFQ
+      productName
+      rfqId
+      sellerPoId
     }
+    message
+    success
   }
+}
 `;
 export const MARK_UNREAD = gql`
   mutation MarkQuoteUnread($input: MarkQuoteunreadInput!) {

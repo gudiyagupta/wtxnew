@@ -1184,6 +1184,7 @@ export const BUYER_GET_RFQ_LIST = gql`
           productId
           productName
           productQuotePrice
+          isLogisticAssign
           HSNCode
           categoryId
           subCategoryId

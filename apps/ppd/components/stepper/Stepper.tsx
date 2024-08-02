@@ -64,7 +64,7 @@ const Stepper = (props: any) => {
         <React.Fragment key={index}>
           <div className={`w-6 h-6 rounded-full stepper-title`}>
             <img
-              src={currentStep >= index - 1 ? rightVerified?.src : info?.src}
+              src={currentStep >= index? rightVerified?.src : info?.src}
               height={18}
               width={18}
             />
