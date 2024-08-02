@@ -108,7 +108,7 @@ export default function RegisterControl() {
     setLoading(false);
   };
 
-  // function to handle login 
+  // function to handle login
   const handleLoginSubmit = async (values: any) => {
     setLoading(true);
     const { email, password } = values;
@@ -137,11 +137,11 @@ export default function RegisterControl() {
         if (data?.sellerSignin?.onboardedStatus) {
           router.push('/app/dashboard');
         } else {
-          router.push('/onboarding')
+          router.push('/onboarding');
         }
         setLoading(false);
       } else {
-        if (!data?.sellerSignin?.isEmailVerified) {
+        if (data?.sellerSignin?.isEmailVerified === false) {
           showOtpModal(values);
         } else toast.error(data?.sellerSignin?.message);
         setLoading(false);
