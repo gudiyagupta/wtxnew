@@ -46,6 +46,7 @@ export const GET_RFQ_LIST = gql`
         changeRequest {
           message
         }
+        unit
         poId
         sellerName
         buyerName

@@ -3,6 +3,7 @@ import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 import dropdown from '../../../assets/dropdown.png';
 
+const S3URL = 'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/'
 const EditAdditionalBusinessInfo = (props: any) => {
   const {
     handleChange,
@@ -228,7 +229,8 @@ const EditAdditionalBusinessInfo = (props: any) => {
         {values?.company_images_videos?.map((item: any, index: any) =>
           item?.type === 'video' ? (
             <a
-              href={`${item?.url}`}
+              href={item?.url?.startsWith('http') ?
+                item?.url : `${S3URL}${item?.url}`}
               target="_blank"
               className="d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark"
               key={index}
@@ -246,7 +248,8 @@ const EditAdditionalBusinessInfo = (props: any) => {
                   borderRadius: 7,
                 }}
               >
-                <source src={`${item?.url}`} type="video/mp4" />
+                <source src={item?.url?.startsWith('http') ?
+                item?.url : `${S3URL}${item?.url}`} type="video/mp4" />
               </video>
               <i
                 className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
@@ -259,10 +262,12 @@ const EditAdditionalBusinessInfo = (props: any) => {
           ) : (
             <div key={index} className="mx-2 position-relative ">
               <div className="d-flex gap-2">
-                <a href={`${item?.url}`} target="_blank">
+                <a href={item?.url?.startsWith('http') ?
+                item?.url : `${S3URL}${item?.url}`} target="_blank">
                   <img
                     alt="product_image"
-                    src={`${item?.url}`}
+                    src={item?.url?.startsWith('http') ?
+                      item?.url : `${S3URL}${item?.url}`}
                     height={100}
                     width={160}
                     style={{
@@ -329,7 +334,8 @@ const EditAdditionalBusinessInfo = (props: any) => {
         {values?.awards_recognition?.map((item: any, index: any) =>
           item?.type === 'video' ? (
             <a
-              href={`${item?.url}`}
+              href={item?.url?.startsWith('http') ?
+                item?.url : `${S3URL}${item?.url}`}
               target="_blank"
               className="d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark"
               key={index}
@@ -347,7 +353,8 @@ const EditAdditionalBusinessInfo = (props: any) => {
                   borderRadius: 7,
                 }}
               >
-                <source src={`${item?.url}`} type="video/mp4" />
+                <source src={item?.url?.startsWith('http') ?
+                item?.url : `${S3URL}${item?.url}`} type="video/mp4" />
               </video>
               <i
                 className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
@@ -360,10 +367,12 @@ const EditAdditionalBusinessInfo = (props: any) => {
           ) : (
             <div key={index} className="mx-2 position-relative ">
               <div className="d-flex gap-2">
-                <a href={`${item?.url}`} target="_blank">
+                <a href={item?.url?.startsWith('http') ?
+                item?.url : `${S3URL}${item?.url}`} target="_blank">
                   <img
                     alt="product_image"
-                    src={`${item?.url}`}
+                    src={item?.url?.startsWith('http') ?
+                      item?.url : `${S3URL}${item?.url}`}
                     height={100}
                     width={160}
                     style={{
