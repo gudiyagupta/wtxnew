@@ -6,7 +6,7 @@ import { Storage } from 'aws-amplify';
 import moment from 'moment';
 import { useRouter } from 'next/navigation';
 
-import './index.css'
+import './index.css';
 
 // Static imports
 import searchIcon from '../../../assets/searchIcon.png';
@@ -121,6 +121,8 @@ const Message = () => {
     if (selectedUser?.id) {
       intervalRef.current = setInterval(() => {
         refetchMessages();
+        // mark as read api call
+        markAsReadHandler();
       }, 10000); // 10 seconds
 
       return () => clearInterval(intervalRef.current);
