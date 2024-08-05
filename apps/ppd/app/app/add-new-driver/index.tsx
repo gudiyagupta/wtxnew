@@ -671,6 +671,7 @@ const AddNewDriverControl = (props: any) => {
                     {id ? (
                         <input
                           className="form-control custom-input"
+                          id="address1"
                           value={getDriveData?.address1}
                           disabled
                         />
