@@ -4,7 +4,6 @@ import { Formik } from 'formik';
 import { useState, useEffect } from 'react';
 import { useMutation } from '@apollo/client';
 import { useRouter } from 'next/navigation';
-import { useFormik } from 'formik';
 
 // Static imports
 import { ONBOARDING_USER } from '../../../graphql/mutation/auth';

@@ -24,7 +24,6 @@ import addDriverValidation from '../../../validations/addDriverValidation';
 import dropdown from '../../../assets/dropdown.png';
 import datepickerImage from '../../../assets/datepicker.png';
 
-
 import 'react-datepicker/dist/react-datepicker.css';
 
 interface LicenseAndProfilePhotoUpdaterProps {
@@ -34,7 +33,12 @@ interface LicenseAndProfilePhotoUpdaterProps {
 }
 
 interface AddressUpdaterProps {
-  address1:any; address2 :any;country:any;state:any; city:any;pincode:any;
+  address1: any;
+  address2: any;
+  country: any;
+  state: any;
+  city: any;
+  pincode: any;
 }
 
 const AddNewDriverControl = (props: any) => {
@@ -84,32 +88,36 @@ const AddNewDriverControl = (props: any) => {
     return null;
   };
 
-  const AddressUpdater: React.FC<
-  AddressUpdaterProps
-> = ({ address1, address2 ,country,state, city,pincode}) => {
-  const { setFieldValue } = useFormikContext();
-  useEffect(() => {
-    setFieldValue('address1', location.address1);
-  }, [address1]);
-  useEffect(() => {
-    setFieldValue('address2', location.address2);
-  }, [address2]);
-  useEffect(() => {
-    setFieldValue('country', location.country);
-  }, [country]);
-  useEffect(() => {
-    setFieldValue('state', location.state);
-  }, [state]);
-  useEffect(() => {
-    setFieldValue('city', location.city);
-  }, [city]);
-  useEffect(() => {
-    setFieldValue('pincode', location.pincode);
-  }, [pincode]);
+  const AddressUpdater: React.FC<AddressUpdaterProps> = ({
+    address1,
+    address2,
+    country,
+    state,
+    city,
+    pincode,
+  }) => {
+    const { setFieldValue } = useFormikContext();
+    useEffect(() => {
+      setFieldValue('address1', location.address1);
+    }, [location.address1]);
+    useEffect(() => {
+      setFieldValue('address2', location.address2);
+    }, [location.address2]);
+    useEffect(() => {
+      setFieldValue('country', location.country);
+    }, [location.country]);
+    useEffect(() => {
+      setFieldValue('state', location.state);
+    }, [location.state]);
+    useEffect(() => {
+      setFieldValue('city', location.city);
+    }, [location.city]);
+    useEffect(() => {
+      setFieldValue('pincode', location.pincode);
+    }, [location.pincode]);
 
-
-  return null;
-};
+    return null;
+  };
 
   const [addNewDriver] = useMutation(ADD_NEW_DRIVER, {
     errorPolicy: 'all',
@@ -170,106 +178,107 @@ const AddNewDriverControl = (props: any) => {
     const autocomplete: any = new google.maps.places.Autocomplete(
       document.getElementById('address1') as HTMLInputElement
     );
-    let state:any;
-    let country:any
-    google.maps.event.addListener(autocomplete, 'place_changed',async () => {
+    let state: any;
+    let country: any;
+    google.maps.event.addListener(autocomplete, 'place_changed', async () => {
       const place = autocomplete.getPlace();
-      let address:any = place.address_components;
-      let newAdd:any=[]
-      let newAdd1:any =[]
-      let temp:any;
+      let address: any = place.address_components;
+      let newAdd: any = [];
+      let newAdd1: any = [];
+      let temp: any;
       const requestOptions = {
         method: 'GET',
         redirect: 'follow' as RequestRedirect,
       };
-  
+
       try {
         const response = await fetch(
           'https://countriesnow.space/api/v0.1/countries/states',
           requestOptions
         );
         const result = await response.json();
-       temp = result?.data;
+        temp = result?.data;
       } catch (error) {
         console.log('error', error);
       }
       for (const item of place.address_components) {
         switch (item.types[0]) {
-          case 'floor':{
-            newAdd.push(item?.long_name)
+          case 'floor': {
+            newAdd.push(item?.long_name);
             break;
           }
-          case 'neighborhood':{
-            newAdd.push(item?.long_name)
+          case 'neighborhood': {
+            newAdd.push(item?.long_name);
             break;
           }
-          case 'premise':{
-            newAdd.push(item?.long_name)
+          case 'premise': {
+            newAdd.push(item?.long_name);
             break;
           }
-          case 'room':{
-            newAdd.push(item?.long_name)
+          case 'room': {
+            newAdd.push(item?.long_name);
             break;
           }
-          case 'route':{
-            newAdd.push(item?.long_name)
+          case 'route': {
+            newAdd.push(item?.long_name);
             break;
           }
-          case 'street_number':{
-            newAdd.push(item?.long_name)
+          case 'street_number': {
+            newAdd.push(item?.long_name);
             break;
           }
-          case 'subpremise':{
-            newAdd.push(item?.long_name)
+          case 'subpremise': {
+            newAdd.push(item?.long_name);
             break;
           }
 
-          case 'intersection':{
-            newAdd1.push(item?.long_name)
+          case 'intersection': {
+            newAdd1.push(item?.long_name);
             break;
           }
-          case 'landmark':{
-            newAdd1.push(item?.long_name)
+          case 'landmark': {
+            newAdd1.push(item?.long_name);
             break;
           }
-          case 'sublocality':{
-            newAdd1.push(item?.long_name)
+          case 'sublocality': {
+            newAdd1.push(item?.long_name);
             break;
           }
-          case 'sublocality_level_1':{
-            newAdd1.push(item?.long_name)
+          case 'sublocality_level_1': {
+            newAdd1.push(item?.long_name);
             break;
           }
-          case 'sublocality_level_2':{
-            newAdd1.push(item?.long_name)
+          case 'sublocality_level_2': {
+            newAdd1.push(item?.long_name);
             break;
           }
-          case 'sublocality_level_3':{
-            newAdd1.push(item?.long_name)
+          case 'sublocality_level_3': {
+            newAdd1.push(item?.long_name);
             break;
           }
-          case 'sublocality_level_4':{
-            newAdd1.push(item?.long_name)
+          case 'sublocality_level_4': {
+            newAdd1.push(item?.long_name);
             break;
           }
-          case 'sublocality_level_5':{
-            newAdd1.push(item?.long_name)
+          case 'sublocality_level_5': {
+            newAdd1.push(item?.long_name);
             break;
           }
 
           case 'country': {
-            country =item?.long_name
+            country = item?.long_name;
             setLocation((prev) => ({
               ...prev,
-              address1: newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
+              address1:
+                newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
               address2: newAdd1.join(' '),
               country: item.long_name,
             }));
             break;
           }
           case 'administrative_area_level_1': {
-            state = item?.long_name
-         
+            state = item?.long_name;
+
             setLocation((prev) => ({
               ...prev,
               state: item.long_name,
@@ -294,10 +303,10 @@ const AddNewDriverControl = (props: any) => {
             break;
         }
       }
-      let selectedCountryData:any = await temp.find(
+      let selectedCountryData: any = await temp.find(
         (item: any) => item?.name === country
       );
-      
+
       setStates(selectedCountryData?.states || []);
       getCities(state, country);
       // setFieldValue("address1",address[0].long_name)
@@ -327,7 +336,7 @@ const AddNewDriverControl = (props: any) => {
       console.log('error', error);
     }
   };
-  
+
   // Get list of countries and states
   useEffect(() => {
     fetchData();
@@ -502,10 +511,10 @@ const AddNewDriverControl = (props: any) => {
         setSubmitting(false);
       });
   };
-//   const liftFun =(setFieldValue:any)=>{
-// return setFieldValue
-//   }
-  
+  //   const liftFun =(setFieldValue:any)=>{
+  // return setFieldValue
+  //   }
+
   return (
     <div className="table-tabs rounded rf-det-container position-relative">
       <div className="d-flex justify-content-between detail-top-box2">
@@ -648,12 +657,12 @@ const AddNewDriverControl = (props: any) => {
                     </div>
                   </div>
                   <AddressUpdater
-                     address1={location.address1}
-                     address2={location.address2}
-                     country={location.country}
-                     state={location.state}
-                     city={location.city}
-                     pincode={location.pincode}
+                    address1={location.address1}
+                    address2={location.address2}
+                    country={location.country}
+                    state={location.state}
+                    city={location.city}
+                    pincode={location.pincode}
                   />
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="name">
@@ -664,7 +673,13 @@ const AddNewDriverControl = (props: any) => {
                       id="address1"
                       className="form-control custom-input"
                       name="address1"
-                      onChange={handleChange}
+                      onChange={(e) => {
+                        handleChange(e),
+                          setLocation((prev) => ({
+                            ...prev,
+                            address1: e.target.value,
+                          }));
+                      }}
                       value={values.address1}
                     />
                     {errors.address1 && touched.address1 && errors.address1 && (
@@ -681,7 +696,13 @@ const AddNewDriverControl = (props: any) => {
                       id="address2"
                       className="form-control custom-input"
                       name="address2"
-                      onChange={handleChange}
+                      onChange={(e) => {
+                        handleChange(e),
+                          setLocation((prev) => ({
+                            ...prev,
+                            address2: e.target.value,
+                          }));
+                      }}
                       value={values.address2}
                     />
                     {errors.address2 && touched.address2 && errors.address2 && (
@@ -708,6 +729,10 @@ const AddNewDriverControl = (props: any) => {
                             name="country"
                             onChange={(e: any) => {
                               handleChange(e);
+                              setLocation((prev) => ({
+                                ...prev,
+                                country: e.target.value,
+                              }));
                               handleCountryChange(e);
                             }}
                             value={values.country}
@@ -752,8 +777,12 @@ const AddNewDriverControl = (props: any) => {
                           <select
                             className="form-control"
                             name="state"
-                            onChange={(e: any) => {
-                              handleChange(e);
+                            onChange={(e) => {
+                              handleChange(e),
+                                setLocation((prev) => ({
+                                  ...prev,
+                                  state: e.target.value,
+                                }));
                               getCities(e.target.value, values.country);
                             }}
                             value={values.state}
@@ -795,7 +824,13 @@ const AddNewDriverControl = (props: any) => {
                           <select
                             className="form-control"
                             name="city"
-                            onChange={handleChange}
+                            onChange={(e) => {
+                              handleChange(e),
+                                setLocation((prev) => ({
+                                  ...prev,
+                                  city: e.target.value,
+                                }));
+                            }}
                             value={values.city}
                           >
                             <option value="">Select</option>
@@ -828,7 +863,13 @@ const AddNewDriverControl = (props: any) => {
                       id="pincode"
                       className="form-control custom-input"
                       name="pincode"
-                      onChange={handleChange}
+                      onChange={(e) => {
+                        handleChange(e),
+                          setLocation((prev) => ({
+                            ...prev,
+                            pincode: e.target.value,
+                          }));
+                      }}
                       value={values.pincode}
                     />
                     {errors.pincode && touched.pincode && errors.pincode && (
