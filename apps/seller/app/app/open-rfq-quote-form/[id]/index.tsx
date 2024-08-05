@@ -822,8 +822,6 @@ const [hsnCode,setHsnCode] =useState('')
                                   setFormData={setFormData}
                                   states={states}
                                   cities={cities}
-                                  location={location}
-                                  setLocation={setLocation}
                                 />
                               </div>
                             </div>
