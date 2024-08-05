@@ -111,10 +111,6 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                   value={values?.country}
                   onChange={(e: any) => {
                     handleChange(e);
-                    setLocation((prev) => ({
-                      ...prev,
-                      country: e.target.value,
-                    }));
                     handleCountryChange(e);
                     setFormData((prev: any) => ({
                       ...prev,
