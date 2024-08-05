@@ -892,10 +892,10 @@
 }
 
 .purchase-order-img {
-  background-color: #f4f4f4;
-  height: 120px;
-  width: 120px;
-  padding: 5px;
+  /* background-color: #f4f4f4; */
+  /* height: 120px; */
+  width: 220px;
+  /* padding: 5px; */
 }
 
 .max-width-none {

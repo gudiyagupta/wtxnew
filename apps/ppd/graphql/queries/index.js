@@ -675,6 +675,7 @@ export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
         poId
         quoteId
         rfqId
+        total
       }
       rfqType
       seller {

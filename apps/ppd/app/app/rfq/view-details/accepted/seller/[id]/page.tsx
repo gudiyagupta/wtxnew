@@ -263,7 +263,7 @@ export default function Id({ params }: Props) {
                     <div className="col-6">
                       <p className="tit-7 d-flex justify-content-end">
                         {' '}
-                        {Accepted_Seller_Detail?.total}
+                        {Accepted_Seller_Detail?.ppdPo?.total}
                       </p>
                     </div>
                   </div>
@@ -275,7 +275,7 @@ export default function Id({ params }: Props) {
                     </div>
                     <div className="col-6 d-flex justify-content-end">
                       <p className="tit-7 text-right">
-                        {convertAmountToWords(Accepted_Seller_Detail?.total)} only
+                        {convertAmountToWords(Accepted_Seller_Detail?.ppdPo?.total)} only
                       </p>
                     </div>
                   </div>
