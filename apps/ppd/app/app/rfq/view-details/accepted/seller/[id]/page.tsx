@@ -131,8 +131,9 @@ export default function Id({ params }: Props) {
                     {Accepted_Seller_Deytail?.seller?.address?.addressLine2 ||
                       'N/A'}
                     ,{Accepted_Seller_Deytail?.seller?.address?.city || 'N/A'},
+                    {Accepted_Seller_Deytail?.seller?.address?.state || 'N/A'},
                     {Accepted_Seller_Deytail?.seller?.address?.country || 'N/A'},
-                    {Accepted_Seller_Deytail?.seller?.address?.zipCode || 'N/A'}
+                    {Accepted_Seller_Deytail?.seller?.address?.pincode || 'N/A'}
                   </p>
                 </div>
                 <div className="w-100">
