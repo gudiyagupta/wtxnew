@@ -10,7 +10,6 @@ import {
   GoogleMap,
   Marker,
   StandaloneSearchBox,
-  LoadScript,
   Libraries,
 } from '@react-google-maps/api';
 import { ADD_NEW_FARM } from '../../graphql/mutation/product';
@@ -249,8 +248,8 @@ const AddFarm = (props: any) => {
         location: {
           ...values.location,
           zipCode: values.location.zipCode.toString(),
-          longitude: coordinates.lat || "",
-          latitude: coordinates.lng || "",
+          longitude: coordinates.lat || '',
+          latitude: coordinates.lng || '',
         },
       };
       // if (
@@ -396,34 +395,27 @@ const AddFarm = (props: any) => {
                       <div className="row mb-3">
                         <div className="col-lg-12 p-0">
                           <div>
-                            <LoadScript
-                              googleMapsApiKey="AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4"
-                              libraries={libraries}
+                            {/* search bar of map */}
+                            <StandaloneSearchBox
+                              onLoad={onSearchBoxLoad}
+                              onPlacesChanged={() =>
+                                onPlacesChanged(setFieldValue)
+                              }
                             >
-                              {/* search bar of map */}
-                              <StandaloneSearchBox
-                                onLoad={onSearchBoxLoad}
-                                onPlacesChanged={() =>
-                                  onPlacesChanged(setFieldValue)
-                                }
-                              >
-                                <input
-                                  type="text"
-                                  placeholder="Map Search"
-                                  className="mb-3 form-control"
-                                />
-                              </StandaloneSearchBox>
-                              <GoogleMap
-                                mapContainerStyle={mapContainerStyle}
-                                zoom={10}
-                                center={coordinates || center}
-                                onClick={(e) =>
-                                  handleMapClick(e, setFieldValue)
-                                }
-                              >
-                                <Marker position={coordinates} />
-                              </GoogleMap>
-                            </LoadScript>
+                              <input
+                                type="text"
+                                placeholder="Map Search"
+                                className="mb-3 form-control"
+                              />
+                            </StandaloneSearchBox>
+                            <GoogleMap
+                              mapContainerStyle={mapContainerStyle}
+                              zoom={10}
+                              center={coordinates || center}
+                              onClick={(e) => handleMapClick(e, setFieldValue)}
+                            >
+                              <Marker position={coordinates} />
+                            </GoogleMap>
                           </div>
                         </div>
                       </div>
