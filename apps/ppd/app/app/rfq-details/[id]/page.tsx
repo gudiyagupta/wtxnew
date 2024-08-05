@@ -265,7 +265,7 @@ const RFQDetails = (props: any) => {
             className="back-button m-0 cursor-pointer"
             onClick={() => router.back()}
           >
-            {params?.id === `cancel-${ids}` ? 'Cancelled' : ''}
+            {params?.id === `cancel-${ids}` ? 'Rejected' : ''}
           </h5>
         </div>
       </div>
@@ -668,7 +668,7 @@ const RFQDetails = (props: any) => {
                         </div>
                         <div className="col-8">
                           <p className="titles-7 text-end">
-                            {data?.getRfqViewDetail?.data?.quantity}
+                            {data?.getRfqViewDetail?.data?.quantity}{' '}{data?.getRfqViewDetail?.data?.unit}
                           </p>
                         </div>
                       </div>
@@ -2519,7 +2519,7 @@ const RFQDetails = (props: any) => {
                 </div>
                 {params?.id === `cancel-${ids}` ? (
                   <div className="mb-3">
-                    <h2 className="table-title1 mt-4">Cancellation Reason</h2>
+                    <h2 className="table-title1 mt-4">Reject Reason</h2>
                     <p className="titles-8">
                       {data?.getRfqViewDetail?.data?.cancelledReason || 'N/A'}
                     </p>
