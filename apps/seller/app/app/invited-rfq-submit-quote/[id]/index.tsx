@@ -43,14 +43,15 @@ const InvitedRfqSumbitQuote = (props: any) => {
   const [states, setStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
 
-  const [location, setLocation] = useState<Location>({
-    address1: '',
-    address2: '',
-    country: '',
-    state: '',
-    city: '',
-    pincode: '',
-  });
+  // const [location, setLocation] = useState({
+  //   address1: '',
+  //   address2: '',
+  //   country: '',
+  //   state: '',
+  //   city: '',
+  //   pincode: '',
+  // });
+
 
   const [formData, setFormData] = useState({
     category: '',
@@ -296,36 +297,35 @@ const InvitedRfqSumbitQuote = (props: any) => {
     }
   };
 
-  const AddressUpdater: React.FC<AddressUpdaterProps> = ({
-    address1,
-    address2,
-    country,
-    state,
-    city,
-    pincode,
-  }) => {
-    const { setFieldValue } = useFormikContext();
-    useEffect(() => {
-      setFieldValue('addressLine1', location.address1);
-    }, [location.address1]);
-    useEffect(() => {
-      setFieldValue('addressLine2', location.address2);
-    }, [location.address2]);
-    useEffect(() => {
-      setFieldValue('country', location.country);
-    }, [location.country]);
-    useEffect(() => {
-      setFieldValue('state', location.state);
-    }, [location.state]);
-    useEffect(() => {
-      setFieldValue('city', location.city);
-    }, [location.city]);
-    useEffect(() => {
-      setFieldValue('zipCode', location.pincode);
-    }, [location.pincode]);
-
-    return null;
-  };
+  // const AddressUpdater: React.FC<AddressUpdaterProps> = ({
+  //   address1,
+  //   address2,
+  //   country,
+  //   state,
+  //   city,
+  //   pincode,
+  // }) => {
+  //   const { setFieldValue } = useFormikContext();
+  //   useEffect(() => {
+  //     setFieldValue('addressLine1', location.address1);
+  //   }, [address1]);
+  //   useEffect(() => {
+  //     setFieldValue('addressLine2', location.address2);
+  //   }, [address2]);
+  //   useEffect(() => {
+  //     setFieldValue('country', location.country);
+  //   }, [country]);
+  //   useEffect(() => {
+  //     setFieldValue('state', location.state);
+  //   }, [state]);
+  //   useEffect(() => {
+  //     setFieldValue('city', location.city);
+  //   }, [city]);
+  //   useEffect(() => {
+  //     setFieldValue('zipCode', location.pincode);
+  //   }, [pincode]);
+  //   return null;
+  // };
 
   const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedCountry = e.target.value;
@@ -475,7 +475,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
           case 'country': {
             country = item?.long_name;
-            setLocation((prev) => ({
+            setFormData((prev) => ({
               ...prev,
               address1:
                 newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
@@ -486,21 +486,21 @@ const InvitedRfqSumbitQuote = (props: any) => {
           }
           case 'administrative_area_level_1': {
             state = item?.long_name;
-            setLocation((prev) => ({
+            setFormData((prev) => ({
               ...prev,
               state: item.long_name,
             }));
             break;
           }
           case 'locality': {
-            setLocation((prev) => ({
+            setFormData((prev) => ({
               ...prev,
               city: item.long_name,
             }));
             break;
           }
           case 'postal_code': {
-            setLocation((prev) => ({
+            setFormData((prev) => ({
               ...prev,
               pincode: item.long_name,
             }));
@@ -517,7 +517,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
       setStates(selectedCountryData?.states || []);
       getCities(state, country);
     });
-  }, 1000);
+  }, 1200);
     // autoComplete.addListener("place_changed", handlePlaceSelect)
   }, []);
 
@@ -908,14 +908,14 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             <h5 className="mb-2 mt-4">Pickup Address</h5>
                             <div className="row">
                               <div className="col-12 col-md-6 col-lg-5 mt-3">
-                              <AddressUpdater
+                              {/* <AddressUpdater
                                   address1={location.address1}
                                   address2={location.address2}
                                   country={location.country}
                                   state={location.state}
                                   city={location.city}
                                   pincode={location.pincode}
-                                />
+                                /> */}
                                 {/* address component */}
                                 <AddressComponent
                                   values={values}
@@ -925,6 +925,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                   handleCountryChange={handleCountryChange}
                                   countriesAndStates={countriesAndStates}
                                   getCities={getCities}
+                                  setFormData={setFormData}
                                   states={states}
                                   cities={cities}
                                   location={location}
