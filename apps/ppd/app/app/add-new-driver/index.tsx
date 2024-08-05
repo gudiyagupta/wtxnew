@@ -668,7 +668,13 @@ const AddNewDriverControl = (props: any) => {
                     <label className="form-label-custom" htmlFor="name">
                       <span className="form-label-custom">Address Line 1</span>
                     </label>
-                    <input
+                    {id ? (
+                        <input
+                          className="form-control custom-input"
+                          value={getDriveData?.address1}
+                          disabled
+                        />
+                      ) : (  <input
                       type="text"
                       id="address1"
                       className="form-control custom-input"
@@ -681,7 +687,7 @@ const AddNewDriverControl = (props: any) => {
                           }));
                       }}
                       value={values.address1}
-                    />
+                    />)}
                     {errors.address1 && touched.address1 && errors.address1 && (
                       <p className="text-danger mt-2">{!errors?.address1}</p>
                     )}
@@ -691,7 +697,13 @@ const AddNewDriverControl = (props: any) => {
                     <label className="form-label-custom" htmlFor="name">
                       <span className="form-label-custom">Address Line 2</span>
                     </label>
-                    <input
+                    {id ? (
+                        <input
+                          className="form-control custom-input"
+                          value={getDriveData?.address2}
+                          disabled
+                        />
+                      ) : ( <input
                       type="text"
                       id="address2"
                       className="form-control custom-input"
@@ -704,7 +716,7 @@ const AddNewDriverControl = (props: any) => {
                           }));
                       }}
                       value={values.address2}
-                    />
+                    />)}
                     {errors.address2 && touched.address2 && errors.address2 && (
                       <p className="text-danger mt-2">{!errors?.address2}</p>
                     )}
@@ -858,7 +870,13 @@ const AddNewDriverControl = (props: any) => {
                     <label className="form-label-custom" htmlFor="pincode">
                       <span className="form-label-custom">Pincode</span>
                     </label>
-                    <input
+                    {id ? (
+                        <input
+                          className="form-control custom-input"
+                          value={getDriveData?.pincode}
+                          disabled
+                        />
+                      ) : ( <input
                       type="text"
                       id="pincode"
                       className="form-control custom-input"
@@ -871,7 +889,7 @@ const AddNewDriverControl = (props: any) => {
                           }));
                       }}
                       value={values.pincode}
-                    />
+                    />)}
                     {errors.pincode && touched.pincode && errors.pincode && (
                       <p className="text-danger mt-2">{!errors?.pincode}</p>
                     )}
