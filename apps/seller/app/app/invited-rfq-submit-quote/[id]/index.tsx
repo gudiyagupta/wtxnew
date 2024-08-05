@@ -21,6 +21,7 @@ import {
   businessProps,
   Dimension,
   InvitedRfqProps,
+  Location,
   Package,
   Weight,
 } from '../../open-rfq-quote-form/interfaces';
@@ -50,6 +51,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
   //   city: '',
   //   pincode: '',
   // });
+
 
   const [formData, setFormData] = useState({
     category: '',
@@ -322,7 +324,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
   //   useEffect(() => {
   //     setFieldValue('zipCode', location.pincode);
   //   }, [pincode]);
-
   //   return null;
   // };
 
@@ -927,6 +928,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                   setFormData={setFormData}
                                   states={states}
                                   cities={cities}
+                                  location={location}
+                                  setLocation={setLocation}
                                 />
                               </div>
                             </div>

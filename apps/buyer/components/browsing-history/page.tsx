@@ -13,7 +13,7 @@ export default function ViewBrowsingHistory(props: any) {
       {loading ? (
         <Loader />
       ) : (
-        getRecentlyViewedProducts?.getRecentlyViewedProducts?.items?.length && (
+        getRecentlyViewedProducts?.getRecentlyViewedProducts?.items?.length>0&& (
           <>
             <div className="d-flex mx-3 justify-content-between">
               <h2 className="p-0 mb-5">Your browsing history</h2>

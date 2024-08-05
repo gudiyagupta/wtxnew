@@ -12,6 +12,7 @@ import {
   GET_PROFILE_INFO,
   LIST_PRODUCT_CATEGORIES,
 } from '../../../graphql/queries';
+import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 
 export default function RegisterControl() {
   const markets = [
@@ -29,6 +30,7 @@ export default function RegisterControl() {
   const [onboardingUser] = useMutation(ONBOARDING_USER);
   const [loading, setLoading] = useState(false);
   const [buyerId, setBuyerId] = useState<any>('');
+  const [fcmCalled, setFCMCalled] = useState(false);
   const [user, setUser] = useState<any>({});
   const router = useRouter();
   const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
@@ -137,6 +139,7 @@ export default function RegisterControl() {
         toast.error(data?.buyerOnboarding?.message);
         setLoading(false);
       } else {
+        setFCMCalled(true);
         toast.success(data?.buyerOnboarding?.message);
         // localStorage.setItem("accessToken", "temp-value");
         router.push('/app/dashboard');
@@ -151,6 +154,7 @@ export default function RegisterControl() {
   return (
     <>
       <div className="col-12 col-md-12 col-xl-12 onboarding_container p-4">
+      {fcmCalled && <FcmTokenComp />}
         <div
           className="row col-12 col-md-10 col-xl-10 z-index-100 d-flex align-items-center justify-content-center rounded inner-container"
           style={{ margin: '20px 20px' }}

@@ -45,7 +45,7 @@ const useFcmToken = () => {
                   "userId": localStorage.getItem('userId'),
                   "type": 'WEB',
                   "token": currentToken,
-                  "app": 'PPD',
+                  "app": 'BUYER',
                   "id": id,
                 }
               },

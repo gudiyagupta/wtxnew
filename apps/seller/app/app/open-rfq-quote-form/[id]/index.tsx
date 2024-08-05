@@ -19,6 +19,7 @@ import {
   RfqProps,
   Weight,
   AddressUpdaterProps,
+  Location,
 } from '../interfaces';
 import useOpenRfqQuote from '../useOpenRfqQuote';
 import RFQDetails from '../RFQDetails';
@@ -402,7 +403,6 @@ const [hsnCode,setHsnCode] =useState('')
   //   useEffect(() => {
   //     setFieldValue('zipCode', location.pincode);
   //   }, [pincode]);
-
   //   return null;
   // };
 
@@ -822,6 +822,8 @@ const [hsnCode,setHsnCode] =useState('')
                                   setFormData={setFormData}
                                   states={states}
                                   cities={cities}
+                                  location={location}
+                                  setLocation={setLocation}
                                 />
                               </div>
                             </div>

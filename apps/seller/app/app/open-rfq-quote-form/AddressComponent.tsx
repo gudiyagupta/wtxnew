@@ -7,6 +7,7 @@ import {
   //   useFormikContext,
 } from 'formik';
 
+import { Location } from './interfaces';
 import dropdown from '../../../assets/dropdown.png';
 
 interface AddressComponentProps {
@@ -108,8 +109,12 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                   className="form-control custom-input"
                   name="country"
                   value={values?.country}
-                  onChange={(e) => {
+                  onChange={(e: any) => {
                     handleChange(e);
+                    setLocation((prev) => ({
+                      ...prev,
+                      country: e.target.value,
+                    }));
                     handleCountryChange(e);
                     setFormData((prev: any) => ({
                       ...prev,
@@ -151,7 +156,7 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                   className="form-control custom-input"
                   name="state"
                   value={values?.state}
-                  onChange={(e: any) => {
+                  onChange={(e) => {
                     handleChange(e);
                     getCities(e.target.value, values.country);
                     setFormData((prev: any) => ({
