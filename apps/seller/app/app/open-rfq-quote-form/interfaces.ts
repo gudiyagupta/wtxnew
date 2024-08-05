@@ -81,3 +81,12 @@ export interface InvitedRfqProps {
   subCategoryName: string;
   productUnitPrice: string;
 }
+
+export interface Location {
+  address1: string;
+  address2: string;
+  country: string;
+  state: string;
+  city: string;
+  pincode: string;
+}

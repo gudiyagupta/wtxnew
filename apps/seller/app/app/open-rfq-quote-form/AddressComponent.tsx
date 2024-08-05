@@ -7,6 +7,7 @@ import {
   //   useFormikContext,
 } from 'formik';
 
+import { Location } from './interfaces';
 import dropdown from '../../../assets/dropdown.png';
 
 interface AddressComponentProps {
@@ -19,6 +20,8 @@ interface AddressComponentProps {
   getCities: (state: string, country: string) => Promise<void>;
   states: any[];
   cities: any[];
+  location: Location;
+  setLocation: React.Dispatch<React.SetStateAction<Location>>;
 }
 const AddressComponent: React.FC<AddressComponentProps> = ({
   values,
@@ -30,6 +33,7 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
   getCities,
   states,
   cities,
+  setLocation,
 }) => {
   return (
     <>
@@ -52,6 +56,10 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                 value={values?.addressLine1}
                 onChange={(e) => {
                   handleChange(e);
+                  setLocation((prev) => ({
+                    ...prev,
+                    address1: e.target.value,
+                  }));
                 }}
               />
             </div>
@@ -76,6 +84,10 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                 value={values?.addressLine2}
                 onChange={(e) => {
                   handleChange(e);
+                  setLocation((prev) => ({
+                    ...prev,
+                    address2: e.target.value,
+                  }));
                 }}
               />
             </div>
@@ -98,8 +110,12 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                   className="form-control custom-input"
                   name="country"
                   value={values?.country}
-                  onChange={(e) => {
+                  onChange={(e: any) => {
                     handleChange(e);
+                    setLocation((prev) => ({
+                      ...prev,
+                      country: e.target.value,
+                    }));
                     handleCountryChange(e);
                   }}
                   required
@@ -137,9 +153,13 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                   className="form-control custom-input"
                   name="state"
                   value={values?.state}
-                  onChange={(e: any) => {
+                  onChange={(e) => {
                     handleChange(e);
                     getCities(e.target.value, values.country);
+                    setLocation((prev) => ({
+                      ...prev,
+                      state: e.target.value,
+                    }));
                   }}
                   required
                 >
@@ -179,6 +199,10 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                   value={values?.city}
                   onChange={(e) => {
                     handleChange(e);
+                    setLocation((prev) => ({
+                      ...prev,
+                      city: e.target.value,
+                    }));
                   }}
                   required
                 >
@@ -217,6 +241,10 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                 value={values?.zipCode}
                 onChange={(e) => {
                   handleChange(e);
+                  setLocation((prev) => ({
+                    ...prev,
+                    pincode: e.target.value,
+                  }));
                 }}
               />
             </div>

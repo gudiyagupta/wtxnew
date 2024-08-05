@@ -21,6 +21,7 @@ import {
   businessProps,
   Dimension,
   InvitedRfqProps,
+  Location,
   Package,
   Weight,
 } from '../../open-rfq-quote-form/interfaces';
@@ -42,7 +43,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
   const [states, setStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
 
-  const [location, setLocation] = useState({
+  const [location, setLocation] = useState<Location>({
     address1: '',
     address2: '',
     country: '',
@@ -306,22 +307,22 @@ const InvitedRfqSumbitQuote = (props: any) => {
     const { setFieldValue } = useFormikContext();
     useEffect(() => {
       setFieldValue('addressLine1', location.address1);
-    }, [address1]);
+    }, [location.address1]);
     useEffect(() => {
       setFieldValue('addressLine2', location.address2);
-    }, [address2]);
+    }, [location.address2]);
     useEffect(() => {
       setFieldValue('country', location.country);
-    }, [country]);
+    }, [location.country]);
     useEffect(() => {
       setFieldValue('state', location.state);
-    }, [state]);
+    }, [location.state]);
     useEffect(() => {
       setFieldValue('city', location.city);
-    }, [city]);
+    }, [location.city]);
     useEffect(() => {
       setFieldValue('zipCode', location.pincode);
-    }, [pincode]);
+    }, [location.pincode]);
 
     return null;
   };
@@ -926,6 +927,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                   getCities={getCities}
                                   states={states}
                                   cities={cities}
+                                  location={location}
+                                  setLocation={setLocation}
                                 />
                               </div>
                             </div>
