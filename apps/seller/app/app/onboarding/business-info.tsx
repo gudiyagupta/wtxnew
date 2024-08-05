@@ -280,7 +280,14 @@ const BusinessInfo = (props: any) => {
     // autoComplete.addListener("place_changed", handlePlaceSelect)
   }, []);
   
-
+  const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const selectedCountry = e.target.value;
+    const selectedCountryData = countriesAndStates.find(
+      (item: any) => item?.name === selectedCountry
+    );
+    setStates(selectedCountryData?.states || []);
+    setCities([]);
+  };
   return (
     <div>
       <h3 className="info-title">Business Information</h3>
@@ -371,8 +378,10 @@ const BusinessInfo = (props: any) => {
           <select
             className="form-control"
             name="country"
-            onChange={handleChange}
-            // onBlur={handleBlur}
+            onChange={async (e: any) => {
+              handleChange(e);
+              handleCountryChange(e);
+            }}
             value={values.country}
           >
             <option value="">Select</option>
