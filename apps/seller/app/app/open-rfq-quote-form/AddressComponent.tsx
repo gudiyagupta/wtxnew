@@ -19,6 +19,7 @@ interface AddressComponentProps {
   getCities: (state: string, country: string) => Promise<void>;
   states: any[];
   cities: any[];
+  setFormData?: any;
 }
 const AddressComponent: React.FC<AddressComponentProps> = ({
   values,
@@ -30,6 +31,7 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
   getCities,
   states,
   cities,
+  setFormData,
 }) => {
   return (
     <>
@@ -52,6 +54,10 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                 value={values?.addressLine1}
                 onChange={(e) => {
                   handleChange(e);
+                  setFormData((prev: any) => ({
+                    ...prev,
+                    addressLine1: e.target.value,
+                  }));
                 }}
               />
             </div>
@@ -76,6 +82,10 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                 value={values?.addressLine2}
                 onChange={(e) => {
                   handleChange(e);
+                  setFormData((prev: any) => ({
+                    ...prev,
+                    addressLine2: e.target.value,
+                  }));
                 }}
               />
             </div>
@@ -101,6 +111,10 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                   onChange={(e) => {
                     handleChange(e);
                     handleCountryChange(e);
+                    setFormData((prev: any) => ({
+                      ...prev,
+                      country: e.target.value,
+                    }));
                   }}
                   required
                 >
@@ -140,6 +154,10 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                   onChange={(e: any) => {
                     handleChange(e);
                     getCities(e.target.value, values.country);
+                    setFormData((prev: any) => ({
+                      ...prev,
+                      state: e.target.value,
+                    }));
                   }}
                   required
                 >
@@ -179,6 +197,10 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                   value={values?.city}
                   onChange={(e) => {
                     handleChange(e);
+                    setFormData((prev: any) => ({
+                      ...prev,
+                      city: e.target.value,
+                    }));
                   }}
                   required
                 >
@@ -217,6 +239,10 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                 value={values?.zipCode}
                 onChange={(e) => {
                   handleChange(e);
+                  setFormData((prev: any) => ({
+                    ...prev,
+                    zipCode: e.target.value,
+                  }));
                 }}
               />
             </div>

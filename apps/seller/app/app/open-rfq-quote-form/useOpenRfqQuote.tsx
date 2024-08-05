@@ -66,7 +66,7 @@ const useOpenRfqQuote = () => {
   });
 
   // farmdata
-  const { data: farmData } = useQuery(GET_FARM_DETAILS, {
+  const { data: _farmData } = useQuery(GET_FARM_DETAILS, {
     variables: {
       sellerId: currentSeller,
       productId: productId,
@@ -87,7 +87,7 @@ const useOpenRfqQuote = () => {
     productDetailDataLoading,
     categoryData,
     subCategoryData,
-    farmData,
+    _farmData,
   };
 };
 
