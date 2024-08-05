@@ -279,7 +279,7 @@ export default function Id({ params }: Props) {
                     </div>
                     <div className="col-6 d-flex justify-content-end">
                       <p className="tit-7 text-right">
-                        {numberToWords(Accepted_Seller_Deytail?.total)} only
+                        { Accepted_Seller_Deytail?.total && numberToWords(Accepted_Seller_Deytail?.total)} only
                       </p>
                     </div>
                   </div>

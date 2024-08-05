@@ -90,9 +90,9 @@ export const ACCEPT_RFQ = gql`
 mutation AcceptRFQ($input: AcceptRFQInput!) {
   acceptRFQ(input: $input) {
     data {
+       id
       openRFQ
       productName
-      rfqId
       sellerPoId
     }
     message
@@ -107,6 +107,14 @@ export const MARK_UNREAD = gql`
       success
     }
   }
+`;
+export const MESSAGE_MARK_AS_READ = gql`
+  mutation MarkMessagesAsRead($chatId: String!) {
+  markMessagesAsRead(chatId: $chatId) {
+    message
+    success
+  }
+}
 `;
 export const MARK_READ = gql`
   mutation MarkQuoteRead($input: MarkQuoteReadInput!) {

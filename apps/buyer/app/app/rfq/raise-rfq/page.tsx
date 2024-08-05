@@ -16,12 +16,7 @@ const RaiseRFQ = (props: any) => {
   const { loading: detailsLoader, data } = useQuery(GET_RAISED_RFQ_DETAIL, {
     variables: {
       input: {
-        rfqId: productData?.rfqId
-          ? productData?.rfqId
-          : productData?.id
-          ? productData?.id
-          : productData?.rfqId
-          ,
+        rfqId: productData?.id ,
         rfqType: !productData?.openRFQ ? 'Invited' : 'Open',
       },
     },

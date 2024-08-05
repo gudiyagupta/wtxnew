@@ -603,7 +603,17 @@ const RaiseRFQ = (props: any) => {
                               placeholder="2 Street"
                               name={`delivery_address.addressLine1`}
                               value={values?.delivery_address?.addressLine1}
-                              onChange={handleChange}
+                              onChange={(e) => {
+                                handleChange(e);
+                                setInitialValues((prevValues) => ({
+                                  ...prevValues,
+                                  delivery_address: {
+                                    ...prevValues.delivery_address,
+                                    addressLine1: e.target.value,
+                                  },
+                                }));
+                              }}
+                              // onChange={handleChange}
                               required
                             />
                           </div>
@@ -615,17 +625,38 @@ const RaiseRFQ = (props: any) => {
                               placeholder="2 Street"
                               name={`delivery_address.addressLine2`}
                               value={values?.delivery_address?.addressLine2}
-                              onChange={handleChange}
+                              onChange={(e) => {
+                                handleChange(e);
+                                setInitialValues((prevValues) => ({
+                                  ...prevValues,
+                                  delivery_address: {
+                                    ...prevValues.delivery_address,
+                                    addressLine2: e.target.value,
+                                  },
+                                }));
+                              }}
+                              // onChange={handleChange}
                             />
                           </div>
                           <div className="mb-3 custom-select-dropdown">
                             <select
                               className="form-control custom-input"
                               name={`delivery_address.country`}
-                              onChange={(e: any) => {
+                              onChange={(e) => {
                                 handleChange(e);
                                 handleCountryChange(e);
+                                setInitialValues((prevValues) => ({
+                                  ...prevValues,
+                                  delivery_address: {
+                                    ...prevValues.delivery_address,
+                                    country: e.target.value,
+                                  },
+                                }));
                               }}
+                              // onChange={(e: any) => {
+                              //   handleChange(e);
+                              //   handleCountryChange(e);
+                              // }}
                               value={values?.delivery_address?.country}
                               required
                             >
@@ -649,20 +680,50 @@ const RaiseRFQ = (props: any) => {
                               className="form-control"
                               name={`delivery_address.state`}
                               value={values?.delivery_address?.state}
-                              onChange={async (e: any) => {
+                              onChange={(e) => {
                                 handleChange(e);
-                                await fetchCity(
-                                  values?.delivery_address?.country,
-                                  e.target.value
+                                getCities(
+                                  e.target.value,
+                                  initialValues?.delivery_address?.country
                                 );
+                                // fetchCity(
+                                //       values?.addresss?.country,
+                                //       e.target.value
+                                //     );
                                 setInitialValues((prevValues) => ({
                                   ...prevValues,
                                   delivery_address: {
                                     ...prevValues.delivery_address,
-                                    city: '',
+                                    state: e.target.value,
+                                    // city: '',
                                   },
                                 }));
                               }}
+                              // onChange={(e) => {
+                              //   handleChange(e);
+                              //   // handleCountryChange(e);
+                              //   setInitialValues((prevValues) => ({
+                              //     ...prevValues,
+                              //     delivery_address: {
+                              //       ...prevValues.delivery_address,
+                              //       state: e.target.value,
+                              //     },
+                              //   }));
+                              // }}
+                              // onChange={async (e: any) => {
+                              //   handleChange(e);
+                              //   await fetchCity(
+                              //     values?.delivery_address?.country,
+                              //     e.target.value
+                              //   );
+                              //   setInitialValues((prevValues) => ({
+                              //     ...prevValues,
+                              //     delivery_address: {
+                              //       ...prevValues.delivery_address,
+                              //       city: '',
+                              //     },
+                              //   }));
+                              // }}
                               required
                             >
                               <option value="">Select</option>
@@ -689,7 +750,23 @@ const RaiseRFQ = (props: any) => {
                               className="form-control"
                               name={`delivery_address.city`}
                               value={values?.delivery_address?.city}
-                              onChange={handleChange}
+                              onChange={(e) => {
+                                handleChange(e);
+                                // getCities( e.target.value,initialValues?.delivery_address?.country)
+                                // fetchCity(
+                                //       values?.addresss?.country,
+                                //       e.target.value
+                                //     );
+                                setInitialValues((prevValues) => ({
+                                  ...prevValues,
+                                  delivery_address: {
+                                    ...prevValues.delivery_address,
+                                    city: e.target.value,
+                                    // city: '',
+                                  },
+                                }));
+                              }}
+                              // onChange={handleChange}
                             >
                               <option value="">Select</option>
                               {cities?.map((item: any, index: number) => (
@@ -710,9 +787,21 @@ const RaiseRFQ = (props: any) => {
                               id="zipCode"
                               className="form-control"
                               placeholder="22002"
-                              value={values.delivery_address.zipCode}
                               name={`delivery_address.zipCode`}
-                              onChange={handleChange}
+                              value={values.delivery_address.zipCode}
+                              onChange={(e) => {
+                                handleChange(e);
+
+                                setInitialValues((prevValues) => ({
+                                  ...prevValues,
+                                  delivery_address: {
+                                    ...prevValues.delivery_address,
+                                    zipCode: e.target.value,
+                                    // city: '',
+                                  },
+                                }));
+                              }}
+                              // onChange={handleChange}
                               required
                             />
                           </div>

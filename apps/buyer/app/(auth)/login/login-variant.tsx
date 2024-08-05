@@ -132,17 +132,21 @@ export default function RegisterControl() {
         localStorage.setItem('idToken', data?.buyerSignin?.idToken);
         localStorage.setItem('refreshToken', data?.buyerSignin?.refreshToken);
         localStorage.setItem('userId', data?.buyerSignin?.userId);
+        localStorage.setItem(
+          'onboardedStatus',
+          data?.buyerSignin?.onboardedStatus
+        );
         if (data?.buyerSignin?.onboardedStatus) {
           router.push('/');
-        } else router.push('/onboarding');
+        } else {
+          router.push('/onboarding');
+        }
         setLoading(false);
       } else {
-        if (data?.buyerSignin?.message === 'User is not confirmed') {
+        if (data?.buyerSignin?.isEmailVerified === false) {
           showOtpModal(values);
-        } else {
-          toast.error(data?.buyerSignin?.message);
-          setLoading(false);
-        }
+        } else toast.error(data?.sellerSignin?.message);
+        setLoading(false);
       }
     } catch (err: any) {
       console.log(err);

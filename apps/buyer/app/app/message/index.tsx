@@ -32,6 +32,7 @@ import {
   CLEAR_CHAT,
   MUTE_CHAT,
   DELETE_CHAT,
+  MESSAGE_MARK_AS_READ,
 } from '../../../graphql/mutation/index';
 import {
   CREATE_MESSAGE_SUBSCRIPTION,
@@ -82,6 +83,7 @@ const Message = () => {
   const [createMessage] = useMutation(CREATE_MESSAGE);
   const [createChat] = useMutation(CREATE_CHAT);
   const [clearChat] = useMutation(CLEAR_CHAT);
+  const [markMessagesAsRead] = useMutation(MESSAGE_MARK_AS_READ);
   const [muteChat] = useMutation(MUTE_CHAT);
   const [deleteChat] = useMutation(DELETE_CHAT);
   const { data, loading, refetch } = useQuery(GET_CHATS, {
@@ -112,6 +114,7 @@ const Message = () => {
   useEffect(() => {
     const interval = setInterval(() => {
       refetch();
+      
     }, 10000);
 
     return () => clearInterval(interval);
@@ -316,6 +319,7 @@ const Message = () => {
   const handleUserClick = (user: any, index: number) => {
     setSelectedUser(user);
     setIsChatOpen(true);
+    MarkMessageAsRead(user?.id);
     setActiveChatIndex(index);
     setMentionedPoList([]);
     setMentionedRfqList([]);
@@ -385,7 +389,23 @@ const Message = () => {
       console.log(err.message);
     }
   };
-
+  const MarkMessageAsRead = async (chatUserId:any) => {
+    try {
+      const { data } = await markMessagesAsRead({
+        variables: {
+          chatId: chatUserId,
+        },
+      });
+      if (!data?.markMessagesAsRead?.success) {
+        toast.error(data?.markMessagesAsRead?.message);
+      } else {
+        // toast.success(data?.markMessagesAsRead?.message);
+      }
+    } catch (err: any) {
+      console.log(err.message);
+      return '';
+    }
+  };
   // Create chat api call
   const createChatHandler = async () => {
     try {
@@ -948,7 +968,6 @@ const Message = () => {
                                             }
                                             placeholderText="From"
                                             autoComplete="off"
-                                         
                                             name="startDate"
                                             icon={
                                               <img
@@ -962,7 +981,6 @@ const Message = () => {
                                                 const currentDateStart =
                                                   normalizeDate(new Date(e));
 
-                                           
                                                 const currentDateEnd =
                                                   normalizeDate(
                                                     new Date(endDate)

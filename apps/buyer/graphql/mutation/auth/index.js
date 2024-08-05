@@ -49,12 +49,14 @@ export const LOGIN_USER = gql`
   mutation buyerSignin($input: SigninInputs!) {
     buyerSignin(input: $input) {
       accessToken
-      refreshToken
-      idToken
-      success
-      message
-      onboardedStatus
-      userId
+    email
+    idToken
+    isEmailVerified
+    message
+    onboardedStatus
+    refreshToken
+    success
+    userId
     }
   }
 `
