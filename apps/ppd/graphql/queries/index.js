@@ -675,6 +675,7 @@ export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
         poId
         quoteId
         rfqId
+        total
       }
       rfqType
       seller {
@@ -985,6 +986,7 @@ export const GET_LINK_TOKEN = gql`
     }
   }
 `;
+
 export const FETCH_BANK_LIST = gql`
   query FetchPlaidDetail($userType: UserTypes!) {
     fetchPlaidDetail(userType: $userType) {

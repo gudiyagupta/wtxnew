@@ -216,14 +216,14 @@ export default function Id({ params }: Props) {
                   <p className="tit-8 m-0">01</p>
                 </div>
               </div>
-              <div className="col-xl-2-3 p-0 m-0 ">
+              {/* <div className="col-xl-2-3 p-0 m-0 ">
                 <div className="">
                   <h2 className="table-title1 p-0">Product ID</h2>
                   <p className="tit-8 m-0 ">
                     {Accepted_Seller_Detail?.item?.id || 'N/A'}
                   </p>
                 </div>
-              </div>
+              </div> */}
               <div className="col-xl-2-3 p-0 m-0">
                 <div className="">
                   <h2 className="table-title1 p-0">Product Name</h2>
@@ -263,7 +263,7 @@ export default function Id({ params }: Props) {
                     <div className="col-6">
                       <p className="tit-7 d-flex justify-content-end">
                         {' '}
-                        {Accepted_Seller_Detail?.total}
+                        {Accepted_Seller_Detail?.ppdPo?.total}
                       </p>
                     </div>
                   </div>
@@ -275,7 +275,7 @@ export default function Id({ params }: Props) {
                     </div>
                     <div className="col-6 d-flex justify-content-end">
                       <p className="tit-7 text-right">
-                        {convertAmountToWords(Accepted_Seller_Detail?.total)} only
+                        {convertAmountToWords(Accepted_Seller_Detail?.ppdPo?.total)} only
                       </p>
                     </div>
                   </div>

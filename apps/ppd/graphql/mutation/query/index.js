@@ -18,7 +18,15 @@ export const UPDATE_VEHICLE_MUTATION = gql`
   }
 }
 `;
-
+export const MARK_AS_READ_MESSAGE = gql`
+mutation MarkMessagesAsRead($chatId: String!) {
+  markMessagesAsRead(chatId: $chatId) {
+    success
+    message
+    errors
+  }
+}
+`;
 export const MARK_AS_READ_MUTATION = gql`
 mutation MarkNotificationAsRead($index: String) {
   markNotificationAsRead(index: $index) {
