@@ -99,7 +99,6 @@ export default function RegisterControl() {
         },
       },
     });
-    debugger;
     if (!data?.resendOtp?.success) toast.error(data?.resendOtp?.message);
     else {
       toast.success('Otp sent succesfully!');
@@ -137,7 +136,8 @@ export default function RegisterControl() {
       } else {
         if (data?.ppdSignin?.isEmailVerified === false) {
           setShowVerification(true);
-          showOtpModal(values);
+          setInitialValues({email:email,password:''})
+          // showOtpModal(values);
         } else toast.error(data?.ppdSignin?.message);
         setLoading(false);
       }
