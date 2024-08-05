@@ -108,6 +108,14 @@ export const MARK_UNREAD = gql`
     }
   }
 `;
+export const MESSAGE_MARK_AS_READ = gql`
+  mutation MarkMessagesAsRead($chatId: String!) {
+  markMessagesAsRead(chatId: $chatId) {
+    message
+    success
+  }
+}
+`;
 export const MARK_READ = gql`
   mutation MarkQuoteRead($input: MarkQuoteReadInput!) {
     markQuoteRead(input: $input) {
