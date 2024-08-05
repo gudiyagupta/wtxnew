@@ -703,7 +703,9 @@ const AddNewDriverControl = (props: any) => {
                     {id ? (
                         <input
                           className="form-control custom-input"
-                          value={getDriveData?.addressLine2}
+                          value={getDriveData?.addressLine2
+                            
+                          }
                           disabled
                         />
                       ) : ( <input

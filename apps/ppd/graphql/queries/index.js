@@ -985,6 +985,7 @@ export const GET_LINK_TOKEN = gql`
     }
   }
 `;
+
 export const FETCH_BANK_LIST = gql`
   query FetchPlaidDetail($userType: UserTypes!) {
     fetchPlaidDetail(userType: $userType) {
