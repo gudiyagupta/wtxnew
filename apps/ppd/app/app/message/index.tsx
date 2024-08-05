@@ -30,6 +30,7 @@ import {
   CLEAR_CHAT,
   MUTE_CHAT,
   DELETE_CHAT,
+  MARK_AS_READ_MESSAGE,
 } from '../../../graphql/mutation/query/index';
 // import {
 //   CREATE_MESSAGE_SUBSCRIPTION,
@@ -86,6 +87,7 @@ const Message = () => {
   const [createChat] = useMutation(CREATE_CHAT);
   const [clearChat] = useMutation(CLEAR_CHAT);
   const [muteChat] = useMutation(MUTE_CHAT);
+  const [markMsgAsRead] = useMutation(MARK_AS_READ_MESSAGE)
   const [deleteChat] = useMutation(DELETE_CHAT);
   const { data, loading, refetch } = useQuery(GET_CHATS,{
     pollInterval:10000,
@@ -309,6 +311,11 @@ const Message = () => {
     setMentionedPoList([]);
     setMentionedRfqList([]);
     setValue('');
+    markMsgAsRead({
+      variables: {
+        chatId: selectedUser?.id,
+      },
+    });
   };
 
   const handleBackClick = (e:any) => {
