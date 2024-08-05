@@ -148,6 +148,7 @@ query GetRFQViewDetail($input: GetRfqDetail!) {
       businessName
       attachments
       additionalNotes
+      unit
     }
     message
     success
