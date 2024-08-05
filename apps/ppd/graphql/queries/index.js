@@ -769,6 +769,7 @@ export const GET_DRIVER_DETAILS = gql`
         previousVehicles
         addressLine1
         addressLine2
+        pincode
       }
       message
       success

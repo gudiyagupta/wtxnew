@@ -327,7 +327,8 @@ const DriverDetails = (props: any) => {
                         {apiData1?.addressLine2 && apiData1?.addressLine2} ,
                         {apiData1?.city && apiData1?.city} ,
                         {apiData1?.state && apiData1?.state} ,
-                        {apiData1?.country && apiData1?.country}
+                        {apiData1?.country && apiData1?.country},
+                        {apiData1?.pincode && apiData1?.pincode || 'N/A'}
                       </b>
                     </p>
                   </div>
@@ -403,7 +404,8 @@ const DriverDetails = (props: any) => {
                                   apiData1?.addressLine2}{' '}
                                 ,{apiData1?.city && apiData1?.city} ,
                                 {apiData1?.state && apiData1?.state} ,
-                                {apiData1?.country && apiData1?.country}
+                                {apiData1?.country && apiData1?.country},
+                                {apiData1?.pincode && apiData1?.pincode || 'N/A'}
                               </p>
                             </div>
                           </div>

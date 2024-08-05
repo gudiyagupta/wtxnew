@@ -17,7 +17,7 @@ export default function Id({ params }: Props) {
   const { loading, data } = useQuery(ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL, {
     variables: { poId: poId },
   });
-  const Accepted_Seller_Deytail = data?.getPoById?.data;
+  const Accepted_Seller_Detail = data?.getPoById?.data;
   return (
     <Spinner show={loading}>
       <div className="table-tabs rounded rf-det-container position-relative mt-2">
@@ -58,9 +58,9 @@ export default function Id({ params }: Props) {
                       <div className="col-8">
                         <p className="tit-7">
                           #{' '}
-                          {Accepted_Seller_Deytail?.poType === 'Ppd'
-                            ? Accepted_Seller_Deytail?.ppdPo?.poId
-                            : Accepted_Seller_Deytail?.sellerPo?.poId}
+                          {Accepted_Seller_Detail?.poType === 'Ppd'
+                            ? Accepted_Seller_Detail?.ppdPo?.poId
+                            : Accepted_Seller_Detail?.sellerPo?.poId}
                         </p>
                       </div>
                     </div>
@@ -73,9 +73,9 @@ export default function Id({ params }: Props) {
                       <div className="col-8">
                         <p className="tit-7">
                           {moment(
-                            Accepted_Seller_Deytail?.poType === 'Ppd'
-                              ? Accepted_Seller_Deytail?.ppdPo?.date
-                              : Accepted_Seller_Deytail?.sellerPo?.date
+                            Accepted_Seller_Detail?.poType === 'Ppd'
+                              ? Accepted_Seller_Detail?.ppdPo?.date
+                              : Accepted_Seller_Detail?.sellerPo?.date
                           )
                             .local()
                             .format('MM/DD/YYYY')
@@ -92,9 +92,9 @@ export default function Id({ params }: Props) {
                       <div className="col-8">
                         <p className="tit-7">
                           #{' '}
-                          {Accepted_Seller_Deytail?.poType === 'Ppd'
-                            ? Accepted_Seller_Deytail?.ppdPo?.rfqId
-                            : Accepted_Seller_Deytail?.sellerPo?.rfqId}
+                          {Accepted_Seller_Detail?.poType === 'Ppd'
+                            ? Accepted_Seller_Detail?.ppdPo?.rfqId
+                            : Accepted_Seller_Detail?.sellerPo?.rfqId}
                         </p>
                       </div>
                     </div>
@@ -107,9 +107,9 @@ export default function Id({ params }: Props) {
                       <div className="col-8">
                         <p className="tit-7">
                           #{' '}
-                          {Accepted_Seller_Deytail?.poType === 'Ppd'
-                            ? Accepted_Seller_Deytail?.ppdPo?.quoteId
-                            : Accepted_Seller_Deytail?.sellerPo?.quoteId}
+                          {Accepted_Seller_Detail?.poType === 'Ppd'
+                            ? Accepted_Seller_Detail?.ppdPo?.quoteId
+                            : Accepted_Seller_Detail?.sellerPo?.quoteId}
                         </p>
                       </div>
                     </div>
@@ -122,18 +122,15 @@ export default function Id({ params }: Props) {
                   <h2 className="table-title1 p-0">To</h2>
                   <p className="tit-7 m-0">
                     {' '}
-                    {Accepted_Seller_Deytail?.seller?.businessName || 'N/A'}
+                    {Accepted_Seller_Detail?.seller?.businessName || 'N/A'}
                   </p>
                   <p className="tit-7 m-0 mb-3 mt-1">
-                    {Accepted_Seller_Deytail?.seller?.address?.addressLine1 ||
+                    {Accepted_Seller_Detail?.seller?.address?.addressLine1 ||
                       'N/A'}
-                    ,
-                    {Accepted_Seller_Deytail?.seller?.address?.addressLine2 ||
-                      'N/A'}
-                    ,{Accepted_Seller_Deytail?.seller?.address?.city || 'N/A'},
-                    {Accepted_Seller_Deytail?.seller?.address?.state || 'N/A'},
-                    {Accepted_Seller_Deytail?.seller?.address?.country || 'N/A'},
-                    {Accepted_Seller_Deytail?.seller?.address?.pincode || 'N/A'}
+                    ,{Accepted_Seller_Detail?.seller?.address?.city || 'N/A'},
+                    {Accepted_Seller_Detail?.seller?.address?.state || 'N/A'},
+                    {Accepted_Seller_Detail?.seller?.address?.country || 'N/A'},
+                    {Accepted_Seller_Detail?.seller?.address?.pincode || 'N/A'}
                   </p>
                 </div>
                 <div className="w-100">
@@ -145,7 +142,7 @@ export default function Id({ params }: Props) {
                       <div className="col-8">
                         <p className="tit-7">
                           {' '}
-                          {Accepted_Seller_Deytail?.seller?.phone || 'N/A'}
+                          {Accepted_Seller_Detail?.seller?.phone || 'N/A'}
                         </p>
                       </div>
                     </div>
@@ -158,7 +155,7 @@ export default function Id({ params }: Props) {
                       <div className="col-8">
                         <p className="tit-7">
                           {' '}
-                          {Accepted_Seller_Deytail?.seller?.email || 'N/A'}
+                          {Accepted_Seller_Detail?.seller?.email || 'N/A'}
                         </p>
                       </div>
                     </div>
@@ -169,17 +166,17 @@ export default function Id({ params }: Props) {
                 <div className="mt-n-15">
                   <h2 className="table-title1 p-0">From</h2>
                   <p className="tit-7 m-0">
-                    {Accepted_Seller_Deytail?.buyer?.fullName || 'N/A'}
+                    {Accepted_Seller_Detail?.buyer?.fullName || 'N/A'}
                   </p>
                   <p className="tit-7 m-0 mb-3 mt-1">
-                    {Accepted_Seller_Deytail?.buyer?.address?.addressLine1 ||
+                    {Accepted_Seller_Detail?.buyer?.address?.addressLine1 ||
                       'N/A'}
                     ,
-                    {Accepted_Seller_Deytail?.buyer?.address?.addressLine2 ||
+                    {Accepted_Seller_Detail?.buyer?.address?.addressLine2 ||
                       'N/A'}
-                    ,{Accepted_Seller_Deytail?.buyer?.address?.city || 'N/A'},
-                    {Accepted_Seller_Deytail?.buyer?.address?.country || 'N/A'},
-                    {Accepted_Seller_Deytail?.buyer?.address?.zipCode || 'N/A'}
+                    ,{Accepted_Seller_Detail?.buyer?.address?.city || 'N/A'},
+                    {Accepted_Seller_Detail?.buyer?.address?.country || 'N/A'},
+                    {Accepted_Seller_Detail?.buyer?.address?.zipCode || 'N/A'}
                   </p>
                 </div>
                 <div className="w-100">
@@ -190,7 +187,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          {Accepted_Seller_Deytail?.buyer?.phone || 'N/A'}
+                          {Accepted_Seller_Detail?.buyer?.phone || 'N/A'}
                         </p>
                       </div>
                     </div>
@@ -202,7 +199,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          {Accepted_Seller_Deytail?.buyer?.email || 'N/A'}
+                          {Accepted_Seller_Detail?.buyer?.email || 'N/A'}
                         </p>
                       </div>
                     </div>
@@ -223,7 +220,7 @@ export default function Id({ params }: Props) {
                 <div className="">
                   <h2 className="table-title1 p-0">Product ID</h2>
                   <p className="tit-8 m-0 ">
-                    {Accepted_Seller_Deytail?.item?.id || 'N/A'}
+                    {Accepted_Seller_Detail?.item?.id || 'N/A'}
                   </p>
                 </div>
               </div>
@@ -231,7 +228,7 @@ export default function Id({ params }: Props) {
                 <div className="">
                   <h2 className="table-title1 p-0">Product Name</h2>
                   <p className="tit-8 m-0">
-                    {Accepted_Seller_Deytail?.item?.name || 'N/A'}
+                    {Accepted_Seller_Detail?.item?.name || 'N/A'}
                   </p>
                 </div>
               </div>
@@ -239,7 +236,7 @@ export default function Id({ params }: Props) {
                 <div className="">
                   <h2 className="table-title1 p-0">HSN Code</h2>
                   <p className="tit-8 m-0">
-                    {Accepted_Seller_Deytail?.item?.HSNCode || 'N/A'}
+                    {Accepted_Seller_Detail?.item?.HSNCode || 'N/A'}
                   </p>
                 </div>
               </div>
@@ -247,8 +244,8 @@ export default function Id({ params }: Props) {
                 <div className="">
                   <h2 className="table-title1 p-0">QTY</h2>
                   <p className="tit-8 m-0">
-                    {Accepted_Seller_Deytail?.item?.quantity}{' '}
-                    {Accepted_Seller_Deytail?.item?.unit}
+                    {Accepted_Seller_Detail?.item?.quantity}{' '}
+                    {Accepted_Seller_Detail?.item?.unit}
                   </p>
                 </div>
               </div>
@@ -266,7 +263,7 @@ export default function Id({ params }: Props) {
                     <div className="col-6">
                       <p className="tit-7 d-flex justify-content-end">
                         {' '}
-                        {Accepted_Seller_Deytail?.total}
+                        {Accepted_Seller_Detail?.total}
                       </p>
                     </div>
                   </div>
@@ -278,7 +275,7 @@ export default function Id({ params }: Props) {
                     </div>
                     <div className="col-6 d-flex justify-content-end">
                       <p className="tit-7 text-right">
-                        {convertAmountToWords(Accepted_Seller_Deytail?.total)} only
+                        {convertAmountToWords(Accepted_Seller_Detail?.total)} only
                       </p>
                     </div>
                   </div>
@@ -309,8 +306,8 @@ export default function Id({ params }: Props) {
                       <div className="col-8">
                         <p className="tit-7">
                           {' '}
-                          {Accepted_Seller_Deytail?.paymentMethod
-                            ? Accepted_Seller_Deytail?.paymentMethod
+                          {Accepted_Seller_Detail?.paymentMethod
+                            ? Accepted_Seller_Detail?.paymentMethod
                             : 'Online'}
                         </p>
                       </div>
@@ -330,33 +327,33 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          {Accepted_Seller_Deytail?.seller?.businessName ||
+                          {Accepted_Seller_Detail?.seller?.businessName ||
                             'N/A'}
                         </p>
                       </div>
                     </div>
                   </div>
                   <p className="tit-7 mt-n-15 mt-1">
-                    {Accepted_Seller_Deytail?.pickupAddress?.addressLine1 ||
+                    {Accepted_Seller_Detail?.pickupAddress?.addressLine1 ||
                       'N/A'}
                     ,
-                    {Accepted_Seller_Deytail?.pickupAddress?.addressLine2 ||
+                    {Accepted_Seller_Detail?.pickupAddress?.addressLine2 ||
                       'N/A'}
-                    ,{Accepted_Seller_Deytail?.pickupAddress?.city || 'N/A'},
-                    {Accepted_Seller_Deytail?.pickupAddress.country || 'N/A'},
-                    {Accepted_Seller_Deytail?.pickupAddress?.zipCode || 'N/A'}
+                    ,{Accepted_Seller_Detail?.pickupAddress?.city || 'N/A'},
+                    {Accepted_Seller_Detail?.pickupAddress.country || 'N/A'},
+                    {Accepted_Seller_Detail?.pickupAddress?.zipCode || 'N/A'}
                   </p>
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
                       <div className="col-12">
                         <p className="tit-8">
-                          {Accepted_Seller_Deytail?.seller?.email}
+                          {Accepted_Seller_Detail?.seller?.email}
                           <br />
                         </p>
                       </div>
                       <div className="col-12">
                         <p className="tit-8">
-                          {Accepted_Seller_Deytail?.seller?.phone}
+                          {Accepted_Seller_Detail?.seller?.phone}
                         </p>
                       </div>
                     </div>
@@ -368,7 +365,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          {moment(Accepted_Seller_Deytail?.pickupDate)
+                          {moment(Accepted_Seller_Detail?.pickupDate)
                             .local()
                             .format('MM/DD/YYYY, HH:mm')
                             .toString()}
@@ -384,7 +381,7 @@ export default function Id({ params }: Props) {
             <div className="row">
               <h2 className="table-title1 mt-5 p-0">Detailed Requirements</h2>
               <p className="tit-8 mt-n-15 mt-2">
-                {Accepted_Seller_Deytail?.notes || 'N/A'}
+                {Accepted_Seller_Detail?.notes || 'N/A'}
               </p>
             </div>
           </div>
@@ -394,7 +391,7 @@ export default function Id({ params }: Props) {
                 Integrity Tracker required ?
               </h2>
               <p className="tit-8 m-0 p-0">
-                {Accepted_Seller_Deytail?.integrityTracker ? 'Yes' : 'No'}
+                {Accepted_Seller_Detail?.integrityTracker ? 'Yes' : 'No'}
               </p>
             </div>
           </div>
