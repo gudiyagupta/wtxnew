@@ -928,8 +928,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                   setFormData={setFormData}
                                   states={states}
                                   cities={cities}
-                                  location={location}
-                                  setLocation={setLocation}
                                 />
                               </div>
                             </div>
