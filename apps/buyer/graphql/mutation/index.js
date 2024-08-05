@@ -90,9 +90,9 @@ export const ACCEPT_RFQ = gql`
 mutation AcceptRFQ($input: AcceptRFQInput!) {
   acceptRFQ(input: $input) {
     data {
+       id
       openRFQ
       productName
-      rfqId
       sellerPoId
     }
     message

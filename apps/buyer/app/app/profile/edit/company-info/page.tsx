@@ -632,7 +632,17 @@ export default function RegisterControl() {
                             placeholder="2 Street"
                             name={`address.addressLine1`}
                             value={values?.address?.addressLine1}
-                            onChange={handleChange}
+                            onChange={(e) => {
+                              handleChange(e);
+                              setInitialValues((prevValues) => ({
+                                ...prevValues,
+                                address: {
+                                  ...prevValues.address,
+                                  addressLine1: e.target.value,
+                                },
+                              }));
+                            }}
+                            // onChange={handleChange}
                             onBlur={handleBlur}
                           />
                         </div>
@@ -643,17 +653,38 @@ export default function RegisterControl() {
                             className="form-control"
                             placeholder="Nevada Store"
                             name={`address.addressLine2`}
+                            onChange={(e) => {
+                              handleChange(e);
+                              setInitialValues((prevValues) => ({
+                                ...prevValues,
+                                address: {
+                                  ...prevValues.address,
+                                  addressLine2: e.target.value,
+                                },
+                              }));
+                            }}
                             value={values?.address?.addressLine2}
-                            onChange={handleChange}
+                            // onChange={handleChange}
                           />
                         </div>
                         <div className="mb-3 custom-select-dropdown">
                           <select
                             className="form-control"
                             name={`address.country`}
-                            onChange={(e: any) => {
+                            // onChange={(e: any) => {
+                            //   handleChange(e);
+                            //   handleCountryChange(e);
+                            // }}
+                            onChange={(e) => {
                               handleChange(e);
                               handleCountryChange(e);
+                              setInitialValues((prevValues) => ({
+                                ...prevValues,
+                                address: {
+                                  ...prevValues.address,
+                                  country: e.target.value,
+                                },
+                              }));
                             }}
                             value={values?.address?.country}
                           >
@@ -677,21 +708,37 @@ export default function RegisterControl() {
                             className="form-control"
                             name={`address.state`}
                             value={values?.address?.state}
-                            onChange={async (e: any) => {
+                            onChange={ (e) => {
                               handleChange(e);
-                              await fetchCity(
-                                values?.addresss?.country,
-                                e.target.value
-                              );
+                              getCities( e.target.value,initialValues?.address?.country)
+                          // fetchCity(
+                          //       values?.addresss?.country,
+                          //       e.target.value
+                          //     );
                               setInitialValues((prevValues) => ({
                                 ...prevValues,
                                 address: {
                                   ...prevValues.address,
-                                  city: '',
+                                  state: e.target.value,
+                                  // city: '',
                                 },
                               }));
-                              // formik.setFieldValue('city', '');
                             }}
+                            // onChange={async (e: any) => {
+                            //   handleChange(e);
+                            //   await fetchCity(
+                            //     values?.addresss?.country,
+                            //     e.target.value
+                            //   );
+                            //   setInitialValues((prevValues) => ({
+                            //     ...prevValues,
+                            //     address: {
+                            //       ...prevValues.address,
+                            //       city: '',
+                            //     },
+                            //   }));
+                            // formik.setFieldValue('city', '');
+                            // }}
                           >
                             <option value="">Select</option>
                             {countriesAndStates
@@ -716,7 +763,18 @@ export default function RegisterControl() {
                             className="form-control"
                             name={`address.city`}
                             value={values?.address?.city}
-                            onChange={handleChange}
+                            onChange={(e) => {
+                              handleChange(e);
+
+                              setInitialValues((prevValues) => ({
+                                ...prevValues,
+                                address: {
+                                  ...prevValues.address,
+                                  city: e.target.value,
+                                },
+                              }));
+                            }}
+                            // onChange={handleChange}
                           >
                             <option value="">Select</option>
                             {cities?.map((item: any, index: number) => (
@@ -739,7 +797,18 @@ export default function RegisterControl() {
                             name={`address.zipCode`}
                             placeholder="22002"
                             value={values?.address?.zipCode}
-                            onChange={handleChange}
+                            onChange={(e) => {
+                              handleChange(e);
+
+                              setInitialValues((prevValues) => ({
+                                ...prevValues,
+                                address: {
+                                  ...prevValues.address,
+                                  zipCode: e.target.value,
+                                },
+                              }));
+                            }}
+                            // onChange={handleChange}
                             // onBlur={formik.handleBlur}
                           />
                         </div>
