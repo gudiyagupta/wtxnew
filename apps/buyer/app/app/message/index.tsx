@@ -422,7 +422,7 @@ const Message = () => {
         toast.error(data?.createChat?.message);
         return '';
       } else {
-        toast.success(data?.createChat?.message);
+        // toast.success(data?.createChat?.message);
         // refetch();
         return data?.createChat.data.id;
       }
