@@ -17,9 +17,9 @@ const RFQ = () => {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [vehicleData, setVehicleData] = useState({
-    sort: null,
+    sort: 'NEW_TO_OLD',
     vehicleType: null,
-    vehicleStatus: null,
+    vehicleStatus: ["FREE",'ASSIGNED'],
   });
   const [modalState, setModalState] = useState({
     open: false,
