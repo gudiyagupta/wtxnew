@@ -128,7 +128,9 @@ const VerifyShipmentDetails = (props: any) => {
           input: {
             accountId: selectedBank?.account_id,
             // // Todo : Harcoded for now - Remove after confirmation with Vipin
-            amount: parseFloat('10').toFixed(2).toString(),
+            amount: parseFloat(carrierDataRateDetail?.shipping_amount?.amount)
+              .toFixed(2)
+              .toString(),
             receipientEmail: 'vani@yopmail.com',
             receipientId: '1234567890',
             receipientName: 'Vipin',
@@ -170,7 +172,7 @@ const VerifyShipmentDetails = (props: any) => {
       const extractedCarrierData = storedCarrierData
         ? JSON.parse(storedCarrierData)
         : null;
-        console.log("extractedCarrierData",extractedCarrierData)
+      console.log('extractedCarrierData', extractedCarrierData);
       setCarrierDataShipDetail(
         extractedCarrierData?.[0]?.shipment?.shipments?.[0]
       );

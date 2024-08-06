@@ -39,7 +39,7 @@ const RfqOpenSendQuote = (props: any) => {
     productDetailDataLoading,
     categoryData,
     subCategoryData,
-    farmData,
+    _farmData,
   } = useOpenRfqQuote();
 
   const [productList, setProductList] = useState<Product[]>();
@@ -56,19 +56,19 @@ const RfqOpenSendQuote = (props: any) => {
   const [states, setStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
 
-  const [location, setLocation] = useState<Location>({
-    address1: '',
-    address2: '',
-    country: '',
-    state: '',
-    city: '',
-    pincode: '',
-  });
+  // const [location, setLocation] = useState({
+  //   address1: '',
+  //   address2: '',
+  //   country: '',
+  //   state: '',
+  //   city: '',
+  //   pincode: '',
+  // });
 
   const [businessAddress, setBusinessAddress] =
     useState<businessAddressProps>();
   const [error, setError] = useState('');
-
+const [hsnCode,setHsnCode] =useState('')
   const [loading, setLoading] = useState(false);
   const [showSpinner, setShowSpinner] = useState(false);
   const router = useRouter();
@@ -168,10 +168,10 @@ const RfqOpenSendQuote = (props: any) => {
   };
 
   const handleFurtherNegotiationChange = (e: any) => {
-    setFormData({
-      ...formData,
+    setFormData((prev)=>({
+      ...prev,
       furtherNegotiationPossible: e.target.value,
-    });
+    }));
   };
 
   useEffect(() => {
@@ -303,34 +303,34 @@ const RfqOpenSendQuote = (props: any) => {
 
             case 'country': {
               country = item?.long_name;
-              setLocation((prev) => ({
+              setFormData((prev) => ({
                 ...prev,
-                address1:
+                addressLine1:
                   newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
-                address2: newAdd1.join(' '),
+                  addressLine2: newAdd1.join(' '),
                 country: item.long_name,
               }));
               break;
             }
             case 'administrative_area_level_1': {
               state = item?.long_name;
-              setLocation((prev) => ({
+              setFormData((prev) => ({
                 ...prev,
                 state: item.long_name,
               }));
               break;
             }
             case 'locality': {
-              setLocation((prev) => ({
+              setFormData((prev) => ({
                 ...prev,
                 city: item.long_name,
               }));
               break;
             }
             case 'postal_code': {
-              setLocation((prev) => ({
+              setFormData((prev) => ({
                 ...prev,
-                pincode: item.long_name,
+                zipCode: item.long_name,
               }));
               break;
             }
@@ -376,36 +376,35 @@ const RfqOpenSendQuote = (props: any) => {
     }
   };
 
-  const AddressUpdater: React.FC<AddressUpdaterProps> = ({
-    address1,
-    address2,
-    country,
-    state,
-    city,
-    pincode,
-  }) => {
-    const { setFieldValue } = useFormikContext();
-    useEffect(() => {
-      setFieldValue('addressLine1', location.address1);
-    }, [location.address1]);
-    useEffect(() => {
-      setFieldValue('addressLine2', location.address2);
-    }, [location.address2]);
-    useEffect(() => {
-      setFieldValue('country', location.country);
-    }, [location.country]);
-    useEffect(() => {
-      setFieldValue('state', location.state);
-    }, [location.state]);
-    useEffect(() => {
-      setFieldValue('city', location.city);
-    }, [location.city]);
-    useEffect(() => {
-      setFieldValue('zipCode', location.pincode);
-    }, [location.pincode]);
-
-    return null;
-  };
+  // const AddressUpdater: React.FC<AddressUpdaterProps> = ({
+  //   address1,
+  //   address2,
+  //   country,
+  //   state,
+  //   city,
+  //   pincode,
+  // }) => {
+  //   const { setFieldValue } = useFormikContext();
+  //   useEffect(() => {
+  //     setFieldValue('addressLine1', location.address1);
+  //   }, [address1]);
+  //   useEffect(() => {
+  //     setFieldValue('addressLine2', location.address2);
+  //   }, [address2]);
+  //   useEffect(() => {
+  //     setFieldValue('country', location.country);
+  //   }, [country]);
+  //   useEffect(() => {
+  //     setFieldValue('state', location.state);
+  //   }, [state]);
+  //   useEffect(() => {
+  //     setFieldValue('city', location.city);
+  //   }, [city]);
+  //   useEffect(() => {
+  //     setFieldValue('zipCode', location.pincode);
+  //   }, [pincode]);
+  //   return null;
+  // };
 
   useEffect(() => {
     if (productListData) {
@@ -492,12 +491,15 @@ const RfqOpenSendQuote = (props: any) => {
   };
 
   useEffect(() => {
-    if (productDetailData) {
+    if (productDetailData?.getProductDetailsById?.data) {
+      console.log({productDetailData});
+      
       fetchProductInfo();
     }
-  }, [productDetailData]);
+  }, [productDetailData?.getProductDetailsById?.data]);
 
   const fetchProductInfo = () => {
+    
     setShowSpinner(true);
     try {
       const res = productDetailData?.getProductDetailsById?.data;
@@ -510,17 +512,18 @@ const RfqOpenSendQuote = (props: any) => {
             (item: any) => item.id === res?.productSubCategoryId
           );
 
-        const matchedFarm = farmData?.getFarmDetails?.data.find(
+        const matchedFarm = _farmData?.getFarmDetails?.data.find(
           (item: any) => item.id === res?.farmId
         );
 
         setSelectedProduct(res?.id);
+        setHsnCode(res?.attributes?.hsnCode)
         setSelectedCategory(matchedCategory?.name);
         setSelectedSubCategory(matchedSubCategory?.name);
         setSelectedSubCategoryId(matchedSubCategory?.id);
         setSelectedCategoryId(matchedCategory?.id);
-        setFormData({
-          ...formData,
+        setFormData((prev)=>({
+          ...prev,
           product: res?.id,
           category: res?.productCategoryId,
           subCategory: res?.productSubCategoryId,
@@ -531,7 +534,7 @@ const RfqOpenSendQuote = (props: any) => {
           state: matchedFarm?.location?.state,
           zipCode: matchedFarm?.location?.zipCode,
           hsnCode: res?.attributes?.hsnCode,
-        });
+        }));
       }
 
       setShowSpinner(false);
@@ -741,15 +744,13 @@ const RfqOpenSendQuote = (props: any) => {
                                   <div className="col-md-12">
                                     <label className="tit-2-a">HSN Code</label>
                                     <input
-                                      type={
-                                        formData?.hsnCode ? 'text' : 'number'
-                                      }
+                                      type='text'
                                       id="hsnCode"
                                       className="form-control custom-input"
                                       name="hsnCode"
-                                      value={formData?.hsnCode}
+                                      value={hsnCode !== '' || hsnCode !== null || hsnCode !== undefined ? formData?.hsnCode : hsnCode}
                                       disabled={
-                                        formData?.hsnCode ? true : false
+                                        hsnCode !== '' || hsnCode !== null || hsnCode !== undefined ? true : false
                                       }
                                       onChange={(e) => {
                                         setFormData((prev: any) => ({
@@ -801,14 +802,14 @@ const RfqOpenSendQuote = (props: any) => {
                             <h3 className="mb-2 mt-4">Pickup Address</h3>
                             <div className="row">
                               <div className="col-12 col-md-6 col-lg-5 mt-3">
-                                <AddressUpdater
+                                {/* <AddressUpdater
                                   address1={location.address1}
                                   address2={location.address2}
                                   country={location.country}
                                   state={location.state}
                                   city={location.city}
                                   pincode={location.pincode}
-                                />
+                                /> */}
                                 {/* address component */}
                                 <AddressComponent
                                   values={values}
@@ -818,10 +819,9 @@ const RfqOpenSendQuote = (props: any) => {
                                   handleCountryChange={handleCountryChange}
                                   countriesAndStates={countriesAndStates}
                                   getCities={getCities}
+                                  setFormData={setFormData}
                                   states={states}
                                   cities={cities}
-                                  location={location}
-                                  setLocation={setLocation}
                                 />
                               </div>
                             </div>
