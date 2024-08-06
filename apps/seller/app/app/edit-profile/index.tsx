@@ -45,6 +45,7 @@ const EditProfile = () => {
     variables: {
       sellerId: currentSeller,
     },
+    skip: !currentSeller
   });
   const SellerDetail = data?.getSellerDetailsById?.data;
   const {} = SellerDetail || '';
