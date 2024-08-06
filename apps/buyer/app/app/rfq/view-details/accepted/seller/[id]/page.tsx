@@ -6,7 +6,7 @@ import { Spinner } from '@wtx/shared/ui';
 import React from 'react';
 
 import { ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL } from 'apps/buyer/graphql/queries';
-import numberToWords from 'apps/buyer/components/number-converter/page';
+import  { convertAmountToWords } from 'apps/buyer/components/number-converter/page';
 import { formatDecimalPrice } from '../../../../accepted-action-needed';
 
 type Props = {
@@ -219,14 +219,14 @@ export default function Id({ params }: Props) {
                   <p className="tit-8 m-0">01</p>
                 </div>
               </div>
-              <div className="col-xl-2-3 p-0 m-0 ">
+              {/* <div className="col-xl-2-3 p-0 m-0 ">
                 <div className="">
                   <h2 className="table-title1 p-0">Product ID</h2>
                   <p className="tit-8 m-0 ">
                     {Accepted_Seller_Deytail?.item?.id || 'N/A'}
                   </p>
                 </div>
-              </div>
+              </div> */}
               <div className="col-xl-2-3 p-0 m-0">
                 <div className="">
                   <h2 className="table-title1 p-0">Product Name</h2>
@@ -279,7 +279,7 @@ export default function Id({ params }: Props) {
                     </div>
                     <div className="col-6 d-flex justify-content-end">
                       <p className="tit-7 text-right">
-                        { Accepted_Seller_Deytail?.total && numberToWords(Accepted_Seller_Deytail?.total)} only
+                        { Accepted_Seller_Deytail?.total && convertAmountToWords(Accepted_Seller_Deytail?.total)} only
                       </p>
                     </div>
                   </div>
@@ -327,7 +327,7 @@ export default function Id({ params }: Props) {
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
                       <div className="col-4">
-                        <p className="tit-8">Seller Name</p>
+                        <p className="tit-8">Business Name</p>
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
