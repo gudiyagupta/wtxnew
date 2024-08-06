@@ -477,9 +477,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
             country = item?.long_name;
             setFormData((prev) => ({
               ...prev,
-              address1:
+              addressLine1:
                 newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
-              address2: newAdd1.join(' '),
+              addressLine2: newAdd1.join(' '),
               country: item.long_name,
             }));
             break;
@@ -502,7 +502,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
           case 'postal_code': {
             setFormData((prev) => ({
               ...prev,
-              pincode: item.long_name,
+              zipCode: item.long_name,
             }));
             break;
           }
@@ -826,6 +826,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                           productQuotePrice: e.target.value,
                                         }));
                                       }}
+                                      onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.productQuotePrice &&
                                       touched.productQuotePrice && (
@@ -853,6 +854,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                             e.target.value,
                                         }));
                                       }}
+                                      onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.estimatedInvoiceAmount &&
                                       touched.estimatedInvoiceAmount && (
@@ -892,6 +894,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                           event.preventDefault();
                                         }
                                       }}
+                                      onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.estimatedPreparationTime &&
                                       touched.estimatedPreparationTime && (
@@ -981,6 +984,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                       e.target.value
                                                     )
                                                   }
+                                                  onWheel={(e) => e.currentTarget.blur()}
                                                 />
                                               </div>
                                               <div className="d-flex align-items-center input-group me-1">
@@ -1012,6 +1016,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                       e.target.value
                                                     )
                                                   }
+                                                  onWheel={(e) => e.currentTarget.blur()}
                                                 />
                                               </div>
                                               <div className="d-flex align-items-center input-group me-1">
@@ -1043,6 +1048,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                       e.target.value
                                                     )
                                                   }
+                                                  onWheel={(e) => e.currentTarget.blur()}
                                                 />
                                               </div>
                                               <select
@@ -1113,6 +1119,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                       event.preventDefault();
                                                     }
                                                   }}
+                                                  onWheel={(e) => e.currentTarget.blur()}
                                                 />
                                                 <select
                                                   className="input-group-text dropdown_small_screen"
@@ -1179,6 +1186,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                 }}
                                                 step="1"
                                                 min="1"
+                                                onWheel={(e) => e.currentTarget.blur()}
                                               />
                                             </div>
                                           </div>
