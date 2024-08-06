@@ -68,7 +68,7 @@ const RfqOpenSendQuote = (props: any) => {
   const [businessAddress, setBusinessAddress] =
     useState<businessAddressProps>();
   const [error, setError] = useState('');
-const [hsnCode,setHsnCode] =useState('')
+  const [hsnCode, setHsnCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [showSpinner, setShowSpinner] = useState(false);
   const router = useRouter();
@@ -168,7 +168,7 @@ const [hsnCode,setHsnCode] =useState('')
   };
 
   const handleFurtherNegotiationChange = (e: any) => {
-    setFormData((prev)=>({
+    setFormData((prev) => ({
       ...prev,
       furtherNegotiationPossible: e.target.value,
     }));
@@ -182,7 +182,7 @@ const [hsnCode,setHsnCode] =useState('')
     fetchData();
   }, []);
 
-  const getCities = async (e: any, country: string) => {
+  const getCities = async (e: string, country: string) => {
     const raw = {
       country: country,
       state: e,
@@ -307,7 +307,7 @@ const [hsnCode,setHsnCode] =useState('')
                 ...prev,
                 addressLine1:
                   newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
-                  addressLine2: newAdd1.join(' '),
+                addressLine2: newAdd1.join(' '),
                 country: item.long_name,
               }));
               break;
@@ -349,8 +349,8 @@ const [hsnCode,setHsnCode] =useState('')
     // autoComplete.addListener("place_changed", handlePlaceSelect)
   }, []);
 
-  const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const selectedCountry = e.target.value;
+  const handleCountryChange = (e: string) => {
+    const selectedCountry = e;
     const selectedCountryData = countriesAndStates.find(
       (item: any) => item?.name === selectedCountry
     );
@@ -375,36 +375,6 @@ const [hsnCode,setHsnCode] =useState('')
       console.log('error', error);
     }
   };
-
-  // const AddressUpdater: React.FC<AddressUpdaterProps> = ({
-  //   address1,
-  //   address2,
-  //   country,
-  //   state,
-  //   city,
-  //   pincode,
-  // }) => {
-  //   const { setFieldValue } = useFormikContext();
-  //   useEffect(() => {
-  //     setFieldValue('addressLine1', location.address1);
-  //   }, [address1]);
-  //   useEffect(() => {
-  //     setFieldValue('addressLine2', location.address2);
-  //   }, [address2]);
-  //   useEffect(() => {
-  //     setFieldValue('country', location.country);
-  //   }, [country]);
-  //   useEffect(() => {
-  //     setFieldValue('state', location.state);
-  //   }, [state]);
-  //   useEffect(() => {
-  //     setFieldValue('city', location.city);
-  //   }, [city]);
-  //   useEffect(() => {
-  //     setFieldValue('zipCode', location.pincode);
-  //   }, [pincode]);
-  //   return null;
-  // };
 
   useEffect(() => {
     if (productListData) {
@@ -492,41 +462,38 @@ const [hsnCode,setHsnCode] =useState('')
 
   useEffect(() => {
     if (productDetailData?.getProductDetailsById?.data) {
-      console.log({productDetailData});
-      
       fetchProductInfo();
     }
   }, [productDetailData?.getProductDetailsById?.data]);
 
   const fetchProductInfo = () => {
-    
     setShowSpinner(true);
     try {
       const res = productDetailData?.getProductDetailsById?.data;
       if (res) {
-        const matchedCategory = categoryData?.listProductCategories?.data.find(
-          (item: any) => item.id === res?.productCategoryId
-        );
-        const matchedSubCategory =
-          subCategoryData?.listProductSubCategories?.data.find(
-            (item: any) => item.id === res?.productSubCategoryId
-          );
-
+        // check farmData & call api for state cities
         const matchedFarm = _farmData?.getFarmDetails?.data.find(
           (item: any) => item.id === res?.farmId
         );
 
+        if (matchedFarm?.location?.country) {
+          // get states
+          handleCountryChange(matchedFarm?.location?.country);
+          // get cities
+          if (matchedFarm?.location?.state) {
+            getCities(
+              matchedFarm?.location?.state,
+              matchedFarm?.location?.country
+            );
+          }
+        }
+
         setSelectedProduct(res?.id);
-        setHsnCode(res?.attributes?.hsnCode)
-        setSelectedCategory(matchedCategory?.name);
-        setSelectedSubCategory(matchedSubCategory?.name);
-        setSelectedSubCategoryId(matchedSubCategory?.id);
-        setSelectedCategoryId(matchedCategory?.id);
-        setFormData((prev)=>({
+        setHsnCode(res?.attributes?.hsnCode);
+
+        setFormData((prev) => ({
           ...prev,
           product: res?.id,
-          category: res?.productCategoryId,
-          subCategory: res?.productSubCategoryId,
           addressLine1: matchedFarm?.location?.addressLine1,
           addressLine2: matchedFarm?.location?.addressLine2,
           country: matchedFarm?.location?.country,
@@ -545,6 +512,45 @@ const [hsnCode,setHsnCode] =useState('')
       setShowSpinner(false);
     }
   };
+
+  // update category & subcategory once product details found
+  useEffect(() => {
+    if (productDetailData?.getProductDetailsById?.data) {
+      const productResponse = productDetailData?.getProductDetailsById?.data;
+
+      // update formdata
+      setFormData((prev) => ({
+        ...prev,
+        category: productResponse?.productCategoryId,
+        subCategory: productResponse?.productSubCategoryId,
+      }));
+
+      // update Category States
+      if (categoryData) {
+        const matchedCategory = categoryData?.listProductCategories?.data.find(
+          (item: any) => item.id === productResponse?.productCategoryId
+        );
+
+        setSelectedCategory(matchedCategory?.name);
+        setSelectedCategoryId(matchedCategory?.id);
+      }
+
+      // update Sub-Category States
+      if (subCategoryData) {
+        const matchedSubCategory =
+          subCategoryData?.listProductSubCategories?.data.find(
+            (item: any) => item.id === productResponse?.productSubCategoryId
+          );
+
+        setSelectedSubCategory(matchedSubCategory?.name);
+        setSelectedSubCategoryId(matchedSubCategory?.id);
+      }
+    }
+  }, [
+    subCategoryData,
+    categoryData,
+    productDetailData?.getProductDetailsById?.data,
+  ]);
 
   return (
     <section className="">
@@ -680,13 +686,23 @@ const [hsnCode,setHsnCode] =useState('')
                                   <div className="col-md-12">
                                     <label className="tit-2-a">HSN Code</label>
                                     <input
-                                      type='text'
+                                      type="text"
                                       id="hsnCode"
                                       className="form-control custom-input"
                                       name="hsnCode"
-                                      value={hsnCode !== '' || hsnCode !== null || hsnCode !== undefined ? formData?.hsnCode : hsnCode}
+                                      value={
+                                        hsnCode !== '' ||
+                                        hsnCode !== null ||
+                                        hsnCode !== undefined
+                                          ? formData?.hsnCode
+                                          : hsnCode
+                                      }
                                       disabled={
-                                        hsnCode !== '' || hsnCode !== null || hsnCode !== undefined ? true : false
+                                        hsnCode !== '' ||
+                                        hsnCode !== null ||
+                                        hsnCode !== undefined
+                                          ? true
+                                          : false
                                       }
                                       onChange={(e) => {
                                         setFormData((prev: any) => ({
@@ -694,7 +710,7 @@ const [hsnCode,setHsnCode] =useState('')
                                           hsnCode: e.target.value,
                                         }));
                                       }}
-                                      onWheel={(e)=>e.currentTarget.blur()}
+                                      onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.hsnCode && touched.hsnCode && (
                                       <p className="text-danger">
@@ -721,7 +737,7 @@ const [hsnCode,setHsnCode] =useState('')
                                           productQuotePrice: e.target.value,
                                         }));
                                       }}
-                                      onWheel={(e)=>e.currentTarget.blur()}
+                                      onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.productQuotePrice &&
                                       touched.productQuotePrice && (
@@ -761,7 +777,7 @@ const [hsnCode,setHsnCode] =useState('')
                                           event.preventDefault();
                                         }
                                       }}
-                                      onWheel={(e)=>e.currentTarget.blur()}
+                                      onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.estimatedPreparationTime &&
                                       touched.estimatedPreparationTime && (
@@ -771,7 +787,6 @@ const [hsnCode,setHsnCode] =useState('')
                                       )}
                                   </div>
                                 </div>
-                                
 
                                 <div className="row mb-2">
                                   <div className="col-md-12">
@@ -792,7 +807,7 @@ const [hsnCode,setHsnCode] =useState('')
                                             e.target.value,
                                         }));
                                       }}
-                                      onWheel={(e)=>e.currentTarget.blur()}
+                                      onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.estimatedInvoiceAmount &&
                                       touched.estimatedInvoiceAmount && (
@@ -809,14 +824,6 @@ const [hsnCode,setHsnCode] =useState('')
                             <h3 className="mb-2 mt-4">Pickup Address</h3>
                             <div className="row">
                               <div className="col-12 col-md-6 col-lg-5 mt-3">
-                                {/* <AddressUpdater
-                                  address1={location.address1}
-                                  address2={location.address2}
-                                  country={location.country}
-                                  state={location.state}
-                                  city={location.city}
-                                  pincode={location.pincode}
-                                /> */}
                                 {/* address component */}
                                 <AddressComponent
                                   values={values}
@@ -884,7 +891,9 @@ const [hsnCode,setHsnCode] =useState('')
                                                       e.target.value
                                                     )
                                                   }
-                                                  onWheel={(e)=>e.currentTarget.blur()}
+                                                  onWheel={(e) =>
+                                                    e.currentTarget.blur()
+                                                  }
                                                 />
                                               </div>
                                               <div className="d-flex align-items-center input-group me-1">
@@ -916,7 +925,9 @@ const [hsnCode,setHsnCode] =useState('')
                                                       e.target.value
                                                     )
                                                   }
-                                                  onWheel={(e)=>e.currentTarget.blur()}
+                                                  onWheel={(e) =>
+                                                    e.currentTarget.blur()
+                                                  }
                                                 />
                                               </div>
                                               <div className="d-flex align-items-center input-group me-1">
@@ -948,7 +959,9 @@ const [hsnCode,setHsnCode] =useState('')
                                                       e.target.value
                                                     )
                                                   }
-                                                  onWheel={(e)=>e.currentTarget.blur()}
+                                                  onWheel={(e) =>
+                                                    e.currentTarget.blur()
+                                                  }
                                                 />
                                               </div>
                                               <select
@@ -1019,7 +1032,9 @@ const [hsnCode,setHsnCode] =useState('')
                                                       event.preventDefault();
                                                     }
                                                   }}
-                                                  onWheel={(e)=>e.currentTarget.blur()}
+                                                  onWheel={(e) =>
+                                                    e.currentTarget.blur()
+                                                  }
                                                 />
                                                 <select
                                                   className="input-group-text dropdown_small_screen"
@@ -1088,7 +1103,9 @@ const [hsnCode,setHsnCode] =useState('')
                                                     e.target.value
                                                   )
                                                 }
-                                                onWheel={(e)=>e.currentTarget.blur()}
+                                                onWheel={(e) =>
+                                                  e.currentTarget.blur()
+                                                }
                                               />
                                             </div>
                                           </div>

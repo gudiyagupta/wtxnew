@@ -229,6 +229,18 @@ const InvitedRfqSumbitQuote = (props: any) => {
       if (res) {
         const matchedItem = res.find((item: any) => item.id === id);
 
+        if (matchedItem?.farmLocation?.country) {
+          // get states
+          handleCountryChange(matchedItem?.farmLocation?.country);
+          // get cities
+          if (matchedItem?.farmLocation?.state) {
+            getCities(
+              matchedItem?.farmLocation?.state,
+              matchedItem?.farmLocation?.country
+            );
+          }
+        }
+
         setRfqDetails(matchedItem);
         setBusinessDetails(matchedItem?.buyerData);
         setRfqStatus(matchedItem?.status);
@@ -297,38 +309,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
     }
   };
 
-  // const AddressUpdater: React.FC<AddressUpdaterProps> = ({
-  //   address1,
-  //   address2,
-  //   country,
-  //   state,
-  //   city,
-  //   pincode,
-  // }) => {
-  //   const { setFieldValue } = useFormikContext();
-  //   useEffect(() => {
-  //     setFieldValue('addressLine1', location.address1);
-  //   }, [address1]);
-  //   useEffect(() => {
-  //     setFieldValue('addressLine2', location.address2);
-  //   }, [address2]);
-  //   useEffect(() => {
-  //     setFieldValue('country', location.country);
-  //   }, [country]);
-  //   useEffect(() => {
-  //     setFieldValue('state', location.state);
-  //   }, [state]);
-  //   useEffect(() => {
-  //     setFieldValue('city', location.city);
-  //   }, [city]);
-  //   useEffect(() => {
-  //     setFieldValue('zipCode', location.pincode);
-  //   }, [pincode]);
-  //   return null;
-  // };
-
-  const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const selectedCountry = e.target.value;
+  const handleCountryChange = (e: string) => {
+    const selectedCountry = e;
     const selectedCountryData = countriesAndStates.find(
       (item: any) => item?.name === selectedCountry
     );
@@ -336,7 +318,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
     setCities([]);
   };
   
-  const getCities = async (e: any, country: string) => {
+  const getCities = async (e: string, country: string) => {
     const raw = {
       country: country,
       state: e,

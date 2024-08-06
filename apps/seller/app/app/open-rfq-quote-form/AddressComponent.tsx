@@ -15,7 +15,7 @@ interface AddressComponentProps {
   errors: FormikErrors<FormikValues>;
   touched: FormikTouched<FormikValues>;
   handleChange: (e: React.ChangeEvent<any>) => void;
-  handleCountryChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  handleCountryChange: (e: string) => void;
   countriesAndStates: any[];
   getCities: (state: string, country: string) => Promise<void>;
   states: any[];
@@ -111,7 +111,7 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                   value={values?.country}
                   onChange={(e: any) => {
                     handleChange(e);
-                    handleCountryChange(e);
+                    handleCountryChange(e.target.value);
                     setFormData((prev: any) => ({
                       ...prev,
                       country: e.target.value,
