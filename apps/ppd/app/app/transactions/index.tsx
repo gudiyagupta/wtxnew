@@ -25,7 +25,7 @@ const RFQ = () => {
   });
   const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = data?.getTransactions?.items.slice(
+  const currentItems = data?.getTransactions?.items?.slice(
     indexOfFirstItem,
     indexOfLastItem
   );

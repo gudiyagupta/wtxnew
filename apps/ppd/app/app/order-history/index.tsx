@@ -111,7 +111,7 @@ function OrderHistory(props: any) {
 
   const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = data?.getOrderHistory?.data.slice(
+  const currentItems = data?.getOrderHistory?.data?.slice(
     indexOfFirstItem,
     indexOfLastItem
   );
