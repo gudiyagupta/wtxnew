@@ -8,7 +8,7 @@ import { ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL } from 'apps/buyer/graphql/queries'
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 
-import numberToWords from 'apps/buyer/components/number-converter/page';
+import  { convertAmountToWords } from 'apps/buyer/components/number-converter/page';
 import dropdown from '../../../../../../../../assets/dropdown.png';
 import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import parse from 'html-react-parser';
@@ -268,7 +268,7 @@ export default function Id({ params }: Props) {
                     </div>
                     <div className="col-6 d-flex justify-content-end">
                       <p className="tit-7 text-right">
-                        {Accepted_Ppd_Po_Detail?.total && numberToWords(Accepted_Ppd_Po_Detail?.total)} only
+                        {Accepted_Ppd_Po_Detail?.total && convertAmountToWords(Accepted_Ppd_Po_Detail?.total)} only
                       </p>
                     </div>
                   </div>

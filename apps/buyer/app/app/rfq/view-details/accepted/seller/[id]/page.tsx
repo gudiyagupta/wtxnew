@@ -6,7 +6,7 @@ import { Spinner } from '@wtx/shared/ui';
 import React from 'react';
 
 import { ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL } from 'apps/buyer/graphql/queries';
-import numberToWords from 'apps/buyer/components/number-converter/page';
+import  { convertAmountToWords } from 'apps/buyer/components/number-converter/page';
 import { formatDecimalPrice } from '../../../../accepted-action-needed';
 
 type Props = {
@@ -279,7 +279,7 @@ export default function Id({ params }: Props) {
                     </div>
                     <div className="col-6 d-flex justify-content-end">
                       <p className="tit-7 text-right">
-                        { Accepted_Seller_Deytail?.total && numberToWords(Accepted_Seller_Deytail?.total)} only
+                        { Accepted_Seller_Deytail?.total && convertAmountToWords(Accepted_Seller_Deytail?.total)} only
                       </p>
                     </div>
                   </div>
