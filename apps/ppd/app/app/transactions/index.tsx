@@ -7,11 +7,14 @@ import moment from 'moment';
 import { GET_TRANSACTION_DATA } from 'apps/ppd/graphql/queries';
 import PaymentStatus from '../../../components/modal/payment-status';
 import transactionData from '../../../data/transactions.json';
+import PaginatedItems from 'apps/ppd/components/pagination/pagination';
 
 const RFQ = () => {
   const [open, setOpen] = useState<boolean>(false);
   const [selectValue, setSelectValue] = useState<string>('');
   const [poId, setPoId] = useState<string>('');
+  const [itemOffset, setItemOffset] = useState<number>(0);
+  const [itemsPerPage] = useState(10);
 
   const { data } = useQuery(GET_TRANSACTION_DATA, {
     variables: selectValue.length
@@ -20,7 +23,12 @@ const RFQ = () => {
         }
       : {},
   });
-
+  const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentItems = data?.getTransactions?.items.slice(
+    indexOfFirstItem,
+    indexOfLastItem
+  );
   return (
     <div className="table-tabs rounded poContainer">
       <div className="mt-5 p-4">
@@ -59,13 +67,12 @@ const RFQ = () => {
                 </tr>
               </thead>
               <tbody>
-                {data?.getTransactions?.items?.length ? (
-                  data?.getTransactions?.items?.map(
-                    (transaction: any, index: number) => (
-                      <tr key={index}>
-                        <td>
-                          {transaction?.orderId}
-                          {/* {transaction?.id_Type === 'Seller' ? (
+                {currentItems?.length ? (
+                  currentItems?.map((transaction: any, index: number) => (
+                    <tr key={index}>
+                      <td>
+                        {transaction?.orderId}
+                        {/* {transaction?.id_Type === 'Seller' ? (
                             <p className="ps-3 transaction-type">
                               {transaction?.id_Type}
                             </p>
@@ -78,29 +85,28 @@ const RFQ = () => {
                               </p>
                             </Link>
                           )} */}
-                        </td>
+                      </td>
 
-                        <td>$ {transaction?.amount}</td>
-                        <td>{transaction?.currency}</td>
-                        {/* <td>{transaction?.type}</td> */}
-                        <td>
-                          <span
-                            className="clickable"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setPoId(transaction?.orderId);
-                              // setOpen(true);
-                            }}
-                          >
-                            {transaction?.transactionStatus}
-                          </span>
-                        </td>
-                        <td>
-                          {moment(transaction?.createdAt).format('MM/DD/YYYY')}
-                        </td>
-                      </tr>
-                    )
-                  )
+                      <td>$ {transaction?.amount}</td>
+                      <td>{transaction?.currency}</td>
+                      {/* <td>{transaction?.type}</td> */}
+                      <td>
+                        <span
+                          className="clickable"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setPoId(transaction?.orderId);
+                            // setOpen(true);
+                          }}
+                        >
+                          {transaction?.transactionStatus}
+                        </span>
+                      </td>
+                      <td>
+                        {moment(transaction?.createdAt).format('MM/DD/YYYY')}
+                      </td>
+                    </tr>
+                  ))
                 ) : (
                   <tr>
                     <td colSpan={5} className="text-center">
@@ -115,7 +121,13 @@ const RFQ = () => {
             </table>
           </div>
         </div>
-
+        <div className=" border-top d-md-flex justify-content-center align-items-center px-6 pt-3">
+          <PaginatedItems
+            itemsPerPage={itemsPerPage}
+            items={data?.getTransactions?.items}
+            setItemOffset={setItemOffset}
+          />
+        </div>
         {open ? (
           <PaymentStatus poId={poId} onClose={() => setOpen(false)} />
         ) : (
