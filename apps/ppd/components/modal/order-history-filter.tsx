@@ -326,7 +326,7 @@ const Filters = (props: any) => {
                                   className="form-check-input"
                                   type="checkbox"
                                   name="transportedBy"
-                                  value="LOGISTICS"
+                                  value="Logistics"
                                 />
                                 <label className="form-check-label-1">
                                   Logistics
