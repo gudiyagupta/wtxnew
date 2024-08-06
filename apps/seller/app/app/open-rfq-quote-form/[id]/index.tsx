@@ -675,6 +675,35 @@ const [hsnCode,setHsnCode] =useState('')
                                       )}
                                   </div>
                                 </div>
+
+                                <div className="row mb-2">
+                                  <div className="col-md-12">
+                                    <label className="tit-2-a">HSN Code</label>
+                                    <input
+                                      type='text'
+                                      id="hsnCode"
+                                      className="form-control custom-input"
+                                      name="hsnCode"
+                                      value={hsnCode !== '' || hsnCode !== null || hsnCode !== undefined ? formData?.hsnCode : hsnCode}
+                                      disabled={
+                                        hsnCode !== '' || hsnCode !== null || hsnCode !== undefined ? true : false
+                                      }
+                                      onChange={(e) => {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          hsnCode: e.target.value,
+                                        }));
+                                      }}
+                                      onWheel={(e)=>e.currentTarget.blur()}
+                                    />
+                                    {errors.hsnCode && touched.hsnCode && (
+                                      <p className="text-danger">
+                                        {errors.hsnCode}
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+
                                 <div className="row mb-2">
                                   <div className="col-md-12">
                                     <label className="tit-2-a">
@@ -692,6 +721,7 @@ const [hsnCode,setHsnCode] =useState('')
                                           productQuotePrice: e.target.value,
                                         }));
                                       }}
+                                      onWheel={(e)=>e.currentTarget.blur()}
                                     />
                                     {errors.productQuotePrice &&
                                       touched.productQuotePrice && (
@@ -731,6 +761,7 @@ const [hsnCode,setHsnCode] =useState('')
                                           event.preventDefault();
                                         }
                                       }}
+                                      onWheel={(e)=>e.currentTarget.blur()}
                                     />
                                     {errors.estimatedPreparationTime &&
                                       touched.estimatedPreparationTime && (
@@ -740,32 +771,7 @@ const [hsnCode,setHsnCode] =useState('')
                                       )}
                                   </div>
                                 </div>
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <label className="tit-2-a">HSN Code</label>
-                                    <input
-                                      type='text'
-                                      id="hsnCode"
-                                      className="form-control custom-input"
-                                      name="hsnCode"
-                                      value={hsnCode !== '' || hsnCode !== null || hsnCode !== undefined ? formData?.hsnCode : hsnCode}
-                                      disabled={
-                                        hsnCode !== '' || hsnCode !== null || hsnCode !== undefined ? true : false
-                                      }
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          hsnCode: e.target.value,
-                                        }));
-                                      }}
-                                    />
-                                    {errors.hsnCode && touched.hsnCode && (
-                                      <p className="text-danger">
-                                        {errors.hsnCode}
-                                      </p>
-                                    )}
-                                  </div>
-                                </div>
+                                
 
                                 <div className="row mb-2">
                                   <div className="col-md-12">
@@ -786,6 +792,7 @@ const [hsnCode,setHsnCode] =useState('')
                                             e.target.value,
                                         }));
                                       }}
+                                      onWheel={(e)=>e.currentTarget.blur()}
                                     />
                                     {errors.estimatedInvoiceAmount &&
                                       touched.estimatedInvoiceAmount && (
@@ -877,6 +884,7 @@ const [hsnCode,setHsnCode] =useState('')
                                                       e.target.value
                                                     )
                                                   }
+                                                  onWheel={(e)=>e.currentTarget.blur()}
                                                 />
                                               </div>
                                               <div className="d-flex align-items-center input-group me-1">
@@ -908,6 +916,7 @@ const [hsnCode,setHsnCode] =useState('')
                                                       e.target.value
                                                     )
                                                   }
+                                                  onWheel={(e)=>e.currentTarget.blur()}
                                                 />
                                               </div>
                                               <div className="d-flex align-items-center input-group me-1">
@@ -939,6 +948,7 @@ const [hsnCode,setHsnCode] =useState('')
                                                       e.target.value
                                                     )
                                                   }
+                                                  onWheel={(e)=>e.currentTarget.blur()}
                                                 />
                                               </div>
                                               <select
@@ -1009,6 +1019,7 @@ const [hsnCode,setHsnCode] =useState('')
                                                       event.preventDefault();
                                                     }
                                                   }}
+                                                  onWheel={(e)=>e.currentTarget.blur()}
                                                 />
                                                 <select
                                                   className="input-group-text dropdown_small_screen"
@@ -1077,6 +1088,7 @@ const [hsnCode,setHsnCode] =useState('')
                                                     e.target.value
                                                   )
                                                 }
+                                                onWheel={(e)=>e.currentTarget.blur()}
                                               />
                                             </div>
                                           </div>

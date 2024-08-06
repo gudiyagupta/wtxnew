@@ -483,12 +483,12 @@ const ProductDetailLayout = () => {
                     </li>
                   </ul>
                 </div>
-                <h5 className="mt-5">Seller Rating</h5>
+                {/* <h5 className="mt-5">Seller Rating</h5>
                 <div className="col-auto  pb-3">
                   <div>
                     <Star rating={seller?.rating || 0} maxRating={5} />
                   </div>
-                </div>
+                </div> */}
               </div>
             </div>
           )}
