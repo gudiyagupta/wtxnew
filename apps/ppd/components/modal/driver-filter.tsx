@@ -29,7 +29,7 @@ const Filters: React.FC<{
 
   // Load initial values or reset form on modal open/close
   useEffect(() => {
-    if (!isOpen) {
+    if (isOpen) {
       setFormValues(initialFormValues);
     }
   }, [isOpen]);
@@ -71,6 +71,7 @@ const Filters: React.FC<{
         max: formValues.maxExperience,
         min: formValues.minExperience,
       },
+      status:formValues.status,
       vehicleStatus: formValues.status,
       search: null,
     });
@@ -81,7 +82,6 @@ const Filters: React.FC<{
   const handleReset = () => {
     setFormValues(initialFormValues);
   };
-console.log("formValues",formValues,props.driverFilterData.status);
 
   return (
     <div>
