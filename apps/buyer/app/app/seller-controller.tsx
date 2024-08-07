@@ -15,6 +15,7 @@ import { GET_NOTIFICATIONS } from '../../graphql/queries/index';
 import { GET_MSG_UNREAD_COUNT } from 'apps/ppd/graphql/queries';
 import moment from 'moment';
 import toast from 'react-hot-toast';
+import SearchProduct from 'apps/buyer/components/search-producet/search-product-variant';
 // import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 
 const SellerController = () => {
@@ -149,6 +150,9 @@ const SellerController = () => {
     <div>
       {/* <FcmTokenComp /> */}
       <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
+        <li className='dropdown ms-4 search-size'>
+        <SearchProduct />
+        </li>
         <li className="dropdown ms-4">
           <a
             className="d-flex align-items-center w-auto cursor-pointer"
