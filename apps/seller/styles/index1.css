@@ -852,7 +852,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   object-fit: cover;
 }
 .company_profile_images {
-  width: 138px;
+  width: auto;
   height: 138px;
   margin-right: 10px;
 }
@@ -1296,7 +1296,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
     line-height: 18px;
   }
   .company_profile_images {
-    width: 74px;
+    width: auto;
     height: 74px;
   }
   .bank_info {
