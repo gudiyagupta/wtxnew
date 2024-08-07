@@ -145,7 +145,8 @@ export default function RegisterControl() {
       } else {
         if (data?.buyerSignin?.isEmailVerified === false) {
           showOtpModal(values);
-        } else toast.error(data?.sellerSignin?.message);
+        }
+         else toast.error(data?.buyerSignin?.message);
         setLoading(false);
       }
     } catch (err: any) {

@@ -10,6 +10,7 @@ import { useRouter } from 'next/navigation';
 
 const MovingCard = (props: any) => {
   const {
+    PoIDData,
     showNFTCard,
     OngoingInviteDetail,
     isCardMove,
@@ -128,9 +129,9 @@ const MovingCard = (props: any) => {
                     style={{ background: '' }}
                   />
                   <p className="nft-title">
-                    {OngoingInviteDetail?.productName}
+                    {OngoingInviteDetail?.quote?.productName}
                   </p>
-                  <p className="nft-subtitle"># {OngoingInviteDetail?.id}</p>
+                  <p className="nft-subtitle"># {   PoIDData?PoIDData:OngoingInviteDetail?.id}</p>
                   <div className="container mt-2">
                     <div className="row">
                       <div className="col-8">
@@ -155,13 +156,30 @@ const MovingCard = (props: any) => {
                   </div>
                 </div>
                 <div className="sub-inner-nft-card-2">
-                  <div className="nft-product-card">
-                    <img
-                      src={OngoingInviteDetail?.productImage}
-                      alt="product-img"
-                      className="nft-product-image"
-                    />
-                  </div>
+                  {/* product image */}
+
+                  {OngoingInviteDetail?.productImage && (
+                    <div className="nft-product-card">
+                      <img
+                        src={OngoingInviteDetail?.productImage}
+                        alt="product-img"
+                        className="nft-product-image"
+                      />
+                    </div>
+                  )}
+                  {/* other product images if any */}
+                  {OngoingInviteDetail?.productExtraImage &&
+                    OngoingInviteDetail?.productExtraImage
+                      .slice(0, 2)
+                      .map((i: any, index: number) => (
+                        <div className="nft-product-card" key={index}>
+                          <img
+                            src={i?.url}
+                            alt="product-img"
+                            className="nft-product-image"
+                          />
+                        </div>
+                      ))}
                 </div>
               </div>
             </div>
