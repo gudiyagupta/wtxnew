@@ -539,7 +539,7 @@ const UserProfile = () => {
                           Company Images/Videos
                         </h4>
                         <div>
-                          <div className="d-flex gap-3 overflow-auto me-5 w-auto">
+                          <div className="d-flex gap-3 overflow-auto me-5 w-auto cursor-pointer">
                             {CompanyImageVideo?.map((item: any, index: any) => {
                               return (
                                 <>

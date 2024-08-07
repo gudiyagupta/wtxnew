@@ -3,7 +3,7 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
 import { Formik } from 'formik';
@@ -19,9 +19,7 @@ import {
   GET_ONGOING_RFQ_LIST,
   RFQ_BY_QUOTE_ID,
 } from '../../../../graphql/queries/rfq';
-import {
-  GET_PRODUCTS,
-} from '../../../../graphql/queries/product';
+import { GET_PRODUCTS } from '../../../../graphql/queries/product';
 import {
   ONGOING_RFQ_SEND_QUOTE_FORM,
   ONGOING_RFQ_UPDATE,
@@ -90,6 +88,7 @@ interface businessAddressProps {
 
 const OngoingRfqSumbitQuote = (props: any) => {
   const { id } = useParams();
+  const ref: any = useRef(null);
   const [sendForm] = useMutation(ONGOING_RFQ_SEND_QUOTE_FORM);
   const [updateForm] = useMutation(ONGOING_RFQ_UPDATE);
   const [error, setError] = useState('');
@@ -379,7 +378,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
       // set id of cateogory, sub category
       setSelectedCategoryId(productInfo.getProductByQuoteID.data.categoryId);
-      setSelectedSubCategoryId(productInfo.getProductByQuoteID.data.subCategoryId);
+      setSelectedSubCategoryId(
+        productInfo.getProductByQuoteID.data.subCategoryId
+      );
     }
   }, [productInfo, data?.getProductsBySellerId?.data]);
 
@@ -434,6 +435,17 @@ const OngoingRfqSumbitQuote = (props: any) => {
     }
   };
 
+  // function to handle update quote on change request 
+  const handleIsUpdating = async () => {
+    // focus on first editable input
+    if (isUpdating === false)
+      await ref?.current?.scrollIntoView({ behavior: 'smooth' });
+    setIsUpdating(!isUpdating);
+    setTimeout(() => {
+      ref?.current?.focus();
+    }, 200);
+  };
+
   useEffect(() => {
     if (productListData?.length > 0 && selectedProductId) {
       const index = productListData.findIndex(
@@ -443,7 +455,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
       setSelectedIndex(index !== -1 ? index : 0);
     }
   }, [selectedProductId]);
-
 
   return (
     <section className="">
@@ -474,8 +485,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                             className="btn btn-submit mb-1"
                             disabled={loading}
                             type="submit"
-                            onClick={() => setIsUpdating(!isUpdating)}
-                            // onClick={(e) => onSubmit(e, 'update')}
+                            onClick={handleIsUpdating}
                           >
                             {!loading ? (
                               'Update Quote'
@@ -850,8 +860,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                       {' '}
                                       {businessDetails?.createdAt
                                         ? formatDate(
-                                            businessDetails?.createdAt
-                                          ,'YYYY')
+                                            businessDetails?.createdAt,
+                                            'YYYY'
+                                          )
                                         : 'N/A'}
                                     </p>
                                   </div>
@@ -1002,6 +1013,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                       Product Quote Price ($)
                                     </label>
                                     <input
+                                      ref={ref}
                                       type="number"
                                       id="productQuotePrice"
                                       className="form-control custom-input"
