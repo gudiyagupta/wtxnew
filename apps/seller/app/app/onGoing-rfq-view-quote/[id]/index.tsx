@@ -437,9 +437,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
   // function to handle update quote on change request 
   const handleIsUpdating = async () => {
-    // focus on first editable input
+    // scroll & focus on first editable input
     if (isUpdating === false)
-      await ref?.current?.scrollIntoView({ behavior: 'smooth' });
+      await ref?.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     setIsUpdating(!isUpdating);
     setTimeout(() => {
       ref?.current?.focus();
