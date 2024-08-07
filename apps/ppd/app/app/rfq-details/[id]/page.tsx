@@ -164,6 +164,14 @@ const RFQDetails = (props: any) => {
       setisLoading(false);
     }
   };
+
+  const handleUpdateQuote = () => {
+    ref?.current?.scrollIntoView({ behavior: 'smooth' });
+    setEdit(true);
+    setTimeout(() => {
+      ref?.current?.focus();
+    }, 200);
+  };
   useEffect(() => {
     if (data?.getRfqViewDetail?.data) {
       setOverallPrice(data?.getRfqViewDetail?.data?.overallPrice);
@@ -246,11 +254,7 @@ const RFQDetails = (props: any) => {
                       ?.furtherNegotiationPossible && (
                       <button
                         className="btn-assign btn-sm me-3"
-                        onClick={() => {
-                          ref?.current?.scrollIntoView({ behavior: 'smooth' });
-                          setEdit(true);
-                          ref?.current?.focus();
-                        }}
+                        onClick={() => handleUpdateQuote()}
                       >
                         Update Quote
                       </button>
