@@ -39,9 +39,10 @@ export default function RootLayout({
           </div>
         </nav>
 
+        {/* navbar -web */}
         <div className="main-wrapper">
           <nav className="navbar-vertical-nav d-none d-xl-block ">
-            <div className="navbar-vertical">
+            <div className="navbar-vertical z-auto">
               <div className="px-4 py-5">
                 <Link href="/" className="navbar-brand">
                   <img
@@ -100,6 +101,7 @@ export default function RootLayout({
             </div>
           </nav>
 
+          {/* navbar - mobile */}
           <nav
             className="navbar-vertical-nav offcanvas offcanvas-start navbar-offcanvac"
             tabIndex={-1}
