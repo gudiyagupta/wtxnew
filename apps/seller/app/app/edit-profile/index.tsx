@@ -45,7 +45,7 @@ const EditProfile = () => {
     variables: {
       sellerId: currentSeller,
     },
-    skip: !currentSeller
+    skip: !currentSeller,
   });
   const SellerDetail = data?.getSellerDetailsById?.data;
   const {} = SellerDetail || '';
@@ -362,7 +362,7 @@ const EditProfile = () => {
           aboutCompany: company,
         },
       };
-     
+
       const { data } = await updateSeller({
         variables: {
           sellerId: currentSeller,
@@ -373,7 +373,7 @@ const EditProfile = () => {
       if (!data?.updateSellerDetailsById?.success)
         toast.error(data?.updateSellerDetailsById?.message);
       else {
-        toast.success("Profile Updated Successfully");
+        toast.success('Profile Updated Successfully');
         setTimeout(() => {
           window.location.href = '/app/profile';
         }, 1000);
@@ -909,43 +909,45 @@ const EditProfile = () => {
                               >
                                 <p className="upload-text">Upload</p>
                               </label>
-                              <div className="d-flex gap-2">
-                                {values?.company_logo?.map(
-                                  (img: any, ind: any) => (
-                                    <div
-                                      key={img}
-                                      className="mx-2 position-relative mb-3"
-                                    >
-                                      <div className="d-flex gap-2">
-                                        <a href={img} target="_blank">
-                                          <img
-                                            alt="product_image"
-                                            src={img?.url}
-                                            height={100}
-                                            width={160}
-                                            style={{
-                                              cursor: 'pointer',
-                                              objectFit: 'cover',
-                                              borderRadius: 7,
-                                            }}
-                                          />
-                                        </a>
-                                        <i
-                                          className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                          key={ind}
-                                          onClick={() =>
-                                            handleRemoveImage(
-                                              img?.url,
-                                              'company_logo',
-                                              setFieldValue,
-                                              values
-                                            )
-                                          }
-                                        ></i>
+                              <div>
+                                <div className="d-flex gap-2 me-5 overflow-auto w-auto">
+                                  {values?.company_logo?.map(
+                                    (img: any, ind: any) => (
+                                      <div
+                                        key={img}
+                                        className="mx-2 position-relative mb-3"
+                                      >
+                                        <div className="d-flex gap-2 ">
+                                          <a href={img} target="_blank">
+                                            <img
+                                              alt="product_image"
+                                              src={img?.url}
+                                              height={100}
+                                              width={160}
+                                              style={{
+                                                cursor: 'pointer',
+                                                objectFit: 'cover',
+                                                borderRadius: 7,
+                                              }}
+                                            />
+                                          </a>
+                                          <i
+                                            className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                            key={ind}
+                                            onClick={() =>
+                                              handleRemoveImage(
+                                                img?.url,
+                                                'company_logo',
+                                                setFieldValue,
+                                                values
+                                              )
+                                            }
+                                          ></i>
+                                        </div>
                                       </div>
-                                    </div>
-                                  )
-                                )}
+                                    )
+                                  )}
+                                </div>
                               </div>
                             </div>
                             {errors.company_logo &&
@@ -1000,76 +1002,78 @@ const EditProfile = () => {
                                 </label>
                               </div>
                             </div>
-                            <div className="d-flex gap-2">
-                              {values?.reg_certificate?.map(
-                                (item: any, index: any) =>
-                                  item?.type === 'application' ? (
-                                    <>
-                                      <div className="position-relative ">
-                                        <a href={item?.url} target="_blank">
-                                          <img
-                                            alt="docx"
-                                            src={
-                                              'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                            <div>
+                              <div className="d-flex gap-2 w-auto me-5 overflow-auto">
+                                {values?.reg_certificate?.map(
+                                  (item: any, index: any) =>
+                                    item?.type === 'application' ? (
+                                      <>
+                                        <div className="position-relative ">
+                                          <a href={item?.url} target="_blank">
+                                            <img
+                                              alt="docx"
+                                              src={
+                                                'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                                              }
+                                              height={100}
+                                              width={100}
+                                              style={{
+                                                cursor: 'pointer',
+                                                objectFit: 'contain',
+                                                borderRadius: 7,
+                                              }}
+                                            />
+                                          </a>
+                                          <i
+                                            className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                            key={item?.id}
+                                            onClick={() =>
+                                              handleRemoveImage(
+                                                item?.url,
+                                                'reg_certificate',
+                                                setFieldValue,
+                                                values
+                                              )
                                             }
-                                            height={100}
-                                            width={100}
-                                            style={{
-                                              cursor: 'pointer',
-                                              objectFit: 'contain',
-                                              borderRadius: 7,
-                                            }}
-                                          />
-                                        </a>
-                                        <i
-                                          className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                          key={item?.id}
-                                          onClick={() =>
-                                            handleRemoveImage(
-                                              item?.url,
-                                              'reg_certificate',
-                                              setFieldValue,
-                                              values
-                                            )
-                                          }
-                                        ></i>
+                                          ></i>
+                                        </div>
+                                      </>
+                                    ) : (
+                                      <div
+                                        key={index}
+                                        className="mx-2 position-relative "
+                                      >
+                                        <div className="d-flex gap-2">
+                                          <a href={item?.url} target="_blank">
+                                            <img
+                                              alt="product_image"
+                                              src={item?.url}
+                                              height={100}
+                                              width={160}
+                                              style={{
+                                                cursor: 'pointer',
+                                                objectFit: 'cover',
+                                                borderRadius: 7,
+                                              }}
+                                            />
+                                          </a>
+                                          <i
+                                            className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                            key={item?.id}
+                                            onClick={() =>
+                                              handleRemoveImage(
+                                                item?.url,
+                                                'reg_certificate',
+                                                setFieldValue,
+                                                values
+                                              )
+                                            }
+                                          ></i>
+                                        </div>
                                       </div>
-                                    </>
-                                  ) : (
-                                    <div
-                                      key={index}
-                                      className="mx-2 position-relative "
-                                    >
-                                      <div className="d-flex gap-2">
-                                        <a href={item?.url} target="_blank">
-                                          <img
-                                            alt="product_image"
-                                            src={item?.url}
-                                            height={100}
-                                            width={160}
-                                            style={{
-                                              cursor: 'pointer',
-                                              objectFit: 'cover',
-                                              borderRadius: 7,
-                                            }}
-                                          />
-                                        </a>
-                                        <i
-                                          className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                          key={item?.id}
-                                          onClick={() =>
-                                            handleRemoveImage(
-                                              item?.url,
-                                              'reg_certificate',
-                                              setFieldValue,
-                                              values
-                                            )
-                                          }
-                                        ></i>
-                                      </div>
-                                    </div>
-                                  )
-                              )}
+                                    )
+                                )}
+                              </div>
                             </div>
                             <div className="form-group d-flex flex-wrap gap-2 mb-3">
                               <label
@@ -1120,69 +1124,38 @@ const EditProfile = () => {
                                 </label>
                               </div>
                             </div>
-                            <div className="d-flex gap-2">
-                              {values?.company_images_videos?.map(
-                                (item: any, index: any) =>
-                                  item?.type === 'video' ? (
-                                    <a
-                                      href={item?.url}
-                                      target="_blank"
-                                      className="d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark"
-                                      key={index}
-                                    >
-                                      <video
-                                        autoPlay
-                                        muted
-                                        loop
-                                        className="d-block "
-                                        height={100}
-                                        width={160}
-                                        style={{
-                                          cursor: 'pointer',
-                                          objectFit: 'cover',
-                                          borderRadius: 7,
-                                        }}
+                            <div>
+                              <div className="d-flex gap-2 overflow-auto w-auto me-5">
+                                {values?.company_images_videos?.map(
+                                  (item: any, index: any) =>
+                                    item?.type === 'video' ? (
+                                      <a
+                                        href={item?.url}
+                                        target="_blank"
+                                        className="d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark"
+                                        key={index}
                                       >
-                                        <source
-                                          src={item?.url}
-                                          type="video/mp4"
-                                        />
-                                      </video>
-                                      <i
-                                        className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                        key={item?.url}
-                                        onClick={() =>
-                                          handleRemoveImage(
-                                            item?.url,
-                                            'company_images_videos',
-                                            setFieldValue,
-                                            values
-                                          )
-                                        }
-                                      ></i>
-                                    </a>
-                                  ) : (
-                                    <div
-                                      key={index}
-                                      className="mx-2 position-relative "
-                                    >
-                                      <div className="d-flex gap-2">
-                                        <a href={item?.url} target="_blank">
-                                          <img
-                                            alt="product_image"
+                                        <video
+                                          autoPlay
+                                          muted
+                                          loop
+                                          className="d-block "
+                                          height={100}
+                                          width={160}
+                                          style={{
+                                            cursor: 'pointer',
+                                            objectFit: 'cover',
+                                            borderRadius: 7,
+                                          }}
+                                        >
+                                          <source
                                             src={item?.url}
-                                            height={100}
-                                            width={160}
-                                            style={{
-                                              cursor: 'pointer',
-                                              objectFit: 'cover',
-                                              borderRadius: 7,
-                                            }}
+                                            type="video/mp4"
                                           />
-                                        </a>
+                                        </video>
                                         <i
                                           className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                          key={item?.id}
+                                          key={item?.url}
                                           onClick={() =>
                                             handleRemoveImage(
                                               item?.url,
@@ -1192,12 +1165,44 @@ const EditProfile = () => {
                                             )
                                           }
                                         ></i>
+                                      </a>
+                                    ) : (
+                                      <div
+                                        key={index}
+                                        className="mx-2 position-relative "
+                                      >
+                                        <div className="d-flex gap-2">
+                                          <a href={item?.url} target="_blank">
+                                            <img
+                                              alt="product_image"
+                                              src={item?.url}
+                                              height={100}
+                                              width={160}
+                                              style={{
+                                                cursor: 'pointer',
+                                                objectFit: 'cover',
+                                                borderRadius: 7,
+                                              }}
+                                            />
+                                          </a>
+                                          <i
+                                            className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                            key={item?.id}
+                                            onClick={() =>
+                                              handleRemoveImage(
+                                                item?.url,
+                                                'company_images_videos',
+                                                setFieldValue,
+                                                values
+                                              )
+                                            }
+                                          ></i>
+                                        </div>
                                       </div>
-                                    </div>
-                                  )
-                              )}
+                                    )
+                                )}
+                              </div>
                             </div>
-
                             {errors.company_images_videos &&
                               touched.company_images_videos &&
                               errors.company_images_videos && (
@@ -1251,69 +1256,38 @@ const EditProfile = () => {
                                 </label>
                               </div>
                             </div>
-                            <div className="d-flex gap-2">
-                              {values?.awards_recognition?.map(
-                                (item: any, index: any) =>
-                                  item?.type === 'video' ? (
-                                    <a
-                                      href={item?.url}
-                                      target="_blank"
-                                      className="d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark"
-                                      key={index}
-                                    >
-                                      <video
-                                        autoPlay
-                                        muted
-                                        loop
-                                        className="d-block "
-                                        height={100}
-                                        width={160}
-                                        style={{
-                                          cursor: 'pointer',
-                                          objectFit: 'cover',
-                                          borderRadius: 7,
-                                        }}
+                            <div>
+                              <div className="d-flex gap-2  overflow-auto w-auto me-5">
+                                {values?.awards_recognition?.map(
+                                  (item: any, index: any) =>
+                                    item?.type === 'video' ? (
+                                      <a
+                                        href={item?.url}
+                                        target="_blank"
+                                        className="d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark"
+                                        key={index}
                                       >
-                                        <source
-                                          src={item?.url}
-                                          type="video/mp4"
-                                        />
-                                      </video>
-                                      <i
-                                        className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                        key={item?.url}
-                                        onClick={() =>
-                                          handleRemoveImage(
-                                            item?.url,
-                                            'awards_recognition',
-                                            setFieldValue,
-                                            values
-                                          )
-                                        }
-                                      ></i>
-                                    </a>
-                                  ) : (
-                                    <div
-                                      key={index}
-                                      className="mx-2 position-relative "
-                                    >
-                                      <div className="d-flex gap-2">
-                                        <a href={item?.url} target="_blank">
-                                          <img
-                                            alt="product_image"
+                                        <video
+                                          autoPlay
+                                          muted
+                                          loop
+                                          className="d-block "
+                                          height={100}
+                                          width={160}
+                                          style={{
+                                            cursor: 'pointer',
+                                            objectFit: 'cover',
+                                            borderRadius: 7,
+                                          }}
+                                        >
+                                          <source
                                             src={item?.url}
-                                            height={100}
-                                            width={160}
-                                            style={{
-                                              cursor: 'pointer',
-                                              objectFit: 'cover',
-                                              borderRadius: 7,
-                                            }}
+                                            type="video/mp4"
                                           />
-                                        </a>
+                                        </video>
                                         <i
                                           className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                          key={item?.id}
+                                          key={item?.url}
                                           onClick={() =>
                                             handleRemoveImage(
                                               item?.url,
@@ -1323,10 +1297,43 @@ const EditProfile = () => {
                                             )
                                           }
                                         ></i>
+                                      </a>
+                                    ) : (
+                                      <div
+                                        key={index}
+                                        className="mx-2 position-relative "
+                                      >
+                                        <div className="d-flex gap-2">
+                                          <a href={item?.url} target="_blank">
+                                            <img
+                                              alt="product_image"
+                                              src={item?.url}
+                                              height={100}
+                                              width={160}
+                                              style={{
+                                                cursor: 'pointer',
+                                                objectFit: 'cover',
+                                                borderRadius: 7,
+                                              }}
+                                            />
+                                          </a>
+                                          <i
+                                            className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                            key={item?.id}
+                                            onClick={() =>
+                                              handleRemoveImage(
+                                                item?.url,
+                                                'awards_recognition',
+                                                setFieldValue,
+                                                values
+                                              )
+                                            }
+                                          ></i>
+                                        </div>
                                       </div>
-                                    </div>
-                                  )
-                              )}
+                                    )
+                                )}
+                              </div>
                             </div>
                           </div>
 
