@@ -46,6 +46,7 @@ export default function Id({ params }: Props) {
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
   const [isComponentVisible, setIsComponentVisible] = useState(false);
+  const [PoIDData,setPoIdData]=useState("")
   const [isCardMove, setCardMove] = useState(true);
   const [showNFTCard, setShowNFTCard] = useState(false);
   let toastId: any;
@@ -208,6 +209,7 @@ console.log("OngoingInviteDetail",OngoingInviteDetail)
 
       if (data?.acceptRFQ?.success) {
         setLoading(false);
+        setPoIdData(data?.acceptRFQ?.data?.sellerPoId)
         setShowRedirectButton(true);
         setIsComponentVisible(true);
         setCardMove(false);
@@ -905,6 +907,7 @@ console.log("OngoingInviteDetail",OngoingInviteDetail)
       </Spinner>
       {isComponentVisible && (
         <MovingCard
+        PoIDData={PoIDData}
           OngoingInviteDetail={OngoingInviteDetail}
           isCardMove={isCardMove}
           countdown={countdown}

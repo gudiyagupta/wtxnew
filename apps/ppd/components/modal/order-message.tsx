@@ -117,7 +117,7 @@ const OrderMessageModal = (props: any) => {
                     </div>
                     <div className="justify-content-end align-items-center">
                       <input
-                        className="form-check-input custom-check"
+                        className="form-check-input"
                         type="checkbox"
                         value=""
                         checked={
