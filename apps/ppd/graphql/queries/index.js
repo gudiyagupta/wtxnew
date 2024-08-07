@@ -855,52 +855,70 @@ export const GET_ORDERS_BY_VEHICLE_ID = gql`
 
 export const GET_CHATS = gql`
   query SearchChats {
-    searchChats {
-      items {
-        id
-        buyerId
-        updatedAt
-        chatMessageId
-        receiverUser {
+  searchChats {
+    success
+    message
+    items {
+      id
+      buyerId
+      sellerId
+      updatedAt
+      chatMessageId
+      receiverUser {
+        name
+        image
         fullName
-          image
-          name
+      }
+      unreadCount {
+        buyer
+        seller
+        ppd
+      }
+      muted {
+        buyer
+        seller
+        ppd
+      }
+      lastMessage {
+        id
+        content {
+          productQuantity
+          productImage
+          text
+          productId
+          productName
+          type
         }
-        muted {
+        media {
+          url
+          desc
+          name
+          type
+        }
+        readBy {
           buyer
           seller
           ppd
         }
-        lastMessage {
+        createdAt
+        updatedAt
+        sender
+        mentionedRFQs {
           id
-          media {
-            url
-            desc
-          }
-          readBy {
-            buyer
-            seller
-            ppd
-          }
-          createdAt
-          sender
-          content {
-            productQuantity
-            productImage
-            text
-            productId
-            productName
-            type
-          }
-          updatedAt
+          type
+          status
         }
-      
+        mentionedPOs {
+          id
+          type
+          rfqId
+        }
       }
-      message
-      success
-      total
+      ppdId
     }
+    total
   }
+}
 `;
 export const GET_MESSAGES = gql`
   query SearchMessages($chatId: String!) {

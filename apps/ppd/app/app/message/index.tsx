@@ -235,8 +235,6 @@ const Message = () => {
       } else {
         localStorage.removeItem('mDetails');
         setChatList(cList?.length ? cList : []);
-        console.log("HERE2",cList);
-
         setSelectedUser(cList?.length ? cList[activeChatIndex] : {});
       }
     }
@@ -416,7 +414,6 @@ const Message = () => {
       if (messageId) {
         chatId = await createChatHandler();
       }
-      console.log('chatCreated', chatId);
 
       if (chatId?.length) {
         const { data } = await createMessage({
@@ -662,21 +659,19 @@ const Message = () => {
                                     ? moment(user?.updatedAt).format('h:mm A')
                                     : ''}
                                 </small>
+                              
                                 {/* Need Atttention */}
-                                {(user?.ppdId && !user?.muted?.ppd) ||
-                                  (user?.buyerId && !user?.muted?.seller && (
                                     <small
                                       className={`message-count ${
                                         // Need attention - unreadCount.[userType]
-                                        user?.unreadCount?.buyer > 0
+                                        user?.unreadCount?.ppd > 0
                                           ? 'visible'
                                           : 'invisible'
                                       }`}
                                     >
                                       {/* Need attention - unreadCount.[userType] */}
-                                      {user?.unreadCount?.buyer}
+                                      {user?.unreadCount?.ppd}
                                     </small>
-                                  ))}
                               </div>
                             </li>
                           ))}
@@ -1560,6 +1555,11 @@ const Message = () => {
                                 value={value}
                                 // onInput={handleInputChange}
                                 onChange={(e: any) => setValue(e.target.value)}
+                                onClick={()=>markMsgAsRead({
+                                  variables: {
+                                    chatId: selectedUser?.id,
+                                  },
+                                })}
                                 placeholder="Write a message..."
                                 onKeyUp={(event: any) => {
                                   if (event.key === 'Enter') {

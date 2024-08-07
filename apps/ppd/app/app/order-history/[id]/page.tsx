@@ -61,7 +61,7 @@ const page = (props: any) => {
   const router = useRouter();
   const { id } = useParams();
 
-  const { data, loading } = useQuery(VIEW_ORDER_HISTORY, {
+  const { data, loading,refetch } = useQuery(VIEW_ORDER_HISTORY, {
     variables: {
       viewOrderHistoryId: id,
     },
@@ -72,6 +72,7 @@ const page = (props: any) => {
     data: vehicleData,
     loading: vehicleLoading,
     error: vehicleError,
+    refetch:vehicleRefetch
   } = useQuery(GET_BUYER_VEHICLE_LIST, {
     variables: {
       filter: {
@@ -115,6 +116,8 @@ const page = (props: any) => {
         toast.error(`${data.assignVehicleForOrder.message}`);
       } else {
         toast.success(`${data.assignVehicleForOrder.message}`);
+        refetch()
+        vehicleRefetch()
       }
     },
   });
