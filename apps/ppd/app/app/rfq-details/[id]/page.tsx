@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
 import moment from 'moment';
 import parse from 'html-react-parser';
@@ -25,6 +25,7 @@ import './style.css';
 
 const RFQDetails = (props: any) => {
   const { params } = props;
+  const ref: any = useRef(null);
   const [isloading, setisLoading] = useState<boolean>(false);
   const [open, setOpen] = useState<boolean>(false);
   const [sendQuotation] = useMutation(SEND_QUOTE_BY_PPD);
@@ -163,6 +164,14 @@ const RFQDetails = (props: any) => {
       setisLoading(false);
     }
   };
+
+  const handleUpdateQuote = () => {
+    ref?.current?.scrollIntoView({ behavior: 'smooth' });
+    setEdit(true);
+    setTimeout(() => {
+      ref?.current?.focus();
+    }, 200);
+  };
   useEffect(() => {
     if (data?.getRfqViewDetail?.data) {
       setOverallPrice(data?.getRfqViewDetail?.data?.overallPrice);
@@ -172,13 +181,17 @@ const RFQDetails = (props: any) => {
           ? data?.getRfqViewDetail?.data?.estimatedDeliveryTime[0]
           : ''
       );
-      setNegotiation(data?.getRfqViewDetail?.data?.furtherNegotiationPossible === null ? true : data?.getRfqViewDetail?.data?.furtherNegotiationPossible);
+      setNegotiation(
+        data?.getRfqViewDetail?.data?.furtherNegotiationPossible === null
+          ? true
+          : data?.getRfqViewDetail?.data?.furtherNegotiationPossible
+      );
       setUpdateAdditionalData(
         data?.getRfqViewDetail?.data?.quoteAdditionalNotes
       );
     }
   }, [data]);
-  
+
   return (
     <div className="table-tabs rounded rf-det-container">
       <div
@@ -236,14 +249,16 @@ const RFQDetails = (props: any) => {
                   <p className="m-0 add_package_div_css me-3">
                     Current Bid: {data?.getRfqViewDetail?.data?.currentBids}
                   </p>
-                  {(data?.getRfqViewDetail?.data?.changeRequest !== null && data?.getRfqViewDetail?.data?.furtherNegotiationPossible )&& (
-                    <button
-                      className="btn-assign btn-sm me-3"
-                      onClick={() => setEdit(true)}
-                    >
-                      Update Quote
-                    </button>
-                  )}
+                  {data?.getRfqViewDetail?.data?.changeRequest !== null &&
+                    data?.getRfqViewDetail?.data
+                      ?.furtherNegotiationPossible && (
+                      <button
+                        className="btn-assign btn-sm me-3"
+                        onClick={() => handleUpdateQuote()}
+                      >
+                        Update Quote
+                      </button>
+                    )}
 
                   <button
                     className="add-vehicle-update-btn btn-sm"
@@ -668,7 +683,8 @@ const RFQDetails = (props: any) => {
                         </div>
                         <div className="col-8">
                           <p className="titles-7 text-end">
-                            {data?.getRfqViewDetail?.data?.quantity}{' '}{data?.getRfqViewDetail?.data?.unit}
+                            {data?.getRfqViewDetail?.data?.quantity}{' '}
+                            {data?.getRfqViewDetail?.data?.unit}
                           </p>
                         </div>
                       </div>
@@ -816,7 +832,7 @@ const RFQDetails = (props: any) => {
                           className="form-control form-control-input"
                           id="exampleFormControlInput1"
                           onChange={(e) =>
-                              setOverallPriceOpenRFQ(e.target.value)
+                            setOverallPriceOpenRFQ(e.target.value)
                           }
                         />
                       </div>
@@ -1495,6 +1511,7 @@ const RFQDetails = (props: any) => {
                       <div className="mb-3">
                         <h6 className="fw-bold">Over all Estimated Price</h6>
                         <input
+                          ref={ref}
                           type="text"
                           className="form-control form-control-input"
                           id="exampleFormControlInput1"
@@ -1739,7 +1756,10 @@ const RFQDetails = (props: any) => {
                       <div className="mt-n-15">
                         <h2 className="table-title1 p-0">To</h2>
                         <p className="tit-7 m-0">
-                        {userData?.getUser?.data?.registrationInformation?.businessName}
+                          {
+                            userData?.getUser?.data?.registrationInformation
+                              ?.businessName
+                          }
                         </p>
                         <p className="tit-7 m-0">
                           {
@@ -1830,10 +1850,8 @@ const RFQDetails = (props: any) => {
                               ?.country
                           }
                           ,{' '}
-                          {
-                            acceptedData?.viewOrderHistory?.data?.buyer?.address
-                              ?.pincode || "pincode"
-                          }
+                          {acceptedData?.viewOrderHistory?.data?.buyer?.address
+                            ?.pincode || 'pincode'}
                         </p>
                       </div>
                       <div className="w-100">
