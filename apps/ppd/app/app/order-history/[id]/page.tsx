@@ -601,7 +601,7 @@ const page = (props: any) => {
             !apiData?.shipmentDetails) ||
           (apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' &&
             !apiData?.shipmentDetails)) &&
-          vehicleData?.getAllVehiclesList?.data?.length > 0 && (
+          vehicleData?.getAllVehiclesList?.data?.length > 0 ? (
             <div className="  mt-5 mb-10">
               <h5 className="mb-2">Assign Vehicle:</h5>
 
@@ -709,7 +709,12 @@ const page = (props: any) => {
                 )}
               </div>
             </div>
-          )}
+          )
+        :
+        <div className="mt-5">
+            No vehicle available to assign
+        </div>
+        }
 
         {SHOW_QR_BTN.includes(apiData?.orderStatus) && (
           <div className="mt-5">
