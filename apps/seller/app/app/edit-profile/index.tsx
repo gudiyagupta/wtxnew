@@ -564,8 +564,8 @@ const EditProfile = () => {
                                   value={values?.position || ''}
                                 >
                                   <option value="">Select</option>
-                                  <option value="C2">Position 1</option>
-                                  <option value="C3">Position 2</option>
+                                  <option value="CEO/Owner">CEO/Owner</option>
+                                  <option value="Others">Others</option>
                                 </select>
                                 {errors.position &&
                                   touched.position &&
@@ -701,7 +701,9 @@ const EditProfile = () => {
                               <div className="row">
                                 <div className="">
                                   <div className="d-flex  mt-2">
-                                    <span className="tit-8 col-4">Business Name</span>
+                                    <span className="tit-8 col-4">
+                                      Business Name
+                                    </span>
                                     <span className="tit-1-a me-12 ms-2">
                                       {SellerDetail?.businessName || 'N/A'}
                                     </span>
