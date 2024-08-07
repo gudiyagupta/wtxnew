@@ -94,7 +94,8 @@ useEffect(() => {
   const successHandler = () => {
     // setShowVerification(false);
     // setInitialValues({ ...initialValues, isMobileVerified: true });
-    router.push('/login');
+    router.push('/onboarding');
+    // router.push('/login');
   };
 
   const showOtpModal = async(values:any) => {

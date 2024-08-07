@@ -485,12 +485,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         productInfo?.getProductByQuoteID?.data
                           ?.furtherNegotiationPossible && (
                           <button
-                            className={`btn btn-submit mb-1 ${
-                              !productInfo?.getProductByQuoteID?.data
-                                ?.changeRequest?.read
-                                ? 'd-block'
-                                : 'd-none'
-                            }`}
+                            className="btn btn-submit mb-1"
                             disabled={loading}
                             type="submit"
                             onClick={handleIsUpdating}
