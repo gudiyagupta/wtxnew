@@ -3,10 +3,9 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
-import moment from 'moment';
 import { Formik } from 'formik';
 // import article from '../../../../assets/article.png';
 // import galleryBlack from '../../../../assets/galleryBlack.png';
@@ -22,9 +21,6 @@ import {
 } from '../../../../graphql/queries/rfq';
 import {
   GET_PRODUCTS,
-  GET_PRODUCT_CATEGORY,
-  GET_PRODUCT_DETAILS,
-  GET_PRODUCT_SUB_CATEGORIES,
 } from '../../../../graphql/queries/product';
 import {
   ONGOING_RFQ_SEND_QUOTE_FORM,
@@ -129,10 +125,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
   const [productId, setProductId] = useState('');
   const [selectedProduct, setSelectedProduct] = useState('');
   const [selectedProductId, setSelectedProductId] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState('');
   const [selectedSubCategoryId, setSelectedSubCategoryId] = useState('');
-  const [selectedSubCategory, setSelectedSubCategory] = useState('');
   const [productList, setProductList] = useState<any>();
   const [selectedIndex, setSelectedIndex] = useState(0);
 
@@ -145,22 +139,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
   });
 
   const productListData = data?.getProductsBySellerId?.data;
-
-  const { data: categoryData } = useQuery(GET_PRODUCT_CATEGORY, {
-    variables: {
-      sellerId: currentSeller,
-      productId: productId,
-    },
-    skip: !currentSeller,
-  });
-
-  const { data: subCategoryData } = useQuery(GET_PRODUCT_SUB_CATEGORIES, {
-    variables: {
-      sellerId: currentSeller,
-      productId: productId,
-    },
-    skip: !currentSeller,
-  });
 
   useEffect(() => {
     if (productListData) {
@@ -300,7 +278,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
         boxCount: parseFloat(obj.numberOfBoxes),
       }));
       const input: any = {
-        subCategoryId: formData?.subCategory,
+        categoryId: selectedCategoryId,
+        subCategoryId: selectedSubCategoryId,
         productQuotePrice: parseFloat(formData.productQuotePrice),
         productId: formData.product,
         pickUpAddress: {
@@ -315,7 +294,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
         overallPrice: parseFloat(formData.estimatedInvoiceAmount),
         furtherNegotiationPossible:
           formData.furtherNegotiationPossible === 'Yes' ? true : false,
-        categoryId: formData?.category,
         estimateTime: [parseInt(formData.estimatedPreparationTime)],
         additionalNotes: formData.additionalNotes,
         HSNCode: formData?.hsnCode,
@@ -373,6 +351,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
         rfqId: id,
         status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
       },
+      skip: !id || !rfqStatus,
     }
   );
 
@@ -398,23 +377,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
         product: productSelected.id,
       }));
 
-      // select category
-      const selectCategoryItem = categoryData?.listProductCategories?.data.find(
-        (item: any) =>
-          item.id === productInfo.getProductByQuoteID.data.categoryId
-      );
-
-      setSelectedCategory(selectCategoryItem?.name);
-      setSelectedCategoryId(selectCategoryItem?.id);
-
-      // select sub category
-      const matchedSubCategory =
-        subCategoryData?.listProductSubCategories?.data.find(
-          (item: any) =>
-            item.id === productInfo.getProductByQuoteID.data.subCategoryId
-        );
-      setSelectedSubCategory(matchedSubCategory?.name);
-      setSelectedSubCategoryId(matchedSubCategory?.id);
+      // set id of cateogory, sub category
+      setSelectedCategoryId(productInfo.getProductByQuoteID.data.categoryId);
+      setSelectedSubCategoryId(productInfo.getProductByQuoteID.data.subCategoryId);
     }
   }, [productInfo, data?.getProductsBySellerId?.data]);
 
@@ -479,27 +444,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
     }
   }, [selectedProductId]);
 
-  const { data: productDetailData, loading: productInfoLoading } = useQuery(
-    GET_PRODUCT_DETAILS,
-    {
-      variables: {
-        sellerId: currentSeller,
-        productId: productId,
-      },
-      skip: !currentSeller || !productId,
-    }
-  );
-
-  useEffect(() => {
-    if (productInfo) {
-      setSelectedCategory(
-        productInfo?.getProductDetailsById?.data?.categoryName
-      );
-      setSelectedSubCategory(
-        productInfo?.getProductDetailsById?.data?.subCategoryName
-      );
-    }
-  }, [productInfo]);
 
   return (
     <section className="">
@@ -905,9 +849,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                     <p className="tit-2-a">
                                       {' '}
                                       {businessDetails?.createdAt
-                                        ? moment(
+                                        ? formatDate(
                                             businessDetails?.createdAt
-                                          ).format('YYYY')
+                                          ,'YYYY')
                                         : 'N/A'}
                                     </p>
                                   </div>

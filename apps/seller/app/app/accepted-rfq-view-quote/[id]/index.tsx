@@ -147,6 +147,7 @@ const AcceptedRfqViewQuote = (props: any) => {
         rfqId: id,
         status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
       },
+      skip: !id || !rfqStatus
     }
   );
 
