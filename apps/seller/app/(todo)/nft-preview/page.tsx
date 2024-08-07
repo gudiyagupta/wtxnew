@@ -133,7 +133,8 @@ const  NftCardPreview = (props: any) => {
                       {order?.deliveryAddress?.[0]?.addressLine2?.slice(0, 15)},
                       {order?.deliveryAddress?.[0]?.country},{' '}
                       {order?.deliveryAddress?.[0]?.state},
-                      {order?.deliveryAddress?.[0]?.city}
+                      {order?.deliveryAddress?.[0]?.city} - {' '}
+                      {order?.deliveryAddress?.[0]?.pincode}
                     </div>
                   </div>
                   <div className="mt-3">
