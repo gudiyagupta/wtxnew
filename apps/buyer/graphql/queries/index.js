@@ -1367,6 +1367,11 @@ export const GET_ONGOING_RFQ_DETAIL = gql`
   query Data($input: GetRFQDetailsInput!) {
     getRFQDetails(input: $input) {
       data {
+       productExtraImage {
+        name
+        type
+        url
+      }
         HSNCode
         additionalNotes
         attachments {

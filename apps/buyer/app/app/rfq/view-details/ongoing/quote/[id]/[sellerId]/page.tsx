@@ -44,6 +44,7 @@ export default function Id({ params }: Props) {
   const [bankListOpen, setBankListOpen] = useState(false);
   const [fetchToken, setFetchToken] = useState('');
   const [existingModal, setExistingModal] = useState(false);
+  const [PoIDData,setPoIdData]=useState("")
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
@@ -215,6 +216,7 @@ export default function Id({ params }: Props) {
       });
       if (data?.acceptRFQ?.success) {
         setLoading(false);
+        setPoIdData(data?.acceptRFQ?.data?.sellerPoId)
         setShowRedirectButton(true);
         setIsComponentVisible(true);
         setCardMove(false);
@@ -479,7 +481,8 @@ export default function Id({ params }: Props) {
                       {Rfq_Quote_Detail?.detailRequirements || 'N/A'}
                     </p>
                   </div>
-                  <div className="mb-3">
+                  {
+                    Rfq_Quote_Detail?.attachments?.length>0 &&     <div className="mb-3">
                     <label className="form-label-custom" htmlFor="name">
                       <span className="form-label-custom">Attachments</span>
                     </label>
@@ -582,6 +585,8 @@ export default function Id({ params }: Props) {
                       })}
                     </div>
                   </div>
+                  }
+              
                   <div className="d-flex justify-space-between">
                     <label htmlFor="textarea-input" className="form-big-label">
                       Quote Details
@@ -1010,6 +1015,7 @@ export default function Id({ params }: Props) {
       </Spinner>
       {isComponentVisible && (
         <MovingCard
+          PoIDData={PoIDData}
           OngoingInviteDetail={Rfq_Quote_Detail}
           isCardMove={isCardMove}
           countdown={countdown}

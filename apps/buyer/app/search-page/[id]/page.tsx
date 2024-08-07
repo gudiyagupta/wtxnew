@@ -16,7 +16,7 @@ import { Spinner } from '@wtx/shared/ui';
 const SearchPage = (props: any) => {
   const { params } = props;
   const { id } = params;
-  const NewId=id?.replace(/%20/g, ' ')
+  const NewId = id?.replace(/%20/g, ' ');
   const [loading, setLoading] = useState<boolean>(false);
   const [ProductListData, setProductListData] = useState<any>([]);
   const [min, setMin] = useState<any>('');
@@ -24,7 +24,7 @@ const SearchPage = (props: any) => {
   const [quantity, setQuantity] = useState<any>('');
   const [countrySearch, SetCountrySearch] = useState('');
   const [resetClick, setresetClick] = useState<boolean>(true);
-  const [unit, setUnit] = useState<any>('');
+  const [unit, setUnit] = useState<any>('tons');
   const [ListProducts] = useLazyQuery(SEARCH_PRODUCT_LIST_DATA);
   const [expand, setExpand] = useState(true);
   const [searchValue, setSearchValue] = useState<any>(NewId);
@@ -357,8 +357,6 @@ const SearchPage = (props: any) => {
                       setUnit(unitdata);
                     }}
                   >
-                    <option selected>Select</option>
-
                     <option value="tons">Tons</option>
                     <option value="kilograms">Kilogram</option>
                     <option value="meters">Meters</option>
@@ -491,7 +489,7 @@ const SearchPage = (props: any) => {
                 setQuantity('');
                 setMax('');
                 setMin('');
-                setUnit('');
+                setUnit('tons');
                 SetCountrySearch('');
 
                 setresetClick(!resetClick);
