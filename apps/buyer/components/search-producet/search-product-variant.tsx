@@ -95,7 +95,7 @@ const SearchProduct = () => {
   return (
     <section className="position-relative">
       {/* <form action='#'> */}
-      <div className="search_bar mt-5">
+      <div className="search_bar">
         <input
           className="form-control rounded"
           type="search"
