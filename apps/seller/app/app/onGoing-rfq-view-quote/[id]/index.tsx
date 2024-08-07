@@ -1491,8 +1491,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                               }
                                               className={
                                                 isUpdating
-                                                  ? 'cursor-pointer'
-                                                  : 'cursor_default'
+                                                  ? 'd-block'
+                                                  : 'd-none'
                                               }
                                             />
                                           </div>
@@ -1502,8 +1502,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                     <div
                                       className={`col-3 d-flex my-4 tit-11 package_container ${
                                         !isUpdating
-                                          ? 'cursor_default'
-                                          : 'cursor-pointer'
+                                          ? 'd-none'
+                                          : 'd-block'
                                       }`}
                                       onClick={
                                         isUpdating
@@ -1595,7 +1595,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                   )}
                               </div>
                             </div>
-                            <div className="row mt-8 mb-15 submit_quote_btn">
+                            <div className={`row mt-8 mb-15 submit_quote_btn ${isUpdating ? 'd-block' : 'd-none'}`}>
                               <div className="col-12 col-12 p-0">
                                 <button
                                   className="btn btn-submit"
