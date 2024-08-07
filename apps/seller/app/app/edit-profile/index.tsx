@@ -404,7 +404,7 @@ const EditProfile = () => {
                     <div className="header-body profile_header">
                       <div className="d-flex align-items-center justify-content-between">
                         <div className="col">
-                          <h6 className="header-title mb-0">Seller Profile</h6>
+                          <h5 className="header-title my-2">Seller Profile</h5>
                         </div>
                       </div>
                     </div>
@@ -593,7 +593,7 @@ const EditProfile = () => {
                                     </p>
                                   )}
                               </div>
-                              <div className="mb-3">
+                              <div className="mb-3 mt-2">
                                 <label
                                   className="form-label-custom"
                                   htmlFor="name"
@@ -699,68 +699,68 @@ const EditProfile = () => {
                             <div className="col-md-6 px-5 user_info">
                               <h5>Business Details</h5>
                               <div className="row">
-                                <div className="col-lg-8 col-md-12">
-                                  <div className="d-flex justify-content-between mt-2">
-                                    <span className="tit-8">Business Name</span>
-                                    <span className="tit-1-a me-10">
+                                <div className="">
+                                  <div className="d-flex  mt-2">
+                                    <span className="tit-8 col-4">Business Name</span>
+                                    <span className="tit-1-a me-12 ms-2">
                                       {SellerDetail?.businessName || 'N/A'}
                                     </span>
                                   </div>
-                                  <div className="d-flex justify-content-between mt-2">
-                                    <span className="tit-8">
-                                      USDA (FSA) Farm
-                                      <br /> Number
+                                  <div className="d-flex  mt-2">
+                                    <span className="tit-8 col-4">
+                                      USDA (FSA) Farm Number
+                                      {/* <br /> */}
                                     </span>
-                                    <span className="tit-1-a me-12">
+                                    <span className="tit-1-a me-12 ms-2">
                                       {SellerDetail?.usdaNumber || 'N/A'}
                                     </span>
                                   </div>
-                                  <div className="d-flex justify-content-between mt-2">
-                                    <span className="tit-8">
+                                  <div className="d-flex mt-2">
+                                    <span className="tit-8 col-4">
                                       Registered Address
                                     </span>
-                                    <span className="tit-1-a ms-14">
+                                    <span className="tit-1-a ms-2">
                                       {
                                         SellerDetail?.registrationInformation
                                           ?.street
                                       }
-                                      ,
+                                      ,{' '}
                                       {
                                         SellerDetail?.registrationInformation
                                           ?.city
                                       }
-                                      ,
+                                      ,{' '}
                                       {
                                         SellerDetail?.registrationInformation
                                           ?.state
                                       }
-                                      ,
+                                      ,{' '}
                                       {
                                         SellerDetail?.registrationInformation
                                           ?.country
                                       }
-                                      ,
+                                      {' - '}
                                       {
                                         SellerDetail?.registrationInformation
                                           ?.zipcode
                                       }
                                     </span>
                                   </div>
-                                  <div className="d-flex justify-content-between mt-2">
-                                    <span className="tit-8">
+                                  <div className="d-flex  mt-2">
+                                    <span className="tit-8 col-4 ">
                                       Type Of Business
                                     </span>
-                                    <span className="tit-1-a  me-10">
+                                    <span className="tit-1-a  ms-2">
                                       {SellerDetail
                                         ?.additionalBusinessInformation
                                         ?.typeOfBusiness || 'N/A'}
                                     </span>
                                   </div>
-                                  <div className="d-flex justify-content-between mt-2">
-                                    <span className="tit-8">
+                                  <div className="d-flex  mt-2">
+                                    <span className="tit-8 col-4 ">
                                       Type of Industry
                                     </span>
-                                    <span className="tit-1-a  me-11">
+                                    <span className="tit-1-a ms-2">
                                       {SellerDetail
                                         ?.additionalBusinessInformation
                                         ?.typeOfIndustry || 'N/A'}
