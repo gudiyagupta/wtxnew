@@ -34,6 +34,8 @@ const TransactionList = () => {
     switch (value) {
       case 'INITIATED':
         return { name: 'Initiated', class: 'status_open' };
+        case 'FAILED':
+          return { name: 'Failed', class: 'status_open' };
       case 'IN_ESCROW':
         return { name: 'In Escrow', class: 'status_pickup' };
       case 'PROCESSING':
@@ -73,6 +75,7 @@ const TransactionList = () => {
                 <option value="PROCESSING">Processing</option>
                 <option value="PAID">Paid</option>
                 <option value="REFUNDED">Refunded</option>
+                <option value="FAILED">Failed</option>
               </select>
             </div>
           </div>
