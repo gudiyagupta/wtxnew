@@ -32,27 +32,28 @@ export const SEARCH_PRODUCTS = gql`
 `;
 
 export const TopRankings = gql`
-  query TopRankingProducts($categoryId: String) {
-    topRankingProducts(categoryId: $categoryId) {
-      items {
-        products {
-          createdAt
-          id
-          image
-          unitPrice
-          discountedPrice
-          minQuantity
-          rating
-          name
-          unitType
-        }
-        subcategoryId
-        subcategoryName
+ query TopRankingProducts($categoryId: String, $isCallFromHome: Boolean) {
+  topRankingProducts(categoryId: $categoryId, isCallFromHome: $isCallFromHome) {
+    success
+    message
+    items {
+      subcategoryName
+      subcategoryId
+      products {
+        id
+        name
+        image
+        unitPrice
+        discountedPrice
+        minQuantity
+        unitType
+        createdAt
+        rating
+        averageRating
       }
-      message
-      success
     }
   }
+}
 `;
 
 // AKSHAY QUERIES STARTS HERE
