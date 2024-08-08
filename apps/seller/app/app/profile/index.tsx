@@ -39,7 +39,6 @@ const UserProfile = () => {
   const handleClose = () => setShow(false);
 
   const handleShow = (image: string) => {
-    console.log('🚀 ~ handleShow ~ image:', image);
     setShow(true);
     setReviewImage(image);
   };
@@ -307,8 +306,9 @@ const UserProfile = () => {
                                     <>
                                       {item?.type === 'image' ? (
                                         <div
-                                          className="h-100  image-container1 d-flex rfq-details2"
+                                          className="h-100  image-container1 d-flex rfq-details2 cursor-pointer"
                                           key={index}
+                                          onClick={()=>handleShow(item.url)}
                                         >
                                           <div className="d-block">
                                             <img
