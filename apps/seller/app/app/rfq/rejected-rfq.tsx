@@ -54,6 +54,7 @@ const RejectedRfq = (props: any) => {
               : 'N/A'
           }`,
         },
+        !item?.openRFQ &&
         {
           key: 'Send Quotation by: ',
           value: `${

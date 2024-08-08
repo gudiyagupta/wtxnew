@@ -14,8 +14,7 @@ const rfqQuoteFormValidation = yup.object().shape({
     .string()
     .required('AddressLine 1  is required'),
     addressLine2: yup 
-    .string()
-    .required('AddressLine 2 is required'),
+    .string(),
     country: yup 
     .string()
     .required('Country is required'),
