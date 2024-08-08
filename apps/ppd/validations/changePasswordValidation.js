@@ -20,7 +20,7 @@ newPassword: yup
     .required(PASSWORD_REQUIRED),
   confirm_password: yup
     .string()
-    .oneOf([yup.ref("password"), null], SET_PASSWORDS_NOT_MATCH)
+    .oneOf([yup.ref("newPassword"), null], SET_PASSWORDS_NOT_MATCH)
     .required(CONFIRM_PASSWORD_REQUIRED)
 });
 
