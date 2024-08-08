@@ -42,7 +42,7 @@ export default function RootLayout({
         {/* navbar -web */}
         <div className="main-wrapper">
           <nav className="navbar-vertical-nav d-none d-xl-block ">
-            <div className="navbar-vertical z-auto">
+            <div className="navbar-vertical z-0">
               <div className="px-4 py-5">
                 <Link href="/" className="navbar-brand">
                   <img
