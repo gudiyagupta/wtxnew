@@ -55,6 +55,16 @@ const OtpPage = ({ backButton, successHandler, title, email } : IProps) => {
         }
           else {
             toast.success("Otp verified succesfully!");
+            localStorage.setItem(
+              'accessToken',
+              data?.signupOtpVerify?.accessToken
+            );
+            localStorage.setItem('idToken', data?.signupOtpVerify?.idToken);
+            localStorage.setItem(
+              'refreshToken',
+              data?.signupOtpVerify?.refreshToken
+            );
+            localStorage.setItem('userId', data?.signupOtpVerify?.userId);
             successHandler()
           }
         setLoading(false);

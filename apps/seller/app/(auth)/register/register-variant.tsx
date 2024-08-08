@@ -12,7 +12,6 @@ import countriesList from '../../../data/countries.json';
 import { auth, provider, appleProvider} from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
 import toast from 'react-hot-toast';
-import ReactSliderVerify from 'react-slider-verify';
 import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import 'react-slider-verify/dist/index.css';
 
@@ -89,13 +88,10 @@ useEffect(() => {
   const backToSignup = () => {
     setShowVerification(false);
   };
-  // console.log('ii', initialValues);
-
+  
+  // function to redirect once otp is verified
   const successHandler = () => {
-    // setShowVerification(false);
-    // setInitialValues({ ...initialValues, isMobileVerified: true });
     router.push('/onboarding');
-    // router.push('/login');
   };
 
   const showOtpModal = async(values:any) => {
