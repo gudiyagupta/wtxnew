@@ -173,10 +173,11 @@ export default function Id({ params }: Props) {
                       'N/A'}
                     ,
                     {Accepted_Seller_Detail?.buyer?.address?.addressLine2 ||
-                      'N/A'}
-                    ,{Accepted_Seller_Detail?.buyer?.address?.city || 'N/A'},
+                      ''}
+                    {Accepted_Seller_Detail?.buyer?.address?.addressLine2 ? ',': ''}
+                    {Accepted_Seller_Detail?.buyer?.address?.city || 'N/A'},
                     {Accepted_Seller_Detail?.buyer?.address?.country || 'N/A'},
-                    {Accepted_Seller_Detail?.buyer?.address?.zipCode || 'N/A'}
+                    {Accepted_Seller_Detail?.buyer?.address?.pincode || 'N/A'}
                   </p>
                 </div>
                 <div className="w-100">
