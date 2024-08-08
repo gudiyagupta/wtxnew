@@ -122,10 +122,11 @@ const AddNewDriverControl = (props: any) => {
   const [addNewDriver] = useMutation(ADD_NEW_DRIVER, {
     errorPolicy: 'all',
     onCompleted: (data) => {
-      toast.success(`${data.addNewPpdDriver.message}`);
       if (data.addNewPpdDriver.success === false) {
+      toast.error(`${data.addNewPpdDriver.message}`);
         return;
       } else {
+      toast.success(`${data.addNewPpdDriver.message}`);
         window.location.href = '/app/drivers';
       }
     },
@@ -134,10 +135,12 @@ const AddNewDriverControl = (props: any) => {
   const [updateDriver] = useMutation(UPDATE_DRIVER, {
     errorPolicy: 'all',
     onCompleted: (data) => {
-      toast.success(`${data.updateDriverData.message}`);
       if (data.updateDriverData.success === false) {
+      toast.error(`${data.updateDriverData.message}`);
         return;
       } else {
+      toast.success(`${data.updateDriverData.message}`);
+
         window.location.href = '/app/drivers';
       }
     },
@@ -146,10 +149,11 @@ const AddNewDriverControl = (props: any) => {
   const [updateDriverPass] = useMutation(UPDATE_DRIVER_PASSWORD, {
     errorPolicy: 'all',
     onCompleted: (data) => {
-      toast.success(`${data.updateDriverPassword.message}`);
       if (data.updateDriverPassword.success === false) {
+      toast.error(`${data.updateDriverPassword.message}`);
         return;
       } else {
+      toast.success(`${data.updateDriverPassword.message}`);
         window.location.href = '/app/drivers';
       }
     },
