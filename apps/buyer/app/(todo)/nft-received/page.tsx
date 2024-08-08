@@ -15,6 +15,7 @@ const NftReceivedCard = (props: any) => {
     initial,
     handleClick,
     order,
+    isfly,
     setshowNftReceivedCard,
   } = props;
 
@@ -44,12 +45,12 @@ const NftReceivedCard = (props: any) => {
     },
   });
   useEffect(() => {
-    handleClick();
+    // handleClick();
   }, []);
-  setTimeout(() => {
-    setshowNftReceivedCard(false);
-    window.location.reload();
-  }, 9000);
+  // setTimeout(() => {
+  //   setshowNftReceivedCard(false);
+  //   window.location.reload();
+  // }, 9000);
   return (
     <div
       style={{
@@ -65,23 +66,24 @@ const NftReceivedCard = (props: any) => {
       }}
     >
       {!vanished ? (
-        <animated.div
+        <div
+          // className={`${isfly ? 'card-flip' : ''}`}
           style={{
-            transform: initial ? scale.to((s) => `scale(${s})`) : transform,
-            opacity,
-            position: 'relative',
-            perspective: '1000px', // Add perspective for 3D effect
+            // transform: initial ? scale.to((s) => `scale(${s})`) : transform,
+            // opacity,
+            // position: 'relative',
+            // perspective: '1000px', // Add perspective for 3D effect
+           
           }}
         >
-          <div className="nft-card cursor-pointer">
-            <div className="inner-nft-card">
+          <div className={`nft-card cursor-pointer ${isfly ? 'fly-down' : ''}`} style={{ background: ''}}>
+            <div className="inner-nft-card" >
               <div className="sub-inner-nft-card-1 d-flex align-items-center justify-content-center flex-column">
                 <Image
                   src={Logo}
                   height={150}
                   width={150}
                   alt="logo"
-                  style={{ background: '' }}
                 />
                 <p className="nft-title">{order?.item?.name}</p>
                 <p className="nft-subtitle"># {order?.sellerPo?.poId}</p>
@@ -134,7 +136,7 @@ const NftReceivedCard = (props: any) => {
                 </div>
             </div>
           </div>
-        </animated.div>
+        </div>
       ) : (
         <div
           className="text-white"
