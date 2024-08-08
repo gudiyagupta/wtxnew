@@ -167,7 +167,7 @@ function OrderHistory(props: any) {
                   </tr>
                 </thead>
                 <tbody>
-                  {currentItems.length > 0 ? currentItems?.map((order: any, index: number) => (
+                  {currentItems?.length > 0 ? currentItems?.map((order: any, index: number) => (
                     <>
                       <tr key={index} className="tables-font-size">
                         <td>{order?.id}</td>

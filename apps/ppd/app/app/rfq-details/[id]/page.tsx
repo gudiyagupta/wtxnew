@@ -2262,9 +2262,10 @@ const RFQDetails = (props: any) => {
                               ,{' '}
                               {
                                 data?.getRfqViewDetail?.data?.pickUpAddress
-                                  ?.addressLine2
+                                  ?.addressLine2 || ''
                               }
-                              ,
+                              {data?.getRfqViewDetail?.data?.pickUpAddress
+                                  ?.addressLine2 ? ',' : ''}
                               {
                                 data?.getRfqViewDetail?.data?.pickUpAddress
                                   ?.country
@@ -2398,7 +2399,8 @@ const RFQDetails = (props: any) => {
                         </div>
                         <div className="col-8">
                           <p className="titles-7 text-end">
-                            {data?.getRfqViewDetail?.data?.quantity}
+                          {data?.getRfqViewDetail?.data?.quantity}
+                          {data?.getRfqViewDetail?.data?.unit}
                           </p>
                         </div>
                       </div>
