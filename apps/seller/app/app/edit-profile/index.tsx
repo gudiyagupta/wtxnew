@@ -928,7 +928,7 @@ const EditProfile = () => {
                                         className="mx-2 position-relative mb-3"
                                       >
                                         <div className="d-flex gap-2 ">
-                                          <a href={img} target="_blank">
+                                          <a href={img?.url} target="_blank">
                                             <img
                                               alt="product_image"
                                               src={img?.url}
