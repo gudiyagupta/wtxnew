@@ -296,6 +296,7 @@ export default function SecondStep(props: any) {
       if (!data?.updateProfile?.success)
         toast.error(data?.updateProfile?.message);
       else {
+        props?.refetch()
         toast.success(data?.updateProfile?.message);
         router.push('/app/dashboard');
       }
