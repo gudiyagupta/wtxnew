@@ -323,8 +323,9 @@ const DriverDetails = (props: any) => {
                     <p className="tit-5 mt-4">
                       <b>
                         {' '}
-                        {apiData1?.addressLine1 && apiData1?.addressLine1}
-                        {apiData1?.addressLine2 && apiData1?.addressLine2} ,
+                        {apiData1?.addressLine1 && apiData1?.addressLine1},
+                        {apiData1?.addressLine2 && apiData1?.addressLine2}
+                        {apiData1?.addressLine2 ? ',':''}
                         {apiData1?.city && apiData1?.city} ,
                         {apiData1?.state && apiData1?.state} ,
                         {apiData1?.country && apiData1?.country},
@@ -402,7 +403,8 @@ const DriverDetails = (props: any) => {
                                   apiData1?.addressLine1}{' '}
                                 {apiData1?.addressLine2 &&
                                   apiData1?.addressLine2}{' '}
-                                ,{apiData1?.city && apiData1?.city} ,
+                                {apiData1?.addressLine2 ? ',' : ''}
+                                {apiData1?.city && apiData1?.city} ,
                                 {apiData1?.state && apiData1?.state} ,
                                 {apiData1?.country && apiData1?.country},
                                 {apiData1?.pincode && apiData1?.pincode || 'N/A'}
