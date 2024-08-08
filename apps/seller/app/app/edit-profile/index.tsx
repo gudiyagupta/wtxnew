@@ -5,6 +5,7 @@ import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 import { Formik } from 'formik';
 import { useMutation, useQuery } from '@apollo/client';
+import PhoneInputWithCountrySelect from 'react-phone-number-input';
 
 import {
   GET_USER_DETAILS,
@@ -538,6 +539,7 @@ const EditProfile = () => {
                                   name="email"
                                   onChange={handleChange}
                                   value={values?.email || ''}
+                                  disabled
                                 />
                                 {errors.email &&
                                   touched.email &&
@@ -584,6 +586,7 @@ const EditProfile = () => {
                                   name="identityDocumentNo"
                                   onChange={handleChange}
                                   value={values?.identityDocumentNo}
+                                  disabled
                                 />
                                 {errors.identityDocumentNo &&
                                   touched.identityDocumentNo &&
@@ -610,6 +613,7 @@ const EditProfile = () => {
                                 </h5>
                               </div>
                               <div>
+                                {/* 
                                 <input
                                   name="image"
                                   style={{ display: 'none' }}
@@ -649,6 +653,8 @@ const EditProfile = () => {
                                 >
                                   <p className="upload-text">Upload</p>
                                 </label>
+                                */}
+
                                 <div className="d-flex gap-2">
                                   {values?.applicant_id_document.map(
                                     (img: any, ind: any) => (
@@ -657,7 +663,7 @@ const EditProfile = () => {
                                         className="mx-2 position-relative mb-3"
                                       >
                                         <div className="d-flex gap-2">
-                                          <a href={img} target="_blank">
+                                          <a href={img.url} target="_blank">
                                             <img
                                               alt="product_image"
                                               src={img.url}
@@ -670,7 +676,7 @@ const EditProfile = () => {
                                               }}
                                             />
                                           </a>
-                                          <i
+                                          {/* <i
                                             className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
                                             key={ind}
                                             onClick={() =>
@@ -681,7 +687,7 @@ const EditProfile = () => {
                                                 values
                                               )
                                             }
-                                          ></i>
+                                          ></i> */}
                                         </div>
                                       </div>
                                     )
@@ -791,12 +797,14 @@ const EditProfile = () => {
                                     <span className="tit-8">
                                       Business Contact Number
                                     </span>
-                                    <input
-                                      type="text"
-                                      className="form-control custom-input"
-                                      name="businessPhone"
-                                      onChange={handleChange}
-                                      value={values?.businessPhone || ''}
+                                    <PhoneInputWithCountrySelect
+                                      name="business_phone"
+                                      defaultCountry="US"
+                                      placeholder="Eg. 9999065439"
+                                      value={values.businessPhone}
+                                      onChange={(e:any) =>
+                                        setFieldValue('business_phone', e)
+                                      }
                                     />
                                     {errors.businessPhone &&
                                       touched.businessPhone &&
