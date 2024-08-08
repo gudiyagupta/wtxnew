@@ -395,7 +395,7 @@ const EditProfileControl = () => {
                             onClick={() => setForgotPasswordOpen(true)}
                           >
                             <a href="#" className="label">
-                              Update Password?{' '}
+                              Update Password{' '}
                             </a>{' '}
                           </p>
                         </div>
