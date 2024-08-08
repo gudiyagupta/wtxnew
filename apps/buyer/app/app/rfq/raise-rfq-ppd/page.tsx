@@ -614,7 +614,7 @@ const RaiseRFQ = (props: any) => {
                                 }));
                               }}
                               // onChange={handleChange}
-                              required
+                              // required
                             />
                           </div>
                           <div className="mb-3">

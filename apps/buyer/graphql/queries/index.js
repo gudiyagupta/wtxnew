@@ -12,23 +12,25 @@ export const VERIFY_SOCIAL_LOGIN = gql`
 `;
 
 export const SEARCH_PRODUCTS = gql`
-  query SearchProducts($input: SearchProductsInput!) {
-    searchProducts(input: $input) {
-      items {
-        createdAt
-        id
-        image
-        unitPrice
-        discountedPrice
-        minQuantity
-        name
-        rating
-        unitType
-      }
-      message
-      success
+ query SearchProducts($input: SearchProductsInput!) {
+  searchProducts(input: $input) {
+    items {
+      id
+      name
+      image
+      unitPrice
+      discountedPrice
+      minQuantity
+      unitType
+      createdAt
+      rating
+      averageRating
     }
+    lastKey
+    message
+    success
   }
+}
 `;
 
 export const TopRankings = gql`
@@ -1250,31 +1252,32 @@ export const BUYER_GET_RFQ_LIST = gql`
   }
 `;
 export const SEARCH_PRODUCT_LIST_DATA = gql`
-  query ListProducts($input: ListProductInput!) {
-    listProducts(input: $input) {
-      items {
-        id
+  query Items($input: ListProductInput!) {
+  listProducts(input: $input) {
+    items {
+      id
+      name
+      image
+      unitPrice
+      discountedPrice
+      minQuantity
+      unitType
+      createdAt
+      rating
+      images {
+        url
         name
-        image
-        unitPrice
-        discountedPrice
-        minQuantity
-        unitType
-        createdAt
-        rating
-        images {
-          url
-          name
-          type
-        }
-        sellerName
-        sellerId
-        country
+        type
       }
-      message
-      success
+      sellerName
+      sellerId
+      country
     }
+    lastKey
+    message
+    success
   }
+}
 `;
 export const GET_RAISED_RFQ_DETAIL = gql`
   query GetRFQDetails($input: GetRFQDetailsInput!) {
