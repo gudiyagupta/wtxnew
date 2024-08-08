@@ -83,7 +83,7 @@ export default function SecondStep(props: any) {
     //   apiData?.additionalBusinessInformation?.certificateNo[0] || '',
     company_logo: apiData?.images?.filter(function (item: any) {
       return item.desc === 'company_logo'
-    })[0].url || '',
+    })[0]?.url || '',
     company_images_videos: apiData?.images?.filter(function (item: any) {
       return item.desc === 'company_images_videos'
     }) || [],
@@ -169,6 +169,7 @@ export default function SecondStep(props: any) {
         state,
         city,
         country,
+        mobileNumber,
       } = values;
 
       const regCertificates = reg_certificate
@@ -235,18 +236,18 @@ export default function SecondStep(props: any) {
       // );
       const body = {
         businessAssociationNumber: businessAssociationNumber,
-        fullName:full_name,
-        country:country,
-
-        images: [
+        fullName:props?.initialValues?.name,
+        country:props?.initialValues?.country,
+        phone:props?.initialValues?.mobileNumber,
+        ...(copmanyImageDocuments?.length || copmanyAwardsDocuments?.lenght ? {images: [
           // ...companyLogos,
           // ...regCertificates,
           ...copmanyImageDocuments,
           ...copmanyAwardsDocuments,
           // ...idDocuments,
           // ...appilicationIdDocuments,
-        ],
-        ...(gstCerificates.length || additionalDocuments.length ? {documents: [...gstCerificates, ...additionalDocuments]} : {}),
+        ]}:{}),
+        ...(gstCerificates?.length || additionalDocuments?.length ? {documents: [...gstCerificates, ...additionalDocuments]} : {}),
         // registrationInformation: {
         //   businessName: business_name,
         //   country,
@@ -295,6 +296,7 @@ export default function SecondStep(props: any) {
       if (!data?.updateProfile?.success)
         toast.error(data?.updateProfile?.message);
       else {
+        props?.refetch()
         toast.success(data?.updateProfile?.message);
         router.push('/app/dashboard');
       }

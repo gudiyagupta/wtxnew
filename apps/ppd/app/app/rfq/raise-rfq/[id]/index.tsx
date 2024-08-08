@@ -31,7 +31,7 @@ interface Package {
 
 const validationSchema = Yup.object().shape({
   addressLine1: Yup.string().required('Address 1 is required'),
-  addressLine2: Yup.string().required('Address 2 is required'),
+  // addressLine2: Yup.string().required('Address 2 is required'),
   city: Yup.string().required('City is required'),
   country: Yup.string().required('Country is required'),
   state: Yup.string().required('State is required'),

@@ -8,7 +8,7 @@ import { ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL } from 'apps/buyer/graphql/queries'
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 
-import  { convertAmountToWords } from 'apps/buyer/components/number-converter/page';
+import { convertAmountToWords } from 'apps/buyer/components/number-converter/page';
 import dropdown from '../../../../../../../../assets/dropdown.png';
 import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import parse from 'html-react-parser';
@@ -116,13 +116,15 @@ export default function Id({ params }: Props) {
                     {' '}
                     {Accepted_Ppd_Po_Detail?.ppd?.businessName || 'N/A'}
                   </p>
-                  {Accepted_Ppd_Po_Detail?.ppd?.address?.addressLine1 || 'N/A'}
-                  ,
-                  {Accepted_Ppd_Po_Detail?.ppd?.address?.addressLine2 &&Accepted_Ppd_Po_Detail?.ppd?.address?.addressLine2}
-                  ,{Accepted_Ppd_Po_Detail?.ppd?.address?.city || 'N/A'},
-                  {Accepted_Ppd_Po_Detail?.ppd?.address?.state || 'N/A'},
-                  {Accepted_Ppd_Po_Detail?.ppd?.address.country || 'N/A'},
-                  {Accepted_Ppd_Po_Detail?.ppd?.address?.zipCode || 'N/A'},
+                  {` ${
+                    Accepted_Ppd_Po_Detail?.ppd?.address?.addressLine1 ?? ''
+                  } ${
+                    Accepted_Ppd_Po_Detail?.ppd?.address?.addressLine2 ?? ''
+                  }, ${Accepted_Ppd_Po_Detail?.ppd?.address?.city ?? ''}, ${
+                    Accepted_Ppd_Po_Detail?.ppd?.address?.state ?? ''
+                  }, ${Accepted_Ppd_Po_Detail?.ppd?.address?.zipCode ?? ''}, ${
+                    Accepted_Ppd_Po_Detail?.ppd?.address.country ?? ''
+                  }`}
                 </div>
                 <div className="w-100">
                   <div className="d-flex align-items-center info-item1">
@@ -160,15 +162,17 @@ export default function Id({ params }: Props) {
                     {Accepted_Ppd_Po_Detail?.buyer?.fullName || 'N/A'}
                   </p>
                   <p className="tit-7 m-0 mb-3 mt-1">
-                    {Accepted_Ppd_Po_Detail?.buyer?.address?.addressLine1 ||
-                      'N/A'}
-                    ,
-                    {Accepted_Ppd_Po_Detail?.buyer?.address?.addressLine2  && Accepted_Ppd_Po_Detail?.buyer?.address?.addressLine2 
-                      }
-                    ,{Accepted_Ppd_Po_Detail?.buyer?.address?.city || 'N/A'},
-                    {Accepted_Ppd_Po_Detail?.buyer?.address?.state || 'N/A'},
-                    {Accepted_Ppd_Po_Detail?.buyer?.address?.country || 'N/A'},
-                    {Accepted_Ppd_Po_Detail?.buyer?.address?.zipCode || 'N/A'},
+                    {` ${
+                      Accepted_Ppd_Po_Detail?.buyer?.address?.addressLine1 ?? ''
+                    } ${
+                      Accepted_Ppd_Po_Detail?.buyer?.address?.addressLine2 ?? ''
+                    }, ${Accepted_Ppd_Po_Detail?.buyer?.address?.city ?? ''}, ${
+                      Accepted_Ppd_Po_Detail?.buyer?.address?.state ?? ''
+                    }, ${
+                      Accepted_Ppd_Po_Detail?.buyer?.address?.zipCode ?? ''
+                    }, ${
+                      Accepted_Ppd_Po_Detail?.buyer?.address?.country ?? ''
+                    }`}
                   </p>
                 </div>
                 <div className="w-100">
@@ -268,7 +272,11 @@ export default function Id({ params }: Props) {
                     </div>
                     <div className="col-6 d-flex justify-content-end">
                       <p className="tit-7 text-right">
-                        {Accepted_Ppd_Po_Detail?.total && convertAmountToWords(Accepted_Ppd_Po_Detail?.total)} only
+                        {Accepted_Ppd_Po_Detail?.total &&
+                          convertAmountToWords(
+                            Accepted_Ppd_Po_Detail?.total
+                          )}{' '}
+                        only
                       </p>
                     </div>
                   </div>
@@ -316,7 +324,7 @@ export default function Id({ params }: Props) {
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
                       <div className="col-4">
-                      <p className="tit-8">Business Name</p>
+                        <p className="tit-8">Business Name</p>
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
@@ -327,23 +335,25 @@ export default function Id({ params }: Props) {
                     </div>
                   </div>
                   <p className="tit-7 mt-n-15 mt-1">
-                    {Accepted_Ppd_Po_Detail?.pickupAddress?.addressLine1 ||
-                      'N/A'}
-                    ,
-                    {Accepted_Ppd_Po_Detail?.pickupAddress?.addressLine2 ||
-                      'N/A'}
-                    ,{Accepted_Ppd_Po_Detail?.pickupAddress?.city || 'N/A'},
-                    {Accepted_Ppd_Po_Detail?.pickupAddress.country || 'N/A'},
-                    {Accepted_Ppd_Po_Detail?.pickupAddress?.zipCode || 'N/A'}
+                    {` ${
+                      Accepted_Ppd_Po_Detail?.pickupAddress?.addressLine1 ?? ''
+                    } ${
+                      Accepted_Ppd_Po_Detail?.pickupAddress?.addressLine2 ?? ''
+                    }, ${Accepted_Ppd_Po_Detail?.pickupAddress?.city ?? ''}, ${
+                      Accepted_Ppd_Po_Detail?.pickupAddress?.state ?? ''
+                    }, ${
+                      Accepted_Ppd_Po_Detail?.pickupAddress?.zipCode ?? ''
+                    }, ${Accepted_Ppd_Po_Detail?.pickupAddress.country ?? ''}`}
+            
                   </p>
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
-                      <div className="col-4">
+                      <div className="col-8">
                         <p className="tit-8">
                           {Accepted_Ppd_Po_Detail?.seller?.email || 'N/A'}
                         </p>
                       </div>
-                      <div className="col-8">
+                      <div className="col-4">
                         <p className="tit-7">
                           {Accepted_Ppd_Po_Detail?.seller?.phone || 'N/A'}
                         </p>
@@ -357,10 +367,10 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          {moment(Accepted_Ppd_Po_Detail?.pickupDate)
+                          {Accepted_Ppd_Po_Detail?.pickupDate && moment(Accepted_Ppd_Po_Detail?.pickupDate)
                             .local()
                             .format('MM/DD/YYYY HH:mm')
-                            .toString()}
+                            .toString()|| 'N/A'}
                         </p>
                       </div>
                     </div>
@@ -417,7 +427,7 @@ export default function Id({ params }: Props) {
                         value={item.height}
                         required
                       />
-                       <div className="custom-select-dropdown w-50">
+                      <div className="custom-select-dropdown w-50">
                         <select
                           className="form-control"
                           name="weight_unit"
@@ -436,7 +446,6 @@ export default function Id({ params }: Props) {
                           alt="dropdown"
                         />
                       </div>
-                    
                     </div>
                   </div>
                   <div className="col-12 col-sm-3 p-0 m-0 mt-2 mt-sm-0">
@@ -455,7 +464,7 @@ export default function Id({ params }: Props) {
                         value={item.weight}
                         required
                       />
-                       <div className="custom-select-dropdown w-50">
+                      <div className="custom-select-dropdown w-50">
                         <select
                           className="form-control"
                           name="unit"

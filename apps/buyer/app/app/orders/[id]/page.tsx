@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import { Spinner } from '@wtx/shared/ui';
@@ -25,9 +25,12 @@ export default function Id({ params }: Props) {
   const [showNft, setShowNft] = useState<boolean>(false);
   const [openQRModal, setOpenQRModal] = useState<boolean>(false);
   const [showNftReceivedCard, setshowNftReceivedCard] = useState(false);
-  const [flipped, setFlipped] = useState(false);
+  const [flipped, setFlipped] = useState(true);
   const [vanished, setVanished] = useState(false);
   const [initial, setInitial] = useState(false);
+  const [isfly,setFly]=useState(false)
+  const [isflyDown,setFlyDown]=useState(true)
+const [isRotate,setRotate] = useState(true)
   const router = useRouter();
   const orderId: any = Number(params.id);
 
@@ -375,6 +378,7 @@ export default function Id({ params }: Props) {
             onClose={() => setOpenQRModal(false)}
             setshowNftReceivedCard={setshowNftReceivedCard}
             handleClick={handleClick}
+            setFlyDown={setFlyDown}
           />
         )}
         {showNft && (
@@ -391,6 +395,7 @@ export default function Id({ params }: Props) {
             handleClick={handleClick}
             order={order}
             setshowNftReceivedCard={setshowNftReceivedCard}
+            isfly={isflyDown}
           />
         )}
       </div>
