@@ -519,6 +519,11 @@ const SearchPage = (props: any) => {
                         localStorage.setItem('searchValue', e.target.value);
                         setSearchValue(e.target.value);
                       }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                        }
+                      }}
                     />
                   </form>
                 </div>
