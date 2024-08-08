@@ -31,6 +31,7 @@ interface Product {
   seller?: Seller;
   farmId?: string | null;
   status: any;
+  farmName?: string | null
 }
 interface Attribute {
   name: string;
@@ -440,7 +441,7 @@ const ProductDetailLayout = () => {
                 </div>
               </div> */}
               <div className="ms-1 mt-5 px-4">
-                <h5>{seller?.name}</h5>
+                <h5>{product?.farmName}</h5>
                 <div className="d-flex mt-5">
                   <ul className="list-group rounded-0 w-50">
                     <li className="list-group-item list-group-item-secondary border-right-0">
