@@ -1,4 +1,4 @@
-import { gql } from '@apollo/client'
+import { gql } from '@apollo/client';
 
 export const SIGNUP_USER = gql`
   mutation sellerSignup($input: SignupInputs!) {
@@ -7,7 +7,7 @@ export const SIGNUP_USER = gql`
       message
     }
   }
-`
+`;
 
 export const ONBOARDING_USER = gql`
   mutation sellerOnboarding($input: SellerOnboardingInputs!) {
@@ -16,7 +16,7 @@ export const ONBOARDING_USER = gql`
       message
     }
   }
-`
+`;
 
 export const SEND_OTP = gql`
   mutation resendOtp($input: ResentOtpInputs!) {
@@ -25,7 +25,7 @@ export const SEND_OTP = gql`
       message
     }
   }
-`
+`;
 
 export const FORGOT_PASSWORD = gql`
   mutation forgotPassword($email: String!) {
@@ -34,16 +34,25 @@ export const FORGOT_PASSWORD = gql`
       message
     }
   }
-`
+`;
 
 export const VERIFY_OTP = gql`
-  mutation signupOtpVerify($input: OtpVerifyInputs!) {
+  mutation SignupOtpVerify($input: OtpVerifyInputs!) {
     signupOtpVerify(input: $input) {
       success
       message
+      errors
+      accessToken
+      idToken
+      refreshToken
+      onboardedStatus
+      userType
+      userId
+      isEmailVerified
+      email
     }
   }
-`
+`;
 
 export const LOGIN_USER = gql`
   mutation SellerSignin($input: SigninInputs!) {
@@ -68,7 +77,7 @@ export const LOGOUT_USER = gql`
       message
     }
   }
-`
+`;
 
 export const CONFIRM_NEW_PASSWORD = gql`
   mutation confirmNewPassword($input: ConfirmPasswordInputs!) {
@@ -77,4 +86,4 @@ export const CONFIRM_NEW_PASSWORD = gql`
       message
     }
   }
-`
+`;
