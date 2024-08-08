@@ -16,7 +16,7 @@ export default function TopRanking(props: any) {
 
   const { data, loading } = useQuery(TopRankings, {
     variables: {
-      categoryId: selectedCategory ? selectedCategory : '',
+      categoryId: selectedCategory ? selectedCategory : '',   
     },
   });
 
@@ -133,7 +133,7 @@ export default function TopRanking(props: any) {
                     key={item}
                     className="col-xl-4 col-lg-6 col-md-6 col-12 p-0"
                   >
-                    <div className="card card-3">
+                    <div className="card card-3 overflow-y-scroll">
                       <div
                         className="d-flex justify-content-between"
                         style={{ height: '50px' }}

@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import ReactCountryFlag from 'react-country-flag';
 import 'primeicons/primeicons.css';
 import arrowDown from '../../../assets/arrow-down.png';
@@ -21,6 +21,7 @@ const SearchPage = (props: any) => {
   const [ProductListData, setProductListData] = useState<any>([]);
   const [min, setMin] = useState<any>('');
   const [max, setMax] = useState<any>('');
+  const [lastKey, setLastKey] = useState<string | null>(null);
   const [quantity, setQuantity] = useState<any>('');
   const [countrySearch, SetCountrySearch] = useState('');
   const [resetClick, setresetClick] = useState<boolean>(true);
@@ -36,13 +37,6 @@ const SearchPage = (props: any) => {
     minMax: undefined,
     sellerCountry: [],
   });
-  // useEffect(() => {
-  //   if (typeof window !== 'undefined') {
-  //     const storedSearchValue = localStorage?.getItem('searchValue') || '';
-  //     setSearchValue(storedSearchValue);
-  //   }
-  // }, []);
-
   const countryArray = [
     { name: 'United States', countryCode: 'US', value: 'us' },
     { name: 'Austrailia', countryCode: 'AU', value: 'au' },
@@ -59,12 +53,13 @@ const SearchPage = (props: any) => {
     { name: 'Egypt', countryCode: 'EG', value: 'eg' },
     { name: 'India', countryCode: 'IN', value: 'in' },
   ];
-  const getProductList = async () => {
+  const getProductList = async (isLoadMore: any = false) => {
     setLoading(true);
     try {
       const { data } = await ListProducts({
         variables: {
-          input: filterValue,
+          input: { ...filterValue, lastKey: isLoadMore ? lastKey : null },
+          // input: filterValue,
         },
       });
 
@@ -83,21 +78,12 @@ const SearchPage = (props: any) => {
             itemImageSrc: item?.images,
           };
         });
-        // const ImageList = data?.listProducts?.items
+        setProductListData((prevData: any) =>
+          isLoadMore ? [...prevData, ...list] : list
+        );
+        setLastKey(data?.listProducts?.lastKey || null);
+        // setProductListData(list);
 
-        //   ?.map((item: any) => {
-        //     return {
-        //       thumbnailImageSrc: item?.image,
-        //       itemImageSrc: item?.images,
-
-        //       alt: 'image',
-        //       title: item?.name,
-        //     };
-        //   });
-
-        // setCountryData(ProdutCountryCode)
-        setProductListData(list);
-        // setImageArray(ImageList);
         setLoading(false);
       } else {
         // toast.error(data?.ListProducts?.message);
@@ -109,6 +95,21 @@ const SearchPage = (props: any) => {
       setLoading(false);
     }
   };
+  const handleScroll = useCallback(() => {
+    const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
+
+    // Check if the user has scrolled to the bottom (or near the bottom)
+    if (scrollTop + clientHeight >= scrollHeight - 10 && lastKey && !loading) {
+      console.log('Reached bottom, loading more items...');
+      getProductList(true); // Load more products if lastKey exists
+    }
+  }, [loading, lastKey]);
+
+  useEffect(() => {
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [handleScroll]);
+
   useEffect(() => {
     getProductList();
   }, [searchValue, resetClick]);
@@ -473,7 +474,13 @@ const SearchPage = (props: any) => {
           </div>
 
           <div className="d-flex mb-6 mt-10">
-            <button className="btn-filled" onClick={getProductList}>
+            <button
+              className="btn-filled"
+              onClick={() => {
+                getProductList(false);
+                // setLastKey(null);
+              }}
+            >
               Apply
             </button>
             <button
@@ -491,7 +498,7 @@ const SearchPage = (props: any) => {
                 setMin('');
                 setUnit('tons');
                 SetCountrySearch('');
-
+                setLastKey(null);
                 setresetClick(!resetClick);
               }}
             >
@@ -518,6 +525,12 @@ const SearchPage = (props: any) => {
                         });
                         localStorage.setItem('searchValue', e.target.value);
                         setSearchValue(e.target.value);
+                        setLastKey(null);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                        }
                       }}
                     />
                   </form>

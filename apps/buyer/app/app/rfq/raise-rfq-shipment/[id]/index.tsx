@@ -27,7 +27,7 @@ interface Package {
 }
 const validationSchema = Yup.object().shape({
   addressLine1: Yup.string().required('Address 1 is required'),
-  addressLine2: Yup.string().required('Address 2 is required'),
+  // addressLine2: Yup.string().required('Address 2 is required'),
   city: Yup.string().required('City is required'),
   country: Yup.string().required('Country is required'),
   state: Yup.string().required('State is required'),
@@ -630,14 +630,14 @@ const ViewRaiseRFQ = () => {
                   name="addressLine2"
                   value={formik.values.addressLine2}
                   onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
+                  // onBlur={formik.handleBlur}
                 />
-                {formik.touched.addressLine2 &&
+                {/* {formik.touched.addressLine2 &&
                 typeof formik.errors.addressLine2 === 'string' ? (
                   <div className="text-danger">
                     {formik.errors.addressLine2}
                   </div>
-                ) : null}
+                ) : null} */}
               </div>
             </div>
             <div className="row my-4 mx-2 align-items-center">
@@ -1040,7 +1040,7 @@ const ViewRaiseRFQ = () => {
                 value={formik.values.deliveryAddress.addressLine2}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
-                required
+                // required
               />
             </div>
           </div>
