@@ -465,7 +465,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                     <div className="col-md-6 col-6">
                                       <p className="tit-1">
                                         {' '}
-                                        {formData?.estimatedPreparationTime ||
+                                        {rfqDetails?.estimateTime ||
                                           'N/A'}
                                       </p>
                                     </div>
