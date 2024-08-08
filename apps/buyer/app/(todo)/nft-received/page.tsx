@@ -76,7 +76,7 @@ const NftReceivedCard = (props: any) => {
            
           }}
         >
-          <div className={`nft-card cursor-pointer ${isfly ? 'fly-up' : ''}`} style={{ background: ''}}>
+          <div className={`nft-card cursor-pointer ${isfly ? 'fly-down' : ''}`} style={{ background: ''}}>
             <div className="inner-nft-card" >
               <div className="sub-inner-nft-card-1 d-flex align-items-center justify-content-center flex-column">
                 <Image
