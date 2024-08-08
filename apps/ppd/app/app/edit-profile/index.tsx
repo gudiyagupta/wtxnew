@@ -46,6 +46,7 @@ const EditProfileControl = () => {
     data: userData,
     loading: userLoading,
     error: userError,
+    refetch
   } = useQuery(GET_USER_DATA, {
     variables: {
       getUserId: userId,
@@ -437,7 +438,7 @@ const EditProfileControl = () => {
                 )}
               </>
             ) : page === 2 ? (
-              <SecondStep data={userData?.getUser?.data} initialValues={initialValues}/>
+              <SecondStep data={userData?.getUser?.data} initialValues={initialValues} refetch={refetch}/>
             ) : (
               ''
             )}
