@@ -23,7 +23,7 @@ const openRfqFormValidation = yup.object().shape({
     .required('Estimation Amount is required')
     .typeError('Estimation Amount be a number'),
   addressLine1: yup.string().required('AddressLine 1  is required'),
-  addressLine2: yup.string().required('AddressLine 2 is required'),
+  addressLine2: yup.string(),
   country: yup.string().required('Country is required'),
   city: yup.string().required('City is required'),
   state: yup.string().required('State is required'),
