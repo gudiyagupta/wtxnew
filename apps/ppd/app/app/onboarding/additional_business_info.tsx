@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
-import dropdown from '../../../assets/dropdown.png';
+import PhoneInput from 'react-phone-number-input';
+
+// import dropdown from '../../../assets/dropdown.png';
 
 const AdditionalBusinessInfo = (props: any) => {
   const {
@@ -240,14 +242,21 @@ const AdditionalBusinessInfo = (props: any) => {
           <span className="form-label-custom">Business Phone</span>
           <span className="form-label-required">*</span>
         </label>
-        <input
+        <PhoneInput
+                              name="business_phone"
+                              defaultCountry="US"
+                              placeholder="Eg. 9999065439"
+                              value={values.business_phone}
+                              onChange={(e)=>{setFieldValue('business_phone', e)}}
+                            />
+        {/* <input
           type="string"
           id="business_phone"
           className="form-control custom-input"
           name="business_phone"
           onChange={handleChange}
           value={values.business_phone}
-        />
+        /> */}
         {errors.business_phone &&
           touched.business_phone &&
           errors.business_phone && (

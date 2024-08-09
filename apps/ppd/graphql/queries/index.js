@@ -538,6 +538,7 @@ export const GET_USER_DATA = gql`
         documents {
           url
           desc
+          type
         }
         email
         id
@@ -545,6 +546,7 @@ export const GET_USER_DATA = gql`
         images {
           url
           desc
+          type
         }
         legalRepresentation
         phone
