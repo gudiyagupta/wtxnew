@@ -64,16 +64,28 @@ const EditProfile = () => {
     (item: any) => item?.desc === 'company_images_videos'
   );
   const IdDocument = data?.getSellerDetailsById?.data?.images?.filter(
-    (item: any) => item?.desc === 'id_document'
-  );
+    (item: any) => item?.desc === 'applicant_id_document'
+  ).length
+    ? data?.getSellerDetailsById?.data?.images?.filter(
+        (item: any) => item?.desc === 'applicant_id_document'
+      )
+    : data?.getSellerDetailsById?.data?.images?.filter(
+        (item: any) => item?.desc === 'id_document'
+      );
+
   useEffect(() => {
     if (SellerDetail) {
       setInitialValues({
         email: SellerDetail?.email,
         fullName: SellerDetail?.fullName,
-        position: SellerDetail?.representativeInformation?.position,
-        identityDocumentNo:
-          SellerDetail?.representativeInformation?.identityDocumentNo,
+        position: SellerDetail?.aboutYouInformation
+        ?.position
+        ? SellerDetail?.aboutYouInformation?.position
+        : SellerDetail?.representativeInformation?.position,
+        identityDocumentNo: SellerDetail?.aboutYouInformation
+          ?.identityDocumentNo
+          ? SellerDetail?.aboutYouInformation?.identityDocumentNo
+          : SellerDetail?.representativeInformation?.identityDocumentNo,
         businessEmailId:
           SellerDetail?.additionalBusinessInformation?.businessEmailId,
         businessPhone:
@@ -566,7 +578,11 @@ const EditProfile = () => {
                                   value={values?.position || ''}
                                 >
                                   <option value="">Select</option>
-                                  <option value="CEO/Owner">CEO/Owner</option>
+                                  {SellerDetail?.representativeInformation?.position &&<option value="CEO/Owner">CEO/Owner</option>}
+                                  {SellerDetail?.aboutYouInformation
+                                    ?.position!=='' && (
+                                    <option value="Manager">Manager</option>
+                                  )}
                                   <option value="Others">Others</option>
                                 </select>
                                 {errors.position &&
@@ -668,7 +684,7 @@ const EditProfile = () => {
                                               alt="product_image"
                                               src={img.url}
                                               height={100}
-                                              width={160}
+                                              width={"auto"}
                                               style={{
                                                 cursor: 'pointer',
                                                 objectFit: 'cover',
@@ -802,7 +818,7 @@ const EditProfile = () => {
                                       defaultCountry="US"
                                       placeholder="Eg. 9999065439"
                                       value={values.businessPhone}
-                                      onChange={(e:any) =>
+                                      onChange={(e: any) =>
                                         setFieldValue('business_phone', e)
                                       }
                                     />
@@ -1149,9 +1165,8 @@ const EditProfile = () => {
                                           autoPlay
                                           muted
                                           loop
-                                          className="d-block "
+                                          className="d-block object-fit-contain w-auto"
                                           height={100}
-                                          width={160}
                                           style={{
                                             cursor: 'pointer',
                                             objectFit: 'cover',
@@ -1281,9 +1296,8 @@ const EditProfile = () => {
                                           autoPlay
                                           muted
                                           loop
-                                          className="d-block "
+                                          className="d-block object-fit-contain w-auto"
                                           height={100}
-                                          width={160}
                                           style={{
                                             cursor: 'pointer',
                                             objectFit: 'cover',
@@ -1322,7 +1336,7 @@ const EditProfile = () => {
                                               width={160}
                                               style={{
                                                 cursor: 'pointer',
-                                                objectFit: 'cover',
+                                                objectFit: 'contain',
                                                 borderRadius: 7,
                                               }}
                                             />
