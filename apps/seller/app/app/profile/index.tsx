@@ -133,9 +133,14 @@ const UserProfile = () => {
     (item: any) => item?.desc === 'company_images_videos'
   );
   const IdDocument = data?.getSellerDetailsById?.data?.images?.filter(
-    (item: any) => item?.desc === 'id_document'
-  );
-
+    (item: any) => item?.desc === 'applicant_id_document'
+  ).length
+    ? data?.getSellerDetailsById?.data?.images?.filter(
+        (item: any) => item?.desc === 'applicant_id_document'
+      )
+    : data?.getSellerDetailsById?.data?.images?.filter(
+        (item: any) => item?.desc === 'id_document'
+      );
   // set bank details on get seller details api
   useEffect(() => {
     if (data?.getSellerDetailsById?.data) {
@@ -269,8 +274,10 @@ const UserProfile = () => {
                         </div>
                         <div className="col-md-6 col-6 col-lg-6">
                           <p className="tit-2-a">
-                            {SellerDetail?.representativeInformation
-                              ?.position || 'N/A'}
+                            {SellerDetail?.aboutYouInformation?.position
+                              ? SellerDetail?.aboutYouInformation?.position
+                              : SellerDetail?.representativeInformation
+                                  ?.position || 'N/A'}
                           </p>
                         </div>
                       </div>
@@ -289,8 +296,11 @@ const UserProfile = () => {
                           <p className="tit-8">Identity Number</p>
                         </div>
                         <div className="col-md-6 col-6 col-lg-6">
-                          {SellerDetail?.representativeInformation
-                            ?.identityDocumentNo || 'N/A'}
+                          {SellerDetail?.aboutYouInformation?.identityDocumentNo
+                            ? SellerDetail?.aboutYouInformation
+                                ?.identityDocumentNo
+                            : SellerDetail?.representativeInformation
+                                ?.identityDocumentNo || 'N/A'}
                         </div>
                       </div>
                       <div className="row">
@@ -308,7 +318,7 @@ const UserProfile = () => {
                                         <div
                                           className="h-100  image-container1 d-flex rfq-details2 cursor-pointer"
                                           key={index}
-                                          onClick={()=>handleShow(item.url)}
+                                          onClick={() => handleShow(item.url)}
                                         >
                                           <div className="d-block">
                                             <img
@@ -563,19 +573,17 @@ const UserProfile = () => {
                                         <a
                                           href={item?.url}
                                           target="_blank"
-                                          className="d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark  overflow-auto me-5 w-auto"
+                                          className="d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark  overflow-auto me-5"
                                           key={index}
                                         >
                                           <video
                                             autoPlay
                                             muted
                                             loop
-                                            className="d-block"
+                                            className="d-block object-fit-contain w-auto"
                                             height={100}
-                                            width={160}
                                             style={{
                                               cursor: 'pointer',
-
                                               borderRadius: 7,
                                             }}
                                           >

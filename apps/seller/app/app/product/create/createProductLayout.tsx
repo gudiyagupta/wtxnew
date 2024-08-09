@@ -584,6 +584,7 @@ const CreateProductLayout = () => {
       sellerId: currentSellerId,
       productId: id,
     },
+    fetchPolicy: 'network-only',
     skip: !currentSellerId || !id,
   });
 
