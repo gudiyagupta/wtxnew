@@ -84,7 +84,7 @@ const Orders = () => {
         },
         {
           key: 'Delivery Date',
-          value: moment(item?.deliveryDate).format('MM/DD/YYYY'),
+          value: item?.orderStatus === 'DELIVERED' ? moment(item?.changeLog[item?.changeLog?.length - 1]?.timestamp).format('MM/DD/YYYY') : 'Not delivered yet',
         },
       ],
     };

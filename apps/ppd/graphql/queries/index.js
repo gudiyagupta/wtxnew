@@ -825,6 +825,11 @@ export const GET_ORDERS_BY_VEHICLE_ID = gql`
         assignedDriverId
         assignedVehicleId
         orderStatus
+        changeLog {
+        message
+        timestamp
+        userId
+      }
         item {
           quantity
           price
