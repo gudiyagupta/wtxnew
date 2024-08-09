@@ -129,7 +129,21 @@ export function TableHeader(props: any) {
                   />
                 </form>
               )}
-
+  {props.selctedTabIndex === '3' && (
+                <form
+                  className="d-flex"
+                  role="search"
+                  onSubmit={handleFormSubmit2}
+                >
+                  <input
+                    className="form-control cursor-pointer"
+                    type="search"
+                    placeholder={props.searchPlaceholder}
+                    aria-label="Search"
+                    onChange={handleOnChange2}
+                  />
+                </form>
+              )}
               {props?.selctedTabIndex === undefined && (
                 <form
                   className="d-flex"
