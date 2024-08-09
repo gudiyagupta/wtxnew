@@ -8,11 +8,11 @@ import { useRouter } from 'next/navigation';
 // Static imports
 import { ONBOARDING_USER } from '../../../graphql/mutation/auth';
 import validationSchema from '../../../validations/onboardingValidation';
-import validationSchema1 from '../../../validations/onboardingWithoutPersonalProfileValidation';
-import step1validation from '../../../validations/step1validation';
-import step2validation from '../../../validations/step2validation';
-import step3validation from '../../../validations/step3validation';
-import step3validationVariant from '../../../validations/step3WithoutPersonalValidation';
+// import validationSchema1 from '../../../validations/onboardingWithoutPersonalProfileValidation';
+// import step1validation from '../../../validations/step1validation';
+// import step2validation from '../../../validations/step2validation';
+// import step3validation from '../../../validations/step3validation';
+// import step3validationVariant from '../../../validations/step3WithoutPersonalValidation';
 import BusinessInfo from '../../app/onboarding/business-info';
 import AdditionalBusinessInfo from '../../app/onboarding/additional_business_info';
 import PersonalInfo from '../../app/onboarding/personal_info';
@@ -21,14 +21,6 @@ import { GET_USER_DATA } from 'apps/ppd/graphql/queries';
 
 export default function RegisterControl() {
   const [onBoardUser] = useMutation(ONBOARDING_USER, {
-    errorPolicy: 'all',
-  });
-  const userId = localStorage.getItem('userId')
-
-  const {data:userData, error } = useQuery(GET_USER_DATA, {
-    variables: {
-      getUserId: userId,
-    },
     errorPolicy: 'all',
   });
 
@@ -53,6 +45,17 @@ export default function RegisterControl() {
   ]);
   const router = useRouter();
   const [step, setStep] = useState(1);
+  const [userId, setUserId] = useState<string | null>(null);
+
+  const {data:userData, error } = useQuery(GET_USER_DATA, {
+    variables: {
+      getUserId: userId,
+    },
+    skip: !userId,
+    errorPolicy: 'all',
+  });
+
+  
   const [initialValues, setInitialValues] = useState({
     // Business Information
     businessAssociationNumber: '',
@@ -101,6 +104,13 @@ export default function RegisterControl() {
     applicant_id_document: [],
     applicant_id_document_number: '',
   });
+
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setUserId(window.localStorage.getItem('userId'));
+    }
+  }, []);
 
   // To check whether we or on mobile view or Desktop view
   useEffect(() => {
