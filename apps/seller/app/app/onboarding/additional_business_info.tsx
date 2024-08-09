@@ -491,7 +491,7 @@ const AdditionalBusinessInfo = (props: any) => {
           <div className="mb-3">
             <label className="form-label-custom" htmlFor="name">
               <span className="form-label-custom">Certificate Number</span>
-              <span className="form-label-required">*</span>
+              {/* <span className="form-label-required">*</span> */}
             </label>
             <input
               type="text"
@@ -514,9 +514,9 @@ const AdditionalBusinessInfo = (props: any) => {
               }}
               value={item.certificate_number}
             />
-            {!item.certificate_number && isValid && (
+            {/* {!item.certificate_number && isValid && (
               <p className="text-danger">Certificate Number is required</p>
-            )}
+            )} */}
           </div>
         </>
       ))}
