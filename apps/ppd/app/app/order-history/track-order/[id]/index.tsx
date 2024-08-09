@@ -80,7 +80,6 @@ const TrackOrder = () => {
   });
   const TrackOrderDetail = trackData?.getOrderTracking?.data;
 
-  console.log('TrackOrderDetail', TrackOrderDetail);
   const data = {
     labels: labels,
     datasets: [
