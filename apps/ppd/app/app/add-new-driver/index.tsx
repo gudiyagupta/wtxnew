@@ -501,6 +501,8 @@ const AddNewDriverControl = (props: any) => {
       });
   };
   const handleUpdateDriver = (input: any, setSubmitting: any) => {
+    console.log("here");
+    
     let param = {
       ...input,
       id: id,
@@ -567,9 +569,9 @@ const AddNewDriverControl = (props: any) => {
             firstName: values.first_name,
             lastName: values.last_name,
             phone: values.phone,
-            country: values.country,
-            state: values.state,
-            city: values.city,
+            country: id ? getDriveData?.country : values.country,
+            state: id ? getDriveData?.state : values.state,
+            city: id ? getDriveData?.city : values.city,
             dateofBirth: values.date_of_birth,
             experience: values.experience,
             licenseNumber: values.license_number,
@@ -578,9 +580,9 @@ const AddNewDriverControl = (props: any) => {
             VehicleType: values.vehicle_type,
             email: values.email,
             password: values.password,
-            addressLine1: values.address1,
-            addressLine2: values.address2,
-            pincode: values.pincode,
+            addressLine1: id ? getDriveData?.addressLine1 : values.address1,
+            addressLine2: id ? getDriveData?.addressLine2 : values.address2,
+            pincode: id ? getDriveData?.pincode : values.pincode,
           };
           {
             id
