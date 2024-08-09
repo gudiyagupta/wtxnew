@@ -6,6 +6,7 @@ import { toast } from 'react-hot-toast';
 import { Formik } from 'formik';
 import { useMutation, useQuery } from '@apollo/client';
 import PhoneInputWithCountrySelect from 'react-phone-number-input';
+import { useRouter } from 'next/navigation';
 
 import {
   GET_USER_DETAILS,
@@ -13,6 +14,7 @@ import {
 } from '../../../graphql/queries/profile';
 
 const EditProfile = () => {
+  const router = useRouter()
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [profile, SetProfile] = useState('');
@@ -388,7 +390,7 @@ const EditProfile = () => {
       else {
         toast.success('Profile Updated Successfully');
         setTimeout(() => {
-          window.location.href = '/app/profile';
+          router.push('/app/profile');
         }, 1000);
       }
       setIsLoading(false);
