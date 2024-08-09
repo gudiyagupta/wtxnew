@@ -821,7 +821,7 @@ const EditProfile = () => {
                                       placeholder="Eg. 9999065439"
                                       value={values.businessPhone}
                                       onChange={(e: any) =>
-                                        setFieldValue('business_phone', e)
+                                        setFieldValue('businessPhone', e)
                                       }
                                     />
                                     {errors.businessPhone &&
