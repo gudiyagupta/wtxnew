@@ -37,9 +37,7 @@ const editDriverValidation = yup.object({
     .min(8, PHONE_VALID)
     .max(13, PHONE_VALID)
     .required(PHONE_REQUIRED),
-  country: yup.string().required(COUNTRY_REQUIRED),
-  state: yup.string().required(STATE_REQUIRED),
-  city: yup.string().required(CITY_REQUIRED),
+ 
   date_of_birth: yup.string().required(DATE_OF_BIRTH_REQUIRED),
   vehicle_type: yup
     .array()
