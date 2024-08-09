@@ -2317,17 +2317,18 @@ const RFQDetails = (props: any) => {
                                 data?.getRfqViewDetail?.data
                                   ?.deliveryAddress?.[0]?.addressLine1
                               }
-                              ,{' '}
+                              ,
                               {
                                 data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.addressLine2
+                                ?.deliveryAddress?.[0]?.addressLine2 || ''
                               }
-                              ,
+                              {data?.getRfqViewDetail?.data
+                                ?.deliveryAddress?.[0]?.addressLine2 ? ',' : ''}
                               {
                                 data?.getRfqViewDetail?.data
                                   ?.deliveryAddress?.[0]?.country
                               }
-                              ,{' '}
+                              ,
                               {
                                 data?.getRfqViewDetail?.data
                                   ?.deliveryAddress?.[0]?.state
@@ -2337,7 +2338,7 @@ const RFQDetails = (props: any) => {
                                 data?.getRfqViewDetail?.data
                                   ?.deliveryAddress?.[0]?.city
                               }
-                              ,{' '}
+                              ,
                               {
                                 data?.getRfqViewDetail?.data
                                   ?.deliveryAddress?.[0]?.zipCode
@@ -2361,7 +2362,7 @@ const RFQDetails = (props: any) => {
                                     {items?.length || 0} x {items?.width || 0} x{' '}
                                     {items?.height || 0}{' '}
                                     {items?.measurementUnit || 'cm'} (
-                                    {items?.weight || 0} {items?.unit || 'kg'})
+                                    {items?.weight || 0} {' '} {items?.unit || 'kg'})
                                   </p>
                                 </div>
                                 <div className="col-8">
@@ -2399,7 +2400,7 @@ const RFQDetails = (props: any) => {
                         </div>
                         <div className="col-8">
                           <p className="titles-7 text-end">
-                          {data?.getRfqViewDetail?.data?.quantity}
+                          {data?.getRfqViewDetail?.data?.quantity}{' '}
                           {data?.getRfqViewDetail?.data?.unit}
                           </p>
                         </div>

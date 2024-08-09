@@ -161,7 +161,7 @@ const DriverDetails = (props: any) => {
           : item?.vehicleImages?.map((item: { url: any }) => item?.url),
       items: [],
       features: [],
-      isCurrent: item?.assignedDriverId
+      isCurrent: item?.assignedDriverId === id
     };
     newArray.push(newItem);
   });
@@ -400,9 +400,9 @@ const DriverDetails = (props: any) => {
                             <div className="col-8">
                               <p className="tit-7">
                                 {apiData1?.addressLine1 &&
-                                  apiData1?.addressLine1}{' '}
+                                  apiData1?.addressLine1}{','}
                                 {apiData1?.addressLine2 &&
-                                  apiData1?.addressLine2}{' '}
+                                  apiData1?.addressLine2}
                                 {apiData1?.addressLine2 ? ',' : ''}
                                 {apiData1?.city && apiData1?.city} ,
                                 {apiData1?.state && apiData1?.state} ,
@@ -454,16 +454,8 @@ const DriverDetails = (props: any) => {
                               <p className="tit-8">Current Vehicle Type</p>
                             </div>
                             <div className="col-8">
-                              {apiData1?.VehicleType?.length ? (
-                                apiData1?.VehicleType?.map(
-                                  (item: any, index: any) => {
-                                    return (
-                                      <>
-                                        <p className="tit-7">{item}</p>
-                                      </>
-                                    );
-                                  }
-                                )
+                              {assignedVehicleNumber?.getVehicleDetailById?.data?.vehicleType ? (
+                              <p className="tit-7">{assignedVehicleNumber?.getVehicleDetailById?.data?.vehicleType}</p>
                               ) : (
                                 <p className="tit-7">Vehicle not assigned</p>
                               )}
@@ -496,7 +488,7 @@ const DriverDetails = (props: any) => {
                   <div className="">
                     {newArray?.length > 0 ? (
                       <>
-                        {newArray?.map((item: any, index: number) => (
+                        {newArray?.sort((a,b)=> b.isCurrent  - a.isCurrent)?.map((item: any, index: number) => (
                           <RFQCard
                             data={item}
                             key={index}

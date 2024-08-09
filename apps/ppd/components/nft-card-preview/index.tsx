@@ -103,7 +103,7 @@ function NftCardPreview(props: any) {
                   style={{ height: '100%' }}
                 >
                   <div>
-                    <div>Po Id:{order?.id} </div>
+                    <div>PO ID:{order?.id} </div>
                     <div>
                       Order Date:{' '}
                       {moment(order?.createdAt)
@@ -120,11 +120,13 @@ function NftCardPreview(props: any) {
                     <div className="nft-subtitle"> Delivery Address</div>
                     <div>
                       {' '}
-                      {order?.deliveryAddress?.[0]?.addressLine1?.slice(0, 15)},
-                      {order?.deliveryAddress?.[0]?.addressLine2?.slice(0, 15)},
+                      {order?.deliveryAddress?.[0]?.addressLine1},
+                      {order?.deliveryAddress?.[0]?.addressLine2 || ''}
+                      {order?.deliveryAddress?.[0]?.addressLine2 ? ",":''}
                       {order?.deliveryAddress?.[0]?.country},{' '}
                       {order?.deliveryAddress?.[0]?.state},
-                      {order?.deliveryAddress?.[0]?.city}
+                      {order?.deliveryAddress?.[0]?.city},
+                      {order?.deliveryAddress?.[0]?.pincode}
                     </div>
                   </div>
                   <div className="mt-3">
@@ -142,7 +144,7 @@ function NftCardPreview(props: any) {
                     </button>
                   </div>
                   <div className="mt-3">
-                    <button className="animate-button" onClick={()=>router.push(`/app/track-order?id=${order?.item?.id}`)}>
+                    <button className="animate-button" disabled={order?.orderStatus === "OPEN" || order?.orderStatus === "READY_FOR_PICKUP_SELLER"} onClick={()=>router.push(`/app/track-order?id=${order?.item?.id}`)}>
                       View Integrity Tracker record
                     </button>
                   </div>

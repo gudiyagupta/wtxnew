@@ -145,7 +145,7 @@ const VehicleDetails = (props: any) => {
         },
       ],
       features: [],
-      isCurrent: item?.assignedVehicleId
+      isCurrent: item?.assignedVehicleId === id
     };
     newArray.push(newItem);
   });
@@ -269,7 +269,7 @@ const VehicleDetails = (props: any) => {
                 <div className="">
                   {newArray?.length > 0 ? (
                     <Spinner show={driverLoading}>
-                      {newArray?.map((item: any, index: number) => (
+                      {newArray?.sort((a:any,b:any)=> b.isCurrent  - a.isCurrent)?.map((item: any, index: number) => (
                         <RFQCard
                           data={item}
                           key={index}
