@@ -212,7 +212,7 @@ const RFQCard = (props: any) => {
         )} */}
         {type === 'drivers' && (
           <div className="d-flex justify-content-end">
-            {isCurrent === vehicleId ? (
+            {isCurrent ? (
               <button
                 className="vehicle_status_button"
                 style={{ marginRight: '10px' }}
@@ -226,7 +226,7 @@ const RFQCard = (props: any) => {
         )}
         {type === 'vehicles' && (
           <div className=" d-flex justify-content-end">
-           {isCurrent === vehicleId ? (
+           {isCurrent ? (
               <button
                 className="vehicle_status_button"
                 style={{ marginRight: '10px' }}

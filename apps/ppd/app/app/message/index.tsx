@@ -52,6 +52,7 @@ const Message = () => {
   const searchRef = useRef<any>(null);
   const chatContainerRef = useRef<any>(null);
   const router = useRouter();
+  const intervalRef = useRef<any>();
 
   // States
   const [messageId, setMessageId] = useState('');
@@ -221,14 +222,12 @@ const Message = () => {
             },
           };
           setChatList([newUserFormattedData, ...cList]);
-          console.log("HERE");
           
           setSelectedUser(newUserFormattedData);
           setMessageId(parsedDetails);
           localStorage.removeItem('mDetails');
         } else {
           setChatList(cList);
-          console.log("HERE1");
 
           setSelectedUser(cList[activeChatIndex]);
         }
@@ -571,6 +570,17 @@ const Message = () => {
     debouncedSearch(event.target.value);
   };
 
+  useEffect(() => {
+    if (selectedUser?.id) {
+      intervalRef.current = setInterval(() => {
+        refetchMessages();
+        // mark as read api call
+        markMsgAsRead();
+      }, 10000); // 10 seconds
+
+      return () => clearInterval(intervalRef.current);
+    }
+  }, [selectedUser, refetchMessages]);
   return (
     <Spinner show={(loading || messageLoader) && chatList.length == 0}>
     

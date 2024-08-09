@@ -2276,7 +2276,9 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 .add-vehicle .react-datepicker-wrapper {
   width: 100%;
 }
-
+.navbar-vertical-nav .navbar-vertical{
+z-index:1 !important
+}
 .add-vehicle .react-datepicker__input-container {
   display: flex;
   align-items: center;

@@ -1,15 +1,17 @@
 /* eslint-disable react/no-unescaped-entities */
+'use client';
 import React, { useEffect, useState } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
-import countriesList from '../../../data/countries.json';
-import dropdown from '../../../assets/dropdown.png';
 import { ErrorMessage } from 'formik';
 import Select from 'react-select';
 import makeAnimated from 'react-select/animated';
+import countriesList from '../../../data/countries.json';
+import dropdown from '../../../assets/dropdown.png';
+
 
 const BusinessInfo = (props: any) => {
-  const { handleChange, values, touched, errors, setFieldValue, handleBlur } =
+  const {data, handleChange, values, touched, errors, setFieldValue, handleBlur } =
     props;
   const [isLoading, setIsLoading] = useState(false);
   const animatedComponents = makeAnimated();
@@ -285,10 +287,10 @@ const BusinessInfo = (props: any) => {
         // setFieldValue("city",address[4].long_name)
         // setFieldValue("pincode",address[8].long_name)
       });
-    },1000)
+    },2000)
     // autoComplete.addListener("place_changed", handlePlaceSelect)
   }, []);
-  
+
   return (
     <div>
       <h3 className="info-title">Business Information</h3>
@@ -329,6 +331,7 @@ const BusinessInfo = (props: any) => {
           value={values?.ServiceProvidedIn}
           onChange={(selectedOptions) => {
             setFieldValue('serviceProvidedIn', selectedOptions);
+            setFieldValue('business_name',data?.getUser?.data?.businessName)
           }}
           onBlur={handleBlur('serviceProvidedIn')}
         />
@@ -364,7 +367,8 @@ const BusinessInfo = (props: any) => {
           className="form-control custom-input"
           name="business_name"
           onChange={handleChange}
-          value={values.business_name}
+          value={data?.getUser?.data?.businessName}
+          disabled
         />
         {errors.business_name &&
           touched.business_name &&

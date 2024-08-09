@@ -538,6 +538,7 @@ export const GET_USER_DATA = gql`
         documents {
           url
           desc
+          type
         }
         email
         id
@@ -545,6 +546,7 @@ export const GET_USER_DATA = gql`
         images {
           url
           desc
+          type
         }
         legalRepresentation
         phone
@@ -825,6 +827,11 @@ export const GET_ORDERS_BY_VEHICLE_ID = gql`
         assignedDriverId
         assignedVehicleId
         orderStatus
+        changeLog {
+        message
+        timestamp
+        userId
+      }
         item {
           quantity
           price

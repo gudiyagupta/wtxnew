@@ -2,26 +2,28 @@
 import { Toaster, toast } from 'react-hot-toast';
 import { Formik } from 'formik';
 import { useState, useEffect } from 'react';
-import { useMutation } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 
 // Static imports
 import { ONBOARDING_USER } from '../../../graphql/mutation/auth';
 import validationSchema from '../../../validations/onboardingValidation';
-import validationSchema1 from '../../../validations/onboardingWithoutPersonalProfileValidation';
-import step1validation from '../../../validations/step1validation';
-import step2validation from '../../../validations/step2validation';
-import step3validation from '../../../validations/step3validation';
-import step3validationVariant from '../../../validations/step3WithoutPersonalValidation';
+// import validationSchema1 from '../../../validations/onboardingWithoutPersonalProfileValidation';
+// import step1validation from '../../../validations/step1validation';
+// import step2validation from '../../../validations/step2validation';
+// import step3validation from '../../../validations/step3validation';
+// import step3validationVariant from '../../../validations/step3WithoutPersonalValidation';
 import BusinessInfo from '../../app/onboarding/business-info';
 import AdditionalBusinessInfo from '../../app/onboarding/additional_business_info';
 import PersonalInfo from '../../app/onboarding/personal_info';
+import { GET_USER_DATA } from 'apps/ppd/graphql/queries';
 // import { containsComponentDeclaration } from '@nx/react/src/generators/stories/stories';
 
 export default function RegisterControl() {
   const [onBoardUser] = useMutation(ONBOARDING_USER, {
     errorPolicy: 'all',
   });
+
   const [loading, setLoading] = useState(false);
   const [validate, setValidate] = useState(false);
   const [personal, setPersonal] = useState(true);
@@ -43,11 +45,22 @@ export default function RegisterControl() {
   ]);
   const router = useRouter();
   const [step, setStep] = useState(1);
+  const [userId, setUserId] = useState<string | null>(null);
+
+  const {data:userData, error } = useQuery(GET_USER_DATA, {
+    variables: {
+      getUserId: userId,
+    },
+    skip: !userId,
+    errorPolicy: 'all',
+  });
+
+  
   const [initialValues, setInitialValues] = useState({
     // Business Information
     businessAssociationNumber: '',
     // Registration Information
-    business_name: '',
+    business_name: userData?.getUser?.data?.businessName,
     country: 'US',
     address_line: '',
     state: '',
@@ -92,12 +105,25 @@ export default function RegisterControl() {
     applicant_id_document_number: '',
   });
 
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setUserId(window.localStorage.getItem('userId'));
+    }
+  }, []);
+
   // To check whether we or on mobile view or Desktop view
   useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth < 600); // Adjust the threshold based on your design
     };
-
+    if (window && document) {
+      const script = document.createElement('script')
+      const body = document.getElementsByTagName('body')[0]
+      script.src = 'https://maps.googleapis.com/maps/api/js?key=AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4&v=3.exp@sensor=false&libraries=places'
+      body.appendChild(script)
+      
+    }
     // Initial check on component mount
     handleResize();
 
@@ -242,7 +268,7 @@ export default function RegisterControl() {
           ...regCertificates,
         ],
         registrationInformation: {
-          businessName: business_name,
+          businessName: userData?.getUser?.data?.businessName,
           country,
           state,
           city,
@@ -311,6 +337,8 @@ export default function RegisterControl() {
     //     return true;
     //   else return false;
     // });
+    console.log("VALUES",values);
+    
     if (values?.representative_yes === 'False') {
       delete values.aboutYouInformation;
     }
@@ -367,26 +395,8 @@ export default function RegisterControl() {
               <Formik
                 initialValues={initialValues}
                 enableReinitialize
-                validationSchema={
-                  !isMobile
-                    ? personal
-                      ? validationSchema
-                      : validationSchema1
-                    : step === 1
-                    ? step1validation
-                    : step === 2
-                    ? step2validation
-                    : personal
-                    ? step3validation
-                    : step3validationVariant
-                }
+                validationSchema={validationSchema}
                 onSubmit={(values, { setSubmitting }) => {
-                  console.log('values', values);
-                  if (isMobile) {
-                    step < 3 && setStep(step + 1);
-                    window.scrollTo(20, 20);
-                  }
-                  ((step === 3 && isMobile) || !isMobile) &&
                     validateAdditionalCertificates(values);
                 }}
               >
@@ -412,6 +422,7 @@ export default function RegisterControl() {
                         touched={touched}
                         errors={errors}
                         handleBlur={handleBlur}
+                        data={userData}
                       />
                       <AdditionalBusinessInfo
                         setAdditionalDocuments={setAdditionalDocuments}
