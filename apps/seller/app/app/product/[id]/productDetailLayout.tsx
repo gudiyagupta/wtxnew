@@ -13,6 +13,7 @@ import {
 import moment from 'moment';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
+import { getProductAttribute } from 'apps/seller/utils/functions';
 
 interface Product {
   id?: string | null;
@@ -348,7 +349,7 @@ const ProductDetailLayout = () => {
                                     key={index}
                                     className="list-group-item list-group-item-secondary border-right-0"
                                   >
-                                    {key}
+                                    {getProductAttribute(key)}
                                   </li>
                                 )
                               )}
