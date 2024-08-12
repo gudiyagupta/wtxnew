@@ -714,10 +714,16 @@ const page = (props: any) => {
             </div>
           )
         :
-        <div className="mt-5">
+       
+        (apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+        (apiData?.orderStatus === 'PROCESSING' &&
+          !apiData?.shipmentDetails) ||
+        (apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' &&
+          !apiData?.shipmentDetails)) &&
+           <div className="mt-5">
             No vehicle available to assign
         </div>
-        }
+      }
 
         {SHOW_QR_BTN.includes(apiData?.orderStatus) && (
           <div className="mt-5">
