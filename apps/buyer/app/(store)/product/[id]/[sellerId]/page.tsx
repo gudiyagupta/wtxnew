@@ -136,8 +136,8 @@ export default function Id(props: Props) {
                     <div className="me-6">
                       <img
                         src={
-                          product?.image
-                            ? product?.image
+                          product?.seller?.image
+                            ? product?.seller?.image
                             : 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'
                         }
                         alt={product?.image}

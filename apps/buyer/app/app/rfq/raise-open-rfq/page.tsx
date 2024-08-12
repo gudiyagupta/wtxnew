@@ -6,13 +6,18 @@ import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
-import 'react-datepicker/dist/react-datepicker.css';
+import ReactDatePicker from 'react-datepicker';
 
 // Static imports
 import ToolTip from '../../../../components/tooltip/variant';
 import { RAISE_OPEN_RFQ } from '../../../../graphql/queries';
 import SucessModal from '../../../../components/modal/success-modal';
 import dropdown from '../../../../assets/dropdown.png';
+import datepickerImage from '../../../../assets/datepicker.png';
+
+// css
+import 'react-datepicker/dist/react-datepicker.css';
+
 const ViewRaisedDetails = () => {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
@@ -80,6 +85,7 @@ const ViewRaisedDetails = () => {
             detailRequirements: values.detailRequirements,
             integrityTracker: values?.integrityTracker === 'Yes' ? true : false,
             attachments: files,
+            CreateOpenRFQ: values.expiryDate
           },
         },
       });
@@ -119,6 +125,7 @@ const ViewRaisedDetails = () => {
             quantity: '',
             attachments: [],
             unit: '',
+            expiryDate: ''
           }}
           enableReinitialize
           onSubmit={(values) => {
@@ -324,7 +331,7 @@ const ViewRaisedDetails = () => {
                       className="bg-white d-block w-100"
                     ></label>
                     <div>
-                      <div className="d-flex gap-2 cursor-pointer flex-wrap">
+                      <div className="d-flex flex-column gap-2 cursor-pointer flex-wrap">
                         <input
                           id={'idx_reg'}
                           type="file"
@@ -355,7 +362,7 @@ const ViewRaisedDetails = () => {
                           <label
                             htmlFor={'idx_reg'}
                             style={{ cursor: 'pointer' }}
-                            className="bg-white d-block w-100"
+                            className="bg-white d-block"
                           >
                             <p className="upload-text ms-2">Upload</p>
                           </label>
@@ -430,6 +437,45 @@ const ViewRaisedDetails = () => {
                         )}
                     </div>
                   </div>
+
+                  <div className="mb-3 add-vehicle">
+                        <label className="form-label" htmlFor="email">
+                          <span className="form-small-label">
+                            RFQ Expiry Date
+                          </span>
+                        </label>
+                        <div className="w-50">
+                          <label className="w-100">
+                            <ReactDatePicker
+                              showIcon
+                              required
+                              showTimeSelect
+                              timeFormat="HH:mm:ss"
+                              timeIntervals={15}
+                              minDate={new Date()}
+                              autoComplete="off"
+                              // minDate=}
+                              name="expiryDate"
+                              dateFormat="dd/MM/YYYY HH:mm:ss"
+                              icon={
+                                <img
+                                  src={datepickerImage.src}
+                                  alt="datepicker"
+                                  className="cursor-pointer"
+                                />
+                              }
+                              selected={
+                                values.expiryDate ? new Date(values.expiryDate) : null
+                              } // Set selected prop to value in Formik's state
+                              onChange={(e) => {
+                                setFieldValue('expiryDate', e); // Update Formik's state with selected date
+                              }}
+                            />
+                          </label>
+                        </div>
+                        
+                      </div>
+
                   <div className=" mt-5">
                     <button
                       className="btn-filled w-100 w-sm-20"
