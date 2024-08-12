@@ -16,6 +16,7 @@ const QRCodeModal = (props) => {
   const [verifyQRPPD] = useMutation(VERIFY_QR_FOR_PPD);
 
   const callQuery = async (senderId, poId) => {
+    const toastId = toast.loading('NFT is being transferred...')
     setLoading(true)
     try {
       const { data } = await verifyQRPPD({
@@ -25,7 +26,7 @@ const QRCodeModal = (props) => {
         },
       });
       if (data?.verifyQRPPD?.success) {
-
+        toast.dismiss(toastId)
         toast.success(data?.verifyQRPPD?.message);
         props.onClose();
         setshowNftReceivedCard(true);
@@ -38,10 +39,12 @@ const QRCodeModal = (props) => {
 
         setLoading(false)
       } else {
+        toast.dismiss(toastId)
         toast.error(data?.verifyQRPPD?.message);
         setLoading(false)
       }
     } catch (err) {
+      toast.dismiss(toastId)
       console.log(err);
       toast.error(err.message);
       setLoading(false)
