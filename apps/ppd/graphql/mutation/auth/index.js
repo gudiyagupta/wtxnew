@@ -10,6 +10,16 @@ export const SIGNUP_USER = gql`
   }
 `;
 
+export const UPDATE_USER_DATA = gql`
+mutation UpdateProfile($input: ProfileInputs!) {
+  updateProfile(input: $input) {
+    success
+    message
+    errors
+    
+  }
+}
+`
 export const ONBOARDING_USER = gql`
   mutation ppdOnboarding($input: PpdOnboardingInputs!) {
     ppdOnboarding(input: $input) {
@@ -53,28 +63,47 @@ export const FORGOT_PASSWORD = gql`
 export const VERIFY_OTP = gql`
   mutation signupOtpVerify($input: OtpVerifyInputs!) {
     signupOtpVerify(input: $input) {
-      success
-      message
-      errors
+       success
+    message
+    errors
+    accessToken
+    idToken
+    refreshToken
+    onboardedStatus
+    userType
+    userId
+    isEmailVerified
+    email
     }
   }
 `;
 
 export const LOGIN_USER = gql`
-  mutation ppdSignin($input: SigninInputs!) {
-    ppdSignin(input: $input) {
-      accessToken
-      refreshToken
-      idToken
-      success
-      message
-      errors
-      onboardedStatus
-      userId
-    }
+  mutation PpdSignin($input: SigninInputs!) {
+  ppdSignin(input: $input) {
+    accessToken
+    refreshToken
+    idToken
+    success
+    message
+    onboardedStatus
+    errors
+    userType
+    userId
+    isEmailVerified
+    email
   }
+}
 `;
 
+export const LOGOUTFCMTOEKN = gql`
+mutation DeleteUserDevice($deleteUserDeviceId: String!) {
+  deleteUserDevice(id: $deleteUserDeviceId) {
+    success
+    message
+  }
+}
+`
 export const LOGOUT_USER = gql`
   mutation sellerLogout($token: String!) {
     sellerLogout(token: $token) {

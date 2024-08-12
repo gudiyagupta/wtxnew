@@ -2,12 +2,12 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
-import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
 
 // static imports
 import RFQCard from '../../../components/cards/rfq-card';
 import { GET__INVITED_RFQ_LIST } from '../../../graphql/queries/rfq';
+import { formatDate } from 'apps/seller/utils/functions';
 
 const InvitedRfq = (props: any) => {
   const router = useRouter();
@@ -21,6 +21,7 @@ const InvitedRfq = (props: any) => {
       filter: invitedfilterr,
       sellerId: currentSeller,
     },
+    fetchPolicy: 'network-only',
   });
 
   // data from api
@@ -52,7 +53,7 @@ const InvitedRfq = (props: any) => {
           key: 'Send Quotation by: ',
           value: `${
             item?.expiryDate
-              ? moment(item?.expiryDate).format('DD/MM/YYYY')
+              ? formatDate(item?.expiryDate,'MM/DD/YYYY')
               : 'N/A'
           }`,
         },
@@ -64,7 +65,7 @@ const InvitedRfq = (props: any) => {
         },
         {
           key: 'RFQ Posted On',
-          value: moment(item.createdAt).format('DD/MM/YYYY'),
+          value: item?.createdAt ? formatDate(item?.createdAt,'MM/DD/YYYY') : "N/A" 
         },
       ],
     }));

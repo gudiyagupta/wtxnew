@@ -198,6 +198,68 @@ const ProfileControl = () => {
                 </div>
               </div>
             </div>
+{data?.getUser?.data?.aboutYouInformation?.email &&
+           <>
+           
+           <h2 className="table-title1 mt-7">
+              Your Information
+            </h2>
+            <div className="container mb-10">
+              <div className="row">
+                <div className="col-lg-6">
+                  <div className="w-100">
+                    <div className="d-flex align-items-center info-item1 ">
+                      <div className="row w-100 mt-3">
+                        <div className="col-6">
+                          <p className="tit-8">Position</p>
+                        </div>
+                        <div className="col-6">
+                          <p className="tit-7">
+                            {
+                              data?.getUser?.data?.aboutYouInformation
+                                ?.position
+                            }
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100 mt-3">
+                        <div className="col-6">
+                          <p className="tit-8">Business Email Address</p>
+                        </div>
+                        <div className="col-6">
+                          <p className="tit-7">
+                            {
+                              data?.getUser?.data?.aboutYouInformation
+                                ?.email
+                            }
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100 mt-3">
+                        <div className="col-6">
+                          <p className="tit-8">Identity Document Number</p>
+                        </div>
+                        <div className="col-6">
+                          <p className="tit-7">
+                            {
+                              data?.getUser?.data?.aboutYouInformation
+                                ?.identityDocumentNo
+                            }
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+           </>
+
+                          }
           </div>
         </div>
       )}
@@ -212,7 +274,7 @@ const ProfileControl = () => {
                     <div className="d-flex align-items-center   info-item1">
                       <div className="row w-100 mt-3">
                         <div className="col-4">
-                          <p className="tit-8">USDA (FSA) Farm Number</p>
+                          <p className="tit-8">Business Association Number</p>
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
@@ -297,7 +359,7 @@ const ProfileControl = () => {
                         </div>
                       </div>
                     </div>
-                    <div className="d-flex align-items-center   info-item1">
+                    {/* <div className="d-flex align-items-center   info-item1">
                       <div className="row w-100 mt-3">
                         <div className="col-4">
                           <p className="tit-8">Additional Certificate</p>
@@ -317,7 +379,7 @@ const ProfileControl = () => {
                           </p>
                         </div>
                       </div>
-                    </div>
+                    </div> */}
 
                     <div className="d-flex align-items-center   info-item1">
                       <div className="row w-100 mt-3">
@@ -341,9 +403,12 @@ const ProfileControl = () => {
                           <p className="tit-8">Services Provided In </p>
                         </div>
                         <div className="col-6">
-                          <p className="tit-7">
-                            {data?.getUser?.data?.serviceProvidedIn}
+                          <p className='tit-7'>
+                          {data?.getUser?.data?.serviceProvidedIn.map((item:any,idx:number)=>(
+                            <span className="">{item} {data?.getUser?.data?.serviceProvidedIn.length === idx+1 ? '' : ','} </span>
+                          ))}
                           </p>
+                         
                         </div>
                       </div>
                     </div>
@@ -399,7 +464,7 @@ const ProfileControl = () => {
                             ,{' '}
                             {
                               data?.getUser?.data?.registrationInformation
-                                ?.zipCode
+                                ?.zipcode
                             }
                           </p>
                         </div>

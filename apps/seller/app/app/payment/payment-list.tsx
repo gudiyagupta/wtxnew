@@ -10,7 +10,7 @@ import PaymentHistory from '../../../components/modal/payment-history';
 import { GET_PAYMENT_DETAILS } from '../../../graphql/queries/payment';
 import TableHeader from '../../../components/table-header/TableHeader';
 import PaginatedItems from '../../../../seller/components/pagination/pagination';
-import { removeEmptyKeys } from '../../../../seller/utils/functions';
+import { formatDate, removeEmptyKeys } from '../../../../seller/utils/functions';
 
 const PaymentList = () => {
   const [currentSeller, setCurrentSeller] = useState<any>();
@@ -239,7 +239,7 @@ const PaymentList = () => {
                               </a>
                             </td>
                             <td className="text-center">
-                              {paymnet?.createdAt}
+                              {formatDate(paymnet?.createdAt)}
                             </td>
                           </tr>
                         );

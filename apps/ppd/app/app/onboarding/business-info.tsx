@@ -1,14 +1,30 @@
 /* eslint-disable react/no-unescaped-entities */
-import React, { useState } from 'react';
+'use client';
+import React, { useEffect, useState } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
+import { ErrorMessage } from 'formik';
+import Select from 'react-select';
+import makeAnimated from 'react-select/animated';
 import countriesList from '../../../data/countries.json';
 import dropdown from '../../../assets/dropdown.png';
 
-const BusinessInfo = (props: any) => {
-  const { handleChange, values, touched, errors, setFieldValue } = props;
-  const [isLoading, setIsLoading] = useState(false);
 
+const BusinessInfo = (props: any) => {
+  const {data, handleChange, values, touched, errors, setFieldValue, handleBlur } =
+    props;
+  const [isLoading, setIsLoading] = useState(false);
+  const animatedComponents = makeAnimated();
+  const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
+  const [states, setStates] = useState<any>([]);
+  const [cities, setCities] = useState<any>([]);
+
+  const ServiceProvidedIn = countriesList.map((item: any, idx: number) => {
+    return {
+      label: item?.name,
+      value: item?.code,
+    };
+  });
   // Upload Registration certificate documents
   const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
@@ -86,6 +102,194 @@ const BusinessInfo = (props: any) => {
       }
     }
   };
+  useEffect(() => {
+    const fetchData = async () => {
+      const requestOptions = {
+        method: 'GET',
+        redirect: 'follow' as RequestRedirect,
+      };
+
+      try {
+        const response = await fetch(
+          'https://countriesnow.space/api/v0.1/countries/states',
+          requestOptions
+        );
+        const result = await response.json();
+        setCountriesAndStates(result?.data);
+      } catch (error) {
+        console.log('error', error);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  const getCities = async (state: string, country: string) => {
+    const raw = {
+      country: country,
+      state: state,
+    };
+
+    const requestOptions: any = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(raw),
+    };
+
+    try {
+      const response = await fetch(
+        'https://countriesnow.space/api/v0.1/countries/state/cities',
+        requestOptions
+      );
+      const result = await response.json();
+      setCities(result?.data);
+    } catch (error) {
+      console.log('error', error);
+    }
+  };
+
+  useEffect(() => {
+    setTimeout(()=>{
+      const autocomplete:any = new google.maps.places.Autocomplete(
+        document.getElementById('address_line') as HTMLInputElement
+      );
+      let state: any;
+      let country: any;
+      google.maps.event.addListener(autocomplete, 'place_changed', async () => {
+        const place = autocomplete.getPlace();
+        let address: any = place.address_components;
+        let newAdd: any = [];
+        let temp: any;
+        const requestOptions = {
+          method: 'GET',
+          redirect: 'follow' as RequestRedirect,
+        };
+  
+        try {
+          const response = await fetch(
+            'https://countriesnow.space/api/v0.1/countries/states',
+            requestOptions
+          );
+          const result = await response.json();
+          temp = result?.data;
+        } catch (error) {
+          console.log('error', error);
+        }
+        for (const item of place.address_components) {
+          switch (item.types[0]) {
+            case 'floor': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'neighborhood': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'premise': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'room': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'route': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'street_number': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'subpremise': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+  
+            case 'intersection': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'landmark': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'sublocality': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_1': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_2': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_3': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_4': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_5': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+  
+            case 'country': {
+              country = item?.long_name;
+              setFieldValue('country', item.long_name);
+              setFieldValue(
+                'address_line',
+                newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name
+              );
+  
+              // setLocation((prev) => ({
+              //   ...prev,
+              //   address1: newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
+              //   address2: newAdd1.join(' '),
+              //   country: item.long_name,
+              // }));
+              break;
+            }
+            case 'administrative_area_level_1': {
+              state = item?.long_name;
+              setFieldValue('state', item.long_name);
+              break;
+            }
+            case 'locality': {
+              setFieldValue('city', item.long_name);
+              break;
+            }
+            case 'postal_code': {
+              setFieldValue('zipcode', item.long_name);
+              break;
+            }
+            default:
+              break;
+          }
+        }
+        let selectedCountryData: any = await temp.find(
+          (item: any) => item?.name === country
+        );
+  
+        setStates(selectedCountryData?.states || []);
+        getCities(state, country);
+        // setFieldValue("address1",address[0].long_name)
+        // setFieldValue("address2",address[1].long_name)
+        // setFieldValue("country",address[7].long_name)
+        // setFieldValue("state",address[6].long_name)
+        // setFieldValue("city",address[4].long_name)
+        // setFieldValue("pincode",address[8].long_name)
+      });
+    },2000)
+    // autoComplete.addListener("place_changed", handlePlaceSelect)
+  }, []);
 
   return (
     <div>
@@ -97,17 +301,60 @@ const BusinessInfo = (props: any) => {
         </label>
         <input
           type="text"
-          id="farm_number"
+          id="businessAssociationNumber"
           className="form-control custom-input"
-          name="farm_number"
+          name="businessAssociationNumber"
           onChange={handleChange}
-          value={values.farm_number}
+          value={values.businessAssociationNumber}
         />
-        {errors.farm_number && touched.farm_number && errors.farm_number && (
-          <p className="text-danger">{errors?.farm_number}</p>
-        )}
+        {errors.businessAssociationNumber &&
+          touched.businessAssociationNumber &&
+          errors.businessAssociationNumber && (
+            <p className="text-danger">{errors?.businessAssociationNumber}</p>
+          )}
       </div>
+      <div className="mb-3">
+        <label className="form-label-custom" htmlFor="name">
+          <span className="form-label-custom">Service Provide in</span>
+          <span className="form-label-required">*</span>
+        </label>
+        <Select
+          isMulti
+          name="serviceProvidedIn"
+          options={ServiceProvidedIn}
+          className="basic-multi-select"
+          classNamePrefix="select"
+          components={animatedComponents}
+          noOptionsMessage={({ inputValue }) =>
+            `No result found for "${inputValue}"`
+          }
+          value={values?.ServiceProvidedIn}
+          onChange={(selectedOptions) => {
+            setFieldValue('serviceProvidedIn', selectedOptions);
+            setFieldValue('business_name',data?.getUser?.data?.businessName)
+          }}
+          onBlur={handleBlur('serviceProvidedIn')}
+        />
 
+        <ErrorMessage
+          name="serviceProvidedIn"
+          component="p"
+          className="mt-2 text-danger"
+        />
+        {/* <input
+          type="text"
+          id="business_name"
+          className="form-control custom-input"
+          name="business_name"
+          onChange={handleChange}
+          value={values.business_name}
+        />
+        {errors.business_name &&
+          touched.business_name &&
+          errors.business_name && (
+            <p className="text-danger">{errors?.business_name}</p>
+          )} */}
+      </div>
       <h3 className="info-title">Registration Information</h3>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
@@ -120,7 +367,8 @@ const BusinessInfo = (props: any) => {
           className="form-control custom-input"
           name="business_name"
           onChange={handleChange}
-          value={values.business_name}
+          value={data?.getUser?.data?.businessName}
+          disabled
         />
         {errors.business_name &&
           touched.business_name &&
@@ -137,33 +385,6 @@ const BusinessInfo = (props: any) => {
           there is a discrepancy with the official records, you will be required
           to provide supporting documents.
         </h5>
-      </div>
-      <div className="mb-3">
-        <label className="form-label-custom" htmlFor="email">
-          <span className="form-label-custom">Country</span>
-          <span className="form-label-required">*</span>
-        </label>
-        <div className="custom-select-dropdown">
-          <select
-            className="form-control"
-            name="country"
-            onChange={handleChange}
-            // onBlur={handleBlur}
-            value={values.country}
-          >
-            <option value="">Select</option>
-            {countriesList?.map((country) => (
-              <option key={country.code} value={country.code}>
-                {country.name}
-              </option>
-            ))}
-          </select>
-          <img src={dropdown.src} className="dropdown-icon" alt="dropdown" />
-        </div>
-
-        {errors.country && touched.country && errors.country && (
-          <p className="text-danger">{errors?.country}</p>
-        )}
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
@@ -183,18 +404,58 @@ const BusinessInfo = (props: any) => {
         )}
       </div>
       <div className="mb-3">
+        <label className="form-label-custom" htmlFor="email">
+          <span className="form-label-custom">Country</span>
+          <span className="form-label-required">*</span>
+        </label>
+        <div className="custom-select-dropdown">
+          <select
+            className="form-control"
+            name="country"
+            onChange={handleChange}
+            // onBlur={handleBlur}
+            value={values.country}
+          >
+            <option value="">Select</option>
+            {countriesAndStates?.map((item: any, index: number) => (
+              <option key={index} value={item?.name}>
+                {item?.name}
+              </option>
+            ))}
+          </select>
+          <img src={dropdown.src} className="dropdown-icon" alt="dropdown" />
+        </div>
+
+        {errors.country && touched.country && errors.country && (
+          <p className="text-danger">{errors?.country}</p>
+        )}
+      </div>
+
+      <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
           <span className="form-label-custom">Province/State</span>
           <span className="form-label-required">*</span>
         </label>
-        <input
-          type="text"
-          id="state"
-          className="form-control custom-input"
-          name="state"
-          onChange={handleChange}
-          value={values.state}
-        />
+        <div className="custom-select-dropdown">
+          <select
+            className="form-control"
+            name="state"
+            onChange={async (e: any) => {
+              handleChange(e);
+              await getCities(e.target.value, values.country);
+              setFieldValue('city', '');
+            }}
+            value={values.state}
+          >
+            <option value="">Select</option>
+            {states?.map((item: any, index: number) => (
+              <option key={index} value={item?.name}>
+                {item?.name}
+              </option>
+            ))}
+          </select>
+          <img src={dropdown.src} className="dropdown-icon" alt="dropdown" />
+        </div>
         {errors.state && touched.state && errors.state && (
           <p className="text-danger">{errors?.state}</p>
         )}
@@ -204,14 +465,22 @@ const BusinessInfo = (props: any) => {
           <span className="form-label-custom">City</span>
           <span className="form-label-required">*</span>
         </label>
-        <input
-          type="text"
-          id="city"
-          className="form-control custom-input"
-          name="city"
-          onChange={handleChange}
-          value={values.city}
-        />
+        <div className="custom-select-dropdown">
+          <select
+            className="form-control"
+            name="city"
+            value={values.city}
+            onChange={handleChange}
+          >
+            <option value="">Select</option>
+            {cities?.map((item: any, index: number) => (
+              <option key={index} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+          <img src={dropdown.src} className="dropdown-icon" alt="dropdown" />
+        </div>
         {errors.city && touched.city && errors.city && (
           <p className="text-danger">{errors?.city}</p>
         )}

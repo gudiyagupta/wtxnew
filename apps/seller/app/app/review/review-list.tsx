@@ -210,7 +210,7 @@ const ReviewList = () => {
                               <td className="text-center">
                                 <Star
                                   rating={item?.rating}
-                                  maxRating={item?.rating}
+                                  maxRating={5}
                                 />
                               </td>
                               <td className="text-center">

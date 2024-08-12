@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
+import PhoneInputWithCountrySelect from 'react-phone-number-input';
 
 const AdditionalBusinessInfo = (props: any) => {
   const {
@@ -250,13 +250,12 @@ const AdditionalBusinessInfo = (props: any) => {
           <span className="form-label-custom">Business Phone</span>
           <span className="form-label-required">*</span>
         </label>
-        <input
-          type="string"
-          id="business_phone"
-          className="form-control custom-input"
+        <PhoneInputWithCountrySelect
           name="business_phone"
-          onChange={handleChange}
+          defaultCountry="US"
+          placeholder="Eg. 9999065439"
           value={values.business_phone}
+          onChange={(e) => setFieldValue('business_phone', e)}
         />
         {errors.business_phone &&
           touched.business_phone &&
@@ -492,7 +491,7 @@ const AdditionalBusinessInfo = (props: any) => {
           <div className="mb-3">
             <label className="form-label-custom" htmlFor="name">
               <span className="form-label-custom">Certificate Number</span>
-              <span className="form-label-required">*</span>
+              {/* <span className="form-label-required">*</span> */}
             </label>
             <input
               type="text"
@@ -515,9 +514,9 @@ const AdditionalBusinessInfo = (props: any) => {
               }}
               value={item.certificate_number}
             />
-            {!item.certificate_number && isValid && (
+            {/* {!item.certificate_number && isValid && (
               <p className="text-danger">Certificate Number is required</p>
-            )}
+            )} */}
           </div>
         </>
       ))}
@@ -570,7 +569,11 @@ const AdditionalBusinessInfo = (props: any) => {
               src={values?.company_logo?.url}
               height={100}
               width={160}
-              style={{ cursor: 'pointer', objectFit: 'cover', borderRadius: 7 }}
+              style={{
+                cursor: 'pointer',
+                objectFit: 'contain',
+                borderRadius: 7,
+              }}
               alt=""
               className="preview"
             />
@@ -631,7 +634,7 @@ const AdditionalBusinessInfo = (props: any) => {
                 width={160}
                 style={{
                   cursor: 'pointer',
-                  objectFit: 'cover',
+                  objectFit: 'contain',
                   borderRadius: 7,
                 }}
               >
@@ -656,7 +659,7 @@ const AdditionalBusinessInfo = (props: any) => {
                     width={160}
                     style={{
                       cursor: 'pointer',
-                      objectFit: 'cover',
+                      objectFit: 'contain',
                       borderRadius: 7,
                     }}
                   />
@@ -727,7 +730,7 @@ const AdditionalBusinessInfo = (props: any) => {
                 width={160}
                 style={{
                   cursor: 'pointer',
-                  objectFit: 'cover',
+                  objectFit: 'contain',
                   borderRadius: 7,
                 }}
               >
@@ -752,7 +755,7 @@ const AdditionalBusinessInfo = (props: any) => {
                     width={160}
                     style={{
                       cursor: 'pointer',
-                      objectFit: 'cover',
+                      objectFit: 'contain',
                       borderRadius: 7,
                     }}
                   />

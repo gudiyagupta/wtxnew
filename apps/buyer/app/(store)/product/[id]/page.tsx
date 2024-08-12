@@ -715,7 +715,7 @@ export default function Id(props: Props) {
                   <tr className="w-100">
                     <td colSpan={2}>Address</td>
                     <td colSpan={10}>
-                      {`${product?.farm?.location?.addressLine1}, ${product?.farm?.location?.city}, ${product?.farm?.location?.country}` ||
+                      {`${product?.farm?.location?.addressLine1}, ${product?.farm?.location?.city}, ${product?.farm?.location?.state}, ${product?.farm?.location?.country},  ${product?.farm?.location?.zipCode}` ||
                         'N/A'}
                     </td>
                   </tr>

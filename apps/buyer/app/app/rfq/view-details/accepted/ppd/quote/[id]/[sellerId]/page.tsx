@@ -28,6 +28,7 @@ import {
 import BankListModal from '../../../../../../../../../components/modal/select-bank';
 import 'react-datepicker/dist/react-datepicker.css';
 import MovingCard from 'apps/buyer/app/(todo)/nft-minting/page';
+import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -388,7 +389,8 @@ export default function Id({ params }: Props) {
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
-                            ${Rfq_Ppd_Quote_Detail?.overallPrice}
+                          {formatDecimalPrice(Rfq_Ppd_Quote_Detail?.overallPrice )||'N/A'}
+                           
                           </p>
                         </div>
                       </div>
@@ -400,7 +402,7 @@ export default function Id({ params }: Props) {
           </div>
           <Formik
             initialValues={{
-              overall_invoice_amount: QuoteDetail?.overallPrice || 'N/A',
+              overall_invoice_amount:formatDecimalPrice(QuoteDetail?.overallPrice  )||'N/A', 
 
               details: QuoteDetail?.additionalNotes || 'N/A',
             }}
@@ -621,7 +623,7 @@ export default function Id({ params }: Props) {
                                     disabled
                                   >
                                     <option value={item.unit}>
-                                      {item.unit || 'N/A'}
+                                      {item.unit?.toUpperCase() || 'N/A'}
                                     </option>
                                   </select>
                                   <img
@@ -660,7 +662,7 @@ export default function Id({ params }: Props) {
                                     disabled
                                   >
                                     <option value={item.measurementUnit}>
-                                      {item.measurementUnit || 'N/A'}
+                                      {item.measurementUnit?.toUpperCase() || 'N/A'}
                                     </option>
                                   </select>
                                   <img

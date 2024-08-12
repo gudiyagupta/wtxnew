@@ -3,8 +3,10 @@ import * as yup from 'yup';
 
 const rfqQuoteFormValidation = yup.object().shape({
     productQuotePrice:yup.number()
+    .min(0, 'Product quote price must be a non-negative number')
     .required('Product quote price is required'),
     estimatedInvoiceAmount:yup.number()
+    .min(0, 'Estimation Amount must be a non-negative number')
     .required('Estimation Amount is required'),
     estimatedPreparationTime:yup.number()
     .required('Estimation Preparation Time is required'),
@@ -12,8 +14,7 @@ const rfqQuoteFormValidation = yup.object().shape({
     .string()
     .required('AddressLine 1  is required'),
     addressLine2: yup 
-    .string()
-    .required('AddressLine 2 is required'),
+    .string(),
     country: yup 
     .string()
     .required('Country is required'),

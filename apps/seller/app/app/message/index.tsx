@@ -1,10 +1,12 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
-import { useQuery, useMutation, useSubscription } from '@apollo/client';
+import { useQuery, useMutation } from '@apollo/client';
 import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import moment from 'moment';
 import { useRouter } from 'next/navigation';
+
+import './index.css';
 
 // Static imports
 import searchIcon from '../../../assets/searchIcon.png';
@@ -113,6 +115,27 @@ const Message = () => {
     },
     skip: !selectedUser?.id,
   });
+  const intervalRef = useRef<any>();
+
+  useEffect(() => {
+    if (selectedUser?.id) {
+      intervalRef.current = setInterval(() => {
+        refetchMessages();
+        // mark as read api call
+        markAsReadHandler();
+      }, 10000); // 10 seconds
+
+      return () => clearInterval(intervalRef.current);
+    }
+  }, [selectedUser, refetchMessages]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      refetch();
+    }, 10000);
+
+    return () => clearInterval(interval);
+  }, [refetch]);
 
   // Subscribe to new messages
   // useSubscription(CREATE_MESSAGE_SUBSCRIPTION, {
@@ -945,7 +968,7 @@ const Message = () => {
                         >
                           <div className="mt-0">
                             <div className="pt-2 ms-1 chat-container">
-                              {searchMessage?.length > 0 && (
+                              {/* {searchMessage?.length > 0 && (
                                 <div
                                   className=""
                                   style={{ marginTop: '0px !important' }}
@@ -1065,7 +1088,7 @@ const Message = () => {
                                     Mentioned PO
                                   </button>
                                 </div>
-                              )}
+                              )} */}
                               <div
                                 className={`${
                                   searchMessage?.length
@@ -1200,7 +1223,7 @@ const Message = () => {
                                                     message?.mentionedRFQs
                                                       ?.length > 0) && (
                                                     <div className="">
-                                                      <span className="mb-0 text-primary ms-5 font-size-10 fw-bold">
+                                                      <span className="mb-0 text-primary font-size-10 fw-bold">
                                                         Mentions -{' '}
                                                       </span>
                                                       {message?.mentionedPOs?.map(
@@ -1280,7 +1303,7 @@ const Message = () => {
                                                     message?.mentionedRFQs
                                                       ?.length > 0) && (
                                                     <div className="">
-                                                      <span className="mb-0 text-primary ms-5 font-size-10 fw-bold">
+                                                      <span className="mb-0 text-primary font-size-10 fw-bold">
                                                         Mentions -{' '}
                                                       </span>
 
@@ -1510,7 +1533,7 @@ const Message = () => {
                             {(mentionedPoList.length > 0 ||
                               mentionedRfqList?.length > 0) && (
                               <div className="mb-3">
-                                <span className="mb-0 text-black ms-5">
+                                <span className="mb-0 text-black ">
                                   Mentions -{' '}
                                 </span>
                                 {mentionedPoList?.map(

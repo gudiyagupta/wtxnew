@@ -86,7 +86,7 @@ const Carrier = () => {
         ) {
           return toast.error('Rate is not available for this carrier');
         }
-        const FInalResult = [result, { order_id: id }];
+        const FInalResult = [result, { order_id: id ,DeliveryDate:carrierData?.estimated_delivery_date}];
         console.log('finalresult', FInalResult);
         setLoading(false);
         window?.localStorage?.setItem(

@@ -74,7 +74,7 @@ function convertAmountToWords(amount: number): string {
     words += convertNumberToWords(cents) + (cents === 1 ? " cent" : " cents");
   }
 
-  words = capitalizeFirstLetters(words) + " only";
+  words = capitalizeFirstLetters(words);
 
   return words;
 }

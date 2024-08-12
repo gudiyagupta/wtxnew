@@ -120,7 +120,7 @@ const AcceptedRFQCard = (props: any) => {
           >
             {type === 'applied'  && (
               <div className="d-flex justify-content-end mt-sm-4">
-              {data?.isLoagistic !== true  &&  <button
+              {(!data?.isLoagistic || data?.isLoagistic === null) && (data?.canApplyForLogistic || data?.canApplyForLogistic === null) && <button
                   className="btn-internal-1"
                   style={{ marginRight: '10px' }}
                   onClick={onViewRaiseRFQ}

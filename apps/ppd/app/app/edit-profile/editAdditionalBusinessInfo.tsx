@@ -3,6 +3,7 @@ import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 import dropdown from '../../../assets/dropdown.png';
 
+const S3URL = 'https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/'
 const EditAdditionalBusinessInfo = (props: any) => {
   const {
     handleChange,
@@ -103,7 +104,6 @@ const EditAdditionalBusinessInfo = (props: any) => {
     if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
       const toastId = toast.loading('Uploading...');
       try {
-        const toastId = toast.loading('Uploading...');
         e.preventDefault();
         const file = e.target.files[0];
         const result: any = await Storage.put(
@@ -122,8 +122,9 @@ const EditAdditionalBusinessInfo = (props: any) => {
         temp.name = result.key;
         temp.type = file?.type.substring(0, file?.type.indexOf('/'));
         temp.url = ImageUrl;
-
+        
         newState.push(temp);
+        console.log("DATA",newState);
         setFieldValue(type, newState);
         toast.success('Uploaded');
       } catch (error) {
@@ -181,458 +182,13 @@ const EditAdditionalBusinessInfo = (props: any) => {
 
   return (
     <div>
-      <h3 className="info-title">Additional Business Information</h3>
-      <div className="mb-3">
-        <label className="form-label-custom" htmlFor="name">
-          <span className="form-label-custom">Type of Business</span>
-          <span className="form-label-required">*</span>
-        </label>
-        <input
-          type="text"
-          id="business_type"
-          className="form-control custom-input"
-          name="business_type"
-          onChange={handleChange}
-          value={values.business_type}
-        />
-        {errors.business_type &&
-          touched.business_type &&
-          errors.business_type && (
-            <p className="text-danger">{errors?.business_type}</p>
-          )}
-      </div>
-      <div className="mb-3">
-        <label className="form-label-custom" htmlFor="name">
-          <span className="form-label-custom">Type of Industry</span>
-          <span className="form-label-required">*</span>
-        </label>
-        <input
-          type="text"
-          id="industry_type"
-          className="form-control custom-input"
-          name="industry_type"
-          onChange={handleChange}
-          value={values.industry_type}
-        />
-        {errors.industry_type &&
-          touched.industry_type &&
-          errors.industry_type && (
-            <p className="text-danger">{errors?.industry_type}</p>
-          )}
-      </div>
-      <div className="mb-3">
-        <label className="form-label-custom" htmlFor="name">
-          <span className="form-label-custom">Business Email ID</span>
-          <span className="form-label-required">*</span>
-        </label>
-        <input
-          type="email"
-          id="business_email"
-          className="form-control custom-input"
-          name="business_email"
-          onChange={handleChange}
-          value={values.business_email}
-        />
-        {errors.business_email &&
-          touched.business_email &&
-          errors.business_email && (
-            <p className="text-danger">{errors?.business_email}</p>
-          )}
-      </div>
-      <div className="mb-3">
-        <label className="form-label-custom" htmlFor="name">
-          <span className="form-label-custom">Business Phone</span>
-          <span className="form-label-required">*</span>
-        </label>
-        <input
-          type="string"
-          id="business_phone"
-          className="form-control custom-input"
-          name="business_phone"
-          onChange={handleChange}
-          value={values.business_phone}
-        />
-        {errors.business_phone &&
-          touched.business_phone &&
-          errors.business_phone && (
-            <p className="text-danger">{errors?.business_phone}</p>
-          )}
-      </div>
-      <div className="mb-3">
-        <label className="form-label-custom" htmlFor="name">
-          <span className="form-label-custom">Company Website</span>
-        </label>
-        <input
-          type="text"
-          id="company_website"
-          className="form-control custom-input"
-          name="company_website"
-          onChange={handleChange}
-          value={values.company_website}
-        />
-        {errors.company_website &&
-          touched.company_website &&
-          errors.company_website && (
-            <p className="text-danger">{errors?.company_website}</p>
-          )}
-      </div>
-      <div className="mb-3">
-        <label className="form-label-custom" htmlFor="name">
-          <span className="form-label-custom">About Company</span>
-          <span className="form-label-required">*</span>
-        </label>
-        <input
-          type="text"
-          id="company_description"
-          className="form-control custom-input"
-          name="company_description"
-          onChange={handleChange}
-          value={values.company_description}
-        />
-        {errors.company_description &&
-          touched.company_description &&
-          errors.company_description && (
-            <p className="text-danger">{errors?.company_description}</p>
-          )}
-      </div>
-      {additionalDetails?.map((item: any, mainIndex: any) => (
-        <>
-          <div className="mb-3 position-relative">
-            <label className="form-label-custom" htmlFor="email">
-              <span className="form-label-custom">Additional Certificate</span>
-              <span className="form-label-required">*</span>
-              {mainIndex !== 0 && (
-                <i
-                  className="bi bi-trash-fill ms-auto text-danger cursor-pointer remove-image"
-                  // onClick={() => {
-                  //   // const updatedDetails = additionalDetails?.splice(mainIndex,1)
-                  //   setAdditionalDetails([
-                  //     ...additionalDetails.slice(0, mainIndex),
-                  //     ...additionalDetails.slice(mainIndex + 1),
-                  //   ]);
-                  // }}
-                ></i>
-              )}
-            </label>
-            <div className="custom-select-dropdown">
-              <select
-                className="form-control"
-                name="additional_certificate"
-                // onChange={(e: any) => {
-                //   const updatedDetails = additionalDetails.map(
-                //     (d: any, i: any) => {
-                //       if (i === mainIndex) {
-                //         return {
-                //           ...d,
-                //           additional_certificate: e.target.value,
-                //         };
-                //       } else return d;
-                //     }
-                //   );
-                //   setAdditionalDetails(updatedDetails);
-                // }}
-                // onBlur={handleBlur}
-                value={item.additional_certificate}
-              >
-                <option value="" disabled>
-                  Select
-                </option>
-                {certificateNames?.map((cert) => (
-                  <option key={cert} value={cert}>
-                    {cert}
-                  </option>
-                ))}
-              </select>
-              <img
-                src={dropdown.src}
-                className="dropdown-icon"
-                alt="dropdown"
-              />
-            </div>
-
-            <div className="mt-1">
-              {/* <label className="form-label-custom" htmlFor="name">
-                <span className="form-label-custom">Company Logo</span>
-              </label> */}
-              <input
-                name="image"
-                style={{ display: 'none' }}
-                className="form-control"
-                accept=".png, .jpg, .jpeg"
-                width={100}
-                type="file"
-                id="profile"
-                onChange={(e) => handleChangeProfile(e)}
-              />
-              <label
-                htmlFor="profile"
-                style={{
-                  height: 60,
-                  width: 60,
-                  borderRadius: '50%',
-                  boxShadow: '0px 4px 4px 0px #00000012',
-                  border: '1px solid #00000012',
-                  cursor: 'pointer',
-                }}
-                className="bg-white d-flex justify-content-center align-items-center"
-              >
-                <strong>
-                  <i className="fs-5 pe-1 bi bi-upload" />{' '}
-                </strong>
-              </label>
-              <label
-                htmlFor="profile"
-                style={{ cursor: 'pointer' }}
-                className="bg-white d-block w-100"
-              >
-                <p className="upload-text">Upload</p>
-              </label>{' '}
-              {values?.company_logo && (
-                <div className="pb-2">
-                  <img
-                    src={values?.company_logo}
-                    height={100}
-                    width={160}
-                    style={{
-                      cursor: 'pointer',
-                      objectFit: 'cover',
-                      borderRadius: 7,
-                    }}
-                    alt=""
-                    className="preview"
-                  />
-                </div>
-              )}
-            </div>
-            {!item.additional_certificate && isValid && (
-              <p className="text-danger">Please select any certificate</p>
-            )}
-          </div>
-          {item?.additional_certificate_document?.map(
-            (item1: any, index1: any) => (
-              <>
-                <div
-                  key={index1}
-                  className="d-flex gap-2 cursor-pointer flex-wrap"
-                >
-                  <input
-                    id={mainIndex + 'idxt'}
-                    type="file"
-                    // disabled={isLoading}
-                    style={{ display: 'none' }}
-                    accept="application/pdf,application/vnd.ms-excel"
-                    onChange={(e) => handleUploadDocx(e, mainIndex)}
-                  />
-                  {item1?.medias?.length < 3 && (
-                    <label
-                      htmlFor={mainIndex + 'idxt'}
-                      style={{
-                        height: 60,
-                        width: 60,
-                        borderRadius: '50%',
-                        boxShadow: '0px 4px 4px 0px #00000012',
-                        border: '1px solid #00000012',
-                        cursor: 'pointer',
-                      }}
-                      className="bg-white d-flex justify-content-center align-items-center"
-                    >
-                      <strong>
-                        <i className="fs-5 pe-1 bi bi-upload" />{' '}
-                      </strong>
-                    </label>
-                  )}
-                  {item1?.medias?.length < 3 && (
-                    <label
-                      htmlFor={mainIndex + 'idxt'}
-                      style={{ cursor: 'pointer' }}
-                      className="bg-white d-block w-100"
-                    >
-                      <p className="upload-text">Upload</p>
-                    </label>
-                  )}
-                  {item1?.medias?.map((media: any, i: any) => (
-                    <div key={i} className="mb-6">
-                      {media?.type === 'image' ? (
-                        <div className="position-relative ">
-                          <a href={media?.url} target="_blank">
-                            <img
-                              alt="docx"
-                              src={media?.url}
-                              height={100}
-                              width={100}
-                              style={{
-                                cursor: 'pointer',
-                                objectFit: 'cover',
-                                borderRadius: 7,
-                              }}
-                            />
-                          </a>
-                          <i
-                            className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"
-                            // onClick={() => {
-                            //   const temp = structuredClone(
-                            //     additionalDetails[mainIndex]
-                            //       .additional_certificate_document
-                            //   );
-                            //   temp[0].medias = temp[0]?.medias.filter(
-                            //     (item2: any) => item2.url !== media?.url
-                            //   );
-                            //   const updatedDetails = additionalDetails.map(
-                            //     (d: any, i: any) => {
-                            //       if (i === mainIndex) {
-                            //         return {
-                            //           ...d,
-                            //           additional_certificate_document: temp,
-                            //         };
-                            //       } else return d;
-                            //     }
-                            //   );
-                            //   setAdditionalDetails(updatedDetails);
-                            // }}
-                          ></i>
-                        </div>
-                      ) : (
-                        <div className="position-relative ">
-                          <a href={media?.url} target="_blank">
-                            <img
-                              alt="docx"
-                              src={
-                                'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                              }
-                              height={100}
-                              width={100}
-                              style={{
-                                cursor: 'pointer',
-                                objectFit: 'contain',
-                                borderRadius: 7,
-                              }}
-                            />
-                          </a>
-                          <i
-                            className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                            // onClick={() => {
-                            //   const temp = structuredClone(
-                            //     additionalDetails[mainIndex]
-                            //       .additional_certificate_document
-                            //   );
-                            //   temp[0].medias = temp[0]?.medias.filter(
-                            //     (item2: any) => item2.url !== media?.url
-                            //   );
-                            //   // setDocuments(temp)
-                            //   const updatedDetails = additionalDetails.map(
-                            //     (d: any, i: any) => {
-                            //       if (i === mainIndex) {
-                            //         return {
-                            //           ...d,
-                            //           additional_certificate_document: temp,
-                            //         };
-                            //       } else return d;
-                            //     }
-                            //   );
-                            //   setAdditionalDetails(updatedDetails);
-                            // }}
-                          ></i>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-                {!item1?.medias?.length && isValid && (
-                  <p className="text-danger">
-                    Please upload any additional certificate document
-                  </p>
-                )}
-              </>
-            )
-          )}
-          <div className="mb-3">
-            <label className="form-label-custom" htmlFor="name">
-              <span className="form-label-custom">Certificate Number</span>
-              <span className="form-label-required">*</span>
-            </label>
-            <input
-              type="text"
-              id="certificate_number"
-              className="form-control custom-input"
-              name="certificate_number"
-              // onChange={handleChange}
-              // onChange={(e: any) => {
-              //   const updatedDetails = additionalDetails.map(
-              //     (d: any, i: any) => {
-              //       if (i === mainIndex) {
-              //         return {
-              //           ...d,
-              //           certificate_number: e.target.value,
-              //         };
-              //       } else return d;
-              //     }
-              //   );
-              //   setAdditionalDetails(updatedDetails);
-              // }}
-              value={item.certificate_number}
-            />
-            {!item.certificate_number && isValid && (
-              <p className="text-danger">Certificate Number is required</p>
-            )}
-          </div>
-        </>
-      ))}
-      <h5 className="title-disclaimer mb-0">
+      
+      {/* <h5 className="title-disclaimer mb-0">
         Adding at least one additional certificate is required.
       </h5>
       <p className="upload-text1" onClick={addMoreCertificate}>
         Add more certificate
-      </p>
-      <div>
-        <label className="form-label-custom" htmlFor="name">
-          <span className="form-label-custom">Company Logo</span>
-        </label>
-        <input
-          name="image"
-          style={{ display: 'none' }}
-          className="form-control"
-          accept=".png, .jpg, .jpeg"
-          width={100}
-          type="file"
-          id="profile"
-          onChange={(e) => handleChangeProfile(e)}
-        />
-        <label
-          htmlFor="profile"
-          style={{
-            height: 60,
-            width: 60,
-            borderRadius: '50%',
-            boxShadow: '0px 4px 4px 0px #00000012',
-            border: '1px solid #00000012',
-            cursor: 'pointer',
-          }}
-          className="bg-white d-flex justify-content-center align-items-center"
-        >
-          <strong>
-            <i className="fs-5 pe-1 bi bi-upload" />{' '}
-          </strong>
-        </label>
-        <label
-          htmlFor="profile"
-          style={{ cursor: 'pointer' }}
-          className="bg-white d-block w-100"
-        >
-          <p className="upload-text">Upload</p>
-        </label>{' '}
-        {values?.company_logo && (
-          <div className="pb-2">
-            <img
-              src={values?.company_logo}
-              height={100}
-              width={160}
-              style={{ cursor: 'pointer', objectFit: 'cover', borderRadius: 7 }}
-              alt=""
-              className="preview"
-            />
-          </div>
-        )}
-      </div>
+      </p> */}
       <div className="form-group d-flex flex-wrap gap-2 mb-3">
         <label className="form-label-custom w-100" htmlFor="name">
           <span className="form-label-custom">Company Images/Videos</span>
@@ -673,7 +229,8 @@ const EditAdditionalBusinessInfo = (props: any) => {
         {values?.company_images_videos?.map((item: any, index: any) =>
           item?.type === 'video' ? (
             <a
-              href={item?.url}
+              href={item?.url?.startsWith('http') ?
+                item?.url : `${S3URL}${item?.url}`}
               target="_blank"
               className="d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark"
               key={index}
@@ -691,7 +248,8 @@ const EditAdditionalBusinessInfo = (props: any) => {
                   borderRadius: 7,
                 }}
               >
-                <source src={item?.url} type="video/mp4" />
+                <source src={item?.url?.startsWith('http') ?
+                item?.url : `${S3URL}${item?.url}`} type="video/mp4" />
               </video>
               <i
                 className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
@@ -704,10 +262,12 @@ const EditAdditionalBusinessInfo = (props: any) => {
           ) : (
             <div key={index} className="mx-2 position-relative ">
               <div className="d-flex gap-2">
-                <a href={item?.url} target="_blank">
+                <a href={item?.url?.startsWith('http') ?
+                item?.url : `${S3URL}${item?.url}`} target="_blank">
                   <img
                     alt="product_image"
-                    src={item?.url}
+                    src={item?.url?.startsWith('http') ?
+                      item?.url : `${S3URL}${item?.url}`}
                     height={100}
                     width={160}
                     style={{
@@ -774,7 +334,8 @@ const EditAdditionalBusinessInfo = (props: any) => {
         {values?.awards_recognition?.map((item: any, index: any) =>
           item?.type === 'video' ? (
             <a
-              href={item?.url}
+              href={item?.url?.startsWith('http') ?
+                item?.url : `${S3URL}${item?.url}`}
               target="_blank"
               className="d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark"
               key={index}
@@ -792,7 +353,8 @@ const EditAdditionalBusinessInfo = (props: any) => {
                   borderRadius: 7,
                 }}
               >
-                <source src={item?.url} type="video/mp4" />
+                <source src={item?.url?.startsWith('http') ?
+                item?.url : `${S3URL}${item?.url}`} type="video/mp4" />
               </video>
               <i
                 className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
@@ -805,10 +367,12 @@ const EditAdditionalBusinessInfo = (props: any) => {
           ) : (
             <div key={index} className="mx-2 position-relative ">
               <div className="d-flex gap-2">
-                <a href={item?.url} target="_blank">
+                <a href={item?.url?.startsWith('http') ?
+                item?.url : `${S3URL}${item?.url}`} target="_blank">
                   <img
                     alt="product_image"
-                    src={item?.url}
+                    src={item?.url?.startsWith('http') ?
+                      item?.url : `${S3URL}${item?.url}`}
                     height={100}
                     width={160}
                     style={{

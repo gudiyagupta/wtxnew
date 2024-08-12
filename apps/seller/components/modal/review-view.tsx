@@ -108,9 +108,8 @@ const ReviewView = (props: any) => {
                                           <div className="d-flex">
                                             <p>Rating </p>{' '}
                                             <Star
-                                              // rating={data?.rating || 0}
                                               rating={item?.rating}
-                                              maxRating={item?.rating}
+                                              maxRating={5}
                                             />
                                           </div>
                                         </div>

@@ -8,12 +8,14 @@ const useOrder = () => {
     'ready for pickup ppd': 'READY_FOR_PICKUP_PPD',
     delivered: 'DELIVERED',
     returned: 'RETURNED',
-    cancelled: 'CANCELLED'
+    cancelled: 'CANCELLED',
+    'payment initiated': 'PAYMENT_INITIATED',
+    'payment failed': 'PAYMENT_FAILED',
   };
 
   // filter value of dropdown to send in api
   const getfilterValue = (value: string) => {
-    return filterArr[value] || 'OPEN';
+    return filterArr[value] || 'N/A';
   };
   return { getfilterValue };
 };

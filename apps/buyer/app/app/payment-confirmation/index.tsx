@@ -27,7 +27,7 @@ const Carrier = () => {
       const extractedLabelData = storedLabelData
         ? JSON.parse(storedLabelData)
         : null;
-
+        console.log("extractedCarrierData",extractedCarrierData)
       setCarrierDataShipDetail(
         extractedCarrierData?.[0].shipment?.shipments?.[0]
       );
@@ -43,25 +43,27 @@ const Carrier = () => {
       setShipmentDetails(extractedShipmentDetails);
       handleAddLogistic(
         extractedCarrierData?.[1]?.order_id,
+        extractedCarrierData?.[1]?.DeliveryDate,
         extractedCarrierData?.[0]?.shipment?.shipments?.[0],
         extractedCarrierData?.[0].rates?.[0],
         extractedLabelData,
-        storePaymentId
+        storePaymentId,
+        extractedShipmentDetails
+
       );
     }
   }, []);
-  console.log('labelData', labelData);
-  console.log('shipmentDetails', shipmentDetails);
-  console.log('carrierDataRateDetail', carrierDataRateDetail);
   const handleNavigate = () => {
     window.location.href = `/app/orders`;
   };
   const handleAddLogistic = async (
     order_id: any,
+    delivertDate:any,
     logisticData: any,
     RateData: any,
     labelDataformat: any,
-    storePaymentId: any
+    storePaymentId: any,
+    extractedShipmentDetails:any
   ) => {
     try {
       setloading(true);
@@ -72,6 +74,7 @@ const Carrier = () => {
             carrierCode: RateData?.carrier_code,
             carrierId: logisticData?.carrier_id,
             chargeEvent: labelDataformat?.labels?.charge_event,
+            deliveryDate:delivertDate,
             displayScheme: labelDataformat?.labels?.display_scheme,
             insuranceCost: labelDataformat?.labels?.insurance_cost,
             isInternational: labelDataformat?.labels?.is_international,
@@ -83,7 +86,9 @@ const Carrier = () => {
             packages: [
               {
                 packageCode: logisticData?.packages?.[0]?.package_code,
-                packageId: Number(labelDataformat?.labels?.packages?.[0]?.package_id),
+                packageId: Number(
+                  labelDataformat?.labels?.packages?.[0]?.package_id
+                ),
                 sequence: labelDataformat?.labels?.packages?.[0]?.sequence,
                 trackingNumber:
                   labelDataformat?.labels?.packages?.[0]?.tracking_number,
@@ -95,6 +100,14 @@ const Carrier = () => {
             shipmentId: logisticData?.shipment_id,
             trackingLink: labelDataformat?.labels?.tracking_url,
             trackingNumber: labelDataformat?.labels?.tracking_number,
+          },
+          deliveryAddress: {
+            addressLine1: extractedShipmentDetails?.deliveryAddress?.addressLine1,
+            addressLine2: extractedShipmentDetails?.deliveryAddress?.addressLine2,
+            city: extractedShipmentDetails?.deliveryAddress?.city,
+            country: extractedShipmentDetails?.deliveryAddress?.country,
+            state:  extractedShipmentDetails?.deliveryAddress?.state,
+            zipCode:  extractedShipmentDetails?.deliveryAddress?.zipCode,
           },
         },
       });
@@ -147,7 +160,7 @@ const Carrier = () => {
                 </p>
                 <p>
                   <b>Scheduled Pickup Date: </b>{' '}
-                  {shipmentDetails?.pickupAddress?.pickupDate}
+                  {shipmentDetails?.pickupAddress?.ship_date}
                 </p>
                 <div className="row">
                   <div className="col-md-4 col-xs-12 ">

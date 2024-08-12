@@ -92,7 +92,7 @@ const EditBusinessInfo = (props: any) => {
       <h3 className="info-title">Business Information</h3>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
-          <span className="form-label-custom">USDA (FSA) Farm Number</span>
+          <span className="form-label-custom">Business Association Number</span>
           <span className="form-label-required">*</span>
         </label>
         <input
@@ -390,7 +390,7 @@ const EditBusinessInfo = (props: any) => {
               setFieldValue('gst_no', 'False');
             }}
             type="radio"
-            // checked={values?.gst_yes === 'True'}
+            checked={values?.gst_yes === 'True'}
             name="gst_yes"
             id="customRadio"
             value="True"
@@ -407,7 +407,7 @@ const EditBusinessInfo = (props: any) => {
               setFieldValue('gst_yes', 'False');
             }}
             type="radio"
-            // checked={values?.gst_no === 'True'}
+            checked={values?.gst_no === 'True'}
             name="gst_no"
             id="customRadio"
             value="True"
@@ -417,7 +417,7 @@ const EditBusinessInfo = (props: any) => {
           </label>
         </div>
       </div>
-      {/* {values?.gst_yes === 'True' && ( */}
+      {values?.gst_yes === 'True' && (
       <>
         <div className="mb-3">
           <label className="form-label-custom" htmlFor="name">
@@ -533,7 +533,7 @@ const EditBusinessInfo = (props: any) => {
           </div>
         </div>
       </>
-      {/* )} */}
+     )} 
     </div>
   );
 };

@@ -558,6 +558,12 @@
   color: #183b59;
 }
 
+.h100vh{
+  height: 100vh;
+}
+.h100px{
+  height: 100px;
+}
 .table > tbody > tr:nth-child(odd) > td,
 .table > tbody > tr:nth-child(odd) > th {
   background-color: #fafafa !important;
@@ -570,7 +576,9 @@
   letter-spacing: 0em;
   color: #1a96f0;
 }
-
+.link_button:hover{
+  color: #1a96f0;
+}
 .link_button_delete {
   font-size: 14px;
   font-weight: 400;
@@ -924,6 +932,18 @@
   height: 24px;
   bottom: -6px;
 }
+.notification-count {
+  position: absolute;
+  top: -10%;
+  right: -10%;
+  background-color: red;
+  color: #fff;
+  border-radius: 50%;
+  height: 19px;
+  width: 17px;
+  font-size: 8px;
+  font-weight: 700;
+}
 .message-dropdown-menu.show {
   display: block !important;
   margin: 20px 10px 0px 0px !important;
@@ -931,7 +951,7 @@
 .micIcon {
   position: absolute;
   right: -2px;
-  width: 24px;
+  width: 14px;
   height: 24px;
   bottom: 0px;
 }

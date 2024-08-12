@@ -10,9 +10,14 @@ import {
 import NoDataFound from '../../../components/no-data-found';
 import Loader from '../../../components/Loader';
 import { ProductCard1 } from '../../../components/cards/product-card-1';
+import { useEffect, useState } from 'react';
 
 export default function BrowsingHistory(props: any) {
   const router = useRouter();
+  const [RecommendSearch, setRecommendSearch] = useState('');
+  const [subcategorySearch, setSubcategorySearch] = useState('');
+  const [listData, setListData] = useState<any>([]);
+  const [RecommendlistData, setRecommendListData] = useState<any>([]);
 
   // Recommended products api call
   const { data, loading } = useQuery(GET_RECOMMENDED_PRODUCTS);
@@ -20,6 +25,47 @@ export default function BrowsingHistory(props: any) {
 
   // Browsing history api call
   const { data: getRecentlyViewedProducts } = useQuery(BROWSING_HISTORY);
+  useEffect(() => {
+    if (getRecentlyViewedProducts) {
+      if (subcategorySearch === '') {
+        setListData(
+          getRecentlyViewedProducts?.getRecentlyViewedProducts?.items
+        );
+      } else {
+        const filteredData =
+          getRecentlyViewedProducts?.getRecentlyViewedProducts?.items?.filter(
+            (product: any) => {
+              const searchTerm = subcategorySearch.toLowerCase();
+
+              const matchesName = product.name
+                .toLowerCase()
+                .includes(searchTerm);
+
+              return matchesName;
+            }
+          );
+        setListData(filteredData);
+      }
+    }
+  }, [subcategorySearch, getRecentlyViewedProducts]);
+  useEffect(() => {
+    if (data) {
+      if (RecommendSearch === '') {
+        setRecommendListData(data?.getRecommendedProducts?.items);
+      } else {
+        const filteredData = data?.getRecommendedProducts?.items?.filter(
+          (product: any) => {
+            const searchTerm = RecommendSearch.toLowerCase();
+
+            const matchesName = product.name.toLowerCase().includes(searchTerm);
+
+            return matchesName;
+          }
+        );
+        setRecommendListData(filteredData);
+      }
+    }
+  }, [RecommendSearch, data]);
 
   return (
     <>
@@ -51,21 +97,25 @@ export default function BrowsingHistory(props: any) {
                     type="search"
                     placeholder="Search"
                     aria-label="Search"
+                    value={subcategorySearch}
+                    onChange={(e) => setSubcategorySearch(e.target.value)}
                     // onChange={handleOnChange}
                   />
                 </form>
               </div>
             </div>
-            <p className="m-0 p-0 ms-2 d-block mt-1">Browsing history in the last three months</p>
+            <p className="m-0 p-0 ms-2 d-block mt-1">
+              Browsing history in the last three months
+            </p>
           </div>
         </div>
-        {getRecentlyViewedProducts?.getRecentlyViewedProducts?.items?.length ? (
+        {listData?.length > 0 ? (
           <div className="container mt-0 p-3 m-0 w-100 mb-5 max-width-none">
             <div className="row p-0">
-              {getRecentlyViewedProducts?.getRecentlyViewedProducts?.items?.map((item: any) => {
+              {listData?.map((item: any) => {
                 return (
                   <ProductCard1
-                  subCategory={true}
+                    subCategory={true}
                     key={item.key}
                     item={item}
                     limit={5}
@@ -102,6 +152,9 @@ export default function BrowsingHistory(props: any) {
                     type="search"
                     placeholder="Search"
                     aria-label="Search"
+                    value={RecommendSearch}
+                    onChange={(e) => setRecommendSearch(e.target.value)}
+
                     // onChange={handleOnChange}
                   />
                 </form>
@@ -109,13 +162,13 @@ export default function BrowsingHistory(props: any) {
             </div>
           </div>
         </div>
-        {listTopRankings?.length ? (
+        {RecommendlistData?.length > 0 ? (
           <div className="container mt-0 p-3 m-0 w-100 mb-5 max-width-none">
             <div className="row p-0">
-              {listTopRankings?.map((item: any) => {
+              {RecommendlistData?.map((item: any) => {
                 return (
                   <ProductCard1
-                  subCategory={true}
+                    subCategory={true}
                     key={item.key}
                     item={item}
                     limit={5}

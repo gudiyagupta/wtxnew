@@ -9,6 +9,7 @@ import { Spinner } from '@wtx/shared/ui';
 import RFQCard from '../../../components/cards/rfq-card-1';
 import ViewDetailsModal from '../../../components/modal/view-detail-modal';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
+import { formatDecimalPrice } from './accepted-action-needed';
 
 const CancelledRFQ = (props: any) => {
   const router = useRouter();
@@ -85,9 +86,8 @@ const CancelledRFQ = (props: any) => {
                     },
                     {
                       key: 'Overall Estimated Amount: ',
-                      value: Math.round(
-                        item?.productUnitPrice * item?.quantity
-                      ),
+                      value:      formatDecimalPrice(item?.productUnitPrice * item?.quantity),
+                    
                       index: 1,
                     },
                   ],
@@ -174,9 +174,11 @@ const CancelledRFQ = (props: any) => {
                     },
                     {
                       key: 'Overall Estimated Amount: ',
-                      value: Math.round(
-                        item?.productUnitPrice * item?.quantity
-                      ),
+                      value:
+                      formatDecimalPrice(item?.productUnitPrice * item?.quantity)
+                    
+                    ,
+                     
                       index: 1,
                     },
                   ],

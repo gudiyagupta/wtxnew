@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import ReactCountryFlag from 'react-country-flag';
 import 'primeicons/primeicons.css';
 import arrowDown from '../../../assets/arrow-down.png';
@@ -16,17 +16,19 @@ import { Spinner } from '@wtx/shared/ui';
 const SearchPage = (props: any) => {
   const { params } = props;
   const { id } = params;
+  const NewId = id?.replace(/%20/g, ' ');
   const [loading, setLoading] = useState<boolean>(false);
   const [ProductListData, setProductListData] = useState<any>([]);
   const [min, setMin] = useState<any>('');
   const [max, setMax] = useState<any>('');
+  const [lastKey, setLastKey] = useState<string | null>(null);
   const [quantity, setQuantity] = useState<any>('');
   const [countrySearch, SetCountrySearch] = useState('');
-  const [unit, setUnit] = useState<any>('');
+  const [resetClick, setresetClick] = useState<boolean>(true);
+  const [unit, setUnit] = useState<any>('tons');
   const [ListProducts] = useLazyQuery(SEARCH_PRODUCT_LIST_DATA);
   const [expand, setExpand] = useState(true);
-  const [ImageArrayData, setImageArray] = useState<any>([]);
-  const [searchValue, setSearchValue] = useState(id);
+  const [searchValue, setSearchValue] = useState<any>(NewId);
   const [CountryData, setCountryData] = useState<any>('');
   const [filterValue, setFilterValue] = useState<any>({
     search: searchValue,
@@ -35,7 +37,6 @@ const SearchPage = (props: any) => {
     minMax: undefined,
     sellerCountry: [],
   });
-
   const countryArray = [
     { name: 'United States', countryCode: 'US', value: 'us' },
     { name: 'Austrailia', countryCode: 'AU', value: 'au' },
@@ -52,13 +53,13 @@ const SearchPage = (props: any) => {
     { name: 'Egypt', countryCode: 'EG', value: 'eg' },
     { name: 'India', countryCode: 'IN', value: 'in' },
   ];
-
-  const getProductList = async () => {
+  const getProductList = async (isLoadMore: any = false) => {
     setLoading(true);
     try {
       const { data } = await ListProducts({
         variables: {
-          input: filterValue,
+          input: { ...filterValue, lastKey: isLoadMore ? lastKey : null },
+          // input: filterValue,
         },
       });
 
@@ -73,23 +74,16 @@ const SearchPage = (props: any) => {
             rating: item?.rating,
             country: item?.country,
             Id: item?.id,
+            thumbnailImageSrc: item?.image,
+            itemImageSrc: item?.images,
           };
         });
-        const ImageList = data?.listProducts?.items
-          ?.slice(0, 5)
-          ?.map((item: any) => {
-            return {
-              thumbnailImageSrc: item?.image,
-              itemImageSrc: item?.image,
+        setProductListData((prevData: any) =>
+          isLoadMore ? [...prevData, ...list] : list
+        );
+        setLastKey(data?.listProducts?.lastKey || null);
+        // setProductListData(list);
 
-              alt: 'image',
-              title: item?.name,
-            };
-          });
-
-        // setCountryData(ProdutCountryCode)
-        setProductListData(list);
-        setImageArray(ImageList);
         setLoading(false);
       } else {
         // toast.error(data?.ListProducts?.message);
@@ -101,9 +95,24 @@ const SearchPage = (props: any) => {
       setLoading(false);
     }
   };
+  const handleScroll = useCallback(() => {
+    const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
+
+    // Check if the user has scrolled to the bottom (or near the bottom)
+    if (scrollTop + clientHeight >= scrollHeight - 10 && lastKey && !loading) {
+      console.log('Reached bottom, loading more items...');
+      getProductList(true); // Load more products if lastKey exists
+    }
+  }, [loading, lastKey]);
+
+  useEffect(() => {
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [handleScroll]);
+
   useEffect(() => {
     getProductList();
-  }, [searchValue]);
+  }, [searchValue, resetClick]);
   useEffect(() => {
     if (countrySearch === '') {
       setCountryData(countryArray);
@@ -349,11 +358,9 @@ const SearchPage = (props: any) => {
                       setUnit(unitdata);
                     }}
                   >
-                    <option selected>Unit</option>
-
-                    <option value="kilograms">KG</option>
                     <option value="tons">Tons</option>
-                    <option value="meters">Metre</option>
+                    <option value="kilograms">Kilogram</option>
+                    <option value="meters">Meters</option>
                     <option value="units">Units</option>
                   </select>
                 </div>
@@ -415,11 +422,15 @@ const SearchPage = (props: any) => {
                             <input
                               className="form-check-input"
                               type="checkbox"
+                              checked={filterValue?.sellerCountry?.includes(
+                                country?.name
+                              )}
                               id={country?.value}
                               name={`${country?.name}`.toLowerCase()}
                               onChange={(e) => {
                                 const isChecked = e.target.checked;
                                 const countryName = country?.name;
+                                // setIsChecked(e.target.checked)
 
                                 // Create a new array with the updated values
                                 const updatedSellerCountry = isChecked
@@ -463,14 +474,20 @@ const SearchPage = (props: any) => {
           </div>
 
           <div className="d-flex mb-6 mt-10">
-            <button className="btn-filled" onClick={getProductList}>
+            <button
+              className="btn-filled"
+              onClick={() => {
+                getProductList(false);
+                // setLastKey(null);
+              }}
+            >
               Apply
             </button>
             <button
               className="btn-contained ms-2"
               onClick={() => {
                 setFilterValue({
-                  search: '',
+                  search: searchValue,
                   minRating: undefined,
                   minOrder: undefined,
                   minMax: undefined,
@@ -479,8 +496,10 @@ const SearchPage = (props: any) => {
                 setQuantity('');
                 setMax('');
                 setMin('');
-                setUnit('');
+                setUnit('tons');
                 SetCountrySearch('');
+                setLastKey(null);
+                setresetClick(!resetClick);
               }}
             >
               Reset
@@ -504,7 +523,14 @@ const SearchPage = (props: any) => {
                           ...filterValue,
                           search: e.target.value,
                         });
+                        localStorage.setItem('searchValue', e.target.value);
                         setSearchValue(e.target.value);
+                        setLastKey(null);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                        }
                       }}
                     />
                   </form>
@@ -520,7 +546,7 @@ const SearchPage = (props: any) => {
                     key={index}
                     items={items}
                     unique={index}
-                    ImageArray={ImageArrayData}
+                    // ImageArray={ImageArrayData}
                     countryArray={countryArray}
                   />
                 ))}

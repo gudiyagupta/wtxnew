@@ -11,7 +11,8 @@ import { SIGNUP_USER, SEND_OTP } from '../../../graphql/mutation/auth';
 import toast from 'react-hot-toast';
 import countriesList from '../../../data/countries.json';
 // Static imports
-import PhoneInput from 'react-phone-number-input/input';
+// import PhoneInput from 'react-phone-number-input/input';
+import PhoneInput from 'react-phone-number-input';
 import ForgotPassword from '../../../components/modal/forgot-password';
 import NewPhoneNumber from '../../../components/modal/new-phone-number';
 import SecondStep from './secondStep';
@@ -45,6 +46,7 @@ const EditProfileControl = () => {
     data: userData,
     loading: userLoading,
     error: userError,
+    refetch
   } = useQuery(GET_USER_DATA, {
     variables: {
       getUserId: userId,
@@ -71,7 +73,7 @@ const EditProfileControl = () => {
         password: '',
       });
     }
-  }, [userData]);
+  }, [userData?.getUser?.data]);
 
   const [showVerification, setShowVerification] = useState(false);
   const [options, setOptions] = useState([
@@ -203,7 +205,7 @@ const EditProfileControl = () => {
                       : 'title-second-completed'
                   } md-step-title`}
                 >
-                  Professional Details
+                  Media Files
                 </div>
 
                 <div className="md-step-bar-left"></div>
@@ -246,12 +248,15 @@ const EditProfileControl = () => {
                             <select
                               className="form-control"
                               name="country"
-                              onChange={handleChange}
+                              onChange={(e)=>{handleChange(e);setInitialValues((prev)=>({
+                                ...prev,
+                                country:e.target.value
+                              }))}}
                               value={values.country}
                             >
                               <option value="">Select</option>
                               {countriesList?.map((country) => (
-                                <option key={country.code} value={country.code}>
+                                <option key={country.code} value={country.name}>
                                   {country.name}
                                 </option>
                               ))}
@@ -280,7 +285,10 @@ const EditProfileControl = () => {
                               id="name"
                               className="form-control custom-input"
                               name="name"
-                              onChange={handleChange}
+                              onChange={(e)=>{handleChange(e);setInitialValues((prev)=>({
+                                ...prev,
+                                name:e.target.value
+                              }))}}
                               value={values.name}
                             />
                           </div>
@@ -299,6 +307,7 @@ const EditProfileControl = () => {
                             className="form-control custom-input"
                             name="email"
                             onChange={handleChange}
+                            disabled
                             value={values.email}
                           />
                           {errors.email && touched.email && errors.email && (
@@ -317,18 +326,14 @@ const EditProfileControl = () => {
                               <span className="form-label-required">*</span>
                             </label>
                             <PhoneInput
-                              className="form-control custom-input"
-                              id="mobileNumber"
-                              inputProps={{
-                                name: 'phone',
-                                required: false,
-                                autoFocus: false,
-                              }}
                               name="mobileNumber"
                               defaultCountry="US"
                               placeholder="Eg. 9999065439"
                               value={values.mobileNumber}
-                              onChange={(e) => setFieldValue('mobileNumber', e)}
+                              onChange={(e)=>{setFieldValue('mobileNumber', e);setInitialValues((prev:any)=>({
+                                ...prev,
+                                mobileNumber:e
+                              }))}}
                             />
                             {errors.mobileNumber &&
                               touched.mobileNumber &&
@@ -340,16 +345,16 @@ const EditProfileControl = () => {
                           </div>
                         </div>
 
-                        <p
+                        {/* <p
                           className="forgot-navigation"
                           onClick={() => setUpdatePhoneOpen(true)}
                         >
                           <a href="#" className="label">
                             Update Phone Number{' '}
                           </a>{' '}
-                        </p>
+                        </p> */}
 
-                        <div className="mb-3">
+                        {/* <div className="mb-3">
                           <label className="form-label-custom" htmlFor="email">
                             <span className="form-label-custom">Password</span>
                           </label>
@@ -384,14 +389,14 @@ const EditProfileControl = () => {
                                 {errors?.password}
                               </p>
                             )}
-                        </div>
+                        </div> */}
                         <div className="text-right forgot-navigation">
                           <p
                             className="forgot-navigation"
                             onClick={() => setForgotPasswordOpen(true)}
                           >
                             <a href="#" className="label">
-                              Forgot Password?{' '}
+                              Update Password{' '}
                             </a>{' '}
                           </p>
                         </div>
@@ -433,7 +438,7 @@ const EditProfileControl = () => {
                 )}
               </>
             ) : page === 2 ? (
-              <SecondStep data={userData?.getUser?.data} />
+              <SecondStep data={userData?.getUser?.data} initialValues={initialValues} refetch={refetch}/>
             ) : (
               ''
             )}

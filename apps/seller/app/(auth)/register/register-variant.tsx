@@ -12,7 +12,6 @@ import countriesList from '../../../data/countries.json';
 import { auth, provider, appleProvider} from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
 import toast from 'react-hot-toast';
-import ReactSliderVerify from 'react-slider-verify';
 import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import 'react-slider-verify/dist/index.css';
 
@@ -89,12 +88,10 @@ useEffect(() => {
   const backToSignup = () => {
     setShowVerification(false);
   };
-  // console.log('ii', initialValues);
-
+  
+  // function to redirect once otp is verified
   const successHandler = () => {
-    // setShowVerification(false);
-    // setInitialValues({ ...initialValues, isMobileVerified: true });
-    router.push('/login');
+    router.push('/onboarding');
   };
 
   const showOtpModal = async(values:any) => {
@@ -404,7 +401,7 @@ useEffect(() => {
                       // onBlur={handleBlur}
                     />
                     <label
-                      className="form-check-label ps-3"
+                      className="form-check-label"
                       htmlFor="flexCheckDefault"
                     >
                       <p className="checkbox-label1 m-0">

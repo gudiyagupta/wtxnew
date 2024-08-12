@@ -27,6 +27,7 @@ import {
   MARK_READ,
 } from '../../../../../../.././graphql/mutation';
 import MovingCard from 'apps/buyer/app/(todo)/nft-minting/page';
+import { formatDecimalPrice } from '../../../../accepted-action-needed';
 
 type Props = {
   params: { id: string };
@@ -45,9 +46,12 @@ export default function Id({ params }: Props) {
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
   const [isComponentVisible, setIsComponentVisible] = useState(false);
+  const [PoIDData,setPoIdData]=useState("")
   const [isCardMove, setCardMove] = useState(true);
   const [showNFTCard, setShowNFTCard] = useState(false);
   let toastId: any;
+  const [countdown, setCountdown] = useState(0);
+  const [showRedirectButton, setShowRedirectButton] = useState(false);
 
   const RfqId: any = params?.id;
   const [acceptRFQ] = useMutation(ACCEPT_RFQ);
@@ -187,7 +191,7 @@ export default function Id({ params }: Props) {
       else openPlaid();
     }
   };
-
+console.log("OngoingInviteDetail",OngoingInviteDetail)
   // Create accept Rfq  api call
   const acceptRFQHandler = async (paymentId: any) => {
     setLoading(true);
@@ -202,22 +206,29 @@ export default function Id({ params }: Props) {
           },
         },
       });
+
       if (data?.acceptRFQ?.success) {
+        setLoading(false);
+        setPoIdData(data?.acceptRFQ?.data?.sellerPoId)
+        setShowRedirectButton(true);
+        setIsComponentVisible(true);
         setCardMove(false);
         setShowNFTCard(true);
-        setTimeout(() => {
-          setShow(true);
-          toast.success(data?.acceptRFQ?.message);
-          setIsComponentVisible(false);
-          window.location.href = '/app/rfq';
-          refetchBankList();
-          setAcceptOpen(false);
-        }, 5000);
+        setCountdown(5);
+        toast.success(data?.acceptRFQ?.message);
+
+        localStorage.setItem(
+          'raise-rfq-details',
+          JSON.stringify(data?.acceptRFQ?.data)
+        );
+        refetchBankList();
+
+        setAcceptOpen(false);
       } else {
         toast.error(data?.acceptRFQ?.message);
         setIsComponentVisible(false);
+        setLoading(false);
       }
-      setLoading(false);
     } catch (err: any) {
       console.log(err);
       toast.error(err.message);
@@ -226,6 +237,13 @@ export default function Id({ params }: Props) {
     toast.dismiss(toastId);
     setTranferLoader(false);
   };
+
+  const redirectToRFQ = () => {
+    
+    router.push(`/app/rfq/raise-rfq`);
+    setShowRedirectButton(false);
+  };
+
   const MarkQuoteUnread = async (QuoteDataId: any) => {
     try {
       const { data } = await markQuoteUnread({
@@ -427,8 +445,7 @@ export default function Id({ params }: Props) {
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
-                            ${' '}
-                            {Math.round(
+                            {formatDecimalPrice(
                               OngoingInviteDetail?.productUnitPrice *
                                 OngoingInviteDetail?.quantity
                             ) || 'N/A'}
@@ -483,8 +500,10 @@ export default function Id({ params }: Props) {
           </div>
           <Formik
             initialValues={{
-              product_quote_price: QuoteDetail?.productQuotePrice || 'N/A',
-              overall_invoice_amount: QuoteDetail?.overallPrice || 'N/A',
+              product_quote_price:
+                formatDecimalPrice(QuoteDetail?.productQuotePrice) || 'N/A',
+              overall_invoice_amount:
+                formatDecimalPrice(QuoteDetail?.overallPrice) || 'N/A',
               estimated_preparation_time:
                 QuoteDetail?.estimateTime?.[0] || 'N/A',
               street: QuoteDetail?.pickUpAddress?.addressLine1 || 'N/A',
@@ -726,7 +745,8 @@ export default function Id({ params }: Props) {
                                     disabled
                                   >
                                     <option value={item?.measurementUnit}>
-                                      {item?.measurementUnit || 'N/A'}
+                                      {item?.measurementUnit?.toUpperCase() ||
+                                        'N/A'}
                                     </option>
                                   </select>
 
@@ -768,7 +788,7 @@ export default function Id({ params }: Props) {
                                     disabled
                                   >
                                     <option value={item?.unit}>
-                                      {item?.unit || 'N/A'}
+                                      {item?.unit?.toUpperCase() || 'N/A'}
                                     </option>
                                   </select>
                                   <img
@@ -887,9 +907,14 @@ export default function Id({ params }: Props) {
       </Spinner>
       {isComponentVisible && (
         <MovingCard
+        PoIDData={PoIDData}
           OngoingInviteDetail={OngoingInviteDetail}
           isCardMove={isCardMove}
+          countdown={countdown}
+          showRedirectButton={showRedirectButton}
+          redirectToRFQ={redirectToRFQ}
           showNFTCard={showNFTCard}
+          setCountdown={setCountdown}
         />
       )}
     </>

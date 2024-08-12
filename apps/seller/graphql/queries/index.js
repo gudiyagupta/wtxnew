@@ -150,3 +150,23 @@ query SearchMessages($chatId: String!) {
   }
 }
 `
+
+// get unread count of messages
+export const GET_MSG_UNREAD_COUNT = gql`
+query UnreadCount {
+  unreadCount {
+    message
+    success
+    total
+  }
+}
+`
+
+// delete user device
+export const LOGOUTFCMTOEKN = gql`
+mutation DeleteUserDevice($deleteUserDeviceId: String!) {
+  deleteUserDevice(id: $deleteUserDeviceId) {
+    success
+    message
+  }
+}`

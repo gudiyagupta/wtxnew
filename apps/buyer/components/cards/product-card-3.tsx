@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import ReactCountryFlag from 'react-country-flag';
 import Star from '../star/star';
 import { Galleria } from 'primereact/galleria';
@@ -6,54 +6,53 @@ import { useRouter } from 'next/navigation';
 
 const ProductCard3 = (props: any) => {
   const router = useRouter();
-  const itemTemplate = (item: any) => {
-    return (
-      <img
-        src={item?.itemImageSrc}
-        alt={item?.alt}
-        style={{
-          width: '160px',
-          height: '160px',
-          display: 'block',
-          borderRadius: 10,
-        }}
-      />
-    );
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [galleryImages, setGalleryImages] = useState([]);
+  const ImgArray = props?.items?.itemImageSrc?.map((item: any) => {
+    return item?.url;
+  });
+  const images =
+    ImgArray?.length > 0 ? ImgArray : [props?.items?.thumbnailImageSrc];
+  const onItemChange = (event: any) => {
+    setCurrentIndex(event.index);
   };
   const CountryCode = props?.countryArray?.filter(
     (item: any) => item?.name === props?.items?.country
   );
-  console.log('CountryCode', CountryCode);
 
   const thumbnailTemplate = (item: any) => {
     return (
       <img
-        src={item?.thumbnailImageSrc}
-        alt={item?.alt}
+        src={item}
+        alt="thumbnail"
         style={{ display: 'block', width: '160px', height: '160px' }}
       />
     );
   };
+  // useEffect(() => {
+  
+  //     setGalleryImages(images);
+    
+  // }, [images]);
   return (
     <div className="col cursor-pointer" key={props?.unique}>
       <div className="card">
         <Galleria
-          value={props?.ImageArray}
+          value={images}
           className="card-product-img p-0"
           circular
           showItemNavigators
           showIndicators
           showThumbnails={false}
-          item={itemTemplate}
-          thumbnail={thumbnailTemplate}
+          item={thumbnailTemplate}
           showItemNavigatorsOnHover
+          onItemChange={onItemChange}
+          activeIndex={currentIndex}
         />
 
         <div className="card-body mt-2">
           <p
-            onClick={() =>
-              router.push('/product/f914a625-ae31-4006-935c-bf6109e07ef6')
-            }
+            onClick={() => router.push(`/product/${props?.items?.Id}`)}
             className="w-100 multiline-truncate text-left text-title-card"
           >
             {props?.items?.title ? props?.items?.title : ''}
@@ -64,9 +63,7 @@ const ProductCard3 = (props: any) => {
               onClick={() => router.push(`/product/${props?.items?.Id}`)}
             >
               Price:{' '}
-              <span className="text-strike-through">
-                {props?.items?.price}
-              </span>
+              <span className="text-strike-through">{props?.items?.price}</span>
               <span className="ms-2 fw-bold">{props?.items?.discount}</span>
             </p>
           ) : (

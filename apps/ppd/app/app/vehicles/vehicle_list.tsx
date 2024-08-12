@@ -1,13 +1,13 @@
 'use client';
 import React, { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card';
 import moment from 'moment';
 
 const VehiclesList = (props: any) => {
   const router = useRouter();
   const apiData = props?.data?.getAllVehiclesList?.data;
-
+const {id} =useParams()
   const newArray: {
     title: string;
     title_value: string;
@@ -39,11 +39,11 @@ const VehiclesList = (props: any) => {
       items: [
         {
           key: 'Added Date',
-          value: `${moment(item?.createdAt).format('DD/MM/YYYY')}`,
+          value: `${moment(item?.createdAt).format('MM/DD/YYYY')}`,
         },
       ],
       type: `${
-        item?.assignedDriverId === '' || item?.assignedDriverId === null
+        item?.status === 'InActive' ? 'InActive' : item?.assignedDriverId === '' || item?.assignedDriverId === null
           ? 'Free'
           : 'Assigned'
       }`,
@@ -68,7 +68,14 @@ const VehiclesList = (props: any) => {
             {newArray?.map((item: any, index: number) => (
               <RFQCard
                 data={item}
-                onDiscontinue={() => props.setOpen(true)}
+                onDiscontinue={() => props.setOpen({
+                  open: true,
+                  title: item?.type === 'InActive' ? 'Continue Vehicle' : 'Discontinue Vehicle',
+                  msg: `Are you sure you want to ${item?.type === 'InActive' ? 'continue' : 'discontinue'} this vehicle?`,
+                  type: item?.type === 'InActive' ? 'continue' : 'discontinue',
+                  id:item?.id,
+                  status:item?.type,
+                })}
                 type="vehicle_list"
                 key={index}
                 onView={() => router.push(`/app/vehicle-details/${item.id}`)}

@@ -94,7 +94,7 @@ const RFDMessageModal = (props: any) => {
                       <div className="d-flex flex-column prod-detail1 position-relative h-100">
                         <p className="mb-2">
                           <span className="tit-1">
-                            {item.title ? item.title : 'RFQ ID: '}
+                            {item.title ? item.title : 'PO ID: '}
                           </span>
                           <span
                             className={`tit-2 ${
@@ -119,7 +119,7 @@ const RFDMessageModal = (props: any) => {
                       </div>
                       <div className="justify-content-end align-items-center">
                         <input
-                          className="form-check-input custom-check"
+                          className="form-check-input"
                           type="checkbox"
                           value=""
                           checked={

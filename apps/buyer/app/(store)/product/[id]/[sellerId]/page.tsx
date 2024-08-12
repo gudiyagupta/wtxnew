@@ -23,6 +23,7 @@ export default function Id(props: Props) {
   });
 
   const product = data?.getFarmSeller?.data;
+  console.log('product', product);
 
   useEffect(() => {
     if (loading) {
@@ -75,7 +76,13 @@ export default function Id(props: Props) {
                           />
                         )}
                       </div>
-                      <p className="mb-0 lead"> {product?.seller?.additionalBusinessInformation?.aboutCompany} </p>
+                      <p className="mb-0 lead">
+                        {' '}
+                        {
+                          product?.seller?.additionalBusinessInformation
+                            ?.aboutCompany
+                        }{' '}
+                      </p>
                       <div className="row mt-3">
                         <div className="col-lg-5">
                           <p className="mb-0 lead">
@@ -140,55 +147,29 @@ export default function Id(props: Props) {
                   </div>
                 </div>
                 <div className="row mt-n8">
-                  {product?.seller?.registrationInformation?.street && (
+                  {product?.seller?.registrationInformation?.country && (
                     <div className="col-lg-6">
                       <div className="card p-6 card-product">
                         <div className="">
                           <h2 className="mb-1 h5">Business Address: </h2>
-                          {/* Todo: Uncomment later */}
-                          {/* <p className="mb-0 lead">
-                            {' '}
-                            Country:{' '}
-                            {product?.seller?.address?.country ||
-                              'United States of America'}{' '}
-                          </p> */}
-                          <p className="mb-0 lead">
-                            {' '}
-                            {/* Address1:{' '} */}
-                            {product?.seller?.registrationInformation?.street ||
-                              'Suite 773 148'}{' '}
-                          </p>
-                          {/* {product?.seller?.address?.address_line2 === null ? (
-                            ''
-                          ) : (
-                            <p className="mb-0 lead">
-                              {' '}
-                              Address2:{' '}
-                              {product?.seller?.address?.address_line2 ||
-                                'Lanie Field'}{' '}
-                            </p>
-                          )}
-                          <p className="mb-0 lead">
-                            {' '}
-                            City:{' '}
-                            {product?.seller?.address?.city || 'Dulceberg'}{' '}
-                          </p>
-                          <p className="mb-0 lead">
-                            {' '}
-                            State: {product?.seller?.address?.state ||
-                              'ND'}{' '}
-                          </p> */}
-                          {/* <p className="mb-0 lead">
-                      {' '}
-                      label: {product?.seller?.address?.label}{' '}
-                    </p> */}
-                          {/* <p className="mb-0 lead">
-                            {' '}
-                            Pin Code:{' '}
-                            {product?.seller?.address?.postal_code ||
-                              '93073'}{' '}
-                          </p> */}
                         </div>
+                        <p>
+                          {` ${
+                            product?.seller?.registrationInformation?.street ??
+                            ''
+                          } , ${
+                            product?.seller?.registrationInformation?.city ?? ''
+                          }, ${
+                            product?.seller?.registrationInformation?.state ??
+                            ''
+                          }, ${
+                            product?.seller?.registrationInformation?.country ??
+                            ''
+                          },  ${
+                            product?.seller?.registrationInformation?.zipcode ??
+                            ''
+                          }`}
+                        </p>
                       </div>
                     </div>
                   )}

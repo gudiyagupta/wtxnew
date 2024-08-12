@@ -19,7 +19,7 @@
     "aws-amplify": "^5.3.11",
     "chart.js": "^4.4.2",
     "codemirror": "^5.65.16",
-    "firebase": "^10.9.0",
+    "firebase": "^10.12.4",
     "formik": "^2.4.5",
     "framer-motion": "^11.2.13",
     "graphql-ws": "^5.16.0",

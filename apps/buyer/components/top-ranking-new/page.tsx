@@ -7,8 +7,11 @@ import { useState } from 'react';
 import ProductCard2 from '../cards/product-card-2';
 
 export default function TopRanking(props: any) {
-  const { data: listTopRankings, loading } = useQuery(TopRankings);
-
+  const { data: listTopRankings, loading } = useQuery(TopRankings, {
+    variables: {
+      isCallFromHome: true,
+    },
+  });
   return (
     <>
       {loading ? (

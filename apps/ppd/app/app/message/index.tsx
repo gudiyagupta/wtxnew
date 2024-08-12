@@ -30,6 +30,7 @@ import {
   CLEAR_CHAT,
   MUTE_CHAT,
   DELETE_CHAT,
+  MARK_AS_READ_MESSAGE,
 } from '../../../graphql/mutation/query/index';
 // import {
 //   CREATE_MESSAGE_SUBSCRIPTION,
@@ -51,6 +52,7 @@ const Message = () => {
   const searchRef = useRef<any>(null);
   const chatContainerRef = useRef<any>(null);
   const router = useRouter();
+  const intervalRef = useRef<any>();
 
   // States
   const [messageId, setMessageId] = useState('');
@@ -86,6 +88,7 @@ const Message = () => {
   const [createChat] = useMutation(CREATE_CHAT);
   const [clearChat] = useMutation(CLEAR_CHAT);
   const [muteChat] = useMutation(MUTE_CHAT);
+  const [markMsgAsRead] = useMutation(MARK_AS_READ_MESSAGE)
   const [deleteChat] = useMutation(DELETE_CHAT);
   const { data, loading, refetch } = useQuery(GET_CHATS,{
     pollInterval:10000,
@@ -219,22 +222,18 @@ const Message = () => {
             },
           };
           setChatList([newUserFormattedData, ...cList]);
-          console.log("HERE");
           
           setSelectedUser(newUserFormattedData);
           setMessageId(parsedDetails);
           localStorage.removeItem('mDetails');
         } else {
           setChatList(cList);
-          console.log("HERE1");
 
           setSelectedUser(cList[activeChatIndex]);
         }
       } else {
         localStorage.removeItem('mDetails');
         setChatList(cList?.length ? cList : []);
-        console.log("HERE2",cList);
-
         setSelectedUser(cList?.length ? cList[activeChatIndex] : {});
       }
     }
@@ -309,6 +308,11 @@ const Message = () => {
     setMentionedPoList([]);
     setMentionedRfqList([]);
     setValue('');
+    markMsgAsRead({
+      variables: {
+        chatId: selectedUser?.id,
+      },
+    });
   };
 
   const handleBackClick = (e:any) => {
@@ -409,7 +413,6 @@ const Message = () => {
       if (messageId) {
         chatId = await createChatHandler();
       }
-      console.log('chatCreated', chatId);
 
       if (chatId?.length) {
         const { data } = await createMessage({
@@ -567,6 +570,17 @@ const Message = () => {
     debouncedSearch(event.target.value);
   };
 
+  useEffect(() => {
+    if (selectedUser?.id) {
+      intervalRef.current = setInterval(() => {
+        refetchMessages();
+        // mark as read api call
+        markMsgAsRead();
+      }, 10000); // 10 seconds
+
+      return () => clearInterval(intervalRef.current);
+    }
+  }, [selectedUser, refetchMessages]);
   return (
     <Spinner show={(loading || messageLoader) && chatList.length == 0}>
     
@@ -655,21 +669,19 @@ const Message = () => {
                                     ? moment(user?.updatedAt).format('h:mm A')
                                     : ''}
                                 </small>
+                              
                                 {/* Need Atttention */}
-                                {(user?.ppdId && !user?.muted?.ppd) ||
-                                  (user?.buyerId && !user?.muted?.seller && (
                                     <small
                                       className={`message-count ${
                                         // Need attention - unreadCount.[userType]
-                                        user?.unreadCount?.buyer > 0
+                                        user?.unreadCount?.ppd > 0
                                           ? 'visible'
                                           : 'invisible'
                                       }`}
                                     >
                                       {/* Need attention - unreadCount.[userType] */}
-                                      {user?.unreadCount?.buyer}
+                                      {user?.unreadCount?.ppd}
                                     </small>
-                                  ))}
                               </div>
                             </li>
                           ))}
@@ -860,7 +872,7 @@ const Message = () => {
                         >
                           <div className="mt-0">
                             <div className="pt-2 ms-1 chat-container">
-                              {searchMessage?.length > 0 && (
+                              {/* {searchMessage?.length > 0 && (
                                 <div
                                   className="d-flex"
                                   style={{ marginTop: '0px !important' }}
@@ -1105,7 +1117,7 @@ const Message = () => {
                                     Mentioned PO
                                   </button>
                                 </div>
-                              )}
+                              )} */}
                               <div
                                 className={`${
                                   searchMessage?.length
@@ -1237,7 +1249,7 @@ const Message = () => {
                                                   message?.mentionedRFQs
                                                     ?.length > 0) && (
                                                   <div className="">
-                                                    <span className="mb-0 text-primary ms-5 font-size-10 fw-bold">
+                                                    <span className="mb-0 text-primary font-size-10 fw-bold">
                                                       Mentions -{' '}
                                                     </span>
                                                     {message?.mentionedPOs?.map(
@@ -1306,7 +1318,7 @@ const Message = () => {
                                                   message?.mentionedRFQs
                                                     ?.length > 0) && (
                                                   <div className="">
-                                                    <span className="mb-0 text-primary ms-5 font-size-10 fw-bold">
+                                                    <span className="mb-0 text-primary font-size-10 fw-bold">
                                                       Mentions -{' '}
                                                     </span>
                                                     {message?.mentionedPOs?.map(
@@ -1348,11 +1360,11 @@ const Message = () => {
                                                                 'Invited'
                                                             ) {
                                                               router.push(
-                                                                `/app/rfq/view-details/ongoing/open/${item?.id}`
+                                                                `/app/rfq-details/invited-${item?.id}`
                                                               );
                                                             } else {
                                                               router.push(
-                                                                `/app/rfq/view-details/accepted/ppd/raised/${item?.id}`
+                                                                `/app/rfq-details/applied-${item?.id}`
                                                               );
                                                             }
                                                           }}
@@ -1553,6 +1565,11 @@ const Message = () => {
                                 value={value}
                                 // onInput={handleInputChange}
                                 onChange={(e: any) => setValue(e.target.value)}
+                                onClick={()=>markMsgAsRead({
+                                  variables: {
+                                    chatId: selectedUser?.id,
+                                  },
+                                })}
                                 placeholder="Write a message..."
                                 onKeyUp={(event: any) => {
                                   if (event.key === 'Enter') {

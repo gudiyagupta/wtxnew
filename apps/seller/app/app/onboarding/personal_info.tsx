@@ -217,7 +217,7 @@ const PersonalInfo = (props: any) => {
                         width={160}
                         style={{
                           cursor: 'pointer',
-                          objectFit: 'cover',
+                          objectFit: 'contain',
                           borderRadius: 7,
                         }}
                       />
@@ -252,6 +252,7 @@ const PersonalInfo = (props: any) => {
               className="form-control custom-input"
               name="applicant_id_document_number"
               onChange={handleChange}
+              maxLength={30}
               value={values.applicant_id_document_number}
             />
             {errors.applicant_id_document_number &&
@@ -419,7 +420,7 @@ const PersonalInfo = (props: any) => {
                     width={160}
                     style={{
                       cursor: 'pointer',
-                      objectFit: 'cover',
+                      objectFit: 'contain',
                       borderRadius: 7,
                     }}
                   />

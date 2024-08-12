@@ -14,13 +14,14 @@ interface FormValues {
 const Filters: React.FC<{
   onClose: () => void;
   setDriverFilterData: (data: any) => void;
+  driverFilterData:any
 }> = (props) => {
   const initialFormValues: FormValues = {
-    sort: '',
-    experience: '',
-    minExperience: '',
-    maxExperience: '',
-    status: [],
+    sort: props.driverFilterData.sort,
+    experience: props.driverFilterData.experience,
+    minExperience: props.driverFilterData.experience.min,
+    maxExperience: props.driverFilterData.experience.max,
+    status: props.driverFilterData.status,
   };
 
   const [formValues, setFormValues] = useState<FormValues>(initialFormValues);
@@ -28,7 +29,7 @@ const Filters: React.FC<{
 
   // Load initial values or reset form on modal open/close
   useEffect(() => {
-    if (!isOpen) {
+    if (isOpen) {
       setFormValues(initialFormValues);
     }
   }, [isOpen]);
@@ -37,11 +38,12 @@ const Filters: React.FC<{
     const { name, value, type, checked } = e.target;
 
     if (type === 'checkbox') {
+
       setFormValues((prevValues) => ({
         ...prevValues,
         status: checked
-          ? [...prevValues.status, value]
-          : prevValues.status.filter((item) => item !== value),
+          ? [...prevValues?.status, value]
+          : prevValues?.status?.filter((item) => item !== value),
       }));
     } else if (name === 'experience') {
       const [min, max] = value.split('-');
@@ -69,6 +71,7 @@ const Filters: React.FC<{
         max: formValues.maxExperience,
         min: formValues.minExperience,
       },
+      status:formValues.status,
       vehicleStatus: formValues.status,
       search: null,
     });
@@ -176,10 +179,10 @@ const Filters: React.FC<{
                                 formValues.maxExperience === '5'
                               }
                               onChange={handleChange}
-                              disabled={
-                                !!formValues.minExperience ||
-                                !!formValues.maxExperience
-                              }
+                              // disabled={
+                              //   !!formValues.minExperience ||
+                              //   !!formValues.maxExperience
+                              // }
                             />
                             <label
                               className="form-check-label-1"
@@ -200,10 +203,10 @@ const Filters: React.FC<{
                                 formValues.maxExperience === '10'
                               }
                               onChange={handleChange}
-                              disabled={
-                                !!formValues.minExperience ||
-                                !!formValues.maxExperience
-                              }
+                              // disabled={
+                              //   !!formValues.minExperience ||
+                              //   !!formValues.maxExperience
+                              // }
                             />
                             <label
                               className="form-check-label-1"
@@ -225,10 +228,10 @@ const Filters: React.FC<{
                                 formValues.maxExperience === '15'
                               }
                               onChange={handleChange}
-                              disabled={
-                                !!formValues.minExperience ||
-                                !!formValues.maxExperience
-                              }
+                              // disabled={
+                              //   !!formValues.minExperience ||
+                              //   !!formValues.maxExperience
+                              // }
                             />
                             <label
                               className="form-check-label-1"
@@ -250,10 +253,10 @@ const Filters: React.FC<{
                                 formValues.maxExperience === '100'
                               }
                               onChange={handleChange}
-                              disabled={
-                                !!formValues.minExperience ||
-                                !!formValues.maxExperience
-                              }
+                              // disabled={
+                              //   !!formValues.minExperience ||
+                              //   !!formValues.maxExperience
+                              // }
                             />
                             <label
                               className="form-check-label-1"
@@ -302,7 +305,7 @@ const Filters: React.FC<{
                               name="status"
                               id="inlineRadio3"
                               value="ASSIGNED"
-                              checked={formValues.status.includes('ASSIGNED')}
+                              defaultChecked={formValues?.status?.includes('ASSIGNED')}
                               onChange={handleChange}
                             />
                             <label
@@ -319,7 +322,7 @@ const Filters: React.FC<{
                               name="status"
                               id="inlineRadio4"
                               value="FREE"
-                              checked={formValues.status.includes('FREE')}
+                              defaultChecked={formValues?.status?.includes('FREE')}
                               onChange={handleChange}
                             />
                             <label

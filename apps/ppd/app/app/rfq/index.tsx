@@ -60,7 +60,7 @@ const RFQ = () => {
       status: false,
     },
     {
-      name: 'Cancelled/ rejected',
+      name: 'Rejected',
       status: false,
     },
   ]);
@@ -123,13 +123,13 @@ const RFQ = () => {
         status: 'Rejected',
         search: acceptedSearch,
         filter: {
-          deliveryDate: formOnDiscussRfqData.deliveryDate,
+          deliveryDate: formOpenRfqData.deliveryDate,
           customDeliveryDate: {
-            from: formOnDiscussRfqData.customFromDate,
-            to: formOnDiscussRfqData.customToDate,
+            from: formOpenRfqData.customFromDate,
+            to: formOpenRfqData.customToDate,
           },
         },
-        sort: formOnDiscussRfqData.sortBy || 'NEW_TO_OLD',
+        sort: formOpenRfqData.sortBy || 'NEW_TO_OLD',
       }:{};
 
   const { data, loading, error } = useQuery(GET_RFQ_LIST, {
@@ -203,6 +203,7 @@ const RFQ = () => {
             />
         </Spinner>
         )}
+
         {open && (
           <Filters
             onClose={() => setOpen(false)}
@@ -217,7 +218,6 @@ const RFQ = () => {
             onDiscussFormData={formOnDiscussRfqData}
           />
         )}
-
         {open2 && (
           <RFQAcceptedFilter
             onClose={() => setOpen2(false)}

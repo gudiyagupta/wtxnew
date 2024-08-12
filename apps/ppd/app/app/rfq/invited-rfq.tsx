@@ -36,7 +36,7 @@ const InvitedRFQ = (props: any) => {
         },
         {
           key: 'Sent Quotation By: ',
-          value: moment(item.expiryDate).format('DD/MM/YYYY'),
+          value: moment(item.expiryDate).format('MM/DD/YYYY'),
         },
       ],
       features: [
@@ -58,7 +58,7 @@ const InvitedRFQ = (props: any) => {
         },
         {
           key: 'Posted On',
-          value: moment(item.createdAt).format('DD/MM/YYYY'),
+          value: moment(item.createdAt).format('MM/DD/YYYY'),
         },
       ],
     };

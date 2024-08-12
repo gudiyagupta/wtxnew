@@ -5,16 +5,16 @@ import { useEffect, useState } from 'react';
 import { Spinner } from '@wtx/shared/ui';
 import DoughnutChart from 'libs/shared/ui/src/lib/chart/chart';
 import Linechart from 'libs/shared/ui/src/lib/line-chart/chart';
-import VerifySeller from 'apps/seller/components/verify-seller/verify-seller';
-import moment from 'moment';
+// import VerifySeller from 'apps/seller/components/verify-seller/verify-seller';
 import Link from 'next/link';
 
 import { GET_SELLER_DASHBOARD } from '../../../graphql/queries/review';
+import { formatDate } from 'apps/seller/utils/functions';
 
 const DashboardControl = () => {
   // storing sellerId
   const [currentSeller, setCurrentSeller] = useState<any>();
-  
+
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
     if (getToken) {
@@ -27,9 +27,9 @@ const DashboardControl = () => {
     variables: {
       sellerId: currentSeller,
     },
-    skip: !currentSeller
+    skip: !currentSeller,
   });
-  
+
   const DashboardDetail: any =
     DashboardData?.getDashboardDataBySellerId?.data?.[0];
   const LineData = DashboardDetail?.ordersPerYearAndMonth[2024];
@@ -81,7 +81,6 @@ const DashboardControl = () => {
     dataSet,
     labels,
   };
-  
 
   const getOrderStatusColor = (status: any) => {
     switch (status) {
@@ -291,9 +290,9 @@ const DashboardControl = () => {
                         {DashboardDetail?.recentOrders?.length > 0 ? (
                           DashboardDetail?.recentOrders?.map(
                             (order: any, index: any) => {
-                              const formattedDate = moment(
+                              const formattedDate = formatDate(
                                 order?.createdAt
-                              ).format('DD-MMM-YY, HH:mm');
+                              );
                               const statusColorClass = getOrderStatusColor(
                                 order?.orderStatus
                               );
@@ -302,7 +301,11 @@ const DashboardControl = () => {
                                   <td>#{order?.orderNumber}</td>
                                   <td>{order?.buyerName}</td>
                                   <td>{formattedDate}</td>
-                                  <td>${order?.total}</td>
+                                  <td>
+                                    {order?.total
+                                      ? `$${(order?.total).toFixed(2)}`
+                                      : 'N/A'}
+                                  </td>
                                   <td>
                                     <span
                                       className={`badge ${statusColorClass} text-dark-primary`}

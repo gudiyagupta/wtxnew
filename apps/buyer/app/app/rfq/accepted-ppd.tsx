@@ -13,6 +13,7 @@ import {
   GET_RFQ_PPD_QUOTE_DETAIL,
 } from '../../../graphql/queries';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
+import { formatDecimalPrice } from './accepted-action-needed';
 
 const AcceptedPPD = (props: any) => {
   const {
@@ -123,7 +124,11 @@ const AcceptedPPD = (props: any) => {
                       },
                       {
                         key: 'Overall Estimated Amount: ',
-                        value: `$ ${Math.round(item?.quote?.overallPrice)}`,
+                        value:
+                        formatDecimalPrice(item?.quote?.overallPrice)
+                  
+                      ,
+                       
                         index: 1,
                       },
                     ],
@@ -251,7 +256,10 @@ const AcceptedPPD = (props: any) => {
                         },
                         {
                           key: 'Overall Estimated Amount: ',
-                          value: `$ ${Math.round(item?.quote?.overallPrice)}`,
+                          value:
+                          formatDecimalPrice(item?.quote?.overallPrice)
+                        
+                      ,
                           index: 1,
                         },
                       ],

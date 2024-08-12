@@ -19,6 +19,7 @@ import dropdown from '../../../../../assets/dropdown.png';
 
 export default function RegisterControl() {
   // List out of all categories api call
+
   const { data: productCategories } = useQuery(LIST_PRODUCT_CATEGORIES, {
     variables: {
       input: {
@@ -42,6 +43,7 @@ export default function RegisterControl() {
   const [buyerId, setBuyerId] = useState('');
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
+  const [states, setStates] = useState<any>([]);
   const [updateBuyer] = useMutation(UPDATE_BUYER);
   const { data, loading: getProfileLoader } = useQuery(GET_PROFILE_INFO, {
     variables: {
@@ -87,7 +89,6 @@ export default function RegisterControl() {
     const userID = window.localStorage.getItem('userId') || '';
     setBuyerId(userID);
   };
-
   useEffect(() => {
     getBuyerID();
 
@@ -108,8 +109,23 @@ export default function RegisterControl() {
       .catch((error) => console.log('error', error));
     // Get list of countries and states logic end here
   }, []);
-
-  // Get list of cities based on country and state
+  const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const selectedCountry = e.target.value;
+    const selectedCountryData = countriesAndStates.find(
+      (item: any) => item?.name === selectedCountry
+    );
+    setStates(selectedCountryData?.states || []);
+    setCities([]);
+    setInitialValues((prevValues) => ({
+      ...prevValues,
+      address: {
+        ...prevValues.address,
+        country: selectedCountry,
+        state: '', // Reset state
+        city: '', // Reset city
+      },
+    }));
+  };
   const fetchCity = (country: string, state: string) => {
     const mappingOfCountryCode = countriesAndStates?.find(
       (item: any) => item?.name === country
@@ -140,6 +156,188 @@ export default function RegisterControl() {
       })
       .catch((error) => console.log('error', error));
   };
+  const getCities = async (state: string, country: string) => {
+    const raw = {
+      country: country,
+      state: state,
+    };
+
+    const requestOptions: any = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(raw),
+    };
+
+    try {
+      const response = await fetch(
+        'https://countriesnow.space/api/v0.1/countries/state/cities',
+        requestOptions
+      );
+      const result = await response.json();
+      setCities(result?.data);
+    } catch (error) {
+      console.log('error', error);
+    }
+  };
+  useEffect(() => {
+    setTimeout(() => {
+      const autocomplete: any = new google.maps.places.Autocomplete(
+        document.getElementById('addressLine1') as HTMLInputElement
+      );
+      let state: any;
+      let country: any;
+      google.maps.event.addListener(autocomplete, 'place_changed', async () => {
+        const place = autocomplete.getPlace();
+        let address: any = place.address_components;
+        let newAdd: any = [];
+        let newAdd1: any = [];
+        let temp: any;
+        const requestOptions = {
+          method: 'GET',
+          redirect: 'follow' as RequestRedirect,
+        };
+
+        try {
+          const response = await fetch(
+            'https://countriesnow.space/api/v0.1/countries/states',
+            requestOptions
+          );
+          const result = await response.json();
+          temp = result?.data;
+        } catch (error) {
+          console.log('error', error);
+        }
+        for (const item of place.address_components) {
+          switch (item.types[0]) {
+            case 'floor': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'neighborhood': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'premise': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'room': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'route': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'street_number': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'subpremise': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+
+            case 'intersection': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'landmark': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_1': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_2': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_3': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_4': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_5': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+
+            case 'country': {
+              country = item?.long_name;
+              setInitialValues((prevValues) => ({
+                ...prevValues,
+                address: {
+                  ...prevValues.address,
+                  country: item.long_name,
+                  addressLine1:
+                    newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
+                  addressLine2: newAdd1.join(' '),
+                },
+              }));
+
+              break;
+            }
+            case 'administrative_area_level_1': {
+              state = item?.long_name;
+              setInitialValues((prevValues) => ({
+                ...prevValues,
+                address: {
+                  ...prevValues.address,
+                  state: item.long_name,
+                },
+              }));
+              // formik.setFieldValue('state', item.long_name);
+              break;
+            }
+            case 'locality': {
+              setInitialValues((prevValues) => ({
+                ...prevValues,
+                address: {
+                  ...prevValues.address,
+                  city: item.long_name,
+                },
+              }));
+              // formik.setFieldValue('city', item.long_name);
+              break;
+            }
+            case 'postal_code': {
+              setInitialValues((prevValues) => ({
+                ...prevValues,
+                address: {
+                  ...prevValues.address,
+                  zipCode: item.long_name,
+                },
+              }));
+              // formik.setFieldValue('zipCode', item.long_name);
+              break;
+            }
+            default:
+              break;
+          }
+        }
+        let selectedCountryData: any = await temp.find(
+          (item: any) => item?.name === country
+        );
+        setStates(selectedCountryData?.states || []);
+        getCities(state, country);
+      });
+    }, 1000);
+    // autoComplete.addListener("place_changed", handlePlaceSelect)
+  }, []);
+  console.log('states', states);
+  console.log('cities', cities);
+  console.log('countriesAndStates', countriesAndStates);
 
   useEffect(() => {
     if (address?.city) {
@@ -206,6 +404,21 @@ export default function RegisterControl() {
         other_reason,
       } = values;
       setLoading(true);
+      const body = {
+        id: buyerId,
+        fullName: full_name,
+        country,
+        phone: mobileNumber,
+        businessName: name,
+        businessDescription: description,
+        businessType: business_type,
+        mainMarket: markets,
+        categories: categories.length ? categories : '',
+        address,
+        otherBusinessType: other_reason,
+      };
+      console.log('body', body);
+      // return;
       const { data } = await updateBuyer({
         variables: {
           input: {
@@ -267,6 +480,7 @@ export default function RegisterControl() {
                     touched,
                     handleChange,
                     handleSubmit,
+                    handleBlur,
                     setFieldValue,
                     isValid,
                     dirty,
@@ -310,7 +524,6 @@ export default function RegisterControl() {
                           className="form-control"
                           name="country"
                           onChange={handleChange}
-                          // onBlur={handleBlur}
                           value={values.country}
                           required
                         >
@@ -414,41 +627,75 @@ export default function RegisterControl() {
                         <div className="mb-3">
                           <input
                             type="text"
-                            id="name"
-                            placeholder="Address Line 1"
-                            className="form-control custom-input"
-                            name="address.addressLine1"
-                            onChange={handleChange}
-                            value={values.address?.addressLine1}
-                            // required
+                            id="addressLine1"
+                            className="form-control"
+                            placeholder="2 Street"
+                            name={`address.addressLine1`}
+                            value={values?.address?.addressLine1}
+                            onChange={(e) => {
+                              handleChange(e);
+                              setInitialValues((prevValues) => ({
+                                ...prevValues,
+                                address: {
+                                  ...prevValues.address,
+                                  addressLine1: e.target.value,
+                                },
+                              }));
+                            }}
+                            // onChange={handleChange}
+                            onBlur={handleBlur}
                           />
                         </div>
                         <div className="mb-3">
                           <input
                             type="text"
-                            id="name"
-                            placeholder="Address Line 2"
-                            className="form-control custom-input"
-                            name="address.addressLine2"
-                            onChange={handleChange}
-                            value={values.address?.addressLine2}
+                            id="addressLine2"
+                            className="form-control"
+                            placeholder="Nevada Store"
+                            name={`address.addressLine2`}
+                            onChange={(e) => {
+                              handleChange(e);
+                              setInitialValues((prevValues) => ({
+                                ...prevValues,
+                                address: {
+                                  ...prevValues.address,
+                                  addressLine2: e.target.value,
+                                },
+                              }));
+                            }}
+                            value={values?.address?.addressLine2}
+                            // onChange={handleChange}
                           />
                         </div>
                         <div className="mb-3 custom-select-dropdown">
                           <select
-                            placeholder="Country"
-                            className="form-control custom-input"
+                            className="form-control"
                             name={`address.country`}
-                            onChange={handleChange}
-                            value={values.address?.country}
-                            // required
+                            // onChange={(e: any) => {
+                            //   handleChange(e);
+                            //   handleCountryChange(e);
+                            // }}
+                            onChange={(e) => {
+                              handleChange(e);
+                              handleCountryChange(e);
+                              setInitialValues((prevValues) => ({
+                                ...prevValues,
+                                address: {
+                                  ...prevValues.address,
+                                  country: e.target.value,
+                                },
+                              }));
+                            }}
+                            value={values?.address?.country}
                           >
-                            <option value="">Select Country</option>
-                            {countriesAndStates?.map((item: any) => (
-                              <option key={item?.id} value={item?.name}>
-                                {item?.name}
-                              </option>
-                            ))}
+                            <option value="">Select</option>
+                            {countriesAndStates?.map(
+                              (item: any, index: number) => (
+                                <option key={index} value={item?.name}>
+                                  {item?.name}
+                                </option>
+                              )
+                            )}
                           </select>
                           <img
                             src={dropdown.src}
@@ -458,21 +705,42 @@ export default function RegisterControl() {
                         </div>
                         <div className="mb-3 custom-select-dropdown">
                           <select
-                            placeholder="State"
-                            className="form-control custom-input"
+                            className="form-control"
                             name={`address.state`}
-                            onChange={(e: any) => {
+                            value={values?.address?.state}
+                            onChange={ (e) => {
                               handleChange(e);
-                              fetchCity(
-                                values.address?.country,
-                                e?.target?.value
-                              );
+                              getCities( e.target.value,initialValues?.address?.country)
+                          // fetchCity(
+                          //       values?.addresss?.country,
+                          //       e.target.value
+                          //     );
+                              setInitialValues((prevValues) => ({
+                                ...prevValues,
+                                address: {
+                                  ...prevValues.address,
+                                  state: e.target.value,
+                                  // city: '',
+                                },
+                              }));
                             }}
-                            value={values.address?.state}
-                            required
-                            disabled={!values.address?.country?.length}
+                            // onChange={async (e: any) => {
+                            //   handleChange(e);
+                            //   await fetchCity(
+                            //     values?.addresss?.country,
+                            //     e.target.value
+                            //   );
+                            //   setInitialValues((prevValues) => ({
+                            //     ...prevValues,
+                            //     address: {
+                            //       ...prevValues.address,
+                            //       city: '',
+                            //     },
+                            //   }));
+                            // formik.setFieldValue('city', '');
+                            // }}
                           >
-                            <option value="">Select State</option>
+                            <option value="">Select</option>
                             {countriesAndStates
                               ?.find(
                                 (item1: any) =>
@@ -492,18 +760,25 @@ export default function RegisterControl() {
                         </div>
                         <div className="mb-3 custom-select-dropdown">
                           <select
-                            placeholder="City"
-                            className="form-control custom-input"
+                            className="form-control"
                             name={`address.city`}
-                            onChange={handleChange}
                             value={values?.address?.city}
-                            disabled={!values?.address?.state?.length}
-                            // required
+                            onChange={(e) => {
+                              handleChange(e);
+
+                              setInitialValues((prevValues) => ({
+                                ...prevValues,
+                                address: {
+                                  ...prevValues.address,
+                                  city: e.target.value,
+                                },
+                              }));
+                            }}
+                            // onChange={handleChange}
                           >
-                            {console.log("cities",cities)}
-                            <option value="">Select City</option>
-                            {cities?.map((item: any) => (
-                              <option key={item?.id} value={item}>
+                            <option value="">Select</option>
+                            {cities?.map((item: any, index: number) => (
+                              <option key={index} value={item}>
                                 {item}
                               </option>
                             ))}
@@ -517,13 +792,24 @@ export default function RegisterControl() {
                         <div className="mb-3">
                           <input
                             type="text"
-                            id="name"
-                            placeholder="zipCode"
-                            className="form-control custom-input"
+                            id="zipCode"
+                            className="form-control"
                             name={`address.zipCode`}
-                            onChange={handleChange}
-                            value={values.address?.zipCode}
-                            // required
+                            placeholder="22002"
+                            value={values?.address?.zipCode}
+                            onChange={(e) => {
+                              handleChange(e);
+
+                              setInitialValues((prevValues) => ({
+                                ...prevValues,
+                                address: {
+                                  ...prevValues.address,
+                                  zipCode: e.target.value,
+                                },
+                              }));
+                            }}
+                            // onChange={handleChange}
+                            // onBlur={formik.handleBlur}
                           />
                         </div>
                       </div>

@@ -13,6 +13,7 @@ import {
 import moment from 'moment';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
+import { getProductAttribute } from 'apps/seller/utils/functions';
 
 interface Product {
   id?: string | null;
@@ -31,6 +32,7 @@ interface Product {
   seller?: Seller;
   farmId?: string | null;
   status: any;
+  farmName?: string | null
 }
 interface Attribute {
   name: string;
@@ -347,7 +349,7 @@ const ProductDetailLayout = () => {
                                     key={index}
                                     className="list-group-item list-group-item-secondary border-right-0"
                                   >
-                                    {key}
+                                    {getProductAttribute(key)}
                                   </li>
                                 )
                               )}
@@ -440,7 +442,7 @@ const ProductDetailLayout = () => {
                 </div>
               </div> */}
               <div className="ms-1 mt-5 px-4">
-                <h5>{seller?.name}</h5>
+                <h5>{product?.farmName}</h5>
                 <div className="d-flex mt-5">
                   <ul className="list-group rounded-0 w-50">
                     <li className="list-group-item list-group-item-secondary border-right-0">
@@ -483,12 +485,12 @@ const ProductDetailLayout = () => {
                     </li>
                   </ul>
                 </div>
-                <h5 className="mt-5">Seller Rating</h5>
+                {/* <h5 className="mt-5">Seller Rating</h5>
                 <div className="col-auto  pb-3">
                   <div>
                     <Star rating={seller?.rating || 0} maxRating={5} />
                   </div>
-                </div>
+                </div> */}
               </div>
             </div>
           )}

@@ -16,7 +16,7 @@ const RaiseRFQ = (props: any) => {
   const { loading: detailsLoader, data } = useQuery(GET_RAISED_RFQ_DETAIL, {
     variables: {
       input: {
-        rfqId: productData?.id,
+        rfqId: productData?.id ,
         rfqType: !productData?.openRFQ ? 'Invited' : 'Open',
       },
     },
@@ -31,7 +31,7 @@ const RaiseRFQ = (props: any) => {
     );
     setProductData(details);
   }, []);
-
+  console.log('productData', productData);
   return (
     <Spinner show={detailsLoader}>
       <div className="table-tabs rounded rf-det-container position-relative mt-2">
@@ -63,7 +63,7 @@ const RaiseRFQ = (props: any) => {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          {productData?.sellerPoId || 'N/A'}
+                          {productData?.sellerPoId || productData?.id || 'N/A'}
                         </p>
                       </div>
                     </div>
