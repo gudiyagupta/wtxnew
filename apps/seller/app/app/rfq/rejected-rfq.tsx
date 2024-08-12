@@ -23,6 +23,7 @@ const RejectedRfq = (props: any) => {
       filter: Rejectedfilter,
       sellerId: currentSeller,
     },
+    fetchPolicy: 'network-only',
   });
 
   // data from api

@@ -312,6 +312,7 @@ const BusinessInfo = (props: any) => {
               event.preventDefault();
             }
           }}
+          onWheel={(e) => e.currentTarget.blur()}
         />
         {errors.farm_number && touched.farm_number && errors.farm_number && (
           <p className="text-danger">{errors?.farm_number}</p>
@@ -464,12 +465,13 @@ const BusinessInfo = (props: any) => {
           <span className="form-label-required">*</span>
         </label>
         <input
-          type="text"
+          type="number"
           id="zipcode"
           className="form-control custom-input"
           name="zipcode"
           onChange={handleChange}
           value={values.zipcode}
+          onWheel={(e) => e.currentTarget.blur()}
         />
         {errors.zipcode && touched.zipcode && errors.zipcode && (
           <p className="text-danger">{errors?.zipcode}</p>

@@ -21,6 +21,7 @@ const InvitedRfq = (props: any) => {
       filter: invitedfilterr,
       sellerId: currentSeller,
     },
+    fetchPolicy: 'network-only',
   });
 
   // data from api

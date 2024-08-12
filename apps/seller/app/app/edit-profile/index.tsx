@@ -44,7 +44,7 @@ const EditProfile = () => {
     }
   }, []);
 
-  const { loading, data } = useQuery(GET_USER_DETAILS, {
+  const { loading, data,refetch:fetchUserDetails } = useQuery(GET_USER_DETAILS, {
     variables: {
       sellerId: currentSeller,
     },
@@ -388,6 +388,7 @@ const EditProfile = () => {
       if (!data?.updateSellerDetailsById?.success)
         toast.error(data?.updateSellerDetailsById?.message);
       else {
+        fetchUserDetails()
         toast.success('Profile Updated Successfully');
         setTimeout(() => {
           router.push('/app/profile');
