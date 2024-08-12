@@ -28,7 +28,7 @@ const PickupQr = (props: any) => {
         data?.orderStatusCheck?.data?.orderStatus === 'IN_TRANSIT')
     ) {
       props?.setFlyDown(false)
-      props?.handleClose();
+      props?.onClose();
       props.setshowNftReceivedCard(true);
       props?.setFlyUp(true)
       setTimeout(()=>{
