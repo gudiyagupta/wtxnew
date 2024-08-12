@@ -20,6 +20,7 @@ const OpenRFQ = (props: any) => {
     variables: {
       filter: openfilter,
     },
+    fetchPolicy: 'network-only',
   });
 
   // data from api

@@ -56,7 +56,7 @@ export default function RegisterControl() {
         if (data?.verifySocialLogin?.onboardedStatus) {
           router.push('/app/dashboard');
         } else {
-          window.location.href = '/onboarding';
+          router.push('/onboarding');
         }
       }
       setAccessToken('');

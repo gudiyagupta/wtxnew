@@ -20,6 +20,7 @@ const AcceptedRfq = (props: any) => {
       filter: Acceptedfilter,
       sellerId: currentSeller,
     },
+    fetchPolicy: 'network-only',
   });
 
   // data from api

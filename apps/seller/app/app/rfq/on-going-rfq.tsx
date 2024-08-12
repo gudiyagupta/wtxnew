@@ -22,6 +22,7 @@ const OnGoingRfq = (props: any) => {
       filter: Ongoingfilter,
       sellerId: currentSeller,
     },
+    fetchPolicy: 'network-only',
   });
 
   // data from api
