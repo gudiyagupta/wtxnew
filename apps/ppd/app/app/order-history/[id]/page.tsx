@@ -50,6 +50,8 @@ const page = (props: any) => {
   const [vanished, setVanished] = useState(false);
   const [initial, setInitial] = useState(false);
   const [filteredVehicle, setFilteredVehicle] = useState();
+  const [isflyDown, setFlyDown] = useState(true);
+  const [isflyUp, setFlyUp] = useState(true);
 
   const [assignedVehicleType, setAssignedVehicleType] = useState('');
   const [assignedVehickeId, setAssignedVehickeId] = useState('');
@@ -61,7 +63,7 @@ const page = (props: any) => {
   const router = useRouter();
   const { id } = useParams();
 
-  const { data, loading,refetch } = useQuery(VIEW_ORDER_HISTORY, {
+  const { data, loading, refetch } = useQuery(VIEW_ORDER_HISTORY, {
     variables: {
       viewOrderHistoryId: id,
     },
@@ -72,7 +74,7 @@ const page = (props: any) => {
     data: vehicleData,
     loading: vehicleLoading,
     error: vehicleError,
-    refetch:vehicleRefetch
+    refetch: vehicleRefetch,
   } = useQuery(GET_BUYER_VEHICLE_LIST, {
     variables: {
       filter: {
@@ -96,7 +98,7 @@ const page = (props: any) => {
       filter: {
         vehicleType: assignedVehicleType === '' ? null : [assignedVehicleType],
         vehicleStatus: ['FREE'],
-        driverStatus:"Active"
+        driverStatus: 'Active',
       },
     },
     errorPolicy: 'all',
@@ -116,8 +118,8 @@ const page = (props: any) => {
         toast.error(`${data.assignVehicleForOrder.message}`);
       } else {
         toast.success(`${data.assignVehicleForOrder.message}`);
-        refetch()
-        vehicleRefetch()
+        refetch();
+        vehicleRefetch();
       }
     },
   });
@@ -531,53 +533,26 @@ const page = (props: any) => {
           </div>
         )}
         {(apiData?.orderStatus === 'DELIVERED' ||
-        apiData?.orderStatus === 'IN_TRANSIT_PPD' ||
-        apiData?.orderStatus === 'IN_TRANSIT' ||
+          apiData?.orderStatus === 'IN_TRANSIT_PPD' ||
+          apiData?.orderStatus === 'IN_TRANSIT' ||
           apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
           apiData?.orderStatus === 'PROCESSING' ||
           apiData?.orderStatus === 'READY_FOR_PICKUP_PPD') &&
           (apiData?.deliveryAddress[0]?.assignedDriverName ||
-            apiData?.pickupAddress?.assignedDriverName) &&(
+            apiData?.pickupAddress?.assignedDriverName) && (
             <div className="mt-5">
               <div className="row">
-                {apiData?.deliveryAddress[0]?.assignedDriverName && 
-                <div className="col-6">
-                  <h5 className="mb-2">
-                    Assigned Vehicle and Driver Details (Pick Up):
-                  </h5>
-                  <div className="row align-items-center">
-                    <div className="col-md-2 col-xs-2 mt-3">Driver Name :</div>
-                    <div className="col-md-3 col-xs-3 mt-3">
-                      {apiData?.deliveryAddress[0]?.assignedDriverName}
-                    </div>
-                  </div>
-                  <div className="row align-items-center">
-                    <div className="col-md-2 col-xs-2 mt-3">
-                      Vehicle Number:
-                    </div>
-                    <div className="col-md-3 col-xs-3 mt-3">
-                      {apiData?.deliveryAddress[0]?.assignedVehicleNumber}
-                    </div>
-                  </div>
-                  <div className="row align-items-center">
-                    <div className="col-md-2 col-xs-2 mt-3">Vehicle Type:</div>
-                    <div className="col-md-3 col-xs-3 mt-3">
-                      {apiData?.deliveryAddress[0]?.assignedVehicleType}
-                    </div>
-                  </div>
-                </div>
-                }
-                {(apiData?.pickupAddress?.assignedDriverName && !apiData?.shipmentDetails) && (
+                {apiData?.deliveryAddress[0]?.assignedDriverName && (
                   <div className="col-6">
                     <h5 className="mb-2">
-                      Assigned Vehicle and Driver Details (Delivery):
+                      Assigned Vehicle and Driver Details (Pick Up):
                     </h5>
                     <div className="row align-items-center">
                       <div className="col-md-2 col-xs-2 mt-3">
                         Driver Name :
                       </div>
                       <div className="col-md-3 col-xs-3 mt-3">
-                        {apiData?.pickupAddress?.assignedDriverName}
+                        {apiData?.deliveryAddress[0]?.assignedDriverName}
                       </div>
                     </div>
                     <div className="row align-items-center">
@@ -585,7 +560,7 @@ const page = (props: any) => {
                         Vehicle Number:
                       </div>
                       <div className="col-md-3 col-xs-3 mt-3">
-                        {apiData?.pickupAddress?.assignedVehicleNumber}
+                        {apiData?.deliveryAddress[0]?.assignedVehicleNumber}
                       </div>
                     </div>
                     <div className="row align-items-center">
@@ -593,11 +568,43 @@ const page = (props: any) => {
                         Vehicle Type:
                       </div>
                       <div className="col-md-3 col-xs-3 mt-3">
-                        {apiData?.pickupAddress?.assignedVehicleType}
+                        {apiData?.deliveryAddress[0]?.assignedVehicleType}
                       </div>
                     </div>
                   </div>
                 )}
+                {apiData?.pickupAddress?.assignedDriverName &&
+                  !apiData?.shipmentDetails && (
+                    <div className="col-6">
+                      <h5 className="mb-2">
+                        Assigned Vehicle and Driver Details (Delivery):
+                      </h5>
+                      <div className="row align-items-center">
+                        <div className="col-md-2 col-xs-2 mt-3">
+                          Driver Name :
+                        </div>
+                        <div className="col-md-3 col-xs-3 mt-3">
+                          {apiData?.pickupAddress?.assignedDriverName}
+                        </div>
+                      </div>
+                      <div className="row align-items-center">
+                        <div className="col-md-2 col-xs-2 mt-3">
+                          Vehicle Number:
+                        </div>
+                        <div className="col-md-3 col-xs-3 mt-3">
+                          {apiData?.pickupAddress?.assignedVehicleNumber}
+                        </div>
+                      </div>
+                      <div className="row align-items-center">
+                        <div className="col-md-2 col-xs-2 mt-3">
+                          Vehicle Type:
+                        </div>
+                        <div className="col-md-3 col-xs-3 mt-3">
+                          {apiData?.pickupAddress?.assignedVehicleType}
+                        </div>
+                      </div>
+                    </div>
+                  )}
               </div>
             </div>
           )}
@@ -606,178 +613,177 @@ const page = (props: any) => {
             !apiData?.shipmentDetails) ||
           (apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' &&
             !apiData?.shipmentDetails)) &&
-          vehicleData?.getAllVehiclesList?.data?.length > 0 ? (
-            <div className="  mt-5 mb-10">
-              <h5 className="mb-2">Assign Vehicle:</h5>
+        vehicleData?.getAllVehiclesList?.data?.length > 0 ? (
+          <div className="  mt-5 mb-10">
+            <h5 className="mb-2">Assign Vehicle:</h5>
 
-              <div className="row align-items-center">
-                <div className="col-md-3 col-xs-12 mt-3">
-                  <select
-                    className="form-select form-select-sm cm-custom-select h-40"
-                    aria-label="Disabled select example"
-                    onChange={handleOpenVehicleTypeChange}
-                    value={assignedVehicleType}
-                    disabled={apiData?.orderStatus === 'DELIVERED'}
-                    required
-                  >
-                    <option value="" disabled>
-                      Select Vehicle Type
-                    </option>
-                    {vehicleData?.getAllVehiclesList?.data
-                      ?.filter(
-                        (a: any, i: any) =>
-                          vehicleData?.getAllVehiclesList?.data?.findIndex(
-                            (s: any) => a.vehicleType === s.vehicleType
-                          ) === i
-                      )
-                      ?.map((vehicleTypes: any, index: number) => (
-                        <option
-                          key={index}
-                          value={vehicleTypes?.vehicleType}
-                          id={vehicleTypes?.id}
-                        >
-                          {vehicleTypes?.vehicleType}
-                        </option>
-                      ))}
-                  </select>
-                </div>
-                <div className="col-md-3 col-xs-12 mt-3">
-                  <select
-                    className="form-select form-select-sm cm-custom-select h-40"
-                    aria-label="Disabled select example"
-                    value={assignedVehicleNumber}
-                    onChange={handleOpenVehicleChange}
-                    disabled={
-                      apiData?.orderStatus === 'DELIVERED' ||
-                      filteredVehicle === undefined
-                    }
-                    required
-                  >
-                    <option value="" disabled>
-                      Select Vehicle
-                    </option>
-
-                    {filteredVehicle !== undefined &&
-                      filteredVehicle?.map((number: any, index: number) => (
-                        <option
-                          key={index}
-                          value={number?.vehicleNumber}
-                          id={number?.id}
-                        >
-                          {number?.vehicleNumber}
-                        </option>
-                      ))}
-                  </select>
-                </div>
-
-                <div className="col-md-3 col-xs-12 mt-3">
-                  <select
-                    className="form-select form-select-sm cm-custom-select h-40"
-                    aria-label="Disabled select example"
-                    disabled={
-                      apiData?.orderStatus === 'DELIVERED' ||
-                      filteredVehicle === undefined
-                    }
-                    value={assignedDriverId}
-                    onChange={handleOpenDriverChange}
-                    required
-                  >
-                    <option value="" disabled>
-                      Select Driver
-                    </option>
-
-                    {openDriverData?.getDriversList?.data?.length &&
-                      openDriverData?.getDriversList?.data?.map(
-                        (driver: any, index: number) => (
-                          <option
-                            key={index}
-                            value={driver.id}
-                            id={driver.id}
-                            da-name={`${driver.firstName} ${driver.lastName}`}
-                            da-number={driver.phone}
-                          >
-                            {driver.firstName} {driver.lastName}
-                          </option>
-                        )
-                      )}
-                  </select>
-                </div>
-                {apiData?.orderStatus !== 'DELIVERED' && (
-                  <div className="col-md-3 col-xs-12 mt-3">
-                    <button
-                      className="btn-filled width-140px ms-1 status-box ps-3 pe-3"
-                      onClick={handleSubmit}
-                    >
-                      Save
-                    </button>
-                  </div>
-                )}
+            <div className="row align-items-center">
+              <div className="col-md-3 col-xs-12 mt-3">
+                <select
+                  className="form-select form-select-sm cm-custom-select h-40"
+                  aria-label="Disabled select example"
+                  onChange={handleOpenVehicleTypeChange}
+                  value={assignedVehicleType}
+                  disabled={apiData?.orderStatus === 'DELIVERED'}
+                  required
+                >
+                  <option value="" disabled>
+                    Select Vehicle Type
+                  </option>
+                  {vehicleData?.getAllVehiclesList?.data
+                    ?.filter(
+                      (a: any, i: any) =>
+                        vehicleData?.getAllVehiclesList?.data?.findIndex(
+                          (s: any) => a.vehicleType === s.vehicleType
+                        ) === i
+                    )
+                    ?.map((vehicleTypes: any, index: number) => (
+                      <option
+                        key={index}
+                        value={vehicleTypes?.vehicleType}
+                        id={vehicleTypes?.id}
+                      >
+                        {vehicleTypes?.vehicleType}
+                      </option>
+                    ))}
+                </select>
               </div>
+              <div className="col-md-3 col-xs-12 mt-3">
+                <select
+                  className="form-select form-select-sm cm-custom-select h-40"
+                  aria-label="Disabled select example"
+                  value={assignedVehicleNumber}
+                  onChange={handleOpenVehicleChange}
+                  disabled={
+                    apiData?.orderStatus === 'DELIVERED' ||
+                    filteredVehicle === undefined
+                  }
+                  required
+                >
+                  <option value="" disabled>
+                    Select Vehicle
+                  </option>
+
+                  {filteredVehicle !== undefined &&
+                    filteredVehicle?.map((number: any, index: number) => (
+                      <option
+                        key={index}
+                        value={number?.vehicleNumber}
+                        id={number?.id}
+                      >
+                        {number?.vehicleNumber}
+                      </option>
+                    ))}
+                </select>
+              </div>
+
+              <div className="col-md-3 col-xs-12 mt-3">
+                <select
+                  className="form-select form-select-sm cm-custom-select h-40"
+                  aria-label="Disabled select example"
+                  disabled={
+                    apiData?.orderStatus === 'DELIVERED' ||
+                    filteredVehicle === undefined
+                  }
+                  value={assignedDriverId}
+                  onChange={handleOpenDriverChange}
+                  required
+                >
+                  <option value="" disabled>
+                    Select Driver
+                  </option>
+
+                  {openDriverData?.getDriversList?.data?.length &&
+                    openDriverData?.getDriversList?.data?.map(
+                      (driver: any, index: number) => (
+                        <option
+                          key={index}
+                          value={driver.id}
+                          id={driver.id}
+                          da-name={`${driver.firstName} ${driver.lastName}`}
+                          da-number={driver.phone}
+                        >
+                          {driver.firstName} {driver.lastName}
+                        </option>
+                      )
+                    )}
+                </select>
+              </div>
+              {apiData?.orderStatus !== 'DELIVERED' && (
+                <div className="col-md-3 col-xs-12 mt-3">
+                  <button
+                    className="btn-filled width-140px ms-1 status-box ps-3 pe-3"
+                    onClick={handleSubmit}
+                  >
+                    Save
+                  </button>
+                </div>
+              )}
             </div>
+          </div>
+        ) : (
+          (apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+            (apiData?.orderStatus === 'PROCESSING' &&
+              !apiData?.shipmentDetails) ||
+            (apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' &&
+              !apiData?.shipmentDetails)) && (
+            <div className="mt-5">No vehicle available to assign</div>
           )
-        :
-       
-        (apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
-        (apiData?.orderStatus === 'PROCESSING' &&
-          !apiData?.shipmentDetails) ||
-        (apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' &&
-          !apiData?.shipmentDetails)) &&
-           <div className="mt-5">
-            No vehicle available to assign
+        )}
+        {/* {SHOW_QR_BTN.includes(apiData?.orderStatus) && (
+
+<>
+</>
+ )}   */}
+        <div className="mt-5">
+          <button
+            className="btn btn-secondary pb-2"
+            disabled={isloading}
+            onClick={() => generateQrCodeHandler()}
+          >
+            {!isloading ? (
+              'Show QR for pickup'
+            ) : (
+              <>
+                <span
+                  className="spinner-border spinner-border-sm loader-btn"
+                  role="status"
+                  aria-hidden="true"
+                ></span>
+                <span className="sr-only"> Loading...</span>
+              </>
+            )}
+          </button>
+          <button className="btn btn-secondary pb-2 mx-2">
+            Use NFC to pickup
+          </button>
         </div>
-      }
 
-        {SHOW_QR_BTN.includes(apiData?.orderStatus) && (
-          <div className="mt-5">
-            <button
-              className="btn btn-secondary pb-2"
-              disabled={isloading}
-              onClick={() => generateQrCodeHandler()}
-            >
-              {!isloading ? (
-                'Show QR for pickup'
-              ) : (
-                <>
-                  <span
-                    className="spinner-border spinner-border-sm loader-btn"
-                    role="status"
-                    aria-hidden="true"
-                  ></span>
-                  <span className="sr-only"> Loading...</span>
-                </>
-              )}
-            </button>
-            <button className="btn btn-secondary pb-2 mx-2">
-              Use NFC to pickup
-            </button>
-          </div>
-        )}
-
-        {SHOW_SCAN_QR_BTN.includes(apiData?.orderStatus) && (
-          <div className="mt-5">
-            <button
-              className="btn btn-secondary pb-2"
-              disabled={isloading}
-              onClick={() => setOpenQRModal(true)}
-            >
-              {!isloading ? (
-                'Scan QR from driver'
-              ) : (
-                <>
-                  <span
-                    className="spinner-border spinner-border-sm loader-btn"
-                    role="status"
-                    aria-hidden="true"
-                  ></span>
-                  <span className="sr-only"> Loading...</span>
-                </>
-              )}
-            </button>
-            <button className="btn btn-secondary pb-2 mx-2">
-              Use NFC from driver
-            </button>
-          </div>
-        )}
+        {/* {SHOW_SCAN_QR_BTN.includes(apiData?.orderStatus) && ( */}
+        <div className="mt-5">
+          <button
+            className="btn btn-secondary pb-2"
+            disabled={isloading}
+            onClick={() => setOpenQRModal(true)}
+          >
+            {!isloading ? (
+              'Scan QR from driver'
+            ) : (
+              <>
+                <span
+                  className="spinner-border spinner-border-sm loader-btn"
+                  role="status"
+                  aria-hidden="true"
+                ></span>
+                <span className="sr-only"> Loading...</span>
+              </>
+            )}
+          </button>
+          <button className="btn btn-secondary pb-2 mx-2">
+            Use NFC from driver
+          </button>
+        </div>
+        {/* )} */}
       </div>
 
       <NftCardPreview
@@ -790,6 +796,9 @@ const page = (props: any) => {
           onClose={() => setOpenQRModal(false)}
           setshowNftReceivedCard={setshowNftReceivedCard}
           handleClick={handleClick}
+          setFlyUp={setFlyUp}
+          setFlyDown={setFlyDown}
+          refetch={refetch}
         />
       )}
       {showNftReceivedCard && (
@@ -802,9 +811,23 @@ const page = (props: any) => {
           setInitial={setInitial}
           handleClick={handleClick}
           order={apiData}
+          setshowNftReceivedCard={setshowNftReceivedCard}
+          isfly={isflyDown}
+          isflyUp={isflyUp}
         />
       )}
-      {showQr && <PickupQr onClose={handleClose} generateData={generateData} />}
+      {showQr && (
+        <PickupQr
+          setshowNftReceivedCard={setshowNftReceivedCard}
+          onClose={handleClose}
+          id={id}
+          generateData={generateData}
+          setshowNftReceivedCard={setshowNftReceivedCard}
+          setFlyUp={setFlyUp}
+          setFlyDown={setFlyDown}
+          refetch={refetch}
+        />
+      )}
     </Spinner>
   );
 };

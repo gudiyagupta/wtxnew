@@ -2,6 +2,7 @@
 import React, { useEffect } from 'react';
 import { useSpring, animated } from '@react-spring/web';
 import Image from 'next/image';
+
 import Logo from "../../assets/wtx-logo.png";
 import  QR from "../../assets/qr.png";
 
@@ -15,26 +16,29 @@ const NftReceivedCard = (props: any) => {
     initial,
     handleClick,
     order,
+    isfly,
+    isflyUp,
+    setshowNftReceivedCard,
   } = props;
 
   const { scale } = useSpring({
     from: { scale: 1 },
     to: { scale: 1 },
-    config: { tension: 150, friction: 20 },
+    config: { tension: 50, friction: 10 },
     onRest: () => {
       setInitial(false);
       setTimeout(() => {
         handleClick();
-      }, 800);
+      }, 10000);
     }, // Set initial to false after the initial animation completes
   });
 
   const { transform, opacity } = useSpring({
     transform: !flipped
-      ? 'rotateY(720deg) translateY(-200px)'
+      ? 'rotateY(720deg) translateY(-100px)'
       : 'rotateY(0deg) translateY(0px)',
     opacity: !flipped ? 0 : 1,
-    config: { mass: 5, tension: 80, friction: 25 },
+    config: { mass: 5, tension: 50, friction: 10 },
     onRest: () => {
       if (!flipped) {
         setVanished(true); // Set vanished to true after the animation completes
@@ -43,13 +47,17 @@ const NftReceivedCard = (props: any) => {
     },
   });
   useEffect(() => {
-    handleClick();
+    // handleClick();
   }, []);
+  // setTimeout(() => {
+  //   setshowNftReceivedCard(false);
+  //   window.location.reload();
+  // }, 9000);
   return (
     <div
       style={{
         position: 'fixed',
-        top: '55%',
+        top: '50%',
         left: '50%',
         transform: 'translate(-50%, -50%)',
         display: 'flex',
@@ -60,23 +68,24 @@ const NftReceivedCard = (props: any) => {
       }}
     >
       {!vanished ? (
-        <animated.div
+        <div
+          // className={`${isfly ? 'card-flip' : ''}`}
           style={{
-            transform: initial ? scale.to((s) => `scale(${s})`) : transform,
-            opacity,
-            position: 'relative',
-            perspective: '1000px', // Add perspective for 3D effect
+            // transform: initial ? scale.to((s) => `scale(${s})`) : transform,
+            // opacity,
+            // position: 'relative',
+            // perspective: '1000px', // Add perspective for 3D effect
+           
           }}
         >
-          <div className="nft-card cursor-pointer">
-            <div className="inner-nft-card">
+          <div className={`nft-card cursor-pointer ${isfly ? 'fly-down' : ''} ${isflyUp ? 'fly-up' : ' '}`} style={{ background: ''}}>
+            <div className="inner-nft-card" >
               <div className="sub-inner-nft-card-1 d-flex align-items-center justify-content-center flex-column">
                 <Image
                   src={Logo}
                   height={150}
                   width={150}
                   alt="logo"
-                  style={{ background: '' }}
                 />
                 <p className="nft-title">{order?.item?.name}</p>
                 <p className="nft-subtitle"># {order?.sellerPo?.poId}</p>
@@ -103,27 +112,33 @@ const NftReceivedCard = (props: any) => {
                 </div>
               </div>
               <div className="sub-inner-nft-card-2">
-              <div className="nft-product-card">
-                <img
-                     src={order?.item?.image}
-                     alt={`product-img-main`}
-                     className="nft-product-image"
-                   />
-                  </div>
-                  {order?.item?.extraImage?.map((item:any,index:number)=>
-                   <div className="nft-product-card" key={index}>
-                   <img
-                     src={item?.url}
-                     alt={`product-img-${index}`}
-                     className="nft-product-image"
-                   />
-                 </div>
+                  {/* product image */}
+                  {order?.item?.image && (
+                    <div className="nft-product-card">
+                      <img
+                        src={order?.item?.image}
+                        alt="product-img"
+                        className="nft-product-image"
+                      />
+                    </div>
                   )}
-                 
-              </div>
+                  {/* other product images if any */}
+                  {order?.item?.extraImage &&
+                    order?.item?.extraImage
+                      .slice(0, 2)
+                      .map((i: any, index: number) => (
+                        <div className="nft-product-card" key={index}>
+                          <img
+                            src={i?.url}
+                            alt="product-img"
+                            className="nft-product-image"
+                          />
+                        </div>
+                      ))}
+                </div>
             </div>
           </div>
-        </animated.div>
+        </div>
       ) : (
         <div
           className="text-white"

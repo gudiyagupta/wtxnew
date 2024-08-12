@@ -1127,3 +1127,16 @@ query ListNotifications {
   }
 }
 `;
+
+export const CHECK_OEDER_STATUS = gql`
+query OrderStatusCheck($orderId: String!, $orderStatus: OrderStatus!) {
+  orderStatusCheck(orderId: $orderId, orderStatus: $orderStatus) {
+    data {
+      orderStatus
+      isVerified
+    }
+    success
+    message
+  }
+}
+`
