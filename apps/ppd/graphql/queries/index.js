@@ -721,10 +721,12 @@ export const GET_VEHICLE_DETAILS_BY_ID = gql`
         vehicleDocuments {
           desc
           url
+          type
         }
         vehicleImages {
           url
           desc
+          type
         }
         status
         vehicleNumber
