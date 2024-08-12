@@ -262,7 +262,11 @@ const page = (props: any) => {
   //     setAssignedDriverNumber(apiData?.deliveryAddress[0]?.assignedDriverPhone);
   //   }
   // }, [apiData]);
-
+ const handleUpdate =()=>{
+  setshowNftReceivedCard(false)
+  refetch()
+  vehicleRefetch()
+ }
   useEffect(() => {
     if (openDriverData !== '') {
       getDriverList();
@@ -812,6 +816,7 @@ const page = (props: any) => {
           setshowNftReceivedCard={setshowNftReceivedCard}
           isfly={isflyDown}
           isflyUp={isflyUp}
+          handleUpdate={handleUpdate}
         />
       )}
       {showQr && (
