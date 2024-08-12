@@ -730,36 +730,34 @@ const page = (props: any) => {
             <div className="mt-5">No vehicle available to assign</div>
           )
         )}
-        {/* {SHOW_QR_BTN.includes(apiData?.orderStatus) && (
+         {SHOW_QR_BTN.includes(apiData?.orderStatus) && (
+ <div className="mt-5">
+ <button
+   className="btn btn-secondary pb-2"
+   disabled={isloading}
+   onClick={() => generateQrCodeHandler()}
+ >
+   {!isloading ? (
+     'Show QR for pickup'
+   ) : (
+     <>
+       <span
+         className="spinner-border spinner-border-sm loader-btn"
+         role="status"
+         aria-hidden="true"
+       ></span>
+       <span className="sr-only"> Loading...</span>
+     </>
+   )}
+ </button>
+ <button className="btn btn-secondary pb-2 mx-2">
+   Use NFC to pickup
+ </button>
+</div>
+ )}   
+       
 
-<>
-</>
- )}   */}
-        <div className="mt-5">
-          <button
-            className="btn btn-secondary pb-2"
-            disabled={isloading}
-            onClick={() => generateQrCodeHandler()}
-          >
-            {!isloading ? (
-              'Show QR for pickup'
-            ) : (
-              <>
-                <span
-                  className="spinner-border spinner-border-sm loader-btn"
-                  role="status"
-                  aria-hidden="true"
-                ></span>
-                <span className="sr-only"> Loading...</span>
-              </>
-            )}
-          </button>
-          <button className="btn btn-secondary pb-2 mx-2">
-            Use NFC to pickup
-          </button>
-        </div>
-
-        {/* {SHOW_SCAN_QR_BTN.includes(apiData?.orderStatus) && ( */}
+        {SHOW_SCAN_QR_BTN.includes(apiData?.orderStatus) && (
         <div className="mt-5">
           <button
             className="btn btn-secondary pb-2"
@@ -783,7 +781,7 @@ const page = (props: any) => {
             Use NFC from driver
           </button>
         </div>
-        {/* )} */}
+        )} 
       </div>
 
       <NftCardPreview
