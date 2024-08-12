@@ -635,6 +635,7 @@
   width:600px!important;
 }
 
+
 @media (min-width: 700px) and (max-width: 1024px) {
   .track-wrapper {
     max-width: 100% !important;
@@ -1245,4 +1246,7 @@ td {
   color: #333;
   text-align: center;
   margin: 0;
+}
+.cursor-not{
+  cursor:not-allowed!important
 }
