@@ -252,6 +252,7 @@ const PersonalInfo = (props: any) => {
               className="form-control custom-input"
               name="applicant_id_document_number"
               onChange={handleChange}
+              maxLength={30}
               value={values.applicant_id_document_number}
             />
             {errors.applicant_id_document_number &&
