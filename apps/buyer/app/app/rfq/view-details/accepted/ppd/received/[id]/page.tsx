@@ -544,6 +544,7 @@ export default function Id({ params }: Props) {
                           <p className="tit-7 mt-n-15 mt-1">
                             {item?.addressLine1 || 'N/A'},
                             {item?.addressLine2 || 'N/A'},{item?.city || 'N/A'},
+                            {item?.state || 'N/A'},
                             {item?.country || 'N/A'},{item?.zipCode || 'N/A'},
                           </p>
                           <div className="d-flex align-items-center info-item1">
@@ -552,7 +553,7 @@ export default function Id({ params }: Props) {
                                 <p className="tit-8">Phone Number</p>
                               </div>
                               <div className="col-8">
-                                <p className="tit-7">{item?.phone || 'N/A'}</p>
+                                <p className="tit-7">  {Accepted_Ppd_Po_Detail?.buyer?.phone || 'N/A'}</p>
                               </div>
                             </div>
                           </div>
