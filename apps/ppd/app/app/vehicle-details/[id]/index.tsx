@@ -201,20 +201,24 @@ const VehicleDetails = (props: any) => {
       </div>
       <div className="mt-5">
         <div className="">
-          <div className="h-100 mb-7 image-container1 d-flex rfq-details2">
+          <div className="h-100 mb-7 image-container1 d-flex rfq-details2" style={{content:'inline-size',...(apiData?.vehicleImages?.length > 6 ?{ overflowX: 'scroll'} : {})}}>
+          {
+          apiData?.vehicleImages?.map((item: any) => 
             <img
               onError={({ currentTarget }) => {
                 currentTarget.onerror = null; // prevents looping
                 currentTarget.src =
+                item?.url ||
                   'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
               }}
               src={
-                apiData?.vehicleImages.map((item: any) => item?.url) ||
+                item?.url || 
                 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
               }
               className="p-image1 object-fit-cover"
               alt="product"
             />
+)}
           </div>
           {assignOpen && <AssignDriver onClose={() => setAssignOpen(false)} />}
           {modalState.open && <DiscontinueVehicle   title={modalState.title}

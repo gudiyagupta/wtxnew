@@ -625,6 +625,7 @@ const ViewRaiseRFQ = (props: any) => {
                                       e.target.value
                                     )
                                   }
+                                  onWheel={(e) => e.currentTarget.blur()}
                                 />
                               </div>
                               <div className="d-flex align-items-center input-group me-1">
@@ -643,6 +644,7 @@ const ViewRaiseRFQ = (props: any) => {
                                       e.target.value
                                     )
                                   }
+                                  onWheel={(e) => e.currentTarget.blur()}
                                 />
                               </div>
                               <div className="d-flex align-items-center input-group me-1">
@@ -661,6 +663,7 @@ const ViewRaiseRFQ = (props: any) => {
                                       e.target.value
                                     )
                                   }
+                                  onWheel={(e) => e.currentTarget.blur()}
                                 />
                               </div>
                               <select
@@ -699,6 +702,7 @@ const ViewRaiseRFQ = (props: any) => {
                                       e.target.value
                                     )
                                   }
+                                  onWheel={(e) => e.currentTarget.blur()}
                                 />
                                 <select
                                   className="input-group-text dropdown_small_screen"
@@ -735,6 +739,7 @@ const ViewRaiseRFQ = (props: any) => {
                                     e.target.value
                                   )
                                 }
+                                onWheel={(e) => e.currentTarget.blur()}
                               />
                             </div>
                           </div>

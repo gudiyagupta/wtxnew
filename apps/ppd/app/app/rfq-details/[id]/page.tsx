@@ -102,6 +102,13 @@ const RFQDetails = (props: any) => {
     router.push('/app/message');
   };
   const updateRFQHandler = async () => {
+    if(+overAllPrice <= 0){
+      toast.error('OverAll price can not be 0 or negative.');
+      return;
+    }else if (+UpdatedEstimateTime <= 0){
+      toast.error('Estimated days can not be 0 or negative.');
+      return;
+    }
     setisLoading(true);
     try {
       const { data: successRfq } = await updateQuotaion({
@@ -130,7 +137,13 @@ const RFQDetails = (props: any) => {
     }
   };
   const acceptRFQHandler = async () => {
-    setisLoading(true);
+    if(+overAllPriceOpenRFQ <= 0){
+      toast.error('OverAll price can not be 0 or negative.');
+      return;
+    }else if (+estimateTimeOpenRFQ <= 0){
+      toast.error('Estimated days can not be 0 or negative.');
+      return;
+    }
     if (overAllPriceOpenRFQ === 0 || overAllPriceOpenRFQ === '') {
       toast.error('Please add over all estimated price.');
       return;
@@ -138,7 +151,7 @@ const RFQDetails = (props: any) => {
       toast.error('Please add estimated delivery time (Days).');
       return;
     }
-
+    setisLoading(true);
     try {
       const { data: successRfq } = await sendQuotation({
         variables: {
@@ -834,6 +847,7 @@ const RFQDetails = (props: any) => {
                           onChange={(e) =>
                             setOverallPriceOpenRFQ(e.target.value)
                           }
+                          onWheel={(e) => e.currentTarget.blur()}
                         />
                       </div>
                       <h6 className="fw-bold">
@@ -881,6 +895,7 @@ const RFQDetails = (props: any) => {
                               setEstimateTimeOpenRFQ(e.target.value);
                             }
                           }}
+                          onWheel={(e) => e.currentTarget.blur()}
                           min="0"
                           max="999"
                         />
