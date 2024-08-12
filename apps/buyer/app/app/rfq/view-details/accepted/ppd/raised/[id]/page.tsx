@@ -51,12 +51,12 @@ export default function Id({ params }: Props) {
             (item1: any) => item1?.quoteStatus !== 'Rejected'
           )?.map((item: any) => {
             return {
-              successText:  item?.quoteUpdated
-              ? 'Quote Updated'
-              : item?.newQuote
-              ? 'New Quote Received'
-              : '',
-              image: item?.productImage,
+              successText: item?.quoteUpdated
+                ? 'Quote Updated'
+                : item?.newQuote
+                ? 'New Quote Received'
+                : '',
+              image: 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
               productId: item?.productId,
               title: 'Quote ID: ',
               title_value: `# ${item?.id}` || 'N/A',
@@ -67,11 +67,11 @@ export default function Id({ params }: Props) {
                   index: 0,
                   verified: item?.sellerVerified ? true : false,
                 },
-                {
-                  key: 'Product Name: ',
-                  value: item?.productName || 'N/A',
-                  index: 1,
-                },
+                // {
+                //   key: 'Product Name: ',
+                //   value: item?.productName || 'N/A',
+                //   index: 1,
+                // },
                 {
                   key: 'Sent Date: ',
                   value: moment(item?.createdAt)
@@ -80,14 +80,14 @@ export default function Id({ params }: Props) {
                     .toString(),
                   index: 1,
                 },
-                {
-                  key: 'Product Rating: ',
-                  value: item?.productRating || 0,
-                  index: 2,
-                },
+                // {
+                //   key: 'Product Rating: ',
+                //   value: item?.productRating || 0,
+                //   index: 2,
+                // },
                 {
                   key: 'Overall Estimated Amount: ',
-                  value:formatDecimalPrice(item?.overallPrice)||'N/A',
+                  value: formatDecimalPrice(item?.overallPrice) || 'N/A',
                   index: 2,
                 },
               ],
@@ -142,7 +142,7 @@ export default function Id({ params }: Props) {
           const FilteredData = filtered?.map((item: any) => {
             return {
               successText: item?.quoteUpdated ? 'Quote updated!' : '',
-              image: item?.productImage,
+              image: 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
               productId: item?.productId,
               title: 'Quote ID: ',
               title_value: `# ${item?.id}` || 'N/A',
@@ -153,11 +153,11 @@ export default function Id({ params }: Props) {
                   index: 0,
                   verified: item?.sellerVerified ? true : false,
                 },
-                {
-                  key: 'Product Name: ',
-                  value: item?.productName || 'N/A',
-                  index: 1,
-                },
+                // {
+                //   key: 'Product Name: ',
+                //   value: item?.productName || 'N/A',
+                //   index: 1,
+                // },
                 {
                   key: 'Sent Date: ',
                   value: moment(item?.createdAt)
@@ -166,14 +166,14 @@ export default function Id({ params }: Props) {
                     .toString(),
                   index: 1,
                 },
-                {
-                  key: 'Product Rating: ',
-                  value: item?.productRating || 0,
-                  index: 2,
-                },
+                // {
+                //   key: 'Product Rating: ',
+                //   value: item?.productRating || 0,
+                //   index: 2,
+                // },
                 {
                   key: 'Overall Estimated Amount: ',
-                  value:formatDecimalPrice(item?.overallPrice)||'N/A',
+                  value: formatDecimalPrice(item?.overallPrice) || 'N/A',
                   index: 2,
                 },
               ],
@@ -288,6 +288,7 @@ export default function Id({ params }: Props) {
                   <ViewDetailsCard
                     data={item}
                     type="open"
+                    supportLogo={true}
                     key={item}
                     onView={() => router.push('/app/rfq-details/open-rfq')}
                   />

@@ -214,7 +214,11 @@ const AcceptedPPD = (props: any) => {
             ?.map((item: any) => {
               if (item?.ppdRFQId || item?.ppdPoId) {
                 return {
-                  successText: item?.updateType,
+                  successText: item?.quote?.quoteUpdated
+                  ? 'Quote Updated'
+                  : item?.quote?.newQuote
+                  ? 'New Quote Received'
+                  : '',
                   title: 'PO ID:',
                   title_value: `# ${item?.sellerPoId}`,
                   subtitle1: item?.quote?.productName || 'N/A',

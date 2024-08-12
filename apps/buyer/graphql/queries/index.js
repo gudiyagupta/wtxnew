@@ -1190,6 +1190,7 @@ export const BUYER_GET_RFQ_LIST = gql`
           isLogisticAssign
           HSNCode
           categoryId
+          newQuote
           subCategoryId
           category {
             name
