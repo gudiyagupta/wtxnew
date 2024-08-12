@@ -198,7 +198,7 @@ const ProfileControl = () => {
                 </div>
               </div>
             </div>
-{data?.getUser?.data?.aboutYouInformation &&
+{data?.getUser?.data?.aboutYouInformation?.email &&
            <>
            
            <h2 className="table-title1 mt-7">
