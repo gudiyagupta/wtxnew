@@ -1164,6 +1164,7 @@ const Onboarding = () => {
                           }
                           placeholder="e.g.: 123456789012"
                           value={formData?.account_number}
+                          onWheel={(e) => e.currentTarget.blur()}
                         />
                       </div>
                       <div className="col-lg-6">
