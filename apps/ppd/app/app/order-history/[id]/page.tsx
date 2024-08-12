@@ -531,15 +531,16 @@ const page = (props: any) => {
           </div>
         )}
         {(apiData?.orderStatus === 'DELIVERED' ||
+        apiData?.orderStatus === 'IN_TRANSIT_PPD' ||
+        apiData?.orderStatus === 'IN_TRANSIT' ||
           apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
-          (apiData?.orderStatus === 'PROCESSING' &&
-            !apiData?.shipmentDetails) ||
-          (apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' &&
-            !apiData?.shipmentDetails)) &&
+          apiData?.orderStatus === 'PROCESSING' ||
+          apiData?.orderStatus === 'READY_FOR_PICKUP_PPD') &&
           (apiData?.deliveryAddress[0]?.assignedDriverName ||
             apiData?.pickupAddress?.assignedDriverName) &&(
-            <div className="  mt-5">
+            <div className="mt-5">
               <div className="row">
+                {apiData?.deliveryAddress[0]?.assignedDriverName && 
                 <div className="col-6">
                   <h5 className="mb-2">
                     Assigned Vehicle and Driver Details (Pick Up):
@@ -565,6 +566,7 @@ const page = (props: any) => {
                     </div>
                   </div>
                 </div>
+                }
                 {apiData?.pickupAddress?.assignedDriverName && (
                   <div className="col-6">
                     <h5 className="mb-2">
