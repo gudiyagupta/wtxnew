@@ -18,7 +18,10 @@ import {
 import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import moment, { MomentInput } from 'moment';
-import { DISABLE_DRIVER_MUTATION, REMOVE_DRIVER_MUTATION } from 'apps/ppd/graphql/mutation/query';
+import {
+  DISABLE_DRIVER_MUTATION,
+  REMOVE_DRIVER_MUTATION,
+} from 'apps/ppd/graphql/mutation/query';
 import toast from 'react-hot-toast';
 
 const DriverDetails = (props: any) => {
@@ -35,7 +38,7 @@ const DriverDetails = (props: any) => {
     status: string;
     items: never[];
     features: never[];
-    isCurrent:any;
+    isCurrent: any;
   }[] = [];
 
   const { id } = useParams();
@@ -69,36 +72,34 @@ const DriverDetails = (props: any) => {
   const [disableDriver] = useMutation(DISABLE_DRIVER_MUTATION, {
     errorPolicy: 'all',
     onCompleted: (data) => {
-      if(data?.disablePpdDriver?.success){
+      if (data?.disablePpdDriver?.success) {
         toast.success('Driver disabled succesfully');
-        window.location.href="/app/drivers"
-      }else{
+        window.location.href = '/app/drivers';
+      } else {
         setModalState({
           open: false,
           title: '',
           msg: '',
           type: '',
-        })
+        });
         toast.error(data?.disablePpdDriver?.message);
       }
-     
     },
   });
   const [removeDriver] = useMutation(REMOVE_DRIVER_MUTATION, {
     errorPolicy: 'all',
     onCompleted: (data) => {
-      if(data?.removePpdDriver?.success){
+      if (data?.removePpdDriver?.success) {
         toast.success('Driver removed succesfully');
-        window.location.href="/app/drivers"
-      }else{
+        window.location.href = '/app/drivers';
+      } else {
         setModalState({
           open: false,
           title: '',
           msg: '',
           type: '',
-        })
+        });
         toast.error(data?.removePpdDriver?.message);
-
       }
     },
   });
@@ -107,26 +108,30 @@ const DriverDetails = (props: any) => {
       getDriverDataId: id,
     },
   });
-  const [getVehicleData,{ data: assignedVehicleNumber }] = useLazyQuery(GET_VEHICLE_DETAILS_BY_ID, {
-    variables: {
-      getVehicleDetailById: driverData?.getDriverData?.data?.assignedVehicleId,
-    },
-  });
+  const [getVehicleData, { data: assignedVehicleNumber }] = useLazyQuery(
+    GET_VEHICLE_DETAILS_BY_ID,
+    {
+      variables: {
+        getVehicleDetailById:
+          driverData?.getDriverData?.data?.assignedVehicleId,
+      },
+    }
+  );
   const apiData1 = driverData?.getDriverData?.data;
 
   const previousFilter =
     apiData1?.previousVehicles?.length > 0 ? apiData1?.previousVehicles : null;
-    
-    const { data: driverPreviousVehicleData, loading: vehicledriverPreviousVehicleLoading } = useQuery(
-      GET_DRIVER_PREVIOUS_VEHICLE_LIST,
-      {
-        variables: {
-          getDriverPreviousVehicleId:id
-        },
-        errorPolicy: 'all',
-      }
-    );
-    
+
+  const {
+    data: driverPreviousVehicleData,
+    loading: vehicledriverPreviousVehicleLoading,
+  } = useQuery(GET_DRIVER_PREVIOUS_VEHICLE_LIST, {
+    variables: {
+      getDriverPreviousVehicleId: id,
+    },
+    errorPolicy: 'all',
+  });
+
   const { data: vehicleData, loading: vehicleLoading } = useQuery(
     GET_VEHICLE_LIST,
     {
@@ -145,26 +150,27 @@ const DriverDetails = (props: any) => {
 
   const apiVehicleData = vehicleData?.getAllVehiclesList?.data;
 
-  driverPreviousVehicleData?.getDriverPreviousVehicle?.data?.forEach((item: any, index: number) => {
-    const newItem = {
-      title: '',
-      title_value: '',
-      subtitle1: item?.vehicleType,
-      subtitle2: 'Vehicle Number: ',
-      subtitle2_value: item?.vehicleNumber,
-      type: item?.status,
-      status: item.status,
-      id: item?.id,
-      image:
-        item?.vehicleImages?.map((item: { url: any }) => item?.url) === ''
-          ? 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
-          : item?.vehicleImages?.map((item: { url: any }) => item?.url),
-      items: [],
-      features: [],
-      isCurrent: item?.assignedDriverId === id
-    };
-    newArray.push(newItem);
-  });
+  driverPreviousVehicleData?.getDriverPreviousVehicle?.data?.forEach(
+    (item: any, index: number) => {
+      const newItem = {
+        title: '',
+        title_value: '',
+        subtitle1: item?.vehicleType,
+        subtitle2: 'Vehicle Number: ',
+        subtitle2_value: item?.vehicleNumber,
+        type: item?.status,
+        status: item.status,
+        id: item?.id,
+        image:
+          item?.vehicleImages[0]?.url ||
+          'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg',
+        items: [],
+        features: [],
+        isCurrent: item?.assignedDriverId === id,
+      };
+      newArray.push(newItem);
+    }
+  );
 
   function formatDateAndCalculateAge(dateString: MomentInput) {
     // Parse the date from the API
@@ -212,19 +218,26 @@ const DriverDetails = (props: any) => {
     setOptions(updatedStatus);
   };
 
-  useEffect(()=>{
-    if(driverData?.getDriverData?.data?.assignedVehicleId){
-      getVehicleData()
+  useEffect(() => {
+    if (driverData?.getDriverData?.data?.assignedVehicleId) {
+      getVehicleData();
     }
-  },[driverData?.getDriverData?.data])
+  }, [driverData?.getDriverData?.data]);
   const handleNavigate = () => {
     router.push(`app/add-new-driver?id=${id}`);
   };
   const handleDisable = () => {
-    disableDriver({ variables: { input:{id:id,status:apiData1?.status === "Active" ? 'InActive' : 'Active'} } })
+    disableDriver({
+      variables: {
+        input: {
+          id: id,
+          status: apiData1?.status === 'Active' ? 'InActive' : 'Active',
+        },
+      },
+    });
   };
   const handleRemove = () => {
-    removeDriver({ variables: { removePpdDriverId:id}})
+    removeDriver({ variables: { removePpdDriverId: id } });
   };
   return (
     <div className="table-tabs rounded rf-det-container driverContainer">
@@ -253,15 +266,20 @@ const DriverDetails = (props: any) => {
               onClick={() => {
                 setModalState({
                   open: true,
-                  title: apiData1?.status === 'Active' ? 'Disable Driver' : 'Enable Driver',
-                  msg: `Are you sure you want to ${apiData1?.status === 'Active' ? 'disable' : 'enable'} this driver?`,
+                  title:
+                    apiData1?.status === 'Active'
+                      ? 'Disable Driver'
+                      : 'Enable Driver',
+                  msg: `Are you sure you want to ${
+                    apiData1?.status === 'Active' ? 'disable' : 'enable'
+                  } this driver?`,
                   type: apiData1?.status === 'Active' ? 'disable' : 'enable',
                 });
               }}
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
             >
-             {apiData1?.status === 'Active' ? "Disable" : "Enable"}
+              {apiData1?.status === 'Active' ? 'Disable' : 'Enable'}
             </button>
             <button
               onClick={() => {
@@ -312,9 +330,7 @@ const DriverDetails = (props: any) => {
                   </p>
                   <p className="tit-4 mb-0 mt-0">
                     {data?.subtitle2 ? data?.subtitle2 : 'Quantity Ordered:'}
-                    {data?.subtitle2_value
-                      ? data?.subtitle2_value
-                      : '0 Units'}
+                    {data?.subtitle2_value ? data?.subtitle2_value : '0 Units'}
                   </p>
                   <div className="position-absolute bottom-0">
                     <p className="tit-5 mt-4">
@@ -325,11 +341,11 @@ const DriverDetails = (props: any) => {
                         {' '}
                         {apiData1?.addressLine1 && apiData1?.addressLine1},
                         {apiData1?.addressLine2 && apiData1?.addressLine2}
-                        {apiData1?.addressLine2 ? ',':''}
+                        {apiData1?.addressLine2 ? ',' : ''}
                         {apiData1?.city && apiData1?.city} ,
                         {apiData1?.state && apiData1?.state} ,
                         {apiData1?.country && apiData1?.country},
-                        {apiData1?.pincode && apiData1?.pincode || 'N/A'}
+                        {(apiData1?.pincode && apiData1?.pincode) || 'N/A'}
                       </b>
                     </p>
                   </div>
@@ -349,7 +365,9 @@ const DriverDetails = (props: any) => {
                   })
                 }
                 onSubmit={
-                  modalState.type === 'disable' || modalState.type === 'enable' ? handleDisable  :handleRemove
+                  modalState.type === 'disable' || modalState.type === 'enable'
+                    ? handleDisable
+                    : handleRemove
                 }
               />
             )}
@@ -400,14 +418,16 @@ const DriverDetails = (props: any) => {
                             <div className="col-8">
                               <p className="tit-7">
                                 {apiData1?.addressLine1 &&
-                                  apiData1?.addressLine1}{','}
+                                  apiData1?.addressLine1}
+                                {','}
                                 {apiData1?.addressLine2 &&
                                   apiData1?.addressLine2}
                                 {apiData1?.addressLine2 ? ',' : ''}
                                 {apiData1?.city && apiData1?.city} ,
                                 {apiData1?.state && apiData1?.state} ,
                                 {apiData1?.country && apiData1?.country},
-                                {apiData1?.pincode && apiData1?.pincode || 'N/A'}
+                                {(apiData1?.pincode && apiData1?.pincode) ||
+                                  'N/A'}
                               </p>
                             </div>
                           </div>
@@ -454,8 +474,14 @@ const DriverDetails = (props: any) => {
                               <p className="tit-8">Current Vehicle Type</p>
                             </div>
                             <div className="col-8">
-                              {assignedVehicleNumber?.getVehicleDetailById?.data?.vehicleType ? (
-                              <p className="tit-7">{assignedVehicleNumber?.getVehicleDetailById?.data?.vehicleType}</p>
+                              {assignedVehicleNumber?.getVehicleDetailById?.data
+                                ?.vehicleType ? (
+                                <p className="tit-7">
+                                  {
+                                    assignedVehicleNumber?.getVehicleDetailById
+                                      ?.data?.vehicleType
+                                  }
+                                </p>
                               ) : (
                                 <p className="tit-7">Vehicle not assigned</p>
                               )}
@@ -469,8 +495,10 @@ const DriverDetails = (props: any) => {
                             </div>
                             <div className="col-8">
                               <p className="tit-7">
-                                {assignedVehicleNumber?.getVehicleDetailById?.data?.vehicleNumber
-                                  ? assignedVehicleNumber?.getVehicleDetailById?.data?.vehicleNumber
+                                {assignedVehicleNumber?.getVehicleDetailById
+                                  ?.data?.vehicleNumber
+                                  ? assignedVehicleNumber?.getVehicleDetailById
+                                      ?.data?.vehicleNumber
                                   : 'Vehicle not assigned'}
                               </p>
                             </div>
@@ -488,21 +516,25 @@ const DriverDetails = (props: any) => {
                   <div className="">
                     {newArray?.length > 0 ? (
                       <>
-                        {newArray?.sort((a,b)=> b.isCurrent  - a.isCurrent)?.map((item: any, index: number) => (
-                          <RFQCard
-                            data={item}
-                            key={index}
-                            index={index}
-                            type="vehicles"
-                            status={item?.status}
-                            cancel={true}
-                            onView={() =>
-                              router.push(`/app/rfq-details/applied-${item.id}`)
-                            }
-                            vehicleId={id}
-                            isCurrent={item?.isCurrent}
-                          />
-                        ))}
+                        {newArray
+                          ?.sort((a, b) => b.isCurrent - a.isCurrent)
+                          ?.map((item: any, index: number) => (
+                            <RFQCard
+                              data={item}
+                              key={index}
+                              index={index}
+                              type="vehicles"
+                              status={item?.status}
+                              cancel={true}
+                              onView={() =>
+                                router.push(
+                                  `/app/rfq-details/applied-${item.id}`
+                                )
+                              }
+                              vehicleId={id}
+                              isCurrent={item?.isCurrent}
+                            />
+                          ))}
                       </>
                     ) : (
                       <div className="text-center py-3">

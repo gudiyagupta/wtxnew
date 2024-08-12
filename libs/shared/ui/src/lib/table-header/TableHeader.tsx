@@ -45,7 +45,12 @@ export function TableHeader(props: any) {
       props.onChange(event);
     }
   };
-
+  const handleOnChange3 = (event: React.ChangeEvent<HTMLInputElement>) => {
+    props.setAcceptedSearch(event.target.value);
+    if (props.onChange) {
+      props.onChange(event);
+    }
+  };
   const handleFormSubmit0 = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
   };
@@ -57,7 +62,9 @@ export function TableHeader(props: any) {
   const handleFormSubmit2 = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
   };
-
+  const handleFormSubmit3 = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+  };
   const handleOnChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     props.setSearch(event.target.value);
     if (props.onChange) {
@@ -133,14 +140,14 @@ export function TableHeader(props: any) {
                 <form
                   className="d-flex"
                   role="search"
-                  onSubmit={handleFormSubmit2}
+                  onSubmit={handleFormSubmit3}
                 >
                   <input
                     className="form-control cursor-pointer"
                     type="search"
                     placeholder={props.searchPlaceholder}
                     aria-label="Search"
-                    onChange={handleOnChange2}
+                    onChange={handleOnChange3}
                   />
                 </form>
               )}
