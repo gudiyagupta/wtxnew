@@ -1029,6 +1029,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                         }));
                                       }}
                                       disabled={!isUpdating}
+                                      onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.productQuotePrice &&
                                       touched.productQuotePrice && (
@@ -1057,6 +1058,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                         }));
                                       }}
                                       disabled={!isUpdating}
+                                      onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.estimatedInvoiceAmount &&
                                       touched.estimatedInvoiceAmount && (
@@ -1087,6 +1089,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                       disabled={!isUpdating}
                                       min={1}
                                       step={1}
+                                      onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.estimatedPreparationTime &&
                                       touched.estimatedPreparationTime && (
@@ -1219,6 +1222,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                         }));
                                       }}
                                       disabled={!isUpdating}
+                                      onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.zipCode && touched.zipCode && (
                                       <p className="text-danger">
@@ -1270,6 +1274,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                     )
                                                   }
                                                   disabled={!isUpdating}
+                                                  onWheel={(e) => e.currentTarget.blur()}
                                                 />
                                               </div>
                                               <div className="d-flex align-items-center input-group me-1">
@@ -1295,6 +1300,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                     )
                                                   }
                                                   disabled={!isUpdating}
+                                                  onWheel={(e) => e.currentTarget.blur()}
                                                 />
                                               </div>
                                               <div className="d-flex align-items-center input-group me-1">
@@ -1320,6 +1326,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                     )
                                                   }
                                                   disabled={!isUpdating}
+                                                  onWheel={(e) => e.currentTarget.blur()}
                                                 />
                                               </div>
                                               <select
@@ -1394,6 +1401,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                     )
                                                   }
                                                   disabled={!isUpdating}
+                                                  onWheel={(e) => e.currentTarget.blur()}
                                                 />
                                                 <select
                                                   className="input-group-text dropdown_small_screen"
@@ -1462,6 +1470,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                   )
                                                 }
                                                 disabled={!isUpdating}
+                                                onWheel={(e) => e.currentTarget.blur()}
                                               />
                                             </div>
                                           </div>

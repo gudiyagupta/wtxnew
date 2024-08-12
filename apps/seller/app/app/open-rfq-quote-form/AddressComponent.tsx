@@ -233,7 +233,7 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
             </div>
             <div className="">
               <input
-                type="text"
+                type="number"
                 id="zipcode"
                 className="form-control custom-input"
                 name="zipCode"
@@ -245,6 +245,7 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                     zipCode: e.target.value,
                   }));
                 }}
+                onWheel={(e) => e.currentTarget.blur()}
               />
             </div>
           </div>
