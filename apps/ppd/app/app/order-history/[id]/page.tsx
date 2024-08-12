@@ -567,7 +567,7 @@ const page = (props: any) => {
                   </div>
                 </div>
                 }
-                {apiData?.pickupAddress?.assignedDriverName && (
+                {(apiData?.pickupAddress?.assignedDriverName && !apiData?.shipmentDetails) && (
                   <div className="col-6">
                     <h5 className="mb-2">
                       Assigned Vehicle and Driver Details (Delivery):
