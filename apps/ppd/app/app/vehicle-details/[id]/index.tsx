@@ -201,7 +201,7 @@ const VehicleDetails = (props: any) => {
       </div>
       <div className="mt-5">
         <div className="">
-          <div className="h-100 mb-7 image-container1 d-flex rfq-details2" style={{content:'inline-size',overflowX: 'scroll'}}>
+          <div className="h-100 mb-7 image-container1 d-flex rfq-details2" style={{content:'inline-size',...(apiData?.vehicleImages?.length > 6 ?{ overflowX: 'scroll'} : {})}}>
           {
           apiData?.vehicleImages?.map((item: any) => 
             <img
