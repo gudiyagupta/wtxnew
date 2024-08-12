@@ -280,7 +280,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
         sellerId: currentSeller,
         productId: productId,
       },
-      skip: !currentSeller,
+      skip: !currentSeller || !productId,
     }
   );
 
