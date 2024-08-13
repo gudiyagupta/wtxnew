@@ -124,7 +124,7 @@ const ViewRaisedDetails = () => {
             productName: '',
             quantity: '',
             attachments: [],
-            unit: '',
+            unit: 'tons',
             expiryDate: ''
           }}
           enableReinitialize
@@ -191,7 +191,6 @@ const ViewRaisedDetails = () => {
                               value={values.unit}
                               required
                             >
-                              <option value="">Units</option>
                               <option value="tons">tons</option>
                               <option value="kilograms">kilograms</option>
                               <option value="meters">meters</option>
