@@ -22,6 +22,7 @@ const SearchPage = (props: any) => {
   const [min, setMin] = useState<any>('');
   const [max, setMax] = useState<any>('');
   const [lastKey, setLastKey] = useState<string | null>(null);
+  const [countryArray,setCountryArray]=useState<any>([])
   const [quantity, setQuantity] = useState<any>('');
   const [countrySearch, SetCountrySearch] = useState('');
   const [resetClick, setresetClick] = useState<boolean>(true);
@@ -37,22 +38,33 @@ const SearchPage = (props: any) => {
     minMax: undefined,
     sellerCountry: [],
   });
-  const countryArray = [
-    { name: 'United States', countryCode: 'US', value: 'us' },
-    { name: 'Austrailia', countryCode: 'AU', value: 'au' },
-    { name: 'Austria', countryCode: 'AT', value: 'at' },
-    { name: 'Bangladesh', countryCode: 'BD', value: 'bd' },
-    { name: 'Belarus', countryCode: 'BY', value: 'by' },
-    { name: 'Belgium', countryCode: 'BE', value: 'be' },
-    { name: 'Brazil', countryCode: 'BR', value: 'br' },
-    { name: 'Bulgaria', countryCode: 'BG', value: 'bg' },
-    { name: 'Canada', countryCode: 'CA', value: 'ca' },
-    { name: 'China', countryCode: 'CN', value: 'cn' },
-    { name: 'Columbia', countryCode: 'CO', value: 'co' },
-    { name: 'Denmark', countryCode: 'DK', value: 'dk' },
-    { name: 'Egypt', countryCode: 'EG', value: 'eg' },
-    { name: 'India', countryCode: 'IN', value: 'in' },
-  ];
+  useEffect(() => {
+
+    // Get list of countries and states logic start here
+    const requestOptions: any = {
+      method: 'GET',
+      redirect: 'follow',
+    };
+
+    fetch(
+      'https://countriesnow.space/api/v0.1/countries/states',
+      requestOptions
+    )
+      .then((response) => response?.json())
+      .then((result) => {
+        const transformedData = result?.data.map((country: any) => ({
+          name: country.name,
+          countryCode: country.iso2,  // Assuming `iso2` is the country code
+          value: country.iso2.toLowerCase(),
+        }));
+        setCountryArray(transformedData)
+        setCountryData(transformedData)
+        console.log("result?.data",transformedData)
+        // setCountriesAndStates(result?.data);
+      })
+      .catch((error) => console.log('error', error));
+    // Get list of countries and states logic end here
+  }, []);
   const getProductList = async (isLoadMore: any = false) => {
     setLoading(true);
     try {
@@ -269,7 +281,7 @@ const SearchPage = (props: any) => {
             <div className="row align-items-center">
               <div className="col-4 p-0">
                 <input
-                  type="text"
+                  type="number"
                   id="applicant_email_address"
                   className="form-control custom-input"
                   name="min"
@@ -284,7 +296,7 @@ const SearchPage = (props: any) => {
                         min: minimum,
                       },
                     });
-                    setMin(minimum);
+                    setMin(e.target.value);
                   }}
                 />
               </div>
