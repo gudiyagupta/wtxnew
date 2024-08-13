@@ -267,7 +267,33 @@ const TrackOrder = () => {
               <div className="col-4">
                 <div className="ps-3 mt-4 mb-4">
                   <h3 className="purchase-title f-16">Real Time Location</h3>
-                  {TrackOrderDetail?.liveLocation?.length > 0 ? (
+                  <GoogleMap
+                      mapContainerStyle={mapContainerStyle}
+                      zoom={10}
+                      center={{
+                        lat:
+                          +TrackOrderDetail?.liveLocation?.[
+                            TrackOrderDetail?.liveLocation?.length - 1
+                          ]?.lat || 72.2905715, // default latitude
+                        lng:
+                          +TrackOrderDetail?.liveLocation?.[
+                            TrackOrderDetail?.liveLocation?.length - 1
+                          ]?.lan || 80.6337262, // default longitude
+                      }}
+                    >
+                      {TrackOrderDetail?.liveLocation?.length && TrackOrderDetail?.liveLocation?.map(
+                        (marker: any, idx: number) => (
+                          <Marker
+                            key={idx}
+                            position={{
+                              lat: +marker?.lat, // default latitude
+                              lng: +marker?.lan, // default longitude
+                            }}
+                          />
+                        )
+                      )}
+                    </GoogleMap>
+                  {/* {TrackOrderDetail?.liveLocation?.length > 0 ? (
                     <GoogleMap
                       mapContainerStyle={mapContainerStyle}
                       zoom={10}
@@ -301,7 +327,7 @@ const TrackOrder = () => {
 
                       </h5>
                       </div>
-                  )}
+                  )} */}
                 </div>
               </div>
               <div className="col-8 ">

@@ -142,28 +142,30 @@ export default function Id({ params }: Props) {
                           onChange={handleChange}
                         />
                       </div>
-                      <div className="mb-3">
-                        <label className="form-label-custom" htmlFor="name">
-                          <span className="form-label-custom">
-                            <b>Attached</b>
-                          </span>
-                        </label>
-                        <div className="d-flex">
-                          {RaisedOpenDetail?.attachments?.map(
-                            (item: any, index: any) => {
-                              return (
-                                <>
-                                  <img
-                                    src={item?.url}
-                                    className="attached-img"
-                                    alt="attached-image"
-                                  />
-                                </>
-                              );
-                            }
-                          )}
+                      {RaisedOpenDetail?.attachments?.length > 0 && (
+                        <div className="mb-3">
+                          <label className="form-label-custom" htmlFor="name">
+                            <span className="form-label-custom">
+                              <b>Attached</b>
+                            </span>
+                          </label>
+                          <div className="d-flex">
+                            {RaisedOpenDetail?.attachments?.map(
+                              (item: any, index: any) => {
+                                return (
+                                  <>
+                                    <img
+                                      src={item?.url}
+                                      className="attached-img"
+                                      alt="attached-image"
+                                    />
+                                  </>
+                                );
+                              }
+                            )}
+                          </div>
                         </div>
-                      </div>
+                      )}
                     </div>
                   </div>
                   <button
