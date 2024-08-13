@@ -545,7 +545,7 @@ export default function Id({ params }: Props) {
                             {item?.addressLine1 || 'N/A'},
                             {item?.addressLine2 || 'N/A'},{item?.city || 'N/A'},
                             {item?.state || 'N/A'},
-                            {item?.country || 'N/A'},{item?.zipCode || 'N/A'},
+                          {item?.zipCode || 'N/A'},{item?.country || 'N/A'}
                           </p>
                           <div className="d-flex align-items-center info-item1">
                             <div className="row w-100">
