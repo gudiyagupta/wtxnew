@@ -564,6 +564,16 @@
 .h100px{
   height: 100px;
 }
+.fly-up{
+  -webkit-animation: rotateY-anim 1s linear infinite,floatBubble 0.5s infinite  normal ease-out;
+  animation: rotateY-anim 1s linear infinite, floatBubble 0.5s infinite  normal ease-out;
+}
+
+.fly-down{
+  -webkit-animation:  rotateY-anim 1s linear infinite, floatBubbleDown 0.5s infinite  normal ease-out;
+  animation: rotateY-anim 1s linear infinite, floatBubbleDown 0.5s infinite  normal ease-out;
+}
+
 .table > tbody > tr:nth-child(odd) > td,
 .table > tbody > tr:nth-child(odd) > th {
   background-color: #fafafa !important;

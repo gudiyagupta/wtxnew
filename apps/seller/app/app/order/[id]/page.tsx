@@ -86,6 +86,8 @@ export default function OrderDetails({ params }: any) {
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [GenerateQRData] = useMutation(GENERATE_RQ_CODE_SELLER);
   const [updateOrderStatus] = useMutation(UPDATE_ORDER_STATUS);
+  const [isflyDown, setFlyDown] = useState(true);
+  const [isflyUp, setFlyUp] = useState(true);
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -221,7 +223,11 @@ export default function OrderDetails({ params }: any) {
     }
   };
 
-  // NOTE : commenting this code until animantion is not done
+  const handleUpdate =()=>{
+    setshowNftReceivedCard(false)
+    refetchOrderDetails()
+   }
+
   useEffect(() => {
     if (
       OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT_PPD' ||
@@ -736,7 +742,9 @@ export default function OrderDetails({ params }: any) {
             handleClick={handleClick}
             order={OrderData}
             setshowNftReceivedCard={setshowNftReceivedCard}
-            handleGetOrderDetails={refetchOrderDetails}
+            isfly={isflyDown}
+            isflyUp={isflyUp}
+            handleUpdate={handleUpdate}
           />
         )}
       </Spinner>
