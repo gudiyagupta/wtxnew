@@ -297,6 +297,7 @@ export default function Id(props: Props) {
                 showFullscreenButton={false}
                 showPlayButton={false}
                 items={images}
+                additionalClass='product_image'
               />
             </div>
             <div className="col-lg-4 col-md-6 col-sm-12">

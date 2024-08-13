@@ -987,6 +987,11 @@ li.p-galleria-indicator .p-link {
   margin: 0;
 }
 
+/* css for product details carousel images */
+.product_image .image-gallery-image, .product_image .image-gallery-thumbnail-image{
+  object-fit: contain !important;
+}
+
 /* AKSHAY CSS ENDS HERE */
 /* aman gupta Css */
 .bg-grey {
