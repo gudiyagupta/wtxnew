@@ -395,9 +395,10 @@ const ProductDetailLayout = () => {
                           <div className="row mb-2" key={index}>
                             <div className="d-flex justify-content-between mt-3">
                               <h5>{item?.comment}</h5>
-                              <p className='mb-0'>
+                              <p className="mb-0">
                                 {item?.updatedAt
-                                  ? formatDate(item?.updatedAt) : 'N/A'}
+                                  ? formatDate(item?.updatedAt)
+                                  : 'N/A'}
                               </p>
                             </div>
                             <div className="d-flex mt-1">
@@ -414,11 +415,16 @@ const ProductDetailLayout = () => {
                                 {item?.buyerName}
                               </p>
                             </div>
-                            <div className="d-flex gap-2 overflow-auto col-12 mt-2">{item?.media && item?.media.map((item)=>(
-                              
-                                <img src={item?.url} alt="review_img" height={100} />
-                              
-                            ))}</div>
+                            <div className="d-flex gap-2 overflow-auto col-12 mt-2">
+                              {item?.media &&
+                                item?.media.map((item: any) => (
+                                  item?.type=== "image" && <img
+                                    src={item?.url}
+                                    alt="review_img"
+                                    height={100}
+                                  />
+                                ))}
+                            </div>
                           </div>
                         ))}
                       </div>
