@@ -1321,14 +1321,14 @@ const Message = () => {
                                             )}
                                           {message?.content?.text && (
                                             <div className={`chat-bubble mb-2`}>
-                                              <p className="mb-0 text-right">
+                                              <p className="mb-0 ms-3">
                                                 {message?.content?.text}
                                                 {(message?.mentionedPOs
                                                   ?.length > 0 ||
                                                   message?.mentionedRFQs
                                                     ?.length > 0) && (
                                                   <div className="">
-                                                    <span className="mb-0 text-primary ms-5 font-size-10 fw-bold">
+                                                    <span className="mb-0 text-primary font-size-10 fw-bold">
                                                       Mentions -{' '}
                                                     </span>
                                                     {message?.mentionedPOs?.map(
@@ -1412,7 +1412,7 @@ const Message = () => {
                             />
                           </button> */}
                             {media?.length > 0 && (
-                              <div className="d-flex pb-5 w-100 overflow-auto">
+                              <div className="d-flex pb-5 w-100  overflow-x-scroll">
                                 {media?.map((item: any, index: any) => (
                                   <div
                                     key={index}
