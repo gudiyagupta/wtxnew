@@ -106,6 +106,7 @@ const Message = () => {
     if (selectedUser?.id) {
       intervalRef.current = setInterval(() => {
         refetchMessages();
+        MarkMessageAsRead(selectedUser?.id)
       }, 10000); // 10 seconds
 
       return () => clearInterval(intervalRef.current);

@@ -85,7 +85,7 @@ const ViewRaisedDetails = () => {
             detailRequirements: values.detailRequirements,
             integrityTracker: values?.integrityTracker === 'Yes' ? true : false,
             attachments: files,
-            CreateOpenRFQ: values.expiryDate
+            expiryDate: values.expiryDate,
           },
         },
       });
@@ -125,7 +125,7 @@ const ViewRaisedDetails = () => {
             quantity: '',
             attachments: [],
             unit: 'tons',
-            expiryDate: ''
+            expiryDate: '',
           }}
           enableReinitialize
           onSubmit={(values) => {
@@ -174,14 +174,32 @@ const ViewRaisedDetails = () => {
                         </label>
                         <div className="d-flex">
                           <input
-                            type="number"
                             id="quantity"
                             className="form-control custom-input w-50 me-2"
                             name="quantity"
                             placeholder="Please Enter"
-                            onChange={handleChange}
+                            type="number"
                             value={values.quantity}
+                            min="1"
+                            max="9999999999"
+                            step="1"
                             required
+                            onChange={(e) => {
+                              const inputValue = e.target.value;
+                              // Check if the input is not negative
+                              if (
+                                inputValue === '' ||
+                                (parseInt(inputValue) >= 1 &&
+                                  parseInt(inputValue) <= 9999999999)
+                              ) {
+                                setFieldValue('quantity', inputValue);
+                              }
+                            }}
+                            onKeyDown={(event) => {
+                              if (event.key == '.' || event.key === '-') {
+                                event.preventDefault();
+                              }
+                            }}
                           />
                           <div className="custom-select-dropdown w-50">
                             <select
@@ -438,42 +456,41 @@ const ViewRaisedDetails = () => {
                   </div>
 
                   <div className="mb-3 add-vehicle">
-                        <label className="form-label" htmlFor="email">
-                          <span className="form-small-label">
-                            RFQ Expiry Date
-                          </span>
-                        </label>
-                        <div className="w-50">
-                          <label className="w-100">
-                            <ReactDatePicker
-                              showIcon
-                              required
-                              showTimeSelect
-                              timeFormat="HH:mm:ss"
-                              timeIntervals={15}
-                              minDate={new Date()}
-                              autoComplete="off"
-                              // minDate=}
-                              name="expiryDate"
-                              dateFormat="dd/MM/YYYY HH:mm:ss"
-                              icon={
-                                <img
-                                  src={datepickerImage.src}
-                                  alt="datepicker"
-                                  className="cursor-pointer"
-                                />
-                              }
-                              selected={
-                                values.expiryDate ? new Date(values.expiryDate) : null
-                              } // Set selected prop to value in Formik's state
-                              onChange={(e) => {
-                                setFieldValue('expiryDate', e); // Update Formik's state with selected date
-                              }}
+                    <label className="form-label" htmlFor="email">
+                      <span className="form-small-label">RFQ Expiry Date</span>
+                    </label>
+                    <div className="w-50">
+                      <label className="w-100">
+                        <ReactDatePicker
+                          showIcon
+                          required
+                          showTimeSelect
+                          timeFormat="HH:mm:ss"
+                          timeIntervals={15}
+                          minDate={new Date()}
+                          autoComplete="off"
+                          // minDate=}
+                          name="expiryDate"
+                          dateFormat="dd/MM/YYYY HH:mm:ss"
+                          icon={
+                            <img
+                              src={datepickerImage.src}
+                              alt="datepicker"
+                              className="cursor-pointer"
                             />
-                          </label>
-                        </div>
-                        
-                      </div>
+                          }
+                          selected={
+                            values.expiryDate
+                              ? new Date(values.expiryDate)
+                              : null
+                          } // Set selected prop to value in Formik's state
+                          onChange={(e) => {
+                            setFieldValue('expiryDate', e); // Update Formik's state with selected date
+                          }}
+                        />
+                      </label>
+                    </div>
+                  </div>
 
                   <div className=" mt-5">
                     <button
