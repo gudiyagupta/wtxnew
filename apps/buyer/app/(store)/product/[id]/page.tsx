@@ -737,7 +737,7 @@ export default function Id(props: Props) {
               </table>
 
               <h4>About Business</h4>
-              <p>{product?.description || 'N/A'}</p>
+              <p>{product?.seller?.additionalBusinessInformation?.aboutCompany || 'N/A'}</p>
             </div>
           </div>
           {activeTab == 'product-tab' || activeTab == 'seller-tab' ? (

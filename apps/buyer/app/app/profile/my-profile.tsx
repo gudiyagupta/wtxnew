@@ -331,8 +331,9 @@ const BuyerProfile = () => {
                               </p>
                               <button
                                 type="submit"
+                                disabled
                                 onClick={() => setOpen(true)}
-                                className="btn-contained h-30 d-none d-sm-block"
+                                className="btn-contained h-30 d-none d-sm-block cursor-not" 
                               >
                                 Change Email
                               </button>
@@ -353,8 +354,9 @@ const BuyerProfile = () => {
                         </div>
                         <button
                           type="submit"
+                          disabled
                           onClick={() => setOpen(true)}
-                          className="btn-absol d-block d-sm-none btn-mob-absol btn-save top-10 ms-n5"
+                          className="btn-absol d-block d-sm-none btn-mob-absol btn-save top-10 ms-n5 cursor-not "
                         >
                           Change Email
                         </button>
