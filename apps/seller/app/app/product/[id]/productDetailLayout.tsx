@@ -10,10 +10,9 @@ import {
   GET_SELLER_DETAIL_FOR_PRODUCT,
   UPDATE_SELLER_PRODUCT_STATUS,
 } from '../../../../graphql/queries/product';
-import moment from 'moment';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
-import { getProductAttribute } from 'apps/seller/utils/functions';
+import { formatDate, getProductAttribute } from 'apps/seller/utils/functions';
 
 interface Product {
   id?: string | null;
@@ -72,6 +71,7 @@ interface Rating {
   createdAt: string | null;
   updatedAt: string;
   rating: number;
+  media:any
 }
 // type Attribute = { name: string | null; value: string };
 
@@ -392,25 +392,15 @@ const ProductDetailLayout = () => {
                         style={{ maxHeight: '592px', overflowY: 'auto' }}
                       >
                         {sellerRating?.map((item, index) => (
-                          <div className="row" key={index}>
+                          <div className="row mb-2" key={index}>
                             <div className="d-flex justify-content-between mt-3">
-                              <h5>Best Product in this range!!</h5>
-                              <p>
+                              <h5>{item?.comment}</h5>
+                              <p className='mb-0'>
                                 {item?.updatedAt
-                                  ? moment(item?.updatedAt).format('HH')
-                                  : moment(item?.createdAt)
-                                      .local()
-                                      .format('HH')
-                                      .toString()}{' '}
-                                hr
+                                  ? formatDate(item?.updatedAt) : 'N/A'}
                               </p>
                             </div>
-                            <div>
-                              <p className="reviewer_name pb-0 mb-0">
-                                {item?.buyerName}
-                              </p>
-                            </div>
-                            <div className="d-flex mt-4">
+                            <div className="d-flex mt-1">
                               <p className="mb-0">Product Rating</p>
                               <div className="mx-5">
                                 <Star
@@ -419,7 +409,16 @@ const ProductDetailLayout = () => {
                                 />
                               </div>
                             </div>
-                            <div className="col-12 mt-2">{item?.comment}</div>
+                            <div>
+                              <p className="reviewer_name pb-0 mb-0">
+                                {item?.buyerName}
+                              </p>
+                            </div>
+                            <div className="d-flex gap-2 overflow-auto col-12 mt-2">{item?.media && item?.media.map((item)=>(
+                              
+                                <img src={item?.url} alt="review_img" height={100} />
+                              
+                            ))}</div>
                           </div>
                         ))}
                       </div>
