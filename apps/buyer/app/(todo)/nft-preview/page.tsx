@@ -8,9 +8,8 @@ import ReactCardFlip from 'react-card-flip';
 import Logo from '../../../assets/wtx-logo.png';
 import QR from '../../../assets/qr.png';
 
-const NftCardPreview = (props: any)=> {
+const NftCardPreview = (props: any) => {
   const router = useRouter();
-
   const [isFlipped, setIsFlipped] = useState(false);
   const { order, onClose } = props;
 
@@ -118,7 +117,7 @@ const NftCardPreview = (props: any)=> {
                   style={{ height: '100%' }}
                 >
                   <div>
-                    <div>Po Id:{order?.sellerPo?.poId} </div>
+                    <div>PO ID:{order?.sellerPo?.poId} </div>
                     <div>
                       Order Date:{' '}
                       {moment(order?.createdAt)
@@ -127,7 +126,7 @@ const NftCardPreview = (props: any)=> {
                         .toString()}
                     </div>
                     <div>
-                      Pick Up date:{' '}
+                      Pick Up Date:{' '}
                       {moment(order?.pickupDate)
                         .local()
                         .format('MM/DD/YYYY HH:mm')
@@ -137,12 +136,13 @@ const NftCardPreview = (props: any)=> {
                   <div className="mt-3">
                     <div className="nft-subtitle"> Delivery Address</div>
                     <div>
-                      {' '}
-                      {order?.deliveryAddress?.[0]?.addressLine1?.slice(0, 15)},
-                      {order?.deliveryAddress?.[0]?.addressLine2?.slice(0, 15)},
-                      {order?.deliveryAddress?.[0]?.country},{' '}
-                      {order?.deliveryAddress?.[0]?.state},
-                      {order?.deliveryAddress?.[0]?.city}
+                      {` ${order?.deliveryAddress?.[0]?.addressLine1 ?? ''} ${
+                        order?.deliveryAddress?.[0]?.addressLine2 ?? ''
+                      }, ${order?.deliveryAddress?.[0]?.city ?? ''}, ${
+                        order?.deliveryAddress?.[0]?.state ?? ''
+                      }, ${order?.deliveryAddress?.[0]?.zipCode ?? ''}, ${
+                        order?.deliveryAddress?.[0]?.country ?? ''
+                      }`}{' '}
                     </div>
                   </div>
                   <div className="mt-3">
@@ -152,11 +152,16 @@ const NftCardPreview = (props: any)=> {
                   </div>
                   <div className="mt-3">
                     <div className="nft-subtitle"> Payment Details</div>
-                    <div> {order?.total}</div>
+                    <div> Type: Wire Transfer </div>
                   </div>
                   <div className="mt-3">
                     <button
-                      className="animate-button"
+                      className={
+                        order?.orderStatus === 'OPEN' ||
+                        order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                          ? 'animate-button cursor-not'
+                          : 'animate-button cursor-pointer'
+                      }
                       disabled={
                         order?.orderStatus === 'OPEN' ||
                         order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
@@ -171,7 +176,12 @@ const NftCardPreview = (props: any)=> {
                   {order?.integrityTracker && (
                     <div className="mt-3">
                       <button
-                        className="animate-button"
+                        className={
+                          order?.orderStatus === 'OPEN' ||
+                          order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                            ? 'animate-button cursor-not'
+                            : 'animate-button cursor-pointer'
+                        }
                         disabled={
                           order?.orderStatus === 'OPEN' ||
                           order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
@@ -192,6 +202,6 @@ const NftCardPreview = (props: any)=> {
       </div>
     </div>
   );
-}
+};
 
 export default NftCardPreview;

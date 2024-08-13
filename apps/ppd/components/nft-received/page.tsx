@@ -19,6 +19,7 @@ const NftReceivedCard = (props: any) => {
     isfly,
     isflyUp,
     setshowNftReceivedCard,
+    handleUpdate
   } = props;
 
   const { scale } = useSpring({
@@ -66,6 +67,7 @@ const NftReceivedCard = (props: any) => {
         width: '100%',
         height: '100%',
       }}
+onClick={handleUpdate}
     >
       {!vanished ? (
         <div

@@ -1001,8 +1001,35 @@ const RaiseRFQ = (props: any) => {
                           id="expected_price"
                           className="form-control custom-input"
                           name="expected_price"
-                          onChange={handleChange}
+                          // onChange={handleChange}
                           value={values.expected_price}
+                          onChange={(e) => {
+                            let inputValue = e.target.value;
+                            // Remove any non-numeric characters except period
+                            inputValue = inputValue.replace(/[^0-9.]/g, '');
+                            // Check if there is more than one decimal point
+                            const decimalCount =
+                              inputValue.split('.').length - 1;
+                            if (decimalCount <= 1) {
+                              // Check if there are more than two digits after the decimal point
+                              const decimalIndex = inputValue.indexOf('.');
+                              if (
+                                decimalIndex !== -1 &&
+                                inputValue.substring(decimalIndex + 1).length >
+                                  2
+                              ) {
+                                // If there are more than two digits, truncate the input
+                                inputValue = inputValue.substring(
+                                  0,
+                                  decimalIndex + 3
+                                );
+                              }
+                              setInitialValues((prev: any) => ({
+                                ...prev,
+                                expected_price: Number(inputValue),
+                              }));
+                            }
+                          }}
                           required
                         />
                       </div>
@@ -1018,8 +1045,34 @@ const RaiseRFQ = (props: any) => {
                           id="expected_delivery_time"
                           className="form-control custom-input"
                           name="expected_delivery_time"
-                          onChange={handleChange}
                           value={values.expected_delivery_time}
+                          onChange={(e) => {
+                            let inputValue = e.target.value;
+                            // Remove any non-numeric characters except period
+                            inputValue = inputValue.replace(/[^0-9.]/g, '');
+                            // Check if there is more than one decimal point
+                            const decimalCount =
+                              inputValue.split('.').length - 1;
+                            if (decimalCount <= 1) {
+                              // Check if there are more than two digits after the decimal point
+                              const decimalIndex = inputValue.indexOf('.');
+                              if (
+                                decimalIndex !== -1 &&
+                                inputValue.substring(decimalIndex + 1).length >
+                                  2
+                              ) {
+                                // If there are more than two digits, truncate the input
+                                inputValue = inputValue.substring(
+                                  0,
+                                  decimalIndex + 3
+                                );
+                              }
+                              setInitialValues((prev: any) => ({
+                                ...prev,
+                                expected_delivery_time: Number(inputValue),
+                              }));
+                            }
+                          }}
                           required
                         />
                       </div>

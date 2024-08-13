@@ -387,7 +387,7 @@ export default function Id({ params }: Props) {
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
-                            {QuoteDetail?.productName || 'N/A'}
+                            {Rfq_Quote_Detail?.productName || 'N/A'}
                           </p>
                         </div>
                       </div>

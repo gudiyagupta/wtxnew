@@ -28,12 +28,12 @@ export default function Id({ params }: Props) {
   const [flipped, setFlipped] = useState(true);
   const [vanished, setVanished] = useState(false);
   const [initial, setInitial] = useState(false);
-  const [isfly,setFly]=useState(false)
-  const [isflyDown,setFlyDown]=useState(true)
-const [isRotate,setRotate] = useState(true)
+  const [isfly, setFly] = useState(false);
+  const [isflyDown, setFlyDown] = useState(true);
+  const [isRotate, setRotate] = useState(true);
   const router = useRouter();
   const orderId: any = Number(params.id);
-
+  let toastId:any;
   const { data, loading } = useQuery(GET_ORDER_DETAILS, {
     variables: {
       getOrderId: orderId.toString(),
@@ -46,8 +46,8 @@ const [isRotate,setRotate] = useState(true)
     switch (order?.orderStatus) {
       case 'PAYMENT_INITIATED':
         return { name: 'Payment Initiated', class: 'status_open' };
-        case 'PAYMENT_FAILED':
-          return { name: 'Payment Failed', class: 'status_open' };
+      case 'PAYMENT_FAILED':
+        return { name: 'Payment Failed', class: 'status_open' };
       case 'OPEN':
         return { name: 'Open', class: 'status_open' };
       case 'IN_TRANSIT_PPD':
@@ -256,7 +256,13 @@ const [isRotate,setRotate] = useState(true)
                           <p
                             className="link_button view-link mt-1 cursor-pointer"
                             onClick={() => {
-                              setShowNft(true);
+                              toastId = toast.loading(
+                                'Loading..'
+                              );
+                              setTimeout(() => {
+                                setShowNft(true);
+                                toast.dismiss(toastId);
+                              }, 5000);
                             }}
                           >
                             View Card
