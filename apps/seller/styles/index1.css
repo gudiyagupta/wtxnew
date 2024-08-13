@@ -879,6 +879,15 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   max-height: 101px !important;
   overflow-y: scroll !important;
 }
+.fly-up{
+  -webkit-animation: rotateY-anim 1s linear infinite,floatBubble 0.5s infinite  normal ease-out;
+  animation: rotateY-anim 1s linear infinite, floatBubble 0.5s infinite  normal ease-out;
+}
+
+.fly-down{
+  -webkit-animation:  rotateY-anim 1s linear infinite, floatBubbleDown 0.5s infinite  normal ease-out;
+  animation: rotateY-anim 1s linear infinite, floatBubbleDown 0.5s infinite  normal ease-out;
+}
 .btn-add {
   /* height: 32px; */
   width: 85px;

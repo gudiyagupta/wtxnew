@@ -273,13 +273,13 @@ function OrderList() {
                           style={{ cursor: 'pointer' }}
                         >
                           {/* Order Number */}
-                          <td>
-                            <Link
-                              href={`/app/order/${order?.id}`}
-                              className="text-reset"
-                            >
-                              {order.id}
-                            </Link>
+                          <td
+                            className="text-reset"
+                            onClick={() =>
+                              router.push(`/app/order/${order?.id}`)
+                            }
+                          >
+                            {order.id}
                           </td>
                           {/* Buyer Name */}
                           <td>{order?.buyer?.fullName || 'N/A'}</td>
@@ -305,10 +305,7 @@ function OrderList() {
                           </td>
                           {/* Amount */}
                           <td>
-                            $
-                            {
-                               order.total ? 
-                               (order.total).toFixed(2) : 'N/A'}
+                            ${order.total ? order.total.toFixed(2) : 'N/A'}
                           </td>
                           {/* Created At */}
                           <td>
@@ -318,12 +315,12 @@ function OrderList() {
                           </td>
                           {/* Action */}
                           <td>
-                            <Link
-                              href={`order/${order?.id}`}
-                              className="btn bg-light text-dark"
-                            >
-                              <i className="bi bi-eye"></i>
-                            </Link>
+                            <i
+                              className="bi bi-eye btn bg-light text-dark"
+                              onClick={() =>
+                                router.push(`/app/order/${order?.id}`)
+                              }
+                            ></i>
                           </td>
                         </tr>
                       ))
