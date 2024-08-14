@@ -304,7 +304,7 @@ export default function Id(props: Props) {
               <div className="ps-lg-10 mt-6 mt-md-0">
                 <div className="card shadow-sm p-4">
                   <small>
-                    Minimum order quantity: {product?.minQuantity || 'N/A'}{' '}
+                    Minimum order quantity: {product?.minQuantity || '0'}{' '}
                     {product?.unitType}
                   </small>
                   {product?.discountedPrice ? (
