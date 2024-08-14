@@ -11,6 +11,10 @@ const ProductCard3 = (props: any) => {
   const ImgArray = props?.items?.itemImageSrc?.map((item: any) => {
     return item?.url;
   });
+  if (props?.items?.thumbnailImageSrc) {
+    ImgArray?.push(props?.items?.thumbnailImageSrc);
+  }
+  
   const images =
     ImgArray?.length > 0 ? ImgArray : [props?.items?.thumbnailImageSrc];
   const onItemChange = (event: any) => {
@@ -36,7 +40,7 @@ const ProductCard3 = (props: any) => {
   // }, [images]);
   return (
     <div className="col cursor-pointer" key={props?.unique}>
-      <div className="card">
+      <div className="card" style={{height:"330px"}}>
         <Galleria
           value={images}
           className="card-product-img p-0"
