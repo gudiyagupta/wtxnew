@@ -1046,33 +1046,23 @@ const RaiseRFQ = (props: any) => {
                           className="form-control custom-input"
                           name="expected_delivery_time"
                           value={values.expected_delivery_time}
+                          min={0}
+                          max={999}
+                          step={1}
                           onChange={(e) => {
-                            let inputValue = e.target.value;
-                            // Remove any non-numeric characters except period
-                            inputValue = inputValue.replace(/[^0-9.]/g, '');
-                            // Check if there is more than one decimal point
-                            const decimalCount =
-                              inputValue.split('.').length - 1;
-                            if (decimalCount <= 1) {
-                              // Check if there are more than two digits after the decimal point
-                              const decimalIndex = inputValue.indexOf('.');
-                              if (
-                                decimalIndex !== -1 &&
-                                inputValue.substring(decimalIndex + 1).length >
-                                  2
-                              ) {
-                                // If there are more than two digits, truncate the input
-                                inputValue = inputValue.substring(
-                                  0,
-                                  decimalIndex + 3
-                                );
-                              }
+                            if (e?.target?.value?.length <= 3) {
                               setInitialValues((prev: any) => ({
                                 ...prev,
-                                expected_delivery_time: Number(inputValue),
+                                expected_delivery_time: e.target.value,
                               }));
                             }
                           }}
+                          onKeyDown={(event) => {
+                            if (event.key == '.' || event.key === '-') {
+                              event.preventDefault();
+                            }
+                          }}
+                          onWheel={(e) => e.currentTarget.blur()}
                           required
                         />
                       </div>
@@ -1093,7 +1083,7 @@ const RaiseRFQ = (props: any) => {
                               timeIntervals={15}
                               // minDate=}
                               name="reg_date"
-                              dateFormat="dd/MM/YYYY HH:mm:ss"
+                              dateFormat="MM/dd/yyyy HH:mm"
                               icon={
                                 <img
                                   src={datepickerImage.src}

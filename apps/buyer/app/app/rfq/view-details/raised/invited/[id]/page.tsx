@@ -135,7 +135,7 @@ export default function Id({ params }: Props) {
                               {RaisedOpenDetail?.unit || 'N/A'}
                             </p>
                           </h6>
-                          <Counter
+                          {/* <Counter
                             price={
                               // product?.discountedPrice
                               //   ? product?.discountedPrice
@@ -149,7 +149,11 @@ export default function Id({ params }: Props) {
                             setCount={setCount}
                             disabled
                             ProductID={RfqId}
-                          />
+                            
+                          /> */}
+                          <div className='counter-value'>
+                            {count}
+                          </div>
                           <h6 className="d-flex ms-5 me-5 rfq-title3">
                             USD{' '}
                                 {formatDecimalPrice( RaisedOpenDetail?.productUnitPrice *
