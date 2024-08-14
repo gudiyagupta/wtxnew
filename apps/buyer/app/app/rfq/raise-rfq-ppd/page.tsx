@@ -1093,7 +1093,7 @@ const RaiseRFQ = (props: any) => {
                               timeIntervals={15}
                               // minDate=}
                               name="reg_date"
-                              dateFormat="dd/MM/YYYY HH:mm:ss"
+                              dateFormat="MM/dd/yyyy HH:mm"
                               icon={
                                 <img
                                   src={datepickerImage.src}
