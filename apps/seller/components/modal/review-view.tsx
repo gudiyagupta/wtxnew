@@ -7,6 +7,7 @@ import CloseIcon from '../../assets/Close.png';
 import backButton from '../../assets/backButton.png';
 import Star from '../../components/star/star';
 import { GET_REVIEW_BY_PRODUCT_ID } from '../../graphql/queries/review';
+import { formatDate } from 'apps/seller/utils/functions';
 
 const ReviewView = (props: any) => {
   const productId = props?.id;
@@ -17,7 +18,7 @@ const ReviewView = (props: any) => {
     variables: {
       productId: productId,
     },
-    skip: !productId
+    skip: !productId,
   });
 
   useEffect(() => {
@@ -90,8 +91,39 @@ const ReviewView = (props: any) => {
                                 <div className="col-md-12 mt-3">
                                   <div className="review_details">
                                     <div className="row">
-                                      <div className="col-md-9">
+                                      <div className="">
                                         <h6>{item?.productName}</h6>
+
+                                        <div className="d-flex justify-content-between">
+                                          {/* review comment */}
+                                          <div className="row">
+                                            <div className="">
+                                              <p>{item?.comment}</p>
+                                            </div>
+                                          </div>
+                                          {/* date */}
+                                          <div className="">
+                                            <p>
+                                              Posted on{' '}
+                                              {formatDate(item?.createdAt)}
+                                            </p>
+                                          </div>
+                                        </div>
+
+                                        {/* review images */}
+                                        <div className="d-flex gap-2 overflow-auto col-12 mt-2 mb-3">
+                                          {item?.media &&
+                                            item?.media.map(
+                                              (item: any) =>
+                                                item?.type === 'image' && (
+                                                  <img
+                                                    src={item?.url}
+                                                    alt="review_img"
+                                                    height={100}
+                                                  />
+                                                )
+                                            )}
+                                        </div>
                                         <div className="d-flex ">
                                           <p>
                                             By{' '}
@@ -113,20 +145,6 @@ const ReviewView = (props: any) => {
                                             />
                                           </div>
                                         </div>
-                                      </div>
-                                      <div className="col-md-3">
-                                        <p>
-                                          Posted on{' '}
-                                          {moment(item?.createdAt)
-                                            .local()
-                                            .format('D-MMM-YY, HH:mm')
-                                            .toString()}
-                                        </p>
-                                      </div>
-                                    </div>
-                                    <div className="row">
-                                      <div className="col-md-12">
-                                        <p>{item?.comment}</p>
                                       </div>
                                     </div>
                                   </div>
