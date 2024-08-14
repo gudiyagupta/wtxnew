@@ -236,12 +236,15 @@ export default function OrderDetails({ params }: any) {
       // close QR modal
       if (showQr) handleClose();
 
-      // show card animation after 2s interval
-      const timer = setTimeout(() => {
-        setshowNftReceivedCard(true);
-      }, 1000);
-
-      return () => clearTimeout(timer);
+      // show card animation 
+      setFlyDown(false)      
+      setshowNftReceivedCard(true);
+      setFlyUp(true)
+      setTimeout(()=>{
+      setFlyUp(false)
+      setshowNftReceivedCard(false);
+      refetchOrderDetails()
+      },500)
     }
   }, [OrderStatusCheckInfo]);
 
