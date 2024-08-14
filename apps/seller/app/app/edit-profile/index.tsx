@@ -1325,7 +1325,38 @@ const EditProfile = () => {
                                           }
                                         ></i>
                                       </a>
-                                    ) : (
+                                    ) : item?.type === 'application' ? (
+                                      <>
+                                        <div className="position-relative ">
+                                          <a href={item?.url} target="_blank">
+                                            <img
+                                              alt="docx"
+                                              src={
+                                                'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                                              }
+                                              height={100}
+                                              width={100}
+                                              style={{
+                                                cursor: 'pointer',
+                                                objectFit: 'contain',
+                                                borderRadius: 7,
+                                              }}
+                                            />
+                                          </a>
+                                          <i
+                                            className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                            key={item?.id}
+                                            onClick={() =>
+                                              handleRemoveImage(
+                                                item?.url,
+                                                'reg_certificate',
+                                                setFieldValue,
+                                                values
+                                              )
+                                            }
+                                          ></i>
+                                        </div>
+                                      </>)  : (
                                       <div
                                         key={index}
                                         className="mx-2 position-relative "
