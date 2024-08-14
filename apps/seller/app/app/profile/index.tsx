@@ -573,14 +573,14 @@ const UserProfile = () => {
                                         <a
                                           href={item?.url}
                                           target="_blank"
-                                          className="d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark  overflow-auto me-5"
+                                          className="d-flex gap-2 mx-2 position-relative rounded-2 text-dark  overflow-auto me-5"
                                           key={index}
                                         >
                                           <video
                                             autoPlay
                                             muted
                                             loop
-                                            className="d-block object-fit-contain w-auto"
+                                            className="d-block object-fit-contain w-auto company_profile_images"
                                             height={100}
                                             style={{
                                               cursor: 'pointer',

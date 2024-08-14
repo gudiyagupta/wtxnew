@@ -1001,7 +1001,7 @@ const EditProfile = () => {
                                   type="file"
                                   style={{ display: 'none' }}
                                   // multiple
-                                  accept="image/*,video/mp4"
+                                  accept="image/*,.pdf"
                                   onChange={(e) =>
                                     handleCertificate(e, setFieldValue, values)
                                   }
@@ -1254,7 +1254,7 @@ const EditProfile = () => {
                                   type="file"
                                   style={{ display: 'none' }}
                                   // multiple
-                                  accept="image/*,video/mp4"
+                                  accept="image/*,video/mp4,.pdf"
                                   onChange={(e) =>
                                     handleUploadReward(e, setFieldValue, values)
                                   }

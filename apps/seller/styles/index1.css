@@ -853,7 +853,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 .company_profile_images {
   width: auto;
-  height: 138px;
+  height: 138px !important;
   margin-right: 10px;
 }
 .product_keyword > .css-13cymwt-control,
