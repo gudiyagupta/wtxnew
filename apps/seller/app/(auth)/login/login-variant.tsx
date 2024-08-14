@@ -56,7 +56,7 @@ export default function RegisterControl() {
         if (data?.verifySocialLogin?.onboardedStatus) {
           router.push('/app/dashboard');
         } else {
-          router.push('/onboarding');
+          window.location.href = '/onboarding';
         }
       }
       setAccessToken('');
@@ -86,10 +86,6 @@ export default function RegisterControl() {
     setShowVerification(false);
   };
 
-  const successHandler = () => {
-    setShowVerification(false);
-    setInitialValues({ email: '', password: '' });
-  };
 
   const showOtpModal = async (values: any) => {
     const { data } = await sendOtp({
@@ -137,7 +133,7 @@ export default function RegisterControl() {
         if (data?.sellerSignin?.onboardedStatus) {
           router.push('/app/dashboard');
         } else {
-          router.push('/onboarding');
+          window.location.href = '/onboarding';
         }
         setLoading(false);
       } else {
@@ -347,7 +343,6 @@ export default function RegisterControl() {
             title="Validate OTP"
             backButton={backToSignup}
             email={initialValues?.email}
-            successHandler={successHandler}
           />
         )}
       </div>
