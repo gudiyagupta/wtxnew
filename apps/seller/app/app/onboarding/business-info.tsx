@@ -332,6 +332,7 @@ const BusinessInfo = (props: any) => {
           name="business_name"
           onChange={handleChange}
           value={values.business_name}
+          disabled
         />
         {errors.business_name &&
           touched.business_name &&
