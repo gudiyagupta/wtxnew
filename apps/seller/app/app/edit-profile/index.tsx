@@ -1168,8 +1168,9 @@ const EditProfile = () => {
                                           autoPlay
                                           muted
                                           loop
-                                          className="d-block object-fit-contain w-auto"
+                                          className="d-block object-fit-contain w"
                                           height={100}
+                                          width={160}
                                           style={{
                                             cursor: 'pointer',
                                             objectFit: 'cover',
@@ -1299,8 +1300,9 @@ const EditProfile = () => {
                                           autoPlay
                                           muted
                                           loop
-                                          className="d-block object-fit-contain w-auto"
+                                          className="d-block object-fit-contain "
                                           height={100}
+                                          width={160}
                                           style={{
                                             cursor: 'pointer',
                                             objectFit: 'cover',
