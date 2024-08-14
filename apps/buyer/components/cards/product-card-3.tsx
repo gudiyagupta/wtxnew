@@ -80,7 +80,7 @@ const ProductCard3 = (props: any) => {
           <div onClick={() => router.push(`/product/${props?.items?.Id}`)}>
             <small className="mb-0">
               Min. Order:{' '}
-              {props?.items?.quantity ? props?.items?.quantity : '00'}{' '}
+              {props?.items?.quantity ? props?.items?.quantity : '0'}{' '}
               {props?.items?.unit ? props?.items?.unit : ''}{' '}
             </small>
           </div>

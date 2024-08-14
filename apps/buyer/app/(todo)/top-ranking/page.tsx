@@ -191,7 +191,7 @@ export default function TopRanking(props: any) {
                                   style={{ fontSize: '14px', color: 'inherit' }}
                                 >
                                   Min Order :{' '}
-                                  {item1?.minQuantity ? item1?.minQuantity+" "+item1?.unitType : 'N/A'}
+                                  {item1?.minQuantity ? item1?.minQuantity+" "+item1?.unitType : '0'}
                                 </p>
                               </div>
                             </a>
