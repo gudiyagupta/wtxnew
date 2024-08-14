@@ -12,6 +12,7 @@ import {
   GET_USER_DETAILS,
   UPDATE_SELLER_PROFILE,
 } from '../../../graphql/queries/profile';
+import { positionDropdownValues } from 'apps/seller/utils/functions';
 
 const EditProfile = () => {
   const router = useRouter()
@@ -581,12 +582,11 @@ const EditProfile = () => {
                                   value={values?.position || ''}
                                 >
                                   <option value="">Select</option>
-                                  {SellerDetail?.representativeInformation?.position &&<option value="CEO/Owner">CEO/Owner</option>}
-                                  {SellerDetail?.aboutYouInformation
-                                    ?.position!=='' && (
-                                    <option value="Manager">Manager</option>
-                                  )}
-                                  <option value="Others">Others</option>
+                                  {positionDropdownValues.map((item: any) => (
+                                    <option value={item?.value}>
+                                      {item?.label}
+                                    </option>
+                                  ))}
                                 </select>
                                 {errors.position &&
                                   touched.position &&
@@ -687,7 +687,7 @@ const EditProfile = () => {
                                               alt="product_image"
                                               src={img.url}
                                               height={100}
-                                              width={"auto"}
+                                              width={'auto'}
                                               style={{
                                                 cursor: 'pointer',
                                                 objectFit: 'cover',
