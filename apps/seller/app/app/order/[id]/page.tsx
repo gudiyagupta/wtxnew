@@ -79,6 +79,7 @@ export default function OrderDetails({ params }: any) {
   const [buyerDetails, setBuyerDetails] = useState<buyerProps>();
   const [generateData, setGenerateData] = useState<any>();
   const [showNft, setShowNft] = useState<boolean>(false);
+  const [isLoadingFirst, setIsLoadingFirst] = useState(true);
   const [deliveryAddress, setDeliveryAddress] = useState<fromDeliveryProps>();
   const [orderDetails, setOrderDetails] = useState<any>();
   const [isLoading, setIsLoading] = useState(true);
@@ -228,6 +229,20 @@ export default function OrderDetails({ params }: any) {
     refetchOrderDetails()
    }
 
+  // function to handle view card preview
+   const handleViewCardClick = () => {
+    if (isLoadingFirst) {
+      const toastId = toast.loading('Loading..');
+      setTimeout(() => {
+        setShowNft(true);
+        toast.dismiss(toastId);
+        setIsLoadingFirst(false);
+      }, 3000);
+    } else {
+      setShowNft(true);
+    }
+  };
+  
   useEffect(() => {
     if (
       OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT_PPD' ||
@@ -548,9 +563,7 @@ export default function OrderDetails({ params }: any) {
                         <h6>NFT Card - </h6>
                         <p
                           className="link_button view-link mt-1 cursor-pointer"
-                          onClick={() => {
-                            setShowNft(true);
-                          }}
+                          onClick={handleViewCardClick}
                         >
                           View Card
                         </p>
