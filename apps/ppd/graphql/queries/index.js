@@ -399,7 +399,8 @@ export const VIEW_ORDER_HISTORY = gql`
       data {
         id
         assignedDriverId
-      assignedVehicleId
+        assignedVehicleId
+        integrityTracker
         seller {
           businessName
           email

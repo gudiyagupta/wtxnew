@@ -575,7 +575,11 @@ const Message = () => {
       intervalRef.current = setInterval(() => {
         refetchMessages();
         // mark as read api call
-        markMsgAsRead();
+        markMsgAsRead({
+          variables: {
+            chatId: selectedUser?.id,
+          },
+        });
       }, 10000); // 10 seconds
 
       return () => clearInterval(intervalRef.current);

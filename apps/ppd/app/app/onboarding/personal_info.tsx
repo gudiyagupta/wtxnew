@@ -337,8 +337,14 @@ const PersonalInfo = (props: any) => {
             value={values.position}
           >
             <option value="">Select</option>
-            <option value="CEO/Owner">CEO/Owner</option>
-            <option value="Other">Other</option>
+            <option value="CEO">CEO</option>
+            <option value="CTO">CTO</option>
+            <option value="Co-Founder">Co-Founder</option>
+            <option value="Director">Director</option>
+            <option value="Manager">Manager</option>
+            <option value="Team Lead">Team Lead</option>
+            <option value="Supervisor">Supervisor</option>
+            <option value="Employee">Employee</option>
           </select>
           <img src={dropdown.src} className="dropdown-icon" alt="dropdown" />
         </div>

@@ -103,10 +103,10 @@ const RFQDetails = (props: any) => {
   };
   const updateRFQHandler = async () => {
     if(+overAllPrice <= 0){
-      toast.error('OverAll price can not be 0 or negative.');
+      toast.error('Overall Estimated Price cannot be 0 or negative.');
       return;
     }else if (+UpdatedEstimateTime <= 0){
-      toast.error('Estimated days can not be 0 or negative.');
+      toast.error('Estimated Delivery Time (Days) cannot be 0 or negative');
       return;
     }
     setisLoading(true);
@@ -138,14 +138,14 @@ const RFQDetails = (props: any) => {
   };
   const acceptRFQHandler = async () => {
     if(+overAllPriceOpenRFQ <= 0){
-      toast.error('OverAll price can not be 0 or negative.');
+      toast.error('Overall Estimated Price cannot be 0 or negative.');
       return;
     }else if (+estimateTimeOpenRFQ <= 0){
-      toast.error('Estimated days can not be 0 or negative.');
+      toast.error('Estimated Delivery Time (Days) cannot be 0 or negative');
       return;
     }
     if (overAllPriceOpenRFQ === 0 || overAllPriceOpenRFQ === '') {
-      toast.error('Please add over all estimated price.');
+      toast.error('Please add overall estimated price.');
       return;
     } else if (estimateTimeOpenRFQ === 0 || estimateTimeOpenRFQ === '') {
       toast.error('Please add estimated delivery time (Days).');
@@ -839,7 +839,7 @@ const RFQDetails = (props: any) => {
                   <div className="row">
                     <div className="col-md-5 col-xs-12">
                       <div className="mb-3">
-                        <h6 className="fw-bold">Over all Estimated Price</h6>
+                        <h6 className="fw-bold">Overall Estimated Price</h6>
                         <input
                           type="text"
                           className="form-control form-control-input"

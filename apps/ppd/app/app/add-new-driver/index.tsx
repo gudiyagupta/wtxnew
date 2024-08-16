@@ -621,7 +621,7 @@ const AddNewDriverControl = (props: any) => {
                       touched.first_name &&
                       errors.first_name && (
                         <p className="text-danger mt-2">
-                          {!errors?.first_name}
+                          {errors?.first_name as string}
                         </p>
                       )}
                   </div>
@@ -641,7 +641,7 @@ const AddNewDriverControl = (props: any) => {
                     {errors.last_name &&
                       touched.last_name &&
                       errors.last_name && (
-                        <p className="text-danger mt-2">{!errors?.last_name}</p>
+                        <p className="text-danger mt-2">{errors?.last_name as string}</p>
                       )}
                   </div>
 
@@ -659,8 +659,9 @@ const AddNewDriverControl = (props: any) => {
                         value={values.phone}
                         onChange={(e) => setFieldValue('phone', e)}
                       />
+                      
                       {errors.phone && touched.phone && errors.phone && (
-                        <p className="text-danger mt-2">{!errors?.phone}</p>
+                        <p className="text-danger mt-2">{errors?.phone as string}</p>
                       )}
                     </div>
                   </div>
@@ -698,7 +699,7 @@ const AddNewDriverControl = (props: any) => {
                       value={values.address1}
                     />)}
                     {errors.address1 && touched.address1 && errors.address1 && (
-                      <p className="text-danger mt-2">{!errors?.address1}</p>
+                      <p className="text-danger mt-2">{errors?.address1 as string}</p>
                     )}
                   </div>
 
@@ -729,7 +730,7 @@ const AddNewDriverControl = (props: any) => {
                       value={values.address2}
                     />)}
                     {errors.address2 && touched.address2 && errors.address2 && (
-                      <p className="text-danger mt-2">{!errors?.address2}</p>
+                      <p className="text-danger mt-2">{errors?.address2 as string}</p>
                     )}
                   </div>
 
@@ -780,7 +781,7 @@ const AddNewDriverControl = (props: any) => {
                       errors.country &&
                       touched.country &&
                       errors.country && (
-                        <p className="text-danger mt-2">{!errors?.country}</p>
+                        <p className="text-danger mt-2">{errors?.country as string}</p>
                       )}
                   </div>
 
@@ -827,7 +828,7 @@ const AddNewDriverControl = (props: any) => {
                     </div>
 
                     {!id && errors.state && touched.state && errors.state && (
-                      <p className="text-danger mt-2">{!errors?.state}</p>
+                      <p className="text-danger mt-2">{errors?.state as string}</p>
                     )}
                   </div>
 
@@ -873,7 +874,7 @@ const AddNewDriverControl = (props: any) => {
                     </div>
 
                     {!id && errors.city && touched.city && errors.city && (
-                      <p className="text-danger mt-2">{!errors?.city}</p>
+                      <p className="text-danger mt-2">{errors?.city as string}</p>
                     )}
                   </div>
 
@@ -902,7 +903,7 @@ const AddNewDriverControl = (props: any) => {
                       value={values.pincode}
                     />)}
                     {errors.pincode && touched.pincode && errors.pincode && (
-                      <p className="text-danger mt-2">{!errors?.pincode}</p>
+                      <p className="text-danger mt-2">{errors?.pincode as string}</p>
                     )}
                   </div>
 
@@ -941,7 +942,7 @@ const AddNewDriverControl = (props: any) => {
                       touched.date_of_birth &&
                       errors.date_of_birth && (
                         <p className="text-danger mt-2">
-                          {!errors?.date_of_birth}
+                          {errors?.date_of_birth as string}
                         </p>
                       )}
                   </div>
@@ -970,7 +971,7 @@ const AddNewDriverControl = (props: any) => {
                       touched.experience &&
                       errors.experience && (
                         <p className="text-danger mt-2">
-                          {!errors?.experience}
+                          {errors?.experience as string}
                         </p>
                       )}
                   </div>
@@ -991,7 +992,7 @@ const AddNewDriverControl = (props: any) => {
                       touched.license_number &&
                       errors.license_number && (
                         <p className="text-danger mt-2">
-                          {!errors?.license_number}
+                          {errors?.license_number as string}
                         </p>
                       )}
                   </div>
@@ -1203,7 +1204,7 @@ const AddNewDriverControl = (props: any) => {
                       value={values.email}
                     />
                     {errors.email && touched.email && errors.email && (
-                      <p className="text-danger mt-2">{!errors?.email}</p>
+                      <p className="text-danger mt-2">{errors?.email as string}</p>
                     )}
                   </div>
 
