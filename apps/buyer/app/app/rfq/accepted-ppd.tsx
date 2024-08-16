@@ -150,7 +150,7 @@ const AcceptedPPD = (props: any) => {
                     : null,
                   {
                     type: 'outlined',
-                    name: 'View Details',
+                    name:  item?.ppdRFQId && !item?.ppdPoId ?"View Quotes from PPD providers":'View Details',
                     handler: () => {
                       item?.ppdRFQId && !item?.ppdPoId
                         ? router.push(
