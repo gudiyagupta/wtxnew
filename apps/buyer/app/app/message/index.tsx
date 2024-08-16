@@ -78,7 +78,7 @@ const Message = () => {
     mentionedPo: false,
     mentionedRfq: false,
   });
-
+  console.log('mainChatList', mainChatList);
   // Mutations / Queries and Subscriptions
   const [createMessage] = useMutation(CREATE_MESSAGE);
   const [createChat] = useMutation(CREATE_CHAT);
@@ -644,79 +644,85 @@ const Message = () => {
                           />
                         </form>
                         <ul className="custom-list-group">
-                          {mainChatList?.map((user: any, index: number) => (
-                            <li
-                              key={user.id}
-                              className={`list-group-item d-flex align-items-center ${
-                                user.id === selectedUser?.id
-                                  ? 'active selected-user'
-                                  : ''
-                              } ${
-                                user.id === hoveredUser?.id
-                                  ? 'selected-user'
-                                  : ''
-                              }`}
-                              onMouseEnter={() => setHoveredUser(user)}
-                              onMouseLeave={() => setHoveredUser(null)}
-                              onClick={() => handleUserClick(user, index)}
-                              style={{
-                                cursor: 'pointer',
-                                justifyContent: 'space-between',
-                              }}
-                            >
-                              <div className="d-flex align-items-center">
-                                <img
-                                  src={
-                                    user.receiverUser?.image ||
-                                    'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
-                                  }
-                                  alt={user.name}
-                                  className="avatar rounded-circle me-2"
-                                />
-                                {/* {selectedUser?.status === 'online' ? (
+                        {[...mainChatList] // Spread operator to create a shallow copy
+    .sort((a: any, b: any) => {
+      const dateA = new Date(a.lastMessage?.createdAt || 0).getTime();
+      const dateB = new Date(b.lastMessage?.createdAt || 0).getTime();
+      return dateB - dateA; // Sort in descending order
+    }).map((user: any, index: number) => (
+                              <li
+                                key={user.id}
+                                className={`list-group-item d-flex align-items-center ${
+                                  user.id === selectedUser?.id
+                                    ? 'active selected-user'
+                                    : ''
+                                } ${
+                                  user.id === hoveredUser?.id
+                                    ? 'selected-user'
+                                    : ''
+                                }`}
+                                onMouseEnter={() => setHoveredUser(user)}
+                                onMouseLeave={() => setHoveredUser(null)}
+                                onClick={() => handleUserClick(user, index)}
+                                style={{
+                                  cursor: 'pointer',
+                                  justifyContent: 'space-between',
+                                }}
+                              >
+                                <div className="d-flex align-items-center">
+                                  <img
+                                    src={
+                                      user.receiverUser?.image ||
+                                      'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
+                                    }
+                                    alt={user.name}
+                                    className="avatar rounded-circle me-2"
+                                  />
+                                  {/* {selectedUser?.status === 'online' ? (
                                 <div className="online-sidebar"></div>
                               ) : (
                                 <div className="offline"></div>
                               )} */}
-                                <div className="ms-0">
-                                  <p className="mb-0 text-black">
-                                    {user.receiverUser?.fullName || 'N/A'}
-                                  </p>
-                                  <p className="greeting-text">
-                                    {user?.lastMessage?.content?.text?.length >
-                                    50
-                                      ? user?.lastMessage?.content?.text?.slice(
-                                          0,
-                                          50
-                                        ) + '....'
-                                      : user?.lastMessage?.content?.text || ''}
-                                  </p>
+                                  <div className="ms-0">
+                                    <p className="mb-0 text-black">
+                                      {user.receiverUser?.fullName || 'N/A'}
+                                    </p>
+                                    <p className="greeting-text">
+                                      {user?.lastMessage?.content?.text
+                                        ?.length > 50
+                                        ? user?.lastMessage?.content?.text?.slice(
+                                            0,
+                                            50
+                                          ) + '....'
+                                        : user?.lastMessage?.content?.text ||
+                                          ''}
+                                    </p>
+                                  </div>
                                 </div>
-                              </div>
-                              <div className="d-flex flex-column justify-space-between align-items-end">
-                                <small className="align-self-baseline">
-                                  {user?.updatedAt
-                                    ? moment(user?.updatedAt).format('h:mm A')
-                                    : ''}
-                                </small>
-                                {/* Need Atttention */}
-                                {(user?.ppdId && !user?.muted?.ppd) ||
-                                  (user?.sellerId && !user?.muted?.seller && (
-                                    <small
-                                      className={`message-count ${
-                                        // Need attention - unreadCount.[userType]
-                                        user?.unreadCount?.buyer > 0
-                                          ? 'visible'
-                                          : 'invisible'
-                                      }`}
-                                    >
-                                      {/* Need attention - unreadCount.[userType] */}
-                                      {user?.unreadCount?.buyer}
-                                    </small>
-                                  ))}
-                              </div>
-                            </li>
-                          ))}
+                                <div className="d-flex flex-column justify-space-between align-items-end">
+                                  <small className="align-self-baseline">
+                                    {user?.updatedAt
+                                      ? moment(user?.updatedAt).format('h:mm A')
+                                      : ''}
+                                  </small>
+                                  {/* Need Atttention */}
+                                  {(user?.ppdId && !user?.muted?.ppd) ||
+                                    (user?.sellerId && !user?.muted?.seller && (
+                                      <small
+                                        className={`message-count ${
+                                          // Need attention - unreadCount.[userType]
+                                          user?.unreadCount?.buyer > 0
+                                            ? 'visible'
+                                            : 'invisible'
+                                        }`}
+                                      >
+                                        {/* Need attention - unreadCount.[userType] */}
+                                        {user?.unreadCount?.buyer}
+                                      </small>
+                                    ))}
+                                </div>
+                              </li>
+                            ))}
                         </ul>
                       </div>
                       {/* Main Chat */}
