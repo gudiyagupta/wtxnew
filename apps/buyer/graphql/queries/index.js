@@ -970,6 +970,7 @@ export const GET_PROFILE_INFO = gql`
         otherBusinessType
         phone
         email
+        categoryIds
         country
         address {
           usda

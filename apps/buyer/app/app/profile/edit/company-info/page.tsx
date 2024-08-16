@@ -55,7 +55,7 @@ export default function RegisterControl() {
     fullName,
     country,
     businessName,
-    categories: categoriesList,
+    categoryIds: categoriesList,
     mainMarket,
     phone,
     businessType,
