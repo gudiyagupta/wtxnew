@@ -6,7 +6,7 @@ import { Spinner } from '@wtx/shared/ui';
 import React from 'react';
 
 import { ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL } from 'apps/buyer/graphql/queries';
-import  { convertAmountToWords } from 'apps/buyer/components/number-converter/page';
+import { convertAmountToWords } from 'apps/buyer/components/number-converter/page';
 import { formatDecimalPrice } from '../../../../accepted-action-needed';
 
 type Props = {
@@ -122,13 +122,21 @@ export default function Id({ params }: Props) {
                 <div className="mt-n-15">
                   <h2 className="table-title1 p-0">To</h2>
                   <p className="tit-7 m-0">
-
                     {' '}
                     {Accepted_Seller_Deytail?.seller?.businessName || 'N/A'}
                   </p>
                   <p className="tit-7 m-0 mb-3 mt-1">
-                  {` ${Accepted_Seller_Deytail?.pickupAddress?.addressLine1  ?? ''} ${Accepted_Seller_Deytail?.pickupAddress?.addressLine2 ?? ''}, ${Accepted_Seller_Deytail?.pickupAddress?.city?? ''}, ${Accepted_Seller_Deytail?.pickupAddress.state ?? ''}, ${Accepted_Seller_Deytail?.pickupAddress.zipCode?? ''}, ${Accepted_Seller_Deytail?.pickupAddress?.country?? ''}`}
-                   
+                    {` ${
+                      Accepted_Seller_Deytail?.pickupAddress?.addressLine1 ?? ''
+                    } ${
+                      Accepted_Seller_Deytail?.pickupAddress?.addressLine2 ?? ''
+                    }, ${Accepted_Seller_Deytail?.pickupAddress?.city ?? ''}, ${
+                      Accepted_Seller_Deytail?.pickupAddress.state ?? ''
+                    }, ${
+                      Accepted_Seller_Deytail?.pickupAddress.zipCode ?? ''
+                    }, ${
+                      Accepted_Seller_Deytail?.pickupAddress?.country ?? ''
+                    }`}
                   </p>
                 </div>
                 <div className="w-100">
@@ -167,8 +175,21 @@ export default function Id({ params }: Props) {
                     {Accepted_Seller_Deytail?.buyer?.fullName || 'N/A'}
                   </p>
                   <p className="tit-7 m-0 mb-3 mt-1">
-                  {` ${Accepted_Seller_Deytail?.buyer?.address?.addressLine1?? ''} ${Accepted_Seller_Deytail?.buyer?.address?.addressLine2 ?? ''}, ${Accepted_Seller_Deytail?.buyer?.address?.city ?? ''}, ${Accepted_Seller_Deytail?.buyer?.address?.state ?? ''}, ${Accepted_Seller_Deytail?.buyer?.address?.zipCode?? ''}, ${Accepted_Seller_Deytail?.buyer?.address?.country?? ''}`}
-                   
+                    {` ${
+                      Accepted_Seller_Deytail?.buyer?.address?.addressLine1 ??
+                      ''
+                    } ${
+                      Accepted_Seller_Deytail?.buyer?.address?.addressLine2 ??
+                      ''
+                    }, ${
+                      Accepted_Seller_Deytail?.buyer?.address?.city ?? ''
+                    }, ${
+                      Accepted_Seller_Deytail?.buyer?.address?.state ?? ''
+                    }, ${
+                      Accepted_Seller_Deytail?.buyer?.address?.zipCode ?? ''
+                    }, ${
+                      Accepted_Seller_Deytail?.buyer?.address?.country ?? ''
+                    }`}
                   </p>
                 </div>
                 <div className="w-100">
@@ -256,7 +277,6 @@ export default function Id({ params }: Props) {
                       <p className="tit-7 d-flex justify-content-end">
                         {' '}
                         {formatDecimalPrice(Accepted_Seller_Deytail?.total)}
-                     
                       </p>
                     </div>
                   </div>
@@ -268,7 +288,11 @@ export default function Id({ params }: Props) {
                     </div>
                     <div className="col-6 d-flex justify-content-end">
                       <p className="tit-7 text-right">
-                        { Accepted_Seller_Deytail?.total && convertAmountToWords(Accepted_Seller_Deytail?.total)} only
+                        {Accepted_Seller_Deytail?.total &&
+                          convertAmountToWords(
+                            Accepted_Seller_Deytail?.total
+                          )}{' '}
+                        only
                       </p>
                     </div>
                   </div>
@@ -327,9 +351,17 @@ export default function Id({ params }: Props) {
                     </div>
                   </div>
                   <p className="tit-7 mt-n-15 mt-1">
-                  {` ${Accepted_Seller_Deytail?.pickupAddress?.addressLine1 ?? ''} ${Accepted_Seller_Deytail?.pickupAddress?.addressLine2 ?? ''}, ${Accepted_Seller_Deytail?.pickupAddress?.city?? ''}, ${Accepted_Seller_Deytail?.pickupAddress?.state?? ''}, ${Accepted_Seller_Deytail?.pickupAddress?.zipCode?? ''}, ${Accepted_Seller_Deytail?.pickupAddress?.country?? ''}`}
-                   
-                  
+                    {` ${
+                      Accepted_Seller_Deytail?.pickupAddress?.addressLine1 ?? ''
+                    } ${
+                      Accepted_Seller_Deytail?.pickupAddress?.addressLine2 ?? ''
+                    }, ${Accepted_Seller_Deytail?.pickupAddress?.city ?? ''}, ${
+                      Accepted_Seller_Deytail?.pickupAddress?.state ?? ''
+                    }, ${
+                      Accepted_Seller_Deytail?.pickupAddress?.zipCode ?? ''
+                    }, ${
+                      Accepted_Seller_Deytail?.pickupAddress?.country ?? ''
+                    }`}
                   </p>
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
@@ -353,10 +385,11 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          {Accepted_Seller_Deytail?.pickupDate && moment(Accepted_Seller_Deytail?.pickupDate)
-                           
-                            .format('MM/DD/YYYY HH:mm')||'N/A'
-}
+                          {(Accepted_Seller_Deytail?.pickupDate &&
+                            moment(Accepted_Seller_Deytail?.pickupDate).format(
+                              'MM/DD/YYYY HH:mm'
+                            )) ||
+                            'N/A'}
                         </p>
                       </div>
                     </div>
@@ -369,7 +402,16 @@ export default function Id({ params }: Props) {
             <div className="row">
               <h2 className="table-title1 mt-5 p-0">Detailed Requirements</h2>
               <p className="tit-8 mt-n-15 mt-2">
-                {Accepted_Seller_Deytail?.notes || 'N/A'}
+                {Accepted_Seller_Deytail?.notes
+                  ? Accepted_Seller_Deytail.notes
+                      .split('\n')
+                      .map((line: any, index: any) => (
+                        <span key={index}>
+                          {line}
+                          <br />
+                        </span>
+                      ))
+                  : 'N/A'}
               </p>
             </div>
           </div>
