@@ -449,6 +449,7 @@ export default function RegisterControl() {
       setLoading(false);
     }
   };
+  console.log("category",categories)
 
   return (
     <>
