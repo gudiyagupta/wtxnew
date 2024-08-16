@@ -16,7 +16,7 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
   if (guestroutes.includes(path) && token?.value?.length) {
-    return NextResponse.redirect(new URL('/dashboard', request.url));
+    return NextResponse.redirect(new URL('/app/dashboard', request.url));
   }
   const url = new URL(request.url);
   const origin = url.origin;
