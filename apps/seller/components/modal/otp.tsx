@@ -8,13 +8,12 @@ import OtpInput from 'react-otp-input';
 
 interface IProps {
     backButton: any
-    successHandler: any
     title: any
     email: string
   }
   
 
-const OtpPage = ({ backButton, successHandler, title, email } : IProps) => {
+const OtpPage = ({ backButton, title, email } : IProps) => {
     const [verifyOtp] = useMutation(VERIFY_OTP);
     const [sendOtp] = useMutation(SEND_OTP);
     const [loading, setLoading] = useState(false)
@@ -65,7 +64,9 @@ const OtpPage = ({ backButton, successHandler, title, email } : IProps) => {
               data?.signupOtpVerify?.refreshToken
             );
             localStorage.setItem('userId', data?.signupOtpVerify?.userId);
-            successHandler()
+            if (data?.signupOtpVerify?.onboardedStatus === false) {
+              window.location.href = "/onboarding"
+            }
           }
         setLoading(false);
       }catch(err:any){

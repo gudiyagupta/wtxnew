@@ -12,6 +12,7 @@ import {
   GET_USER_DETAILS,
   UPDATE_SELLER_PROFILE,
 } from '../../../graphql/queries/profile';
+import { positionDropdownValues } from 'apps/seller/utils/functions';
 
 const EditProfile = () => {
   const router = useRouter()
@@ -581,12 +582,11 @@ const EditProfile = () => {
                                   value={values?.position || ''}
                                 >
                                   <option value="">Select</option>
-                                  {SellerDetail?.representativeInformation?.position &&<option value="CEO/Owner">CEO/Owner</option>}
-                                  {SellerDetail?.aboutYouInformation
-                                    ?.position!=='' && (
-                                    <option value="Manager">Manager</option>
-                                  )}
-                                  <option value="Others">Others</option>
+                                  {positionDropdownValues.map((item: any) => (
+                                    <option value={item?.value}>
+                                      {item?.label}
+                                    </option>
+                                  ))}
                                 </select>
                                 {errors.position &&
                                   touched.position &&
@@ -687,7 +687,7 @@ const EditProfile = () => {
                                               alt="product_image"
                                               src={img.url}
                                               height={100}
-                                              width={"auto"}
+                                              width={'auto'}
                                               style={{
                                                 cursor: 'pointer',
                                                 objectFit: 'cover',
@@ -1001,7 +1001,7 @@ const EditProfile = () => {
                                   type="file"
                                   style={{ display: 'none' }}
                                   // multiple
-                                  accept="image/*,video/mp4"
+                                  accept="image/*,.pdf"
                                   onChange={(e) =>
                                     handleCertificate(e, setFieldValue, values)
                                   }
@@ -1168,8 +1168,9 @@ const EditProfile = () => {
                                           autoPlay
                                           muted
                                           loop
-                                          className="d-block object-fit-contain w-auto"
+                                          className="d-block object-fit-contain w"
                                           height={100}
+                                          width={160}
                                           style={{
                                             cursor: 'pointer',
                                             objectFit: 'cover',
@@ -1254,7 +1255,7 @@ const EditProfile = () => {
                                   type="file"
                                   style={{ display: 'none' }}
                                   // multiple
-                                  accept="image/*,video/mp4"
+                                  accept="image/*,video/mp4,.pdf"
                                   onChange={(e) =>
                                     handleUploadReward(e, setFieldValue, values)
                                   }
@@ -1299,8 +1300,9 @@ const EditProfile = () => {
                                           autoPlay
                                           muted
                                           loop
-                                          className="d-block object-fit-contain w-auto"
+                                          className="d-block object-fit-contain "
                                           height={100}
+                                          width={160}
                                           style={{
                                             cursor: 'pointer',
                                             objectFit: 'cover',
@@ -1325,7 +1327,38 @@ const EditProfile = () => {
                                           }
                                         ></i>
                                       </a>
-                                    ) : (
+                                    ) : item?.type === 'application' ? (
+                                      <>
+                                        <div className="position-relative ">
+                                          <a href={item?.url} target="_blank">
+                                            <img
+                                              alt="docx"
+                                              src={
+                                                'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                                              }
+                                              height={100}
+                                              width={100}
+                                              style={{
+                                                cursor: 'pointer',
+                                                objectFit: 'contain',
+                                                borderRadius: 7,
+                                              }}
+                                            />
+                                          </a>
+                                          <i
+                                            className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                            key={item?.id}
+                                            onClick={() =>
+                                              handleRemoveImage(
+                                                item?.url,
+                                                'reg_certificate',
+                                                setFieldValue,
+                                                values
+                                              )
+                                            }
+                                          ></i>
+                                        </div>
+                                      </>)  : (
                                       <div
                                         key={index}
                                         className="mx-2 position-relative "

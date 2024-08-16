@@ -60,3 +60,14 @@ export const getProductAttribute=(attr:string)=>{
 }
   return attributes[attr]
 }
+
+export const positionDropdownValues = [
+  { label: 'CEO', value: 'CEO' },
+  { label: 'CTO', value: 'CTO' },
+  { label: 'Co-Founder', value: 'Co-Founder' },
+  { label: 'Director', value: 'Director' },
+  { label: 'Manager', value: 'Manager' },
+  { label: 'Team Lead', value: 'Team Lead' },
+  { label: 'Supervisor', value: 'Supervisor' },
+  { label: 'Employee', value: 'Employee' },
+];

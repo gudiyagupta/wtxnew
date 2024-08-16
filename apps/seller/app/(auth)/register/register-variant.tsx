@@ -89,11 +89,6 @@ useEffect(() => {
     setShowVerification(false);
   };
   
-  // function to redirect once otp is verified
-  const successHandler = () => {
-    router.push('/onboarding');
-  };
-
   const showOtpModal = async(values:any) => {
     const { data } = await sendOtp({
       variables: {
@@ -168,7 +163,6 @@ useEffect(() => {
               validationSchema={validationSchema}
               onSubmit={(values, { setSubmitting }) => {
                 submitForm(values);
-                // router.push('/onboarding');
               }}
             >
               {({
@@ -493,7 +487,6 @@ useEffect(() => {
             title="Validate OTP"
             backButton={backToSignup}
             email={initialValues?.email}
-            successHandler={successHandler}
           />
         )}
       </div>
