@@ -333,6 +333,7 @@ export default function Id(props: Props) {
                     count={count}
                     setCount={setCount}
                     ProductID={product?.id}
+                    minQuantity={product?.minQuantity }
                   />
                   <hr className="table my-3" />
                   <table className=" mb-0">
