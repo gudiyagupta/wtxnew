@@ -32,7 +32,7 @@ const InvitedRFQ = (props: any) => {
       items: [
         {
           key: 'Quantity Ordered: ',
-          value: `${item.quantity} Units`,
+          value: `${item.quantity} ${item.unit}`,
         },
         {
           key: 'Sent Quotation By: ',

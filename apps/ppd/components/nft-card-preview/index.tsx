@@ -139,14 +139,15 @@ function NftCardPreview(props: any) {
                     <div> Type: Wire Transfer</div>
                   </div>
                   <div className="mt-3">
-                    <button className="animate-button" disabled={order?.orderStatus === "OPEN" || order?.orderStatus === "READY_FOR_PICKUP_SELLER"} onClick={()=>router.push(`/app/track-order?id=${order?.item?.id}`)}>
+                    <button className="animate-button" disabled={order?.orderStatus === "OPEN" || order?.orderStatus === "READY_FOR_PICKUP_SELLER"} onClick={()=>router.push(`/app/track-order?id=${order?.id}`)}>
                       View Live Location
                     </button>
                   </div>
                   <div className="mt-3">
-                    <button className="animate-button" disabled={order?.orderStatus === "OPEN" || order?.orderStatus === "READY_FOR_PICKUP_SELLER"} onClick={()=>router.push(`/app/track-order?id=${order?.item?.id}`)}>
+                  {order?.integrityTracker ?  <button className="animate-button" disabled={order?.orderStatus === "OPEN" || order?.orderStatus === "READY_FOR_PICKUP_SELLER"} onClick={()=>router.push(`/app/track-order?id=${order?.id}`)}>
                       View Integrity Tracker record
                     </button>
+                    : null}
                   </div>
                 </div>
               </div>
