@@ -25,6 +25,7 @@ import dropdown from '../../../assets/dropdown.png';
 import datepickerImage from '../../../assets/datepicker.png';
 
 import 'react-datepicker/dist/react-datepicker.css';
+import { isValidImageFileUploaded } from 'apps/ppd/utils';
 
 interface LicenseAndProfilePhotoUpdaterProps {
   license: any[];
@@ -405,12 +406,13 @@ const AddNewDriverControl = (props: any) => {
   const handleUploadImg = async (
     e: React.ChangeEvent<HTMLInputElement>,
     state: any = {},
-    setState: any
+    setState: any,
+    type:string,
   ) => {
     let toastId;
     try {
       e.preventDefault();
-      if (e.target.files && e.target.files.length > 0) {
+      if (e.target.files && e.target.files.length > 0 && isValidImageFileUploaded(e?.target?.files[0],type)) {
         toastId = toast.loading('Uploading...');
 
         const file: any = e.target.files[0];
@@ -436,6 +438,8 @@ const AddNewDriverControl = (props: any) => {
         newState.push(temp);
         setState(newState);
         toast.success('Uploaded');
+      }else{
+        toast.error("Uploaded file is not supported. Please upload again.")
       }
     } catch (error) {
       toast.error('Failed to Uploaded.Try Again !');
@@ -1011,7 +1015,7 @@ const AddNewDriverControl = (props: any) => {
                       width={100}
                       type="file"
                       id="license"
-                      onChange={(e) => handleUploadImg(e, license, setLicense)}
+                      onChange={(e) => handleUploadImg(e, license, setLicense,'1')}
                     />
                     <label
                       htmlFor="license"
@@ -1087,7 +1091,7 @@ const AddNewDriverControl = (props: any) => {
                       type="file"
                       id="profile_photo"
                       onChange={(e) =>
-                        handleUploadImg(e, profilePhoto, setProfilePhoto)
+                        handleUploadImg(e, profilePhoto, setProfilePhoto,'1')
                       }
                     />
                     <label

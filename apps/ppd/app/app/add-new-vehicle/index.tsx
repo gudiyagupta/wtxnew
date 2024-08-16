@@ -16,6 +16,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import dropdown from '../../../assets/dropdown.png';
 import addVehicleValidation from '../../../validations/addVehicelValidation';
 import { GET_VEHICLE_DETAILS_BY_ID } from 'apps/ppd/graphql/queries';
+import { isValidImageFileUploaded } from 'apps/ppd/utils';
 
 const AddNewVehicle = (props: any) => {
   const { params } = props;
@@ -84,34 +85,38 @@ const AddNewVehicle = (props: any) => {
   const [createVehicle] = useMutation(CREATE_VEHICLE_MUTATION, {
     errorPolicy: 'all',
     onCompleted: (data) => {
-      if(data?.addNewVehicle?.success){
+      if (data?.addNewVehicle?.success) {
         toast.success('Vehicle added succesfully');
         window.location.href = '/app/vehicles';
-      }else{
+      } else {
         toast.error(data?.addNewVehicle?.message);
       }
-     
     },
   });
   const [updateVehicle] = useMutation(UPDATE_VEHICLE_MUTATION, {
     errorPolicy: 'all',
     onCompleted: (data) => {
-if(data?.updateVehicles?.success){
-  toast.success('Vehicle updated succesfully');
-  router.push('/app/vehicles');
-}else{
-  toast.error(data?.updateVehicles?.message);
-}
-     
+      if (data?.updateVehicles?.success) {
+        toast.success('Vehicle updated succesfully');
+        router.push('/app/vehicles');
+      } else {
+        toast.error(data?.updateVehicles?.message);
+      }
     },
   });
   const handleUploadDocx = async (
     e: React.ChangeEvent<HTMLInputElement>,
     values: any,
     setFieldValue: any,
-    type: any
+    type: any,
+    docType: string
   ) => {
-    if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
+    if (
+      e.target.files &&
+      e.target.files[0] &&
+      e.target.files.length > 0 &&
+      isValidImageFileUploaded(e?.target?.files[0], docType)
+    ) {
       let toastId;
       try {
         toastId = toast.loading('Uploading...');
@@ -144,6 +149,8 @@ if(data?.updateVehicles?.success){
       } finally {
         toast.dismiss(toastId);
       }
+    } else {
+      toast.error('Uploaded file is not supported. Please upload again.');
     }
   };
 
@@ -203,7 +210,7 @@ if(data?.updateVehicles?.success){
             name: doc?.name || doc?.desc,
             desc: doc?.name || doc?.desc,
             url: doc?.url,
-            type:doc?.type,
+            type: doc?.type,
           }));
 
           const mappedImages = values.images.map((image: any) => ({
@@ -312,7 +319,8 @@ if(data?.updateVehicles?.success){
                               e,
                               values.documents,
                               setFieldValue,
-                              'documents'
+                              'documents',
+                              '4'
                             )
                           }
                         />
@@ -428,7 +436,8 @@ if(data?.updateVehicles?.success){
                               e,
                               values.images,
                               setFieldValue,
-                              'images'
+                              'images',
+                              '1'
                             )
                           }
                         />

@@ -2,15 +2,15 @@ import React from 'react';
 import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import dropdown from '../../../assets/dropdown.png';
+import { isValidImageFileUploaded } from 'apps/ppd/utils';
 
 const EditPersonalInfo = (props: any) => {
   const { handleChange, values, touched, errors, setFieldValue, setPersonal } =
     props;
-console.log("VALUES",values);
 
   // Id document Upload
   const handleChangeProfile = async (e: any) => {
-    if (e.target.files && e.target.files[0]) {
+    if (e.target.files && e.target.files[0] && isValidImageFileUploaded(e?.target?.files[0],'1')) {
       const toastId = toast.loading('Uploading...');
       try {
         e.preventDefault();
@@ -31,6 +31,8 @@ console.log("VALUES",values);
       } finally {
         toast.dismiss(toastId);
       }
+    }else{
+      toast.error("Uploaded file is not supported. Please upload again.")
     }
   };
 

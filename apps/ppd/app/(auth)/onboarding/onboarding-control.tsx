@@ -15,6 +15,7 @@ import awsExports from 'src/aws-exports';
 import dropdown from "../../../assets/dropdown.png"
 import { useQuery } from '@apollo/client';
 import { GET_USER_DATA } from 'apps/ppd/graphql/queries';
+import { isValidImageFileUploaded } from 'apps/ppd/utils';
 
 const Onboarding = () => {
   Amplify.configure(awsExports);
@@ -92,12 +93,13 @@ const Onboarding = () => {
   const handleUploadImg = async (
     e: React.ChangeEvent<HTMLInputElement>,
     state: any,
-    setState: any
+    setState: any,
+    type:string
   ) => {
     let toastId;
     try {
       e.preventDefault();
-      if (e.target.files  && e.target.files.length > 0) {
+      if (e.target.files  && e.target.files.length > 0 && isValidImageFileUploaded(e?.target?.files[0],type)) {
         toastId = toast.loading('Uploading...');
         const file = e.target.files[0];
         const result: any = await Storage.put(
@@ -120,6 +122,8 @@ const Onboarding = () => {
         newState.push(temp);
         setState(newState);
         toast.success('Uploaded');
+      } else{
+        toast.error("Uploaded file is not supported. Please upload again.")
       }
     } catch (error) {
       toast.error('Failed to Uploaded.Try Again !');
@@ -789,7 +793,7 @@ const Onboarding = () => {
                           multiple
                           accept="image/*,video/mp4"
                           onChange={(e) =>
-                            handleUploadImg(e, gallery, setGallery)
+                            handleUploadImg(e, gallery, setGallery,'2')
                           }
                         />
                         {gallery?.map((item: any, index: any) =>
@@ -871,7 +875,7 @@ const Onboarding = () => {
                           multiple
                           accept="image/*"
                           onChange={(e) =>
-                            handleUploadImg(e, certificates, setCertificates)
+                            handleUploadImg(e, certificates, setCertificates,'3')
                           }
                         />
                         {certificates?.map((item: any, index: any) => (
