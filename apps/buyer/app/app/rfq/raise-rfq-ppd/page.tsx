@@ -1053,7 +1053,7 @@ const RaiseRFQ = (props: any) => {
                             if (e?.target?.value?.length <= 3) {
                               setInitialValues((prev: any) => ({
                                 ...prev,
-                                expected_delivery_time: e.target.value,
+                                expected_delivery_time: Number(e.target.value),
                               }));
                             }
                           }}

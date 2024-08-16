@@ -1144,6 +1144,47 @@ export const GET_ORDER_DETAILS = gql`
           date
           poId
         }
+           shipmentDetails {
+        carrierCode
+        carrierId
+        paymentId
+        shipmentId
+        trackingNumber
+        trackingLink
+        chargeEvent
+        displayScheme
+        insuranceCost {
+          amount
+          currency
+        }
+        shipmentCost {
+          amount
+          currency
+        }
+        isInternational
+        isReturnLabel
+        labelDownload {
+          href
+          pdf
+          png
+          zpl
+        }
+        labelFormat
+        labelId
+        labelLayout
+        packages {
+          packageCode
+          packageId
+          sequence
+          trackingNumber
+          weight {
+            unit
+            value
+          }
+        }
+        paymentStatus
+      }
+      isReviewAdded
         ppdPo {
           rfqId
           quoteId

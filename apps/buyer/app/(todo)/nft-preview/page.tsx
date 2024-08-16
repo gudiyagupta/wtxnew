@@ -158,13 +158,17 @@ const NftCardPreview = (props: any) => {
                     <button
                       className={
                         order?.orderStatus === 'OPEN' ||
-                        order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                        order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+                        order?.orderStatus === 'Payment Failed' ||
+                        order?.orderStatus === 'Payment Initiated'
                           ? 'animate-button cursor-not'
                           : 'animate-button cursor-pointer'
                       }
                       disabled={
                         order?.orderStatus === 'OPEN' ||
-                        order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                        order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+                        order?.orderStatus === 'Payment Failed' ||
+                        order?.orderStatus === 'Payment Initiated'
                       }
                       onClick={() => {
                         router.push(`/app/orders/track-order/${order?.id}`);
@@ -178,13 +182,17 @@ const NftCardPreview = (props: any) => {
                       <button
                         className={
                           order?.orderStatus === 'OPEN' ||
-                          order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                          order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+                          order?.orderStatus === 'Payment Failed' ||
+                          order?.orderStatus === 'Payment Initiated'
                             ? 'animate-button cursor-not'
                             : 'animate-button cursor-pointer'
                         }
                         disabled={
                           order?.orderStatus === 'OPEN' ||
-                          order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                          order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+                          order?.orderStatus === 'Payment Failed' ||
+                          order?.orderStatus === 'Payment Initiated'
                         }
                         onClick={() => {
                           router.push(`/app/orders/track-order/${order?.id}`);
