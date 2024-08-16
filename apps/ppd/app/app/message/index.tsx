@@ -1409,7 +1409,7 @@ const Message = () => {
                             />
                           </button> */}
                             {media?.length > 0 && (
-                              <div className="d-flex pb-5 w-100 overflow-auto">
+                              <div className="d-flex pb-5 w-100" style={{overflow:'auto'}}>
                                 {media?.map((item: any, index: any) => (
                                   <div
                                     key={index}

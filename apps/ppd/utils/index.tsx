@@ -1,0 +1,49 @@
+export const isValidImageFileUploaded = (file: any, type: string) => {
+  let validExtensions;
+  const img = [
+    'png',
+    'jpeg',
+    'jpg',
+    'heif',
+    'PNG',
+    'JPEG',
+    'JPG',
+    'HEIF',
+    'WebP',
+    'APNG',
+    'AVIF',
+  ];
+  const video = [
+    'webm',
+    'mp4',
+    'mkv',
+    'flv',
+    'vob',
+    'ogv',
+    'ogg',
+    'drc',
+    'gif',
+    'wmv',
+    'm4p',
+    'm4v',
+    'mpeg',
+    'avi',
+  ];
+  const docs = ['pdf','PDF'];
+
+  if (type === '1') {
+    validExtensions = img;
+  } else if (type === '2') {
+    validExtensions = img.concat(video);
+  } else if(type === '3'){
+    validExtensions = img.concat(video, docs);
+  } else if(type === '4'){
+    validExtensions = docs
+  }else{
+    validExtensions = video;
+  }
+
+  const fileExtension = file.type.split('/')[1];
+  return validExtensions.includes(fileExtension);
+};
+

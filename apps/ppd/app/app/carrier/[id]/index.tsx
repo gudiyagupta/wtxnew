@@ -102,6 +102,8 @@ const Carrier = () => {
   const handleNavigate = (selectedCarrier: any) => {
     CreateShipment(ShipmentDetailData, selectedCarrier);
   };
+  const carries = carrierList?.length > 0 ? carrierList?.map((item:any)=> item?.filter((item:any) => item.rates > 0)?.map((items:any)=>items)) : [];
+
   return (
     <Spinner show={isLoading}>
       <div className="container">
@@ -125,7 +127,7 @@ const Carrier = () => {
             <h5 className="text-center flex-grow-1 mb-0">Select Carrier</h5>
           </div>
           
-          {carrierList?.length > 0 ? carrierList?.map((item: any, index: any) => {
+          {carries?.length > 0 ? carries?.map((item: any, index: any) => {
             return (
               item?.length > 0 && (
                 <>
