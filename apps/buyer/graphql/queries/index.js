@@ -1828,6 +1828,7 @@ export const MENTION_RFQ = gql`
         productName
         quantity
         unit
+        quoteId
         poType
         rfqType
       }

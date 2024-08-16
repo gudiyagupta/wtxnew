@@ -106,7 +106,7 @@ const Message = () => {
     if (selectedUser?.id) {
       intervalRef.current = setInterval(() => {
         refetchMessages();
-        MarkMessageAsRead(selectedUser?.id)
+        MarkMessageAsRead(selectedUser?.id);
       }, 10000); // 10 seconds
 
       return () => clearInterval(intervalRef.current);
@@ -115,7 +115,6 @@ const Message = () => {
   useEffect(() => {
     const interval = setInterval(() => {
       refetch();
-      
     }, 10000);
 
     return () => clearInterval(interval);
@@ -275,7 +274,6 @@ const Message = () => {
     });
     return messagesByDate;
   };
-
   // Function to find common dates
   const findCommonDates = (messagesByDate: any) => {
     const commonDates = [];
@@ -292,7 +290,6 @@ const Message = () => {
 
   // Find common dates
   const commonDates = findCommonDates(messagesByDate);
-
   // Create an array of messages for each common date
   const commonMessages: any = {};
   commonDates.forEach((date) => {
@@ -390,7 +387,7 @@ const Message = () => {
       console.log(err.message);
     }
   };
-  const MarkMessageAsRead = async (chatUserId:any) => {
+  const MarkMessageAsRead = async (chatUserId: any) => {
     try {
       const { data } = await markMessagesAsRead({
         variables: {
@@ -596,7 +593,24 @@ const Message = () => {
     // Call search function with a debounce delay
     debouncedSearch(event.target.value);
   };
-
+  const handleRFqRediredtion = (item: any) => {
+    console.log('item', item);
+    const QuoteIdData = rfqdata?.mentionRFQ?.items?.filter(
+      (fd: any) => fd?.id === item?.id
+    );
+    console.log('QuoteIdData', QuoteIdData);
+    if (item?.type === 'Open' || item?.type === 'Invited') {
+      if (QuoteIdData?.length !== 0)
+        router.push(
+          `/app/rfq/view-details/ongoing/quote/${item?.id}/${QuoteIdData?.[0]?.quoteId}`
+        );
+      else {
+        router.push(`/app/rfq/view-details/ongoing/open/${item?.id}`);
+      }
+    } else {
+      router.push(`/app/rfq/view-details/accepted/ppd/raised/${item?.id}`);
+    }
+  };
   return (
     <Spinner show={(loading || messageLoader) && chatList.length == 0}>
       {chatList?.length > 0 ? (
@@ -1290,25 +1304,15 @@ const Message = () => {
                                                         </span>
                                                       )
                                                     )}
+
                                                     {message?.mentionedRFQs?.map(
                                                       (item: any) => (
                                                         <span
                                                           key={item?.id}
                                                           onClick={() => {
-                                                            if (
-                                                              item?.type ===
-                                                                'Open' ||
-                                                              item?.type ===
-                                                                'Invited'
-                                                            ) {
-                                                              router.push(
-                                                                `/app/rfq/view-details/ongoing/open/${item?.id}`
-                                                              );
-                                                            } else {
-                                                              router.push(
-                                                                `/app/rfq/view-details/accepted/ppd/raised/${item?.id}`
-                                                              );
-                                                            }
+                                                            handleRFqRediredtion(
+                                                              item
+                                                            );
                                                           }}
                                                           className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
                                                         >
@@ -1361,20 +1365,9 @@ const Message = () => {
                                                         <span
                                                           key={item?.id}
                                                           onClick={() => {
-                                                            if (
-                                                              item?.type ===
-                                                                'Open' ||
-                                                              item?.type ===
-                                                                'Invited'
-                                                            ) {
-                                                              router.push(
-                                                                `/app/rfq/view-details/ongoing/open/${item?.id}`
-                                                              );
-                                                            } else {
-                                                              router.push(
-                                                                `/app/rfq/view-details/accepted/ppd/raised/${item?.id}`
-                                                              );
-                                                            }
+                                                            handleRFqRediredtion(
+                                                              item
+                                                            );
                                                           }}
                                                           className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
                                                         >
