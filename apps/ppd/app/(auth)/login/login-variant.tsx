@@ -6,6 +6,7 @@ import { Formik } from 'formik';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
+import Cookies from 'js-cookie';
 
 // Static imports
 import OtpPage from '../../../components/modal/otp';
@@ -49,6 +50,7 @@ export default function RegisterControl() {
         toast.error(data?.verifySocialLogin?.message);
       } else {
         toast.success('Logged in Successfully');
+        Cookies.set('accessToken', accessToken, { expires: 7, secure: true });
         localStorage.setItem('accessToken', accessToken);
         localStorage.setItem('idToken', accessToken);
         localStorage.setItem('refreshToken', accessToken);
