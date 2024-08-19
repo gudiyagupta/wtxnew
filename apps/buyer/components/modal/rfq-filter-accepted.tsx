@@ -387,7 +387,7 @@ const RfqFilters = (props: any) => {
                         </div>
                       </div>
                     </div>
-                    <div className="col-md-6 col-lg-6">
+                    {/* <div className="col-md-6 col-lg-6">
                       <>
                         <h2 className="sort-title">Update Type</h2>
 
@@ -442,7 +442,7 @@ const RfqFilters = (props: any) => {
                           </label>
                         </div>
                       </>
-                    </div>
+                    </div> */}
                   </>
                 </div>
               </div>
