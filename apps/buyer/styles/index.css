@@ -1284,4 +1284,6 @@ td {
 
 } */
 
- 
+.ql-editor p{
+  height:200px!important;
+}
