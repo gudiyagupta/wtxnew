@@ -160,11 +160,30 @@
 .custom-tab-container .nav-link:focus-visible {
   box-shadow: none !important;
 }
-
 .custom-tab-container {
   ::-webkit-scrollbar {
     display: none;
   }
+}
+.custom-tab-container-1 .nav-tabs .nav-link {
+  border: none !important;
+  transition: none !important;
+}
+.custom-tab-container-1 .nav-tabs .nav-link:focus,
+.nav-tabs .nav-link:hover {
+  border: none !important;
+  color: #183b59;
+  cursor: pointer;
+}
+
+.custom-tab-container-1 .nav-tabs .nav-item.show .nav-link,
+.nav-tabs .nav-link.active {
+  border: none !important;
+  border-bottom: 5px solid #183b59 !important;
+}
+
+.custom-tab-container-1 .nav-link:focus-visible {
+  box-shadow: none !important;
 }
 .form-check-input:focus {
   border: 2px solid black !important ;
@@ -192,8 +211,23 @@
   overflow-y: hidden;
   box-sizing: content-box;
 }
+.custom-tab-container-1 .nav-tabs {
+  flex-wrap: nowrap;
+  /* overflow-x: scroll; */
+  overflow-y: hidden;
+  box-sizing: content-box;
+}
 
+.custom-tab-container-1 .nav-tabs {
+  flex-wrap: nowrap;
+  /* overflow-x: scroll; */
+  overflow-y: hidden;
+  box-sizing: content-box;
+}
 .custom-tab-container .nav-tabs a {
+  width: max-content;
+}
+.custom-tab-container-1 .nav-tabs a {
   width: max-content;
 }
 
@@ -246,6 +280,10 @@
 }
 
 .custom-tab-container .nav-link:focus {
+  outline: none !important;
+  transition: none !important;
+}
+.custom-tab-container-1 .nav-link:focus {
   outline: none !important;
   transition: none !important;
 }

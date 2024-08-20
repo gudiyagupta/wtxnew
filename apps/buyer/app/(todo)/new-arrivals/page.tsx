@@ -145,7 +145,7 @@ export default function TopRanking(props: any) {
   return (
     <>
       <div
-        className={`container-fluid custom-tab-container ${!props?.limit && 'my-5'} px-7`}
+        className={`container-fluid custom-tab-container-1 ${!props?.limit && 'my-5'} px-7`}
       >
         <div className="d-flex align-items-center w-100 mb-8">
           <div className="container p-0 m-0 max-width-none">
@@ -174,7 +174,7 @@ export default function TopRanking(props: any) {
             </div>
           </div>
         </div>
-        <div className="overflow-hidden">
+        <div className="overflow-hidden t-scroll">
           <Tabs options={options} updateState={updateOptions} />
         </div>
         <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
