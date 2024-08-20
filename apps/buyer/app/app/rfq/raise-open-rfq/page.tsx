@@ -3,7 +3,7 @@
 import { useMutation } from '@apollo/client';
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 import ReactDatePicker from 'react-datepicker';
@@ -25,6 +25,20 @@ const ViewRaisedDetails = () => {
   const [open, setOpen] = useState(false);
   const [createOpenRFQ] = useMutation(RAISE_OPEN_RFQ);
   const [loading, setLoading] = useState(false);
+  const [profileAddress,setrofileAddress]=useState<any>()
+  
+  const getProfile = () => {
+    const profile = window.localStorage.getItem('profile');
+    if (profile) {
+      const parsedData = JSON.parse(profile);
+      setrofileAddress(parsedData?.address);
+    }
+  };
+  useEffect(() => {
+    getProfile();
+    // requestPermission()
+  }, []);
+  console.log("profileAddress",profileAddress)
   const handleUploadDocx = async (
     e: React.ChangeEvent<HTMLInputElement>,
     values: any,
@@ -75,6 +89,10 @@ const ViewRaisedDetails = () => {
   };
   const handleRaiseRequest = async (values: any) => {
     try {
+      if(profileAddress===undefined|| profileAddress===null){
+        toast.error('Please add business address in your profile to proceed!');
+        return;
+      }
       setLoading(true);
       const { data } = await createOpenRFQ({
         variables: {
