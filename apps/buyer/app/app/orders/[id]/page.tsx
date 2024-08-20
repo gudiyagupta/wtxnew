@@ -33,7 +33,7 @@ export default function Id({ params }: Props) {
   const [isRotate, setRotate] = useState(true);
   const router = useRouter();
   const orderId: any = Number(params.id);
-  let toastId:any;
+  let toastId: any;
   const { data, loading } = useQuery(GET_ORDER_DETAILS, {
     variables: {
       getOrderId: orderId.toString(),
@@ -93,7 +93,7 @@ export default function Id({ params }: Props) {
             </div>
 
             <div className="d-flex align-items-center mt-3 gap-3">
-              {order?.orderStatus === 'DELIVERED' && (
+              {order?.orderStatus === 'DELIVERED' && !order?.isReviewAdded && (
                 <div className="mt-4" onClick={() => SetOpenModel(true)}>
                   <p className="view-link cursor-pointer"> Review Product</p>
                 </div>
@@ -256,9 +256,7 @@ export default function Id({ params }: Props) {
                           <p
                             className="link_button view-link mt-1 cursor-pointer"
                             onClick={() => {
-                              toastId = toast.loading(
-                                'Loading..'
-                              );
+                              toastId = toast.loading('Loading..');
                               setTimeout(() => {
                                 setShowNft(true);
                                 toast.dismiss(toastId);
@@ -333,7 +331,7 @@ export default function Id({ params }: Props) {
                 </p>
               </div>
             )}
-            {order?.shippingDetails && (
+            {order?.shipmentDetails?.trackingNumber && (
               <div className="  mb-3">
                 <div className="row">
                   <div className="d-flex align-items-center">
@@ -341,13 +339,11 @@ export default function Id({ params }: Props) {
                       Tracking Link:{' '}
                       <span>
                         <a
-                          onClick={() => {
-                            router.push(`/app/orders/track-order/${orderId}`);
-                          }}
+                          href={`${order?.shipmentDetails?.trackingLink}`}
                           className="fs-6 order-history-link"
                           target="_black"
                         >
-                          Click here to view
+                          {order?.shipmentDetails?.trackingLink}
                         </a>
                       </span>
                     </h5>
@@ -377,6 +373,7 @@ export default function Id({ params }: Props) {
             productId={order?.item?.id}
             openModal={openModal}
             SetOpenModel={SetOpenModel}
+            OrderID={order?.id}
           />
         )}
         {openQRModal && (

@@ -100,7 +100,8 @@ const Counter = ({
   ProductID,
   price,
   setItemTotal,
-  disabled=false
+  disabled=false,
+  minQuantity
 }: any) => {
   const [prod, setProd] = useState<any>([]);
 
@@ -125,7 +126,7 @@ const Counter = ({
   };
 
   const handleDecrement = () => {
-    if (count > 1) {
+    if (count > minQuantity) {
       setCount(count - 1);
       setItemTotal(price * (count - 1));
       localStorage.setItem('itemUnit', (count - 1).toString());

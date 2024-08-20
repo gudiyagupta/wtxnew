@@ -78,7 +78,7 @@ const Message = () => {
     mentionedPo: false,
     mentionedRfq: false,
   });
-
+  console.log('mainChatList', mainChatList);
   // Mutations / Queries and Subscriptions
   const [createMessage] = useMutation(CREATE_MESSAGE);
   const [createChat] = useMutation(CREATE_CHAT);
@@ -106,7 +106,7 @@ const Message = () => {
     if (selectedUser?.id) {
       intervalRef.current = setInterval(() => {
         refetchMessages();
-        MarkMessageAsRead(selectedUser?.id)
+        MarkMessageAsRead(selectedUser?.id);
       }, 10000); // 10 seconds
 
       return () => clearInterval(intervalRef.current);
@@ -115,7 +115,6 @@ const Message = () => {
   useEffect(() => {
     const interval = setInterval(() => {
       refetch();
-      
     }, 10000);
 
     return () => clearInterval(interval);
@@ -275,7 +274,6 @@ const Message = () => {
     });
     return messagesByDate;
   };
-
   // Function to find common dates
   const findCommonDates = (messagesByDate: any) => {
     const commonDates = [];
@@ -292,7 +290,6 @@ const Message = () => {
 
   // Find common dates
   const commonDates = findCommonDates(messagesByDate);
-
   // Create an array of messages for each common date
   const commonMessages: any = {};
   commonDates.forEach((date) => {
@@ -390,7 +387,7 @@ const Message = () => {
       console.log(err.message);
     }
   };
-  const MarkMessageAsRead = async (chatUserId:any) => {
+  const MarkMessageAsRead = async (chatUserId: any) => {
     try {
       const { data } = await markMessagesAsRead({
         variables: {
@@ -596,7 +593,24 @@ const Message = () => {
     // Call search function with a debounce delay
     debouncedSearch(event.target.value);
   };
-
+  const handleRFqRediredtion = (item: any) => {
+    console.log('item', item);
+    const QuoteIdData = rfqdata?.mentionRFQ?.items?.filter(
+      (fd: any) => fd?.id === item?.id
+    );
+    console.log('QuoteIdData', QuoteIdData);
+    if (item?.type === 'Open' || item?.type === 'Invited') {
+      if (QuoteIdData?.length !== 0)
+        router.push(
+          `/app/rfq/view-details/ongoing/quote/${item?.id}/${QuoteIdData?.[0]?.quoteId}`
+        );
+      else {
+        router.push(`/app/rfq/view-details/ongoing/open/${item?.id}`);
+      }
+    } else {
+      router.push(`/app/rfq/view-details/accepted/ppd/raised/${item?.id}`);
+    }
+  };
   return (
     <Spinner show={(loading || messageLoader) && chatList.length == 0}>
       {chatList?.length > 0 ? (
@@ -630,79 +644,85 @@ const Message = () => {
                           />
                         </form>
                         <ul className="custom-list-group">
-                          {mainChatList?.map((user: any, index: number) => (
-                            <li
-                              key={user.id}
-                              className={`list-group-item d-flex align-items-center ${
-                                user.id === selectedUser?.id
-                                  ? 'active selected-user'
-                                  : ''
-                              } ${
-                                user.id === hoveredUser?.id
-                                  ? 'selected-user'
-                                  : ''
-                              }`}
-                              onMouseEnter={() => setHoveredUser(user)}
-                              onMouseLeave={() => setHoveredUser(null)}
-                              onClick={() => handleUserClick(user, index)}
-                              style={{
-                                cursor: 'pointer',
-                                justifyContent: 'space-between',
-                              }}
-                            >
-                              <div className="d-flex align-items-center">
-                                <img
-                                  src={
-                                    user.receiverUser?.image ||
-                                    'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
-                                  }
-                                  alt={user.name}
-                                  className="avatar rounded-circle me-2"
-                                />
-                                {/* {selectedUser?.status === 'online' ? (
+                        {[...mainChatList] // Spread operator to create a shallow copy
+    .sort((a: any, b: any) => {
+      const dateA = new Date(a.lastMessage?.createdAt || 0).getTime();
+      const dateB = new Date(b.lastMessage?.createdAt || 0).getTime();
+      return dateB - dateA; // Sort in descending order
+    }).map((user: any, index: number) => (
+                              <li
+                                key={user.id}
+                                className={`list-group-item d-flex align-items-center ${
+                                  user.id === selectedUser?.id
+                                    ? 'active selected-user'
+                                    : ''
+                                } ${
+                                  user.id === hoveredUser?.id
+                                    ? 'selected-user'
+                                    : ''
+                                }`}
+                                onMouseEnter={() => setHoveredUser(user)}
+                                onMouseLeave={() => setHoveredUser(null)}
+                                onClick={() => handleUserClick(user, index)}
+                                style={{
+                                  cursor: 'pointer',
+                                  justifyContent: 'space-between',
+                                }}
+                              >
+                                <div className="d-flex align-items-center">
+                                  <img
+                                    src={
+                                      user.receiverUser?.image ||
+                                      'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
+                                    }
+                                    alt={user.name}
+                                    className="avatar rounded-circle me-2"
+                                  />
+                                  {/* {selectedUser?.status === 'online' ? (
                                 <div className="online-sidebar"></div>
                               ) : (
                                 <div className="offline"></div>
                               )} */}
-                                <div className="ms-0">
-                                  <p className="mb-0 text-black">
-                                    {user.receiverUser?.fullName || 'N/A'}
-                                  </p>
-                                  <p className="greeting-text">
-                                    {user?.lastMessage?.content?.text?.length >
-                                    50
-                                      ? user?.lastMessage?.content?.text?.slice(
-                                          0,
-                                          50
-                                        ) + '....'
-                                      : user?.lastMessage?.content?.text || ''}
-                                  </p>
+                                  <div className="ms-0">
+                                    <p className="mb-0 text-black">
+                                      {user.receiverUser?.fullName || 'N/A'}
+                                    </p>
+                                    <p className="greeting-text">
+                                      {user?.lastMessage?.content?.text
+                                        ?.length > 50
+                                        ? user?.lastMessage?.content?.text?.slice(
+                                            0,
+                                            50
+                                          ) + '....'
+                                        : user?.lastMessage?.content?.text ||
+                                          ''}
+                                    </p>
+                                  </div>
                                 </div>
-                              </div>
-                              <div className="d-flex flex-column justify-space-between align-items-end">
-                                <small className="align-self-baseline">
-                                  {user?.updatedAt
-                                    ? moment(user?.updatedAt).format('h:mm A')
-                                    : ''}
-                                </small>
-                                {/* Need Atttention */}
-                                {(user?.ppdId && !user?.muted?.ppd) ||
-                                  (user?.sellerId && !user?.muted?.seller && (
-                                    <small
-                                      className={`message-count ${
-                                        // Need attention - unreadCount.[userType]
-                                        user?.unreadCount?.buyer > 0
-                                          ? 'visible'
-                                          : 'invisible'
-                                      }`}
-                                    >
-                                      {/* Need attention - unreadCount.[userType] */}
-                                      {user?.unreadCount?.buyer}
-                                    </small>
-                                  ))}
-                              </div>
-                            </li>
-                          ))}
+                                <div className="d-flex flex-column justify-space-between align-items-end">
+                                  <small className="align-self-baseline">
+                                    {user?.updatedAt
+                                      ? moment(user?.updatedAt).format('h:mm A')
+                                      : ''}
+                                  </small>
+                                  {/* Need Atttention */}
+                                  {(user?.ppdId && !user?.muted?.ppd) ||
+                                    (user?.sellerId && !user?.muted?.seller && (
+                                      <small
+                                        className={`message-count ${
+                                          // Need attention - unreadCount.[userType]
+                                          user?.unreadCount?.buyer > 0
+                                            ? 'visible'
+                                            : 'invisible'
+                                        }`}
+                                      >
+                                        {/* Need attention - unreadCount.[userType] */}
+                                        {user?.unreadCount?.buyer}
+                                      </small>
+                                    ))}
+                                </div>
+                              </li>
+                            ))}
                         </ul>
                       </div>
                       {/* Main Chat */}
@@ -1290,25 +1310,15 @@ const Message = () => {
                                                         </span>
                                                       )
                                                     )}
+
                                                     {message?.mentionedRFQs?.map(
                                                       (item: any) => (
                                                         <span
                                                           key={item?.id}
                                                           onClick={() => {
-                                                            if (
-                                                              item?.type ===
-                                                                'Open' ||
-                                                              item?.type ===
-                                                                'Invited'
-                                                            ) {
-                                                              router.push(
-                                                                `/app/rfq/view-details/ongoing/open/${item?.id}`
-                                                              );
-                                                            } else {
-                                                              router.push(
-                                                                `/app/rfq/view-details/accepted/ppd/raised/${item?.id}`
-                                                              );
-                                                            }
+                                                            handleRFqRediredtion(
+                                                              item
+                                                            );
                                                           }}
                                                           className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
                                                         >
@@ -1361,20 +1371,9 @@ const Message = () => {
                                                         <span
                                                           key={item?.id}
                                                           onClick={() => {
-                                                            if (
-                                                              item?.type ===
-                                                                'Open' ||
-                                                              item?.type ===
-                                                                'Invited'
-                                                            ) {
-                                                              router.push(
-                                                                `/app/rfq/view-details/ongoing/open/${item?.id}`
-                                                              );
-                                                            } else {
-                                                              router.push(
-                                                                `/app/rfq/view-details/accepted/ppd/raised/${item?.id}`
-                                                              );
-                                                            }
+                                                            handleRFqRediredtion(
+                                                              item
+                                                            );
                                                           }}
                                                           className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
                                                         >

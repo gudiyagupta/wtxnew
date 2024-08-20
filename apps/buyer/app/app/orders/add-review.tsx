@@ -13,8 +13,9 @@ interface AddReviewProps {
   productId: string;
   openModal: any;
   SetOpenModel: any;
+  OrderID:any
 }
-const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel }) => {
+const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel,OrderID }) => {
   const [addReview] = useMutation(ADD_RATING);
   const [rating, setRating] = useState<any>(0);
   const [isLoading, setIsLoading] = useState(false);
@@ -113,6 +114,7 @@ const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel }) => {
       }),
       productId: productId,
       rating: rating,
+      orderId: OrderID
     };
     try {
       const { data } = await addReview({
@@ -238,7 +240,7 @@ const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel }) => {
                             type="file"
                             disabled={isLoading}
                             style={{ display: 'none' }}
-                            accept=".png, .jpeg,.pdf, .jpg, .docx, .doc "
+                            accept=".png, .jpeg, .jpg,"
                             onChange={(e) =>
                               handleUploadDocx(e, values, setFieldValue)
                             }

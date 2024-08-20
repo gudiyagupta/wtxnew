@@ -1053,7 +1053,7 @@ const RaiseRFQ = (props: any) => {
                             if (e?.target?.value?.length <= 3) {
                               setInitialValues((prev: any) => ({
                                 ...prev,
-                                expected_delivery_time: e.target.value,
+                                expected_delivery_time: Number(e.target.value),
                               }));
                             }
                           }}
@@ -1078,9 +1078,13 @@ const RaiseRFQ = (props: any) => {
                               showIcon
                               required
                               showTimeSelect
+                             
+                           
+                              timeIntervals={15}
+                              minDate={new Date()}
                               timeFormat="HH:mm:ss"
                               autoComplete="off"
-                              timeIntervals={15}
+                             
                               // minDate=}
                               name="reg_date"
                               dateFormat="MM/dd/yyyy HH:mm"

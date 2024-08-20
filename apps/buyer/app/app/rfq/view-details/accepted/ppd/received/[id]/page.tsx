@@ -511,6 +511,7 @@ export default function Id({ params }: Props) {
                 Packaging Requirements and Additional Notes:
               </h2>
               <p className="tit-8 mt-n-15 mt-3">
+                
                 {(Accepted_Ppd_Po_Detail?.notes &&
                   parse(Accepted_Ppd_Po_Detail?.notes)) ||
                   'N/A'}

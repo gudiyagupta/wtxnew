@@ -177,7 +177,7 @@ const PersonalInfo = (props: any) => {
               name="image"
               style={{ display: 'none' }}
               className="form-control"
-              accept="image/*"
+              accept="image/*,.pdf"
               width={100}
               type="file"
               id="profile12"
@@ -382,7 +382,7 @@ const PersonalInfo = (props: any) => {
           name="image"
           style={{ display: 'none' }}
           className="form-control"
-          accept="image/*"
+          accept="image/*,.pdf"
           width={100}
           type="file"
           id="profile1"
