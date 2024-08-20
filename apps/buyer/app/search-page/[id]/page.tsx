@@ -289,7 +289,8 @@ const SearchPage = (props: any) => {
                   name="min"
                   value={min}
                   onChange={(e) => {
-                    const minimum = Number(e.target.value);
+                    const value = e.target.value;
+                    const minimum = value === "" ? undefined : Number(value);
                     setFilterValue({
                       ...filterValue,
                       minMax: {
@@ -297,7 +298,7 @@ const SearchPage = (props: any) => {
                         min: minimum,
                       },
                     });
-                    setMin(minimum);
+                    setMin(value);
                   }}
                 />
               </div>
@@ -311,15 +312,17 @@ const SearchPage = (props: any) => {
                   name="max"
                   value={max}
                   onChange={(e) => {
-                    const maximum = Number(e.target.value);
+                    const value = e.target.value;
+                    const maximum = value === "" ? undefined : Number(value);
+                    // const maximum = Number(e.target.value);
                     setFilterValue({
                       ...filterValue,
                       minMax: {
                         max: maximum,
-                        min: min?min:undefined,
+                        min: min?Number(min):undefined,
                       },
                     });
-                    setMax(maximum);
+                    setMax(value);
                   }}
                 />
               </div>
@@ -343,7 +346,8 @@ const SearchPage = (props: any) => {
                     value={quantity}
                     placeholder="quantity"
                     onChange={(e) => {
-                      const quantity = Number(e.target.value);
+                      const value = e.target.value;
+                      const quantity = value === "" ? undefined : Number(value);
                       setFilterValue({
                         ...filterValue,
                         minOrder: {
@@ -351,7 +355,7 @@ const SearchPage = (props: any) => {
                           unitType: unit,
                         },
                       });
-                      setQuantity(quantity);
+                      setQuantity(value);
                     }}
                   />
                 </div>
