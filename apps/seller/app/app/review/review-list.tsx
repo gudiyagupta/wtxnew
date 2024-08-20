@@ -42,6 +42,7 @@ const ReviewList = () => {
       setDebouncedSearchValue(searchValue);
     }, 1000);
 
+    setItemOffset(0)
     return () => {
       clearTimeout(handler);
     };
@@ -253,6 +254,7 @@ const ReviewList = () => {
                         itemsPerPage={itemsPerPage}
                         items={updatedReviewList}
                         setItemOffset={setItemOffset}
+                        currentPage={itemOffset}
                       />
                     )}
                   </div>

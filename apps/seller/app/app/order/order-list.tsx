@@ -206,6 +206,7 @@ function OrderList() {
       setDebouncedSearchParam(searchParam);
     }, 1000);
 
+    setItemOffset(0)
     return () => {
       clearTimeout(handler);
     };
@@ -345,6 +346,7 @@ function OrderList() {
               itemsPerPage={itemsPerPage}
               items={orders}
               setItemOffset={setItemOffset}
+              currentPage={itemOffset}
             />
           )}
         </div>
