@@ -294,7 +294,7 @@ const SearchPage = (props: any) => {
                     setFilterValue({
                       ...filterValue,
                       minMax: {
-                        max: max?max:undefined,
+                        max: max?Number(max):undefined,
                         min: minimum,
                       },
                     });

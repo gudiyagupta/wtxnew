@@ -9,7 +9,7 @@ import toast from 'react-hot-toast';
 const CancelOpenRfq = (props: any) => {
   const [cancelRFQ] = useMutation(CANCEL_RFQ);
   const [rejectQuote] = useMutation(REJECT_QUOTE);
-  
+
   const [loading, setLoading] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
 
@@ -25,8 +25,9 @@ const CancelOpenRfq = (props: any) => {
           },
         },
       });
-      if (!data?.cancelRFQ?.success) toast.error(data?.cancelRFQ?.message);
-      else {
+      if (!data?.cancelRFQ?.success) {
+        toast.error(data?.cancelRFQ?.message);
+      } else {
         toast.success(
           props?.type === 'reject_cancel'
             ? 'RFQ Rejected Successfully!'
@@ -68,6 +69,16 @@ const CancelOpenRfq = (props: any) => {
         } else {
           props.onClose();
           props.refetch();
+          if (props?.quoteType === 'Open') {
+            window.location.href = `/app/rfq/view-details/ongoing/open/${props?.rfqId}`;
+          } else if (props?.quoteType === 'ppd') {
+            window.location.href = `/app/rfq/view-details/accepted/ppd/raised/${props?.rfqId}`;
+            window.localStorage.setItem('rfqTabIndex', '2');
+          } else {
+            window.location.href = `/app/rfq/`;
+            window.localStorage.setItem('rfqTabIndex', '1');
+          }
+
           setLoading(false);
         }
       }

@@ -23,7 +23,6 @@ export default function Id(props: Props) {
   });
 
   const product = data?.getFarmSeller?.data;
-  console.log('product', product);
 
   useEffect(() => {
     if (loading) {
@@ -32,7 +31,6 @@ export default function Id(props: Props) {
       setSpinner(false);
     }
   }, [loading]);
-
   return (
     <Spinner show={spinner}>
       {!product ? (
@@ -227,11 +225,11 @@ export default function Id(props: Props) {
                 </div>
 
                 <div className="mt-5">
-                  {product?.images?.gallery?.length && (
+                  {product?.seller?.images?.length && (
                     <h2>Company Images and Videos</h2>
                   )}
                   <div className="row">
-                    {product?.images?.gallery?.map((item: any, i: any) => (
+                    {product?.seller?.images?.gallery?.map((item: any, i: any) => (
                       <div key={i} className="col-lg-4">
                         {item?.type === 'image' ? (
                           <div className="">
@@ -272,10 +270,10 @@ export default function Id(props: Props) {
                 </div>
 
                 <div className="row mt-10">
-                  {product?.images?.awards.length && (
+                  {product?.seller?.images?.awards?.length && (
                     <h2>Awards and Recognition</h2>
                   )}
-                  {product?.images?.awards?.map((item: any, i: any) => (
+                  {product?.seller?.images?.awards?.map((item: any, i: any) => (
                     <div key={i} className="col-lg-4">
                       {item?.type === 'image' ? (
                         <div className="">
@@ -315,10 +313,10 @@ export default function Id(props: Props) {
                 </div>
 
                 <div className="row mt-10">
-                  {product?.images?.certificates.length && (
+                  {product?.seller?.images?.certificates?.length && (
                     <h2>Additional Certificates</h2>
                   )}
-                  {product?.images?.certificates?.map((item: any, i: any) => (
+                  {product?.seller?.images?.certificates?.map((item: any, i: any) => (
                     <div key={i} className="col-lg-4">
                       {item?.type === 'image' ? (
                         <div className="">

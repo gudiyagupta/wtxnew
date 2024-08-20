@@ -22,7 +22,19 @@ const RequestForQuotation = (props: any) => {
   const [count, setCount] = useState(totalItems);
   const [createInvitedRFQ] = useMutation(CREATE_INVITED_RFQ);
   const [loading, setLoading] = useState(false);
-
+  const [profileAddress,setrofileAddress]=useState<any>()
+  
+  const getProfile = () => {
+    const profile = window.localStorage.getItem('profile');
+    if (profile) {
+      const parsedData = JSON.parse(profile);
+      setrofileAddress(parsedData?.address);
+    }
+  };
+  useEffect(() => {
+    getProfile();
+    // requestPermission()
+  }, []);
   const { data } = useQuery(GET_PRODUCT, {
     variables: { getProductId: id },
   });
@@ -59,6 +71,10 @@ const RequestForQuotation = (props: any) => {
   };
 
   const handleRaiseRequest = async (values: any) => {
+    if(profileAddress===undefined|| profileAddress===null){
+      toast.error('Please add business address in your profile to proceed!');
+      return;
+    }
     if (Number(count) < product?.minQuantity) {
       toast.error('Please add quantity greater than minimum order quantity');
       return;
@@ -112,7 +128,6 @@ const RequestForQuotation = (props: any) => {
         enableReinitialize
         // validationSchema={addDriverValidation}
         onSubmit={(values) => {
-          console.log('values', values);
           handleRaiseRequest(values);
         }}
       >

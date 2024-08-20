@@ -814,6 +814,7 @@ export default function Id({ params }: Props) {
               }}
               type="reject"
               rfqType="Invited"
+                quoteType="ppd"
               rfqId={QuoteId}
               onClose={() => setOpen(false)}
               onOpen={() => {
