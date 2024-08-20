@@ -7,12 +7,14 @@ interface PaginatedItemsProps {
   itemsPerPage: number;
   items: any;
   setItemOffset: any;
+  currentPage: number;
 }
 
 const PaginatedItems: React.FC<PaginatedItemsProps> = ({
   itemsPerPage,
   items,
   setItemOffset,
+  currentPage
 }) => {
   const pageCount: number = Math.ceil(items?.length / itemsPerPage);
   const handlePageClick = (event: { selected: number }): void => {
@@ -35,6 +37,7 @@ const PaginatedItems: React.FC<PaginatedItemsProps> = ({
           containerClassName={'custom-pagination'}
           activeClassName={'selected'}
           disabledClassName={'disabled'}
+          forcePage={currentPage}
         />
       </div>
     </>

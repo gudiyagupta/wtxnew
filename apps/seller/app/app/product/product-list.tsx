@@ -120,6 +120,7 @@ const ProductList = () => {
   useEffect(() => {
     if (currentSellerData) {
       const timer = setTimeout(() => {
+        setItemOffset(0)
         fetchListProducts();
       }, 250);
       return () => clearTimeout(timer);
@@ -292,6 +293,7 @@ const ProductList = () => {
                     itemsPerPage={itemsPerPage}
                     items={productList}
                     setItemOffset={setItemOffset}
+                    currentPage={itemOffset}
                   />
                 )}
               </div>
