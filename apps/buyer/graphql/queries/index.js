@@ -857,14 +857,33 @@ export const GET_PRODUCT = gql`
 `;
 
 export const GET_SELLER_DETAILS = gql`
-  query GetFarmSeller($farmId: String!) {
-    getFarmSeller(farmId: $farmId) {
-      data {
+ query Data($farmId: String!) {
+  getFarmSeller(farmId: $farmId) {
+    data {
+      id
+      description
+      farmName
+      sellerId
+      location {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+      }
+      contactInfo {
+        phone
+        email
+      }
+      seller {
         id
-        description
-        farmName
-        sellerId
-        location {
+        active
+        verified
+        address {
           usda
           addressLine1
           addressLine2
@@ -875,14 +894,36 @@ export const GET_SELLER_DETAILS = gql`
           longitude
           latitude
         }
-        contactInfo {
-          phone
-          email
+        bank {
+          bankName
+          accountNumber
+          routingNumber
+          accountName
         }
-        seller {
+        image
+        images {
+          certificates {
+            url
+            name
+            type
+          }
+          gallery {
+            url
+            name
+            type
+          }
+          awards {
+            url
+            name
+            type
+          }
+        }
+        farms {
           id
-          active
-          address {
+          description
+          farmName
+          sellerId
+          location {
             usda
             addressLine1
             addressLine2
@@ -893,73 +934,29 @@ export const GET_SELLER_DETAILS = gql`
             longitude
             latitude
           }
-          bank {
-            bankName
-            accountNumber
-            routingNumber
-            accountName
+          contactInfo {
+            phone
+            email
           }
-          image
-          images {
-            certificates {
-              url
-              name
-              type
-            }
-            gallery {
-              url
-              name
-              type
-            }
-            awards {
-              url
-              name
-              type
-            }
-          }
-          farms {
-            id
-            description
-            farmName
-            sellerId
-            contactInfo {
-              phone
-              email
-            }
-            location {
-              usda
-              addressLine1
-              addressLine2
-              city
-              state
-              country
-              zipCode
-              longitude
-              latitude
-            }
-          }
-          registrationInformation {
-            businessName
-            street
-            city
-            country
-            state
-            zipcode
-          }
-          additionalBusinessInformation {
-            businessPhone
-            aboutCompany
-            businessEmailId
-            companyWebsite
-          }
-          verified
         }
-        farmName
+        registrationInformation {
+          businessName
+          street
+          city
+          state
+          country
+          zipcode
+        }
+        additionalBusinessInformation {
+          businessPhone
+          aboutCompany
+          businessEmailId
+          companyWebsite
+        }
       }
-      success
-      message
     }
   }
+}
 `;
 
 export const GET_PROFILE_INFO = gql`
