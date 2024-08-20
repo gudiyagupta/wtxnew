@@ -964,6 +964,8 @@ export default function Id({ params }: Props) {
                 router.back();
               }}
               type="reject"
+              quoteType="Open"
+              rfqId={QuoteId}
               rfqType="Invited"
               onClose={() => setOpen(false)}
             />

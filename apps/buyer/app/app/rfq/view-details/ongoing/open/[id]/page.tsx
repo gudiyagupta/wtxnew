@@ -262,7 +262,7 @@ export default function Id({ params }: Props) {
             <div className="d-flex justify-content-between detail-top-box2 ms-2">
               <div
                 className="d-flex align-items-center cursor-pointer back-arrow-container mt-2"
-                onClick={() => router.back()}
+                onClick={() => router.push('/app/rfq')}
               >
                 <i
                   className="fa fa-angle-left back-arrow"
