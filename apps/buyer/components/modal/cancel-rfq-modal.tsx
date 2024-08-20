@@ -69,10 +69,16 @@ const CancelOpenRfq = (props: any) => {
         } else {
           props.onClose();
           props.refetch();
-          props?.quoteType === 'Open'
-            ? (window.location.href = `/app/rfq/view-details/ongoing/open/${props?.rfqId}`)
-            : (window.location.href = `/app/rfq/`);
-          window.localStorage.setItem('rfqTabIndex', '1');
+          if (props?.quoteType === 'Open') {
+            window.location.href = `/app/rfq/view-details/ongoing/open/${props?.rfqId}`;
+          } else if (props?.quoteType === 'ppd') {
+            window.location.href = `/app/rfq/view-details/accepted/ppd/raised/${props?.rfqId}`;
+            window.localStorage.setItem('rfqTabIndex', '2');
+          } else {
+            window.location.href = `/app/rfq/`;
+            window.localStorage.setItem('rfqTabIndex', '1');
+          }
+
           setLoading(false);
         }
       }

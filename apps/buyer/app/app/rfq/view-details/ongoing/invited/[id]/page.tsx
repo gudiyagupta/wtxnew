@@ -46,7 +46,7 @@ export default function Id({ params }: Props) {
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
   const [isComponentVisible, setIsComponentVisible] = useState(false);
-  const [PoIDData,setPoIdData]=useState("")
+  const [PoIDData, setPoIdData] = useState('');
   const [isCardMove, setCardMove] = useState(true);
   const [showNFTCard, setShowNFTCard] = useState(false);
   let toastId: any;
@@ -191,7 +191,7 @@ export default function Id({ params }: Props) {
       else openPlaid();
     }
   };
-console.log("OngoingInviteDetail",OngoingInviteDetail)
+  console.log('OngoingInviteDetail', OngoingInviteDetail);
   // Create accept Rfq  api call
   const acceptRFQHandler = async (paymentId: any) => {
     setLoading(true);
@@ -209,7 +209,7 @@ console.log("OngoingInviteDetail",OngoingInviteDetail)
 
       if (data?.acceptRFQ?.success) {
         setLoading(false);
-        setPoIdData(data?.acceptRFQ?.data?.sellerPoId)
+        setPoIdData(data?.acceptRFQ?.data?.sellerPoId);
         setShowRedirectButton(true);
         setIsComponentVisible(true);
         setCardMove(false);
@@ -239,7 +239,6 @@ console.log("OngoingInviteDetail",OngoingInviteDetail)
   };
 
   const redirectToRFQ = () => {
-    
     router.push(`/app/rfq/raise-rfq`);
     setShowRedirectButton(false);
   };
@@ -854,7 +853,7 @@ console.log("OngoingInviteDetail",OngoingInviteDetail)
                 router.back();
               }}
               type="reject"
-              rfqType="Invited"
+              quoteType="Invited"
               rfqId={RfqId}
               onClose={() => setOpen(false)}
             />
@@ -907,7 +906,7 @@ console.log("OngoingInviteDetail",OngoingInviteDetail)
       </Spinner>
       {isComponentVisible && (
         <MovingCard
-        PoIDData={PoIDData}
+          PoIDData={PoIDData}
           OngoingInviteDetail={OngoingInviteDetail}
           isCardMove={isCardMove}
           countdown={countdown}
