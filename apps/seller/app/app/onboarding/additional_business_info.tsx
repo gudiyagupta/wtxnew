@@ -363,7 +363,7 @@ const AdditionalBusinessInfo = (props: any) => {
                     type="file"
                     // disabled={isLoading}
                     style={{ display: 'none' }}
-                    accept="application/pdf,application/vnd.ms-excel"
+                    accept="image/*,.pdf"
                     onChange={(e) => handleUploadDocx(e, mainIndex)}
                   />
                   {item1?.medias?.length < 3 && (
@@ -411,7 +411,7 @@ const AdditionalBusinessInfo = (props: any) => {
                             />
                           </a>
                           <i
-                            className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"
+                            className="bi bi-x-circle-fill p-1 rounded position-absolute top-0 end-0 cursor-pointer"
                             onClick={() => {
                               const temp = structuredClone(
                                 additionalDetails[mainIndex]
@@ -534,7 +534,7 @@ const AdditionalBusinessInfo = (props: any) => {
           name="image"
           style={{ display: 'none' }}
           className="form-control"
-          accept=".png, .jpg, .jpeg"
+          accept="image/*"
           width={100}
           type="file"
           id="profile"
@@ -590,7 +590,7 @@ const AdditionalBusinessInfo = (props: any) => {
             type="file"
             style={{ display: 'none' }}
             // multiple
-            accept="image/*,video/mp4"
+            accept="image/*,video/*"
             onChange={(e) => handleUploadImg(e, 'company_images_videos')}
           />
           <label
@@ -686,7 +686,7 @@ const AdditionalBusinessInfo = (props: any) => {
             type="file"
             style={{ display: 'none' }}
             // multiple
-            accept="image/*,video/mp4"
+            accept="image/*,video/*,.pdf"
             onChange={(e) => handleUploadImg(e, 'awards_recognition')}
           />
           <label

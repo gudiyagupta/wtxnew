@@ -547,7 +547,7 @@ const BusinessInfo = (props: any) => {
                     />
                   </a>
                   <i
-                    className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"
+                    className="bi bi-x-circle-fill p-1 rounded position-absolute top-0 end-0 cursor-pointer"
                     onClick={() => {
                       const updatedMedias = values?.reg_certificate?.filter(
                         (item: any, ind: any) => ind !== i
@@ -683,6 +683,8 @@ const BusinessInfo = (props: any) => {
               <p className="text-danger">{errors?.gst_number}</p>
             )}
           </div>
+
+          {/* VAT/GST Certificate */}
           <div className="mb-3">
             <label className="form-label-custom" htmlFor="name">
               <span className="form-label-custom">VAT/GST Certificate</span>
@@ -693,7 +695,7 @@ const BusinessInfo = (props: any) => {
                 type="file"
                 disabled={isLoading}
                 style={{ display: 'none' }}
-                accept="application/pdf,application/vnd.ms-excel"
+                accept="image/*,.pdf"
                 onChange={(e) => handleUploadVatDocx(e)}
               />
               <label
@@ -737,7 +739,7 @@ const BusinessInfo = (props: any) => {
                         />
                       </a>
                       <i
-                        className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"
+                        className="bi bi-x-circle-fill p-1 rounded position-absolute top-0 end-0 cursor-pointer"
                         onClick={() => {
                           const updatedMedias = values?.gst_certificate?.filter(
                             (item: any, ind: any) => ind !== i
