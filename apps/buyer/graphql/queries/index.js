@@ -970,6 +970,7 @@ export const GET_PROFILE_INFO = gql`
         otherBusinessType
         phone
         email
+        categoryIds
         country
         address {
           usda
@@ -1828,6 +1829,7 @@ export const MENTION_RFQ = gql`
         productName
         quantity
         unit
+        quoteId
         poType
         rfqType
       }

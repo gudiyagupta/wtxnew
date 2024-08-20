@@ -139,6 +139,7 @@ const SearchPage = (props: any) => {
       setCountryData(filteredCountry);
     }
   }, [countrySearch]);
+  console.log("filterValue",filterValue)
   return (
     <div className="container-fluid ps-10 pe-10">
       <div className="row mt-3">
@@ -281,22 +282,23 @@ const SearchPage = (props: any) => {
             <div className="row align-items-center">
               <div className="col-4 p-0">
                 <input
-                  type="number"
-                  id="applicant_email_address"
+                  type="text"
+                  placeholder="Min"
+                  id="min"
                   className="form-control custom-input"
                   name="min"
-                  placeholder="Min"
                   value={min}
                   onChange={(e) => {
-                    const minimum = Number(e.target.value);
+                    const value = e.target.value;
+                    const minimum = value === "" ? undefined : Number(value);
                     setFilterValue({
                       ...filterValue,
                       minMax: {
-                        max: max,
+                        max: max?max:undefined,
                         min: minimum,
                       },
                     });
-                    setMin(e.target.value);
+                    setMin(value);
                   }}
                 />
               </div>
@@ -305,20 +307,22 @@ const SearchPage = (props: any) => {
                 <input
                   type="text"
                   placeholder="Max"
-                  id="applicant_email_address"
+                  id="max"
                   className="form-control custom-input w-100"
                   name="max"
                   value={max}
                   onChange={(e) => {
-                    const maximum = Number(e.target.value);
+                    const value = e.target.value;
+                    const maximum = value === "" ? undefined : Number(value);
+                    // const maximum = Number(e.target.value);
                     setFilterValue({
                       ...filterValue,
                       minMax: {
                         max: maximum,
-                        min: min,
+                        min: min?Number(min):undefined,
                       },
                     });
-                    setMax(maximum);
+                    setMax(value);
                   }}
                 />
               </div>
@@ -342,7 +346,8 @@ const SearchPage = (props: any) => {
                     value={quantity}
                     placeholder="quantity"
                     onChange={(e) => {
-                      const quantity = Number(e.target.value);
+                      const value = e.target.value;
+                      const quantity = value === "" ? undefined : Number(value);
                       setFilterValue({
                         ...filterValue,
                         minOrder: {
@@ -350,7 +355,7 @@ const SearchPage = (props: any) => {
                           unitType: unit,
                         },
                       });
-                      setQuantity(quantity);
+                      setQuantity(value);
                     }}
                   />
                 </div>

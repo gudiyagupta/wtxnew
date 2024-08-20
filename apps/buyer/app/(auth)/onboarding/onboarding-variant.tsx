@@ -62,18 +62,18 @@ export default function RegisterControl() {
 
   const buyerData = data?.getBuyer?.data;
 
-  const validateAuth = () => {
-    const loggedIn = window.localStorage.getItem('accessToken');
-    const id = window.localStorage.getItem('userId');
-    setBuyerId(id);
-    return loggedIn;
-  };
+  // const validateAuth = () => {
+  //   const loggedIn = window.localStorage.getItem('accessToken');
+  //   const id = window.localStorage.getItem('userId');
+  //   setBuyerId(id);
+  //   return loggedIn;
+  // };
 
-  useEffect(() => {
-    if (!validateAuth()) {
-      router.push('/login');
-    }
-  }, []);
+  // useEffect(() => {
+  //   if (!validateAuth()) {
+  //     router.push('/');
+  //   }
+  // }, []);
 
   useEffect(() => {
     if (buyerData) {

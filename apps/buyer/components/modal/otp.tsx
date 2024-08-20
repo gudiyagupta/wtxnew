@@ -6,6 +6,7 @@ import { VERIFY_OTP, SEND_OTP } from '../../graphql/mutation/auth';
 import { VALIDATE_EMAIL } from '../../graphql/mutation/index';
 import { useMutation } from '@apollo/client';
 import OtpInput from 'react-otp-input';
+import { useRouter } from 'next/navigation';
 
 interface IProps {
   backButton: any;
@@ -31,6 +32,7 @@ const OtpPage = ({
   const [error, setError] = useState('');
   const [timer, setTimer] = useState(30);
   const [isTimerActive, setIsTimerActive] = useState(false);
+  const router = useRouter();
 
   const resendOtp = async () => {
     const { data } = await sendOtp({
@@ -95,6 +97,7 @@ const OtpPage = ({
       } else {
         toast.success('Otp Verified Succesfully!');
         successHandler();
+        router.push('/onboarding');
       }
       setLoading(false);
     } catch (err: any) {

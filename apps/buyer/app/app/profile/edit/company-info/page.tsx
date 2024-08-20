@@ -55,7 +55,7 @@ export default function RegisterControl() {
     fullName,
     country,
     businessName,
-    categories: categoriesList,
+    categoryIds: categoriesList,
     mainMarket,
     phone,
     businessType,
@@ -449,6 +449,7 @@ export default function RegisterControl() {
       setLoading(false);
     }
   };
+  console.log("category",categories)
 
   return (
     <>

@@ -1078,9 +1078,13 @@ const RaiseRFQ = (props: any) => {
                               showIcon
                               required
                               showTimeSelect
+                             
+                           
+                              timeIntervals={15}
+                              minDate={new Date()}
                               timeFormat="HH:mm:ss"
                               autoComplete="off"
-                              timeIntervals={15}
+                             
                               // minDate=}
                               name="reg_date"
                               dateFormat="MM/dd/yyyy HH:mm"

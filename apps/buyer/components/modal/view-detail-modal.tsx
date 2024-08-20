@@ -44,9 +44,9 @@ const DetailsModal: React.FC<CancelProps> = ({ detail, setOpen }) => {
               >
                 <h2 className="header-main-2 text-center">View Details</h2>
                 <div className="">
-                  <p className="font-size-14 color-black m-0">
+                  {/* <p className="font-size-14 color-black m-0">
                     Stage: <b>{detail?.[0]?.stage === "Ongoing_Discussion" ?  "Ongoing Discussion" : detail?.[0]?.stage}</b>
-                  </p>
+                  </p> */}
                   <p className="font-size-14 color-black fw-bold m-0 mt-5">
                     Reason to Cancel
                   </p>
