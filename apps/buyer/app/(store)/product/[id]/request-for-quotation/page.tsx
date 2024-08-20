@@ -35,7 +35,6 @@ const RequestForQuotation = (props: any) => {
     getProfile();
     // requestPermission()
   }, []);
-  console.log("profileAddress",profileAddress)
   const { data } = useQuery(GET_PRODUCT, {
     variables: { getProductId: id },
   });
@@ -129,7 +128,6 @@ const RequestForQuotation = (props: any) => {
         enableReinitialize
         // validationSchema={addDriverValidation}
         onSubmit={(values) => {
-          console.log('values', values);
           handleRaiseRequest(values);
         }}
       >

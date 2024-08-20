@@ -23,7 +23,6 @@ export default function Id(props: Props) {
   });
 
   const product = data?.getFarmSeller?.data;
-  console.log('product', product);
 
   useEffect(() => {
     if (loading) {
@@ -32,7 +31,6 @@ export default function Id(props: Props) {
       setSpinner(false);
     }
   }, [loading]);
-console.log("product",product)
   return (
     <Spinner show={spinner}>
       {!product ? (
