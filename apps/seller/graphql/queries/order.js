@@ -346,6 +346,8 @@ export const GET_ORDER_DETAIL = gql`query GetOrderDetailsById($orderId: String!)
             value
           }
         }
+        trackingLink
+        trackingNumber
       }
       subTotal
       taxTotal
