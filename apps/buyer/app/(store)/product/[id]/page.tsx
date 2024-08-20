@@ -743,7 +743,7 @@ export default function Id(props: Props) {
             </div>
           </div>
           {activeTab == 'product-tab' || activeTab == 'seller-tab' ? (
-            <MoreProducts sellerId={id} tab={activeTab} />
+            <MoreProducts sellerId={id} tab={activeTab}  ProductDetail={product}/>
           ) : (
             ''
           )}
