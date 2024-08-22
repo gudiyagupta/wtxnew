@@ -40,7 +40,7 @@ const OrderDetailModal = (props: any) => {
                     orderDetails?.item?.name || ''
                   )}
                   {OrderValueCard('Product Id', orderDetails?.item?.id)}
-                  {OrderValueCard('Category', orderDetails?.category)}
+                  {OrderValueCard('Category', orderDetails?.categoryName)}
                   {OrderValueCard('Subcategory', orderDetails?.subcategoryName)}
                   {/* attributes */}
 
@@ -81,7 +81,7 @@ const OrderDetailModal = (props: any) => {
                   )}
                   {OrderValueCard(
                     'Integrity Tracker Required',
-                    orderDetails?.integrityTracker === 'true' ? 'yes' : 'No'
+                    orderDetails?.integrityTracker === 'true' ? 'Yes' : 'No'
                   )}
 
                   {/* package dimensions */}
@@ -144,19 +144,19 @@ const OrderDetailModal = (props: any) => {
                   )}
                   {OrderValueCard(
                     'Address',
-                    orderDetails?.farm?.addressLine1 && (
+                    orderDetails?.farmData?.farmName?.addressLine1 && (
                       <>
-                        {orderDetails?.farm?.addressLine1}
-                        {orderDetails?.farm?.addressLine2 &&
-                          `, ${orderDetails?.farm?.addressLine2}`}
-                        {orderDetails?.farm?.city &&
-                          `, ${orderDetails?.farm?.city}`}
-                        {orderDetails?.farm?.state &&
-                          `, ${orderDetails?.farm?.state}`}
-                        {orderDetails?.farm?.country &&
-                          `, ${orderDetails?.farm?.country}`}
-                        {orderDetails?.farm?.zipCode &&
-                          ` - ${orderDetails?.farm?.zipCode}`}
+                        {orderDetails?.farmData?.location?.addressLine1}
+                        {orderDetails?.farmData?.location?.addressLine2 &&
+                          `, ${orderDetails?.farmData?.location?.addressLine2}`}
+                        {orderDetails?.farmData?.location?.city &&
+                          `, ${orderDetails?.farmData?.location?.city}`}
+                        {orderDetails?.farmData?.location?.state &&
+                          `, ${orderDetails?.farmData?.location?.state}`}
+                        {orderDetails?.farmData?.location?.country &&
+                          `, ${orderDetails?.farmData?.location?.country}`}
+                        {orderDetails?.farmData?.location?.zipCode &&
+                          ` - ${orderDetails?.farmData?.location?.zipCode}`}
                       </>
                     )
                   )}

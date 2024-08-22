@@ -23,7 +23,7 @@ const useOrder = () => {
     return (
       <div className="row">
         <div className="col-4">{label}:</div>
-        <div className="col-8">{value}</div>
+        <div className="col-8">{value ? value : 'N/A'}</div>
       </div>
     );
   };
