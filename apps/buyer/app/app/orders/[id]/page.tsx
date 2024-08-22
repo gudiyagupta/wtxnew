@@ -14,6 +14,7 @@ import QRCodeModal from '../../../../components/modal/qr-code-modal';
 import { formatDecimalPrice } from '../../rfq/accepted-action-needed';
 import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import NftReceivedCard from 'apps/buyer/app/(todo)/nft-received/page';
+import OrderDetailModal from '../OrderDetailModal';
 
 type Props = {
   params: { id: string };
@@ -31,6 +32,9 @@ export default function Id({ params }: Props) {
   const [isfly, setFly] = useState(false);
   const [isflyDown, setFlyDown] = useState(true);
   const [isRotate, setRotate] = useState(true);
+
+  const [showOrderDetailsModal,setShowOrderDetailsModal] = useState(false)
+
   const router = useRouter();
   const orderId: any = Number(params.id);
   let toastId: any;
@@ -385,7 +389,15 @@ export default function Id({ params }: Props) {
           />
         )}
         {showNft && (
-          <NftCardPreview order={order} onClose={() => setShowNft(false)} />
+          <NftCardPreview 
+            order={order} 
+            onClose={() => setShowNft(false)} 
+            handleQRClick={(e:any) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setShowOrderDetailsModal(true);
+            }}
+          />
         )}
         {showNftReceivedCard && (
           <NftReceivedCard
@@ -399,6 +411,14 @@ export default function Id({ params }: Props) {
             order={order}
             setshowNftReceivedCard={setshowNftReceivedCard}
             isfly={isflyDown}
+          />
+        )}
+
+         {/* popup shows on click QR of card preview */}
+         {showOrderDetailsModal && (
+          <OrderDetailModal
+            orderDetails={order}
+            onClose={() => setShowOrderDetailsModal(false)}
           />
         )}
       </div>
