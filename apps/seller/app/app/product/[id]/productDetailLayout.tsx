@@ -104,6 +104,7 @@ const ProductDetailLayout = () => {
       sellerId: currentSellerId,
       productId: Id,
     },
+    fetchPolicy: 'network-only',
     skip:!Id || !currentSellerId
   });
 

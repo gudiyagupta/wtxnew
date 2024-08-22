@@ -11,7 +11,7 @@ import { formatDate } from 'apps/seller/utils/functions';
 
 const  NftCardPreview = (props: any) => {
   const [isFlipped, setIsFlipped] = useState(false);
-  const { order, onClose } = props;
+  const { order, onClose, handleQRClick } = props;
   const router = useRouter();
   return (
     <div className="modal-wrapper">
@@ -75,6 +75,7 @@ const  NftCardPreview = (props: any) => {
                           width={58}
                           alt="qr"
                           style={{ background: '' }}
+                          onClick={handleQRClick}
                         />
                       </div>
                     </div>
