@@ -1,3 +1,5 @@
+import moment from "moment";
+
 export const isValidImageFileUploaded = (file: any, type: string) => {
   let validExtensions;
   const img = [
@@ -47,3 +49,7 @@ export const isValidImageFileUploaded = (file: any, type: string) => {
   return validExtensions.includes(fileExtension);
 };
 
+export const formatDate = (dateValue: any, format?: any) => {
+  const dateFormat = format ? format : 'MM/DD/YYYY, HH:mm';
+  return dateValue ? moment(dateValue).format(dateFormat) : 'N/A';
+};

@@ -26,6 +26,7 @@ import {
   VIEW_ORDER_HISTORY,
 } from '../../../../graphql/queries/index';
 import QRCodeModal from '../../../../components/modal/qr-code-modal';
+import OrderDetailModal from '../OrderDetailModal';
 
 const ASSIGN_DRIVER_STATUS = [
   'READY_FOR_PICKUP_SELLER',
@@ -59,6 +60,8 @@ const page = (props: any) => {
   const [assignedDriverId, setAssignedDriverId] = useState('');
   const [assignedDriverName, setAssignedDriverName] = useState('');
   const [assignedDriverNumber, setAssignedDriverNumber] = useState('');
+
+  const [showOrderDetailsModal,setShowOrderDetailsModal] = useState(false)
 
   const router = useRouter();
   const { id } = useParams();
@@ -760,7 +763,6 @@ const page = (props: any) => {
 </div>
  )}   
        
-
         {SHOW_SCAN_QR_BTN.includes(apiData?.orderStatus) && (
         <div className="mt-5">
           <button
@@ -792,7 +794,21 @@ const page = (props: any) => {
         order={apiData}
         show={showNft}
         onClose={() => setShowNft(false)}
+        handleQRClick={(e: any) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setShowOrderDetailsModal(true);
+        }}
       />
+
+      {/* popup shows on click QR of card preview */}
+      {showOrderDetailsModal && (
+        <OrderDetailModal
+          orderDetails={OrderData}
+          onClose={() => setShowOrderDetailsModal(false)}
+        />
+      )}
+
       {openQRModal && (
         <QRCodeModal
           onClose={() => setOpenQRModal(false)}

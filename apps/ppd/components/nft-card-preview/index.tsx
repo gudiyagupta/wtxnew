@@ -16,7 +16,7 @@ import './style.css'
 function NftCardPreview(props: any) {
   const router = useRouter();
   const [isFlipped, setIsFlipped] = useState(false);
-  const { order, onClose ,show} = props;
+  const { order, onClose ,show,handleQRClick} = props;
   
   // setTimeout(() => {
   //   onClose();
@@ -65,6 +65,7 @@ function NftCardPreview(props: any) {
                           width={58}
                           alt="qr"
                           style={{ background: '' }}
+                          onClick={handleQRClick}
                         />
                       </div>
                     </div>
