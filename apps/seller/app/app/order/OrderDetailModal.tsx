@@ -1,4 +1,4 @@
-import { formatDate } from 'apps/seller/utils/functions';
+import { formatDate, getProductAttribute } from 'apps/seller/utils/functions';
 import CloseIcon from '../../../assets/Close.png';
 import useOrder from './useOrder';
 // css
@@ -22,7 +22,7 @@ const OrderDetailModal = (props: any) => {
             className="modal-dialog modal-dialog-centered order_details_modal"
             role="document"
           >
-            <div className="modal-content position-relative order_details_modal_height opacity-90">
+            <div className="modal-content position-relative order_details_modal_height opacity-90 pb-2">
               <div className="d-flex justify-content-end p-2">
                 <img
                   src={CloseIcon.src}
@@ -43,20 +43,19 @@ const OrderDetailModal = (props: any) => {
                   {OrderValueCard('Category', orderDetails?.categoryName)}
                   {OrderValueCard('Subcategory', orderDetails?.subcategoryName)}
                   {/* attributes */}
-
                   {
-                    orderDetails?.productData?.attributes && <></>
-                    //   OrderValueCard('Attributes', '')
-                    // {Object.keys(attributes || {}).map(
-                    //     (key, index) => (
-                    //       <li
-                    //         key={index}
-                    //         className="list-group-item list-group-item-secondary border-right-0"
-                    //       >
-                    //         {getProductAttribute(key)}
-                    //       </li>
-                    //     )
-                    //   )}
+                    orderDetails?.productData?.attributes && (
+                      <>
+                        {Object.entries(
+                          orderDetails?.productData?.attributes
+                        ).map(
+                          ([key, value]: [string, any | null]) =>
+                            value !== null && (
+                              OrderValueCard(getProductAttribute(key),value)
+                            )
+                        )}
+                      </>
+                    )
                   }
                 </div>
 
@@ -140,11 +139,11 @@ const OrderDetailModal = (props: any) => {
                   <div className="nft-subtitle text-black">Farm Details</div>
                   {OrderValueCard(
                     'Name',
-                    orderDetails?.farmData?.name || 'N/A'
+                    orderDetails?.farmData?.farmName || 'N/A'
                   )}
                   {OrderValueCard(
                     'Address',
-                    orderDetails?.farmData?.farmName?.addressLine1 && (
+                    orderDetails?.farmData?.location?.addressLine1 && (
                       <>
                         {orderDetails?.farmData?.location?.addressLine1}
                         {orderDetails?.farmData?.location?.addressLine2 &&
