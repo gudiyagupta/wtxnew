@@ -74,3 +74,13 @@ export const getProductAttribute = (attr: string) => {
   };
   return attributes[attr];
 };
+
+export const validateDate = (date:any) => {
+  const sevenDaysFromToday = moment().add(7, 'days'); // Calculate 7 days from today
+  // Check if the selected date is within 7 days from today
+  if (moment(date).isAfter(sevenDaysFromToday)) {
+    return false
+  } else {
+    return true
+  }
+};
