@@ -15,6 +15,7 @@ import ReactSliderVerify from 'react-slider-verify';
 import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import 'react-slider-verify/dist/index.css';
 import dropdown from '../../../assets/dropdown.png';
+import Cookies from 'js-cookie';
 
 export default function RegisterControl() {
   const [signupUser] = useMutation(SIGNUP_USER, {
@@ -64,6 +65,7 @@ export default function RegisterControl() {
         toast.error(data?.verifySocialLogin?.message);
       } else {
         toast.success('Logged in Successfully');
+        Cookies.set('accessToken', accessToken, { expires: 7, secure: true });
         localStorage.setItem('accessToken', accessToken);
         localStorage.setItem('idToken', accessToken);
         localStorage.setItem('refreshToken', accessToken);

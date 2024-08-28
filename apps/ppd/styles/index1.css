@@ -137,7 +137,20 @@
 .w-250{
   width: 250px;
 }
-
+.mobile-warning{
+  position: fixed;
+  top: 0;
+  height: 100%;
+  width: 100%;
+  text-align: center;
+  /* margin: auto 0; */
+  /* z-index: 111111111111; */
+  background: white;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 .fly-up{
   -webkit-animation: rotateY-anim 1s linear infinite,floatBubble 0.5s infinite  normal ease-out;
   animation: rotateY-anim 1s linear infinite, floatBubble 0.5s infinite  normal ease-out;

@@ -21,6 +21,7 @@ const logout = () => {
   // Perform logout actions: clear tokens, reset local state, etc.
   window.location.href = '/login';
   localStorage.clear();
+  Cookies.remove('authToken')
   toast.error('Session Timeout! Please Login.');
 };
 
@@ -104,6 +105,7 @@ import '../styles/index.css';
 import '../styles/index1.css';
 
 import '../assets/custom.css';
+import Cookies from 'js-cookie';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
