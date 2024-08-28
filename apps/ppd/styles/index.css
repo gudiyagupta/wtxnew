@@ -14,6 +14,9 @@
   font-size: 11px;
   color: #fff;
 }
+.z-auto{
+  z-index: auto !important;
+}
 .chat-fixed-height {
   height: calc(100vh - 155px) !important;
   overflow: auto;
