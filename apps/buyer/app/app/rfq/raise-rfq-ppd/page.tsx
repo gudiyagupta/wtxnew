@@ -3,6 +3,7 @@ import dynamic from 'next/dynamic';
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
+import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 import DatePicker from 'react-datepicker';
 import { useMutation, useQuery } from '@apollo/client';
@@ -31,8 +32,9 @@ const RaiseRFQ = (props: any) => {
   const [productData, setProductData] = useState<any>({});
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
+  const [isLoading, setIsLoading] = useState<any>(false);
   const [states, setStates] = useState<any>([]);
-
+  const [files, setFiles] = useState<any>([]);
   const [loading, setLoading] = useState(false);
 
   const { loading: detailsLoader, data } = useQuery(GET_RAISED_RFQ_DETAIL, {
@@ -59,6 +61,7 @@ const RaiseRFQ = (props: any) => {
       city: quote?.pickUpAddress?.city,
       zipCode: quote?.pickUpAddress?.zipCode,
     },
+    attachments: [],
     delivery_address: {
       addressLine1: '',
       addressLine2: '',
@@ -194,6 +197,7 @@ const RaiseRFQ = (props: any) => {
         city: raisedDetails?.quote?.pickUpAddress?.city,
         zipCode: raisedDetails?.quote?.pickUpAddress?.zipCode,
       },
+      attachments: files,
       delivery_address: {
         addressLine1: '',
         addressLine2: '',
@@ -225,11 +229,13 @@ const RaiseRFQ = (props: any) => {
       estimateTime: expected_delivery_time,
       expectedPrice: expected_price,
       expiryDate: rfq_expiry_date,
+      attachments: files,
       // furtherNegotiationPossible: further_negotiable === 'Yes',
       rfqId: productData?.id,
       rfqType: !productData?.openRFQ ? 'Invited' : 'Open',
     };
     console.log('body', body);
+    // return;
     try {
       const { data } = await createRaiseRfqPpd({
         variables: {
@@ -424,7 +430,7 @@ const RaiseRFQ = (props: any) => {
         city: '',
         zipCode: '',
       },
-
+      attachments: files,
       package_dimension: quote?.packageDimensions || [],
       details: additionalNotes,
       expected_price: '',
@@ -432,6 +438,54 @@ const RaiseRFQ = (props: any) => {
       rfq_expiry_date: expiryDate,
     });
   }, [raisedDetails]);
+  const handleUploadDocx = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    values: any,
+    setFieldValue: any
+  ) => {
+    if (e.target.files && e.target.files[0]) {
+      if (e.target.files[0].size > 10485760) {
+        toast.error('The file is too large.');
+        return;
+      }
+      if (e.target.files[0].type === 'application/msword') {
+        toast.error('File type not supported');
+        return;
+      }
+      console.log('e.target.files', e.target.files[0]);
+      const toastId = toast.loading('Uploading...');
+      try {
+        setIsLoading(true);
+        const file = e.target.files[0];
+        const result: any = await Storage.put(
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${
+            file.name.split('.')[1]
+          }`,
+          file,
+          { contentType: file.type }
+        );
+        const url = await Storage.get(result.key, { level: 'public' });
+        const ImageUrl = url.split('?')[0];
+
+        const newState = structuredClone(values?.attachments);
+        const temp: any = {};
+        temp.id = result.key;
+        temp.name = result.key;
+        temp.type = file?.type.substring(0, file?.type.indexOf('/'));
+        temp.url = ImageUrl;
+        newState?.push(temp);
+        toast.success('Uploaded');
+        setFiles(newState);
+        setFieldValue('attachments', newState);
+        setIsLoading(false);
+      } catch (error) {
+        setIsLoading(false);
+        toast.error('Failed to upload ! Try again .');
+      } finally {
+        toast.dismiss(toastId);
+      }
+    }
+  };
   return (
     <Spinner show={detailsLoader}>
       <div className="table-tabs rounded rf-det-container position-relative mt-2">
@@ -985,6 +1039,189 @@ const RaiseRFQ = (props: any) => {
                       setFieldValue={setFieldValue}
                     />
                   </div>
+                  <div className="mb-3">
+                    <label
+                      htmlFor="textarea-input"
+                      className="form-label-custom"
+                    >
+                      Attachments
+                    </label>
+                    <p className="text-danger font-size-14">
+                      Max File Size: 10MB, Types Supported: jpg, jpeg, png, pdf,
+                      mp4
+                    </p>
+                    <label
+                      htmlFor={'idx_reg'}
+                      // style={{ cursor: 'pointer' }}
+                      className="bg-white d-block w-100"
+                    ></label>
+                    <div>
+                     
+                        <input
+                          id={'idx_reg'}
+                          type="file"
+                          disabled={isLoading}
+                          style={{ display: 'none' }}
+                          accept=".png, .jpeg,.pdf, .jpg "
+                          onChange={(e) =>
+                            handleUploadDocx(e, values, setFieldValue)
+                          }
+                        />
+                        <>
+                          <label
+                            htmlFor={'idx_reg'}
+                            style={{
+                              height: 60,
+                              width: 60,
+                              borderRadius: '50%',
+                              boxShadow: '0px 4px 4px 0px #00000012',
+                              border: '1px solid #00000012',
+                              cursor: 'pointer',
+                            }}
+                            className="bg-white d-flex justify-content-center align-items-center"
+                          >
+                            <strong>
+                              <i className="fs-5 bi bi-upload" />{' '}
+                            </strong>
+                          </label>
+                          <label
+                            htmlFor={'idx_reg'}
+                            style={{ cursor: 'pointer' }}
+                            className="bg-white d-block"
+                          >
+                            <p className="upload-text ms-2">Upload</p>
+                          </label>
+                        </>
+                        <div className="d-flex flex-row gap-4 cursor-pointer flex-wrap">
+                        {values?.attachments?.map((media: any, i: any) => (
+                          <div key={i} className="mb-6">
+                            {media?.type === 'image' ? (
+                              <div className="position-relative ">
+                                <a href={media?.url} target="_blank">
+                                  <img
+                                    alt="docx"
+                                    src={media?.url}
+                                    height={100}
+                                    width={100}
+                                    style={{
+                                      cursor: 'pointer',
+                                      objectFit: 'cover',
+                                      borderRadius: 7,
+                                    }}
+                                  />
+                                </a>
+                                <i
+                                  className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"
+                                  onClick={() => {
+                                    const updatedMedias =
+                                      values?.attachments?.filter(
+                                        (item: any, ind: any) => ind !== i
+                                      );
+
+                                    setFiles(updatedMedias);
+                                    setFieldValue('attachments', updatedMedias);
+                                  }}
+                                ></i>
+                              </div>
+                            ) : (
+                              <div className="position-relative ">
+                                <a href={media?.url} target="_blank">
+                                  <img
+                                    alt="docx"
+                                    src={
+                                      'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                                    }
+                                    height={100}
+                                    width={100}
+                                    style={{
+                                      cursor: 'pointer',
+                                      objectFit: 'contain',
+                                      borderRadius: 7,
+                                    }}
+                                  />
+                                </a>
+                                <i
+                                  className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                  onClick={() => {
+                                    const updatedMedias =
+                                      values?.attachments?.filter(
+                                        (item: any, ind: any) => ind !== i
+                                      );
+                                    setFiles(updatedMedias);
+                                    setFieldValue('attachments', updatedMedias);
+                                  }}
+                                ></i>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                        </div>
+                      
+                        {/* {values?.attachments?.map((media: any, i: any) => (
+                          <div key={i} className="mb-6">
+                            {media?.type === 'image' ? (
+                              <div className="position-relative ">
+                                <a href={media?.url} target="_blank">
+                                  <img
+                                    alt="docx"
+                                    src={media?.url}
+                                    height={100}
+                                    width={100}
+                                    style={{
+                                      cursor: 'pointer',
+                                      objectFit: 'cover',
+                                      borderRadius: 7,
+                                    }}
+                                  />
+                                </a>
+                                <i
+                                  className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"
+                                  onClick={() => {
+                                    const updatedMedias =
+                                      values?.attachments?.filter(
+                                        (item: any, ind: any) => ind !== i
+                                      );
+
+                                    setFiles(updatedMedias);
+                                    setFieldValue('attachments', updatedMedias);
+                                  }}
+                                ></i>
+                              </div>
+                            ) : (
+                              <div className="position-relative ">
+                                <a href={media?.url} target="_blank">
+                                  <img
+                                    alt="docx"
+                                    src={
+                                      'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                                    }
+                                    height={100}
+                                    width={100}
+                                    style={{
+                                      cursor: 'pointer',
+                                      objectFit: 'contain',
+                                      borderRadius: 7,
+                                    }}
+                                  />
+                                </a>
+                                <i
+                                  className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                  onClick={() => {
+                                    const updatedMedias =
+                                      values?.attachments?.filter(
+                                        (item: any, ind: any) => ind !== i
+                                      );
+                                    setFiles(updatedMedias);
+                                    setFieldValue('attachments', updatedMedias);
+                                  }}
+                                ></i>
+                              </div>
+                            )}
+                          </div>
+                        ))} */}
+                  
+                    </div>
+                  </div>
                 </div>
                 <div className="container m-0 p-0 mt-2">
                   <div className="row">
@@ -1078,13 +1315,10 @@ const RaiseRFQ = (props: any) => {
                               showIcon
                               required
                               showTimeSelect
-                             
-                           
                               timeIntervals={15}
                               minDate={new Date()}
                               timeFormat="HH:mm:ss"
                               autoComplete="off"
-                             
                               // minDate=}
                               name="reg_date"
                               dateFormat="MM/dd/yyyy HH:mm"
