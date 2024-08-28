@@ -931,6 +931,9 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
       top: 100px;
   }
 }
+.hide_scrollbar{
+  scrollbar-width: none !important;
+}
 .btn-add {
   /* height: 32px; */
   width: 85px;
