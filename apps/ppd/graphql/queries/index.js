@@ -662,6 +662,41 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
         updatedAt
       }
       integrityTracker
+      productData {
+        productName
+        attributes {
+          brand
+          cultivationType
+          expiryDate
+          manufacturerDate
+          packing
+          placeOfOrigin
+          productType
+          shelfLife
+          sku
+          storageTypeId
+          variety
+          hsnCode
+          value
+          customAttributes
+        }
+      }
+      farmData {
+        farmNumber
+        farmName
+        location {
+          latitude
+          longitude
+          zipCode
+          state
+          country
+          city
+          addressLine2
+          addressLine1
+        }
+      }
+      categoryName
+      subcategoryName
     }
     success
     message

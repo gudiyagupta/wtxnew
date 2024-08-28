@@ -804,7 +804,7 @@ const page = (props: any) => {
       {/* popup shows on click QR of card preview */}
       {showOrderDetailsModal && (
         <OrderDetailModal
-          orderDetails={OrderData}
+          orderDetails={apiData}
           onClose={() => setShowOrderDetailsModal(false)}
         />
       )}

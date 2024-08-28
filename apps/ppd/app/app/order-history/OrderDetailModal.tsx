@@ -1,5 +1,5 @@
 import CloseIcon from '../../../assets/Close.png';
-import { formatDate } from 'apps/ppd/utils';
+import { formatDate, getProductAttribute } from 'apps/ppd/utils';
 import useOrder from './useOrder';
 // css
 import './index.css';
@@ -44,20 +44,17 @@ const OrderDetailModal = (props: any) => {
                   {OrderValueCard('Subcategory', orderDetails?.subcategoryName)}
                   {/* attributes */}
 
-                  {
-                    orderDetails?.productData?.attributes && <></>
-                    //   OrderValueCard('Attributes', '')
-                    // {Object.keys(attributes || {}).map(
-                    //     (key, index) => (
-                    //       <li
-                    //         key={index}
-                    //         className="list-group-item list-group-item-secondary border-right-0"
-                    //       >
-                    //         {getProductAttribute(key)}
-                    //       </li>
-                    //     )
-                    //   )}
-                  }
+                  {orderDetails?.productData?.attributes && (
+                    <>
+                      {Object.entries(
+                        orderDetails?.productData?.attributes
+                      ).map(
+                        ([key, value]: [string, any | null]) =>
+                          value !== null &&
+                          OrderValueCard(getProductAttribute(key), value)
+                      )}
+                    </>
+                  )}
                 </div>
 
                 {/* Order Details */}
@@ -110,29 +107,17 @@ const OrderDetailModal = (props: any) => {
                 {/* Buyer Details */}
                 <div className="py-1">
                   <div className="nft-subtitle text-black">Buyer Details</div>
-                  {OrderValueCard(
-                    'Name',
-                    orderDetails?.buyer?.fullName || 'N/A'
-                  )}
-                  {OrderValueCard('Email', orderDetails?.buyer?.email || 'N/A')}
-                  {OrderValueCard('Phone', orderDetails?.buyer?.phone || 'N/A')}
+                  {OrderValueCard('Name', orderDetails?.buyer?.fullName)}
+                  {OrderValueCard('Email', orderDetails?.buyer?.email)}
+                  {OrderValueCard('Phone', orderDetails?.buyer?.phone)}
                 </div>
 
                 {/* Seller Details */}
                 <div className="py-1">
                   <div className="nft-subtitle text-black">Seller Details</div>
-                  {OrderValueCard(
-                    'Name',
-                    orderDetails?.seller?.businessName || 'N/A'
-                  )}
-                  {OrderValueCard(
-                    'Email',
-                    orderDetails?.seller?.email || 'N/A'
-                  )}
-                  {OrderValueCard(
-                    'Phone',
-                    orderDetails?.seller?.phone || 'N/A'
-                  )}
+                  {OrderValueCard('Name', orderDetails?.seller?.businessName)}
+                  {OrderValueCard('Email', orderDetails?.seller?.email)}
+                  {OrderValueCard('Phone', orderDetails?.seller?.phone)}
                 </div>
 
                 {/* Farm Details */}
@@ -140,11 +125,11 @@ const OrderDetailModal = (props: any) => {
                   <div className="nft-subtitle text-black">Farm Details</div>
                   {OrderValueCard(
                     'Name',
-                    orderDetails?.farmData?.name || 'N/A'
+                    orderDetails?.farmData?.farmName
                   )}
                   {OrderValueCard(
                     'Address',
-                    orderDetails?.farmData?.farmName?.addressLine1 && (
+                    orderDetails?.farmData?.location?.addressLine1 && (
                       <>
                         {orderDetails?.farmData?.location?.addressLine1}
                         {orderDetails?.farmData?.location?.addressLine2 &&
