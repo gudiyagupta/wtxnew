@@ -6,6 +6,7 @@ import { Formik } from 'formik';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
+import Cookies from 'js-cookie';
 
 // Static imports
 import OtpPage from '../../../components/modal/otp';
@@ -49,6 +50,7 @@ export default function RegisterControl() {
         toast.error(data?.verifySocialLogin?.message);
       } else {
         toast.success('Logged in Successfully');
+        Cookies.set('accessToken', accessToken, { expires: 7, secure: true });
         localStorage.setItem('accessToken', accessToken);
         localStorage.setItem('idToken', accessToken);
         localStorage.setItem('refreshToken', accessToken);
@@ -124,14 +126,21 @@ export default function RegisterControl() {
       if (data?.ppdSignin?.success) {
         setFCMCalled(true);
         toast.success('Logged in Successfully');
+        Cookies.set('accessToken', data?.ppdSignin?.accessToken, { expires: 7, secure: true });
         localStorage.setItem('userId', data?.ppdSignin?.userId);
         localStorage.setItem('accessToken', data?.ppdSignin?.accessToken);
         localStorage.setItem('idToken', data?.ppdSignin?.idToken);
         localStorage.setItem('refreshToken', data?.ppdSignin?.refreshToken);
+console.log('here');
 
         if (data?.ppdSignin?.onboardedStatus) {
+console.log('here-1');
+
           router.push('/app/dashboard');
-        } else router.push('/onboarding');
+        } else {
+console.log('here-2');
+          
+          router.push('/onboarding');}
         setLoading(false);
       } else {
         if (data?.ppdSignin?.isEmailVerified === false) {

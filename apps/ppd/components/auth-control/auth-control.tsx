@@ -1,6 +1,7 @@
 'use client';
 
 import { Auth } from 'aws-amplify';
+import Cookies from 'js-cookie';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
@@ -39,6 +40,8 @@ function AuthControl() {
 
   const handleLogout = async () => {
     localStorage.clear();
+  Cookies.remove('authToken')
+
     window.location.href = '/login';
   };
 
