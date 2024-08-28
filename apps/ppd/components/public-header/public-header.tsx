@@ -5,6 +5,7 @@ import {useEffect,useState} from "react"
 import Link from 'next/link';
 import { LOGOUT_USER } from '../../graphql/mutation/auth';
 import toast from 'react-hot-toast';
+import Cookies from 'js-cookie';
 
 
 export function PublicHeader() {
@@ -49,6 +50,8 @@ export function PublicHeader() {
       // else{
         toast.success("Logout Success!");
         localStorage.clear()
+        Cookies.remove('authToken')
+
         window.location.href = "/login"
       // }
     }
