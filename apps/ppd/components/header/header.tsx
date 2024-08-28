@@ -5,7 +5,7 @@ import HeaderCartCounter from './headerCartCounter';
 import { useEffect, useState } from 'react';
 
 function Header() {
-  const [width, setWidth] = useState(0); // Initialize width to 0 or another default value
+  const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
 
   useEffect(() => {
     // Check if window is defined (ensuring this code runs only in the browser)
