@@ -72,7 +72,9 @@ const Message = () => {
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [chatList, setChatList] = useState<any>([]);
   const [messageList, setMessageList] = useState<any>([]);
-  const mainChatList = searchChat.length > 0 ? searchChatList : chatList;
+  // @ts-ignore:next-line
+  const mainChatList = searchChat.length > 0 ? searchChatList : Object.values(chatList)?.sort((a:any,b:any)=> new Date(b.updatedAt) - new Date(a.updatedAt));
+  
   const [mentionedPoList, setMentionedPoList] = useState<any>([]);
   const [mentionedRfqList, setMentionedRfqList] = useState<any>([]);
   const [customSelected, setCustomSelected] = useState<any>(false);
@@ -618,7 +620,8 @@ const Message = () => {
                           />
                         </form>
                         <ul className="custom-list-group">
-                          {mainChatList?.map((user: any, index: number) => (
+                          
+                          {mainChatList.length > 0 && mainChatList?.map((user: any, index: number) => (
                             <li
                               key={user.id}
                               className={`list-group-item d-flex align-items-center ${
