@@ -22,7 +22,25 @@ function NftCardPreview(props: any) {
   //   onClose();
   // }, 10000);
   return (
-    <Modal show={show} onHide={onClose} contentClassName="bg-transparent" centered>
+    <div className="modal-wrapper">
+      <div
+        className="modal show d-block"
+        style={{
+          background: ' #00000080',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+        id="exampleModalCenter"
+        role="dialog"
+        aria-labelledby="exampleModalCenterTitle"
+        aria-hidden="true"
+        onClick={() => onClose()}
+      >
+        <div
+          className="modal-dialog-centered modal-sm justify-content-center mt-6"
+          role="document"
+        >
           <ReactCardFlip
             isFlipped={isFlipped}
             flipDirection="horizontal"
@@ -96,7 +114,11 @@ function NftCardPreview(props: any) {
 
             <div
               className="nft-card cursor-pointer"
-              onClick={() => setIsFlipped(!isFlipped)}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setIsFlipped(!isFlipped);
+              }}
             >
               <div className="inner-nft-card">
                 <div
@@ -154,7 +176,9 @@ function NftCardPreview(props: any) {
               </div>
             </div>
           </ReactCardFlip>
-          </Modal>
+          </div>
+      </div>
+    </div>
   );
 }
 

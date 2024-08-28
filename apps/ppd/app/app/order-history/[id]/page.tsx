@@ -790,7 +790,7 @@ const page = (props: any) => {
         )} 
       </div>
 
-      <NftCardPreview
+      {showNft && <NftCardPreview
         order={apiData}
         show={showNft}
         onClose={() => setShowNft(false)}
@@ -799,7 +799,7 @@ const page = (props: any) => {
           e.stopPropagation();
           setShowOrderDetailsModal(true);
         }}
-      />
+      />}
 
       {/* popup shows on click QR of card preview */}
       {showOrderDetailsModal && (
