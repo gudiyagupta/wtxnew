@@ -17,7 +17,18 @@ const useOrder = () => {
   const getfilterValue = (value: string) => {
     return filterArr[value] || 'N/A';
   };
-  return { getfilterValue };
+
+  // product details value card
+  const OrderValueCard = (label: string, value: any) => {
+    return (
+      <div className="row">
+        <div className="col-4">{label}:</div>
+        <div className="col-8">{value ? value : 'N/A'}</div>
+      </div>
+    );
+  };
+
+  return { getfilterValue,OrderValueCard };
 };
 
 export default useOrder;

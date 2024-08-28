@@ -19,6 +19,7 @@ import { useMutation, useQuery } from '@apollo/client';
 import { formatDate } from 'apps/seller/utils/functions';
 import NftSentCard from 'apps/seller/app/(todo)/nft-sent/page';
 import NftCardPreview from 'apps/seller/app/(todo)/nft-preview/page';
+import OrderDetailModal from '../OrderDetailModal';
 
 interface buyerProps {
   name: string;
@@ -89,6 +90,7 @@ export default function OrderDetails({ params }: any) {
   const [updateOrderStatus] = useMutation(UPDATE_ORDER_STATUS);
   const [isflyDown, setFlyDown] = useState(true);
   const [isflyUp, setFlyUp] = useState(true);
+  const [showOrderDetailsModal,setShowOrderDetailsModal] = useState(false)
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -708,9 +710,9 @@ export default function OrderDetails({ params }: any) {
                           </td>
                           <td className="fw-semi-bold text-dark pb-2">
                             <strong>
-                            {orderDetails?.total
-                              ? `$${orderDetails.total.toFixed(2)}`
-                              : 'N/A'}
+                              {orderDetails?.total
+                                ? `$${orderDetails.total.toFixed(2)}`
+                                : 'N/A'}
                             </strong>
                           </td>
                         </tr>
@@ -745,7 +747,15 @@ export default function OrderDetails({ params }: any) {
           </form>
         </Modal>
         {showNft && (
-          <NftCardPreview order={OrderData} onClose={() => setShowNft(false)} />
+          <NftCardPreview
+            order={OrderData}
+            onClose={() => setShowNft(false)}
+            handleQRClick={(e:any) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setShowOrderDetailsModal(true);
+            }}
+          />
         )}
         {showNftReceivedCard && (
           <NftSentCard
@@ -761,6 +771,14 @@ export default function OrderDetails({ params }: any) {
             isfly={isflyDown}
             isflyUp={isflyUp}
             handleUpdate={handleUpdate}
+          />
+        )}
+        
+        {/* popup shows on click QR of card preview */}
+        {showOrderDetailsModal && (
+          <OrderDetailModal
+            orderDetails={OrderData}
+            onClose={() => setShowOrderDetailsModal(false)}
           />
         )}
       </Spinner>

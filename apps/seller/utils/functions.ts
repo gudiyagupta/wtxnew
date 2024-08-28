@@ -41,25 +41,25 @@ export const formatDate = (dateValue: any, format?: any) => {
 };
 
 // function to map product attributes
-export const getProductAttribute=(attr:string)=>{
-  const attributes:any = {
-    "brand": "Brand",
-    "cultivationType": "Cultivation Type",
-    "customAttributes": "Custom Attributes",
-    "expiryDate": "Expiry Date",
-    "hsnCode": "HSN Code",
-    "manufacturerDate": "Manufacturer Date",
-    "packing": "Packing",
-    "placeOfOrigin": "Place Of Origin",
-    "shelfLife": "Shelf Life (Days)",
-    "productType": "Product Type",
-    "sku": "SKU",
-    "variety": "Variety",
-    "storageTypeId": "Storage Type",
-    "value": "Value"
-}
-  return attributes[attr]
-}
+export const getProductAttribute = (attr: string) => {
+  const attributes: any = {
+    brand: 'Brand',
+    cultivationType: 'Cultivation Type',
+    customAttributes: 'Custom Attributes',
+    expiryDate: 'Expiry Date',
+    hsnCode: 'HSN Code',
+    manufacturerDate: 'Manufacturer Date',
+    packing: 'Packing',
+    placeOfOrigin: 'Place Of Origin',
+    shelfLife: 'Shelf Life (Days)',
+    productType: 'Product Type',
+    sku: 'SKU',
+    variety: 'Variety',
+    storageTypeId: 'Storage Type',
+    value: 'Value',
+  };
+  return attributes[attr];
+};
 
 export const positionDropdownValues = [
   { label: 'CEO', value: 'CEO' },
@@ -71,3 +71,7 @@ export const positionDropdownValues = [
   { label: 'Supervisor', value: 'Supervisor' },
   { label: 'Employee', value: 'Employee' },
 ];
+
+export const removeNull = (list: any) => {
+  return list;
+};
