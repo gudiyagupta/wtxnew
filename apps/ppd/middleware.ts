@@ -7,7 +7,6 @@ const hybridroutes = ['/onboarding'];
 export function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const token = request.cookies.get('accessToken');
-console.log("token",token);
 
   if (hybridroutes.filter((el) => path.includes(el)).length > 0) {
     return callnext(request);

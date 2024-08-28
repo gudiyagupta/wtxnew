@@ -3,19 +3,21 @@
 import { useQuery, useMutation } from '@apollo/client';
 import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
-import 'react-datepicker/dist/react-datepicker.css';
-import dropdown from '../../../../assets/dropdown.png';
-import Filters from '../../../../components/modal/plaid-payment';
 import toast from 'react-hot-toast';
 import { usePlaidLink } from 'react-plaid-link';
 
+import { Spinner } from '@wtx/shared/ui';
+import { validateDate } from 'apps/ppd/utils';
+import dropdown from '../../../../assets/dropdown.png';
+import Filters from '../../../../components/modal/plaid-payment';
 import BankListModal from '../../../../components/modal/select-bank';
 import { GET_LINK_TOKEN, FETCH_BANK_LIST } from '../../../../graphql/queries';
 import {
   STORE_PLAID_CREDENTIALS,
   MAKE_TRANSFER,
 } from '../../../../graphql/mutation/query/index';
-import { Spinner } from '@wtx/shared/ui';
+
+import 'react-datepicker/dist/react-datepicker.css';
 
 const VerifyShipmentDetails = (props: any) => {
   const router = useRouter();
@@ -116,6 +118,7 @@ const VerifyShipmentDetails = (props: any) => {
 
   const { open: openPlaid, ready } = usePlaidLink(config);
 
+
   const makeTransferApiCall = async () => {
     // Todo : Uncomment after we are getting the total amount to be paid
     // if (selectedBank?.balances?.available < QuoteDetail?.overallPrice) {
@@ -145,7 +148,12 @@ const VerifyShipmentDetails = (props: any) => {
           'ppdPaymentId',
           data?.makeTransfer?.paymentId
         );
-        router.push('/app/payment-confirmation');
+        if(validateDate(shipmentDetails?.pickupAddress?.ship_date)){
+          createShipMentLabel();
+        }else{
+          router.push('/app/payment-confirmation');
+        }
+
       } else {
         toast.error(data?.makeTransfer?.message);
       }
@@ -214,6 +222,7 @@ const VerifyShipmentDetails = (props: any) => {
       if (result?.shipment) {
         window?.localStorage?.setItem('ppdLabelData', JSON.stringify(result));
         toast.success('Label Created Successfully!');
+        router.push('/app/payment-confirmation');
       }
       else{
         toast.error(result?.Error?.errors[0]?.message || "Label not created yet.");
@@ -247,7 +256,6 @@ const VerifyShipmentDetails = (props: any) => {
   };
   const handleProceedToPay = () => {
     if (isAgreementChecked) {
-      createShipMentLabel();
       // setOpen(true);
       addBankHandler();
       setError('');
