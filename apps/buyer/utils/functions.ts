@@ -5,3 +5,23 @@ export const formatDate = (dateValue: any, format?: any) => {
     return dateValue ? moment(dateValue).format(dateFormat) : 'N/A';
   };
   
+// function to map product attributes
+export const getProductAttribute = (attr: string) => {
+  const attributes: any = {
+    brand: 'Brand',
+    cultivationType: 'Cultivation Type',
+    customAttributes: 'Custom Attributes',
+    expiryDate: 'Expiry Date',
+    hsnCode: 'HSN Code',
+    manufacturerDate: 'Manufacturer Date',
+    packing: 'Packing',
+    placeOfOrigin: 'Place Of Origin',
+    shelfLife: 'Shelf Life (Days)',
+    productType: 'Product Type',
+    sku: 'SKU',
+    variety: 'Variety',
+    storageTypeId: 'Storage Type',
+    value: 'Value',
+  };
+  return attributes[attr];
+};

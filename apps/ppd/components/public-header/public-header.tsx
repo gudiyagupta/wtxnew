@@ -3,12 +3,17 @@ import { useMutation } from '@apollo/client';
 import headerData from '../../data/header.json';
 import {useEffect,useState} from "react"
 import Link from 'next/link';
-import { LOGOUT_USER } from '../../graphql/mutation/auth';
+import { LOGOUT_USER, LOGOUTFCMTOEKN } from '../../graphql/mutation/auth';
 import toast from 'react-hot-toast';
+import Cookies from 'js-cookie';
+import { useRouter } from 'next/navigation';
 
 
 export function PublicHeader() {
   const [loggedIn,setLoggedIn] = useState(false)
+  const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN)
+  const router = useRouter();
+
   const [logoutUser] = useMutation(LOGOUT_USER, {
     errorPolicy: 'all',
   })
@@ -32,32 +37,21 @@ export function PublicHeader() {
     checkAuth()
   }, [])
 
-  async function handleLogout() {
-    try{
-      // Todo ::: Add logout api
-      // const token = localStorage.getItem('accessToken')
-      // console.log("token", token);
-      
-      // const { data } = await logoutUser({
-      //   variables: {
-      //     token
-      //   },
-      // });
-      // if (!data?.sellerLogout?.success){
-      //   // toast.error(data?.sellerLogout?.message);
-      // }
-      // else{
-        toast.success("Logout Success!");
-        localStorage.clear()
-        window.location.href = "/login"
-      // }
+  const handleLogout = async () => {
+    const id = localStorage.getItem("FcmTokenId")
+
+    const data = await deleteFCMToken({
+      variables:{
+          deleteUserDeviceId:id
+      }
+    })
+    if(data){
+      localStorage.clear()
+      Cookies.remove('accessToken')
+      router.push('/')
     }
-    catch(err:any){
-      console.log(err);
-      toast.error(err.message)
-      
-    }
-  }
+  };
+
   return (
     <div className='pt-sm-5 px-sm-4 px-lg-0 pt-lg-0 '>
       <div className='border-bottom '>

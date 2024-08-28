@@ -32,6 +32,7 @@ export default function Id({ params }: Props) {
   const [isfly, setFly] = useState(false);
   const [isflyDown, setFlyDown] = useState(true);
   const [isRotate, setRotate] = useState(true);
+  const [isLoadingFirst, setIsLoadingFirst] = useState(true);
 
   const [showOrderDetailsModal,setShowOrderDetailsModal] = useState(false)
 
@@ -80,6 +81,20 @@ export default function Id({ params }: Props) {
     }
   };
 
+  // function to handle view card preview
+  const handleViewCardClick = () => {
+    if (isLoadingFirst) {
+      const toastId = toast.loading('Loading..');
+      setTimeout(() => {
+        setShowNft(true);
+        toast.dismiss(toastId);
+        setIsLoadingFirst(false);
+      }, 3000);
+    } else {
+      setShowNft(true);
+    }
+  };
+  
   return (
     <Spinner show={loading}>
       <div className="container mt-4 mb-4 bg-white">
@@ -259,13 +274,7 @@ export default function Id({ params }: Props) {
                         <div className="col-8">
                           <p
                             className="link_button view-link mt-1 cursor-pointer"
-                            onClick={() => {
-                              toastId = toast.loading('Loading..');
-                              setTimeout(() => {
-                                setShowNft(true);
-                                toast.dismiss(toastId);
-                              }, 5000);
-                            }}
+                            onClick={handleViewCardClick}
                           >
                             View Card
                           </p>

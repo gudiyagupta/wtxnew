@@ -1,10 +1,13 @@
 "use client"
 import { useMutation } from "@apollo/client"
 import { LOGOUTFCMTOEKN } from "apps/ppd/graphql/mutation/auth"
-import { Auth } from "aws-amplify"
+import Cookies from "js-cookie"
+import { useRouter } from "next/navigation"
 
 export default function LogoutBtn() {
   const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN)
+  const router = useRouter();
+
   const handleLogout = async () =>{
   const id = localStorage.getItem("FcmTokenId")
 
@@ -15,9 +18,9 @@ export default function LogoutBtn() {
     })
 
     if(data){
-      Auth.signOut()
-      window.localStorage.clear()
-      window.location.href = "/"
+      localStorage.clear()
+      Cookies.remove('accessToken')
+      router.push('/')
     }
   }
   return (

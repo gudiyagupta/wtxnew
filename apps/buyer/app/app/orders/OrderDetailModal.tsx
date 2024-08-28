@@ -1,5 +1,5 @@
 
-import { formatDate } from 'apps/buyer/utils/functions';
+import { formatDate, getProductAttribute } from 'apps/buyer/utils/functions';
 import CloseIcon from '../../../assets/Close.png';
 import useOrder from './useOrder';
 // css
@@ -44,21 +44,20 @@ const OrderDetailModal = (props: any) => {
                   {OrderValueCard('Category', orderDetails?.categoryName)}
                   {OrderValueCard('Subcategory', orderDetails?.subcategoryName)}
                   {/* attributes */}
-
-                  {/* {
-                    orderDetails?.productData?.attributes && <></>
-                      OrderValueCard('Attributes', '')
-                    {Object.keys(attributes || {}).map(
-                        (key, index) => (
-                          <li
-                            key={index}
-                            className="list-group-item list-group-item-secondary border-right-0"
-                          >
-                            {getProductAttribute(key)}
-                          </li>
-                        )
-                      )}
-                  } */}
+                  {
+                    orderDetails?.productData?.attributes && (
+                      <>
+                        {Object.entries(
+                          orderDetails?.productData?.attributes
+                        ).map(
+                          ([key, value]: [string, any | null]) =>
+                            value !== null && (
+                              OrderValueCard(getProductAttribute(key),value)
+                            )
+                        )}
+                      </>
+                    )
+                  }
                 </div>
 
                 {/* Order Details */}
