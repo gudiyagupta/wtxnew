@@ -97,7 +97,11 @@ const OtpPage = ({
       } else {
         toast.success('Otp Verified Succesfully!');
         successHandler();
-        router.push('/onboarding');
+        localStorage.setItem('accessToken', data?.buyerSignin?.accessToken);
+        localStorage.setItem('idToken', data?.buyerSignin?.idToken);
+        localStorage.setItem('refreshToken', data?.buyerSignin?.refreshToken);
+        localStorage.setItem('userId', data?.buyerSignin?.userId);
+        window.location.href = '/onboarding';
       }
       setLoading(false);
     } catch (err: any) {

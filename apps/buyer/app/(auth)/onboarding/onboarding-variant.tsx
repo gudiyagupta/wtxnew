@@ -34,14 +34,6 @@ export default function RegisterControl() {
   const [user, setUser] = useState<any>({});
   const router = useRouter();
   const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
-  const [initialValues, setInitialValues] = useState({
-    business_type: '',
-    description: '',
-    name: '',
-    categories: [],
-    markets: [],
-    other_reason: '',
-  });
 
   // List out of all categories api call
   const { data: productCategories } = useQuery(LIST_PRODUCT_CATEGORIES, {
@@ -53,14 +45,14 @@ export default function RegisterControl() {
   });
   const categories = productCategories?.listProductCategories?.items || [];
 
-  const { data } = useQuery(GET_PROFILE_INFO, {
+  const { data: buyerData } = useQuery(GET_PROFILE_INFO, {
     variables: {
       getBuyerId: buyerId,
     },
     skip: !buyerId,
   });
 
-  const buyerData = data?.getBuyer?.data;
+  // const buyerData = data?.getBuyer?.data;
 
   // const validateAuth = () => {
   //   const loggedIn = window.localStorage.getItem('accessToken');
@@ -68,6 +60,13 @@ export default function RegisterControl() {
   //   setBuyerId(id);
   //   return loggedIn;
   // };
+  useEffect(() => {
+    const id = window.localStorage.getItem('userId');
+    if (id) {
+      setBuyerId(id);
+    }
+  }, []);
+
 
   // useEffect(() => {
   //   if (!validateAuth()) {
@@ -75,11 +74,21 @@ export default function RegisterControl() {
   //   }
   // }, []);
 
+  const [initialValues, setInitialValues] = useState({
+    business_type: '',
+    description: '',
+    name: '',
+    categories: [],
+    markets: [],
+    other_reason: '',
+  });
+
   useEffect(() => {
-    if (buyerData) {
+    console.log("name updating",buyerData)
+    if (buyerData?.getBuyer?.data?.businessName) {
       setInitialValues({
         ...initialValues,
-        name: buyerData?.businessName,
+        name: buyerData?.getBuyer?.data?.businessName,
       });
     }
   }, [buyerData]);
