@@ -99,7 +99,7 @@ const MovingCard = (props: any) => {
             <div
               className={`nft-card cursor-pointer ${
                 !isCardMove && !showNFTCard ? 'flip-card-animation' : ''
-              } ${!showNFTCard ? 'nft-card-blur' : ''}`}
+              } ${!showNFTCard ? 'nft-card-blur shine' : ''}`}
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
