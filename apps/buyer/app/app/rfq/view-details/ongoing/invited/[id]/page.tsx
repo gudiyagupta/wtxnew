@@ -150,6 +150,12 @@ export default function Id({ params }: Props) {
     setIsComponentVisible(true);
     setTranferLoader(true);
 
+    if(!QuoteDetail?.overallPrice){
+      toast.error("Quote details not found")
+      setTranferLoader(false);
+      setIsComponentVisible(false);
+      return
+    }
     try {
       const { data } = await makeTransfer({
         variables: {
@@ -903,19 +909,20 @@ export default function Id({ params }: Props) {
             />
           )}
         </div>
+
+        {isComponentVisible && (
+          <MovingCard
+            PoIDData={PoIDData}
+            OngoingInviteDetail={OngoingInviteDetail}
+            isCardMove={isCardMove}
+            countdown={countdown}
+            showRedirectButton={showRedirectButton}
+            redirectToRFQ={redirectToRFQ}
+            showNFTCard={showNFTCard}
+            setCountdown={setCountdown}
+          />
+        )}
       </Spinner>
-      {isComponentVisible && (
-        <MovingCard
-          PoIDData={PoIDData}
-          OngoingInviteDetail={OngoingInviteDetail}
-          isCardMove={isCardMove}
-          countdown={countdown}
-          showRedirectButton={showRedirectButton}
-          redirectToRFQ={redirectToRFQ}
-          showNFTCard={showNFTCard}
-          setCountdown={setCountdown}
-        />
-      )}
     </>
   );
 }
