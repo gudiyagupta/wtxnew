@@ -1600,6 +1600,11 @@ input:disabled {
   }
 }
 /* shine css end */
+.nft_card_center{
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+}
 .flip-card-animation {
   transform-style: preserve-3d;
   animation: flip 0.2s infinite;

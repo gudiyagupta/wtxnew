@@ -903,19 +903,20 @@ export default function Id({ params }: Props) {
             />
           )}
         </div>
+
+        {isComponentVisible && (
+          <MovingCard
+            PoIDData={PoIDData}
+            OngoingInviteDetail={OngoingInviteDetail}
+            isCardMove={isCardMove}
+            countdown={countdown}
+            showRedirectButton={showRedirectButton}
+            redirectToRFQ={redirectToRFQ}
+            showNFTCard={showNFTCard}
+            setCountdown={setCountdown}
+          />
+        )}
       </Spinner>
-      {isComponentVisible && (
-        <MovingCard
-          PoIDData={PoIDData}
-          OngoingInviteDetail={OngoingInviteDetail}
-          isCardMove={isCardMove}
-          countdown={countdown}
-          showRedirectButton={showRedirectButton}
-          redirectToRFQ={redirectToRFQ}
-          showNFTCard={showNFTCard}
-          setCountdown={setCountdown}
-        />
-      )}
     </>
   );
 }
