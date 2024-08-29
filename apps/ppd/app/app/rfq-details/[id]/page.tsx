@@ -200,8 +200,8 @@ const RFQDetails = (props: any) => {
               style={{
                 cursor: 'pointer',
                 objectFit: 'contain',
-                borderRadius: 7,
-                border:'1px solid'
+                borderRadius: 10,
+                border:'1px solid black'
               }}
             />
           </a>
@@ -211,7 +211,6 @@ const RFQDetails = (props: any) => {
           <a
             href={item?.url}
             target="_blank"
-            className="d-flex gap-2 mb-2 mx-2 position-relative bg-light rounded-2 text-dark"
           >
             <video
               autoPlay
@@ -222,7 +221,7 @@ const RFQDetails = (props: any) => {
                 width: '200px',
                 height: '200px',
                 borderRadius: '10px',
-                border:'1px solid'
+                border:'1px solid black'
               }}
             >
               <source src={item?.url} type="video/mp4" />
@@ -240,8 +239,8 @@ const RFQDetails = (props: any) => {
               style={{
                 cursor: 'pointer',
                 objectFit: 'contain',
-                borderRadius: 7,
-                border:'1px solid'
+                borderRadius: 10,
+                border:'1px solid black'
               }}
             />
           </a>
@@ -834,8 +833,8 @@ const RFQDetails = (props: any) => {
               </div>
               <div className="row">
                   <div className="col-12">
-                    <div className=" mb-0 fw-bold text-dark">Attachment</div>
-                    <div className='mt-2'>
+                    <div className=" mb-0 fw-bold text-dark ps-3">Attachment</div>
+                    <div className='mt-2 d-flex gap-2 ps-3'>
                       {data?.getRfqViewDetail?.data?.attachments?.length > 0
                         ? data?.getRfqViewDetail?.data?.attachments?.map(
                             (item: any) => RenderMedia(item)
@@ -1526,9 +1525,9 @@ const RFQDetails = (props: any) => {
               </div>
               <div className="row">
                   <div className="col-12">
-                    <div className=" mb-0 fw-bold text-dark">Attachment</div>
+                    <div className=" mb-0 fw-bold text-dark ps-3">Attachment</div>
                     
-                    <div className='mt-2'>
+                    <div className='mt-2 d-flex gap-2 ps-3'>
                       {data?.getRfqViewDetail?.data?.attachments?.length > 0
                         ? data?.getRfqViewDetail?.data?.attachments?.map(
                             (item: any) => RenderMedia(item)
@@ -2574,8 +2573,8 @@ const RFQDetails = (props: any) => {
                 </div>
                 <div className="row">
                   <div className="col-12">
-                    <div className=" mb-0 fw-bold text-dark">Attachment</div>
-                    <div className='mt-2'>
+                    <div className=" mb-0 fw-bold text-dark ps-3">Attachment</div>
+                    <div className='mt-2 d-flex gap-2 ps-3'>
                       {data?.getRfqViewDetail?.data?.attachments?.length > 0
                         ? data?.getRfqViewDetail?.data?.attachments?.map(
                             (item: any) => RenderMedia(item)
