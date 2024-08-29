@@ -84,7 +84,6 @@ const BuyerProfile = () => {
 
   useEffect(() => {
     if (bankListData?.fetchPlaidDetail?.accounts)
-      console.log("🎈 bank list data updating")
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
 
