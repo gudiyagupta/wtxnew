@@ -6,6 +6,7 @@ import { VERIFY_OTP, SEND_OTP } from '../../graphql/mutation/auth';
 import { useMutation } from '@apollo/client';
 import OtpInput from 'react-otp-input';
 import FcmTokenComp from '../firebaseForeground/firebaseForeground';
+import Cookies from 'js-cookie';
 
 interface IProps {
   backButton: any;
@@ -64,6 +65,7 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
         toast.success('Otp verified succesfully!');
         localStorage.setItem('userId', data?.signupOtpVerify?.userId);
         localStorage.setItem('accessToken', data?.signupOtpVerify?.accessToken);
+        Cookies.set('accessToken', data?.signupOtpVerify?.accessToken, { expires: 7, secure: true });
         localStorage.setItem('idToken', data?.signupOtpVerify?.idToken);
         localStorage.setItem(
           'refreshToken',

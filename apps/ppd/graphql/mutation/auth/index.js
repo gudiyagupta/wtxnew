@@ -9,6 +9,41 @@ export const SIGNUP_USER = gql`
     }
   }
 `;
+export const SOCIAL_SIGNUP_USER = gql`
+mutation SocialSignUp($input: SocialSignupInputs) {
+  socialSignUp(input: $input) {
+    success
+    message
+    errors
+    userType
+    userId
+    refreshToken
+    onboardedStatus
+    isEmailVerified
+    idToken
+    email
+    accessToken
+  }
+}
+`;
+
+export const SOCIAL_SIGNIN_USER = gql`
+mutation SocialLogin($input: String!) {
+  socialLogin(input: $input) {
+    accessToken
+    refreshToken
+    idToken
+    success
+    message
+    onboardedStatus
+    errors
+    userType
+    userId
+    isEmailVerified
+    email
+  }
+}
+`;
 
 export const UPDATE_USER_DATA = gql`
 mutation UpdateProfile($input: ProfileInputs!) {

@@ -351,43 +351,43 @@ const page = (props: any) => {
             <div className="col-md-4 col-xs-12">
               <h5>Seller Details</h5>
               <p className="mb-1">
-                <sapn style={{ width: 150, display: 'inline-block' }}>
+                <span style={{ width: 150, display: 'inline-block' }}>
                   Seller Name:
-                </sapn>
+                </span>
                 {apiData?.seller?.businessName}
               </p>
               <p className="mb-1">
-                <sapn style={{ width: 150, display: 'inline-block' }}>
+                <span style={{ width: 150, display: 'inline-block' }}>
                   Email ID:
-                </sapn>
+                </span>
                 {apiData?.seller?.email}
               </p>
               <p>
-                <sapn style={{ width: 150, display: 'inline-block' }}>
+                <span style={{ width: 150, display: 'inline-block' }}>
                   Phone Number:
-                </sapn>
+                </span>
                 {apiData?.seller?.phone}
               </p>
             </div>
             <div className="col-md-4 col-xs-12">
               <h5>Order Details</h5>
               <p className="mb-1">
-                <sapn style={{ width: 150, display: 'inline-block' }}>
+                <span style={{ width: 150, display: 'inline-block' }}>
                   PO ID:
-                </sapn>
+                </span>
                 {apiData?.id}
               </p>
               <p className="mb-1">
-                <sapn style={{ width: 150, display: 'inline-block' }}>
+                <span style={{ width: 150, display: 'inline-block' }}>
                   Order Date:
-                </sapn>
+                </span>
 
                 {moment(apiData?.createdAt).format('MM/DD/YYYY, HH:mm')}
               </p>
               <p>
-                <sapn style={{ width: 150, display: 'inline-block' }}>
+                <span style={{ width: 150, display: 'inline-block' }}>
                   Total Amount:
-                </sapn>
+                </span>
                 ${apiData?.total}
               </p>
             </div>
@@ -480,7 +480,7 @@ const page = (props: any) => {
                   <span>
                     <Link
                       href={
-                        apiData?.shipmentDetails
+                        apiData?.shipmentDetails?.labelDownload?.href
                           ? apiData?.shipmentDetails?.labelDownload?.href
                           : ''
                       }

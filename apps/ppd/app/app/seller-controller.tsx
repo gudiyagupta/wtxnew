@@ -228,7 +228,7 @@ const SellerController = () => {
         </li>
         <li className="dropdown ms-4">
           <a
-            href=""
+            href="#"
             role="button"
             data-bs-toggle="dropdown"
             aria-expanded="false"

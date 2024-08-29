@@ -10,7 +10,7 @@ import Cookies from 'js-cookie';
 
 // Static imports
 import OtpPage from '../../../components/modal/otp';
-import { LOGIN_USER, SEND_OTP } from '../../../graphql/mutation/auth';
+import { LOGIN_USER, SEND_OTP, SOCIAL_SIGNIN_USER } from '../../../graphql/mutation/auth';
 import validationSchema from '../../../validations/loginValidation';
 import { auth, provider, appleProvider } from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
@@ -21,6 +21,9 @@ export default function RegisterControl() {
   const router = useRouter();
   const [fcmCalled, setFCMCalled] = useState(false);
   const [sendOtp] = useMutation(SEND_OTP, {
+    errorPolicy: 'all',
+  });
+  const [socialLogin] = useMutation(SOCIAL_SIGNIN_USER, {
     errorPolicy: 'all',
   });
   const [loginUser] = useMutation(LOGIN_USER, {
@@ -44,17 +47,29 @@ export default function RegisterControl() {
     errorPolicy: 'all',
   });
 
-  const verifySignInWithSocials = async () => {
+  const verifySignInWithSocials = async (body:any) => {
     try {
-      if (!data?.verifySocialLogin?.success) {
-        toast.error(data?.verifySocialLogin?.message);
+      const { data } = await socialLogin({
+        variables: {
+          input: {token : body},
+        },
+      });
+      if (!data?.socialLogin?.success) {
+        toast.error(data?.socialLogin?.message);
       } else {
         toast.success('Logged in Successfully');
-        Cookies.set('accessToken', accessToken, { expires: 7, secure: true });
-        localStorage.setItem('accessToken', accessToken);
-        localStorage.setItem('idToken', accessToken);
-        localStorage.setItem('refreshToken', accessToken);
-        if (data?.verifySocialLogin?.onboardedStatus === 'false')
+        localStorage.setItem('userId', data?.socialLogin?.userId);
+        localStorage.setItem('accessToken', data?.socialLogin?.accessToken);
+        Cookies.set('accessToken', data?.socialLogin?.accessToken, {
+          expires: 7,
+          secure: true,
+        });
+        localStorage.setItem('idToken', data?.socialLogin?.idToken);
+        localStorage.setItem(
+          'refreshToken',
+          data?.socialLogin?.refreshToken
+        );
+        if (data?.socialLogin?.onboardedStatus === 'false')
           router.push('/onboarding');
         else router.push('/app/dashboard');
       }
@@ -64,11 +79,11 @@ export default function RegisterControl() {
     }
   };
 
-  useEffect(() => {
-    if (data?.verifySocialLogin?.success && accessToken.length) {
-      verifySignInWithSocials();
-    }
-  }, [data]);
+  // useEffect(() => {
+  //   if (data?.verifySocialLogin?.success && accessToken.length) {
+  //     verifySignInWithSocials();
+  //   }
+  // }, [data]);
 
   const validateAuth = () => {
     const loggedIn = localStorage.getItem('accessToken');
@@ -131,16 +146,10 @@ export default function RegisterControl() {
         localStorage.setItem('accessToken', data?.ppdSignin?.accessToken);
         localStorage.setItem('idToken', data?.ppdSignin?.idToken);
         localStorage.setItem('refreshToken', data?.ppdSignin?.refreshToken);
-console.log('here');
-
         if (data?.ppdSignin?.onboardedStatus) {
-console.log('here-1');
-
-          router.push('/app/dashboard');
-        } else {
-console.log('here-2');
-          
-          router.push('/onboarding');}
+          window.location.href ='/app/dashboard';
+        } else {          
+          window.location.href = '/onboarding';}
         setLoading(false);
       } else {
         if (data?.ppdSignin?.isEmailVerified === false) {
@@ -281,7 +290,7 @@ console.log('here-2');
                             .then((data: any) => {
                               setAccessToken(data.user.accessToken);
                               // console.log("data from firebase", data);
-                              // verifySignInWithSocials(data);
+                              verifySignInWithSocials(data.user.accessToken);
                             })
                             .catch((err) => console.log('err', err));
                         } catch (err) {
@@ -305,6 +314,7 @@ console.log('here-2');
                           signInWithPopup(auth, appleProvider)
                             .then((data: any) => {
                               setAccessToken(data.user.accessToken);
+                              verifySignInWithSocials(data.user.accessToken);
                               
                             })
                             .catch((error) => {
