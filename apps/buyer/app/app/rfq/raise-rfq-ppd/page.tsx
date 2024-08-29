@@ -1062,7 +1062,7 @@ const RaiseRFQ = (props: any) => {
                           type="file"
                           disabled={isLoading}
                           style={{ display: 'none' }}
-                          accept=".png, .jpeg,.pdf, .jpg "
+                          accept=".png, .jpeg, .pdf, .jpg, .mp4 "
                           onChange={(e) =>
                             handleUploadDocx(e, values, setFieldValue)
                           }
