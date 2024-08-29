@@ -102,10 +102,10 @@ const RFQDetails = (props: any) => {
     router.push('/app/message');
   };
   const updateRFQHandler = async () => {
-    if(+overAllPrice <= 0){
+    if (+overAllPrice <= 0) {
       toast.error('Overall Estimated Price cannot be 0 or negative.');
       return;
-    }else if (+UpdatedEstimateTime <= 0){
+    } else if (+UpdatedEstimateTime <= 0) {
       toast.error('Estimated Delivery Time (Days) cannot be 0 or negative');
       return;
     }
@@ -137,10 +137,10 @@ const RFQDetails = (props: any) => {
     }
   };
   const acceptRFQHandler = async () => {
-    if(+overAllPriceOpenRFQ <= 0){
+    if (+overAllPriceOpenRFQ <= 0) {
       toast.error('Overall Estimated Price cannot be 0 or negative.');
       return;
-    }else if (+estimateTimeOpenRFQ <= 0){
+    } else if (+estimateTimeOpenRFQ <= 0) {
       toast.error('Estimated Delivery Time (Days) cannot be 0 or negative');
       return;
     }
@@ -185,6 +185,70 @@ const RFQDetails = (props: any) => {
       ref?.current?.focus();
     }, 200);
   };
+
+  const RenderMedia = (item: any) => {
+    
+    switch (item?.type) {
+      case 'image':
+        return (
+          <a href={item?.url} target="_blank">
+            <img
+              alt="product_image"
+              src={item?.url}
+              height={200}
+              width={200}
+              style={{
+                cursor: 'pointer',
+                objectFit: 'contain',
+                borderRadius: 7,
+                border:'1px solid'
+              }}
+            />
+          </a>
+        );
+      case 'video':
+        return (
+          <a
+            href={item?.url}
+            target="_blank"
+            className="d-flex gap-2 mb-2 mx-2 position-relative bg-light rounded-2 text-dark"
+          >
+            <video
+              autoPlay
+              muted
+              loop
+              className="d-block "
+              style={{
+                width: '200px',
+                height: '200px',
+                borderRadius: '10px',
+                border:'1px solid'
+              }}
+            >
+              <source src={item?.url} type="video/mp4" />
+            </video>
+          </a>
+        );
+      default:
+        return (
+          <a href={item?.url} target="_blank" className="mb-2">
+            <img
+              alt="product_image"
+              src={'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'}
+              height={200}
+              width={200}
+              style={{
+                cursor: 'pointer',
+                objectFit: 'contain',
+                borderRadius: 7,
+                border:'1px solid'
+              }}
+            />
+          </a>
+        );
+    }
+  };
+
   useEffect(() => {
     if (data?.getRfqViewDetail?.data) {
       setOverallPrice(data?.getRfqViewDetail?.data?.overallPrice);
@@ -207,6 +271,7 @@ const RFQDetails = (props: any) => {
 
   return (
     <div className="table-tabs rounded rf-det-container">
+
       <div
         className={`${
           params?.id === `invited-${ids}` ? '' : 'd-flex'
@@ -767,7 +832,22 @@ const RFQDetails = (props: any) => {
                   </div>
                 </div>
               </div>
-
+              <div className="row">
+                  <div className="col-12">
+                    <div className=" mb-0 fw-bold text-dark">Attachment</div>
+                    <div className='mt-2'>
+                      {data?.getRfqViewDetail?.data?.attachments?.length > 0
+                        ? data?.getRfqViewDetail?.data?.attachments?.map(
+                            (item: any) => RenderMedia(item)
+                          )
+                        : 'No attachment found!'}
+                    </div>
+                    {/* {truncateText(
+                      data?.getRfqViewDetail?.data?.quoteAdditionalNotes,
+                      50
+                    )} */}
+                  </div>
+                </div>
               <div className="container-fluid ps-3 pe-3">
                 <div className="row">
                   <h5 className="mt-4 ps-3 text-dark fw-bold">User Details</h5>
@@ -1443,16 +1523,24 @@ const RFQDetails = (props: any) => {
                     </button>
                   </div> */}
                 </div>
-                {/* <div className="row">
+              </div>
+              <div className="row">
                   <div className="col-12">
-                    {truncateText(
+                    <div className=" mb-0 fw-bold text-dark">Attachment</div>
+                    
+                    <div className='mt-2'>
+                      {data?.getRfqViewDetail?.data?.attachments?.length > 0
+                        ? data?.getRfqViewDetail?.data?.attachments?.map(
+                            (item: any) => RenderMedia(item)
+                          )
+                        : 'No attachment found!'}
+                    </div>
+                    {/* {truncateText(
                       data?.getRfqViewDetail?.data?.quoteAdditionalNotes,
                       50
-                    )}
+                    )} */}
                   </div>
-                </div> */}
-              </div>
-
+                </div>
               <div className="container-fluid ps-3 pe-3">
                 <div className="row">
                   <h5 className="mt-4 ps-3 text-dark fw-bold">User Details</h5>
@@ -2275,12 +2363,12 @@ const RFQDetails = (props: any) => {
                                   ?.addressLine1
                               }
                               ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data?.pickUpAddress
-                                  ?.addressLine2 || ''
-                              }
                               {data?.getRfqViewDetail?.data?.pickUpAddress
-                                  ?.addressLine2 ? ',' : ''}
+                                ?.addressLine2 || ''}
+                              {data?.getRfqViewDetail?.data?.pickUpAddress
+                                ?.addressLine2
+                                ? ','
+                                : ''}
                               {
                                 data?.getRfqViewDetail?.data?.pickUpAddress
                                   ?.country
@@ -2333,12 +2421,12 @@ const RFQDetails = (props: any) => {
                                   ?.deliveryAddress?.[0]?.addressLine1
                               }
                               ,
-                              {
-                                data?.getRfqViewDetail?.data
-                                ?.deliveryAddress?.[0]?.addressLine2 || ''
-                              }
                               {data?.getRfqViewDetail?.data
-                                ?.deliveryAddress?.[0]?.addressLine2 ? ',' : ''}
+                                ?.deliveryAddress?.[0]?.addressLine2 || ''}
+                              {data?.getRfqViewDetail?.data
+                                ?.deliveryAddress?.[0]?.addressLine2
+                                ? ','
+                                : ''}
                               {
                                 data?.getRfqViewDetail?.data
                                   ?.deliveryAddress?.[0]?.country
@@ -2377,7 +2465,7 @@ const RFQDetails = (props: any) => {
                                     {items?.length || 0} x {items?.width || 0} x{' '}
                                     {items?.height || 0}{' '}
                                     {items?.measurementUnit || 'cm'} (
-                                    {items?.weight || 0} {' '} {items?.unit || 'kg'})
+                                    {items?.weight || 0} {items?.unit || 'kg'})
                                   </p>
                                 </div>
                                 <div className="col-8">
@@ -2415,8 +2503,8 @@ const RFQDetails = (props: any) => {
                         </div>
                         <div className="col-8">
                           <p className="titles-7 text-end">
-                          {data?.getRfqViewDetail?.data?.quantity}{' '}
-                          {data?.getRfqViewDetail?.data?.unit}
+                            {data?.getRfqViewDetail?.data?.quantity}{' '}
+                            {data?.getRfqViewDetail?.data?.unit}
                           </p>
                         </div>
                       </div>
@@ -2483,6 +2571,22 @@ const RFQDetails = (props: any) => {
                     View on Full Screen
                   </button>
                 </div> */}
+                </div>
+                <div className="row">
+                  <div className="col-12">
+                    <div className=" mb-0 fw-bold text-dark">Attachment</div>
+                    <div className='mt-2'>
+                      {data?.getRfqViewDetail?.data?.attachments?.length > 0
+                        ? data?.getRfqViewDetail?.data?.attachments?.map(
+                            (item: any) => RenderMedia(item)
+                          )
+                        : 'No attachment found!'}
+                    </div>
+                    {/* {truncateText(
+                      data?.getRfqViewDetail?.data?.quoteAdditionalNotes,
+                      50
+                    )} */}
+                  </div>
                 </div>
                 {/* <div className="row">
                 <div className="col-12">

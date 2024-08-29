@@ -16,6 +16,7 @@ import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import 'react-slider-verify/dist/index.css';
 import dropdown from '../../../assets/dropdown.png';
 import Cookies from 'js-cookie';
+import useSocialAuth from 'apps/ppd/hooks/useSocialAuth';
 
 export default function RegisterControl() {
   const [signupUser] = useMutation(SIGNUP_USER, {
@@ -24,6 +25,9 @@ export default function RegisterControl() {
   const [sendOtp] = useMutation(SEND_OTP, {
     errorPolicy: 'all',
   });
+ const socialData= useSocialAuth()
+ console.log("socialData",socialData);
+ 
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const ref = useRef({} as any);
@@ -81,7 +85,7 @@ export default function RegisterControl() {
 
   useEffect(() => {
     if (data?.verifySocialLogin?.success && accessToken.length) {
-      verifySignInWithSocials();
+      // verifySignInWithSocials();
     }
   }, [data]);
 
@@ -514,12 +518,12 @@ export default function RegisterControl() {
                       // disabled={loading}
                       className="btn-custom1 mb-lg-10 mt-4"
                       onClick={(e) => {
+                        e.preventDefault();
                         try {
-                          e.preventDefault();
                           signInWithPopup(auth, provider)
                             .then((data: any) => {
                               setAccessToken(data.user.accessToken);
-                              // console.log("data from firebase", data);
+                              console.log("data from firebase", data);
                               // verifySignInWithSocials(data);
                             })
                             .catch((err) => console.log('err', err));
