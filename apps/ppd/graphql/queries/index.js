@@ -146,7 +146,13 @@ query GetRFQViewDetail($input: GetRfqDetail!) {
       subCategory
       businessType
       businessName
-      attachments
+      attachments {
+        url
+        type
+        name
+        id
+        desc
+      }
       additionalNotes
       unit
     }

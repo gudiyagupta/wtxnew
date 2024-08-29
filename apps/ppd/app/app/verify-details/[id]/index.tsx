@@ -148,11 +148,11 @@ const VerifyShipmentDetails = (props: any) => {
           'ppdPaymentId',
           data?.makeTransfer?.paymentId
         );
-        if(validateDate(shipmentDetails?.pickupAddress?.ship_date)){
-          createShipMentLabel();
-        }else{
+        // if(validateDate(shipmentDetails?.pickupAddress?.ship_date)){
+        //   createShipMentLabel();
+        // }else{
           router.push('/app/payment-confirmation');
-        }
+        // }
 
       } else {
         toast.error(data?.makeTransfer?.message);
