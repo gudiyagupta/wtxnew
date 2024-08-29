@@ -80,8 +80,6 @@ const SellerController = () => {
   useEffect(() => {
     getBuyerID();
   }, []);
-  console.log('list', list);
-  console.log('CountNumber', CountNumber);
   const handleLogout = async () => {
     const id = localStorage.getItem('FcmTokenId');
     const data = await deleteUserDevice({
@@ -90,7 +88,6 @@ const SellerController = () => {
       },
     });
 
-    console.log('data', data);
     if (data) {
       // Auth.signOut()
       window.localStorage.clear();
