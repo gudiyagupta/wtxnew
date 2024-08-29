@@ -118,11 +118,12 @@ const Carrier = () => {
 
             <div className="p-10">
               <h5 className="mb-10 fw-medium">
-              { validateDate(shipmentDetails?.pickupAddress?.ship_date) ? 'Congratulations your shipment order has been confirmed!' : "Congratulations payment has been confirmed but label will create later."}  
+              {/* { validateDate(shipmentDetails?.pickupAddress?.ship_date) ? 'Congratulations your shipment order has been confirmed!' : "Congratulations payment has been confirmed but label will create later."}   */}
+              Congratulations! Your payment has been initiated. Shipment details will be provided in Order History after Label has been created.
               </h5>
             </div>
 
-           { validateDate(shipmentDetails?.pickupAddress?.ship_date) ? <div>
+           {/* { validateDate(shipmentDetails?.pickupAddress?.ship_date) ? <div>
               <h5 className="fw-medium mb-5">Shipment Details:</h5>
 
               <div>
@@ -181,9 +182,9 @@ const Carrier = () => {
                 </div>
               </div>
             </div>
-            : null}
+            : null} */}
           </div>
-       { validateDate(shipmentDetails?.pickupAddress?.ship_date) ?   <div className="d-flex ps-10">
+       {/* { validateDate(shipmentDetails?.pickupAddress?.ship_date) ?   <div className="d-flex ps-10">
             <button
               className="btn btn-outline-dark me-4"
               onClick={() =>
@@ -196,7 +197,7 @@ const Carrier = () => {
               Redirect to Order History
             </button>
           </div>
-          :null}
+          :null} */}
         </div>
       </div>
     </Spinner>
