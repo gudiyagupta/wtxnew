@@ -59,6 +59,7 @@ export default function RegisterControl() {
         toast.error(data?.socialLogin?.message);
         clearUserData()
       } else {
+        setFCMCalled(true);
         toast.success('Logged in Successfully');
         localStorage.setItem('userId', data?.socialLogin?.userId);
         localStorage.setItem('accessToken', data?.socialLogin?.accessToken);
