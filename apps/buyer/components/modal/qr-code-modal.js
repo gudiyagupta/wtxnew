@@ -18,7 +18,8 @@ const QRCodeModal = (props) => {
         },
       });
       if (data?.confirmDelivery?.success) {
-        toast.success('Delivery is Confirmed');
+        toast.dismiss(toastId);
+        toast.success('NFT is being transferred');
         props.onClose();
         setshowNftReceivedCard(true);
         setFlyDown(true)
