@@ -26,6 +26,7 @@ import {
   VIEW_ORDER_HISTORY,
 } from '../../../../graphql/queries/index';
 import QRCodeModal from '../../../../components/modal/qr-code-modal';
+import OrderDetailModal from '../OrderDetailModal';
 
 const ASSIGN_DRIVER_STATUS = [
   'READY_FOR_PICKUP_SELLER',
@@ -59,6 +60,8 @@ const page = (props: any) => {
   const [assignedDriverId, setAssignedDriverId] = useState('');
   const [assignedDriverName, setAssignedDriverName] = useState('');
   const [assignedDriverNumber, setAssignedDriverNumber] = useState('');
+
+  const [showOrderDetailsModal,setShowOrderDetailsModal] = useState(false)
 
   const router = useRouter();
   const { id } = useParams();
@@ -348,43 +351,43 @@ const page = (props: any) => {
             <div className="col-md-4 col-xs-12">
               <h5>Seller Details</h5>
               <p className="mb-1">
-                <sapn style={{ width: 150, display: 'inline-block' }}>
+                <span style={{ width: 150, display: 'inline-block' }}>
                   Seller Name:
-                </sapn>
+                </span>
                 {apiData?.seller?.businessName}
               </p>
               <p className="mb-1">
-                <sapn style={{ width: 150, display: 'inline-block' }}>
+                <span style={{ width: 150, display: 'inline-block' }}>
                   Email ID:
-                </sapn>
+                </span>
                 {apiData?.seller?.email}
               </p>
               <p>
-                <sapn style={{ width: 150, display: 'inline-block' }}>
+                <span style={{ width: 150, display: 'inline-block' }}>
                   Phone Number:
-                </sapn>
+                </span>
                 {apiData?.seller?.phone}
               </p>
             </div>
             <div className="col-md-4 col-xs-12">
               <h5>Order Details</h5>
               <p className="mb-1">
-                <sapn style={{ width: 150, display: 'inline-block' }}>
+                <span style={{ width: 150, display: 'inline-block' }}>
                   PO ID:
-                </sapn>
+                </span>
                 {apiData?.id}
               </p>
               <p className="mb-1">
-                <sapn style={{ width: 150, display: 'inline-block' }}>
+                <span style={{ width: 150, display: 'inline-block' }}>
                   Order Date:
-                </sapn>
+                </span>
 
                 {moment(apiData?.createdAt).format('MM/DD/YYYY, HH:mm')}
               </p>
               <p>
-                <sapn style={{ width: 150, display: 'inline-block' }}>
+                <span style={{ width: 150, display: 'inline-block' }}>
                   Total Amount:
-                </sapn>
+                </span>
                 ${apiData?.total}
               </p>
             </div>
@@ -477,7 +480,7 @@ const page = (props: any) => {
                   <span>
                     <Link
                       href={
-                        apiData?.shipmentDetails
+                        apiData?.shipmentDetails?.labelDownload?.href
                           ? apiData?.shipmentDetails?.labelDownload?.href
                           : ''
                       }
@@ -760,7 +763,6 @@ const page = (props: any) => {
 </div>
  )}   
        
-
         {SHOW_SCAN_QR_BTN.includes(apiData?.orderStatus) && (
         <div className="mt-5">
           <button
@@ -788,11 +790,25 @@ const page = (props: any) => {
         )} 
       </div>
 
-      <NftCardPreview
+      {showNft && <NftCardPreview
         order={apiData}
         show={showNft}
         onClose={() => setShowNft(false)}
-      />
+        handleQRClick={(e: any) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setShowOrderDetailsModal(true);
+        }}
+      />}
+
+      {/* popup shows on click QR of card preview */}
+      {showOrderDetailsModal && (
+        <OrderDetailModal
+          orderDetails={apiData}
+          onClose={() => setShowOrderDetailsModal(false)}
+        />
+      )}
+
       {openQRModal && (
         <QRCodeModal
           onClose={() => setOpenQRModal(false)}

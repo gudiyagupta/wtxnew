@@ -146,7 +146,13 @@ query GetRFQViewDetail($input: GetRfqDetail!) {
       subCategory
       businessType
       businessName
-      attachments
+      attachments {
+        url
+        type
+        name
+        id
+        desc
+      }
       additionalNotes
       unit
     }
@@ -295,6 +301,41 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
       }
       rfqType
       sellerId
+      farmData {
+        farmNumber
+        farmName
+        location {
+          latitude
+          longitude
+          zipCode
+          state
+          country
+          city
+          addressLine2
+          addressLine1
+        }
+      }
+      productData {
+        productName
+        attributes {
+          brand
+          cultivationType
+          expiryDate
+          manufacturerDate
+          packing
+          placeOfOrigin
+          productType
+          shelfLife
+          sku
+          storageTypeId
+          variety
+          hsnCode
+          value
+          customAttributes
+        }
+      }
+      categoryName
+      subcategoryName
     }
     message
     success
@@ -394,74 +435,120 @@ export const GET_DRIVER_LIST = gql`
 `;
 
 export const VIEW_ORDER_HISTORY = gql`
-  query ViewOrderHistory($viewOrderHistoryId: String!) {
-    viewOrderHistory(id: $viewOrderHistoryId) {
-      data {
-        id
-        assignedDriverId
-        assignedVehicleId
-        integrityTracker
-        seller {
-          businessName
-          email
+query ViewOrderHistory($viewOrderHistoryId: String!) {
+  viewOrderHistory(id: $viewOrderHistoryId) {
+    data {
+      id
+      assignedDriverId
+      assignedVehicleId
+      buyer {
+        address {
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
           phone
+          pincode
+          state
+          assignedDriverId
+          assignedDriverName
+          assignedDriverPhone
+          assignedVehicleId
+          assignedVehicleNumber
+          assignedVehicleType
         }
+        email
+        firstName
+        lastName
+        fullName
+        phone
+      }
+      buyerId
+      cancelledBy
+      changeLog {
+        message
+        timestamp
+        userId
         orderStatus
-        createdAt
-        total
-        ppd {
-          registeredBusinessName
+      }
+      createdAt
+      currency
+      currentLocationStatus
+      deliveryAddress {
+        addressLine1
+        addressLine2
+        city
+        country
+        latitude
+        longitude
+        phone
+        pincode
+        state
+        assignedDriverId
+        assignedDriverName
+        assignedDriverPhone
+        assignedVehicleId
+        assignedVehicleNumber
+        assignedVehicleType
+        shippingAddress {
+          company
+          addressLine
+          state
+          city
+          zipCode
         }
-        ppdPo {
-          poId
+        billingAddress {
+          company
+          addressLine
+          state
+          city
+          zipCode
         }
-        item {
-          id
-          name
-          price
-          unit
-          quantity
-          image
+      }
+      deliveryDate
+      deliveryTotal
+      item {
+        id
+        farmId
+        image
         extraImage {
           url
           desc
           name
           type
+          id
         }
-        }
-        sellerPo {
-        poId
+        name
+        price
+        quantity
+        unit
+        HSNCode
       }
-        pickupDate
-        nftDetails {
-        nftHolder
+      notes
+      orderAcceptance
+      orderStatus
+      packageDimensions {
+        boxCount
+        height
+        length
+        measurementUnit
+        unit
+        weight
+        width
       }
-        shipmentDetails {
-        labelDownload {
-          href
-          pdf
-        }
-        labelLayout
-        labelId
-        labelFormat
-        trackingNumber
-        trackingLink
-      }
-        deliveryAddress {
-          addressLine1
-          addressLine2
-          city
-          state
-          country
-          pincode
-          assignedDriverId
-          assignedDriverName
-          assignedVehicleNumber
-          assignedDriverPhone
-          assignedVehicleId
-          assignedVehicleType
-        }
-       pickupAddress {
+      paymentId
+      pickupAddress {
+        addressLine1
+        addressLine2
+        city
+        country
+        latitude
+        longitude
+        phone
+        pincode
+        state
         assignedDriverId
         assignedDriverName
         assignedDriverPhone
@@ -469,12 +556,158 @@ export const VIEW_ORDER_HISTORY = gql`
         assignedVehicleNumber
         assignedVehicleType
       }
-        transportedBy
+      pickupDate
+      poType
+      ppd {
+        email
+        phone
+        registeredBusinessName
+        businessName
       }
-      message
-      success
+      ppdId
+      ppdPo {
+        date
+        poId
+        quoteId
+        rfqId
+      }
+      remarks
+      rfqType
+      seller {
+        businessName
+        email
+        phone
+      }
+      sellerId
+      sellerPo {
+        date
+        poId
+        quoteId
+        rfqId
+      }
+      subTotal
+      taxTotal
+      total
+      transportedBy
+      updatedAt
+      nftDetails {
+        nftHolder
+      }
+      shipmentDetails {
+        carrierCode
+        carrierId
+        paymentId
+        shipmentId
+        trackingNumber
+        trackingLink
+        chargeEvent
+        displayScheme
+        insuranceCost {
+          amount
+          currency
+        }
+        shipmentCost {
+          amount
+          currency
+        }
+        isInternational
+        isReturnLabel
+        labelDownload {
+          href
+          pdf
+          png
+          zpl
+        }
+        labelFormat
+        labelId
+        labelLayout
+        packages {
+          packageCode
+          packageId
+          sequence
+          trackingNumber
+          weight {
+            unit
+            value
+          }
+        }
+        paymentStatus
+      }
+      ppdAttachments {
+        url
+        desc
+        name
+        type
+        id
+      }
+      childOrderData {
+        id
+        assignedDriverId
+        assignedVehicleId
+        buyerId
+        cancelledBy
+        createdAt
+        currency
+        currentLocationStatus
+        deliveryDate
+        deliveryTotal
+        notes
+        orderAcceptance
+        orderStatus
+        paymentId
+        pickupDate
+        poType
+        ppdId
+        remarks
+        rfqType
+        sellerId
+        subTotal
+        taxTotal
+        total
+        transportedBy
+        updatedAt
+      }
+      integrityTracker
+      productData {
+        productName
+        attributes {
+          brand
+          cultivationType
+          expiryDate
+          manufacturerDate
+          packing
+          placeOfOrigin
+          productType
+          shelfLife
+          sku
+          storageTypeId
+          variety
+          hsnCode
+          value
+          customAttributes
+        }
+      }
+      farmData {
+        farmNumber
+        farmName
+        location {
+          latitude
+          longitude
+          zipCode
+          state
+          country
+          city
+          addressLine2
+          addressLine1
+        }
+      }
+      categoryName
+      subcategoryName
     }
+    success
+    message
   }
+}
 `;
 
 export const GET_BUYER_VEHICLE_LIST = gql`

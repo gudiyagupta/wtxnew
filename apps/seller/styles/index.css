@@ -617,7 +617,9 @@
       top: 100px;
   }
 }
-
+.hide_scrollbar{
+  scrollbar-width: none !important;
+}
 .table > tbody > tr:nth-child(odd) > td,
 .table > tbody > tr:nth-child(odd) > th {
   background-color: #fafafa !important;

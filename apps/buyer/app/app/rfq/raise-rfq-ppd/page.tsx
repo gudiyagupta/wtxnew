@@ -1062,7 +1062,7 @@ const RaiseRFQ = (props: any) => {
                           type="file"
                           disabled={isLoading}
                           style={{ display: 'none' }}
-                          accept=".png, .jpeg,.pdf, .jpg "
+                          accept=".png, .jpeg, .pdf, .jpg, .mp4 "
                           onChange={(e) =>
                             handleUploadDocx(e, values, setFieldValue)
                           }
@@ -1123,7 +1123,37 @@ const RaiseRFQ = (props: any) => {
                                   }}
                                 ></i>
                               </div>
-                            ) : (
+                            ) : media?.type === 'video'
+                             ?
+                             <div className="h-100  image-container1 d-flex rfq-details2">
+                                      <div className="d-block">
+                                        <a
+                                          href={media?.url}
+                                          target="_blank"
+                                          className="d-flex gap-2 mx-2 position-relative rounded-2 text-dark  overflow-auto "
+                                          key={i}
+                                        >
+                                          <video
+                                            autoPlay
+                                            muted
+                                            loop
+                                            className="d-block object-fit-contain w-auto company_profile_images"
+                                            height={100}
+                                            style={{
+                                              cursor: 'pointer',
+                                              borderRadius: 7,
+                                            }}
+                                          >
+                                            <source
+                                              src={media?.url}
+                                              type="video/mp4"
+                                            />
+                                          </video>
+                                        </a>
+                                      </div>
+                                    </div>
+                             :
+                            (
                               <div className="position-relative ">
                                 <a href={media?.url} target="_blank">
                                   <img

@@ -1,3 +1,5 @@
+import moment from "moment";
+
 export const isValidImageFileUploaded = (file: any, type: string) => {
   let validExtensions;
   const img = [
@@ -47,3 +49,38 @@ export const isValidImageFileUploaded = (file: any, type: string) => {
   return validExtensions.includes(fileExtension);
 };
 
+export const formatDate = (dateValue: any, format?: any) => {
+  const dateFormat = format ? format : 'MM/DD/YYYY, HH:mm';
+  return dateValue ? moment(dateValue).format(dateFormat) : 'N/A';
+};
+
+// function to map product attributes
+export const getProductAttribute = (attr: string) => {
+  const attributes: any = {
+    brand: 'Brand',
+    cultivationType: 'Cultivation Type',
+    customAttributes: 'Custom Attributes',
+    expiryDate: 'Expiry Date',
+    hsnCode: 'HSN Code',
+    manufacturerDate: 'Manufacturer Date',
+    packing: 'Packing',
+    placeOfOrigin: 'Place Of Origin',
+    shelfLife: 'Shelf Life (Days)',
+    productType: 'Product Type',
+    sku: 'SKU',
+    variety: 'Variety',
+    storageTypeId: 'Storage Type',
+    value: 'Value',
+  };
+  return attributes[attr];
+};
+
+export const validateDate = (date:any) => {
+  const sevenDaysFromToday = moment().add(7, 'days'); // Calculate 7 days from today
+  // Check if the selected date is within 7 days from today
+  if (moment(date).isAfter(sevenDaysFromToday)) {
+    return false
+  } else {
+    return true
+  }
+};

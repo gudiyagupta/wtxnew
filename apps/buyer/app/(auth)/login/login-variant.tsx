@@ -54,12 +54,12 @@ export default function RegisterControl() {
       } else {
         setFCMCalled(true);
         toast.success('Logged in Successfully');
-        localStorage.setItem('accessToken', accessToken?.accessToken);
-        localStorage.setItem('idToken', accessToken?.idToken);
-        localStorage.setItem('refreshToken', accessToken?.refreshToken);
-        localStorage.setItem('userId', data?.verifySocialLogin?.userId);
+        localStorage.setItem('accessToken', data?.buyerSignin?.accessToken);
+        localStorage.setItem('idToken', data?.buyerSignin?.idToken);
+        localStorage.setItem('refreshToken', data?.buyerSignin?.refreshToken);
+        localStorage.setItem('userId', data?.buyerSignin?.userId);
         if (data?.verifySocialLogin?.onboardedStatus === 'false') {
-          router.push('/onboarding');
+          window.location.href = '/onboarding';
         } else {
           router.push('/app/dashboard');
         }
@@ -139,7 +139,7 @@ export default function RegisterControl() {
         if (data?.buyerSignin?.onboardedStatus) {
           router.push('/');
         } else {
-          router.push('/onboarding');
+          window.location.href = '/onboarding';
         }
         setLoading(false);
       } else {

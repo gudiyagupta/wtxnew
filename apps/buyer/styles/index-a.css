@@ -1574,6 +1574,37 @@ input:disabled {
 .nft-card-blur {
   filter: blur(10px);
 }
+/* shine css starts */
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+.shine::before {
+	background: linear-gradient(90deg, rgba(255,255,255,0.2) 0%, rgba(253,226,29,1) 50%, rgba(255,255,255,0.2) 100%);
+	background-color: yellow;
+  content: "";
+  display: block;
+  height: 100%;
+  left: -150%;
+  position: absolute;
+  top: 0;
+  transform: skewX(-40deg);
+  width: 2.5%;
+  z-index: 2;
+  animation: shine 3s infinite linear;
+	filter: blur(4px); /* line blur effect */
+}
+@keyframes shine {
+  100% {
+    left: 150%;
+  }
+}
+/* shine css end */
+.nft_card_center{
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+}
 .flip-card-animation {
   transform-style: preserve-3d;
   animation: flip 0.2s infinite;

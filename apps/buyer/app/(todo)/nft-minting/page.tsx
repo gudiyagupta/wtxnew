@@ -61,7 +61,6 @@ const MovingCard = (props: any) => {
     }
   }, [countdown, setCountdown, router]);
 
-  console.log('OngoingInviteDetail flip-card-animation', OngoingInviteDetail);
 
   return (
     <div className="modal-wrapper">
@@ -97,9 +96,9 @@ const MovingCard = (props: any) => {
               )}
             </div>
             <div
-              className={`nft-card cursor-pointer ${
+              className={`nft-card nft_card_center cursor-pointer ${
                 !isCardMove && !showNFTCard ? 'flip-card-animation' : ''
-              } ${!showNFTCard ? 'nft-card-blur' : ''}`}
+              } ${!showNFTCard ? 'nft-card-blur shine' : ''}`}
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -131,7 +130,9 @@ const MovingCard = (props: any) => {
                   <p className="nft-title">
                     {OngoingInviteDetail?.quote?.productName}
                   </p>
-                  <p className="nft-subtitle"># {   PoIDData?PoIDData:OngoingInviteDetail?.id}</p>
+                  <p className="nft-subtitle">
+                    # {PoIDData ? PoIDData : OngoingInviteDetail?.id}
+                  </p>
                   <div className="container mt-2">
                     <div className="row">
                       <div className="col-8">

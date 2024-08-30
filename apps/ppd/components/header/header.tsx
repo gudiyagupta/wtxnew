@@ -5,15 +5,26 @@ import HeaderCartCounter from './headerCartCounter';
 import { useEffect, useState } from 'react';
 
 function Header() {
-  const [width, setWidth] = useState(window?.innerWidth);
+  const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
 
   useEffect(() => {
-    function handleResize() {
-      setWidth(window?.innerWidth);
+    // Check if window is defined (ensuring this code runs only in the browser)
+    if (typeof window !== 'undefined') {
+      // Set initial width
+      setWidth(window.innerWidth);
+
+      // Define the resize handler
+      function handleResize() {
+        setWidth(window.innerWidth);
+      }
+
+      // Add event listener
+      window.addEventListener('resize', handleResize);
+
+      // Clean up the event listener on component unmount
+      return () => window.removeEventListener('resize', handleResize);
     }
-    window?.addEventListener('resize', handleResize);
-    return () => window?.removeEventListener('resize', handleResize);
-  }, [width]);
+  }, []); 
 
   return (
     <div>

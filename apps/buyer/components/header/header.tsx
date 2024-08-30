@@ -36,7 +36,7 @@ function Header() {
       window.removeEventListener('storage', handleStorageChange);
     };
   }, [pathname]);
-  console.log("loggedIn",loggedIn)
+  
   return (
     <div>
       <div className="border-bottom">

@@ -2,7 +2,7 @@
 import { getMessaging, onMessage } from 'firebase/messaging';
 import { useEffect } from 'react';
 import useFcmToken from 'apps/ppd/hooks/useFcmToken';
-import firebaseApp from '../../firebase';
+import { firebaseApp } from 'apps/ppd/firebase';
 
 export default function FcmTokenComp() {
   const { fcmToken, notificationPermissionStatus } = useFcmToken();

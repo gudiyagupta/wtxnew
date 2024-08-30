@@ -11,7 +11,7 @@ import QR from '../../../assets/qr.png';
 const NftCardPreview = (props: any) => {
   const router = useRouter();
   const [isFlipped, setIsFlipped] = useState(false);
-  const { order, onClose } = props;
+  const { order, onClose, handleQRClick } = props;
 
   return (
     <div className="modal-wrapper">
@@ -75,6 +75,7 @@ const NftCardPreview = (props: any) => {
                           width={58}
                           alt="qr"
                           style={{ background: '' }}
+                          onClick={handleQRClick}
                         />
                       </div>
                     </div>
@@ -109,7 +110,11 @@ const NftCardPreview = (props: any) => {
             </div>
             <div
               className="nft-card cursor-pointer nft-card-order"
-              onClick={() => setIsFlipped(!isFlipped)}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setIsFlipped(!isFlipped);
+              }}
             >
               <div className="inner-nft-card">
                 <div

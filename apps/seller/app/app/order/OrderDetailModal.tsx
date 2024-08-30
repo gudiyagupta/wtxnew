@@ -31,7 +31,7 @@ const OrderDetailModal = (props: any) => {
                   onClick={onClose}
                 />
               </div>
-              <div className="modal-body pt-0 overflow-auto">
+              <div className="modal-body pt-0 overflow-auto hide_scrollbar">
                 {/* Product Details */}
                 <div className="py-1">
                   <div className="nft-subtitle text-black">Product Details</div>

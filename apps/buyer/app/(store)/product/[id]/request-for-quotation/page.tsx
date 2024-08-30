@@ -218,6 +218,8 @@ const RequestForQuotation = (props: any) => {
                           setCount={setCount}
                           ProductID={product?.id}
                           minQuantity={product?.minQuantity }
+                          unitType={product?.unitType}
+                          readOnly={false}
                         />
                         <h6 className="d-flex ms-5 me-5 rfq-title3">
                           USD{' '}

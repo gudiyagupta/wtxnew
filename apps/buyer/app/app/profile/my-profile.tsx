@@ -83,7 +83,7 @@ const BuyerProfile = () => {
   }, [linkTokenData]);
 
   useEffect(() => {
-    if (bankListData?.fetchPlaidDetail?.accounts?.length)
+    if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
 
@@ -92,7 +92,6 @@ const BuyerProfile = () => {
   const config = {
     token: fetchToken,
     onSuccess: async (public_token: any, metadata: any) => {
-      console.log('metadata', metadata);
       setFetchToken('');
       refetch();
       try {
