@@ -20,6 +20,7 @@ import { onError } from '@apollo/client/link/error';
 const logout = () => {
   // Perform logout actions: clear tokens, reset local state, etc.
   localStorage.clear();
+  clearUserData()
   Cookies.remove('authToken')
   toast.error('Session Timeout! Please Login.');
   window.location.href = '/login';
@@ -106,6 +107,7 @@ import '../styles/index1.css';
 
 import '../assets/custom.css';
 import Cookies from 'js-cookie';
+import { clearUserData } from '../utils';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =

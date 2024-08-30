@@ -7,6 +7,7 @@ import { LOGOUT_USER, LOGOUTFCMTOEKN } from '../../graphql/mutation/auth';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/navigation';
+import { clearUserData } from 'apps/ppd/utils';
 
 
 export function PublicHeader() {
@@ -47,6 +48,7 @@ export function PublicHeader() {
     })
     if(data){
       localStorage.clear()
+      clearUserData()
       Cookies.remove('accessToken')
       router.push('/')
     }

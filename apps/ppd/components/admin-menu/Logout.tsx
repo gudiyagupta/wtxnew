@@ -1,6 +1,7 @@
 "use client"
 import { useMutation } from "@apollo/client"
 import { LOGOUTFCMTOEKN } from "apps/ppd/graphql/mutation/auth"
+import { clearUserData } from "apps/ppd/utils"
 import Cookies from "js-cookie"
 import { useRouter } from "next/navigation"
 
@@ -19,6 +20,7 @@ export default function LogoutBtn() {
 
     if(data){
       localStorage.clear()
+      clearUserData()
       Cookies.remove('accessToken')
       router.push('/')
     }
