@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 import {
   GET_NOTIFICATIONS,
@@ -18,6 +18,7 @@ import moment from 'moment';
 
 const SellerController = () => {
   const router = useRouter();
+  const pathname = usePathname();
   const [buyerId, setBuyerId] = useState('');
   const [list, setList] = useState<any>([]);
   const { data: notificationData, refetch: listapi } = useQuery(
@@ -268,122 +269,124 @@ const SellerController = () => {
             <p className="m-0 ms-2 text-primary d-none d-sm-block">Messages</p>
           </a>
         </li>
-        <li className="dropdown ms-4">
-          <a
-            href=""
-            className="d-block w-auto"
-            role="button"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
-          >
-            <div className="d-flex align-items-center">
-              <img
-                src={
-                  buyerData?.image ||
-                  'https://wtx-cdn.s3.amazonaws.com/img/profile.png'
-                }
-                width={200}
-                alt=""
-                className="avatar avatar-md rounded-circle"
-              />
-              {profileName?.length > 0 && (
-                <p className="m-0 ms-2 text-primary d-none d-sm-block">
-                  {`${profileName?.slice(0, 20)}${
-                    profileName?.length > 20 ? '...' : ''
-                  }`}
-                </p>
-              )}
-            </div>
-          </a>
-          <div className="dropdown-menu dropdown-menu-end p-0">
-            <div className="border-top px-1 py-1">
-              <div>
-                <ul className="list-unstyled py-3">
-                  <li>
-                    <p
-                      className="dropdown-item m-0"
-                      style={{
-                        cursor: 'pointer',
-                        borderBottom: '1px solid #dfe2e1',
-                      }}
-                    >
-                      Hi{' '}
-                      {`${profileName?.slice(0, 20)}${
-                        profileName?.length > 20 ? '...' : ''
-                      }`}
-                    </p>
-                  </li>
-                  <li>
-                    <Link
-                      className="dropdown-item"
-                      style={{ cursor: 'pointer' }}
-                      href="#"
-                    >
-                      Explore WorldTradeX
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      className="dropdown-item"
-                      style={{ cursor: 'pointer' }}
-                      href="/app/dashboard"
-                    >
-                      My WorldTradeX
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      className="dropdown-item"
-                      style={{ cursor: 'pointer' }}
-                      href="/app/orders"
-                    >
-                      Orders
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      className="dropdown-item"
-                      style={{ cursor: 'pointer' }}
-                      href="/app/message"
-                    >
-                      Messages
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      className="dropdown-item"
-                      style={{ cursor: 'pointer' }}
-                      href="/app/rfq"
-                    >
-                      RFQ & PO
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      className="dropdown-item"
-                      style={{ cursor: 'pointer' }}
-                      href="/app/profile"
-                    >
-                      My Profile
-                    </Link>
-                  </li>
-                  <li>
-                    <button
-                      className="dropdown-item"
-                      style={{
-                        cursor: 'pointer',
-                        borderTop: '1px solid #dfe2e1',
-                      }}
-                      onClick={handleLogout}
-                    >
-                      Sign Out
-                    </button>
-                  </li>
-                </ul>
+        {!pathname.includes('/onboarding') && (
+          <li className="dropdown ms-4">
+            <a
+              href=""
+              className="d-block w-auto"
+              role="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              <div className="d-flex align-items-center">
+                <img
+                  src={
+                    buyerData?.image ||
+                    'https://wtx-cdn.s3.amazonaws.com/img/profile.png'
+                  }
+                  width={200}
+                  alt=""
+                  className="avatar avatar-md rounded-circle"
+                />
+                {profileName?.length > 0 && (
+                  <p className="m-0 ms-2 text-primary d-none d-sm-block">
+                    {`${profileName?.slice(0, 20)}${
+                      profileName?.length > 20 ? '...' : ''
+                    }`}
+                  </p>
+                )}
+              </div>
+            </a>
+            <div className="dropdown-menu dropdown-menu-end p-0">
+              <div className="border-top px-1 py-1">
+                <div>
+                  <ul className="list-unstyled py-3">
+                    <li>
+                      <p
+                        className="dropdown-item m-0"
+                        style={{
+                          cursor: 'pointer',
+                          borderBottom: '1px solid #dfe2e1',
+                        }}
+                      >
+                        Hi{' '}
+                        {`${profileName?.slice(0, 20)}${
+                          profileName?.length > 20 ? '...' : ''
+                        }`}
+                      </p>
+                    </li>
+                    <li>
+                      <Link
+                        className="dropdown-item"
+                        style={{ cursor: 'pointer' }}
+                        href="#"
+                      >
+                        Explore WorldTradeX
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        className="dropdown-item"
+                        style={{ cursor: 'pointer' }}
+                        href="/app/dashboard"
+                      >
+                        My WorldTradeX
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        className="dropdown-item"
+                        style={{ cursor: 'pointer' }}
+                        href="/app/orders"
+                      >
+                        Orders
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        className="dropdown-item"
+                        style={{ cursor: 'pointer' }}
+                        href="/app/message"
+                      >
+                        Messages
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        className="dropdown-item"
+                        style={{ cursor: 'pointer' }}
+                        href="/app/rfq"
+                      >
+                        RFQ & PO
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        className="dropdown-item"
+                        style={{ cursor: 'pointer' }}
+                        href="/app/profile"
+                      >
+                        My Profile
+                      </Link>
+                    </li>
+                    <li>
+                      <button
+                        className="dropdown-item"
+                        style={{
+                          cursor: 'pointer',
+                          borderTop: '1px solid #dfe2e1',
+                        }}
+                        onClick={handleLogout}
+                      >
+                        Sign Out
+                      </button>
+                    </li>
+                  </ul>
+                </div>
               </div>
             </div>
-          </div>
-        </li>
+          </li>
+        )}
       </ul>
     </div>
   );
