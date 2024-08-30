@@ -96,11 +96,10 @@ const OtpPage = ({
           : toast.error(data?.signupOtpVerify?.message);
       } else {
         toast.success('Otp Verified Succesfully!');
-        successHandler();
-        localStorage.setItem('accessToken', data?.buyerSignin?.accessToken);
-        localStorage.setItem('idToken', data?.buyerSignin?.idToken);
-        localStorage.setItem('refreshToken', data?.buyerSignin?.refreshToken);
-        localStorage.setItem('userId', data?.buyerSignin?.userId);
+        localStorage.setItem('accessToken', data?.signupOtpVerify?.accessToken);
+        localStorage.setItem('idToken', data?.signupOtpVerify?.idToken);
+        localStorage.setItem('refreshToken', data?.signupOtpVerify?.refreshToken);
+        localStorage.setItem('userId', data?.signupOtpVerify?.userId);
         window.location.href = '/onboarding';
       }
       setLoading(false);
