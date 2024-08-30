@@ -133,6 +133,7 @@ console.log("socialData",socialData);
 
   useEffect(() => {
     getCountry();
+    clearUserData()
   }, []);
 
   const getCountry = async () => {
