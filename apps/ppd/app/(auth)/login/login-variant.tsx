@@ -73,7 +73,7 @@ export default function RegisterControl() {
           data?.socialLogin?.refreshToken
         );
         if (data?.socialLogin?.onboardedStatus === false)
-          router.push('/onboarding');
+          window.location.href ='/onboarding';
         else router.push('/app/dashboard');
       }
       setAccessToken('');
