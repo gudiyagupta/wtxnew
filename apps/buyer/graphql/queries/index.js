@@ -960,41 +960,40 @@ export const GET_SELLER_DETAILS = gql`
 `;
 
 export const GET_PROFILE_INFO = gql`
-  query GetBuyer($getBuyerId: String!) {
-    getBuyer(id: $getBuyerId) {
-      data {
-        fullName
-        otherBusinessType
-        phone
-        email
-        categoryIds
+query getBuyer($getBuyerId: String!) {
+  getBuyer(id: $getBuyerId) {
+    data {
+      fullName
+      phone
+      email
+      country
+      image
+      businessName
+      address {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
         country
-        address {
-          usda
-          addressLine1
-          addressLine2
-          city
-          state
-          country
-          zipCode
-          longitude
-          latitude
-        }
-        image
-        businessName
-        businessType
-        businessDescription
-        categories
-        mainMarket
-        active
-        verified
-        deleted
-        createdAt
-        updatedAt
+        zipCode
+        longitude
+        latitude
       }
+      businessDescription
+      businessType
+      otherBusinessType
+      categories
+      categoryIds
+      mainMarket
+      active
+      verified
+      deleted
+      createdAt
+      updatedAt
     }
   }
-`;
+}`;
 
 export const GET_ORDERS = gql`
   query SearchOrders($input: OrdersListInput!) {
