@@ -2,6 +2,7 @@
 
 import { useMutation } from '@apollo/client';
 import { LOGOUTFCMTOEKN } from 'apps/ppd/graphql/mutation/auth';
+import { clearUserData } from 'apps/ppd/utils';
 import Cookies from 'js-cookie';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -53,6 +54,7 @@ function AuthControl() {
     })
     if(data){
       localStorage.clear()
+      clearUserData()
       Cookies.remove('accessToken')
       router.push('/')
     }
