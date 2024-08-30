@@ -204,6 +204,12 @@ const Carrier = () => {
             </button>
           </div>
           :null} */}
+          <div className='text-center'>
+          <button className="btn btn-outline-dark" onClick={handleNavigate}>
+              Redirect to Order History
+            </button>
+          </div>
+          
         </div>
       </div>
     </Spinner>

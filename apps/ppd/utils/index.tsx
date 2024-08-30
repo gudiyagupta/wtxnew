@@ -1,4 +1,6 @@
+import { signOut } from "firebase/auth";
 import moment from "moment";
+import { auth } from "../firebase";
 
 export const isValidImageFileUploaded = (file: any, type: string) => {
   let validExtensions;
@@ -84,3 +86,14 @@ export const validateDate = (date:any) => {
     return true
   }
 };
+
+export const clearUserData = async () =>{
+  try {
+    // Clear Realtime Database data
+   await signOut(auth)
+
+    console.log("User logout from social firebase");
+  } catch (error) {
+    console.error("Error clearing user data or storage:", error);
+  }
+}

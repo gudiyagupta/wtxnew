@@ -127,7 +127,7 @@ const ProfileControl = () => {
                         </div>
                       </div>
                     </div>
-                    <div className="d-flex align-items-center   info-item1">
+                    {/* <div className="d-flex align-items-center   info-item1">
                       <div className="row w-100 mt-3">
                         <div className="col-4">
                           <p className="tit-8">Password</p>
@@ -136,7 +136,7 @@ const ProfileControl = () => {
                           <p className="tit-7">*******</p>
                         </div>
                       </div>
-                    </div>
+                    </div> */}
                   </div>
                 </div>
               </div>
