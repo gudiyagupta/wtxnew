@@ -71,7 +71,3 @@ export const positionDropdownValues = [
   { label: 'Supervisor', value: 'Supervisor' },
   { label: 'Employee', value: 'Employee' },
 ];
-
-export const removeNull = (list: any) => {
-  return list;
-};

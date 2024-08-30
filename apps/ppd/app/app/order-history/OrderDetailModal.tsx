@@ -51,6 +51,7 @@ const OrderDetailModal = (props: any) => {
                       ).map(
                         ([key, value]: [string, any | null]) =>
                           value !== null &&
+                          value !== '' &&
                           OrderValueCard(getProductAttribute(key), value)
                       )}
                     </>
@@ -123,10 +124,7 @@ const OrderDetailModal = (props: any) => {
                 {/* Farm Details */}
                 <div className="py-1">
                   <div className="nft-subtitle text-black">Farm Details</div>
-                  {OrderValueCard(
-                    'Name',
-                    orderDetails?.farmData?.farmName
-                  )}
+                  {OrderValueCard('Name', orderDetails?.farmData?.farmName)}
                   {OrderValueCard(
                     'Address',
                     orderDetails?.farmData?.location?.addressLine1 && (
