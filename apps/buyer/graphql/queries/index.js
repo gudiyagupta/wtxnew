@@ -1574,6 +1574,11 @@ export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
       data {
         id
         poType
+         ppdAttachments {
+        name
+        type
+        url
+      }
         rfqType
         item {
           id
