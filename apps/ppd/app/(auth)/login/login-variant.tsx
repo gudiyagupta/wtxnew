@@ -72,7 +72,7 @@ export default function RegisterControl() {
           'refreshToken',
           data?.socialLogin?.refreshToken
         );
-        if (data?.socialLogin?.onboardedStatus === 'false')
+        if (data?.socialLogin?.onboardedStatus === false)
           router.push('/onboarding');
         else router.push('/app/dashboard');
       }
