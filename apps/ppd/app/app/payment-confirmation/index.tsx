@@ -40,11 +40,13 @@ const Carrier = () => {
         ? JSON.parse(storedShipmentDetails)
         : null;
       setShipmentDetails(extractedShipmentDetails);
+      
       handleAddLogistic(
         extractedCarrierData?.[1]?.order_id,
         extractedCarrierData?.[0]?.shipment?.shipments?.[0],
         extractedCarrierData?.[0].rates?.[0],
-        extractedLabelData
+        extractedLabelData,
+        extractedShipmentDetails
       );
     }
   }, []);
@@ -56,16 +58,21 @@ const Carrier = () => {
     order_id: any,
     logisticData: any,
     RateData: any,
-    labelDataformat: any
+    labelDataformat: any,
+    shipData:any
   ) => {
+
     try {
       setloading(true);
+      
       const { data } = await addLogisticOrder({
         variables: {
           orderId: order_id,
           shippingDetails: {
             carrierCode: RateData?.carrier_code,
             carrierId: logisticData?.carrier_id,
+            deliveryDate: new Date(shipData?.pickupAddress?.ship_date).toISOString(),
+            rateId:RateData?.rate_id,
             chargeEvent: labelDataformat?.labels?.charge_event,
             displayScheme: labelDataformat?.labels?.display_scheme,
             insuranceCost: labelDataformat?.labels?.insurance_cost,
@@ -87,7 +94,6 @@ const Carrier = () => {
                 weight: logisticData?.packages?.[0]?.weight,
               },
             ],
-            deliveryDate:shipmentDetails?.pickupAddress?.ship_date,
             shipmentCost: RateData?.shipping_amount,
             shipmentId: logisticData?.shipment_id,
             trackingLink: labelDataformat?.labels?.tracking_url,
