@@ -50,7 +50,7 @@ const OrderDetailModal = (props: any) => {
                           orderDetails?.productData?.attributes
                         ).map(
                           ([key, value]: [string, any | null]) =>
-                            value !== null && (
+                            value !== null && value !== "" && (
                               OrderValueCard(getProductAttribute(key),value)
                             )
                         )}
