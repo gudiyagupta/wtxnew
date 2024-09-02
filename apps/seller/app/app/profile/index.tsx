@@ -6,6 +6,7 @@ import { useMutation, useQuery } from '@apollo/client';
 import toast from 'react-hot-toast';
 import verifiedTag from '../../../assets/verifiedTag.png';
 import Modal from 'react-bootstrap/Modal';
+import { usePlaidLink } from 'react-plaid-link';
 
 import AddSellerFarm from '../../../components/modal/addProfileLocation';
 import ForgotPassword from '../../../components/modal/change-password';
@@ -16,6 +17,9 @@ import {
   UPDATE_BANK_DETAILS,
 } from '../../../graphql/queries/profile';
 import { formatDate } from 'apps/seller/utils/functions';
+import BankListModal from 'apps/seller/components/modal/BankListModal';
+import { STORE_PLAID_CREDS } from 'apps/seller/graphql/mutation/plaid';
+import { FETCH_PLAID_DETAILS, GET_LINK_TOKEN } from 'apps/seller/graphql/queries/plaid';
 
 const UserProfile = () => {
   const router = useRouter();
@@ -33,6 +37,42 @@ const UserProfile = () => {
     routingNumber: null,
   });
 
+  // store plaid creds
+  const [storePlaidCreds] = useMutation(STORE_PLAID_CREDS, {
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  // fetch plaid details
+  const {
+    loading: bankLoader,
+    data: bankListData,
+    refetch: refetchBankList,
+  } = useQuery(FETCH_PLAID_DETAILS, {
+    variables: {
+      userType: 'SELLER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  // get link token
+  const {
+    loading: linkTokenLoader,
+    data: linkTokenData,
+    refetch,
+  } = useQuery(GET_LINK_TOKEN, {
+    variables: {
+      userType: 'SELLER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  // plaid states
+  const [openBankListModal, setOpenBankListModal] = useState<boolean>(false);
+  const [bankList, setBankList] = useState([]);
+  const [fetchToken, setFetchToken] = useState('');
+  const [existingModal, setExistingModal] = useState(false);
+  const [selectedBank, setSelectedBank] = useState<any>(null);
+  
   const [show, setShow] = useState(false);
   const [reviewImage, setReviewImage] = useState('');
 
@@ -186,6 +226,47 @@ const UserProfile = () => {
     setShowFarmModal(false);
     resetDropdownValue();
   };
+  // Plaid logic starts here
+  const config = {
+    token: fetchToken,
+    onSuccess: async (public_token: any, metadata: any) => {
+      setFetchToken('');
+      refetch();
+      try {
+        console.log("calling storePlaidCreds api")
+        const { data } = await storePlaidCreds({
+          variables: {
+            publicToken: metadata?.public_token,
+            userType: 'SELLER',
+          },
+        });
+        console.log(data)
+        if (data?.storePlaidCredentials?.success) {
+          toast.success('Bank account added successfully!');
+          refetchBankList();
+        } else {
+          toast.error(data?.storePlaidCredentials?.message);
+        }
+      } catch (err: any) {
+        console.log(err.message);
+      }
+    },
+    onExit: (error: any, metadata: any) => {
+      existingModal && setOpenBankListModal(true);
+    },
+  };
+  const { open: openPlaid, ready } = usePlaidLink(config);
+
+  useEffect(() => {
+    if (linkTokenData?.getLinkToken?.token)
+      setFetchToken(linkTokenData?.getLinkToken?.token);
+  }, [linkTokenData]);
+
+  useEffect(() => {
+    if (bankListData?.fetchPlaidDetail?.accounts)
+      setBankList(bankListData?.fetchPlaidDetail?.accounts);
+  }, [bankListData]);
+
   return (
     <Spinner show={loading || farmLoading}>
       <section className="">
@@ -728,6 +809,7 @@ const UserProfile = () => {
                   <div className="row py-5 px-5 mb-7">
                     <div className="col-md-12">
                       <div className="row">
+                        {/* farm details */}
                         <div className="col-lg-6 col-md-8">
                           <div className="d-flex justify-content-between">
                             <h4>Farms Details</h4>
@@ -791,17 +873,16 @@ const UserProfile = () => {
                             </div>
                           )}
                         </div>
+
+                        {/* bank details */}
                         <div className="col-lg-5 col-md-8 bank_info">
                           <div className="d-flex justify-content-between">
                             <h4>Bank Details</h4>
                             <button
                               className="btn-internal-1"
-                              onClick={
-                                canEditBankDetails
-                                  ? () => handleUpdateBankDetails()
-                                  : () =>
-                                      setCanEditBankDetails(!canEditBankDetails)
-                              }
+                              onClick={() => {
+                                setOpenBankListModal(true);
+                              }}
                             >
                               Update
                             </button>
@@ -893,6 +974,28 @@ const UserProfile = () => {
           <ForgotPassword
             onClose={() => setOpenChangePassword(false)}
             email={SellerDetail?.email}
+          />
+        )}
+
+        {openBankListModal && (
+          <BankListModal
+            banks={bankList}
+            loading={bankLoader}
+            addBank={() => {
+              setOpenBankListModal(false);
+              setExistingModal(true);
+              ready && fetchToken.length && openPlaid();
+            }}
+            onClose={() => {
+              setOpenBankListModal(false);
+              setExistingModal(false);
+            }}
+            successHandler={() => {
+              refetchBankList();
+              setOpenBankListModal(false);
+            }}
+            selectedBank={selectedBank}
+            setSelectedBank={setSelectedBank}
           />
         )}
       </section>
