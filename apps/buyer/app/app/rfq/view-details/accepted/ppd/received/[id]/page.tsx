@@ -344,7 +344,6 @@ export default function Id({ params }: Props) {
                     }, ${
                       Accepted_Ppd_Po_Detail?.pickupAddress?.zipCode ?? ''
                     }, ${Accepted_Ppd_Po_Detail?.pickupAddress.country ?? ''}`}
-            
                   </p>
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
@@ -367,10 +366,12 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          {Accepted_Ppd_Po_Detail?.pickupDate && moment(Accepted_Ppd_Po_Detail?.pickupDate)
-                            .local()
-                            .format('MM/DD/YYYY HH:mm')
-                            .toString()|| 'N/A'}
+                          {(Accepted_Ppd_Po_Detail?.pickupDate &&
+                            moment(Accepted_Ppd_Po_Detail?.pickupDate)
+                              .local()
+                              .format('MM/DD/YYYY HH:mm')
+                              .toString()) ||
+                            'N/A'}
                         </p>
                       </div>
                     </div>
@@ -511,11 +512,79 @@ export default function Id({ params }: Props) {
                 Packaging Requirements and Additional Notes:
               </h2>
               <p className="tit-8 mt-n-15 mt-3">
-                
                 {(Accepted_Ppd_Po_Detail?.notes &&
                   parse(Accepted_Ppd_Po_Detail?.notes)) ||
                   'N/A'}
               </p>
+              <br />
+              <div className="d-flex flex-row gap-4 cursor-pointer flex-wrap mt-7">
+                {Accepted_Ppd_Po_Detail?.ppdAttachments?.map(
+                  (media: any, i: any) => (
+                    <div key={i} className="mb-6">
+                      {media?.type === 'image' ? (
+                        <div className="position-relative ">
+                          <a href={media?.url} target="_blank">
+                            <img
+                              alt="docx"
+                              src={media?.url}
+                              height={100}
+                              width={100}
+                              style={{
+                                cursor: 'pointer',
+                                objectFit: 'cover',
+                                borderRadius: 7,
+                              }}
+                            />
+                          </a>
+                        </div>
+                      ) : media?.type === 'video' ? (
+                        <div className="h-100  image-container1 d-flex rfq-details2">
+                          <div className="d-block">
+                            <a
+                              href={media?.url}
+                              target="_blank"
+                              className="d-flex gap-2 mx-2 position-relative rounded-2 text-dark  overflow-auto "
+                              key={i}
+                            >
+                              <video
+                                autoPlay
+                                muted
+                                loop
+                                className="d-block object-fit-contain w-auto company_profile_images"
+                                height={100}
+                                style={{
+                                  cursor: 'pointer',
+                                  borderRadius: 7,
+                                }}
+                              >
+                                <source src={media?.url} type="video/mp4" />
+                              </video>
+                            </a>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="position-relative ">
+                          <a href={media?.url} target="_blank">
+                            <img
+                              alt="docx"
+                              src={
+                                'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                              }
+                              height={100}
+                              width={100}
+                              style={{
+                                cursor: 'pointer',
+                                objectFit: 'contain',
+                                borderRadius: 7,
+                              }}
+                            />
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  )
+                )}
+              </div>
             </div>
           </div>
           <div className="container max-width-none">
@@ -545,8 +614,8 @@ export default function Id({ params }: Props) {
                           <p className="tit-7 mt-n-15 mt-1">
                             {item?.addressLine1 || 'N/A'},
                             {item?.addressLine2 || 'N/A'},{item?.city || 'N/A'},
-                            {item?.state || 'N/A'},
-                          {item?.zipCode || 'N/A'},{item?.country || 'N/A'}
+                            {item?.state || 'N/A'},{item?.zipCode || 'N/A'},
+                            {item?.country || 'N/A'}
                           </p>
                           <div className="d-flex align-items-center info-item1">
                             <div className="row w-100">
@@ -554,7 +623,11 @@ export default function Id({ params }: Props) {
                                 <p className="tit-8">Phone Number</p>
                               </div>
                               <div className="col-8">
-                                <p className="tit-7">  {Accepted_Ppd_Po_Detail?.buyer?.phone || 'N/A'}</p>
+                                <p className="tit-7">
+                                  {' '}
+                                  {Accepted_Ppd_Po_Detail?.buyer?.phone ||
+                                    'N/A'}
+                                </p>
                               </div>
                             </div>
                           </div>

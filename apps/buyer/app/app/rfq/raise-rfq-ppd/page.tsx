@@ -61,7 +61,7 @@ const RaiseRFQ = (props: any) => {
       city: quote?.pickUpAddress?.city,
       zipCode: quote?.pickUpAddress?.zipCode,
     },
-    attachments: [],
+    attachments: files,
     delivery_address: {
       addressLine1: '',
       addressLine2: '',
@@ -256,6 +256,7 @@ const RaiseRFQ = (props: any) => {
     }
   };
   console.log('raisedDetails', raisedDetails);
+  console.log('initialvalues', initialValues);
   useEffect(() => {
     setTimeout(() => {
       const autocomplete: any = new google.maps.places.Autocomplete(
@@ -352,6 +353,7 @@ const RaiseRFQ = (props: any) => {
               country = item?.long_name;
               setInitialValues((prevValues) => ({
                 ...prevValues,
+                attachments: files,
                 delivery_address: {
                   ...prevValues.delivery_address,
                   country: item.long_name,
@@ -367,6 +369,7 @@ const RaiseRFQ = (props: any) => {
               state = item?.long_name;
               setInitialValues((prevValues) => ({
                 ...prevValues,
+                attachments: files,
                 delivery_address: {
                   ...prevValues.delivery_address,
                   state: item.long_name,
@@ -378,6 +381,7 @@ const RaiseRFQ = (props: any) => {
             case 'locality': {
               setInitialValues((prevValues) => ({
                 ...prevValues,
+                attachments: files,
                 delivery_address: {
                   ...prevValues.delivery_address,
                   city: item.long_name,
@@ -389,6 +393,7 @@ const RaiseRFQ = (props: any) => {
             case 'postal_code': {
               setInitialValues((prevValues) => ({
                 ...prevValues,
+                attachments: files,
                 delivery_address: {
                   ...prevValues.delivery_address,
                   zipCode: item.long_name,
@@ -1056,43 +1061,42 @@ const RaiseRFQ = (props: any) => {
                       className="bg-white d-block w-100"
                     ></label>
                     <div>
-                     
-                        <input
-                          id={'idx_reg'}
-                          type="file"
-                          disabled={isLoading}
-                          style={{ display: 'none' }}
-                          accept=".png, .jpeg, .pdf, .jpg, .mp4 "
-                          onChange={(e) =>
-                            handleUploadDocx(e, values, setFieldValue)
-                          }
-                        />
-                        <>
-                          <label
-                            htmlFor={'idx_reg'}
-                            style={{
-                              height: 60,
-                              width: 60,
-                              borderRadius: '50%',
-                              boxShadow: '0px 4px 4px 0px #00000012',
-                              border: '1px solid #00000012',
-                              cursor: 'pointer',
-                            }}
-                            className="bg-white d-flex justify-content-center align-items-center"
-                          >
-                            <strong>
-                              <i className="fs-5 bi bi-upload" />{' '}
-                            </strong>
-                          </label>
-                          <label
-                            htmlFor={'idx_reg'}
-                            style={{ cursor: 'pointer' }}
-                            className="bg-white d-block"
-                          >
-                            <p className="upload-text ms-2">Upload</p>
-                          </label>
-                        </>
-                        <div className="d-flex flex-row gap-4 cursor-pointer flex-wrap">
+                      <input
+                        id={'idx_reg'}
+                        type="file"
+                        disabled={isLoading}
+                        style={{ display: 'none' }}
+                        accept=".png, .jpeg, .pdf, .jpg, .mp4 "
+                        onChange={(e) =>
+                          handleUploadDocx(e, values, setFieldValue)
+                        }
+                      />
+                      <>
+                        <label
+                          htmlFor={'idx_reg'}
+                          style={{
+                            height: 60,
+                            width: 60,
+                            borderRadius: '50%',
+                            boxShadow: '0px 4px 4px 0px #00000012',
+                            border: '1px solid #00000012',
+                            cursor: 'pointer',
+                          }}
+                          className="bg-white d-flex justify-content-center align-items-center"
+                        >
+                          <strong>
+                            <i className="fs-5 bi bi-upload" />{' '}
+                          </strong>
+                        </label>
+                        <label
+                          htmlFor={'idx_reg'}
+                          style={{ cursor: 'pointer' }}
+                          className="bg-white d-block"
+                        >
+                          <p className="upload-text ms-2">Upload</p>
+                        </label>
+                      </>
+                      <div className="d-flex flex-row gap-4 cursor-pointer flex-wrap">
                         {values?.attachments?.map((media: any, i: any) => (
                           <div key={i} className="mb-6">
                             {media?.type === 'image' ? (
@@ -1123,37 +1127,35 @@ const RaiseRFQ = (props: any) => {
                                   }}
                                 ></i>
                               </div>
-                            ) : media?.type === 'video'
-                             ?
-                             <div className="h-100  image-container1 d-flex rfq-details2">
-                                      <div className="d-block">
-                                        <a
-                                          href={media?.url}
-                                          target="_blank"
-                                          className="d-flex gap-2 mx-2 position-relative rounded-2 text-dark  overflow-auto "
-                                          key={i}
-                                        >
-                                          <video
-                                            autoPlay
-                                            muted
-                                            loop
-                                            className="d-block object-fit-contain w-auto company_profile_images"
-                                            height={100}
-                                            style={{
-                                              cursor: 'pointer',
-                                              borderRadius: 7,
-                                            }}
-                                          >
-                                            <source
-                                              src={media?.url}
-                                              type="video/mp4"
-                                            />
-                                          </video>
-                                        </a>
-                                      </div>
-                                    </div>
-                             :
-                            (
+                            ) : media?.type === 'video' ? (
+                              <div className="h-100  image-container1 d-flex rfq-details2">
+                                <div className="d-block">
+                                  <a
+                                    href={media?.url}
+                                    target="_blank"
+                                    className="d-flex gap-2 mx-2 position-relative rounded-2 text-dark  overflow-auto "
+                                    key={i}
+                                  >
+                                    <video
+                                      autoPlay
+                                      muted
+                                      loop
+                                      className="d-block object-fit-contain w-auto company_profile_images"
+                                      height={100}
+                                      style={{
+                                        cursor: 'pointer',
+                                        borderRadius: 7,
+                                      }}
+                                    >
+                                      <source
+                                        src={media?.url}
+                                        type="video/mp4"
+                                      />
+                                    </video>
+                                  </a>
+                                </div>
+                              </div>
+                            ) : (
                               <div className="position-relative ">
                                 <a href={media?.url} target="_blank">
                                   <img
@@ -1185,9 +1187,9 @@ const RaiseRFQ = (props: any) => {
                             )}
                           </div>
                         ))}
-                        </div>
-                      
-                        {/* {values?.attachments?.map((media: any, i: any) => (
+                      </div>
+
+                      {/* {values?.attachments?.map((media: any, i: any) => (
                           <div key={i} className="mb-6">
                             {media?.type === 'image' ? (
                               <div className="position-relative ">
@@ -1249,7 +1251,6 @@ const RaiseRFQ = (props: any) => {
                             )}
                           </div>
                         ))} */}
-                  
                     </div>
                   </div>
                 </div>
@@ -1293,6 +1294,7 @@ const RaiseRFQ = (props: any) => {
                               }
                               setInitialValues((prev: any) => ({
                                 ...prev,
+                                attachments: files,
                                 expected_price: Number(inputValue),
                               }));
                             }
@@ -1320,6 +1322,7 @@ const RaiseRFQ = (props: any) => {
                             if (e?.target?.value?.length <= 3) {
                               setInitialValues((prev: any) => ({
                                 ...prev,
+                                attachments: files,
                                 expected_delivery_time: Number(e.target.value),
                               }));
                             }

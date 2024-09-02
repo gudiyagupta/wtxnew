@@ -7,7 +7,7 @@ import { useLazyQuery } from '@apollo/client';
 
 const QRCodeModal = (props) => {
   const [scanned, setScanned] = useState(false);
-  const { setshowNftReceivedCard, handleClick ,setFlyDown} = props;
+  const { setshowNftReceivedCard, handleClick, setFlyDown } = props;
   const [confirmDelivery] = useLazyQuery(QR_SCAN_CONFIRM_DELIVERY);
   const callQuery = async (senderId, poId) => {
     try {
@@ -19,13 +19,16 @@ const QRCodeModal = (props) => {
       });
       if (data?.confirmDelivery?.success) {
         toast.dismiss(toastId);
-        toast.success('NFT is being transferred');
+        SuccessId = toast.loading('NFT is being transferred...');
         props.onClose();
         setshowNftReceivedCard(true);
-        setFlyDown(true)
-        setTimeout(()=>{
-        setFlyDown(false)
-        },500)
+        setTimeout(() => {
+          toast.dismiss(SuccessId);
+        }, 1000);
+        setFlyDown(true);
+        setTimeout(() => {
+          setFlyDown(false);
+        }, 500);
       } else {
         toast.error(data?.confirmDelivery?.message);
         props.onClose();
@@ -36,10 +39,10 @@ const QRCodeModal = (props) => {
       console.log(err);
       toast.error(err.message);
       // setloading(false);
-      
     }
   };
   let toastId;
+  let SuccessId;
 
   const handleScan = (result) => {
     // Extract query parameters
