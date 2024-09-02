@@ -34,9 +34,9 @@ const UserProfile = () => {
 
   const [canEditBankDetails, setCanEditBankDetails] = useState<boolean>(false);
   const [bankDetailsData, setBankDetailsData] = useState<any>({
-    accountHolderName: null,
-    accountNumber: null,
-    bankName: null,
+    accountHolderName: '',
+    accountNumber: '',
+    bankName: '',
   });
 
   // store plaid creds
@@ -186,13 +186,18 @@ const UserProfile = () => {
 
   // set bank details on get seller details api
   useEffect(() => {
-    if (bankListData && bankListData?.fetchPlaidDetail?.accounts?.length > 0) {
-      const bankDetail = bankListData?.fetchPlaidDetail?.accounts[0];
-
+    if (bankListData?.fetchPlaidDetail?.accounts?.length > 0) {
+      const bankDetail = bankListData.fetchPlaidDetail.accounts[0];
       setBankDetailsData({
-        accountHolderName: bankDetail?.owners[0]?.names[0],
-        accountNumber: bankDetail?.mask,
-        bankName: bankDetail?.name,
+        accountHolderName: bankDetail?.owners[0]?.names[0] || '',
+        accountNumber: bankDetail?.mask || '',
+        bankName: bankDetail?.name || '',
+      });
+    } else {
+      setBankDetailsData({
+        accountHolderName: '',
+        accountNumber: '',
+        bankName: '',
       });
     }
   }, [bankListData]);
@@ -914,7 +919,11 @@ const UserProfile = () => {
                               <input
                                 type="text"
                                 className="form-control"
-                                value={`**** **** ${bankDetailsData?.accountNumber}`}
+                                value={
+                                  bankDetailsData?.accountNumber
+                                    ? `**** **** ${bankDetailsData?.accountNumber}`
+                                    : ''
+                                }
                                 disabled
                               />
                             </div>

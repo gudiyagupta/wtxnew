@@ -28,8 +28,8 @@ const BankListModal = (props: any) => {
       });
       if (data?.deleteBankAccount?.success) {
         toast.success('Bank account deleted successfully!');
-        setAcceptOpen(false);
         props?.successHandler();
+        setAcceptOpen(false);
       } else {
         toast.error(data?.deleteBankAccount?.message);
       }
