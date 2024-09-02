@@ -19,7 +19,10 @@ import {
 import { formatDate } from 'apps/seller/utils/functions';
 import BankListModal from 'apps/seller/components/modal/BankListModal';
 import { STORE_PLAID_CREDS } from 'apps/seller/graphql/mutation/plaid';
-import { FETCH_PLAID_DETAILS, GET_LINK_TOKEN } from 'apps/seller/graphql/queries/plaid';
+import {
+  FETCH_PLAID_DETAILS,
+  GET_LINK_TOKEN,
+} from 'apps/seller/graphql/queries/plaid';
 
 const UserProfile = () => {
   const router = useRouter();
@@ -34,7 +37,6 @@ const UserProfile = () => {
     accountHolderName: null,
     accountNumber: null,
     bankName: null,
-    routingNumber: null,
   });
 
   // store plaid creds
@@ -72,7 +74,7 @@ const UserProfile = () => {
   const [fetchToken, setFetchToken] = useState('');
   const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
-  
+
   const [show, setShow] = useState(false);
   const [reviewImage, setReviewImage] = useState('');
 
@@ -181,18 +183,19 @@ const UserProfile = () => {
     : data?.getSellerDetailsById?.data?.images?.filter(
         (item: any) => item?.desc === 'id_document'
       );
+
   // set bank details on get seller details api
   useEffect(() => {
-    if (data?.getSellerDetailsById?.data) {
-      const sellerData = data?.getSellerDetailsById?.data;
+    if (bankListData && bankListData?.fetchPlaidDetail?.accounts?.length > 0) {
+      const bankDetail = bankListData?.fetchPlaidDetail?.accounts[0];
+
       setBankDetailsData({
-        accountHolderName: sellerData?.accountHolderName,
-        accountNumber: sellerData?.accountNumber,
-        bankName: sellerData?.bankName,
-        routingNumber: sellerData?.routingNumber,
+        accountHolderName: bankDetail?.owners[0]?.names[0],
+        accountNumber: bankDetail?.mask,
+        bankName: bankDetail?.name,
       });
     }
-  }, [data?.getSellerDetailsById?.data]);
+  }, [bankListData]);
 
   const deleteFarm = async (FarmId: any) => {
     try {
@@ -233,14 +236,12 @@ const UserProfile = () => {
       setFetchToken('');
       refetch();
       try {
-        console.log("calling storePlaidCreds api")
         const { data } = await storePlaidCreds({
           variables: {
             publicToken: metadata?.public_token,
             userType: 'SELLER',
           },
         });
-        console.log(data)
         if (data?.storePlaidCredentials?.success) {
           toast.success('Bank account added successfully!');
           refetchBankList();
@@ -894,13 +895,7 @@ const UserProfile = () => {
                                 type="text"
                                 className="form-control"
                                 value={bankDetailsData?.bankName}
-                                onChange={(e) =>
-                                  setBankDetailsData({
-                                    ...bankDetailsData,
-                                    bankName: e?.target?.value,
-                                  })
-                                }
-                                disabled={!canEditBankDetails}
+                                disabled
                               />
                             </div>
                             <div className="mt-2">
@@ -911,13 +906,7 @@ const UserProfile = () => {
                                 type="text"
                                 className="form-control"
                                 value={bankDetailsData?.accountHolderName}
-                                onChange={(e) =>
-                                  setBankDetailsData({
-                                    ...bankDetailsData,
-                                    accountHolderName: e?.target?.value,
-                                  })
-                                }
-                                disabled={!canEditBankDetails}
+                                disabled
                               />
                             </div>
                             <div className="mt-2">
@@ -925,29 +914,8 @@ const UserProfile = () => {
                               <input
                                 type="text"
                                 className="form-control"
-                                value={bankDetailsData?.accountNumber}
-                                onChange={(e) =>
-                                  setBankDetailsData({
-                                    ...bankDetailsData,
-                                    accountNumber: e?.target?.value,
-                                  })
-                                }
-                                disabled={!canEditBankDetails}
-                              />
-                            </div>
-                            <div className="mt-2">
-                              <label className="tit-1">Routing Number</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={bankDetailsData?.routingNumber}
-                                onChange={(e) =>
-                                  setBankDetailsData({
-                                    ...bankDetailsData,
-                                    routingNumber: e?.target?.value,
-                                  })
-                                }
-                                disabled={!canEditBankDetails}
+                                value={`**** **** ${bankDetailsData?.accountNumber}`}
+                                disabled
                               />
                             </div>
                           </div>

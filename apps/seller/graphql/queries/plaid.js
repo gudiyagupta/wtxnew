@@ -37,6 +37,13 @@ export const FETCH_PLAID_DETAILS = gql`
           iso_currency_code
         }
         name
+        mask
+        official_name
+        type
+        subtype
+        owners{
+          names
+        }
       }
       success
       message
