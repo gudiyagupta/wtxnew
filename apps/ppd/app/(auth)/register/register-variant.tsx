@@ -4,6 +4,7 @@ import { Formik } from 'formik';
 import { useMutation, useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import PhoneInput from 'react-phone-number-input';
+
 import validationSchema from '../../../validations/registerValidation';
 import { useState, useRef, useEffect } from 'react';
 import OtpPage from '../../../components/modal/otp';
@@ -14,7 +15,7 @@ import {
 } from '../../../graphql/mutation/auth';
 import toast from 'react-hot-toast';
 import { auth, provider, appleProvider } from '../../../firebase';
-import { signInWithPopup } from 'firebase/auth';
+import { signInWithPopup, signOut } from 'firebase/auth';
 import ReactSliderVerify from 'react-slider-verify';
 import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import 'react-slider-verify/dist/index.css';
@@ -23,6 +24,7 @@ import Cookies from 'js-cookie';
 import useSocialAuth from 'apps/ppd/hooks/useSocialAuth';
 import SocialValidationSchema from 'apps/ppd/validations/socialSignupValidator';
 import FcmTokenComp from 'apps/ppd/components/firebaseForeground/firebaseForeground';
+import { clearUserData } from 'apps/ppd/utils';
 
 export default function RegisterControl() {
   const [signupUser] = useMutation(SIGNUP_USER, {
@@ -108,10 +110,13 @@ export default function RegisterControl() {
         email: socialData?.email,
         mobileNumber: socialData?.phoneNumber,
         name: socialData?.displayName,
+        socialToken:socialData.accessToken
       }));
     }
   }, [socialData]);
+console.log("socialData",socialData);
 
+  
   // useEffect(() => {
   //   if (validateAuth()) {
   //     router.push('/app/dashboard');
@@ -128,6 +133,7 @@ export default function RegisterControl() {
 
   useEffect(() => {
     getCountry();
+    clearUserData()
   }, []);
 
   const getCountry = async () => {
@@ -189,7 +195,7 @@ export default function RegisterControl() {
           fullName: values.name,
           phone: values.mobileNumber,
           email: values.email,
-          accessToken: socialData.accessToken,
+          accessToken: values?.socialToken,
           businessName: values.business_name,
           country: values.country,
           companywebsite: values.website_url,
@@ -217,6 +223,7 @@ export default function RegisterControl() {
             data?.socialSignUp?.refreshToken
           );
           setFCMCalled(true)
+          clearUserData()
           window.location.href ='/onboarding'
         } else {
           toast.success('Otp sent succesfully!');

@@ -28,19 +28,19 @@ mutation SocialSignUp($input: SocialSignupInputs) {
 `;
 
 export const SOCIAL_SIGNIN_USER = gql`
-mutation SocialLogin($input: String!) {
+mutation SocialLogin($input: socialLoginInputs!) {
   socialLogin(input: $input) {
-    accessToken
-    refreshToken
-    idToken
-    success
-    message
-    onboardedStatus
-    errors
     userType
     userId
+    success
+    refreshToken
+    onboardedStatus
+    message
     isEmailVerified
+    idToken
+    errors
     email
+    accessToken
   }
 }
 `;

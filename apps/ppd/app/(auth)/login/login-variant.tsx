@@ -16,6 +16,7 @@ import { auth, provider, appleProvider } from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
 import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import FcmTokenComp from 'apps/ppd/components/firebaseForeground/firebaseForeground';
+import { clearUserData } from 'apps/ppd/utils';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -56,7 +57,9 @@ export default function RegisterControl() {
       });
       if (!data?.socialLogin?.success) {
         toast.error(data?.socialLogin?.message);
+        clearUserData()
       } else {
+        setFCMCalled(true);
         toast.success('Logged in Successfully');
         localStorage.setItem('userId', data?.socialLogin?.userId);
         localStorage.setItem('accessToken', data?.socialLogin?.accessToken);
@@ -69,8 +72,8 @@ export default function RegisterControl() {
           'refreshToken',
           data?.socialLogin?.refreshToken
         );
-        if (data?.socialLogin?.onboardedStatus === 'false')
-          router.push('/onboarding');
+        if (data?.socialLogin?.onboardedStatus === false)
+          window.location.href ='/onboarding';
         else router.push('/app/dashboard');
       }
       setAccessToken('');

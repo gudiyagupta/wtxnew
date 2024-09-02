@@ -2,7 +2,9 @@
 
 import { Authenticator } from '@aws-amplify/ui-react';
 import { Spinner } from '@wtx/shared/ui';
+import { clearUserData } from 'apps/ppd/utils';
 import { Auth } from 'aws-amplify';
+import Cookies from 'js-cookie';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -14,6 +16,10 @@ export default function RegisterControl() {
         Auth.currentAuthenticatedUser().then((user: any) => {
             Auth.signOut();
             window.localStorage.clear();
+          clearUserData()
+
+  Cookies.remove('authToken')
+
         })
         showSpinner(false);
     }, [])
