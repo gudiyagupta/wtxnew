@@ -199,7 +199,7 @@ const SearchPage = (props: any) => {
       setProductListData(list);
       setLoading(false);
     } catch (error) {
-      console.error('Error fetching products: ', error);
+      console.error('Error fetching products ', error);
       setLoading(false);
     } finally {
       setLoading(false);
