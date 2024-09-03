@@ -18,7 +18,37 @@ export const UPDATE_VEHICLE_MUTATION = gql`
   }
 }
 `;
-
+export const MARK_AS_READ_MESSAGE = gql`
+mutation MarkMessagesAsRead($chatId: String!) {
+  markMessagesAsRead(chatId: $chatId) {
+    success
+    message
+    errors
+  }
+}
+`;
+export const MARK_AS_READ_MUTATION = gql`
+mutation MarkNotificationAsRead($index: String) {
+  markNotificationAsRead(index: $index) {
+    success
+    message
+    errors
+  }
+}
+`
+export const CREATE_PUSH_NOTIFICATION = gql`
+mutation CreateUserDevice($input: CreateUserDeviceInput!) {
+  createUserDevice(input: $input) {
+    success
+    message
+    data {
+      type
+      token
+      userId
+    }
+  }
+}
+`
 export const DISABLE_DRIVER_MUTATION = gql`
  mutation DisablePpdDriver($input: DisableDriverInputs!) {
   disablePpdDriver(input: $input) {
@@ -80,6 +110,15 @@ export const UPDATE_DRIVER = gql`
 }
 `;
 
+export const UPDATE_DRIVER_PASSWORD = gql`
+mutation UpdateDriverPassword($input: UpdateDriverPasswordInputs!) {
+  updateDriverPassword(input: $input) {
+    success
+    message
+    errors
+  }
+}
+`
 export const CANCEL_ORDER = gql`
 mutation CancelOrder($cancelOrderId: String!) {
   cancelOrder(id: $cancelOrderId) {

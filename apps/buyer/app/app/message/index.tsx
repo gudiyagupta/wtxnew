@@ -32,6 +32,7 @@ import {
   CLEAR_CHAT,
   MUTE_CHAT,
   DELETE_CHAT,
+  MESSAGE_MARK_AS_READ,
 } from '../../../graphql/mutation/index';
 import {
   CREATE_MESSAGE_SUBSCRIPTION,
@@ -77,11 +78,12 @@ const Message = () => {
     mentionedPo: false,
     mentionedRfq: false,
   });
-
+  console.log('mainChatList', mainChatList);
   // Mutations / Queries and Subscriptions
   const [createMessage] = useMutation(CREATE_MESSAGE);
   const [createChat] = useMutation(CREATE_CHAT);
   const [clearChat] = useMutation(CLEAR_CHAT);
+  const [markMessagesAsRead] = useMutation(MESSAGE_MARK_AS_READ);
   const [muteChat] = useMutation(MUTE_CHAT);
   const [deleteChat] = useMutation(DELETE_CHAT);
   const { data, loading, refetch } = useQuery(GET_CHATS, {
@@ -104,6 +106,7 @@ const Message = () => {
     if (selectedUser?.id) {
       intervalRef.current = setInterval(() => {
         refetchMessages();
+        MarkMessageAsRead(selectedUser?.id);
       }, 10000); // 10 seconds
 
       return () => clearInterval(intervalRef.current);
@@ -271,7 +274,6 @@ const Message = () => {
     });
     return messagesByDate;
   };
-
   // Function to find common dates
   const findCommonDates = (messagesByDate: any) => {
     const commonDates = [];
@@ -288,7 +290,6 @@ const Message = () => {
 
   // Find common dates
   const commonDates = findCommonDates(messagesByDate);
-
   // Create an array of messages for each common date
   const commonMessages: any = {};
   commonDates.forEach((date) => {
@@ -316,6 +317,7 @@ const Message = () => {
   const handleUserClick = (user: any, index: number) => {
     setSelectedUser(user);
     setIsChatOpen(true);
+    MarkMessageAsRead(user?.id);
     setActiveChatIndex(index);
     setMentionedPoList([]);
     setMentionedRfqList([]);
@@ -385,7 +387,23 @@ const Message = () => {
       console.log(err.message);
     }
   };
-
+  const MarkMessageAsRead = async (chatUserId: any) => {
+    try {
+      const { data } = await markMessagesAsRead({
+        variables: {
+          chatId: chatUserId,
+        },
+      });
+      if (!data?.markMessagesAsRead?.success) {
+        toast.error(data?.markMessagesAsRead?.message);
+      } else {
+        // toast.success(data?.markMessagesAsRead?.message);
+      }
+    } catch (err: any) {
+      console.log(err.message);
+      return '';
+    }
+  };
   // Create chat api call
   const createChatHandler = async () => {
     try {
@@ -402,7 +420,7 @@ const Message = () => {
         toast.error(data?.createChat?.message);
         return '';
       } else {
-        toast.success(data?.createChat?.message);
+        // toast.success(data?.createChat?.message);
         // refetch();
         return data?.createChat.data.id;
       }
@@ -575,7 +593,24 @@ const Message = () => {
     // Call search function with a debounce delay
     debouncedSearch(event.target.value);
   };
-
+  const handleRFqRediredtion = (item: any) => {
+    console.log('item', item);
+    const QuoteIdData = rfqdata?.mentionRFQ?.items?.filter(
+      (fd: any) => fd?.id === item?.id
+    );
+    console.log('QuoteIdData', QuoteIdData);
+    if (item?.type === 'Open' || item?.type === 'Invited') {
+      if (QuoteIdData?.length !== 0)
+        router.push(
+          `/app/rfq/view-details/ongoing/quote/${item?.id}/${QuoteIdData?.[0]?.quoteId}`
+        );
+      else {
+        router.push(`/app/rfq/view-details/ongoing/open/${item?.id}`);
+      }
+    } else {
+      router.push(`/app/rfq/view-details/accepted/ppd/raised/${item?.id}`);
+    }
+  };
   return (
     <Spinner show={(loading || messageLoader) && chatList.length == 0}>
       {chatList?.length > 0 ? (
@@ -609,79 +644,85 @@ const Message = () => {
                           />
                         </form>
                         <ul className="custom-list-group">
-                          {mainChatList?.map((user: any, index: number) => (
-                            <li
-                              key={user.id}
-                              className={`list-group-item d-flex align-items-center ${
-                                user.id === selectedUser?.id
-                                  ? 'active selected-user'
-                                  : ''
-                              } ${
-                                user.id === hoveredUser?.id
-                                  ? 'selected-user'
-                                  : ''
-                              }`}
-                              onMouseEnter={() => setHoveredUser(user)}
-                              onMouseLeave={() => setHoveredUser(null)}
-                              onClick={() => handleUserClick(user, index)}
-                              style={{
-                                cursor: 'pointer',
-                                justifyContent: 'space-between',
-                              }}
-                            >
-                              <div className="d-flex align-items-center">
-                                <img
-                                  src={
-                                    user.receiverUser?.image ||
-                                    'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
-                                  }
-                                  alt={user.name}
-                                  className="avatar rounded-circle me-2"
-                                />
-                                {/* {selectedUser?.status === 'online' ? (
+                        {[...mainChatList] // Spread operator to create a shallow copy
+    .sort((a: any, b: any) => {
+      const dateA = new Date(a.lastMessage?.createdAt || 0).getTime();
+      const dateB = new Date(b.lastMessage?.createdAt || 0).getTime();
+      return dateB - dateA; // Sort in descending order
+    }).map((user: any, index: number) => (
+                              <li
+                                key={user.id}
+                                className={`list-group-item d-flex align-items-center ${
+                                  user.id === selectedUser?.id
+                                    ? 'active selected-user'
+                                    : ''
+                                } ${
+                                  user.id === hoveredUser?.id
+                                    ? 'selected-user'
+                                    : ''
+                                }`}
+                                onMouseEnter={() => setHoveredUser(user)}
+                                onMouseLeave={() => setHoveredUser(null)}
+                                onClick={() => handleUserClick(user, index)}
+                                style={{
+                                  cursor: 'pointer',
+                                  justifyContent: 'space-between',
+                                }}
+                              >
+                                <div className="d-flex align-items-center">
+                                  <img
+                                    src={
+                                      user.receiverUser?.image ||
+                                      'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
+                                    }
+                                    alt={user.name}
+                                    className="avatar rounded-circle me-2"
+                                  />
+                                  {/* {selectedUser?.status === 'online' ? (
                                 <div className="online-sidebar"></div>
                               ) : (
                                 <div className="offline"></div>
                               )} */}
-                                <div className="ms-0">
-                                  <p className="mb-0 text-black">
-                                    {user.receiverUser?.fullName || 'N/A'}
-                                  </p>
-                                  <p className="greeting-text">
-                                    {user?.lastMessage?.content?.text?.length >
-                                    50
-                                      ? user?.lastMessage?.content?.text?.slice(
-                                          0,
-                                          50
-                                        ) + '....'
-                                      : user?.lastMessage?.content?.text || ''}
-                                  </p>
+                                  <div className="ms-0">
+                                    <p className="mb-0 text-black">
+                                      {user.receiverUser?.fullName || 'N/A'}
+                                    </p>
+                                    <p className="greeting-text">
+                                      {user?.lastMessage?.content?.text
+                                        ?.length > 50
+                                        ? user?.lastMessage?.content?.text?.slice(
+                                            0,
+                                            50
+                                          ) + '....'
+                                        : user?.lastMessage?.content?.text ||
+                                          ''}
+                                    </p>
+                                  </div>
                                 </div>
-                              </div>
-                              <div className="d-flex flex-column justify-space-between align-items-end">
-                                <small className="align-self-baseline">
-                                  {user?.updatedAt
-                                    ? moment(user?.updatedAt).format('h:mm A')
-                                    : ''}
-                                </small>
-                                {/* Need Atttention */}
-                                {(user?.ppdId && !user?.muted?.ppd) ||
-                                  (user?.sellerId && !user?.muted?.seller && (
-                                    <small
-                                      className={`message-count ${
-                                        // Need attention - unreadCount.[userType]
-                                        user?.unreadCount?.buyer > 0
-                                          ? 'visible'
-                                          : 'invisible'
-                                      }`}
-                                    >
-                                      {/* Need attention - unreadCount.[userType] */}
-                                      {user?.unreadCount?.buyer}
-                                    </small>
-                                  ))}
-                              </div>
-                            </li>
-                          ))}
+                                <div className="d-flex flex-column justify-space-between align-items-end">
+                                  <small className="align-self-baseline">
+                                    {user?.updatedAt
+                                      ? moment(user?.updatedAt).format('h:mm A')
+                                      : ''}
+                                  </small>
+                                  {/* Need Atttention */}
+                                  {(user?.ppdId && !user?.muted?.ppd) ||
+                                    (user?.sellerId && !user?.muted?.seller && (
+                                      <small
+                                        className={`message-count ${
+                                          // Need attention - unreadCount.[userType]
+                                          user?.unreadCount?.buyer > 0
+                                            ? 'visible'
+                                            : 'invisible'
+                                        }`}
+                                      >
+                                        {/* Need attention - unreadCount.[userType] */}
+                                        {user?.unreadCount?.buyer}
+                                      </small>
+                                    ))}
+                                </div>
+                              </li>
+                            ))}
                         </ul>
                       </div>
                       {/* Main Chat */}
@@ -834,7 +875,7 @@ const Message = () => {
                                         </p>
                                       </a>
                                     </li>
-                                    <li>
+                                    {/* <li>
                                       <a
                                         className="dropdown-item"
                                         onClick={() => deleteChatHandler()}
@@ -843,7 +884,7 @@ const Message = () => {
                                           Delete Chat
                                         </p>
                                       </a>
-                                    </li>
+                                    </li> */}
                                   </ul>
                                 </div>
                               </button>
@@ -872,7 +913,7 @@ const Message = () => {
                                   style={{ marginTop: '0px !important' }}
                                 >
                                   <div className="custom-select-dropdown w-25">
-                                    <select
+                                    {/* <select
                                       className="form-control selectpicker"
                                       name="unit"
                                       onChange={(e: any) => {
@@ -909,7 +950,7 @@ const Message = () => {
                                           updatedMessageList
                                         );
                                       }}
-                                      // value={values.unit}
+                                    
                                       required
                                     >
                                       <option value="">Date</option>
@@ -928,12 +969,12 @@ const Message = () => {
                                       <option value="Custom Date">
                                         Custom Date
                                       </option>
-                                    </select>
-                                    <img
+                                    </select> */}
+                                    {/* <img
                                       src={dropdown.src}
                                       className="dropdown-icon"
                                       alt="dropdown"
-                                    />
+                                    /> */}
                                   </div>
                                   {customSelected && (
                                     <>
@@ -948,7 +989,6 @@ const Message = () => {
                                             }
                                             placeholderText="From"
                                             autoComplete="off"
-                                            // maxDate={moment()?.toDate()}
                                             name="startDate"
                                             icon={
                                               <img
@@ -962,7 +1002,6 @@ const Message = () => {
                                                 const currentDateStart =
                                                   normalizeDate(new Date(e));
 
-                                                // Step 2: Create another date for comparison and normalize it
                                                 const currentDateEnd =
                                                   normalizeDate(
                                                     new Date(endDate)
@@ -997,7 +1036,7 @@ const Message = () => {
                                           />
                                         </label>
                                       </div>
-                                      <div className="p-0 w-20 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
+                                      {/* <div className="p-0 w-20 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
                                         <label className="w-100">
                                           <DatePicker
                                             showIcon
@@ -1052,10 +1091,10 @@ const Message = () => {
                                             }}
                                           />
                                         </label>
-                                      </div>
+                                      </div> */}
                                     </>
                                   )}
-                                  <button
+                                  {/* <button
                                     onClick={() => {
                                       setFilters({
                                         ...filters,
@@ -1082,8 +1121,8 @@ const Message = () => {
                                     }`}
                                   >
                                     Mentioned RFQ
-                                  </button>
-                                  <button
+                                  </button> */}
+                                  {/* <button
                                     onClick={() => {
                                       setFilters({
                                         ...filters,
@@ -1110,7 +1149,7 @@ const Message = () => {
                                     }`}
                                   >
                                     Mentioned PO
-                                  </button>
+                                  </button> */}
                                 </div>
                               )}
                               <div
@@ -1271,25 +1310,15 @@ const Message = () => {
                                                         </span>
                                                       )
                                                     )}
+
                                                     {message?.mentionedRFQs?.map(
                                                       (item: any) => (
                                                         <span
                                                           key={item?.id}
                                                           onClick={() => {
-                                                            if (
-                                                              item?.type ===
-                                                                'Open' ||
-                                                              item?.type ===
-                                                                'Invited'
-                                                            ) {
-                                                              router.push(
-                                                                `/app/rfq/view-details/ongoing/open/${item?.id}`
-                                                              );
-                                                            } else {
-                                                              router.push(
-                                                                `/app/rfq/view-details/accepted/ppd/raised/${item?.id}`
-                                                              );
-                                                            }
+                                                            handleRFqRediredtion(
+                                                              item
+                                                            );
                                                           }}
                                                           className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
                                                         >
@@ -1303,14 +1332,14 @@ const Message = () => {
                                             )}
                                           {message?.content?.text && (
                                             <div className={`chat-bubble mb-2`}>
-                                              <p className="mb-0 text-right">
+                                              <p className="mb-0 ms-3">
                                                 {message?.content?.text}
                                                 {(message?.mentionedPOs
                                                   ?.length > 0 ||
                                                   message?.mentionedRFQs
                                                     ?.length > 0) && (
                                                   <div className="">
-                                                    <span className="mb-0 text-primary ms-5 font-size-10 fw-bold">
+                                                    <span className="mb-0 text-primary font-size-10 fw-bold">
                                                       Mentions -{' '}
                                                     </span>
                                                     {message?.mentionedPOs?.map(
@@ -1342,20 +1371,9 @@ const Message = () => {
                                                         <span
                                                           key={item?.id}
                                                           onClick={() => {
-                                                            if (
-                                                              item?.type ===
-                                                                'Open' ||
-                                                              item?.type ===
-                                                                'Invited'
-                                                            ) {
-                                                              router.push(
-                                                                `/app/rfq/view-details/ongoing/open/${item?.id}`
-                                                              );
-                                                            } else {
-                                                              router.push(
-                                                                `/app/rfq/view-details/accepted/ppd/raised/${item?.id}`
-                                                              );
-                                                            }
+                                                            handleRFqRediredtion(
+                                                              item
+                                                            );
                                                           }}
                                                           className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
                                                         >
@@ -1394,7 +1412,7 @@ const Message = () => {
                             />
                           </button> */}
                             {media?.length > 0 && (
-                              <div className="d-flex pb-5 w-100 overflow-auto">
+                              <div className="d-flex pb-5 w-100  overflow-x-scroll">
                                 {media?.map((item: any, index: any) => (
                                   <div
                                     key={index}

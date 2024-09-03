@@ -16,6 +16,9 @@ const NftSentCard = (props: any) => {
     handleClick,
     order,
     setshowNftReceivedCard,
+    isfly,
+    isflyUp,
+    handleUpdate
   } = props;
 
   const { scale } = useSpring({
@@ -43,12 +46,12 @@ const NftSentCard = (props: any) => {
     },
   });
 
-  useEffect(() => {
-    handleClick();
-  }, []);
-  setTimeout(() => {
-    setshowNftReceivedCard(false);
-  }, 5000);
+  // useEffect(() => {
+  //   handleClick();
+  // }, []);
+  // setTimeout(() => {
+  //   setshowNftReceivedCard(false);
+  // }, 5000);
 
   return (
     <div
@@ -63,17 +66,18 @@ const NftSentCard = (props: any) => {
         width: '100%',
         height: '100%',
       }}
+      onClick={handleUpdate}
     >
       {!vanished ? (
         <animated.div
-          style={{
-            transform: initial ? scale.to((s) => `scale(${s})`) : transform,
-            opacity,
-            position: 'relative',
-            perspective: '1000px', // Add perspective for 3D effect
-          }}
+          // style={{
+          //   transform: initial ? scale.to((s) => `scale(${s})`) : transform,
+          //   opacity,
+          //   position: 'relative',
+          //   perspective: '1000px', // Add perspective for 3D effect
+          // }}
         >
-          <div className="nft-card cursor-pointer">
+          <div className={`nft-card cursor-pointer ${isfly ? 'fly-down' : ''} ${isflyUp ? 'fly-up' : ' '}`} style={{ background: ''}}>
             <div className="inner-nft-card">
               <div className="sub-inner-nft-card-1 d-flex align-items-center justify-content-center flex-column">
                 <Image
@@ -108,28 +112,30 @@ const NftSentCard = (props: any) => {
                 </div>
               </div>
               <div className="sub-inner-nft-card-2">
-                <div className="nft-product-card">
-                  <img
-                    src="https://images.immediate.co.uk/production/volatile/sites/30/2021/02/almonds-9e25ce7.jpg"
-                    alt="product-img"
-                    className="nft-product-image"
-                  />
+                  {/* product image */}
+                  {order?.item?.image && (
+                    <div className="nft-product-card">
+                      <img
+                        src={order?.item?.image}
+                        alt="product-img"
+                        className="nft-product-image"
+                      />
+                    </div>
+                  )}
+                  {/* other product images if any */}
+                  {order?.item?.extraImage &&
+                    order?.item?.extraImage
+                      .slice(0, 2)
+                      .map((i: any, index: number) => (
+                        <div className="nft-product-card" key={index}>
+                          <img
+                            src={i?.url}
+                            alt="product-img"
+                            className="nft-product-image"
+                          />
+                        </div>
+                      ))}
                 </div>
-                <div className="nft-product-card">
-                  <img
-                    src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAAzM5XCUj5hW4SdbmJbKlui9yhXwkMIFxtcRId9UyuP_GLYOW8rByZa_YdGgN99cJlfA&usqp=CAU"
-                    alt="product-img"
-                    className="nft-product-image"
-                  />
-                </div>
-                <div className="nft-product-card">
-                  <img
-                    src="https://resize.indiatvnews.com/en/resize/newbucket/1200_-/2017/03/fun-facts-of-almonds-2-1490952314.jpg"
-                    alt="product-img"
-                    className="nft-product-image"
-                  />
-                </div>
-              </div>
             </div>
           </div>
         </animated.div>

@@ -1,7 +1,8 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
+import { Spinner } from '@wtx/shared/ui';
 import Link from 'next/link';
 import moment from 'moment';
 import { toast } from 'react-hot-toast';
@@ -10,9 +11,10 @@ import { toast } from 'react-hot-toast';
 import { GET_ORDER_DETAILS } from '../../../../graphql/queries';
 import AddReview from '../add-review';
 import QRCodeModal from '../../../../components/modal/qr-code-modal';
+import { formatDecimalPrice } from '../../rfq/accepted-action-needed';
 import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
-import { Spinner } from '@wtx/shared/ui';
 import NftReceivedCard from 'apps/buyer/app/(todo)/nft-received/page';
+import OrderDetailModal from '../OrderDetailModal';
 
 type Props = {
   params: { id: string };
@@ -24,12 +26,19 @@ export default function Id({ params }: Props) {
   const [showNft, setShowNft] = useState<boolean>(false);
   const [openQRModal, setOpenQRModal] = useState<boolean>(false);
   const [showNftReceivedCard, setshowNftReceivedCard] = useState(false);
-  const [flipped, setFlipped] = useState(false);
+  const [flipped, setFlipped] = useState(true);
   const [vanished, setVanished] = useState(false);
   const [initial, setInitial] = useState(false);
+  const [isfly, setFly] = useState(false);
+  const [isflyDown, setFlyDown] = useState(true);
+  const [isRotate, setRotate] = useState(true);
+  const [isLoadingFirst, setIsLoadingFirst] = useState(true);
+
+  const [showOrderDetailsModal,setShowOrderDetailsModal] = useState(false)
+
   const router = useRouter();
   const orderId: any = Number(params.id);
-
+  let toastId: any;
   const { data, loading } = useQuery(GET_ORDER_DETAILS, {
     variables: {
       getOrderId: orderId.toString(),
@@ -40,8 +49,14 @@ export default function Id({ params }: Props) {
 
   const getOrderStatus = () => {
     switch (order?.orderStatus) {
+      case 'PAYMENT_INITIATED':
+        return { name: 'Payment Initiated', class: 'status_open' };
+      case 'PAYMENT_FAILED':
+        return { name: 'Payment Failed', class: 'status_open' };
       case 'OPEN':
         return { name: 'Open', class: 'status_open' };
+      case 'IN_TRANSIT_PPD':
+        return { name: 'In transit ppd', class: 'status_transnit' };
       case 'READY_FOR_PICKUP_SELLER':
         return { name: 'Ready for pickup', class: 'status_pickup' };
       case 'IN_TRANSIT':
@@ -64,7 +79,22 @@ export default function Id({ params }: Props) {
     if (!flipped) {
       setFlipped(true);
     }
-  }
+  };
+
+  // function to handle view card preview
+  const handleViewCardClick = () => {
+    if (isLoadingFirst) {
+      const toastId = toast.loading('Loading..');
+      setTimeout(() => {
+        setShowNft(true);
+        toast.dismiss(toastId);
+        setIsLoadingFirst(false);
+      }, 3000);
+    } else {
+      setShowNft(true);
+    }
+  };
+  
   return (
     <Spinner show={loading}>
       <div className="container mt-4 mb-4 bg-white">
@@ -82,7 +112,7 @@ export default function Id({ params }: Props) {
             </div>
 
             <div className="d-flex align-items-center mt-3 gap-3">
-              {order?.orderStatus === 'DELIVERED' && (
+              {order?.orderStatus === 'DELIVERED' && !order?.isReviewAdded && (
                 <div className="mt-4" onClick={() => SetOpenModel(true)}>
                   <p className="view-link cursor-pointer"> Review Product</p>
                 </div>
@@ -91,7 +121,10 @@ export default function Id({ params }: Props) {
                 <div>
                   {' '}
                   {(order?.orderStatus === 'IN_TRANSIT' ||
-                    order?.orderStatus === 'IN_TRANSIT_PPD') && (
+                    order?.orderStatus === 'IN_TRANSIT_PPD' ||
+                    order?.orderStatus === 'PROCESSING' ||
+                    order?.orderStatus === 'DELIVERED' ||
+                    order?.orderStatus === 'READY_FOR_PICKUP_PPD') && (
                     <button
                       className="btn-filled width-140px ms-1"
                       onClick={() => {
@@ -208,7 +241,9 @@ export default function Id({ params }: Props) {
                           <p className="tit-8">Total Amount</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7">${order?.total || 'N/A'}</p>
+                          <p className="tit-7">
+                            {formatDecimalPrice(order?.total) || 'N/A'}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -239,9 +274,7 @@ export default function Id({ params }: Props) {
                         <div className="col-8">
                           <p
                             className="link_button view-link mt-1 cursor-pointer"
-                            onClick={() => {
-                              setShowNft(true);
-                            }}
+                            onClick={handleViewCardClick}
                           >
                             View Card
                           </p>
@@ -311,6 +344,26 @@ export default function Id({ params }: Props) {
                 </p>
               </div>
             )}
+            {order?.shipmentDetails?.trackingNumber && (
+              <div className="  mb-3">
+                <div className="row">
+                  <div className="d-flex align-items-center">
+                    <h5 className="mb-0">
+                      Tracking Link:{' '}
+                      <span>
+                        <a
+                          href={`${order?.shipmentDetails?.trackingLink}`}
+                          className="fs-6 order-history-link"
+                          target="_black"
+                        >
+                          {order?.shipmentDetails?.trackingLink}
+                        </a>
+                      </span>
+                    </h5>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
           {order?.orderStatus === 'IN_TRANSIT' && (
             <div className="d-flex align-items-center gap-5 mt-2">
@@ -333,6 +386,7 @@ export default function Id({ params }: Props) {
             productId={order?.item?.id}
             openModal={openModal}
             SetOpenModel={SetOpenModel}
+            OrderID={order?.id}
           />
         )}
         {openQRModal && (
@@ -340,10 +394,19 @@ export default function Id({ params }: Props) {
             onClose={() => setOpenQRModal(false)}
             setshowNftReceivedCard={setshowNftReceivedCard}
             handleClick={handleClick}
+            setFlyDown={setFlyDown}
           />
         )}
         {showNft && (
-          <NftCardPreview order={order} onClose={() => setShowNft(false)} />
+          <NftCardPreview 
+            order={order} 
+            onClose={() => setShowNft(false)} 
+            handleQRClick={(e:any) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setShowOrderDetailsModal(true);
+            }}
+          />
         )}
         {showNftReceivedCard && (
           <NftReceivedCard
@@ -356,6 +419,15 @@ export default function Id({ params }: Props) {
             handleClick={handleClick}
             order={order}
             setshowNftReceivedCard={setshowNftReceivedCard}
+            isfly={isflyDown}
+          />
+        )}
+
+         {/* popup shows on click QR of card preview */}
+         {showOrderDetailsModal && (
+          <OrderDetailModal
+            orderDetails={order}
+            onClose={() => setShowOrderDetailsModal(false)}
           />
         )}
       </div>

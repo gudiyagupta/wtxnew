@@ -19,7 +19,7 @@ const OrderMessageModal = (props: any) => {
 
   const searchRfq = () => {
     const updatedList = poList?.filter((item: any) =>
-      item?.productName?.toLowerCase().includes(search.toLowerCase())
+      item?.id?.toLowerCase().includes(search.toLowerCase())
     );
     setSearchList(updatedList);
   };

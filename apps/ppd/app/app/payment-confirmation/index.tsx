@@ -4,8 +4,9 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Spinner } from '@wtx/shared/ui';
 import { useMutation } from '@apollo/client';
-import { ADD_LOGISTIC } from '../../../graphql/queries/index';
 import toast from 'react-hot-toast';
+import { ADD_LOGISTIC } from '../../../graphql/queries/index';
+import { validateDate } from 'apps/ppd/utils';
 
 const Carrier = () => {
   const router = useRouter();
@@ -34,22 +35,22 @@ const Carrier = () => {
       setCarrierDataRateDetail(extractedCarrierData?.[0].rates?.[0]);
       setLabelData(extractedLabelData);
 
-      const storedShipmentDetails = localStorage.getItem('ppdShipmentDetails');
+      const storedShipmentDetails = localStorage.getItem('ppdshipmentDetails');
       const extractedShipmentDetails = storedShipmentDetails
         ? JSON.parse(storedShipmentDetails)
         : null;
       setShipmentDetails(extractedShipmentDetails);
+      
       handleAddLogistic(
         extractedCarrierData?.[1]?.order_id,
         extractedCarrierData?.[0]?.shipment?.shipments?.[0],
         extractedCarrierData?.[0].rates?.[0],
-        extractedLabelData
+        extractedLabelData,
+        extractedShipmentDetails
       );
     }
   }, []);
-  console.log('labelData', labelData);
-  console.log('shipmentDetails', shipmentDetails);
-  console.log('carrierDataRateDetail', carrierDataRateDetail);
+
   const handleNavigate = () => {
     window.location.href = `/app/order-history`;
   };
@@ -57,16 +58,21 @@ const Carrier = () => {
     order_id: any,
     logisticData: any,
     RateData: any,
-    labelDataformat: any
+    labelDataformat: any,
+    shipData:any
   ) => {
+
     try {
       setloading(true);
+      
       const { data } = await addLogisticOrder({
         variables: {
           orderId: order_id,
           shippingDetails: {
             carrierCode: RateData?.carrier_code,
             carrierId: logisticData?.carrier_id,
+            deliveryDate: new Date(shipData?.pickupAddress?.ship_date).toISOString(),
+            rateId:RateData?.rate_id,
             chargeEvent: labelDataformat?.labels?.charge_event,
             displayScheme: labelDataformat?.labels?.display_scheme,
             insuranceCost: labelDataformat?.labels?.insurance_cost,
@@ -88,12 +94,12 @@ const Carrier = () => {
                 weight: logisticData?.packages?.[0]?.weight,
               },
             ],
-
             shipmentCost: RateData?.shipping_amount,
             shipmentId: logisticData?.shipment_id,
             trackingLink: labelDataformat?.labels?.tracking_url,
             trackingNumber: labelDataformat?.labels?.tracking_number,
           },
+          paymentId:localStorage.getItem('ppdPaymentId')
         },
       });
       if (!data?.addLogisticOrder?.success)
@@ -108,7 +114,6 @@ const Carrier = () => {
     }
   };
   const Link = `${labelData?.labels?.label_download?.href}`;
-  console.log('link', Link);
   return (
     <Spinner show={loading}>
       <div className="container">
@@ -119,8 +124,12 @@ const Carrier = () => {
 
             <div className="p-10">
               <h5 className="mb-10 fw-medium">
-                Congratulations your shipment order has been confirmed!
+              {/* { validateDate(shipmentDetails?.pickupAddress?.ship_date) ? 'Congratulations your shipment order has been confirmed!' : "Congratulations payment has been confirmed but label will create later."}   */}
+              Congratulations! Your payment has been initiated. Shipment details will be provided in Order History after Label has been created.
               </h5>
+            </div>
+
+           {/* { validateDate(shipmentDetails?.pickupAddress?.ship_date) ? <div>
               <h5 className="fw-medium mb-5">Shipment Details:</h5>
 
               <div>
@@ -145,7 +154,7 @@ const Carrier = () => {
                 </p>
                 <p>
                   <b>Scheduled Pickup Date: </b>{' '}
-                  {shipmentDetails?.pickupAddress?.pickupDate}
+                  {shipmentDetails?.pickupAddress?.ship_date}
                 </p>
                 <div className="row">
                   <div className="col-md-4 col-xs-12 ">
@@ -179,8 +188,9 @@ const Carrier = () => {
                 </div>
               </div>
             </div>
+            : null} */}
           </div>
-          <div className="d-flex ps-10">
+       {/* { validateDate(shipmentDetails?.pickupAddress?.ship_date) ?   <div className="d-flex ps-10">
             <button
               className="btn btn-outline-dark me-4"
               onClick={() =>
@@ -193,6 +203,13 @@ const Carrier = () => {
               Redirect to Order History
             </button>
           </div>
+          :null} */}
+          <div className='text-center'>
+          <button className="btn btn-outline-dark" onClick={handleNavigate}>
+              Redirect to Order History
+            </button>
+          </div>
+          
         </div>
       </div>
     </Spinner>

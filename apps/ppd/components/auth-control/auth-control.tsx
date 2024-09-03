@@ -1,13 +1,20 @@
 'use client';
 
-import { Auth } from 'aws-amplify';
+import { useMutation } from '@apollo/client';
+import { LOGOUTFCMTOEKN } from 'apps/ppd/graphql/mutation/auth';
+import { clearUserData } from 'apps/ppd/utils';
+import Cookies from 'js-cookie';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 function AuthControl() {
+  const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN)
+
   const [loggedIn, setLoggedIn] = useState(false);
   const [currentUser, setCurrentUser] = useState<any>();
   const username = currentUser?.email.split('@')[0];
+  const router = useRouter();
 
   useEffect(() => {
     checkAuth();
@@ -38,8 +45,19 @@ function AuthControl() {
   }
 
   const handleLogout = async () => {
-    localStorage.clear();
-    window.location.href = '/login';
+    const id = localStorage.getItem("FcmTokenId")
+
+    const data = await deleteFCMToken({
+      variables:{
+          deleteUserDeviceId:id
+      }
+    })
+    if(data){
+      localStorage.clear()
+      clearUserData()
+      Cookies.remove('accessToken')
+      router.push('/')
+    }
   };
 
   return (

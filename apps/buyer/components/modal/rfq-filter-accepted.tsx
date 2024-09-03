@@ -360,7 +360,7 @@ const RfqFilters = (props: any) => {
                               className="form-check-label-1"
                               htmlFor="inlineRadio1"
                             >
-                              Raised RFQ
+                              Open RFQ
                             </label>
                           </div>
                           <div className="form-check form-check-inline mt-2">
@@ -387,7 +387,7 @@ const RfqFilters = (props: any) => {
                         </div>
                       </div>
                     </div>
-                    <div className="col-md-6 col-lg-6">
+                    {/* <div className="col-md-6 col-lg-6">
                       <>
                         <h2 className="sort-title">Update Type</h2>
 
@@ -442,7 +442,7 @@ const RfqFilters = (props: any) => {
                           </label>
                         </div>
                       </>
-                    </div>
+                    </div> */}
                   </>
                 </div>
               </div>

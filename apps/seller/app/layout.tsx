@@ -14,6 +14,9 @@ import {
 } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
 import { onError } from '@apollo/client/link/error';
+import { getMainDefinition } from '@apollo/client/utilities';
+import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
+import { createClient } from 'graphql-ws';
 
 // Function to handle logout
 const logout = () => {
@@ -44,6 +47,11 @@ const errorLink = onError(({ graphQLErrors, networkError }) => {
   }
 });
 
+const wsLink = new GraphQLWsLink(
+  createClient({
+    url: 'wss://dev-seller-api.worldtradex.com/graphql',
+  })
+);
 
 const authLink = setContext((_, { headers }) => {
   const accessToken = localStorage.getItem("accessToken");
@@ -56,7 +64,34 @@ const authLink = setContext((_, { headers }) => {
     },
   };
 });
-const link = new HttpLink({ uri: process.env.NODE_ENV === 'development' ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD });
+
+
+const httpLink = new HttpLink({
+  uri:
+    process.env.NODE_ENV === 'development'
+      ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
+      : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD,
+});
+
+const plaidLink = new HttpLink({
+  uri: 'https://dev-plaid-api.worldtradex.com/graphql',
+});
+
+const link = ApolloLink.split(
+  ({ query }) => {
+    const definition = getMainDefinition(query);
+    return (
+      definition.kind === 'OperationDefinition' &&
+      definition.operation === 'subscription'
+    );
+  },
+  wsLink,
+  ApolloLink.split(
+    (operation) => operation.getContext().clientName === 'plaid',
+    plaidLink,
+    httpLink
+  )
+);
 
 const client = new ApolloClient({
   link: ApolloLink.from([errorLink, authLink, link]),
@@ -90,6 +125,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe" crossOrigin="anonymous"></script>
         <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossOrigin="anonymous"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.3/umd/popper.min.js" integrity="sha384-vFJXuSJphROIrBnz7yo7oB41mKfc8JzQZiCq4NCceLEaO4IHwicKwpJf9c9IpFgh" crossOrigin="anonymous"></script>
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+        <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4&v=3.exp@sensor=false&libraries=places"></script>
       </head>
       <body>
         <ApolloProvider client={client}>

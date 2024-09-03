@@ -19,7 +19,7 @@ const Files = (props: any) => {
   const documentArray = props?.data?.documents;
   const imagesArray = props?.data?.images;
 
-  const register_Image = imagesArray?.filter(
+  const register_Image = documentArray?.filter(
     (register: any) => register?.desc === 'reg_certificate'
   );
   const gst_Image = documentArray?.filter(
@@ -40,49 +40,62 @@ const Files = (props: any) => {
   );
 
   const identity_Document_Images = imagesArray?.filter(
-    (docs: any) =>
-      docs?.desc === 'id_document' || docs.desc === 'applicant_id_document'
+    (docs: any) => docs?.desc === 'id_document'
   );
-
+  const your_identity_Document_Images = imagesArray?.filter(
+    (docs: any) => docs?.desc === 'applicant_id_document'
+  );
   return (
     <div className="container">
       <div className="row">
         <h2 className="table-title1 mt-4">Business Registration Certificate</h2>
         <div className="h-100 image-container1 d-flex rfq-details2">
-          {register_Image?.length ? register_Image?.map((item: any, index: number) => (
-            <div className="d-block" key={index}>
-              <img
-                className="p-image1"
-                src={addStaticUrl(item?.url)}
-                alt="product"
-              />
-              <p className="text-center">{item?.desc}</p>
-            </div>
-          )) : <div>No certificate found!</div>}
+          {register_Image?.length ? (
+            register_Image?.map((item: any, index: number) => (
+              <div className="d-block" key={index}>
+                <img
+                  className="p-image1"
+                  src={addStaticUrl(item?.url)}
+                  alt="product"
+                />
+                <p className="text-center">{item?.desc}</p>
+              </div>
+            ))
+          ) : (
+            <div>No certificate found!</div>
+          )}
         </div>
         <h2 className="table-title1 mt-3">VAT/GST Certificate</h2>
         <div className="h-100  image-container1 d-flex rfq-details2">
-          {gst_Image?.lenght ? gst_Image?.map((item: any, index: number) => (
-            <div className="d-block" key={index}>
-              <img
-                className="p-image1"
-                src={addStaticUrl(item?.url)}
-                alt="product"
-              />
-              <p className="text-center">{item?.desc}</p>
-            </div>
-          )): <div>No certificate found!</div>}
+          {gst_Image?.length ? (
+            gst_Image?.map((item: any, index: number) => (
+              <div className="d-block" key={index}>
+                <a href={addStaticUrl(item?.url)} target="_blank">
+                  <img
+                    className="p-image1"
+                    src={addStaticUrl(item?.url)}
+                    alt="product"
+                  />
+                  <p className="text-center">{item?.desc}</p>
+                </a>
+              </div>
+            ))
+          ) : (
+            <div>No certificate found!</div>
+          )}
         </div>
         <h2 className="table-title1 mt-4">Company Logo</h2>
         <div className="h-100  image-container1 d-flex rfq-details2">
           {company_Image?.map((item: any, index: number) => (
             <div className="d-block" key={index}>
-              <img
-                className="p-image1"
-                src={addStaticUrl(item?.url)}
-                alt="product"
-              />
-              <p className="text-center">{item?.desc}</p>
+              <a href={addStaticUrl(item?.url)} target="_blank">
+                <img
+                  className="p-image1"
+                  src={addStaticUrl(item?.url)}
+                  alt="product"
+                />
+                <p className="text-center">{item?.desc}</p>
+              </a>
             </div>
           ))}
         </div>
@@ -90,12 +103,33 @@ const Files = (props: any) => {
         <div className="h-100  image-container1 d-flex rfq-details2">
           {company_Images_Videos?.map((item: any, index: number) => (
             <div className="d-block" key={index}>
-              <img
-                className="p-image1"
-                src={addStaticUrl(item?.url)}
-                alt="product"
-              />
-              <p className="text-center">{item?.desc}</p>
+              {item?.url?.endsWith('.mp4') ||
+              item?.url?.endsWith('.mkv') ||
+              item?.url?.endsWith('.MP4') ||
+              item?.url?.endsWith('.MKV') ||
+              item?.url?.endsWith('.mov') ? (
+                <>
+                  <a href={addStaticUrl(item?.url)} target="_blank">
+                    <video
+                      className="p-image1"
+                      src={addStaticUrl(item?.url)}
+                      style={{ objectFit: 'cover' }}
+                    />
+                    <p className="text-center">{item?.desc}</p>
+                  </a>
+                </>
+              ) : (
+                <>
+                  <img
+                    className="p-image1"
+                    src={addStaticUrl(item?.url)}
+                    alt="product"
+                  />
+                  <p className="text-center" style={{ marginTop: 6 }}>
+                    {item?.desc}
+                  </p>
+                </>
+              )}
             </div>
           ))}
         </div>
@@ -103,29 +137,14 @@ const Files = (props: any) => {
         <div className="h-100  image-container1 d-flex rfq-details2">
           {awards_Image?.map((item: any, index: number) => (
             <div className="d-block" key={index}>
-              <img
-                className="p-image1"
-                src={addStaticUrl(item?.url)}
-                alt="product"
-              />
-              <p className="text-center">{item?.desc}</p>
-            </div>
-          ))}
-        </div>
-        <h2 className="table-title1 mt-4">Additional Certificate</h2>
-        <div className="h-100  image-container1 d-flex rfq-details2">
-          {additional_Images?.map((item: any, index: number) => (
-            <div className="d-block" key={index}>
-              <img
-                className="p-image1"
-                src={addStaticUrl(item?.url)}
-                alt="product"
-              />
-              <p className="">
-                {item?.desc}
-                <br />
-                ID Type
-              </p>
+              <a href={addStaticUrl(item?.url)} target="_blank">
+                <img
+                  className="p-image1"
+                  src={addStaticUrl(item?.url)}
+                  alt="product"
+                />
+                <p className="text-center">{item?.desc}</p>
+              </a>
             </div>
           ))}
         </div>
@@ -135,12 +154,30 @@ const Files = (props: any) => {
         <div className="h-100  image-container1 d-flex rfq-details2">
           {identity_Document_Images?.map((item: any, index: number) => (
             <div className="d-block" key={index}>
-              <img
-                className="p-image1"
-                src={addStaticUrl(item?.url)}
-                alt="product"
-              />
-              <p className="text-center">{item?.desc}</p>
+              <a href={addStaticUrl(item?.url)} target="_blank">
+                <img
+                  className="p-image1"
+                  src={addStaticUrl(item?.url)}
+                  alt="product"
+                />
+                <p className="text-center">{item?.desc}</p>
+              </a>
+            </div>
+          ))}
+        </div>
+
+        <h2 className="table-title1 mt-4">Your Identity Document</h2>
+        <div className="h-100  image-container1 d-flex rfq-details2">
+          {your_identity_Document_Images?.map((item: any, index: number) => (
+            <div className="d-block" key={index}>
+              <a href={addStaticUrl(item?.url)} target="_blank">
+                <img
+                  className="p-image1"
+                  src={addStaticUrl(item?.url)}
+                  alt="product"
+                />
+                <p className="text-center">{item?.desc}</p>
+              </a>
             </div>
           ))}
         </div>

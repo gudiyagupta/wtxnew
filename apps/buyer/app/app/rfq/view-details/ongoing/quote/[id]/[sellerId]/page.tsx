@@ -28,6 +28,7 @@ import {
 } from '../../../../../../.././../graphql/mutation';
 import BankListModal from '../../../../../../../../components/modal/select-bank';
 import MovingCard from 'apps/buyer/app/(todo)/nft-minting/page';
+import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -43,9 +44,14 @@ export default function Id({ params }: Props) {
   const [bankListOpen, setBankListOpen] = useState(false);
   const [fetchToken, setFetchToken] = useState('');
   const [existingModal, setExistingModal] = useState(false);
+  const [PoIDData,setPoIdData]=useState("")
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
+  const [countdown, setCountdown] = useState(0);
+  const [showRedirectButton, setShowRedirectButton] = useState(false);
+  const [isCardMove, setCardMove] = useState(true);
+  const [showNFTCard, setShowNFTCard] = useState(false);
   const [markQuoteUnread] = useMutation(MARK_UNREAD);
   const [markQuoteRead] = useMutation(MARK_READ);
   let toastId: any;
@@ -173,6 +179,7 @@ export default function Id({ params }: Props) {
       });
       if (data?.makeTransfer?.success) {
         acceptRFQHandler(data?.makeTransfer?.paymentId);
+        setTranferLoader(false);
       } else {
         toast.error(data?.makeTransfer?.message);
         toast.dismiss(toastId);
@@ -208,14 +215,31 @@ export default function Id({ params }: Props) {
         },
       });
       if (data?.acceptRFQ?.success) {
-        setShow(true);
+        setLoading(false);
+        setPoIdData(data?.acceptRFQ?.data?.sellerPoId)
+        setShowRedirectButton(true);
+        setIsComponentVisible(true);
+        setCardMove(false);
+        setShowNFTCard(true);
+        setCountdown(5);
         toast.success(data?.acceptRFQ?.message);
-        setIsComponentVisible(false);
-        window.location.href = '/app/rfq';
+
+        localStorage.setItem(
+          'raise-rfq-details',
+          JSON.stringify(data?.acceptRFQ?.data)
+        );
         refetchBankList();
+
         setAcceptOpen(false);
+        // setShow(true);
+        // toast.success(data?.acceptRFQ?.message);
+        // setIsComponentVisible(false);
+        // window.location.href = '/app/rfq';
+        // refetchBankList();
+        // setAcceptOpen(false);
       } else {
         toast.error(data?.acceptRFQ?.message);
+
         setIsComponentVisible(false);
       }
       setLoading(false);
@@ -227,6 +251,11 @@ export default function Id({ params }: Props) {
     toast.dismiss(toastId);
     setTranferLoader(false);
   };
+  const redirectToRFQ = () => {
+    router.push(`/app/rfq/raise-rfq`);
+    setShowRedirectButton(false);
+  };
+
   const MarkQuoteUnread = async (QuoteDataId: any) => {
     try {
       const { data } = await markQuoteUnread({
@@ -358,7 +387,7 @@ export default function Id({ params }: Props) {
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
-                            {QuoteDetail?.productName || 'N/A'}
+                            {Rfq_Quote_Detail?.productName || 'N/A'}
                           </p>
                         </div>
                       </div>
@@ -417,9 +446,9 @@ export default function Id({ params }: Props) {
               hsn_code: `#${QuoteDetail?.HSNCode}`,
               subcategory: QuoteDetail?.subCategory?.name || 'N/A',
               product_quote_price:
-                Math.round(QuoteDetail?.productQuotePrice) || 'N/A',
+                formatDecimalPrice(QuoteDetail?.productQuotePrice) || 'N/A',
               overall_invoice_amount:
-                Math.round(QuoteDetail?.overallPrice) || 'N/A',
+                formatDecimalPrice(QuoteDetail?.overallPrice) || 'N/A',
               estimated_preparation_time: QuoteDetail?.estimateTime?.[0],
               street: QuoteDetail?.pickUpAddress?.addressLine1 || 'N/A',
               country: QuoteDetail?.pickUpAddress?.country || 'N/A',
@@ -452,7 +481,8 @@ export default function Id({ params }: Props) {
                       {Rfq_Quote_Detail?.detailRequirements || 'N/A'}
                     </p>
                   </div>
-                  <div className="mb-3">
+                  {
+                    Rfq_Quote_Detail?.attachments?.length>0 &&     <div className="mb-3">
                     <label className="form-label-custom" htmlFor="name">
                       <span className="form-label-custom">Attachments</span>
                     </label>
@@ -555,6 +585,8 @@ export default function Id({ params }: Props) {
                       })}
                     </div>
                   </div>
+                  }
+              
                   <div className="d-flex justify-space-between">
                     <label htmlFor="textarea-input" className="form-big-label">
                       Quote Details
@@ -829,7 +861,8 @@ export default function Id({ params }: Props) {
                                   disabled
                                 >
                                   <option value={item?.measurementUnit}>
-                                    {item?.measurementUnit || 'N/A'}
+                                    {item?.measurementUnit?.toUpperCase() ||
+                                      'N/A'}
                                   </option>
                                 </select>
                                 <img
@@ -868,7 +901,7 @@ export default function Id({ params }: Props) {
                                   disabled
                                 >
                                   <option value={item?.unit}>
-                                    {item?.unit || 'N/A'}
+                                    {item?.unit?.toUpperCase() || 'N/A'}
                                   </option>
                                 </select>
                                 <img
@@ -931,6 +964,8 @@ export default function Id({ params }: Props) {
                 router.back();
               }}
               type="reject"
+              quoteType="Open"
+              rfqId={QuoteId}
               rfqType="Invited"
               onClose={() => setOpen(false)}
             />
@@ -982,10 +1017,14 @@ export default function Id({ params }: Props) {
       </Spinner>
       {isComponentVisible && (
         <MovingCard
+          PoIDData={PoIDData}
           OngoingInviteDetail={Rfq_Quote_Detail}
-          show={show}
-          setShow={setShow}
-          onClose={() => setIsComponentVisible(false)}
+          isCardMove={isCardMove}
+          countdown={countdown}
+          showRedirectButton={showRedirectButton}
+          redirectToRFQ={redirectToRFQ}
+          showNFTCard={showNFTCard}
+          setCountdown={setCountdown}
         />
       )}
     </>

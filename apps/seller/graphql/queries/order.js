@@ -207,41 +207,217 @@ export const GET_ORDER_LIST = gql`query GetOrderListBySellerId($sellerId: String
     message
   }
 }`;
-export const GET_ORDER_DETAIL = gql`
-  query GetOrderDetailsById($orderId: String!) {
-    getOrderDetailsById(orderId: $orderId) {
-      data {
-        id
-        assignedDriverId
-        assignedVehicleId
-        buyer {
-          address {
-            addressLine1
-            addressLine2
-            city
-            country
-            latitude
-            longitude
-            postalCode
-            state
-          }
-          email
-          fullName
-          phone
-          id
-          name
+export const GET_ORDER_DETAIL = gql`query GetOrderDetailsById($orderId: String!) {
+  getOrderDetailsById(orderId: $orderId) {
+    data {
+      id
+      assignedDriverId
+      assignedVehicleId
+      buyer {
+        address {
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
+          postalCode
+          state
         }
-        buyerId
-        cancelledBy
+        email
+        fullName
+        phone
+        image
+        id
+        name
+      }
+      buyerId
+      cancelledBy
+      changeLog {
+        message
+        timestamp
+        userId
+      }
+      code
+      createdAt
+      currency
+      currentLocationStatus
+      deliveryAddress {
+        addressLine1
+        addressLine2
+        assignedDriverId
+        assignedDriverName
+        assignedVehicleId
+        city
+        country
+        latitude
+        longitude
+        phone
+        pincode
+        state
+      }
+      deliveryDate
+      deliveryTotal
+      item {
+        id
+        farmId
+        image
+        extraImage {
+          url
+          desc
+          name
+          type
+        }
+        name
+        price
+        quantity
+        unit
+        weight
+      }
+      notes
+      orderAcceptance
+      orderStatus
+      packageDimensions {
+        boxCount
+        height
+        length
+        measurementUnit
+        unit
+        weight
+        width
+      }
+      paymentId
+      paymentMethod
+      pickupAddress {
+        addressLine1
+        addressLine2
+        city
+        country
+        latitude
+        longitude
+        phone
+        pincode
+        state
+      }
+      pickupDate
+      poType
+      remarks
+      rfqType
+      seller {
+        businessName
+        email
+        phone
+      }
+      sellerId
+      sellerPo {
+        date
+        poId
+        quoteId
+        rfqId
+      }
+      shipmentDetails {
+        carrierCode
+        carrierId
+        chargeEvent
+        createdAt
+        displayScheme
+        insuranceCost {
+          amount
+          currency
+        }
+        isInternational
+        isReturnLabel
+        labelDownload {
+          href
+          pdf
+          png
+          zpl
+        }
+        labelFormat
+        labelId
+        labelLayout
+        packages {
+          packageCode
+          packageId
+          sequence
+          trackingNumber
+          weight {
+            unit
+            value
+          }
+        }
+        trackingLink
+        trackingNumber
+      }
+      subTotal
+      taxTotal
+      total
+      transportedBy
+      updatedAt
+      nftLink
+      ppd {
+        address {
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
+          pincode
+          state
+        }
+        email
+        phone
+        registeredBusinessName
+      }
+      ppdId
+      integrityTracker
+      driverData {
+        firstName
+        lastName
+        email
+        phone
+        dateofBirth
+        experience
+        licenseNumber
+        license
+        profilePhoto
+        addressLine1
+        addressLine2
+        country
+        state
+        city
+        vehicleType
+        password
+        id
+        type
+        status
+        createdAt
+        updatedAt
+        ppdUser
+        assignedVehicleNumber
+        disableReason
+        disableDescription
+      }
+      vehicleData {
+        id
+        vehicleType
+        vehicleNumber
+        assignedDriverId
+        discontinueReason
+        discontinueDescription
+        ppdUser
+      }
+      nftDetails {
+        nftHolder
+      }
+      childOrder {
+        currency
         changeLog {
           message
           timestamp
           userId
         }
-        code
-        createdAt
-        currency
-        currentLocationStatus
         deliveryAddress {
           addressLine1
           addressLine2
@@ -258,24 +434,7 @@ export const GET_ORDER_DETAIL = gql`
         }
         deliveryDate
         deliveryTotal
-        item {
-          id
-          farmId
-          image
-          extraImage {
-            url
-            desc
-            name
-            type
-          }
-          name
-          price
-          quantity
-          unit
-          weight
-        }
-        notes
-        orderAcceptance
+        createdAt
         orderStatus
         packageDimensions {
           boxCount
@@ -301,7 +460,7 @@ export const GET_ORDER_DETAIL = gql`
         }
         pickupDate
         poType
-        remarks
+        cancelledBy
         rfqType
         seller {
           address {
@@ -325,103 +484,48 @@ export const GET_ORDER_DETAIL = gql`
           quoteId
           rfqId
         }
-        shipmentDetails {
-          carrierCode
-          carrierId
-          chargeEvent
-          createdAt
-          displayScheme
-          insuranceCost {
-            amount
-            currency
-          }
-          isInternational
-          isReturnLabel
-          labelDownload {
-            href
-            pdf
-            png
-            zpl
-          }
-          labelFormat
-          labelId
-          labelLayout
-          packages {
-            packageCode
-            packageId
-            sequence
-            trackingNumber
-            weight {
-              unit
-              value
-            }
-          }
-        }
-        subTotal
-        taxTotal
-        total
-        transportedBy
-        updatedAt
-        nftLink
-        ppd {
-          address {
-            addressLine1
-            addressLine2
-            city
-            country
-            latitude
-            longitude
-            pincode
-            state
-          }
-          email
-          phone
-          registeredBusinessName
-        }
-        ppdId
-        integrityTracker
-        driverData {
-          firstName
-          lastName
-          email
-          phone
-          dateofBirth
-          experience
-          licenseNumber
-          license
-          profilePhoto
-          addressLine1
-          addressLine2
-          country
+      }
+      farmData {
+        farmNumber
+        farmName
+        location {
+          latitude
+          longitude
+          zipCode
           state
+          country
           city
-          vehicleType
-          password
-          id
-          type
-          status
-          createdAt
-          updatedAt
-          ppdUser
-          assignedVehicleNumber
-          disableReason
-          disableDescription
-        }
-        vehicleData {
-          id
-          vehicleType
-          vehicleNumber
-          assignedDriverId
-          discontinueReason
-          discontinueDescription
-          ppdUser
+          addressLine2
+          addressLine1
         }
       }
-      success
-      message
+      productData {
+        productName
+        attributes {
+          brand
+          cultivationType
+          expiryDate
+          manufacturerDate
+          packing
+          placeOfOrigin
+          productType
+          shelfLife
+          sku
+          storageTypeId
+          variety
+          hsnCode
+          value
+          customAttributes
+        }
+      }
+      subcategoryName
+      categoryName
     }
+    success
+    message
   }
-`;
+}`;
+
 export const GENERATE_RQ_CODE_SELLER = gql`
   mutation GenerateQRData($poId: String!) {
     generateQRData(poId: $poId) {
@@ -454,3 +558,46 @@ query OrderStatusCheck($orderId: String!, $orderStatus: OrderStatus!) {
   }
 }
 `
+// api to get track order details
+export const GET_TRACK_ORDER_DETAILS=gql`query getOrderTracking($orderId: String!) {
+  getOrderTracking(orderId: $orderId) {
+    data {
+      estimatedDeliveryDate
+      changeLog {
+        userId
+        message
+        timestamp
+        orderStatus
+      }
+      liveLocation {
+        lat
+        lan
+        timeStamp
+      }
+      liveTemperature {
+        temp
+        timeStamp
+      }
+      alertCount
+      maxTemp
+      minTemp
+      isPPD
+      integrityTracker
+      farmLocation {
+        lat
+        lan
+        addressLine1
+        addressLine2
+        city
+        country
+        latitude
+        longitude
+        state
+        zipCode
+      }
+      orderStatus
+    }
+    message
+    success
+  }
+}`

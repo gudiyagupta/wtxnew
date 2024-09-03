@@ -2,32 +2,41 @@ import Link from 'next/link';
 import SellerController from './SellerController';
 import { useState, useEffect } from 'react';
 import AuthControl from '../auth-control/auth-control';
+import { usePathname } from 'next/navigation';
 
 function Header() {
-  const [loggedIn, setLoggedIn] = useState(false);
+  const [loggedIn, setLoggedIn] = useState<string | null>(null);
+  const pathname = usePathname();
+
+  // Function to check if user is logged in
+  const checkLoginStatus = () => {
+    if (typeof window !== 'undefined') {
+      const token = window.localStorage.getItem('accessToken');
+      console.log('Token from localStorage:', token); // Debugging log
+      setLoggedIn(token);
+    }
+  };
 
   useEffect(() => {
-    // getCurrentUser()
-    checkAuth();
-  }, []);
+    console.log('Component mounted or pathname changed'); // Debugging log
 
-  async function checkAuth() {
-    try {
+    // Check login status when component mounts or pathname changes
+    checkLoginStatus();
+
+    // Listener for storage changes
+    const handleStorageChange = () => {
       const token = window.localStorage.getItem('accessToken');
-      // console.log("token", token);
-      if (token) setLoggedIn(true);
+      console.log('Token from localStorage on storage change:', token); // Debugging log
+      setLoggedIn(token);
+    };
 
-      // else{
-      //   window.location.href = "/login"
-      // }
-    } catch (error) {
-      console.log(error);
-    }
-  }
+    window.addEventListener('storage', handleStorageChange);
 
-  // console.log("token", loggedIn);
-
-
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, [pathname]);
+  
   return (
     <div>
       <div className="border-bottom">
@@ -49,7 +58,7 @@ function Header() {
                 </div>
               </div>
               <div className="col-xl-4 col-lg-4 col-6 d-flex align-items-center justify-content-end">
-                {!loggedIn ? <AuthControl /> : <SellerController />}
+                {loggedIn ? <SellerController /> : <AuthControl />}
                 {/* <div className="btn-hover-box me-4">
                   <div className="btn-hover-box-dropdown p-5">
                     <span className='text-center'><h5>Welcome to WorldTradeX</h5></span>

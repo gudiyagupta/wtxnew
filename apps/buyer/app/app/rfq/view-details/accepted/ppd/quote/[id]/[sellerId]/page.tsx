@@ -28,6 +28,8 @@ import {
 import BankListModal from '../../../../../../../../../components/modal/select-bank';
 import 'react-datepicker/dist/react-datepicker.css';
 import MovingCard from 'apps/buyer/app/(todo)/nft-minting/page';
+import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
+import ViewFullScreen from 'apps/buyer/components/view-full-screen';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -36,6 +38,7 @@ export default function Id({ params }: Props) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
+  const [Fullscreenopen, setFullscreenopen] = useState<boolean>(false);
   const [requestOpen, setRequestOpen] = useState(false);
   const [acceptOpen, setAcceptOpen] = useState(false);
   const [bankListOpen, setBankListOpen] = useState(false);
@@ -388,7 +391,8 @@ export default function Id({ params }: Props) {
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
-                            ${Rfq_Ppd_Quote_Detail?.overallPrice}
+                          {formatDecimalPrice(Rfq_Ppd_Quote_Detail?.overallPrice )||'N/A'}
+                           
                           </p>
                         </div>
                       </div>
@@ -400,7 +404,7 @@ export default function Id({ params }: Props) {
           </div>
           <Formik
             initialValues={{
-              overall_invoice_amount: QuoteDetail?.overallPrice || 'N/A',
+              overall_invoice_amount:formatDecimalPrice(QuoteDetail?.overallPrice  )||'N/A', 
 
               details: QuoteDetail?.additionalNotes || 'N/A',
             }}
@@ -417,7 +421,7 @@ export default function Id({ params }: Props) {
             }) => (
               <>
                 <form onSubmit={handleSubmit} className="p-2">
-                  <div className="mb-3 mt-3">
+                  {/* <div className="mb-3 mt-3">
                     <label htmlFor="textarea-input" className="form-big-label">
                       Packaging Requirements and Additional Notes
                     </label>
@@ -426,7 +430,39 @@ export default function Id({ params }: Props) {
                         parse(Rfq_Ppd_Quote_Detail?.additionalNotes)) ||
                         'N/A'}
                     </p>
+                  </div> */}
+                     <div className=" mt-5">
+                <div className="row align-items-center">
+                  <div className="col-md-12 col-xs-12">
+                    <div className="d-flex justify-content-between align-items-center mb-0 fw-bold text-dark">
+                      Packaging Requirements and additional notes
+                      <button
+                        className="btn-order-history viewFullScreen-btn-1 btn-sm fs-6 text-end mt-2 mb-4"
+                        onClick={() => setFullscreenopen(true)}
+                        disabled={
+                          Rfq_Ppd_Quote_Detail?.additionalNotes
+                            ?.length < 300
+                        }
+                      >
+                        View on Full Screen
+                      </button>
+                    </div>
+                    <div className="note-parse-html">
+                      {(Rfq_Ppd_Quote_Detail?.additionalNotes&&
+                        parse(Rfq_Ppd_Quote_Detail?.additionalNotes)) ||
+                        'N/A'}
+                    </div>
                   </div>
+                  {/* <div className="col-md-3 col-xs-12 text-md-end text-sm-unset">
+                   
+                  </div> */}
+                </div>
+                {/* <div className="row">
+                  <div className="col-12">
+                    <p>{Rfq_Ppd_Quote_Detail?.quote?.additionalNotes}</p>
+                  </div>
+                </div> */}
+              </div>
                   <div className="container max-width-none">
                     <div className="row">
                       <div className="col-lg-5">
@@ -621,7 +657,7 @@ export default function Id({ params }: Props) {
                                     disabled
                                   >
                                     <option value={item.unit}>
-                                      {item.unit || 'N/A'}
+                                      {item.unit?.toUpperCase() || 'N/A'}
                                     </option>
                                   </select>
                                   <img
@@ -660,7 +696,7 @@ export default function Id({ params }: Props) {
                                     disabled
                                   >
                                     <option value={item.measurementUnit}>
-                                      {item.measurementUnit || 'N/A'}
+                                      {item.measurementUnit?.toUpperCase() || 'N/A'}
                                     </option>
                                   </select>
                                   <img
@@ -778,6 +814,7 @@ export default function Id({ params }: Props) {
               }}
               type="reject"
               rfqType="Invited"
+                quoteType="ppd"
               rfqId={QuoteId}
               onClose={() => setOpen(false)}
               onOpen={() => {
@@ -796,6 +833,13 @@ export default function Id({ params }: Props) {
               onClose={() => setRequestOpen(false)}
             />
           )}
+           {Fullscreenopen && (
+        <ViewFullScreen
+          onClose={() => setFullscreenopen(false)}
+          content={Rfq_Ppd_Quote_Detail?.additionalNotes}
+          isParse
+        />
+      )}
           {acceptOpen && (
             <ConfirmationModal
               title="Accept Confirmation"

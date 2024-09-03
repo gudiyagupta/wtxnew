@@ -67,9 +67,20 @@ const VehicleDetails = (props: any) => {
   });
   const [discontinueVehicle] = useMutation(DISCONTINUE_VEHICLE_MUTATION, {
     errorPolicy: 'all',
-    onCompleted: () => {
+    onCompleted: (data) => {
+      if(data?.discontinueVehicleById?.success){
       toast.success('Updated vehicle status succesfully');
       window.location.href="/app/vehicles"
+      }else{
+        setModalState({
+          open: false,
+          title: '',
+          msg: '',
+          type: '',
+        })
+        toast.error(data?.discontinueVehicleById?.message);
+      }
+     
     },
   });
   const apiData = vehicleData?.getVehicleDetailById?.data;
@@ -134,6 +145,7 @@ const VehicleDetails = (props: any) => {
         },
       ],
       features: [],
+      isCurrent: item?.assignedVehicleId === id
     };
     newArray.push(newItem);
   });
@@ -150,7 +162,7 @@ const VehicleDetails = (props: any) => {
     router.push(`app/add-new-vehicle?id=${id}`)
   }
   const handleDiscontinue=()=>{
-    discontinueVehicle({variables:{input:{id:id,status: apiData?.status === 'Active' ? 'InActive' : 'Active'}}})
+    discontinueVehicle({variables:{input:{id:id,status: apiData?.status === 'InActive' ? 'Active' : 'InActive'}}})
   }
   return (
     <div className="table-tabs rounded rf-det-container">
@@ -172,14 +184,14 @@ const VehicleDetails = (props: any) => {
             <button
               onClick={() => setModalState({
                 open: true,
-                title: apiData?.status === 'Active' ? 'Discontinue Vehicle' : 'Continue Vehicle',
-                msg: `Are you sure you want to ${apiData?.status === 'Active' ? 'discontinue' : 'continue'} this vehicle?`,
-                type: apiData?.status === 'Active' ? 'discontinue' : 'continue',
+                title: apiData?.status === 'InActive' ? 'Continue Vehicle' : 'Discontinue Vehicle',
+                msg: `Are you sure you want to ${apiData?.status === 'InActive' ? 'continue' : 'discontinue'} this vehicle?`,
+                type: apiData?.status === 'InActive' ? 'continue' : 'discontinue',
               })}
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
             >
-             {apiData?.status === 'Active' ? 'Discontinue' : 'Continue'} 
+             {apiData?.status === 'InActive' ? 'Continue' : 'Discontinue'} 
             </button>
             <button className="btn-internal-1" onClick={handleEdit}style={{ marginRight: '10px' }}>
               Edit
@@ -189,20 +201,24 @@ const VehicleDetails = (props: any) => {
       </div>
       <div className="mt-5">
         <div className="">
-          <div className="h-100 mb-7 image-container1 d-flex rfq-details2">
+          <div className="h-100 mb-7 image-container1 d-flex rfq-details2" style={{content:'inline-size',...(apiData?.vehicleImages?.length > 6 ?{ overflowX: 'scroll'} : {})}}>
+          {
+          apiData?.vehicleImages?.map((item: any) => 
             <img
               onError={({ currentTarget }) => {
                 currentTarget.onerror = null; // prevents looping
                 currentTarget.src =
+                item?.url ||
                   'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
               }}
               src={
-                apiData?.vehicleImages.map((item: any) => item?.url) ||
+                item?.url || 
                 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
               }
               className="p-image1 object-fit-cover"
               alt="product"
             />
+)}
           </div>
           {assignOpen && <AssignDriver onClose={() => setAssignOpen(false)} />}
           {modalState.open && <DiscontinueVehicle   title={modalState.title}
@@ -254,10 +270,10 @@ const VehicleDetails = (props: any) => {
           {options[1]?.status && (
             <>
               <div>
-                <div className="container">
+                <div className="">
                   {newArray?.length > 0 ? (
                     <Spinner show={driverLoading}>
-                      {newArray?.map((item: any, index: number) => (
+                      {newArray?.sort((a:any,b:any)=> b.isCurrent  - a.isCurrent)?.map((item: any, index: number) => (
                         <RFQCard
                           data={item}
                           key={index}
@@ -268,6 +284,8 @@ const VehicleDetails = (props: any) => {
                           onView={() =>
                             router.push(`/app/rfq-details/applied/${item.id}`)
                           }
+                          vehicleId={id}
+                          isCurrent={item?.isCurrent}
                         />
                       ))}
                     </Spinner>

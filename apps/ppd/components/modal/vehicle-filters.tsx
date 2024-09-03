@@ -26,9 +26,9 @@ const Filters = (props: any) => {
   const handleReset = (resetForm: () => void) => {
     resetForm(); // Reset the form using Formik's resetForm function
     props.setVehicleData({
-      sort: null,
-      vehicleType: null,
-      vehicleStatus: null,
+    sort: 'NEW_TO_OLD',
+    vehicleType: null,
+    vehicleStatus: ["FREE",'ASSIGNED'],
     });
   };
 
@@ -82,11 +82,11 @@ const Filters = (props: any) => {
               <div className="container mb-5">
                 <Formik
                   initialValues={{
-                    sortBy: null,
-                    vehicleTypes: null,
-                    vehicleStatus: null,
+                    sortBy: props.vehicleData.sort || 'NEW_TO_OLD',
+                    vehicleTypes: props.vehicleData.vehicleType || null,
+                    vehicleStatus: props.vehicleData.vehicleStatus || ["FREE",'ASSIGNED'],
                   }}
-                  validationSchema={validationSchema}
+                  // validationSchema={validationSchema}
                   onSubmit={(values, { resetForm }) => {
                     // Handle form submission
                     const data = {

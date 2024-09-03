@@ -141,12 +141,16 @@ export const GET__INVITED_RFQ_LIST = gql`
 export const GET_ONGOING_RFQ_LIST = gql`
 query GetOngoingDiscussionRFQList($sellerId: ID!, $filter: RFQFilter) {
   getOngoingDiscussionRFQList(sellerId: $sellerId, filter: $filter) {
-    success
-    message
     data {
+      additionalNotes
       categoryName
       currentBids
-      additionalNotes
+      attachments {
+        id
+        name
+        type
+        url
+      }
       buyerData {
         address {
           address_line1
@@ -162,23 +166,17 @@ query GetOngoingDiscussionRFQList($sellerId: ID!, $filter: RFQFilter) {
           state
           state_code
         }
-        image
         businessName
         businessType
         createdAt
         fullName
+        image
         name
         onboardedStatus
         phone
         registeredEmail
         updatedAt
         userStatus
-      }
-      attachments {
-        id
-        name
-        type
-        url
       }
       buyerId
       buyerName
@@ -207,7 +205,21 @@ query GetOngoingDiscussionRFQList($sellerId: ID!, $filter: RFQFilter) {
       unit
       updatedAt
       updateType
+      farmLocation {
+        lat
+        lan
+        addressLine1
+        addressLine2
+        city
+        country
+        latitude
+        longitude
+        state
+        zipCode
+      }     
     }
+    message
+    success
   }
 }
 `;
@@ -359,11 +371,13 @@ query GetRejectedRFQList($sellerId: ID!, $filter: FilterRFQInput!) {
       buyerId
       buyerName
       overallPrice
-      stage
       expiryDate
       reason
       quoteId
       updatedAt
+      estimateTime
+      stage
+      createdAt
     }
   }
 }
@@ -375,6 +389,10 @@ query getProductByQuoteID($rfqId: ID!, $status: Status) {
     data {
       subCategoryName
       subCategoryId
+       changeRequest {
+        message
+        read
+      }
       productQuotePrice
       productId
       pickUpAddress {

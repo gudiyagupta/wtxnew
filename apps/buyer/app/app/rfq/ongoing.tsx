@@ -9,6 +9,7 @@ import toast from 'react-hot-toast';
 import RFQCard from '../../../components/cards/rfq-card-1';
 import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries/index';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
+import { formatDecimalPrice } from './accepted-action-needed';
 
 const OngoingRFQ = (props: any) => {
   const router = useRouter();
@@ -66,9 +67,8 @@ const OngoingRFQ = (props: any) => {
                     },
                     {
                       key: 'Amount: ',
-                      value: Math.round(
-                        item?.productUnitPrice * item?.quantity
-                      ),
+                      value:     formatDecimalPrice(item?.productUnitPrice * item?.quantity),
+                    
                       index: 0,
                     },
                     {
@@ -188,9 +188,10 @@ const OngoingRFQ = (props: any) => {
                     },
                     {
                       key: 'Amount: ',
-                      value: Math.round(
-                        item?.productUnitPrice * item?.quantity
-                      ),
+                      value:formatDecimalPrice(item?.productUnitPrice * item?.quantity),
+                   
+                    
+                     
                       index: 0,
                     },
                     {

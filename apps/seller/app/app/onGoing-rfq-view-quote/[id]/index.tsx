@@ -3,10 +3,9 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
-import moment from 'moment';
 import { Formik } from 'formik';
 // import article from '../../../../assets/article.png';
 // import galleryBlack from '../../../../assets/galleryBlack.png';
@@ -20,17 +19,13 @@ import {
   GET_ONGOING_RFQ_LIST,
   RFQ_BY_QUOTE_ID,
 } from '../../../../graphql/queries/rfq';
-import {
-  GET_PRODUCTS,
-  GET_PRODUCT_CATEGORY,
-  GET_PRODUCT_DETAILS,
-  GET_PRODUCT_SUB_CATEGORIES,
-} from '../../../../graphql/queries/product';
+import { GET_PRODUCTS } from '../../../../graphql/queries/product';
 import {
   ONGOING_RFQ_SEND_QUOTE_FORM,
   ONGOING_RFQ_UPDATE,
 } from '../../../../graphql/mutation/rfq';
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
+import { formatDate } from 'apps/seller/utils/functions';
 // import { handleDownload } from '../../../../../seller/utils/functions';
 
 interface RfqProps {
@@ -93,6 +88,7 @@ interface businessAddressProps {
 
 const OngoingRfqSumbitQuote = (props: any) => {
   const { id } = useParams();
+  const ref: any = useRef(null);
   const [sendForm] = useMutation(ONGOING_RFQ_SEND_QUOTE_FORM);
   const [updateForm] = useMutation(ONGOING_RFQ_UPDATE);
   const [error, setError] = useState('');
@@ -128,10 +124,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
   const [productId, setProductId] = useState('');
   const [selectedProduct, setSelectedProduct] = useState('');
   const [selectedProductId, setSelectedProductId] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState('');
   const [selectedSubCategoryId, setSelectedSubCategoryId] = useState('');
-  const [selectedSubCategory, setSelectedSubCategory] = useState('');
   const [productList, setProductList] = useState<any>();
   const [selectedIndex, setSelectedIndex] = useState(0);
 
@@ -140,26 +134,10 @@ const OngoingRfqSumbitQuote = (props: any) => {
     variables: {
       sellerId: currentSeller,
     },
-    skip: !currentSeller
+    skip: !currentSeller,
   });
 
   const productListData = data?.getProductsBySellerId?.data;
-
-  const { data: categoryData } = useQuery(GET_PRODUCT_CATEGORY, {
-    variables: {
-      sellerId: currentSeller,
-      productId: productId,
-    },
-    skip: !currentSeller
-  });
-
-  const { data: subCategoryData } = useQuery(GET_PRODUCT_SUB_CATEGORIES, {
-    variables: {
-      sellerId: currentSeller,
-      productId: productId,
-    },
-    skip: !currentSeller
-  });
 
   useEffect(() => {
     if (productListData) {
@@ -230,7 +208,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
     variables: {
       sellerId: currentSeller,
     },
-    skip: !currentSeller
+    skip: !currentSeller,
   });
 
   useEffect(() => {
@@ -299,7 +277,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
         boxCount: parseFloat(obj.numberOfBoxes),
       }));
       const input: any = {
-        subCategoryId: formData?.subCategory,
+        categoryId: selectedCategoryId,
+        subCategoryId: selectedSubCategoryId,
         productQuotePrice: parseFloat(formData.productQuotePrice),
         productId: formData.product,
         pickUpAddress: {
@@ -314,7 +293,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
         overallPrice: parseFloat(formData.estimatedInvoiceAmount),
         furtherNegotiationPossible:
           formData.furtherNegotiationPossible === 'Yes' ? true : false,
-        categoryId: formData?.category,
         estimateTime: [parseInt(formData.estimatedPreparationTime)],
         additionalNotes: formData.additionalNotes,
         HSNCode: formData?.hsnCode,
@@ -372,6 +350,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
         rfqId: id,
         status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
       },
+      skip: !id || !rfqStatus,
     }
   );
 
@@ -397,23 +376,11 @@ const OngoingRfqSumbitQuote = (props: any) => {
         product: productSelected.id,
       }));
 
-      // select category
-      const selectCategoryItem = categoryData?.listProductCategories?.data.find(
-        (item: any) =>
-          item.id === productInfo.getProductByQuoteID.data.categoryId
+      // set id of cateogory, sub category
+      setSelectedCategoryId(productInfo.getProductByQuoteID.data.categoryId);
+      setSelectedSubCategoryId(
+        productInfo.getProductByQuoteID.data.subCategoryId
       );
-
-      setSelectedCategory(selectCategoryItem?.name);
-      setSelectedCategoryId(selectCategoryItem?.id);
-
-      // select sub category
-      const matchedSubCategory =
-        subCategoryData?.listProductSubCategories?.data.find(
-          (item: any) =>
-            item.id === productInfo.getProductByQuoteID.data.subCategoryId
-        );
-      setSelectedSubCategory(matchedSubCategory?.name);
-      setSelectedSubCategoryId(matchedSubCategory?.id);
     }
   }, [productInfo, data?.getProductsBySellerId?.data]);
 
@@ -425,10 +392,10 @@ const OngoingRfqSumbitQuote = (props: any) => {
         setFormData({
           ...formData,
           product: res?.productId,
-          category: res?.categoryId,
-          subCategory: res?.subCategoryId,
-          productQuotePrice: res?.productQuotePrice,
-          estimatedInvoiceAmount: res?.overallPrice,
+          category: res?.categoryName,
+          subCategory: res?.subCategoryName,
+          productQuotePrice: parseFloat(res?.productQuotePrice).toFixed(2),
+          estimatedInvoiceAmount: parseFloat(res?.overallPrice).toFixed(2),
           addressLine1: res?.pickUpAddress?.addressLine1,
           addressLine2: res?.pickUpAddress?.addressLine2,
           country: res?.pickUpAddress?.country,
@@ -468,6 +435,20 @@ const OngoingRfqSumbitQuote = (props: any) => {
     }
   };
 
+  // function to handle update quote on change request
+  const handleIsUpdating = async () => {
+    // scroll & focus on first editable input
+    if (isUpdating === false)
+      await ref?.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+    setIsUpdating(!isUpdating);
+    setTimeout(() => {
+      ref?.current?.focus();
+    }, 200);
+  };
+
   useEffect(() => {
     if (productListData?.length > 0 && selectedProductId) {
       const index = productListData.findIndex(
@@ -477,28 +458,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
       setSelectedIndex(index !== -1 ? index : 0);
     }
   }, [selectedProductId]);
-
-  const { data: productDetailData, loading: productInfoLoading } = useQuery(
-    GET_PRODUCT_DETAILS,
-    {
-      variables: {
-        sellerId: currentSeller,
-        productId: productId,
-      },
-      skip: !currentSeller
-    }
-  );
-
-  useEffect(() => {
-    if (productDetailData) {
-      setSelectedCategory(
-        productDetailData?.getProductDetailsById?.data?.productCategoryName
-      );
-      setSelectedSubCategory(
-        productDetailData?.getProductDetailsById?.data?.productSubCategoryId
-      );
-    }
-  }, [productDetailData]);
 
   return (
     <section className="">
@@ -521,26 +480,30 @@ const OngoingRfqSumbitQuote = (props: any) => {
                           Ongoing RFQ
                         </h5>
                       </div>
-                      <button
-                        className="btn btn-submit mb-1"
-                        disabled={loading}
-                        type="submit"
-                        onClick={() => setIsUpdating(!isUpdating)}
-                        // onClick={(e) => onSubmit(e, 'update')}
-                      >
-                        {!loading ? (
-                          'Update Quote'
-                        ) : (
-                          <>
-                            <span
-                              className="spinner-border spinner-border-sm loader-btn"
-                              role="status"
-                              aria-hidden="true"
-                            ></span>
-                            <span className="sr-only">Loading...</span>
-                          </>
+                      {productInfo?.getProductByQuoteID?.data?.changeRequest
+                        ?.length > 0 &&
+                        productInfo?.getProductByQuoteID?.data
+                          ?.furtherNegotiationPossible && (
+                          <button
+                            className="btn btn-submit mb-1"
+                            disabled={loading}
+                            type="submit"
+                            onClick={handleIsUpdating}
+                          >
+                            {!loading ? (
+                              'Update Quote'
+                            ) : (
+                              <>
+                                <span
+                                  className="spinner-border spinner-border-sm loader-btn"
+                                  role="status"
+                                  aria-hidden="true"
+                                ></span>
+                                <span className="sr-only">Loading...</span>
+                              </>
+                            )}
+                          </button>
                         )}
-                      </button>
                     </div>
                   </div>
                   <div className="row mb-3">
@@ -554,7 +517,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               <p className="tit-8"> RFQ ID</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">{rfqDetails?.id}</p>
+                              <p className="tit-2-a">#{rfqDetails?.id}</p>
                             </div>
                           </div>
                           {rfqStatus !== 'Open' && (
@@ -566,7 +529,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 <div className="col-md-6 col-6">
                                   <p className="tit-2-a">
                                     {rfqDetails?.quoteId
-                                      ? rfqDetails?.quoteId
+                                      ? `#${rfqDetails?.quoteId}`
                                       : 'N/A'}
                                   </p>
                                 </div>
@@ -575,13 +538,11 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 <div className="col-md-6 col-6">
                                   <p className="tit-8">Quote Sent On</p>
                                 </div>
-                                {/* static data */}
+
                                 <div className="col-md-6 col-6">
                                   <p className="tit-2-a">
                                     {rfqDetails?.updatedAt
-                                      ? moment(rfqDetails?.updatedAt).format(
-                                          'MM/DD/YYYY HH:mm:ss'
-                                        )
+                                      ? formatDate(rfqDetails?.updatedAt)
                                       : 'N/A'}
                                   </p>
                                 </div>
@@ -639,9 +600,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 <div className="col-md-6 col-6">
                                   <p className="tit-2-a">
                                     {' '}
-                                    {moment(rfqDetails?.createdAt).format(
-                                      'MM/DD/YYYY HH:mm:ss'
-                                    )}
+                                    {formatDate(rfqDetails?.createdAt)}
                                   </p>
                                 </div>
                               </div>
@@ -687,9 +646,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               <div className="col-md-6 col-6">
                                 <p className="tit-2-a">
                                   {' '}
-                                  {moment(rfqDetails?.createdAt).format(
-                                    'MM/DD/YYYY HH:mm:ss'
-                                  )}
+                                  {formatDate(rfqDetails?.createdAt)}
                                 </p>
                               </div>
                             </div>
@@ -700,7 +657,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 <p className="tit-8">Qty for Quote</p>
                               </div>
                               <div className="col-md-6 col-6">
-                                <p className="tit-11">
+                                <p className="tit-2-a">
                                   {rfqDetails?.quantity
                                     ? `${rfqDetails?.quantity} ${rfqDetails?.unit}`
                                     : 'N/A'}
@@ -715,15 +672,15 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 <div className="col-md-6 col-6">
                                   <p className="tit-8">Estimated Price</p>
                                 </div>
-                                {/* static data */}
+
                                 <div className="col-md-6 col-6">
-                                  <p className="tit-11">
+                                  <p className="tit-2-a">
                                     {rfqDetails?.productUnitPrice &&
                                     rfqDetails?.quantity
-                                      ? `$ ${
+                                      ? `$${(
                                           rfqDetails?.productUnitPrice *
                                           rfqDetails?.quantity
-                                        }`
+                                        ).toFixed(2)}`
                                       : 'N/A'}
                                   </p>
                                 </div>
@@ -905,9 +862,10 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                     <p className="tit-2-a">
                                       {' '}
                                       {businessDetails?.createdAt
-                                        ? moment(
-                                            businessDetails?.createdAt
-                                          ).format('YYYY')
+                                        ? formatDate(
+                                            businessDetails?.createdAt,
+                                            'YYYY'
+                                          )
                                         : 'N/A'}
                                     </p>
                                   </div>
@@ -1014,7 +972,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                           id="category"
                                           className="form-control custom-input"
                                           name="category"
-                                          value={selectedCategory}
+                                          value={formData?.category}
                                           disabled
                                         />
                                         {errors.category &&
@@ -1036,7 +994,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                           id="subCategory"
                                           className="form-control custom-input"
                                           name="subCategory"
-                                          value={selectedSubCategory}
+                                          value={formData?.subCategory}
                                           // disabled={
                                           //   selectedSubCategory ? true : false
                                           // }
@@ -1058,6 +1016,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                       Product Quote Price ($)
                                     </label>
                                     <input
+                                      ref={ref}
                                       type="number"
                                       id="productQuotePrice"
                                       className="form-control custom-input"
@@ -1070,6 +1029,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                         }));
                                       }}
                                       disabled={!isUpdating}
+                                      onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.productQuotePrice &&
                                       touched.productQuotePrice && (
@@ -1098,6 +1058,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                         }));
                                       }}
                                       disabled={!isUpdating}
+                                      onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.estimatedInvoiceAmount &&
                                       touched.estimatedInvoiceAmount && (
@@ -1128,6 +1089,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                       disabled={!isUpdating}
                                       min={1}
                                       step={1}
+                                      onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.estimatedPreparationTime &&
                                       touched.estimatedPreparationTime && (
@@ -1260,6 +1222,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                         }));
                                       }}
                                       disabled={!isUpdating}
+                                      onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.zipCode && touched.zipCode && (
                                       <p className="text-danger">
@@ -1311,6 +1274,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                     )
                                                   }
                                                   disabled={!isUpdating}
+                                                  onWheel={(e) => e.currentTarget.blur()}
                                                 />
                                               </div>
                                               <div className="d-flex align-items-center input-group me-1">
@@ -1336,6 +1300,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                     )
                                                   }
                                                   disabled={!isUpdating}
+                                                  onWheel={(e) => e.currentTarget.blur()}
                                                 />
                                               </div>
                                               <div className="d-flex align-items-center input-group me-1">
@@ -1361,6 +1326,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                     )
                                                   }
                                                   disabled={!isUpdating}
+                                                  onWheel={(e) => e.currentTarget.blur()}
                                                 />
                                               </div>
                                               <select
@@ -1435,6 +1401,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                     )
                                                   }
                                                   disabled={!isUpdating}
+                                                  onWheel={(e) => e.currentTarget.blur()}
                                                 />
                                                 <select
                                                   className="input-group-text dropdown_small_screen"
@@ -1503,6 +1470,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                   )
                                                 }
                                                 disabled={!isUpdating}
+                                                onWheel={(e) => e.currentTarget.blur()}
                                               />
                                             </div>
                                           </div>
@@ -1535,8 +1503,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                               }
                                               className={
                                                 isUpdating
-                                                  ? 'cursor-pointer'
-                                                  : 'cursor_default'
+                                                  ? 'd-block'
+                                                  : 'd-none'
                                               }
                                             />
                                           </div>
@@ -1545,9 +1513,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                     ))}
                                     <div
                                       className={`col-3 d-flex my-4 tit-11 package_container ${
-                                        !isUpdating
-                                          ? 'cursor_default'
-                                          : 'cursor-pointer'
+                                        !isUpdating ? 'd-none' : 'd-block'
                                       }`}
                                       onClick={
                                         isUpdating
@@ -1639,7 +1605,11 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                   )}
                               </div>
                             </div>
-                            <div className="row mt-8 mb-15 submit_quote_btn">
+                            <div
+                              className={`row mt-8 mb-15 submit_quote_btn ${
+                                isUpdating ? 'd-block' : 'd-none'
+                              }`}
+                            >
                               <div className="col-12 col-12 p-0">
                                 <button
                                   className="btn btn-submit"

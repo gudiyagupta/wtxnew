@@ -22,7 +22,19 @@ const RequestForQuotation = (props: any) => {
   const [count, setCount] = useState(totalItems);
   const [createInvitedRFQ] = useMutation(CREATE_INVITED_RFQ);
   const [loading, setLoading] = useState(false);
-
+  const [profileAddress,setrofileAddress]=useState<any>()
+  
+  const getProfile = () => {
+    const profile = window.localStorage.getItem('profile');
+    if (profile) {
+      const parsedData = JSON.parse(profile);
+      setrofileAddress(parsedData?.address);
+    }
+  };
+  useEffect(() => {
+    getProfile();
+    // requestPermission()
+  }, []);
   const { data } = useQuery(GET_PRODUCT, {
     variables: { getProductId: id },
   });
@@ -59,6 +71,10 @@ const RequestForQuotation = (props: any) => {
   };
 
   const handleRaiseRequest = async (values: any) => {
+    if(profileAddress===undefined|| profileAddress===null){
+      toast.error('Please add business address in your profile to proceed!');
+      return;
+    }
     if (Number(count) < product?.minQuantity) {
       toast.error('Please add quantity greater than minimum order quantity');
       return;
@@ -112,7 +128,6 @@ const RequestForQuotation = (props: any) => {
         enableReinitialize
         // validationSchema={addDriverValidation}
         onSubmit={(values) => {
-          console.log('values', values);
           handleRaiseRequest(values);
         }}
       >
@@ -202,6 +217,9 @@ const RequestForQuotation = (props: any) => {
                           }}
                           setCount={setCount}
                           ProductID={product?.id}
+                          minQuantity={product?.minQuantity }
+                          unitType={product?.unitType}
+                          readOnly={false}
                         />
                         <h6 className="d-flex ms-5 me-5 rfq-title3">
                           USD{' '}
@@ -272,8 +290,8 @@ const RequestForQuotation = (props: any) => {
                           your goods.
                         </p>
                         <p className="form-label-custom me-2">
-                          Note: Opting for integrity tracker may result
-                          in higher quotation amount
+                          Note: Opting for integrity tracker may result in
+                          higher quotation amount
                         </p>
                       </div>
                     </ToolTip>
@@ -332,12 +350,30 @@ const RequestForQuotation = (props: any) => {
                           type="number"
                           id="pickupDays"
                           name="pickupDays"
-                          min={0}
-                          required
+                          // min={0}
+                          // required
                           className="form-control"
                           placeholder=""
+                          // value={values.pickupDays}
+                          // onChange={handleChange}
                           value={values.pickupDays}
-                          onChange={handleChange}
+                          // min={0}
+                          // max={999}
+                          step={1}
+                          onChange={(e) => {
+                            if (e?.target?.value?.length <= 3) {
+                              setFieldValue(
+                                'pickupDays',
+                                Number(e.target.value)
+                              );
+                            }
+                          }}
+                          onKeyDown={(event) => {
+                            if (event.key == '.' || event.key === '-') {
+                              event.preventDefault();
+                            }
+                          }}
+                          onWheel={(e) => e.currentTarget.blur()}
                         />
                         {/* <span className="text-danger">
                   {errors && errors?.quantity}

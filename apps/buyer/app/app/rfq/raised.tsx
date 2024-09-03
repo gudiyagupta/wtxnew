@@ -11,6 +11,7 @@ import ConfirmationModal from '../../../components/modal/confirmation-modal';
 import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries';
 import CancelOpenRfq from '../../../components/modal/cancel-rfq-modal';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
+import { formatDecimalPrice } from './accepted-action-needed';
 
 const RaisedRFQ = (props: any) => {
   const router = useRouter();
@@ -70,9 +71,8 @@ const RaisedRFQ = (props: any) => {
                     },
                     {
                       key: 'Amount: ',
-                      value: Math.round(
-                        item?.productUnitPrice * item?.quantity
-                      ),
+                      value:
+                      formatDecimalPrice(item?.productUnitPrice * item?.quantity),
                       index: 0,
                     },
                     {
@@ -223,9 +223,9 @@ const RaisedRFQ = (props: any) => {
                     },
                     {
                       key: 'Amount: ',
-                      value: Math.round(
-                        item?.productUnitPrice * item?.quantity
-                      ),
+                      value:
+                      formatDecimalPrice(item?.productUnitPrice * item?.quantity),
+                    
                       index: 0,
                     },
                     {

@@ -33,7 +33,7 @@ const DriverList = (props: any) => {
       subtitle1: `${item?.firstName} ${item?.lastName}`,
       subtitle2: 'Driver Phone: ',
       subtitle2_value: `${item?.phone}`,
-      type: `${item?.assignedVehicleId ? 'Assigned' : 'Free'}`,
+      type: `${item?.assignedVehicleId?.length > 0 ? 'Assigned' : 'Free'}`,
       id: item?.id,
       image:
         item.profilePhoto !== null
@@ -48,7 +48,7 @@ const DriverList = (props: any) => {
       features: [
         {
           key: 'Added Date',
-          value: `${moment(item?.createdAt).format('DD/MM/YY')}`,
+          value: `${moment(item?.createdAt).format('DD/MM/YYYY')}`,
         },
       ],
     };

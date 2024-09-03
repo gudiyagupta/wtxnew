@@ -9,6 +9,15 @@ import toast from 'react-hot-toast';
 import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries';
 import RFQCard from '../../../components/cards/rfq-card-1';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
+export const formatDecimalPrice = (price: any) => {
+  // Check if the number is an integer
+  if (Number.isInteger(price)) {
+    return `$ ${price}`;
+  } else {
+    // Format the number to 2 decimal places
+    return `$ ${price?.toFixed(2)}`;
+  }
+};
 
 const AcceptedActionNeeded = (props: any) => {
   const [SellerAccepredData, setSellerAcceptedData] = useState([]);
@@ -74,13 +83,14 @@ const AcceptedActionNeeded = (props: any) => {
                     },
                     {
                       key: 'Overall Estimated Amount: ',
-                      value: `$ ${Math.round(item?.quote?.overallPrice)}`,
+                      value: formatDecimalPrice(item?.quote?.overallPrice),
+                      // `$ ${item?.quote?.overallPrice?.toFixed(2)}`
                       index: 1,
                     },
                   ],
 
               actions: [
-                !item?.ppdRFQId && {
+                (!item?.ppdRFQId && !item?.quote?.isLogisticAssign) && {
                   type: 'outlined',
                   name: 'Raise RFQ',
                   handler: () => {
@@ -161,7 +171,7 @@ const AcceptedActionNeeded = (props: any) => {
                   name: 'Seller PO Received',
                   type: 'basic',
                 },
-                item?.ppdRFQId
+                item?.ppdRFQId || item?.quote?.isLogisticAssign
                   ? ''
                   : {
                       name: 'Action Needed',
@@ -230,13 +240,14 @@ const AcceptedActionNeeded = (props: any) => {
                     },
                     {
                       key: 'Overall Estimated Amount: ',
-                      value: `$ ${Math.round(item?.quote?.overallPrice)}`,
+                      value: formatDecimalPrice(item?.quote?.overallPrice),
+
                       index: 1,
                     },
                   ],
 
               actions: [
-                !item?.ppdRFQId && {
+                (!item?.ppdRFQId && !item?.quote?.isLogisticAssign) && {
                   type: 'outlined',
                   name: 'Raise RFQ',
                   handler: () => {
@@ -304,7 +315,7 @@ const AcceptedActionNeeded = (props: any) => {
                   name: 'Seller PO Received',
                   type: 'basic',
                 },
-                item?.ppdRFQId
+                item?.ppdRFQId || item?.quote?.isLogisticAssign
                   ? ''
                   : {
                       name: 'Action Needed',

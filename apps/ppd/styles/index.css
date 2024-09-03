@@ -14,6 +14,9 @@
   font-size: 11px;
   color: #fff;
 }
+.z-auto{
+  z-index: auto !important;
+}
 .chat-fixed-height {
   height: calc(100vh - 155px) !important;
   overflow: auto;
@@ -892,10 +895,10 @@
 }
 
 .purchase-order-img {
-  background-color: #f4f4f4;
-  height: 120px;
-  width: 120px;
-  padding: 5px;
+  /* background-color: #f4f4f4; */
+  /* height: 120px; */
+  width: 220px;
+  /* padding: 5px; */
 }
 
 .max-width-none {
@@ -1552,7 +1555,7 @@
   color: #0f283e;
   font-size: 14px !important;
   font-weight: 400;
-  width: 80%;
+  width: 60%;
 }
 
 .header-main-1-b {
@@ -1567,8 +1570,8 @@
   width: 8px;
   border-radius: 50%;
   background: #2d9cdb;
-  margin-right: -18px;
-  margin-top: 3px;
+  margin-right: 10px;
+  /* margin-top: 3px; */
 }
 
 .see-all {
@@ -2276,7 +2279,9 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 .add-vehicle .react-datepicker-wrapper {
   width: 100%;
 }
-
+.navbar-vertical-nav .navbar-vertical{
+z-index:1 !important
+}
 .add-vehicle .react-datepicker__input-container {
   display: flex;
   align-items: center;
@@ -2745,6 +2750,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   line-height: 28px;
   margin-bottom: 20px;
 }
+
 .address_type_label {
   font-size: 14px;
   font-weight: 400;
@@ -3216,6 +3222,15 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 .w-6{
   width: 18px;
 }
+.w-370{
+  width: 370px;
+}
+.notification-active{
+  background-color: #CADDF8;
+}
+.w-85{
+  width: 85%;
+}
 .h-6{
   height: 18px;
 }
@@ -3227,4 +3242,64 @@ width: 150px;
 }
 .h-1{
   height: 0.25rem;
+}
+/* stepper classes */
+.blurred-background {
+  position: relative;
+  width: 700px;
+  height: 340px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(252, 250, 250, 0.5);
+  backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.blurred-background p {
+  font-size: 20px;
+  color: #333;
+  text-align: center;
+  margin: 0;
+}
+
+/* pagination */
+.custom-pagination {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  justify-content: center;
+}
+
+.custom-pagination > li {
+  margin: 0 8px;
+}
+
+.custom-pagination > li > a {
+  text-decoration: none;
+  color: #fff!important;
+  background-color: #183b59;
+  border-radius: 5px;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.custom-pagination > li > a:hover {
+  background-color: #183b59;
+  color: #ccc;
+}
+
+.custom-pagination > li.selected > a {
+  font-weight: bold;
+  background-color: #28a745;
+  color: #ccc;
+}
+
+.custom-pagination > li.disabled > a {
+  color: #ccc;
+  cursor: not-allowed;
+  background-color: #e9ecef;
 }

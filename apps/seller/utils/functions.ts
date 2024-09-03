@@ -1,14 +1,21 @@
+import { signOut } from 'firebase/auth';
 import { jwtDecode } from 'jwt-decode';
+import moment from 'moment';
+import { auth } from '../firebase';
 
 export const decodeJWTToken = (jwtToken: string) => {
   const decodedToken = jwtDecode(jwtToken);
   // console.log('🎈 decodedToken ', decodedToken);
-  return decodedToken
+  return decodedToken;
 };
 
 // function to remove empty key-value pairs
 export const removeEmptyKeys = (obj: any) => {
-  return Object.fromEntries(Object.entries(obj).filter(([_, v]) => v !== '' && v !== null && v !== undefined));
+  return Object.fromEntries(
+    Object.entries(obj).filter(
+      ([_, v]) => v !== '' && v !== null && v !== undefined
+    )
+  );
 };
 
 // function to handle download
@@ -20,3 +27,60 @@ export const handleDownload = (url: any, name: any) => {
   link.click();
   document.body.removeChild(link);
 };
+
+export const openImageInNewTab = (url: any) => {
+  const link = document.createElement('a');
+  link.href = url;
+  link.target = '_blank';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
+
+export const formatDate = (dateValue: any, format?: any) => {
+  const dateFormat = format ? format : 'MM/DD/YYYY, HH:mm';
+  return dateValue ? moment(dateValue).format(dateFormat) : 'N/A';
+};
+
+// function to map product attributes
+export const getProductAttribute = (attr: string) => {
+  const attributes: any = {
+    brand: 'Brand',
+    cultivationType: 'Cultivation Type',
+    customAttributes: 'Custom Attributes',
+    expiryDate: 'Expiry Date',
+    hsnCode: 'HSN Code',
+    manufacturerDate: 'Manufacturer Date',
+    packing: 'Packing',
+    placeOfOrigin: 'Place Of Origin',
+    shelfLife: 'Shelf Life (Days)',
+    productType: 'Product Type',
+    sku: 'SKU',
+    variety: 'Variety',
+    storageTypeId: 'Storage Type',
+    value: 'Value',
+  };
+  return attributes[attr];
+};
+
+export const positionDropdownValues = [
+  { label: 'CEO', value: 'CEO' },
+  { label: 'CTO', value: 'CTO' },
+  { label: 'Co-Founder', value: 'Co-Founder' },
+  { label: 'Director', value: 'Director' },
+  { label: 'Manager', value: 'Manager' },
+  { label: 'Team Lead', value: 'Team Lead' },
+  { label: 'Supervisor', value: 'Supervisor' },
+  { label: 'Employee', value: 'Employee' },
+];
+
+export const clearUserData = async () =>{
+  try {
+    // Clear Realtime Database data
+   await signOut(auth)
+
+    console.log("User logout from social firebase");
+  } catch (error) {
+    console.error("Error clearing user data or storage:", error);
+  }
+}

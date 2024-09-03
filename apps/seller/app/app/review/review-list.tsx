@@ -42,6 +42,7 @@ const ReviewList = () => {
       setDebouncedSearchValue(searchValue);
     }, 1000);
 
+    setItemOffset(0)
     return () => {
       clearTimeout(handler);
     };
@@ -210,7 +211,7 @@ const ReviewList = () => {
                               <td className="text-center">
                                 <Star
                                   rating={item?.rating}
-                                  maxRating={item?.rating}
+                                  maxRating={5}
                                 />
                               </td>
                               <td className="text-center">
@@ -253,6 +254,7 @@ const ReviewList = () => {
                         itemsPerPage={itemsPerPage}
                         items={updatedReviewList}
                         setItemOffset={setItemOffset}
+                        currentPage={itemOffset}
                       />
                     )}
                   </div>

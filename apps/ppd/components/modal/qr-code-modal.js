@@ -1,18 +1,22 @@
-import CloseIcon from '../../assets/Close.png';
 import React, { useState } from 'react';
 import QrScanner from 'react-qr-scanner';
-import {VERIFY_QR_FOR_PPD} from "../../graphql/mutation/query/index"
+import { useMutation } from '@apollo/client';
 import toast from 'react-hot-toast';
-import { useLazyQuery, useMutation } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
+
+import CloseIcon from '../../assets/Close.png';
+import {VERIFY_QR_FOR_PPD} from "../../graphql/mutation/query/index"
 
 const QRCodeModal = (props) => {
   const [scanned, setScanned] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const { setshowNftReceivedCard, handleClick } = props;
+  const { setshowNftReceivedCard, handleClick, setFlyDown ,setFlyUp} = props;
+
   const [verifyQRPPD] = useMutation(VERIFY_QR_FOR_PPD);
+
   const callQuery = async (senderId, poId) => {
+    const toastId = toast.loading('NFT is being transferred...')
     setLoading(true)
     try {
       const { data } = await verifyQRPPD({
@@ -22,20 +26,25 @@ const QRCodeModal = (props) => {
         },
       });
       if (data?.verifyQRPPD?.success) {
+        toast.dismiss(toastId)
         toast.success(data?.verifyQRPPD?.message);
         props.onClose();
         setshowNftReceivedCard(true);
-        setTimeout(() => {
-          setshowNftReceivedCard(false);
-          window.location.reload();
-        }, 4000);
+        setFlyDown(true)
+        setFlyUp(false)
+        setTimeout(()=> {
+        setFlyDown(false)
+        refetch()
+        },500)
+
         setLoading(false)
       } else {
+        toast.dismiss(toastId)
         toast.error(data?.verifyQRPPD?.message);
         setLoading(false)
-
       }
     } catch (err) {
+      toast.dismiss(toastId)
       console.log(err);
       toast.error(err.message);
       setLoading(false)
@@ -84,14 +93,14 @@ const QRCodeModal = (props) => {
               style={{ width: 300 }}
             >
               <div
-                className="position-absolute"
-                style={{ right: '10px', top: '10px' }}
+                className="position-absolute cursor-pointer"
+                style={{ right: '10px', top: '10px' ,zIndex:999}}
               >
                 <img
                   src={CloseIcon.src}
                   alt="close"
                   className="cursor-pointer"
-                  onClick={props.onClose}
+                  onClick={()=>props.onClose()}
                 />
               </div>
 

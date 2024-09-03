@@ -87,11 +87,15 @@ const customGetProduct = /* GraphQL */ `
   }
 `;
 interface CounterProps {
-  ProductID: string;
   count: number;
   setCount: any;
+  ProductID: string;
   price: number;
   setItemTotal: any;
+  disabled? : boolean;
+  minQuantity?: any;
+  unitType?: string;
+  readOnly?: boolean
 }
 
 const Counter = ({
@@ -100,7 +104,10 @@ const Counter = ({
   ProductID,
   price,
   setItemTotal,
-  disabled=false
+  disabled = false,
+  minQuantity=0,
+  unitType="Unit",
+  readOnly=true
 }: any) => {
   const [prod, setProd] = useState<any>([]);
 
@@ -125,7 +132,7 @@ const Counter = ({
   };
 
   const handleDecrement = () => {
-    if (count > 1) {
+    if (count > minQuantity) {
       setCount(count - 1);
       setItemTotal(price * (count - 1));
       localStorage.setItem('itemUnit', (count - 1).toString());
@@ -171,6 +178,20 @@ const Counter = ({
     }
   };
 
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = Number(e.target.value);
+    setCount(value);
+    setItemTotal(price * value);
+  };
+
+  const handleBlur = () => {
+    if (count < minQuantity) {
+      toast.error(`Minimum order quantity is ${minQuantity} ${unitType}`);
+      setCount(minQuantity);
+      setItemTotal(price * minQuantity);
+    }
+  };
+  
   return (
     <>
       <div>
@@ -183,10 +204,13 @@ const Counter = ({
             disabled={disabled}
           />
           <input
-            className="btn btn-sm mx-2 counter-value"
+            className="text-center mx-2 counter-value rounded-0 border"   
             type="number"
             value={count}
-            readOnly
+            onChange={handleInputChange}
+            onBlur={handleBlur}
+            min={minQuantity}
+            disabled={readOnly}
           />
           <input
             className="button-plus btn btn-sm"

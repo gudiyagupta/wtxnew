@@ -87,12 +87,18 @@ export const REJECT_QUOTE = gql`
   }
 `;
 export const ACCEPT_RFQ = gql`
-  mutation AcceptRFQ($input: AcceptRFQInput!) {
-    acceptRFQ(input: $input) {
-      message
-      success
+mutation AcceptRFQ($input: AcceptRFQInput!) {
+  acceptRFQ(input: $input) {
+    data {
+       id
+      openRFQ
+      productName
+      sellerPoId
     }
+    message
+    success
   }
+}
 `;
 export const MARK_UNREAD = gql`
   mutation MarkQuoteUnread($input: MarkQuoteunreadInput!) {
@@ -101,6 +107,14 @@ export const MARK_UNREAD = gql`
       success
     }
   }
+`;
+export const MESSAGE_MARK_AS_READ = gql`
+  mutation MarkMessagesAsRead($chatId: String!) {
+  markMessagesAsRead(chatId: $chatId) {
+    message
+    success
+  }
+}
 `;
 export const MARK_READ = gql`
   mutation MarkQuoteRead($input: MarkQuoteReadInput!) {
@@ -263,8 +277,9 @@ export const ADD_LOGISTIC = gql`
   mutation AddLogisticOrder(
     $shippingDetails: ShipmentDetails!
     $orderId: String!
+    $deliveryAddress: DeliveryAddressInput
   ) {
-    addLogisticOrder(shippingDetails: $shippingDetails, orderId: $orderId) {
+    addLogisticOrder(shippingDetails: $shippingDetails, orderId: $orderId, deliveryAddress: $deliveryAddress) {
       message
       success
     }
@@ -278,3 +293,17 @@ export const QR_SCAN_CONFIRM_DELIVERY = gql`
     }
   }
 `;
+
+export const CREATE_PUSH_NOTIFICATION=gql`
+mutation CreateUserDevice($input: CreateUserDeviceInput!) {
+  createUserDevice(input: $input) {
+    data {
+      type
+      token
+      userId
+    }
+    message
+    success
+  }
+}
+`

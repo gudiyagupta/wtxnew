@@ -51,15 +51,26 @@ const validationSchema = Yup.object()
   );
 
 const Filters = (props: any) => {
+  const status_array = [
+    { name: 'Payment Initiated', value: 'PAYMENT_INITIATED' },
+    { name: 'Payment Failed', value: 'PAYMENT_FAILED' },
+    { name: 'Open', value: 'OPEN' },
+    { name: 'Ready for Pickup (Seller)', value: 'READY_FOR_PICKUP_SELLER' },
+    { name: 'In Transit (PPD)', value: 'IN_TRANSIT_PPD' },
+    { name: 'Processing', value: 'PROCESSING' },
+    { name: 'Ready for Pickup (PPD)', value: 'READY_FOR_PICKUP_PPD' },
+    { name: 'In Transit', value: 'IN_TRANSIT' },
+    { name: 'Delivered', value: 'DELIVERED' },
+  ];
   const handleReset = (resetForm: () => void) => {
     resetForm(); // Reset the form using Formik's resetForm function
     props?.setOrderHistoryFilterData({
-      sort: props?.orderHistoryFilterData ? props?.orderHistoryFilterData?.sort : "NEW_TO_OLD",
-      customFromDate: props?.orderHistoryFilterData ? props?.orderHistoryFilterData?.sort : null,
-      customToDate: props?.orderHistoryFilterData ? props?.orderHistoryFilterData?.sort : null,
+      sort: 'NEW_TO_OLD',
+      customFromDate: null,
+      customToDate: null,
       orderStatus: [],
-      transportedBy: props?.orderHistoryFilterData ? props?.orderHistoryFilterData?.sort : null,
-      postedOn: props?.orderHistoryFilterData ? props?.orderHistoryFilterData?.sort : null,
+      transportedBy: null,
+      postedOn: null,
     });
   };
   return (
@@ -92,16 +103,37 @@ const Filters = (props: any) => {
             </div>
             <Formik
               initialValues={{
-                sortBy: "NEW_TO_OLD",
-                postedOn: '',
-                customFromDate: null,
-                customToDate: null,
-                transportedBy: [],
-                orderStatus: [],
+                sort: props?.orderHistoryFilterData
+                  ? props?.orderHistoryFilterData?.sort
+                  : 'NEW_TO_OLD',
+                customFromDate: props?.orderHistoryFilterData
+                  ? props?.orderHistoryFilterData?.customFromDate
+                  : null,
+                customToDate: props?.orderHistoryFilterData
+                  ? props?.orderHistoryFilterData?.customToDate
+                  : null,
+                orderStatus: props?.orderHistoryFilterData
+                  ? props?.orderHistoryFilterData?.orderStatus
+                  : [],
+                transportedBy: props?.orderHistoryFilterData
+                  ? props?.orderHistoryFilterData?.transportedBy
+                  : null,
+                postedOn: props?.orderHistoryFilterData
+                  ? props?.orderHistoryFilterData?.postedOn
+                  : null,
               }}
+              enableReinitialize
               // validationSchema={validationSchema}
               onSubmit={(values) => {
-                props.setOrderHistoryFilterData(values);
+                let param = {
+                  sort: values.sort || 'NEW_TO_OLD',
+                  ...(values.postedOn && { postedOn: values.postedOn }),
+                  customFromDate: values.customFromDate || null,
+                  customToDate: values.customToDate || null,
+                  transportedBy: values.transportedBy || [],
+                  orderStatus: values.orderStatus || [],
+                };
+                props.setOrderHistoryFilterData(param);
                 props.onClose();
               }}
             >
@@ -117,31 +149,31 @@ const Filters = (props: any) => {
                           <div className="mb-4">
                             <h2 className="sort-title">Sort By</h2>
                             <div className="form-check form-check-inline mt-2">
-                                <Field
-                                  className="form-check-input"
-                                  type="radio"
-                                  name="sortBy"
-                                  value="NEW_TO_OLD"
-                                />
-                                <label className="form-check-label-1">
-                                  Latest To Oldest
-                                </label>
-                              </div>
+                              <Field
+                                className="form-check-input"
+                                type="radio"
+                                name="sort"
+                                value="NEW_TO_OLD"
+                              />
+                              <label className="form-check-label-1">
+                                Latest To Oldest
+                              </label>
+                            </div>
                             <div className="d-flex flex-column">
                               <div className="form-check form-check-inline mt-2">
                                 <Field
                                   className="form-check-input"
                                   type="radio"
-                                  name="sortBy"
+                                  name="sort"
                                   value="OLD_TO_NEW"
                                 />
                                 <label className="form-check-label-1">
                                   Oldest To Latest
                                 </label>
                               </div>
-                             
+
                               <ErrorMessage
-                                name="sortBy"
+                                name="sort"
                                 component="div"
                                 className="text-danger"
                               />
@@ -170,7 +202,7 @@ const Filters = (props: any) => {
                                   value="THIS_WEEK"
                                 />
                                 <label className="form-check-label-1">
-                                  By This Week
+                                  This Week
                                 </label>
                               </div>
                               <div className="form-check form-check-inline mt-2">
@@ -178,10 +210,10 @@ const Filters = (props: any) => {
                                   className="form-check-input"
                                   type="radio"
                                   name="postedOn"
-                                  value="NEXT_WEEK"
+                                  value="THIS_MONTH"
                                 />
                                 <label className="form-check-label-1">
-                                  By Next Week
+                                  This Month
                                 </label>
                               </div>
                               <div className="form-check form-check-inline mt-2">
@@ -248,7 +280,7 @@ const Filters = (props: any) => {
                                                 : null
                                             }
                                             maxDate={moment().toDate()}
-                                            dateFormat="MM/dd/yyyy"
+                                            dateFormat="MM/DD/YYYY"
                                             placeholderText="To"
                                             onChange={(date) =>
                                               setFieldValue(
@@ -294,7 +326,7 @@ const Filters = (props: any) => {
                                   className="form-check-input"
                                   type="checkbox"
                                   name="transportedBy"
-                                  value="LOGISTICS"
+                                  value="Logistics"
                                 />
                                 <label className="form-check-label-1">
                                   Logistics
@@ -314,15 +346,7 @@ const Filters = (props: any) => {
                               <FieldArray name="orderStatus">
                                 {({ insert, remove, push }) => (
                                   <React.Fragment>
-                                    {[
-                                      'OPEN',
-                                      'READY_FOR_PICKUP',
-                                      'IN_TRANSIT',
-                                      'PROCESSING',
-                                      'DELIVERED',
-                                      'RETURNED',
-                                      'CANCELLED',
-                                    ].map((status, index) => (
+                                    {status_array.map((status, index) => (
                                       <div
                                         className="form-check form-check-inline mt-2"
                                         key={index}
@@ -331,10 +355,10 @@ const Filters = (props: any) => {
                                           className="form-check-input"
                                           type="checkbox"
                                           name="orderStatus"
-                                          value={status}
+                                          value={status.value}
                                         />
                                         <label className="form-check-label-1">
-                                          {status.replace('_', ' ')}
+                                          {status.name}
                                         </label>
                                       </div>
                                     ))}

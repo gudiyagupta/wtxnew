@@ -12,6 +12,7 @@ export default function NewArrivalProducts(props: any) {
     variables: {
       input: {
         sort: { direction: 'desc', field: 'createdAt' },
+        isHomePage:true
       },
     },
   });

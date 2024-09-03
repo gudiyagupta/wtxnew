@@ -21,6 +21,8 @@ const RFQCard = (props: any) => {
     index,
     id,
     status,
+    isCurrent,
+    vehicleId
   } = props;
 
   const router = useRouter();
@@ -210,7 +212,7 @@ const RFQCard = (props: any) => {
         )} */}
         {type === 'drivers' && (
           <div className="d-flex justify-content-end">
-            {status === 'active' ? (
+            {isCurrent ? (
               <button
                 className="vehicle_status_button"
                 style={{ marginRight: '10px' }}
@@ -224,7 +226,7 @@ const RFQCard = (props: any) => {
         )}
         {type === 'vehicles' && (
           <div className=" d-flex justify-content-end">
-           {status !== 'FREE' ? (
+           {isCurrent ? (
               <button
                 className="vehicle_status_button"
                 style={{ marginRight: '10px' }}
@@ -519,7 +521,7 @@ const RFQCard = (props: any) => {
               onClick={() => props.onDiscontinue()}
               style={{ marginRight: '10px' }}
             >
-              Discontinue
+            {data.type === 'InActive' ? "Continue": 'Discontinue'}
             </button>
             <button className="btn-internal-1" onClick={onView}>
               View Details

@@ -8,8 +8,10 @@ import { ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL } from 'apps/buyer/graphql/queries'
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 
-import numberToWords from 'apps/buyer/components/number-converter/page';
+import { convertAmountToWords } from 'apps/buyer/components/number-converter/page';
 import dropdown from '../../../../../../../../assets/dropdown.png';
+import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
+import parse from 'html-react-parser';
 type Props = {
   params: { id: string };
 };
@@ -74,10 +76,9 @@ export default function Id({ params }: Props) {
                       <div className="col-8">
                         <p className="tit-7">
                           {' '}
-                          {moment(Accepted_Ppd_Po_Detail?.ppdPo?.date)
-                            .local()
-                            .format('D-MMM-YY')
-                            .toString()}
+                          {moment(Accepted_Ppd_Po_Detail?.ppdPo?.date).format(
+                            'D-MMM-YY, HH:mm'
+                          )}
                         </p>
                       </div>
                     </div>
@@ -115,12 +116,15 @@ export default function Id({ params }: Props) {
                     {' '}
                     {Accepted_Ppd_Po_Detail?.ppd?.businessName || 'N/A'}
                   </p>
-                  {Accepted_Ppd_Po_Detail?.pickupAddress?.addressLine1 || 'N/A'}
-                  ,
-                  {Accepted_Ppd_Po_Detail?.pickupAddress?.addressLine2 || 'N/A'}
-                  ,{Accepted_Ppd_Po_Detail?.pickupAddress?.city || 'N/A'},
-                  {Accepted_Ppd_Po_Detail?.pickupAddress.country || 'N/A'},
-                  {Accepted_Ppd_Po_Detail?.pickupAddress?.zipCode || 'N/A'},
+                  {` ${
+                    Accepted_Ppd_Po_Detail?.ppd?.address?.addressLine1 ?? ''
+                  } ${
+                    Accepted_Ppd_Po_Detail?.ppd?.address?.addressLine2 ?? ''
+                  }, ${Accepted_Ppd_Po_Detail?.ppd?.address?.city ?? ''}, ${
+                    Accepted_Ppd_Po_Detail?.ppd?.address?.state ?? ''
+                  }, ${Accepted_Ppd_Po_Detail?.ppd?.address?.zipCode ?? ''}, ${
+                    Accepted_Ppd_Po_Detail?.ppd?.address.country ?? ''
+                  }`}
                 </div>
                 <div className="w-100">
                   <div className="d-flex align-items-center info-item1">
@@ -158,14 +162,17 @@ export default function Id({ params }: Props) {
                     {Accepted_Ppd_Po_Detail?.buyer?.fullName || 'N/A'}
                   </p>
                   <p className="tit-7 m-0 mb-3 mt-1">
-                    {Accepted_Ppd_Po_Detail?.buyer?.address?.addressLine1 ||
-                      'N/A'}
-                    ,
-                    {Accepted_Ppd_Po_Detail?.buyer?.address?.addressLine2 ||
-                      'N/A'}
-                    ,{Accepted_Ppd_Po_Detail?.buyer?.address?.city || 'N/A'},
-                    {Accepted_Ppd_Po_Detail?.buyer?.address?.country || 'N/A'},
-                    {Accepted_Ppd_Po_Detail?.buyer?.address?.zipCode || 'N/A'},
+                    {` ${
+                      Accepted_Ppd_Po_Detail?.buyer?.address?.addressLine1 ?? ''
+                    } ${
+                      Accepted_Ppd_Po_Detail?.buyer?.address?.addressLine2 ?? ''
+                    }, ${Accepted_Ppd_Po_Detail?.buyer?.address?.city ?? ''}, ${
+                      Accepted_Ppd_Po_Detail?.buyer?.address?.state ?? ''
+                    }, ${
+                      Accepted_Ppd_Po_Detail?.buyer?.address?.zipCode ?? ''
+                    }, ${
+                      Accepted_Ppd_Po_Detail?.buyer?.address?.country ?? ''
+                    }`}
                   </p>
                 </div>
                 <div className="w-100">
@@ -205,14 +212,14 @@ export default function Id({ params }: Props) {
                   <p className="tit-8 m-0">01</p>
                 </div>
               </div>
-              <div className="col-xl-2-3 p-0 m-0 ">
+              {/* <div className="col-xl-2-3 p-0 m-0 ">
                 <div className="">
                   <h2 className="table-title1 p-0">Product ID</h2>
                   <p className="tit-8 m-0 ">
                     {Accepted_Ppd_Po_Detail?.item?.id || 'N/A'}
                   </p>
                 </div>
-              </div>
+              </div> */}
               <div className="col-xl-2-3 p-0 m-0">
                 <div className="">
                   <h2 className="table-title1 p-0">Product Name</h2>
@@ -253,7 +260,7 @@ export default function Id({ params }: Props) {
                     <div className="col-6">
                       <p className="tit-7 d-flex justify-content-end">
                         {' '}
-                        {Accepted_Ppd_Po_Detail?.total}
+                        {formatDecimalPrice(Accepted_Ppd_Po_Detail?.total)}
                       </p>
                     </div>
                   </div>
@@ -265,7 +272,11 @@ export default function Id({ params }: Props) {
                     </div>
                     <div className="col-6 d-flex justify-content-end">
                       <p className="tit-7 text-right">
-                        {numberToWords(Accepted_Ppd_Po_Detail?.total)} only
+                        {Accepted_Ppd_Po_Detail?.total &&
+                          convertAmountToWords(
+                            Accepted_Ppd_Po_Detail?.total
+                          )}{' '}
+                        only
                       </p>
                     </div>
                   </div>
@@ -313,7 +324,7 @@ export default function Id({ params }: Props) {
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
                       <div className="col-4">
-                        <p className="tit-8">Seller Name</p>
+                        <p className="tit-8">Business Name</p>
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
@@ -324,23 +335,24 @@ export default function Id({ params }: Props) {
                     </div>
                   </div>
                   <p className="tit-7 mt-n-15 mt-1">
-                    {Accepted_Ppd_Po_Detail?.pickupAddress?.addressLine1 ||
-                      'N/A'}
-                    ,
-                    {Accepted_Ppd_Po_Detail?.pickupAddress?.addressLine2 ||
-                      'N/A'}
-                    ,{Accepted_Ppd_Po_Detail?.pickupAddress?.city || 'N/A'},
-                    {Accepted_Ppd_Po_Detail?.pickupAddress.country || 'N/A'},
-                    {Accepted_Ppd_Po_Detail?.pickupAddress?.zipCode || 'N/A'}
+                    {` ${
+                      Accepted_Ppd_Po_Detail?.pickupAddress?.addressLine1 ?? ''
+                    } ${
+                      Accepted_Ppd_Po_Detail?.pickupAddress?.addressLine2 ?? ''
+                    }, ${Accepted_Ppd_Po_Detail?.pickupAddress?.city ?? ''}, ${
+                      Accepted_Ppd_Po_Detail?.pickupAddress?.state ?? ''
+                    }, ${
+                      Accepted_Ppd_Po_Detail?.pickupAddress?.zipCode ?? ''
+                    }, ${Accepted_Ppd_Po_Detail?.pickupAddress.country ?? ''}`}
                   </p>
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
-                      <div className="col-4">
+                      <div className="col-8">
                         <p className="tit-8">
                           {Accepted_Ppd_Po_Detail?.seller?.email || 'N/A'}
                         </p>
                       </div>
-                      <div className="col-8">
+                      <div className="col-4">
                         <p className="tit-7">
                           {Accepted_Ppd_Po_Detail?.seller?.phone || 'N/A'}
                         </p>
@@ -354,10 +366,12 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          {moment(Accepted_Ppd_Po_Detail?.pickupDate)
-                            .local()
-                            .format('D-MMM-YY, HH:mm')
-                            .toString()}
+                          {(Accepted_Ppd_Po_Detail?.pickupDate &&
+                            moment(Accepted_Ppd_Po_Detail?.pickupDate)
+                              .local()
+                              .format('MM/DD/YYYY HH:mm')
+                              .toString()) ||
+                            'N/A'}
                         </p>
                       </div>
                     </div>
@@ -417,14 +431,14 @@ export default function Id({ params }: Props) {
                       <div className="custom-select-dropdown w-50">
                         <select
                           className="form-control"
-                          name="unit"
+                          name="weight_unit"
                           // onChange={handleChange}
-                          value={item.unit || 'N/A'}
+                          value={item.measurementUnit}
                           required
                           disabled
                         >
-                          <option value={item.unit}>
-                            {item.unit || 'N/A'}
+                          <option value={item.measurementUnit?.toUpperCase()}>
+                            {item.measurementUnit || 'N/A'}
                           </option>
                         </select>
                         <img
@@ -454,14 +468,14 @@ export default function Id({ params }: Props) {
                       <div className="custom-select-dropdown w-50">
                         <select
                           className="form-control"
-                          name="weight_unit"
+                          name="unit"
                           // onChange={handleChange}
-                          value={item.measurementUnit}
+                          value={item.unit || 'N/A'}
                           required
                           disabled
                         >
-                          <option value={item.measurementUnit}>
-                            {item.measurementUnit || 'N/A'}
+                          <option value={item.unit?.toUpperCase()}>
+                            {item.unit || 'N/A'}
                           </option>
                         </select>
                         <img
@@ -498,8 +512,79 @@ export default function Id({ params }: Props) {
                 Packaging Requirements and Additional Notes:
               </h2>
               <p className="tit-8 mt-n-15 mt-3">
-                {Accepted_Ppd_Po_Detail?.notes || 'N/A'}
+                {(Accepted_Ppd_Po_Detail?.notes &&
+                  parse(Accepted_Ppd_Po_Detail?.notes)) ||
+                  'N/A'}
               </p>
+              <br />
+              <div className="d-flex flex-row gap-4 cursor-pointer flex-wrap mt-7">
+                {Accepted_Ppd_Po_Detail?.ppdAttachments?.map(
+                  (media: any, i: any) => (
+                    <div key={i} className="mb-6">
+                      {media?.type === 'image' ? (
+                        <div className="position-relative ">
+                          <a href={media?.url} target="_blank">
+                            <img
+                              alt="docx"
+                              src={media?.url}
+                              height={100}
+                              width={100}
+                              style={{
+                                cursor: 'pointer',
+                                objectFit: 'cover',
+                                borderRadius: 7,
+                              }}
+                            />
+                          </a>
+                        </div>
+                      ) : media?.type === 'video' ? (
+                        <div className="h-100  image-container1 d-flex rfq-details2">
+                          <div className="d-block">
+                            <a
+                              href={media?.url}
+                              target="_blank"
+                              className="d-flex gap-2 mx-2 position-relative rounded-2 text-dark  overflow-auto "
+                              key={i}
+                            >
+                              <video
+                                autoPlay
+                                muted
+                                loop
+                                className="d-block object-fit-contain w-auto company_profile_images"
+                                height={100}
+                                style={{
+                                  cursor: 'pointer',
+                                  borderRadius: 7,
+                                }}
+                              >
+                                <source src={media?.url} type="video/mp4" />
+                              </video>
+                            </a>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="position-relative ">
+                          <a href={media?.url} target="_blank">
+                            <img
+                              alt="docx"
+                              src={
+                                'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                              }
+                              height={100}
+                              width={100}
+                              style={{
+                                cursor: 'pointer',
+                                objectFit: 'contain',
+                                borderRadius: 7,
+                              }}
+                            />
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  )
+                )}
+              </div>
             </div>
           </div>
           <div className="container max-width-none">
@@ -529,7 +614,8 @@ export default function Id({ params }: Props) {
                           <p className="tit-7 mt-n-15 mt-1">
                             {item?.addressLine1 || 'N/A'},
                             {item?.addressLine2 || 'N/A'},{item?.city || 'N/A'},
-                            {item?.country || 'N/A'},{item?.zipCode || 'N/A'},
+                            {item?.state || 'N/A'},{item?.zipCode || 'N/A'},
+                            {item?.country || 'N/A'}
                           </p>
                           <div className="d-flex align-items-center info-item1">
                             <div className="row w-100">
@@ -537,7 +623,11 @@ export default function Id({ params }: Props) {
                                 <p className="tit-8">Phone Number</p>
                               </div>
                               <div className="col-8">
-                                <p className="tit-7">{item?.phone || 'N/A'}</p>
+                                <p className="tit-7">
+                                  {' '}
+                                  {Accepted_Ppd_Po_Detail?.buyer?.phone ||
+                                    'N/A'}
+                                </p>
                               </div>
                             </div>
                           </div>

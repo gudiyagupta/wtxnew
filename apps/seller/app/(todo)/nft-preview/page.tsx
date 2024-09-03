@@ -1,16 +1,18 @@
 'use client';
 
-import moment from 'moment';
 import Image from 'next/image';
 import { useState } from 'react';
 import ReactCardFlip from 'react-card-flip';
+import { useRouter } from 'next/navigation';
+
 import QR from '../../../assets/qr.png';
 import Logo from '../../../assets/wtx-logo.png';
+import { formatDate } from 'apps/seller/utils/functions';
 
-function NftCardPreview(props: any) {
+const  NftCardPreview = (props: any) => {
   const [isFlipped, setIsFlipped] = useState(false);
-  const { order, onClose } = props;
-
+  const { order, onClose, handleQRClick } = props;
+  const router = useRouter();
   return (
     <div className="modal-wrapper">
       <div
@@ -73,6 +75,7 @@ function NftCardPreview(props: any) {
                           width={58}
                           alt="qr"
                           style={{ background: '' }}
+                          onClick={handleQRClick}
                         />
                       </div>
                     </div>
@@ -91,15 +94,17 @@ function NftCardPreview(props: any) {
                   )}
                   {/* other product images if any */}
                   {order?.item?.extraImage &&
-                    order?.item?.extraImage.slice(0, 2).map((i: any, index: number) => (
-                      <div className="nft-product-card" key={index}>
-                        <img
-                          src={i?.url}
-                          alt="product-img"
-                          className="nft-product-image"
-                        />
-                      </div>
-                    ))}
+                    order?.item?.extraImage
+                      .slice(0, 2)
+                      .map((i: any, index: number) => (
+                        <div className="nft-product-card" key={index}>
+                          <img
+                            src={i?.url}
+                            alt="product-img"
+                            className="nft-product-image"
+                          />
+                        </div>
+                      ))}
                 </div>
               </div>
             </div>
@@ -117,21 +122,9 @@ function NftCardPreview(props: any) {
                   style={{ height: '100%' }}
                 >
                   <div>
-                    <div>Po Id:{order?.sellerPo?.poId} </div>
-                    <div>
-                      Order Date:{' '}
-                      {moment(order?.createdAt)
-                        .local()
-                        .format('D-MMM-YY, HH:mm')
-                        .toString()}
-                    </div>
-                    <div>
-                      Pick Up Date:{' '}
-                      {moment(order?.pickupDate)
-                        .local()
-                        .format('D-MMM-YY, HH:mm')
-                        .toString()}{' '}
-                    </div>
+                    <div>PO ID:{order?.sellerPo?.poId} </div>
+                    <div>Order Date: {formatDate(order?.createdAt)}</div>
+                    <div>Pick Up Date: {formatDate(order?.pickupDate)} </div>
                   </div>
                   <div className="mt-3">
                     <div className="nft-subtitle"> Delivery Address</div>
@@ -141,7 +134,8 @@ function NftCardPreview(props: any) {
                       {order?.deliveryAddress?.[0]?.addressLine2?.slice(0, 15)},
                       {order?.deliveryAddress?.[0]?.country},{' '}
                       {order?.deliveryAddress?.[0]?.state},
-                      {order?.deliveryAddress?.[0]?.city}
+                      {order?.deliveryAddress?.[0]?.city} - {' '}
+                      {order?.deliveryAddress?.[0]?.pincode}
                     </div>
                   </div>
                   <div className="mt-3">
@@ -151,16 +145,35 @@ function NftCardPreview(props: any) {
                   </div>
                   <div className="mt-3">
                     <div className="nft-subtitle"> Payment Details</div>
-                    <div> {order?.total}</div>
+                    <div> Type: Wire Transfer </div>
                   </div>
+
                   <div className="mt-3">
-                    <button className="animate-button">
+                    <button
+                      className="animate-button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (
+                          order?.orderStatus !== 'OPEN' ||
+                          order?.orderStatus !== 'READY_FOR_PICKUP_SELLER'
+                        ) {
+                          onClose();
+                          router.push(`/app/order/track-order/${order?.id}`);
+                        }
+                      }}
+                    >
                       View Live Location
                     </button>
                   </div>
+
                   {order?.integrityTracker && (
                     <div className="mt-3">
-                      <button className="animate-button">
+                      <button
+                        className="animate-button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                        }}
+                      >
                         View Integrity Tracker record
                       </button>
                     </div>

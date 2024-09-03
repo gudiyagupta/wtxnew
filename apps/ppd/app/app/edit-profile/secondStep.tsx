@@ -6,8 +6,8 @@ import { useMutation } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 
 // Static imports
-import { ONBOARDING_USER } from '../../../graphql/mutation/auth';
-import validationSchema from '../../../validations/onboardingValidation';
+import { ONBOARDING_USER, UPDATE_USER_DATA } from '../../../graphql/mutation/auth';
+import validationSchema from '../../../validations/editProfileValidation';
 import validationSchema1 from '../../../validations/onboardingWithoutPersonalProfileValidation';
 import step1validation from '../../../validations/step1validation';
 import step2validation from '../../../validations/step2validation';
@@ -21,6 +21,9 @@ export default function SecondStep(props: any) {
   const [onBoardUser] = useMutation(ONBOARDING_USER, {
     errorPolicy: 'all',
   });
+  const [userDataUpdate] = useMutation(UPDATE_USER_DATA,{
+    errorPolicy:'all',
+  })
   const [loading, setLoading] = useState(false);
   const [validate, setValidate] = useState(false);
   const [personal, setPersonal] = useState(true);
@@ -45,7 +48,7 @@ export default function SecondStep(props: any) {
   const apiData = props?.data;
   const [initialValues, setInitialValues] = useState({
     // Business Information
-    farm_number: apiData?.businessAssociationNumber || '',
+    businessAssociationNumber: apiData?.businessAssociationNumber || '',
     // Registration Information
     business_name: apiData?.registrationInformation?.businessName || '',
     country: apiData?.registrationInformation?.country || 'US',
@@ -53,13 +56,17 @@ export default function SecondStep(props: any) {
     state: apiData?.registrationInformation?.state || '',
     city: apiData?.registrationInformation?.city || '',
     zipcode: apiData?.registrationInformation?.zipcode || '',
-    reg_certificate: [],
+    reg_certificate: apiData?.documents?.filter(function (item: any) {
+      return item.desc === 'reg_certificate'
+    }) || [],
     reg_number: apiData?.registrationInformation?.businessRegistrationNo || '',
     // Tax Information
-    gst_yes: apiData?.taxInformation?.vatGstApplicable || 'NO',
-    gst_no: apiData?.taxInformation?.vatGstApplicable || 'YES',
+    gst_yes: apiData?.taxInformation?.vatGstApplicable === 'YES' ? 'True' : 'False',
+    gst_no: apiData?.taxInformation?.vatGstApplicable === 'NO' ? 'True' : 'False' || "True",
     gst_number: apiData?.taxInformation?.vatGstRegistrationNo || '',
-    gst_certificate: [],
+    gst_certificate: apiData?.images?.filter(function (item: any) {
+      return item.desc === 'vat_gst'
+    }) || [],
     // Additional Business Information
     business_type: apiData?.additionalBusinessInformation?.typeOfBusiness || '',
     industry_type: apiData?.additionalBusinessInformation?.typeOfIndustry || '',
@@ -72,19 +79,27 @@ export default function SecondStep(props: any) {
       apiData?.additionalBusinessInformation?.aboutCompany || '',
     additional_certificate: '',
     additional_certificate_document: '',
-    certificate_number:
-      apiData?.additionalBusinessInformation?.certificateNo[0] || '',
-    company_logo: '',
-    company_images_videos: [],
-    awards_recognition: [],
+    // certificate_number:
+    //   apiData?.additionalBusinessInformation?.certificateNo[0] || '',
+    company_logo: apiData?.images?.filter(function (item: any) {
+      return item.desc === 'company_logo'
+    })[0]?.url || '',
+    company_images_videos: apiData?.images?.filter(function (item: any) {
+      return item.desc === 'company_images_videos'
+    }) || [],
+    awards_recognition: apiData?.images?.filter(function (item: any) {
+      return item.desc === 'awards_recognition'
+    }) || [],
     // Personal Information
-    representative_yes: 'True',
-    representative_no: 'False',
+    representative_yes:apiData?.aboutYouInformation?.fullName?.length > 0 ? "True" : 'False',
+    representative_no:apiData?.aboutYouInformation?.fullName?.length < 1 ? "True" : 'False' ,
     // Company representative information
     full_name: apiData?.representativeInformation?.fullName || '',
     position: apiData?.representativeInformation?.position || '',
     email_address: apiData?.representativeInformation?.email || '',
-    id_document: [],
+    id_document: apiData?.images?.filter(function (item: any) {
+      return item.desc === 'id_document'
+    }) || [],
     id_document_number:
       apiData?.representativeInformation?.identityDocumentNo || '',
 
@@ -95,7 +110,9 @@ export default function SecondStep(props: any) {
       apiData?.aboutCompanyaboutYouInformation?.position || '',
     applicant_email_address:
       apiData?.aboutCompanyaboutYouInformation?.email || '',
-    applicant_id_document: [],
+    applicant_id_document: apiData?.images?.filter(function (item: any) {
+      return item.desc === 'id_document'
+    }) || [],
     applicant_id_document_number:
       apiData?.aboutCompanyaboutYouInformation?.identityDocumentNo || '',
   });
@@ -112,12 +129,15 @@ export default function SecondStep(props: any) {
     };
   }, []);
 
+  useEffect(()=>{
+
+  },[apiData])
   // Onboarding form submission
   const submitForm = async (values: any) => {
     try {
       setLoading(true);
       const {
-        farm_number,
+        businessAssociationNumber,
         full_name,
         representative_yes,
         email_address,
@@ -149,13 +169,14 @@ export default function SecondStep(props: any) {
         state,
         city,
         country,
+        mobileNumber,
       } = values;
 
       const regCertificates = reg_certificate
         ? await reg_certificate?.map((cert: any) => {
             return {
               desc: 'reg_certificate',
-              url: cert.name,
+              url: cert.name || cert.url,
             };
           })
         : [];
@@ -163,7 +184,7 @@ export default function SecondStep(props: any) {
         ? await company_images_videos.map((item: any) => {
             return {
               desc: 'company_images_videos',
-              url: item.name,
+              url: item.name || item.url,
             };
           })
         : [];
@@ -171,7 +192,7 @@ export default function SecondStep(props: any) {
         ? await awards_recognition.map((item: any) => {
             return {
               desc: 'awards_recognition',
-              url: item.name,
+              url: item.name || item.url,
             };
           })
         : [];
@@ -179,7 +200,7 @@ export default function SecondStep(props: any) {
         ? [
             {
               desc: 'company_logo',
-              url: company_logo,
+              url: company_logo ,
             },
           ]
         : [];
@@ -187,7 +208,7 @@ export default function SecondStep(props: any) {
         ? await gst_certificate?.map((cert: any) => {
             return {
               desc: 'gst_certificate',
-              url: cert.name,
+              url: cert.name || cert.url,
             };
           })
         : [];
@@ -195,7 +216,7 @@ export default function SecondStep(props: any) {
         ? await id_document?.map((ids: any) => {
             return {
               desc: 'id_document',
-              url: ids,
+              url:  ids.url,
             };
           })
         : [];
@@ -203,74 +224,80 @@ export default function SecondStep(props: any) {
         ? await applicant_id_document?.map((ids: any) => {
             return {
               desc: 'applicant_id_document',
-              url: ids,
+              url: ids.url,
             };
           })
         : [];
-      const additionalCertificates = additionalDetails?.map(
-        (cert: any) => cert.additional_certificate
-      );
-      const additionalCertificateNumbers = additionalDetails?.map(
-        (cert: any) => cert.certificate_number
-      );
+      // const additionalCertificates = additionalDetails?.map(
+      //   (cert: any) => cert.additional_certificate
+      // );
+      // const additionalCertificateNumbers = additionalDetails?.map(
+      //   (cert: any) => cert.certificate_number
+      // );
       const body = {
-        usdaNumber: farm_number,
-        images: [
-          ...companyLogos,
-          ...regCertificates,
+        businessAssociationNumber: businessAssociationNumber,
+        fullName:props?.initialValues?.name,
+        country:props?.initialValues?.country,
+        phone:props?.initialValues?.mobileNumber,
+        ...(copmanyImageDocuments?.length || copmanyAwardsDocuments?.lenght ? {images: [
+          // ...companyLogos,
+          // ...regCertificates,
           ...copmanyImageDocuments,
           ...copmanyAwardsDocuments,
-          ...idDocuments,
-          ...appilicationIdDocuments,
-        ],
-        documents: [...gstCerificates, ...additionalDocuments],
-        registrationInformation: {
-          businessName: business_name,
-          country,
-          state,
-          city,
-          street: address_line,
-          zipcode: zipcode.toString(),
-          businessRegistrationNo: reg_number,
-        },
-        taxInformation: {
-          vatGstApplicable: gst_yes === 'True' ? 'YES' : 'NO',
-          vatGstRegistrationNo: gst_number,
-        },
-        additionalBusinessInformation: {
-          typeOfBusiness: business_type,
-          typeOfIndustry: industry_type,
-          businessEmailId: business_email,
-          businessPhone: business_phone.toString(),
-          companyWebsite: company_website,
-          aboutCompany: company_description,
-          additionalCertificate: additionalCertificates,
-          certificateNo: additionalCertificateNumbers,
-        },
-        legalRepresentation: representative_yes === 'True' ? 'YES' : 'NO',
-        representativeInformation: {
-          fullName: full_name,
-          position,
-          email: email_address,
-          identityDocumentNo: id_document_number,
-        },
-        aboutYouInformation: {
-          fullName: applicant_full_name,
-          position: applicant_position,
-          email: applicant_email_address,
-          identityDocumentNo: applicant_id_document_number,
-        },
+          // ...idDocuments,
+          // ...appilicationIdDocuments,
+        ]}:{}),
+        ...(gstCerificates?.length || additionalDocuments?.length ? {documents: [...gstCerificates, ...additionalDocuments]} : {}),
+        // registrationInformation: {
+        //   businessName: business_name,
+        //   country,
+        //   state,
+        //   city,
+        //   street: address_line,
+        //   zipcode: zipcode.toString(),
+        //   businessRegistrationNo: reg_number,
+        // },
+        // taxInformation: {
+        //   vatGstApplicable: gst_yes === 'True' ? 'YES' : 'NO',
+        //   vatGstRegistrationNo: gst_number,
+        // },
+        id:localStorage.getItem('userId'),
+        // additionalBusinessInformation: {
+        //   typeOfBusiness: business_type,
+        //   typeOfIndustry: industry_type,
+        //   businessEmailId: business_email,
+        //   businessPhone: business_phone.toString(),
+        //   companyWebsite: company_website,
+        //   aboutCompany: company_description,
+        //   // additionalCertificate: additionalCertificates,
+        //   // certificateNo: additionalCertificateNumbers,
+        // },
+        // legalRepresentation: representative_yes === 'True' ? 'YES' : 'NO',
+        // representativeInformation: {
+        //   fullName: full_name,
+        //   position,
+        //   email: email_address,
+        //   identityDocumentNo: id_document_number,
+        // },
+        // aboutYouInformation: {
+        //   fullName: applicant_full_name,
+        //   position: applicant_position,
+        //   email: applicant_email_address,
+        //   identityDocumentNo: applicant_id_document_number,
+        // },
       };
-      const { data } = await onBoardUser({
+      
+      const { data } = await userDataUpdate({
         variables: {
           input: body,
         },
       });
 
-      if (!data?.ppdOnboarding?.success)
-        toast.error(data?.ppdOnboarding?.message);
+      if (!data?.updateProfile?.success)
+        toast.error(data?.updateProfile?.message);
       else {
-        toast.success(data?.ppdOnboarding?.message);
+        props?.refetch()
+        toast.success(data?.updateProfile?.message);
         router.push('/app/dashboard');
       }
       setLoading(false);
@@ -281,21 +308,20 @@ export default function SecondStep(props: any) {
   };
 
   // Additinal certificates validation manually without use of formik validator
-  const validateAdditionalCertificates = (values: any) => {
-    const validation = additionalDetails?.map((item: any) => {
-      if (
-        item.additional_certificate.length &&
-        item.additional_certificate_document[0].medias.length &&
-        item.certificate_number.length
-      )
-        return true;
-      else return false;
-    });
+  // const validateAdditionalCertificates = (values: any) => {
+  //   const validation = additionalDetails?.map((item: any) => {
+  //     if (
+  //       item.additional_certificate.length &&
+  //       item.additional_certificate_document[0].medias.length
+  //     )
+  //       return true;
+  //     else return false;
+  //   });
 
-    if (!validation.includes(false)) {
-      submitForm(values);
-    }
-  };
+  //   if (!validation.includes(false)) {
+  //     submitForm(values);
+  //   }
+  // };
 
   return (
     <>
@@ -330,26 +356,27 @@ export default function SecondStep(props: any) {
           <Formik
             initialValues={initialValues}
             enableReinitialize
-            validationSchema={
-              !isMobile
-                ? personal
-                  ? validationSchema
-                  : validationSchema1
-                : step === 1
-                ? step1validation
-                : step === 2
-                ? step2validation
-                : personal
-                ? step3validation
-                : step3validationVariant
-            }
+            // validationSchema={
+            //   !isMobile
+            //     ? personal
+            //       ? validationSchema
+            //       : validationSchema1
+            //     : step === 1
+            //     ? step1validation
+            //     : step === 2
+            //     ? step2validation
+            //     : personal
+            //     ? step3validation
+            //     : step3validationVariant
+            // }
             onSubmit={(values, { setSubmitting }) => {
               if (isMobile) {
                 step < 3 && setStep(step + 1);
                 window.scrollTo(20, 20);
               }
-              ((step === 3 && isMobile) || !isMobile) &&
-                validateAdditionalCertificates(values);
+              submitForm(values);
+              // ((step === 3 && isMobile) || !isMobile) &&
+                // validateAdditionalCertificates(values);
             }}
           >
             {({
@@ -366,13 +393,7 @@ export default function SecondStep(props: any) {
               <form onSubmit={handleSubmit}>
                 {/* Desktop View */}
                 <div className="display-lg-screen">
-                  <EditBusinessInfo
-                    setFieldValue={setFieldValue}
-                    handleChange={handleChange}
-                    values={values}
-                    touched={touched}
-                    errors={errors}
-                  />
+                 
                   <EditAdditionalBusinessInfo
                     setAdditionalDocuments={setAdditionalDocuments}
                     additionalDocuments={additionalDocuments}
@@ -386,14 +407,14 @@ export default function SecondStep(props: any) {
                     touched={touched}
                     errors={errors}
                   />
-                  <EditPersonalInfo
+                  {/* <EditPersonalInfo
                     setPersonal={setPersonal}
                     setFieldValue={setFieldValue}
                     handleChange={handleChange}
                     values={values}
                     touched={touched}
                     errors={errors}
-                  />
+                  /> */}
                 </div>
 
                 {/* Mobile View */}

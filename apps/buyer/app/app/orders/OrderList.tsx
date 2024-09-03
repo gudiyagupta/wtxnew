@@ -11,6 +11,7 @@ import { GET_ORDERS } from '../../../graphql/queries';
 import TableHeader from '../../../components/table-header/TableHeader';
 import Filters from '../../../components/modal/buyer-order-filter';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
+import { formatDecimalPrice } from '../rfq/accepted-action-needed';
 
 const OrderList = () => {
   const router = useRouter();
@@ -89,6 +90,10 @@ const OrderList = () => {
 
   const getOrderStatus = (value: any) => {
     switch (value) {
+      case 'PAYMENT_INITIATED':
+        return { name: 'Payment Initiated', class: 'status_open' };
+        case 'PAYMENT_FAILED':
+          return { name: 'Payment Failed', class: 'status_open' };
       case 'OPEN':
         return { name: 'Open', class: 'status_open' };
       case 'READY_FOR_PICKUP_SELLER':
@@ -180,7 +185,7 @@ const OrderList = () => {
                             </td>
                             <td>{product?.seller?.businessName || 'N/A'}</td>
                             <td>{product?.transportedBy || 'Action Needed'}</td>
-                            <td>{`$ ${product?.total}`}</td>
+                            <td> {formatDecimalPrice(product?.total)}</td>
                             <td>{moment(product?.createdAt).format('lll')}</td>
                             <td>
                               {getOrderStatus(product?.orderStatus)?.name}

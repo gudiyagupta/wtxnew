@@ -10,6 +10,7 @@ import { VIEW_RFQ_ORDER_HISTORY } from '../../../../../graphql/queries/index';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { Spinner } from '@wtx/shared/ui';
+import moment from 'moment';
 interface Dimension {
   length: string;
   width: string;
@@ -30,7 +31,7 @@ interface Package {
 
 const validationSchema = Yup.object().shape({
   addressLine1: Yup.string().required('Address 1 is required'),
-  addressLine2: Yup.string().required('Address 2 is required'),
+  // addressLine2: Yup.string().required('Address 2 is required'),
   city: Yup.string().required('City is required'),
   country: Yup.string().required('Country is required'),
   state: Yup.string().required('State is required'),
@@ -224,7 +225,7 @@ const ViewRaiseRFQ = (props: any) => {
           phone: values?.phone,
           zipCode: values?.zipCode,
           state: values?.state,
-          pickupDate: values?.pickupDate,
+          ship_date: values?.pickupDate,
         },
         deliveryAddress: {
           addressLine1:
@@ -243,7 +244,6 @@ const ViewRaiseRFQ = (props: any) => {
         },
         dimensions: newPackageDimensions,
       };
-      console.log('newbody', NewBody);
       const data = JSON.stringify(NewBody);
       window?.localStorage?.setItem('ppdshipmentDetails', data);
       window?.localStorage?.setItem(
@@ -254,7 +254,148 @@ const ViewRaiseRFQ = (props: any) => {
       handleNavigate();
     },
   });
-
+  useEffect(() => {
+    setTimeout(()=>{
+      const autocomplete:any = new google.maps.places.Autocomplete(
+        document.getElementById('addressLine1') as HTMLInputElement
+      );
+      let state: any;
+      let country: any;
+      google.maps.event.addListener(autocomplete, 'place_changed', async () => {
+        const place = autocomplete.getPlace();
+        let address: any = place.address_components;
+        let newAdd: any = [];
+        let newAdd1: any = [];
+        let temp: any;
+        const requestOptions = {
+          method: 'GET',
+          redirect: 'follow' as RequestRedirect,
+        };
+  
+        try {
+          const response = await fetch(
+            'https://countriesnow.space/api/v0.1/countries/states',
+            requestOptions
+          );
+          const result = await response.json();
+          temp = result?.data;
+        } catch (error) {
+          console.log('error', error);
+        }
+        for (const item of place.address_components) {
+          switch (item.types[0]) {
+            case 'floor': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'neighborhood': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'premise': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'room': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'route': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'street_number': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'subpremise': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+  
+            case 'intersection': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'landmark': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_1': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_2': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_3': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_4': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_5': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+  
+            case 'country': {
+              country = item?.long_name;
+              formik.setFieldValue('country', item.long_name);
+              formik.setFieldValue(
+                'addressLine1',
+                newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name
+              );
+              formik.setFieldValue('addressLine2', newAdd1.join(' '));
+  
+              // setLocation((prev) => ({
+              //   ...prev,
+              //   address1: newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
+              //   address2: newAdd1.join(' '),
+              //   country: item.long_name,
+              // }));
+              break;
+            }
+            case 'administrative_area_level_1': {
+              state = item?.long_name;
+              formik.setFieldValue('state', item.long_name);
+              break;
+            }
+            case 'locality': {
+              formik.setFieldValue('city', item.long_name);
+              break;
+            }
+            case 'postal_code': {
+              formik.setFieldValue('zipCode', item.long_name);
+              break;
+            }
+            default:
+              break;
+          }
+        }
+        let selectedCountryData: any = await temp.find(
+          (item: any) => item?.name === country
+        );
+  
+        setStates(selectedCountryData?.states || []);
+        getCities(state, country);
+        // setFieldValue("address1",address[0].long_name)
+        // setFieldValue("address2",address[1].long_name)
+        // setFieldValue("country",address[7].long_name)
+        // setFieldValue("state",address[6].long_name)
+        // setFieldValue("city",address[4].long_name)
+        // setFieldValue("pincode",address[8].long_name)
+      });
+    },1000)
+    // autoComplete.addListener("place_changed", handlePlaceSelect)
+  }, []);
   return (
     <Spinner show={isLoading}>
       <div className="container">
@@ -287,7 +428,7 @@ const ViewRaiseRFQ = (props: any) => {
                 <div className="inputBox_alignment col-md-4 mb-md-0 mb-sm-4">
                   <input
                     type="text"
-                    id="inputProductName"
+                    id="addressLine1"
                     className="form-control"
                     placeholder="2 Street"
                     name="addressLine1"
@@ -305,7 +446,7 @@ const ViewRaiseRFQ = (props: any) => {
                 <div className="col-md-4">
                   <input
                     type="text"
-                    id="inputProductName"
+                    id="addressLine2"
                     className="form-control"
                     placeholder="Nevada Store"
                     name="addressLine2"
@@ -484,6 +625,7 @@ const ViewRaiseRFQ = (props: any) => {
                                       e.target.value
                                     )
                                   }
+                                  onWheel={(e) => e.currentTarget.blur()}
                                 />
                               </div>
                               <div className="d-flex align-items-center input-group me-1">
@@ -502,6 +644,7 @@ const ViewRaiseRFQ = (props: any) => {
                                       e.target.value
                                     )
                                   }
+                                  onWheel={(e) => e.currentTarget.blur()}
                                 />
                               </div>
                               <div className="d-flex align-items-center input-group me-1">
@@ -520,6 +663,7 @@ const ViewRaiseRFQ = (props: any) => {
                                       e.target.value
                                     )
                                   }
+                                  onWheel={(e) => e.currentTarget.blur()}
                                 />
                               </div>
                               <select
@@ -558,6 +702,7 @@ const ViewRaiseRFQ = (props: any) => {
                                       e.target.value
                                     )
                                   }
+                                  onWheel={(e) => e.currentTarget.blur()}
                                 />
                                 <select
                                   className="input-group-text dropdown_small_screen"
@@ -594,6 +739,7 @@ const ViewRaiseRFQ = (props: any) => {
                                     e.target.value
                                   )
                                 }
+                                onWheel={(e) => e.currentTarget.blur()}
                               />
                             </div>
                           </div>

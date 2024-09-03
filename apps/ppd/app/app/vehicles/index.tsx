@@ -9,16 +9,27 @@ import VehiclesList from './vehicle_list';
 import Filters from '../../../components/modal/vehicle-filters';
 import DiscontinueVehicle from '../../../components/modal/discontinue-vehicle';
 import { GET_DRIVER_LIST, GET_VEHICLE_LIST } from '../../../../ppd/graphql/queries';
-import { useQuery } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
+import { DISCONTINUE_VEHICLE_MUTATION } from 'apps/ppd/graphql/mutation/query';
+import toast from 'react-hot-toast';
 
 const RFQ = () => {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [vehicleData, setVehicleData] = useState({
-    sort: null,
+    sort: 'NEW_TO_OLD',
     vehicleType: null,
-    vehicleStatus: null,
+    vehicleStatus: ["FREE",'ASSIGNED'],
   });
+  const [modalState, setModalState] = useState({
+    open: false,
+    title: 'Discontinue Vehicle',
+    msg: 'Are you sure you want to discontinue this vehicle?',
+    type: 'discontinue',
+    id:'',
+    status:''
+  });
+
   const [search, setSearch] = useState<string>('');
 
   const [driverFilterData, setDriverFilterData] = useState({
@@ -60,7 +71,7 @@ const RFQ = () => {
     errorPolicy: 'all',
   });
 
-  const { data, loading } = useQuery(GET_VEHICLE_LIST, {
+  const { data, loading ,refetch} = useQuery(GET_VEHICLE_LIST, {
     variables: {
       filter: {
         sort: vehicleData.sort,
@@ -71,8 +82,39 @@ const RFQ = () => {
     },
     errorPolicy: 'all',
   });
+  const [discontinueVehicle] = useMutation(DISCONTINUE_VEHICLE_MUTATION, {
+    errorPolicy: 'all',
+    onCompleted: (data) => {
+      if(data?.discontinueVehicleById?.success){
+        setModalState({
+          open: false,
+          title: '',
+          msg: '',
+          type: '',
+          id:'',
+          status:'',
+        })
+        refetch()
+        toast.success('Updated vehicle status succesfully');
+      }else{
+        setModalState({
+          open: false,
+          title: '',
+          msg: '',
+          type: '',
+          id:'',
+          status:'',
+        })
+        toast.error(data?.discontinueVehicleById?.message);
 
-  const [disContinueOpen, setDisContinueOpen] = useState(false);
+      }
+    
+    },
+  });
+
+  const handleDiscontinue=()=>{
+    discontinueVehicle({variables:{input:{id:modalState.id,status: modalState.status === 'InActive' ? 'Active' : 'InActive'}}})
+  }
   return (
     <div className="table-tabs rounded">
       <div>
@@ -93,7 +135,7 @@ const RFQ = () => {
           driverData={driverData}
         />
         <Spinner show={loading}>
-          <VehiclesList setOpen={setDisContinueOpen} data={data}  />
+          <VehiclesList setOpen={setModalState} data={data}  />
         </Spinner>
 
         {open && (
@@ -103,12 +145,24 @@ const RFQ = () => {
             vehicleData={vehicleData}
           />
         )}
-        {disContinueOpen && (
-          <DiscontinueVehicle
-            title="Discontinue Vehicle"
-            onClose={() => setDisContinueOpen(false)}
-          />
-        )}
+        {modalState.open && 
+          <DiscontinueVehicle   title={modalState.title}
+         msg={modalState.msg}
+         onClose={() =>
+           setModalState({
+             open: false,
+             title: '',
+             msg: '',
+             type: '',
+             id:'',
+             status:'',
+           })
+         }
+         onSubmit={
+          handleDiscontinue
+         } />
+        }
+
       </div>
     </div>
   );

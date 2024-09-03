@@ -10,6 +10,7 @@ import TableHeader from '../../../components/table-header/TableHeader';
 import { GET_PRODUCTS } from '../../../graphql/queries/product';
 import PaginatedItems from '../../../../seller/components/pagination/pagination';
 import { useRouter } from 'next/navigation';
+import { formatDate } from 'apps/seller/utils/functions';
 
 const ProductList = () => {
   const router = useRouter();
@@ -119,6 +120,7 @@ const ProductList = () => {
   useEffect(() => {
     if (currentSellerData) {
       const timer = setTimeout(() => {
+        setItemOffset(0)
         fetchListProducts();
       }, 250);
       return () => clearTimeout(timer);
@@ -258,7 +260,7 @@ const ProductList = () => {
                               </td>
                               <td>
                                 {product?.createdAt
-                                  ? product?.createdAt
+                                  ? formatDate(product?.createdAt)
                                   : 'N/A'}
                               </td>
                               <td>
@@ -291,6 +293,7 @@ const ProductList = () => {
                     itemsPerPage={itemsPerPage}
                     items={productList}
                     setItemOffset={setItemOffset}
+                    currentPage={itemOffset}
                   />
                 )}
               </div>

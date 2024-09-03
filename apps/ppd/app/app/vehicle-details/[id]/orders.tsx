@@ -42,8 +42,8 @@ const Orders = () => {
   const apiData = orderData?.getOrdersByVehicleId?.data;
 
   const truncateProductName = (name: string) => {
-    const truncatedName = name.split(' ')[0];
-    return `${truncatedName}...`;
+    const truncatedName = name?.slice(0, 25);
+    return name.length < 24 ? name : `${truncatedName}...`;
   };
 
   apiData?.forEach((item: any, index: number) => {
@@ -84,7 +84,7 @@ const Orders = () => {
         },
         {
           key: 'Delivery Date',
-          value: moment(item?.deliveryDate).format('MM/DD/YYYY'),
+          value: item?.orderStatus === 'DELIVERED' ? moment(item?.changeLog[item?.changeLog?.length - 1]?.timestamp).format('MM/DD/YYYY') : 'Not delivered yet',
         },
       ],
     };
@@ -93,7 +93,7 @@ const Orders = () => {
 
   return (
     <div>
-      <div className="container">
+      <div className="container-order">
         {newArray?.length > 0 ? (
           <Spinner show={ordersLoading}>
             {newArray?.map((item, index) => (

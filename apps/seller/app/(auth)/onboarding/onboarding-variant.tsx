@@ -2,7 +2,7 @@
 import { Toaster, toast } from 'react-hot-toast';
 import { Formik } from 'formik';
 import { useState, useEffect } from 'react';
-import { useMutation } from '@apollo/client';
+import { useMutation,useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 
 // Static imports
@@ -16,9 +16,14 @@ import step3validationVariant from '../../../validations/step3WithoutPersonalVal
 import BusinessInfo from '../../app/onboarding/business-info';
 import AdditionalBusinessInfo from '../../app/onboarding/additional_business_info';
 import PersonalInfo from '../../app/onboarding/personal_info';
+import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
+import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 
 export default function RegisterControl() {
   const [onBoardUser] = useMutation(ONBOARDING_USER);
+
+  const [fcmCalled, setFCMCalled] = useState(false);
+
   const [loading, setLoading] = useState(false);
   const [validate, setValidate] = useState(false);
   const [personal, setPersonal] = useState(true);
@@ -40,6 +45,17 @@ export default function RegisterControl() {
   ]);
   const router = useRouter();
   const [step, setStep] = useState(1);
+
+  const [currentSeller, setcurrentSeller] = useState<any>(null);
+
+  // api call - to get business name pre entered
+  const { data:SellerDetail } = useQuery(GET_USER_DETAILS, {
+    variables: {
+      sellerId: currentSeller,
+    },
+    skip: !currentSeller,
+  });
+  
   const [initialValues, setInitialValues] = useState({
     // Business Information
     farm_number: '',
@@ -88,6 +104,21 @@ export default function RegisterControl() {
     applicant_id_document_number: '',
   });
 
+  useEffect(() => {
+    const getToken = window.localStorage.getItem('userId');
+    if (getToken) {
+      setcurrentSeller(getToken);
+    }
+  }, []);
+
+  // update business name 
+  useEffect(()=>{if(SellerDetail?.getSellerDetailsById?.data?.businessName){
+    setInitialValues({
+      ...initialValues,
+      business_name:SellerDetail?.getSellerDetailsById?.data?.businessName
+    })
+  }
+  },[SellerDetail])
 
   // To check whether we or on mobile view or Desktop view
   useEffect(() => {
@@ -153,7 +184,7 @@ export default function RegisterControl() {
               url: cert.url,
               id: cert.id,
               name: cert.name,
-              type: cert.type
+              type: cert.type,
             };
           })
         : [];
@@ -164,7 +195,7 @@ export default function RegisterControl() {
               url: item.url,
               id: item.id,
               name: item.name,
-              type: item.type
+              type: item.type,
             };
           })
         : [];
@@ -175,11 +206,11 @@ export default function RegisterControl() {
               url: item.url,
               id: item.id,
               name: item.name,
-              type: item.type
+              type: item.type,
             };
           })
         : [];
-        // GG
+      // GG
       const companyLogos = company_logo
         ? [
             {
@@ -187,7 +218,7 @@ export default function RegisterControl() {
               url: company_logo?.url,
               id: company_logo.id,
               name: company_logo.name,
-              type: company_logo.typex
+              type: company_logo.typex,
             },
           ]
         : [];
@@ -198,7 +229,7 @@ export default function RegisterControl() {
               url: cert.url,
               id: cert.id,
               name: cert.name,
-              type: cert.type
+              type: cert.type,
             };
           })
         : [];
@@ -209,7 +240,7 @@ export default function RegisterControl() {
               url: ids.url,
               id: ids.id,
               name: ids.name,
-              type: ids.type
+              type: ids.type,
             };
           })
         : [];
@@ -220,7 +251,7 @@ export default function RegisterControl() {
               url: ids.url,
               id: ids.id,
               name: ids.name,
-              type: ids.type
+              type: ids.type,
             };
           })
         : [];
@@ -287,7 +318,8 @@ export default function RegisterControl() {
       if (!data?.sellerOnboarding?.success)
         toast.error(data?.sellerOnboarding?.message);
       else {
-      window.localStorage.setItem('onboardedStatus', "true")
+        setFCMCalled(true);
+        window.localStorage.setItem('onboardedStatus', 'true');
         toast.success(data?.sellerOnboarding?.message);
         router.push('/app/dashboard');
       }
@@ -323,6 +355,7 @@ export default function RegisterControl() {
           className="row col-12 col-md-10 col-xl-10 z-index-100 d-flex align-items-center justify-content-center rounded inner-container"
           style={{ margin: '20px 20px' }}
         >
+          {fcmCalled && <FcmTokenComp />}
           {step > 1 && (
             <div
               onClick={() => {

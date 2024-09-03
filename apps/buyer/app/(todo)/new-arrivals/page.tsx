@@ -1,6 +1,6 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { useQuery } from '@apollo/client';
+import { useEffect, useState, useRef, useCallback } from 'react';
+import { useQuery, useLazyQuery, ApolloQueryResult } from '@apollo/client';
 import {
   LIST_PRODUCT_CATEGORIES,
   SEARCH_PRODUCTS,
@@ -11,21 +11,41 @@ import NoDataFound from '../../../components/no-data-found';
 import Loader from '../../../components/Loader';
 import { ProductCard1 } from '../../../components/cards/product-card-1';
 
+interface Product {
+  key: string;
+  name: string;
+  // Add other product fields as needed
+}
+
+interface Category {
+  name: string;
+  id: string;
+  status: boolean;
+}
+
+interface ProductData {
+  searchProducts: {
+    items: Product[];
+    lastKey: string | null;
+  };
+}
+
+interface CategoryData {
+  listProductCategories: {
+    items: Category[];
+  };
+}
+
 export default function TopRanking(props: any) {
   const router = useRouter();
   const [options, setOptions] = useState<any>([]);
-  const [selectedCategory, setSelectedCategory] = useState<any>();
+  const [selectedCategory, setSelectedCategory] = useState<string>('');
+  const [subcategorySearch, setSubcategorySearch] = useState<string>('');
+  const [listData, setListData] = useState<Product[]>([]);
+  const [lastKey, setLastKey] = useState<string | null>(null);
+  const observer = useRef<IntersectionObserver>();
 
-  const { data, loading } = useQuery(SEARCH_PRODUCTS, {
-    variables: {
-      input: {
-        sort: { direction: 'desc', field: 'createdAt' },
-        categoryId: selectedCategory ? selectedCategory : '',
-      },
-    },
-  });
-
-  const { data: productCategories } = useQuery(LIST_PRODUCT_CATEGORIES, {
+  const { data: productCategories } = useQuery<CategoryData>(LIST_PRODUCT_CATEGORIES, {
     variables: {
       input: {
         // limit: 100,
@@ -33,17 +53,27 @@ export default function TopRanking(props: any) {
     },
   });
 
+  const [fetchProducts, { data, loading, fetchMore }] = useLazyQuery<ProductData>(SEARCH_PRODUCTS, {
+    variables: {
+      input: {
+        sort: { direction: 'desc', field: 'createdAt' },
+        categoryId: selectedCategory || '',
+        lastKey: null,
+      },
+    },
+  });
+
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts, selectedCategory]);
+
   useEffect(() => {
     if (productCategories?.listProductCategories?.items.length) {
-      const categories = productCategories?.listProductCategories?.items.map(
-        (item: any) => {
-          return {
-            name: item?.name,
-            id: item?.id,
-            status: false,
-          };
-        }
-      );
+      const categories = productCategories.listProductCategories.items.map((item: any) => ({
+        name: item?.name,
+        id: item?.id,
+        status: false,
+      }));
 
       setOptions([
         {
@@ -56,7 +86,7 @@ export default function TopRanking(props: any) {
   }, [productCategories]);
 
   const updateOptions = (index: number) => {
-    const updatedStatus = options.map((opt: any, index1: number) => {
+    const updatedStatus = options.map((opt: Category, index1: number) => {
       if (index === index1) {
         setSelectedCategory(opt.id);
         return { ...opt, status: true };
@@ -65,14 +95,57 @@ export default function TopRanking(props: any) {
     setOptions(updatedStatus);
   };
 
-  const listTopRankings = data?.searchProducts?.items;
+  useEffect(() => {
+    if (data) {
+      const newData = data?.searchProducts?.items || [];
+      setListData(prevData => [...prevData, ...newData]);
+      setLastKey(data?.searchProducts?.lastKey);
+    }
+  }, [data]);
+
+  const lastElementRef = useCallback(
+    (node:any) => {
+      if (loading) return;
+      if (observer.current) observer.current.disconnect();
+      observer.current = new IntersectionObserver(entries => {
+        if (entries[0].isIntersecting && lastKey) {
+          fetchMore({
+            variables: {
+              input: {
+                sort: { direction: 'desc', field: 'createdAt' },
+                categoryId: selectedCategory || '',
+                lastKey,
+              },
+            },
+          }).then((fetchMoreResult: ApolloQueryResult<ProductData>) => {
+            const newData = fetchMoreResult.data.searchProducts.items || [];
+            setListData(prevData => [...prevData, ...newData]);
+            setLastKey(fetchMoreResult.data.searchProducts.lastKey);
+          });
+        }
+      });
+      if (node) observer.current.observe(node);
+    },
+    [loading, lastKey, fetchMore, selectedCategory]
+  );
+
+  useEffect(() => {
+    if (subcategorySearch === '') {
+      setListData(data?.searchProducts?.items || []);
+    } else {
+      const filteredData = data?.searchProducts?.items?.filter((product: Product) => {
+        const searchTerm = subcategorySearch.toLowerCase();
+        const matchesName = product.name.toLowerCase().includes(searchTerm);
+        return matchesName;
+      });
+      setListData(filteredData || []);
+    }
+  }, [subcategorySearch, data]);
 
   return (
     <>
       <div
-        className={`container-fluid custom-tab-container ${
-          !props?.limit && 'my-5'
-        } px-7`}
+        className={`container-fluid custom-tab-container-1 ${!props?.limit && 'my-5'} px-7`}
       >
         <div className="d-flex align-items-center w-100 mb-8">
           <div className="container p-0 m-0 max-width-none">
@@ -87,46 +160,42 @@ export default function TopRanking(props: any) {
                 <h2 className="m-0 p-0 ms-2">New Arrivals</h2>
               </div>
               <div className="col-lg-4 col-md-6 col-12 p-0 mt-5 mt-md-0">
-                <form
-                  className="d-flex justify-content-end"
-                  role="search"
-                  // onSubmit={handleFormSubmit}
-                >
+                <form className="d-flex justify-content-end" role="search">
                   <input
                     className="form-control max-width-none"
                     type="search"
+                    value={subcategorySearch}
                     placeholder="Search"
                     aria-label="Search"
-                    // onChange={handleOnChange}
+                    onChange={(e) => setSubcategorySearch(e.target.value)}
                   />
                 </form>
               </div>
             </div>
           </div>
         </div>
-        <div className="overflow-hidden">
+        <div className="overflow-hidden t-scroll">
           <Tabs options={options} updateState={updateOptions} />
         </div>
-        {listTopRankings?.length ? (
-          <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
-            <div className="row p-0">
-              {listTopRankings?.map((item: any) => {
+        <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
+          <div className="row p-0">
+            {listData?.map((item: Product, index: number) => {
+              if (listData.length === index + 1) {
                 return (
-                  <ProductCard1
-                  subCategory={true}
-                    key={item.key}
-                    item={item}
-                    limit={5}
-                  />
+                  <div ref={lastElementRef} key={item.key}>
+                    <ProductCard1 subCategory={true} item={item} limit={5} />
+                  </div>
                 );
-              })}
-            </div>
+              } else {
+                return (
+                  <ProductCard1 subCategory={true} key={item.key} item={item} limit={5} />
+                );
+              }
+            })}
           </div>
-        ) : loading ? (
-          <Loader />
-        ) : (
-          <NoDataFound />
-        )}
+        </div>
+        {loading && <Loader />}
+        {!loading && !listData.length && <NoDataFound />}
       </div>
     </>
   );

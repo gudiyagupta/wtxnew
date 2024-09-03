@@ -15,7 +15,7 @@ import orderStatusData from '../../../data/order_status.json';
 import { GET_ORDER_LIST } from 'apps/seller/graphql/queries/order';
 import TableHeader from '../../../components/table-header/TableHeader';
 import useOrder from './useOrder';
-import { removeEmptyKeys } from 'apps/seller/utils/functions';
+import { formatDate, removeEmptyKeys } from 'apps/seller/utils/functions';
 import PaginatedItems from '../../../../seller/components/pagination/pagination';
 
 interface buyerProps {
@@ -38,7 +38,7 @@ interface Orders {
   id: string;
   orderDate: string;
   orderStatus: string;
-  total: number | string;
+  total: number;
   code: string;
   orderNumber: string;
   buyerName: string;
@@ -76,7 +76,7 @@ function OrderList() {
   // search
   const [searchParam, setSearchParam] = useState<string>();
   const [debouncedSearchParam, setDebouncedSearchParam] = useState<string>();
-  
+
   // filter for api
   const [filterValues, setFilterValues] = useState<any>({
     field: 'createdAt',
@@ -106,10 +106,9 @@ function OrderList() {
     setFilterValues({
       ...filterValues,
       field: filterName,
-      order: filterValues?.order ==='DESCENDING' ? 'ASCENDING' : 'DESCENDING'
-    })
+      order: filterValues?.order === 'DESCENDING' ? 'ASCENDING' : 'DESCENDING',
+    });
   };
-
 
   const {
     data,
@@ -128,7 +127,6 @@ function OrderList() {
       filter: removeEmptyKeys(filterValues),
     });
   }, [filterValues, debouncedSearchParam]);
-  
 
   // update filter values
   useEffect(() => {
@@ -202,13 +200,13 @@ function OrderList() {
     ? orders!.slice(indexOfFirstItem, indexOfLastItem)
     : [];
 
-    
   // delay api call for search input
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedSearchParam(searchParam);
     }, 1000);
 
+    setItemOffset(0)
     return () => {
       clearTimeout(handler);
     };
@@ -233,7 +231,7 @@ function OrderList() {
           />
           {isLoading ? (
             <div
-              className="d-flex justify-content-center align-items-lg-center"
+              className="d-flex justify-content-center align-items-center"
               style={{ height: '30rem' }}
             >
               <div className="spinner-border primary" role="status"></div>
@@ -276,13 +274,13 @@ function OrderList() {
                           style={{ cursor: 'pointer' }}
                         >
                           {/* Order Number */}
-                          <td>
-                            <Link
-                              href={`/app/order/${order?.id}`}
-                              className="text-reset"
-                            >
-                              {order.id}
-                            </Link>
+                          <td
+                            className="text-reset"
+                            onClick={() =>
+                              router.push(`/app/order/${order?.id}`)
+                            }
+                          >
+                            {order.id}
                           </td>
                           {/* Buyer Name */}
                           <td>{order?.buyer?.fullName || 'N/A'}</td>
@@ -308,21 +306,22 @@ function OrderList() {
                           </td>
                           {/* Amount */}
                           <td>
-                            $
-                            {typeof order.total === 'string'
-                              ? order.total
-                              : order.total}
+                            ${order.total ? order.total.toFixed(2) : 'N/A'}
                           </td>
                           {/* Created At */}
-                          <td>{order.createdAt}</td>
+                          <td>
+                            {order?.createdAt
+                              ? formatDate(order?.createdAt)
+                              : 'N/A'}
+                          </td>
                           {/* Action */}
                           <td>
-                            <Link
-                              href={`order/${order?.id}`}
-                              className="btn bg-light text-dark"
-                            >
-                              <i className="bi bi-eye"></i>
-                            </Link>
+                            <i
+                              className="bi bi-eye btn bg-light text-dark"
+                              onClick={() =>
+                                router.push(`/app/order/${order?.id}`)
+                              }
+                            ></i>
                           </td>
                         </tr>
                       ))
@@ -347,6 +346,7 @@ function OrderList() {
               itemsPerPage={itemsPerPage}
               items={orders}
               setItemOffset={setItemOffset}
+              currentPage={itemOffset}
             />
           )}
         </div>

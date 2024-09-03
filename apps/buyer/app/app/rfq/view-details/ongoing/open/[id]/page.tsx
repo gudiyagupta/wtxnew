@@ -13,6 +13,7 @@ import { TableHeader } from '../../../../../../../components/table-header/TableH
 import ViewDetailsCard from '../../../../../../../components/cards/rfq-card';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
 import { MARK_READ, MARK_UNREAD } from 'apps/buyer/graphql/mutation';
+import { formatDecimalPrice } from '../../../../accepted-action-needed';
 type Props = {
   params: { id: string };
 };
@@ -88,7 +89,7 @@ export default function Id({ params }: Props) {
                 },
                 {
                   key: 'Overall Estimated Amount: ',
-                  value: `$${item?.overallPrice || 'N/A'}`,
+                  value:formatDecimalPrice(item?.overallPrice )||'N/A',
                   index: 2,
                 },
               ],
@@ -174,7 +175,7 @@ export default function Id({ params }: Props) {
                 },
                 {
                   key: 'Overall Estimated Amount: ',
-                  value: `$${item?.overallPrice || 'N/A'}`,
+                  value: formatDecimalPrice(item?.overallPrice )||'N/A',
                   index: 2,
                 },
               ],
@@ -261,7 +262,7 @@ export default function Id({ params }: Props) {
             <div className="d-flex justify-content-between detail-top-box2 ms-2">
               <div
                 className="d-flex align-items-center cursor-pointer back-arrow-container mt-2"
-                onClick={() => router.back()}
+                onClick={() => router.push('/app/rfq')}
               >
                 <i
                   className="fa fa-angle-left back-arrow"

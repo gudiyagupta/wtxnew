@@ -447,7 +447,7 @@ const Filters = (props: any) => {
                             PO Received
                           </label>
                         </div>
-                        <h2 className="sort-title mt-2">Update Type</h2>
+                        {/* <h2 className="sort-title mt-2">Update Type</h2>
 
                         <div className="form-check form-check-inline mt-2">
                           <input
@@ -498,7 +498,7 @@ const Filters = (props: any) => {
                           >
                             Quote Updated
                           </label>
-                        </div>
+                        </div> */}
                       </>
                     </div>
                   </>

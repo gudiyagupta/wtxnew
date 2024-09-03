@@ -83,7 +83,7 @@ const BuyerProfile = () => {
   }, [linkTokenData]);
 
   useEffect(() => {
-    if (bankListData?.fetchPlaidDetail?.accounts?.length)
+    if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
 
@@ -92,7 +92,6 @@ const BuyerProfile = () => {
   const config = {
     token: fetchToken,
     onSuccess: async (public_token: any, metadata: any) => {
-      console.log('metadata', metadata);
       setFetchToken('');
       refetch();
       try {
@@ -299,13 +298,15 @@ const BuyerProfile = () => {
                     <div>
                       {buyerData?.categories?.map((item: any) => {
                         return (
-                          <button
-                            key={item}
-                            className="basic-button mt-2"
-                            style={{ marginLeft: '10px' }}
-                          >
-                            {item}
-                          </button>
+                          item !== '' && (
+                            <button
+                              key={item}
+                              className="basic-button mt-2"
+                              style={{ marginLeft: '10px' }}
+                            >
+                              {item}
+                            </button>
+                          )
                         );
                       })}
                     </div>
@@ -329,13 +330,14 @@ const BuyerProfile = () => {
                                   ? updatedEmail
                                   : buyerData?.email || 'N/A'}
                               </p>
-                              <button
+                              {/* <button
                                 type="submit"
+                                disabled
                                 onClick={() => setOpen(true)}
-                                className="btn-contained h-30 d-none d-sm-block"
+                                className="btn-contained h-30 d-none d-sm-block cursor-not" 
                               >
                                 Change Email
-                              </button>
+                              </button> */}
                             </div>
                           </div>
                         </div>
@@ -351,13 +353,14 @@ const BuyerProfile = () => {
                             </div>
                           </div>
                         </div>
-                        <button
+                        {/* <button
                           type="submit"
+                          disabled
                           onClick={() => setOpen(true)}
-                          className="btn-absol d-block d-sm-none btn-mob-absol btn-save top-10 ms-n5"
+                          className="btn-absol d-block d-sm-none btn-mob-absol btn-save top-10 ms-n5 cursor-not "
                         >
                           Change Email
-                        </button>
+                        </button> */}
                       </div>
                     </div>
                   </div>
@@ -412,8 +415,13 @@ const BuyerProfile = () => {
                             </div>
                             <div className="col-8">
                               <p className="tit-7">
-
-                             {` ${buyerData?.address?.addressLine1 ?? ''} ${buyerData?.address?.addressLine2 ?? ''}, ${buyerData?.address?.city ?? ''}, ${buyerData?.address?.state ?? ''}, ${buyerData?.address?.zipCode ?? ''}, ${buyerData?.address?.country ?? ''}`}
+                                {` ${buyerData?.address?.addressLine1 ?? ''} ${
+                                  buyerData?.address?.addressLine2 ?? ''
+                                }, ${buyerData?.address?.city ?? ''}, ${
+                                  buyerData?.address?.state ?? ''
+                                }, ${buyerData?.address?.zipCode ?? ''}, ${
+                                  buyerData?.address?.country ?? ''
+                                }`}
                               </p>
                             </div>
                           </div>

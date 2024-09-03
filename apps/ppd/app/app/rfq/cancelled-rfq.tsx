@@ -44,7 +44,7 @@ const CancelledRFQ = (props: any) => {
       features:[
         {
           key: 'Cancelled On',
-          value: `${moment(item?.updatedAt).format('MM/DD/YYYY HH:MM')}`,
+          value: `${moment(item?.updatedAt).format('MM/DD/YYYY, HH:MM')}`,
         },
       ],
     };

@@ -10,9 +10,9 @@ import {
   GET_SELLER_DETAIL_FOR_PRODUCT,
   UPDATE_SELLER_PRODUCT_STATUS,
 } from '../../../../graphql/queries/product';
-import moment from 'moment';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
+import { formatDate, getProductAttribute } from 'apps/seller/utils/functions';
 
 interface Product {
   id?: string | null;
@@ -31,6 +31,7 @@ interface Product {
   seller?: Seller;
   farmId?: string | null;
   status: any;
+  farmName?: string | null
 }
 interface Attribute {
   name: string;
@@ -70,6 +71,7 @@ interface Rating {
   createdAt: string | null;
   updatedAt: string;
   rating: number;
+  media:any
 }
 // type Attribute = { name: string | null; value: string };
 
@@ -102,6 +104,7 @@ const ProductDetailLayout = () => {
       sellerId: currentSellerId,
       productId: Id,
     },
+    fetchPolicy: 'network-only',
     skip:!Id || !currentSellerId
   });
 
@@ -347,7 +350,7 @@ const ProductDetailLayout = () => {
                                     key={index}
                                     className="list-group-item list-group-item-secondary border-right-0"
                                   >
-                                    {key}
+                                    {getProductAttribute(key)}
                                   </li>
                                 )
                               )}
@@ -390,25 +393,16 @@ const ProductDetailLayout = () => {
                         style={{ maxHeight: '592px', overflowY: 'auto' }}
                       >
                         {sellerRating?.map((item, index) => (
-                          <div className="row" key={index}>
+                          <div className="row mb-2" key={index}>
                             <div className="d-flex justify-content-between mt-3">
-                              <h5>Best Product in this range!!</h5>
-                              <p>
+                              <h5>{item?.comment}</h5>
+                              <p className="mb-0">
                                 {item?.updatedAt
-                                  ? moment(item?.updatedAt).format('HH')
-                                  : moment(item?.createdAt)
-                                      .local()
-                                      .format('HH')
-                                      .toString()}{' '}
-                                hr
+                                  ? formatDate(item?.updatedAt)
+                                  : 'N/A'}
                               </p>
                             </div>
-                            <div>
-                              <p className="reviewer_name pb-0 mb-0">
-                                {item?.buyerName}
-                              </p>
-                            </div>
-                            <div className="d-flex mt-4">
+                            <div className="d-flex mt-1">
                               <p className="mb-0">Product Rating</p>
                               <div className="mx-5">
                                 <Star
@@ -417,7 +411,21 @@ const ProductDetailLayout = () => {
                                 />
                               </div>
                             </div>
-                            <div className="col-12 mt-2">{item?.comment}</div>
+                            <div>
+                              <p className="reviewer_name pb-0 mb-0">
+                                {item?.buyerName}
+                              </p>
+                            </div>
+                            <div className="d-flex gap-2 overflow-auto col-12 mt-2">
+                              {item?.media &&
+                                item?.media.map((item: any) => (
+                                  item?.type=== "image" && <img
+                                    src={item?.url}
+                                    alt="review_img"
+                                    height={100}
+                                  />
+                                ))}
+                            </div>
                           </div>
                         ))}
                       </div>
@@ -440,7 +448,7 @@ const ProductDetailLayout = () => {
                 </div>
               </div> */}
               <div className="ms-1 mt-5 px-4">
-                <h5>{seller?.name}</h5>
+                <h5>{product?.farmName}</h5>
                 <div className="d-flex mt-5">
                   <ul className="list-group rounded-0 w-50">
                     <li className="list-group-item list-group-item-secondary border-right-0">
@@ -483,12 +491,12 @@ const ProductDetailLayout = () => {
                     </li>
                   </ul>
                 </div>
-                <h5 className="mt-5">Seller Rating</h5>
+                {/* <h5 className="mt-5">Seller Rating</h5>
                 <div className="col-auto  pb-3">
                   <div>
                     <Star rating={seller?.rating || 0} maxRating={5} />
                   </div>
-                </div>
+                </div> */}
               </div>
             </div>
           )}

@@ -13,6 +13,7 @@ import {
   GET_RFQ_PPD_QUOTE_DETAIL,
 } from '../../../graphql/queries';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
+import { formatDecimalPrice } from './accepted-action-needed';
 
 const AcceptedPPD = (props: any) => {
   const {
@@ -123,7 +124,11 @@ const AcceptedPPD = (props: any) => {
                       },
                       {
                         key: 'Overall Estimated Amount: ',
-                        value: `$ ${Math.round(item?.quote?.overallPrice)}`,
+                        value:
+                        formatDecimalPrice(item?.quote?.overallPrice)
+                  
+                      ,
+                       
                         index: 1,
                       },
                     ],
@@ -145,7 +150,7 @@ const AcceptedPPD = (props: any) => {
                     : null,
                   {
                     type: 'outlined',
-                    name: 'View Details',
+                    name:  item?.ppdRFQId && !item?.ppdPoId ?"View Quotes from PPD providers":'View Details',
                     handler: () => {
                       item?.ppdRFQId && !item?.ppdPoId
                         ? router.push(
@@ -209,7 +214,11 @@ const AcceptedPPD = (props: any) => {
             ?.map((item: any) => {
               if (item?.ppdRFQId || item?.ppdPoId) {
                 return {
-                  successText: item?.updateType,
+                  successText: item?.quote?.quoteUpdated
+                  ? 'Quote Updated'
+                  : item?.quote?.newQuote
+                  ? 'New Quote Received'
+                  : '',
                   title: 'PO ID:',
                   title_value: `# ${item?.sellerPoId}`,
                   subtitle1: item?.quote?.productName || 'N/A',
@@ -251,7 +260,10 @@ const AcceptedPPD = (props: any) => {
                         },
                         {
                           key: 'Overall Estimated Amount: ',
-                          value: `$ ${Math.round(item?.quote?.overallPrice)}`,
+                          value:
+                          formatDecimalPrice(item?.quote?.overallPrice)
+                        
+                      ,
                           index: 1,
                         },
                       ],

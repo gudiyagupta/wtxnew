@@ -1,6 +1,7 @@
 'use client';
 
 import { algolia } from '@wtx/helper';
+import { searchChats } from 'apps/buyer/app/(store)/product/[id]/[sellerId]/sellerChat';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -28,10 +29,17 @@ const SearchProduct = () => {
   // }
   const changeHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { value } = e.target;
+    localStorage.setItem('searchValue', value);
     setSearch(value);
     setSearchDrop(true);
   };
-
+  // useEffect(() => {
+  //   if (window !== undefined) {
+  //     const SearchData = localStorage?.getItem('searchValue') || '';
+  //     setSearch(SearchData);
+  //   }
+  // }, []);
+  console.log("search",search)
   const onClickOutsideHandler = useCallback(
     (event: any) => {
       if (searchDrop && !inputRef?.current?.contains(event.target)) {
@@ -87,7 +95,7 @@ const SearchProduct = () => {
   return (
     <section className="position-relative">
       {/* <form action='#'> */}
-      <div className="search_bar mt-5">
+      <div className="search_bar">
         <input
           className="form-control rounded"
           type="search"

@@ -3,10 +3,10 @@ import { Spinner } from '@wtx/shared/ui';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
-import moment from 'moment';
 import toast from 'react-hot-toast';
 import verifiedTag from '../../../assets/verifiedTag.png';
 import Modal from 'react-bootstrap/Modal';
+import { usePlaidLink } from 'react-plaid-link';
 
 import AddSellerFarm from '../../../components/modal/addProfileLocation';
 import ForgotPassword from '../../../components/modal/change-password';
@@ -16,6 +16,13 @@ import {
   DELETE_SELLER_FARM,
   UPDATE_BANK_DETAILS,
 } from '../../../graphql/queries/profile';
+import { formatDate } from 'apps/seller/utils/functions';
+import BankListModal from 'apps/seller/components/modal/BankListModal';
+import { STORE_PLAID_CREDS } from 'apps/seller/graphql/mutation/plaid';
+import {
+  FETCH_PLAID_DETAILS,
+  GET_LINK_TOKEN,
+} from 'apps/seller/graphql/queries/plaid';
 
 const UserProfile = () => {
   const router = useRouter();
@@ -27,11 +34,46 @@ const UserProfile = () => {
 
   const [canEditBankDetails, setCanEditBankDetails] = useState<boolean>(false);
   const [bankDetailsData, setBankDetailsData] = useState<any>({
-    accountHolderName: null,
-    accountNumber: null,
-    bankName: null,
-    routingNumber: null,
+    accountHolderName: '',
+    accountNumber: '',
+    bankName: '',
   });
+
+  // store plaid creds
+  const [storePlaidCreds] = useMutation(STORE_PLAID_CREDS, {
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  // fetch plaid details
+  const {
+    loading: bankLoader,
+    data: bankListData,
+    refetch: refetchBankList,
+  } = useQuery(FETCH_PLAID_DETAILS, {
+    variables: {
+      userType: 'SELLER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  // get link token
+  const {
+    loading: linkTokenLoader,
+    data: linkTokenData,
+    refetch,
+  } = useQuery(GET_LINK_TOKEN, {
+    variables: {
+      userType: 'SELLER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  // plaid states
+  const [openBankListModal, setOpenBankListModal] = useState<boolean>(false);
+  const [bankList, setBankList] = useState([]);
+  const [fetchToken, setFetchToken] = useState('');
+  const [existingModal, setExistingModal] = useState(false);
+  const [selectedBank, setSelectedBank] = useState<any>(null);
 
   const [show, setShow] = useState(false);
   const [reviewImage, setReviewImage] = useState('');
@@ -39,7 +81,6 @@ const UserProfile = () => {
   const handleClose = () => setShow(false);
 
   const handleShow = (image: string) => {
-    console.log('🚀 ~ handleShow ~ image:', image);
     setShow(true);
     setReviewImage(image);
   };
@@ -135,20 +176,31 @@ const UserProfile = () => {
   );
   const IdDocument = data?.getSellerDetailsById?.data?.images?.filter(
     (item: any) => item?.desc === 'applicant_id_document'
-  );
+  ).length
+    ? data?.getSellerDetailsById?.data?.images?.filter(
+        (item: any) => item?.desc === 'applicant_id_document'
+      )
+    : data?.getSellerDetailsById?.data?.images?.filter(
+        (item: any) => item?.desc === 'id_document'
+      );
 
   // set bank details on get seller details api
   useEffect(() => {
-    if (data?.getSellerDetailsById?.data) {
-      const sellerData = data?.getSellerDetailsById?.data;
+    if (bankListData?.fetchPlaidDetail?.accounts?.length > 0) {
+      const bankDetail = bankListData.fetchPlaidDetail.accounts[0];
       setBankDetailsData({
-        accountHolderName: sellerData?.accountHolderName,
-        accountNumber: sellerData?.accountNumber,
-        bankName: sellerData?.bankName,
-        routingNumber: sellerData?.routingNumber,
+        accountHolderName: bankDetail?.owners[0]?.names[0] || '',
+        accountNumber: bankDetail?.mask || '',
+        bankName: bankDetail?.name || '',
+      });
+    } else {
+      setBankDetailsData({
+        accountHolderName: '',
+        accountNumber: '',
+        bankName: '',
       });
     }
-  }, [data?.getSellerDetailsById?.data]);
+  }, [bankListData]);
 
   const deleteFarm = async (FarmId: any) => {
     try {
@@ -182,6 +234,45 @@ const UserProfile = () => {
     setShowFarmModal(false);
     resetDropdownValue();
   };
+  // Plaid logic starts here
+  const config = {
+    token: fetchToken,
+    onSuccess: async (public_token: any, metadata: any) => {
+      setFetchToken('');
+      refetch();
+      try {
+        const { data } = await storePlaidCreds({
+          variables: {
+            publicToken: metadata?.public_token,
+            userType: 'SELLER',
+          },
+        });
+        if (data?.storePlaidCredentials?.success) {
+          toast.success('Bank account added successfully!');
+          refetchBankList();
+        } else {
+          toast.error(data?.storePlaidCredentials?.message);
+        }
+      } catch (err: any) {
+        console.log(err.message);
+      }
+    },
+    onExit: (error: any, metadata: any) => {
+      existingModal && setOpenBankListModal(true);
+    },
+  };
+  const { open: openPlaid, ready } = usePlaidLink(config);
+
+  useEffect(() => {
+    if (linkTokenData?.getLinkToken?.token)
+      setFetchToken(linkTokenData?.getLinkToken?.token);
+  }, [linkTokenData]);
+
+  useEffect(() => {
+    if (bankListData?.fetchPlaidDetail?.accounts)
+      setBankList(bankListData?.fetchPlaidDetail?.accounts);
+  }, [bankListData]);
+
   return (
     <Spinner show={loading || farmLoading}>
       <section className="">
@@ -270,8 +361,10 @@ const UserProfile = () => {
                         </div>
                         <div className="col-md-6 col-6 col-lg-6">
                           <p className="tit-2-a">
-                            {SellerDetail?.representativeInformation
-                              ?.position || 'N/A'}
+                            {SellerDetail?.aboutYouInformation?.position
+                              ? SellerDetail?.aboutYouInformation?.position
+                              : SellerDetail?.representativeInformation
+                                  ?.position || 'N/A'}
                           </p>
                         </div>
                       </div>
@@ -281,10 +374,7 @@ const UserProfile = () => {
                         </div>
                         <div className="col-md-6 col-6 col-lg-6">
                           <p className="tit-2-a">
-                            {moment(SellerDetail?.createdAt)
-                              .local()
-                              .format('D-MMM-YY, HH:mm')
-                              .toString() || 'N/A'}
+                            {formatDate(SellerDetail?.createdAt)}
                           </p>
                         </div>
                       </div>
@@ -293,8 +383,11 @@ const UserProfile = () => {
                           <p className="tit-8">Identity Number</p>
                         </div>
                         <div className="col-md-6 col-6 col-lg-6">
-                          {SellerDetail?.representativeInformation
-                            ?.identityDocumentNo || 'N/A'}
+                          {SellerDetail?.aboutYouInformation?.identityDocumentNo
+                            ? SellerDetail?.aboutYouInformation
+                                ?.identityDocumentNo
+                            : SellerDetail?.representativeInformation
+                                ?.identityDocumentNo || 'N/A'}
                         </div>
                       </div>
                       <div className="row">
@@ -310,8 +403,9 @@ const UserProfile = () => {
                                     <>
                                       {item?.type === 'image' ? (
                                         <div
-                                          className="h-100  image-container1 d-flex rfq-details2"
+                                          className="h-100  image-container1 d-flex rfq-details2 cursor-pointer"
                                           key={index}
+                                          onClick={() => handleShow(item.url)}
                                         >
                                           <div className="d-block">
                                             <img
@@ -319,7 +413,7 @@ const UserProfile = () => {
                                               alt={item?.desc}
                                               style={{
                                                 height: '80px',
-                                                width: '80px',
+                                                width: 'auto',
                                               }}
                                             />
                                           </div>
@@ -488,49 +582,51 @@ const UserProfile = () => {
                         <h4 className="table-title1 mt-4">
                           Company Registration Certificate
                         </h4>
-                        <div className="d-flex gap-3">
-                          {RegCertificate?.map((item: any, index: any) => {
-                            return (
-                              <>
-                                {item?.type === 'image' ? (
-                                  <div
-                                    className="h-100  image-container1 d-flex rfq-details2"
-                                    key={index}
-                                  >
-                                    <div className="d-block">
-                                      <img
-                                        className="company_profile_images cursor-pointer"
-                                        src={item.url}
-                                        alt={item?.desc}
-                                        onClick={() => handleShow(item?.url)}
-                                      />
-                                    </div>
-                                  </div>
-                                ) : item?.type === 'application' ? (
-                                  <div className="h-100  image-container1 d-flex rfq-details2">
-                                    <div className="d-block">
-                                      <a href={item?.url} target="_blank">
+                        <div>
+                          <div className="d-flex gap-3  w-auto me-5 overflow-auto">
+                            {RegCertificate?.map((item: any, index: any) => {
+                              return (
+                                <>
+                                  {item?.type === 'image' ? (
+                                    <div
+                                      className="h-100  image-container1 d-flex rfq-details2"
+                                      key={index}
+                                    >
+                                      <div className="d-block">
                                         <img
-                                          alt="docx"
-                                          src={
-                                            'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                                          }
-                                          className="company_profile_images"
-                                          style={{
-                                            cursor: 'pointer',
-
-                                            borderRadius: 7,
-                                          }}
+                                          className="company_profile_images cursor-pointer"
+                                          src={item.url}
+                                          alt={item?.desc}
+                                          onClick={() => handleShow(item?.url)}
                                         />
-                                      </a>
+                                      </div>
                                     </div>
-                                  </div>
-                                ) : (
-                                  ''
-                                )}
-                              </>
-                            );
-                          })}
+                                  ) : item?.type === 'application' ? (
+                                    <div className="h-100  image-container1 d-flex rfq-details2">
+                                      <div className="d-block">
+                                        <a href={item?.url} target="_blank">
+                                          <img
+                                            alt="docx"
+                                            src={
+                                              'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                                            }
+                                            className="company_profile_images"
+                                            style={{
+                                              cursor: 'pointer',
+
+                                              borderRadius: 7,
+                                            }}
+                                          />
+                                        </a>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    ''
+                                  )}
+                                </>
+                              );
+                            })}
+                          </div>
                         </div>
                       </>
                     )}
@@ -539,60 +635,60 @@ const UserProfile = () => {
                         <h4 className="table-title1 mt-4">
                           Company Images/Videos
                         </h4>
-                        <div className="d-flex gap-3">
-                          {CompanyImageVideo?.map((item: any, index: any) => {
-                            return (
-                              <>
-                                {item?.type === 'image' ? (
-                                  <div
-                                    className="h-100  image-container1 d-flex rfq-details2"
-                                    key={index}
-                                  >
-                                    <div className="d-block">
-                                      <img
-                                        className="company_profile_images"
-                                        src={item.url}
-                                        alt={item?.desc}
-                                        onClick={() => handleShow(item?.url)}
-                                      />
+                        <div>
+                          <div className="d-flex gap-3 overflow-auto me-5 w-auto cursor-pointer">
+                            {CompanyImageVideo?.map((item: any, index: any) => {
+                              return (
+                                <>
+                                  {item?.type === 'image' ? (
+                                    <div
+                                      className="h-100  image-container1 d-flex rfq-details2 "
+                                      key={index}
+                                    >
+                                      <div className="d-block">
+                                        <img
+                                          className="company_profile_images "
+                                          src={item.url}
+                                          alt={item?.desc}
+                                          onClick={() => handleShow(item?.url)}
+                                        />
+                                      </div>
                                     </div>
-                                  </div>
-                                ) : item?.type === 'video' ? (
-                                  <div className="h-100  image-container1 d-flex rfq-details2">
-                                    <div className="d-block">
-                                      <a
-                                        href={item?.url}
-                                        target="_blank"
-                                        className="d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark"
-                                        key={index}
-                                      >
-                                        <video
-                                          autoPlay
-                                          muted
-                                          loop
-                                          className="d-block"
-                                          height={100}
-                                          width={160}
-                                          style={{
-                                            cursor: 'pointer',
-
-                                            borderRadius: 7,
-                                          }}
+                                  ) : item?.type === 'video' ? (
+                                    <div className="h-100  image-container1 d-flex rfq-details2">
+                                      <div className="d-block">
+                                        <a
+                                          href={item?.url}
+                                          target="_blank"
+                                          className="d-flex gap-2 mx-2 position-relative rounded-2 text-dark  overflow-auto "
+                                          key={index}
                                         >
-                                          <source
-                                            src={item?.url}
-                                            type="video/mp4"
-                                          />
-                                        </video>
-                                      </a>
+                                          <video
+                                            autoPlay
+                                            muted
+                                            loop
+                                            className="d-block object-fit-contain w-auto company_profile_images"
+                                            height={100}
+                                            style={{
+                                              cursor: 'pointer',
+                                              borderRadius: 7,
+                                            }}
+                                          >
+                                            <source
+                                              src={item?.url}
+                                              type="video/mp4"
+                                            />
+                                          </video>
+                                        </a>
+                                      </div>
                                     </div>
-                                  </div>
-                                ) : (
-                                  ''
-                                )}
-                              </>
-                            );
-                          })}
+                                  ) : (
+                                    ''
+                                  )}
+                                </>
+                              );
+                            })}
+                          </div>
                         </div>
                       </>
                     )}
@@ -603,51 +699,55 @@ const UserProfile = () => {
                           <h4 className="table-title1 mt-4">
                             Awards & Recognition
                           </h4>
-                          <div className="d-flex gap-3">
-                            {AwardRecognisation?.map(
-                              (item: any, index: any) => {
-                                return (
-                                  <>
-                                    {item?.type === 'image' ? (
-                                      <div
-                                        className="h-100  image-container1 d-flex rfq-details2"
-                                        key={index}
-                                      >
-                                        <div className="d-block">
-                                          <img
-                                            className="company_profile_images cursor-pointer"
-                                            src={item.url}
-                                            alt={item?.desc}
-                                            onClick={() => handleShow(item?.url)}
-                                          />
-                                        </div>
-                                      </div>
-                                    ) : item?.type === 'application' ? (
-                                      <div className="h-100  image-container1 d-flex rfq-details2">
-                                        <div className="d-block">
-                                          <a href={item?.url} target="_blank">
+                          <div>
+                            <div className="d-flex gap-3  w-auto me-5 overflow-auto">
+                              {AwardRecognisation?.map(
+                                (item: any, index: any) => {
+                                  return (
+                                    <>
+                                      {item?.type === 'image' ? (
+                                        <div
+                                          className="h-100  image-container1 d-flex rfq-details2"
+                                          key={index}
+                                        >
+                                          <div className="d-block">
                                             <img
-                                              alt="docx"
-                                              src={
-                                                'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                                              className="company_profile_images cursor-pointer"
+                                              src={item.url}
+                                              alt={item?.desc}
+                                              onClick={() =>
+                                                handleShow(item?.url)
                                               }
-                                              className="company_profile_images"
-                                              style={{
-                                                cursor: 'pointer',
-
-                                                borderRadius: 7,
-                                              }}
                                             />
-                                          </a>
+                                          </div>
                                         </div>
-                                      </div>
-                                    ) : (
-                                      ''
-                                    )}
-                                  </>
-                                );
-                              }
-                            )}
+                                      ) : item?.type === 'application' ? (
+                                        <div className="h-100  image-container1 d-flex rfq-details2">
+                                          <div className="d-block">
+                                            <a href={item?.url} target="_blank">
+                                              <img
+                                                alt="docx"
+                                                src={
+                                                  'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                                                }
+                                                className="company_profile_images"
+                                                style={{
+                                                  cursor: 'pointer',
+
+                                                  borderRadius: 7,
+                                                }}
+                                              />
+                                            </a>
+                                          </div>
+                                        </div>
+                                      ) : (
+                                        ''
+                                      )}
+                                    </>
+                                  );
+                                }
+                              )}
+                            </div>
                           </div>
                         </>
                       </>
@@ -658,51 +758,55 @@ const UserProfile = () => {
                           <h4 className="table-title1 mt-4">
                             Additional Certificate
                           </h4>
-                          <div className="d-flex gap-3">
-                            {SellerDetail?.documents?.map(
-                              (item: any, index: any) => {
-                                return (
-                                  <>
-                                    {item?.type === 'image' ? (
-                                      <div
-                                        className="h-100  image-container1 d-flex rfq-details2"
-                                        key={index}
-                                      >
-                                        <div className="d-block">
-                                          <img
-                                            className="company_profile_images cursor-pointer"
-                                            src={item.url}
-                                            alt={item?.desc}
-                                            onClick={() => handleShow(item?.url)}
-                                          />
-                                        </div>
-                                      </div>
-                                    ) : item?.type === 'application' ? (
-                                      <div className="h-100  image-container1 d-flex rfq-details2">
-                                        <div className="d-block">
-                                          <a href={item?.url} target="_blank">
+                          <div>
+                            <div className="d-flex gap-3">
+                              {SellerDetail?.documents?.map(
+                                (item: any, index: any) => {
+                                  return (
+                                    <>
+                                      {item?.type === 'image' ? (
+                                        <div
+                                          className="h-100  image-container1 d-flex rfq-details2"
+                                          key={index}
+                                        >
+                                          <div className="d-block">
                                             <img
-                                              alt="docx"
-                                              src={
-                                                'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                                              className="company_profile_images cursor-pointer"
+                                              src={item.url}
+                                              alt={item?.desc}
+                                              onClick={() =>
+                                                handleShow(item?.url)
                                               }
-                                              className="company_profile_images"
-                                              style={{
-                                                cursor: 'pointer',
-
-                                                borderRadius: 7,
-                                              }}
                                             />
-                                          </a>
+                                          </div>
                                         </div>
-                                      </div>
-                                    ) : (
-                                      ''
-                                    )}
-                                  </>
-                                );
-                              }
-                            )}
+                                      ) : item?.type === 'application' ? (
+                                        <div className="h-100  image-container1 d-flex rfq-details2">
+                                          <div className="d-block">
+                                            <a href={item?.url} target="_blank">
+                                              <img
+                                                alt="docx"
+                                                src={
+                                                  'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                                                }
+                                                className="company_profile_images"
+                                                style={{
+                                                  cursor: 'pointer',
+
+                                                  borderRadius: 7,
+                                                }}
+                                              />
+                                            </a>
+                                          </div>
+                                        </div>
+                                      ) : (
+                                        ''
+                                      )}
+                                    </>
+                                  );
+                                }
+                              )}
+                            </div>
                           </div>
                         </>
                       </>
@@ -711,6 +815,7 @@ const UserProfile = () => {
                   <div className="row py-5 px-5 mb-7">
                     <div className="col-md-12">
                       <div className="row">
+                        {/* farm details */}
                         <div className="col-lg-6 col-md-8">
                           <div className="d-flex justify-content-between">
                             <h4>Farms Details</h4>
@@ -774,17 +879,16 @@ const UserProfile = () => {
                             </div>
                           )}
                         </div>
+
+                        {/* bank details */}
                         <div className="col-lg-5 col-md-8 bank_info">
                           <div className="d-flex justify-content-between">
                             <h4>Bank Details</h4>
                             <button
                               className="btn-internal-1"
-                              onClick={
-                                canEditBankDetails
-                                  ? () => handleUpdateBankDetails()
-                                  : () =>
-                                      setCanEditBankDetails(!canEditBankDetails)
-                              }
+                              onClick={() => {
+                                setOpenBankListModal(true);
+                              }}
                             >
                               Update
                             </button>
@@ -796,13 +900,7 @@ const UserProfile = () => {
                                 type="text"
                                 className="form-control"
                                 value={bankDetailsData?.bankName}
-                                onChange={(e) =>
-                                  setBankDetailsData({
-                                    ...bankDetailsData,
-                                    bankName: e?.target?.value,
-                                  })
-                                }
-                                disabled={!canEditBankDetails}
+                                disabled
                               />
                             </div>
                             <div className="mt-2">
@@ -813,13 +911,7 @@ const UserProfile = () => {
                                 type="text"
                                 className="form-control"
                                 value={bankDetailsData?.accountHolderName}
-                                onChange={(e) =>
-                                  setBankDetailsData({
-                                    ...bankDetailsData,
-                                    accountHolderName: e?.target?.value,
-                                  })
-                                }
-                                disabled={!canEditBankDetails}
+                                disabled
                               />
                             </div>
                             <div className="mt-2">
@@ -827,29 +919,12 @@ const UserProfile = () => {
                               <input
                                 type="text"
                                 className="form-control"
-                                value={bankDetailsData?.accountNumber}
-                                onChange={(e) =>
-                                  setBankDetailsData({
-                                    ...bankDetailsData,
-                                    accountNumber: e?.target?.value,
-                                  })
+                                value={
+                                  bankDetailsData?.accountNumber
+                                    ? `**** **** ${bankDetailsData?.accountNumber}`
+                                    : ''
                                 }
-                                disabled={!canEditBankDetails}
-                              />
-                            </div>
-                            <div className="mt-2">
-                              <label className="tit-1">Routing Number</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={bankDetailsData?.routingNumber}
-                                onChange={(e) =>
-                                  setBankDetailsData({
-                                    ...bankDetailsData,
-                                    routingNumber: e?.target?.value,
-                                  })
-                                }
-                                disabled={!canEditBankDetails}
+                                disabled
                               />
                             </div>
                           </div>
@@ -876,6 +951,28 @@ const UserProfile = () => {
           <ForgotPassword
             onClose={() => setOpenChangePassword(false)}
             email={SellerDetail?.email}
+          />
+        )}
+
+        {openBankListModal && (
+          <BankListModal
+            banks={bankList}
+            loading={bankLoader}
+            addBank={() => {
+              setOpenBankListModal(false);
+              setExistingModal(true);
+              ready && fetchToken.length && openPlaid();
+            }}
+            onClose={() => {
+              setOpenBankListModal(false);
+              setExistingModal(false);
+            }}
+            successHandler={() => {
+              refetchBankList();
+              setOpenBankListModal(false);
+            }}
+            selectedBank={selectedBank}
+            setSelectedBank={setSelectedBank}
           />
         )}
       </section>
