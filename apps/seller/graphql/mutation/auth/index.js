@@ -87,3 +87,43 @@ export const CONFIRM_NEW_PASSWORD = gql`
     }
   }
 `;
+
+// social signup
+export const SOCIAL_SIGNUP_USER = gql`
+  mutation SocialSignUp($input: SocialSignupInputs) {
+    socialSignUp(input: $input) {
+      accessToken
+      refreshToken
+      idToken
+      success
+      message
+      onboardedStatus
+      userId
+      isEmailVerified
+      email
+      userName
+      businessName
+      userType
+    }
+  }
+`;
+
+// social login
+export const SOCIAL_SIGNIN_USER = gql`
+  mutation SocialLogin($input: socialLoginInputs!) {
+    socialLogin(input: $input) {
+      accessToken
+      refreshToken
+      idToken
+      success
+      message
+      onboardedStatus
+      userId
+      isEmailVerified
+      email
+      userName
+      businessName
+      userType
+    }
+  }
+`;
