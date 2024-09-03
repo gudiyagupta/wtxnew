@@ -14,6 +14,9 @@ import {
 } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
 import { onError } from '@apollo/client/link/error';
+import { getMainDefinition } from '@apollo/client/utilities';
+import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
+import { createClient } from 'graphql-ws';
 
 // Function to handle logout
 const logout = () => {
@@ -44,6 +47,11 @@ const errorLink = onError(({ graphQLErrors, networkError }) => {
   }
 });
 
+const wsLink = new GraphQLWsLink(
+  createClient({
+    url: 'wss://dev-seller-api.worldtradex.com/graphql',
+  })
+);
 
 const authLink = setContext((_, { headers }) => {
   const accessToken = localStorage.getItem("accessToken");
@@ -56,7 +64,34 @@ const authLink = setContext((_, { headers }) => {
     },
   };
 });
-const link = new HttpLink({ uri: process.env.NODE_ENV === 'development' ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD });
+
+
+const httpLink = new HttpLink({
+  uri:
+    process.env.NODE_ENV === 'development'
+      ? process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
+      : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD,
+});
+
+const plaidLink = new HttpLink({
+  uri: 'https://dev-plaid-api.worldtradex.com/graphql',
+});
+
+const link = ApolloLink.split(
+  ({ query }) => {
+    const definition = getMainDefinition(query);
+    return (
+      definition.kind === 'OperationDefinition' &&
+      definition.operation === 'subscription'
+    );
+  },
+  wsLink,
+  ApolloLink.split(
+    (operation) => operation.getContext().clientName === 'plaid',
+    plaidLink,
+    httpLink
+  )
+);
 
 const client = new ApolloClient({
   link: ApolloLink.from([errorLink, authLink, link]),

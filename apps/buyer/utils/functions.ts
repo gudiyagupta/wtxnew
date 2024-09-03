@@ -1,4 +1,6 @@
+import { signOut } from "firebase/auth";
 import moment from "moment";
+import { auth } from "../firebase";
 
 export const formatDate = (dateValue: any, format?: any) => {
     const dateFormat = format ? format : 'MM/DD/YYYY, HH:mm';
@@ -25,3 +27,14 @@ export const getProductAttribute = (attr: string) => {
   };
   return attributes[attr];
 };
+
+export const clearUserData = async () =>{
+  try {
+    // Clear Realtime Database data
+   await signOut(auth)
+
+    console.log("User logout from social firebase");
+  } catch (error) {
+    console.error("Error clearing user data or storage:", error);
+  }
+}

@@ -4,6 +4,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { LOGISTICS_URL, SELLER_URL, PPD_URL } from '../../../constants/env';
+import { clearUserData } from 'apps/buyer/utils/functions';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -18,6 +19,7 @@ export default function RegisterControl() {
     if(validateAuth()){
       router.push("/app/dashboard")
     }
+    clearUserData()
   }, [])
 
   // console.log("aaa", process.env.NEXT_PUBLIC_BASE_URL_SELLER);

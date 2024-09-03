@@ -6,15 +6,20 @@ import { Formik } from 'formik';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
-
+import Cookies from 'js-cookie';
 // Static imports
 import { auth, provider, appleProvider } from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
 import OtpPage from '../../../components/modal/otp';
-import { LOGIN_USER, SEND_OTP } from '../../../graphql/mutation/auth';
+import {
+  LOGIN_USER,
+  SEND_OTP,
+  SOCIAL_SIGNIN_USER,
+} from '../../../graphql/mutation/auth';
 import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import validationSchema from '../../../validations/loginValidation';
 import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
+import { clearUserData } from 'apps/seller/utils/functions';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -39,21 +44,37 @@ export default function RegisterControl() {
     },
   });
 
-  const verifySignInWithSocials = async () => {
+  // api - social signin
+  const [socialLogin] = useMutation(SOCIAL_SIGNIN_USER, {
+    errorPolicy: 'all',
+  });
+
+  // function to handle social login
+  const verifySignInWithSocials = async (token: any) => {
     try {
-      if (!data?.verifySocialLogin?.success) {
-        toast.error(data?.verifySocialLogin?.message);
+      const { data } = await socialLogin({
+        variables: {
+          input: { token: token },
+        },
+      });
+      if (!data?.socialLogin?.success) {
+        toast.error(data?.socialLogin?.message);
+        clearUserData()
       } else {
         setFCMCalled(true);
         toast.success('Logged in Successfully');
+        localStorage.setItem('userId', data?.socialLogin?.userId);
+        localStorage.setItem('accessToken', data?.socialLogin?.accessToken);
+        Cookies.set('accessToken', data?.socialLogin?.accessToken, {
+          expires: 7,
+          secure: true,
+        });
+        localStorage.setItem('idToken', data?.socialLogin?.idToken);
         localStorage.setItem(
-          'onboardedStatus',
-          data?.verifySocialLogin?.onboardedStatus
+          'refreshToken',
+          data?.socialLogin?.refreshToken
         );
-        localStorage.setItem('accessToken', accessToken);
-        localStorage.setItem('idToken', accessToken);
-        localStorage.setItem('refreshToken', accessToken);
-        if (data?.verifySocialLogin?.onboardedStatus) {
+        if (data?.socialLogin?.onboardedStatus === true) {
           router.push('/app/dashboard');
         } else {
           window.location.href = '/onboarding';
@@ -65,11 +86,11 @@ export default function RegisterControl() {
     }
   };
 
-  useEffect(() => {
-    if (data?.verifySocialLogin?.success && accessToken.length) {
-      verifySignInWithSocials();
-    }
-  }, [data]);
+  // useEffect(() => {
+  //   if (data?.verifySocialLogin?.success && accessToken.length) {
+  //     verifySignInWithSocials();
+  //   }
+  // }, [data]);
 
   const validateAuth = () => {
     const loggedIn = window.localStorage.getItem('accessToken');
@@ -85,7 +106,6 @@ export default function RegisterControl() {
   const backToSignup = () => {
     setShowVerification(false);
   };
-
 
   const showOtpModal = async (values: any) => {
     const { data } = await sendOtp({
@@ -274,6 +294,7 @@ export default function RegisterControl() {
                             .then((data: any) => {
                               setAccessToken(data.user.accessToken);
                               // verifySignInWithSocials(data);
+                              verifySignInWithSocials(data.user.accessToken);
                             })
                             .catch((err) => console.log('err', err));
                         } catch (err) {
@@ -297,6 +318,7 @@ export default function RegisterControl() {
                           signInWithPopup(auth, appleProvider)
                             .then((data: any) => {
                               setAccessToken(data.user.accessToken);
+                              verifySignInWithSocials(data.user.accessToken);
                             })
                             .catch((error) => {
                               console.log(error.message);

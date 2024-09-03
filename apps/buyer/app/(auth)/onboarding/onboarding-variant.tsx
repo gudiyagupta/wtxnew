@@ -45,7 +45,7 @@ export default function RegisterControl() {
   });
   const categories = productCategories?.listProductCategories?.items || [];
 
-  const { data: buyerData } = useQuery(GET_PROFILE_INFO, {
+  const { data: buyerData, refetch: refetchBuyerDetails } = useQuery(GET_PROFILE_INFO, {
     variables: {
       getBuyerId: buyerId,
     },
@@ -149,6 +149,7 @@ export default function RegisterControl() {
         setLoading(false);
       } else {
         setFCMCalled(true);
+        refetchBuyerDetails()
         toast.success(data?.buyerOnboarding?.message);
         // localStorage.setItem("accessToken", "temp-value");
         router.push('/app/dashboard');

@@ -7,6 +7,8 @@ import Link from 'next/link';
 import toast from 'react-hot-toast';
 
 import { LOGOUT_USER } from '../../graphql/mutation/auth';
+import { clearUserData } from 'apps/seller/utils/functions';
+import Cookies from 'js-cookie';
 
 export function PublicHeader() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -28,7 +30,8 @@ export function PublicHeader() {
     try {
       toast.success('Logout Success!');
       localStorage.clear();
-      
+      clearUserData()
+      Cookies.remove('accessToken')
       window.location.href = "/login"
       
     } catch (err: any) {
