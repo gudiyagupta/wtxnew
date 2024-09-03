@@ -221,6 +221,9 @@ const verifySignInWithSocials = async() => {
     }
   }, [socialData]);
   
+  useEffect(()=>{
+    clearUserData()
+  },[])
 
   return (
     <div
