@@ -1,5 +1,7 @@
+import { signOut } from 'firebase/auth';
 import { jwtDecode } from 'jwt-decode';
 import moment from 'moment';
+import { auth } from '../firebase';
 
 export const decodeJWTToken = (jwtToken: string) => {
   const decodedToken = jwtDecode(jwtToken);
@@ -71,3 +73,14 @@ export const positionDropdownValues = [
   { label: 'Supervisor', value: 'Supervisor' },
   { label: 'Employee', value: 'Employee' },
 ];
+
+export const clearUserData = async () =>{
+  try {
+    // Clear Realtime Database data
+   await signOut(auth)
+
+    console.log("User logout from social firebase");
+  } catch (error) {
+    console.error("Error clearing user data or storage:", error);
+  }
+}
