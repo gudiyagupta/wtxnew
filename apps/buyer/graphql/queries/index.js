@@ -857,7 +857,7 @@ export const GET_PRODUCT = gql`
 `;
 
 export const GET_SELLER_DETAILS = gql`
- query Data($farmId: String!) {
+query Data($farmId: String!) {
   getFarmSeller(farmId: $farmId) {
     data {
       id
@@ -902,21 +902,9 @@ export const GET_SELLER_DETAILS = gql`
         }
         image
         images {
-          certificates {
-            url
-            name
-            type
-          }
-          gallery {
-            url
-            name
-            type
-          }
-          awards {
-            url
-            name
-            type
-          }
+          url
+          name
+          type
         }
         farms {
           id
