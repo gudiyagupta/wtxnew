@@ -7,11 +7,12 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
 import { signInWithPopup } from 'firebase/auth';
+import Cookies from 'js-cookie';
 
 // Static imports
 import { auth, provider, appleProvider } from '../../../firebase';
 import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
-import { LOGIN_USER, SEND_OTP } from '../../../graphql/mutation/auth';
+import { LOGIN_USER, SEND_OTP, SOCIAL_SIGNIN_USER } from '../../../graphql/mutation/auth';
 import OtpPage from '../../../components/modal/otp';
 import validationSchema from '../../../validations/loginValidation';
 import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
@@ -20,16 +21,18 @@ export default function RegisterControl() {
   const router = useRouter();
   const [loginUser] = useMutation(LOGIN_USER);
   const [fcmCalled, setFCMCalled] = useState(false);
-  const [accessToken, setAccessToken] = useState({
-    accessToken: '',
-    idToken: '',
-    refreshToken: '',
-  });
+  const [accessToken, setAccessToken] = useState('');
   const { data } = useQuery(VERIFY_SOCIAL_LOGIN, {
     variables: {
-      token: accessToken?.accessToken,
+      token: accessToken,
     },
   });
+
+  // api - social signin
+  const [socialLogin] = useMutation(SOCIAL_SIGNIN_USER, {
+    errorPolicy: 'all',
+  });
+
   const [loading, setLoading] = useState(false);
   const [sendOtp] = useMutation(SEND_OTP);
   const [showVerification, setShowVerification] = useState(false);
@@ -47,38 +50,48 @@ export default function RegisterControl() {
     return loggedIn;
   };
 
-  const verifySignInWithSocials = async () => {
+  // function to handle social login
+  const verifySignInWithSocials = async (token: any) => {
     try {
-      if (!data?.verifySocialLogin?.success) {
-        toast.error(data?.verifySocialLogin?.message);
+      const { data } = await socialLogin({
+        variables: {
+          input: { token: token },
+        },
+      });
+      console.log("api response ", data)
+      if (!data?.socialLogin?.success) {
+        toast.error(data?.socialLogin?.message);
       } else {
         setFCMCalled(true);
         toast.success('Logged in Successfully');
-        localStorage.setItem('accessToken', data?.buyerSignin?.accessToken);
-        localStorage.setItem('idToken', data?.buyerSignin?.idToken);
-        localStorage.setItem('refreshToken', data?.buyerSignin?.refreshToken);
-        localStorage.setItem('userId', data?.buyerSignin?.userId);
-        if (data?.verifySocialLogin?.onboardedStatus === 'false') {
+        localStorage.setItem('userId', data?.socialLogin?.userId);
+        localStorage.setItem('accessToken', data?.socialLogin?.accessToken);
+        Cookies.set('accessToken', data?.socialLogin?.accessToken, {
+          expires: 7,
+          secure: true,
+        });
+        localStorage.setItem('idToken', data?.socialLogin?.idToken);
+        localStorage.setItem(
+          'refreshToken',
+          data?.socialLogin?.refreshToken
+        );
+        if (data?.socialLogin?.onboardedStatus === 'false') {
           window.location.href = '/onboarding';
         } else {
           router.push('/app/dashboard');
         }
       }
-      setAccessToken({
-        accessToken: '',
-        idToken: '',
-        refreshToken: '',
-      });
+      setAccessToken('');
     } catch (err) {
       console.log('err', err);
     }
   };
 
-  useEffect(() => {
-    if (data?.verifySocialLogin?.success && accessToken.accessToken.length) {
-      verifySignInWithSocials();
-    }
-  }, [data]);
+  // useEffect(() => {
+  //   if (data?.verifySocialLogin?.success && accessToken.accessToken.length) {
+  //     verifySignInWithSocials();
+  //   }
+  // }, [data]);
 
   useEffect(() => {
     if (validateAuth()) {
@@ -279,14 +292,9 @@ export default function RegisterControl() {
                           e.preventDefault();
                           signInWithPopup(auth, provider)
                             .then((data: any) => {
-                              // console.log("dtaa", data);
-                              setAccessToken({
-                                accessToken: data.user.accessToken,
-                                idToken: data._tokenResponse.idToken,
-                                refreshToken: data._tokenResponse.refreshToken,
-                              });
-                              // console.log("data from firebase", data);
-                              // verifySignInWithSocials(data);
+                              console.log("data from firebase", data);
+                              setAccessToken(data.user.accessToken);
+                              verifySignInWithSocials(data.user.accessToken);
                             })
                             .catch((err) => console.log('err', err));
                         } catch (err) {
@@ -309,11 +317,9 @@ export default function RegisterControl() {
                           e.preventDefault();
                           signInWithPopup(auth, appleProvider)
                             .then((data: any) => {
-                              setAccessToken({
-                                accessToken: data.user.accessToken,
-                                idToken: data._tokenResponse.idToken,
-                                refreshToken: data._tokenResponse.refreshToken,
-                              });
+                              console.log("data from firebase", data);
+                              setAccessToken(data.user.accessToken);
+                              verifySignInWithSocials(data.user.accessToken);
                             })
                             .catch((error) => {
                               console.log(error.message);

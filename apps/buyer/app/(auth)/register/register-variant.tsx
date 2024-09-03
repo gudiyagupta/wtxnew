@@ -7,7 +7,7 @@ import PhoneInput from 'react-phone-number-input';
 import validationSchema from '../../../validations/registerValidation';
 import { useState, useRef, useEffect } from 'react';
 import OtpPage from '../../../components/modal/otp';
-import { SIGNUP_USER, SEND_OTP } from '../../../graphql/mutation/auth';
+import { SIGNUP_USER, SEND_OTP, SOCIAL_SIGNUP_USER } from '../../../graphql/mutation/auth';
 import countriesList from '../../../data/countries.json';
 import toast from 'react-hot-toast';
 // import ReactSliderVerify from 'react-slider-verify';
@@ -15,20 +15,16 @@ import { auth, provider, appleProvider} from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
 import 'react-slider-verify/dist/index.css';
 import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
+import useSocialAuth from 'apps/buyer/hooks/useSocialAuth';
+import Cookies from 'js-cookie';
+import { clearUserData } from 'apps/buyer/utils/functions';
 
 export default function RegisterControl() {
-  const [accessToken, setAccessToken] = useState("")
-  const [signupUser] = useMutation(SIGNUP_USER);
-  const {data} = useQuery(VERIFY_SOCIAL_LOGIN, {
-    variables: {
-      token: accessToken
-    },
-  });
-  const [sendOtp] = useMutation(SEND_OTP);
-  const [loading, setLoading] = useState(false)
   const router = useRouter();
-  const ref = useRef({} as any);
-  const [verifiedEmail, setVerifiedEmail] = useState('');
+  const socialData: any = useSocialAuth();
+
+  const [accessToken, setAccessToken] = useState("")
+  const [loading, setLoading] = useState(false)
   const [showVerification, setShowVerification] = useState(false);
   const [show, setShow] = useState({
     old: false,
@@ -37,36 +33,50 @@ export default function RegisterControl() {
   const [initialValues, setInitialValues] = useState({
     business_name: '',
     country: 'US',
-    email: '',
+    email: socialData?.email || '',
     password: '',
     confirm_password: '',
-    name: '',
+    name: socialData?.displayName || '',
     tc: false,
     isMobileVerified: true,
-    mobileNumber: undefined,
+    mobileNumber: socialData?.phoneNumber || undefined,
+  });
+  const [isSocial, setIsSocial] = useState(false);
+  const [fcmCalled, setFCMCalled] = useState(false);
+  
+  const [signupUser] = useMutation(SIGNUP_USER); /* api - signup */ 
+  const [sendOtp] = useMutation(SEND_OTP); /* api - send otp */
+  const {data} = useQuery(VERIFY_SOCIAL_LOGIN, {
+    variables: {
+      token: accessToken
+    },
+  });
+  // api - social signup 
+  const [socialSignupUser] = useMutation(SOCIAL_SIGNUP_USER, {
+    errorPolicy: 'all',
   });
 
   const backToSignup = () => {
     setShowVerification(false);
   };
   // console.log('ii', initialValues);
-
+  
   const successHandler = () => {
     // setShowVerification(false);
     // setInitialValues({ ...initialValues, isMobileVerified: true });
     router.push('/login');
   };
 
-  const validateAuth = () => {
-    const loggedIn = window.localStorage.getItem("accessToken")
-    return loggedIn;
-  }
+  // const validateAuth = () => {
+  //   const loggedIn = window.localStorage.getItem("accessToken")
+  //   return loggedIn;
+  // }
 
-  useEffect(() => {
-    if(validateAuth()){
-      router.push("/app/dashboard")
-    }
-  }, [])
+  // useEffect(() => {
+  //   if(validateAuth()){
+  //     router.push("/app/dashboard")
+  //   }
+  // }, [])
 
   const showOtpModal = async(values:any) => {
     const { data } = await sendOtp({
@@ -86,36 +96,84 @@ export default function RegisterControl() {
       setLoading(false);
   }
 
+  // function to handle social signup
+  const handleSocialSignup = async (values: any) => {
+    const body = {
+      fullName: values?.name,
+      email: values?.email,
+      password: values?.password,
+      businessName: values?.business_name,
+      phone: values?.mobileNumber,
+      country: values?.country,
+      accessToken: values?.socialToken,
+    };
+    const { data } = await socialSignupUser({
+      variables: {
+        input: body,
+      },
+    });
+
+    if (!data?.socialSignUp?.success) {
+      toast.error(data?.socialSignUp?.message);
+      setLoading(false);
+      return;
+    } else if (data?.socialSignUp?.isEmailVerified === null) {
+      localStorage.setItem('userId', data?.socialSignUp?.userId);
+      localStorage.setItem('accessToken', data?.socialSignUp?.accessToken);
+      Cookies.set('accessToken', data?.socialSignUp?.accessToken, {
+        expires: 7,
+        secure: true,
+      });
+      localStorage.setItem('idToken', data?.socialSignUp?.idToken);
+      localStorage.setItem('refreshToken', data?.socialSignUp?.refreshToken);
+      setFCMCalled(true);
+      clearUserData();
+      window.location.href = '/onboarding';
+    } else {
+      toast.success('Otp sent succesfully!');
+      setLoading(false);
+      setShowVerification(true);
+      setInitialValues(values);
+    }
+  };
+
+  const handleUserSignup = async (values:any) => {
+    const { name, email, password, country, mobileNumber, business_name } =
+    values;
+  const body = {
+    fullName: name,
+    phone: mobileNumber,
+    businessName: business_name,
+    email,
+    password,
+    country,
+  };
+  const { data } = await signupUser({
+    variables: {
+      input: body,
+    },
+  });
+  if (!data?.buyerSignup?.success){
+    toast.error(data?.buyerSignup?.message);
+    setLoading(false);
+  }
+  else {
+    // toast.success(data?.sellerSignup?.message);
+    // showOtpModal(values)
+    toast.success("Otp sent succesfully!");
+    setShowVerification(true);
+    setInitialValues(values);
+    setLoading(false);
+  }
+  }
+
   const submitForm = async (values: any) => {
     try {
       setLoading(true);
-      const { name, email, password, country, mobileNumber, business_name } =
-        values;
-      const body = {
-        fullName: name,
-        phone: mobileNumber,
-        businessName: business_name,
-        email,
-        password,
-        country,
-      };
-      const { data } = await signupUser({
-        variables: {
-          input: body,
-        },
-      });
-
-      if (!data?.buyerSignup?.success){
-        toast.error(data?.buyerSignup?.message);
-        setLoading(false);
-      }
-      else {
-        // toast.success(data?.sellerSignup?.message);
-        // showOtpModal(values)
-        toast.success("Otp sent succesfully!");
-        setShowVerification(true);
-        setInitialValues(values);
-        setLoading(false);
+      if(isSocial){
+        handleSocialSignup(values)
+      }else{
+        handleUserSignup(values)
       }
     } catch (err: any) {
       console.log('data api error', err);
@@ -124,8 +182,19 @@ export default function RegisterControl() {
     }
   };
 
-  console.log("api data", data);
+  useEffect(() => {
+    if (socialData?.accessToken.length) {
+      setInitialValues((prev) => ({
+        ...prev,
+        email: socialData?.email,
+        mobileNumber: socialData?.phoneNumber,
+        name: socialData?.displayName,
+        socialToken:socialData.accessToken
+      }));
+    }
+  }, [socialData]);
   
+
 
   const verifySignInWithSocials = async() => {
     try{
@@ -150,11 +219,11 @@ export default function RegisterControl() {
     }
   }
 
-  useEffect(() => {
-    if(data?.verifySocialLogin?.success && accessToken.length){
-      verifySignInWithSocials()
-    }
-  }, [data])
+  // useEffect(() => {
+  //   if(data?.verifySocialLogin?.success && accessToken.length){
+  //     verifySignInWithSocials()
+  //   }
+  // }, [data])
 
   return (
     <div
@@ -208,7 +277,7 @@ export default function RegisterControl() {
                       required
                     >
                       <option value="">Select</option>
-                      {countriesList?.map((country:any) => (
+                      {countriesList?.map((country: any) => (
                         <option key={country.code} value={country.code}>
                           {country.name}
                         </option>
@@ -235,7 +304,7 @@ export default function RegisterControl() {
                       value={values.email}
                     />
                     {errors.email && touched.email && errors.email && (
-                      <p className="text-danger">{errors?.email}</p>
+                      <p className="text-danger">{errors?.email as string}</p>
                     )}
                   </div>
 
@@ -319,9 +388,7 @@ export default function RegisterControl() {
 
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">
-                        Business Name
-                      </span>
+                      <span className="form-label-custom">Business Name</span>
                       <span className="form-label-required">*</span>
                     </label>
                     <input
@@ -357,16 +424,16 @@ export default function RegisterControl() {
                       value={values.name}
                     />
                     {errors.name && touched.name && errors.name && (
-                      <p className="text-danger">{errors?.name}</p>
+                      <p className="text-danger">{errors?.name as string}</p>
                     )}
                   </div>
 
                   <div className="mb-4 col-lg-12 d-flex custom-pinput">
-                    <div className='w-100'>
-                    <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">Phone Number</span>
-                      <span className="form-label-required">*</span>
-                    </label>
+                    <div className="w-100">
+                      <label className="form-label-custom" htmlFor="email">
+                        <span className="form-label-custom">Phone Number</span>
+                        <span className="form-label-required">*</span>
+                      </label>
                       <PhoneInput
                         name="mobileNumber"
                         // placeholder="Enter phone number"
@@ -377,15 +444,17 @@ export default function RegisterControl() {
                       />
                       {errors.mobileNumber &&
                         touched.mobileNumber &&
-                        errors.mobileNumber &&
-                          <p className="text-danger">{errors?.mobileNumber}</p>
-                        }
+                        errors.mobileNumber && (
+                          <p className="text-danger">
+                            {errors?.mobileNumber as string}
+                          </p>
+                        )}
                       {/* {(values?.mobileNumber?.length >= 8 && values?.mobileNumber?.length <= 13) && !values.isMobileVerified && (
                       <p className="text-danger">Mobile Number not verified!</p>
                     )} */}
                     </div>
                   </div>
-                  {values.email && !(values.isMobileVerified) && (
+                  {values.email && !values.isMobileVerified && (
                     <div className="w-100 mb-4">
                       {/* <ReactSliderVerify
                         ref={ref}
@@ -427,73 +496,90 @@ export default function RegisterControl() {
                       </p>
                     </label>
                   </div>
-                  {(errors.tc && touched.tc && errors.tc) && (
-                      <p className="text-danger">Please agree to the above terms and conditions</p>
-                    )}
+                  {errors.tc && touched.tc && errors.tc && (
+                    <p className="text-danger">
+                      Please agree to the above terms and conditions
+                    </p>
+                  )}
                   <div className="d-grid gap-2">
                     <button
                       type="submit"
                       disabled={loading}
                       className="btn-custom mb-4 mt-6"
                     >
-                      {!loading ? 'Register' : <>
-                      <span className="spinner-border spinner-border-sm loader-btn" role="status" aria-hidden="true"></span>
-                      <span className="sr-only">     Loading...</span>
-                      </> }
+                      {!loading ? (
+                        'Register'
+                      ) : (
+                        <>
+                          <span
+                            className="spinner-border spinner-border-sm loader-btn"
+                            role="status"
+                            aria-hidden="true"
+                          ></span>
+                          <span className="sr-only"> Loading...</span>
+                        </>
+                      )}
                     </button>
                   </div>
-                  <div className="d-flex align-items-center justify-content-center">
-                    <h2 className="fs-5 fw-normal">or</h2>
-                  </div>
-                  <div className="d-lg-flex gap-2">
-                    <button
-                      // disabled={loading}
-                      className="btn-custom1 mb-lg-10 mt-4"
-                      onClick={(e) => {
-                        try{
-                          e.preventDefault();
-                          signInWithPopup(auth, provider).then((data:any) =>{
-                            setAccessToken(data.user.accessToken)
-                            // console.log("data from firebase", data);
-                            // verifySignInWithSocials(data);
-
-                          }).catch(err => console.log("err", err))
-                        }
-                        catch(err){
-                          console.log("err", err);
-                        }
-                      }}
-                    >
-                      <img
-                        src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-o6hmfy3x2dn.png"
-                        alt="Google"
-                      />
-                      Sign Up with Google
-                    </button>
-                    <button
-                      // disabled={loading}
-                      onClick={(e) => {
-                        try{
-                          e.preventDefault();
-                          signInWithPopup(auth, appleProvider).then((data:any) =>{
-                            setAccessToken(data.user.accessToken)
-                          }).catch(error => {
-                            console.log(error.message);
-                          });
-                      }
-                      catch(err){
-                        console.log("err", err);
-                      }
-                      }}
-                      className="btn-custom1 mb-10 mt-4"
-                    >
-                      <img
-                        src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-qyizah1tymq.png"
-                        alt="Google"
-                      />
-                      Sign Up with Apple
-                    </button>
-                  </div>
+                  {!isSocial && (
+                    <>
+                      <div className="d-flex align-items-center justify-content-center">
+                        <h2 className="fs-5 fw-normal">or</h2>
+                      </div>
+                      <div className="d-lg-flex gap-2">
+                        <button
+                          // disabled={loading}
+                          className="btn-custom1 mb-lg-10 mt-4"
+                          onClick={(e) => {
+                            try {
+                              e.preventDefault();
+                              signInWithPopup(auth, provider)
+                                .then((data: any) => {
+                                  setIsSocial(true);
+                                  setAccessToken(data.user.accessToken);
+                                  // console.log("data from firebase", data);
+                                  // verifySignInWithSocials(data);
+                                })
+                                .catch((err) => console.log('err', err));
+                            } catch (err) {
+                              console.log('err', err);
+                            }
+                          }}
+                        >
+                          <img
+                            src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-o6hmfy3x2dn.png"
+                            alt="Google"
+                          />
+                          Sign Up with Google
+                        </button>
+                        <button
+                          // disabled={loading}
+                          onClick={(e) => {
+                            try {
+                              e.preventDefault();
+                              signInWithPopup(auth, appleProvider)
+                                .then((data: any) => {
+                                  setIsSocial(true);
+                                  setAccessToken(data.user.accessToken);
+                                })
+                                .catch((error) => {
+                                  console.log(error.message);
+                                });
+                            } catch (err) {
+                              console.log('err', err);
+                            }
+                          }}
+                          className="btn-custom1 mb-10 mt-4"
+                        >
+                          <img
+                            src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-qyizah1tymq.png"
+                            alt="Google"
+                          />
+                          Sign Up with Apple
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </form>
               )}
             </Formik>
@@ -504,7 +590,7 @@ export default function RegisterControl() {
             backButton={backToSignup}
             email={initialValues?.email}
             successHandler={successHandler}
-            type=''
+            type=""
           />
         )}
       </div>
