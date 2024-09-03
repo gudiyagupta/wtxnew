@@ -49,7 +49,7 @@ export default function RegisterControl() {
   const [currentSeller, setcurrentSeller] = useState<any>(null);
 
   // api call - to get business name pre entered
-  const { data:SellerDetail } = useQuery(GET_USER_DETAILS, {
+  const { data:SellerDetail, refetch: refetchSellerDetails } = useQuery(GET_USER_DETAILS, {
     variables: {
       sellerId: currentSeller,
     },
@@ -319,6 +319,7 @@ export default function RegisterControl() {
         toast.error(data?.sellerOnboarding?.message);
       else {
         setFCMCalled(true);
+        refetchSellerDetails();
         window.localStorage.setItem('onboardedStatus', 'true');
         toast.success(data?.sellerOnboarding?.message);
         router.push('/app/dashboard');
