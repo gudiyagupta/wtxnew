@@ -1290,3 +1290,19 @@ td {
 .ql-editor p{
   height:200px!important;
 }
+.custom-btn{
+  text-decoration: none;
+  color: #fff !important;
+  background-color: #183b59!important;
+  border-radius: 5px!important;
+  padding: 8px 12px!important;
+  cursor: pointer;
+}
+.disabled-btn{
+  cursor: not-allowed;
+  background-color: #e9ecef!important;
+  border-radius: 5px!important;
+  padding: 8px 12px!important;
+  cursor: pointer;
+  text-decoration: none;
+}
