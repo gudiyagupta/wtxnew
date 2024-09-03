@@ -29,7 +29,18 @@ const SearchPage = (props: any) => {
   const [resetClick, setResetClick] = useState<boolean>(true);
   const [unitType, setUnitType] = useState('');
   const [selectedCountries, setSelectedCountries] = useState<any>([]);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
   const SearchUrl = `${process.env.NEXT_PUBLIC_PRODUCT_ELASTIC_SEARCH_BASE_URL}`;
+  const handlePreviousPage = () => {
+    if (currentPage > 0) {
+      setCurrentPage(currentPage - 1);
+    }
+  };
+
+  const handleNextPage = () => {
+    setCurrentPage(currentPage + 1);
+  };
 
   // Fetch Countries and States on component mount
   useEffect(() => {
@@ -49,10 +60,9 @@ const SearchPage = (props: any) => {
           countryCode: country.iso2, // Assuming `iso2` is the country code
           value: country.iso2.toLowerCase(),
         }));
-       
+
         setCountryArray(transformedData);
         setCountryData(transformedData);
-      
       })
       .catch((error) => console.log('error', error));
   }, []);
@@ -136,6 +146,8 @@ const SearchPage = (props: any) => {
                 ].filter(Boolean),
               },
             },
+            from: currentPage * pageSize, // Starting index for fetching results
+            size: pageSize, //
           }
         : {
             query: {
@@ -168,6 +180,8 @@ const SearchPage = (props: any) => {
                 ].filter(Boolean),
               },
             },
+            from: currentPage * pageSize, // Starting index for fetching results
+            size: pageSize, //
           };
 
     const config = {
@@ -221,7 +235,7 @@ const SearchPage = (props: any) => {
     }, 100); // Adjust delay as needed
 
     return () => clearTimeout(timeoutId);
-  }, [searchValue, resetClick]);
+  }, [searchValue, resetClick, currentPage]);
   return (
     <div className="container-fluid ps-10 pe-10">
       <div className="row mt-3">
@@ -379,9 +393,10 @@ const SearchPage = (props: any) => {
                     className="form-select"
                     value={unitType}
                     onChange={(e) => setUnitType(e.target.value)}
-
                   >
-                    <option value="" disabled>Select</option>
+                    <option value="" disabled>
+                      Select
+                    </option>
                     <option value="tons">Tons</option>
                     <option value="kilograms">Kilogram</option>
                     <option value="meters">Meters</option>
@@ -530,16 +545,38 @@ const SearchPage = (props: any) => {
           </div>
           <Spinner show={loading}>
             {ProductListData && ProductListData?.length > 0 ? (
-              <div className="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3">
-                {ProductListData?.map((items: any, index: number) => (
-                  <ProductCard3
-                    key={index}
-                    items={items}
-                    unique={index}
-                    countryArray={countryArray}
-                  />
-                ))}
-              </div>
+              <>
+                <div className="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3">
+                  {ProductListData?.map((items: any, index: number) => (
+                    <ProductCard3
+                      key={index}
+                      items={items}
+                      unique={index}
+                      countryArray={countryArray}
+                    />
+                  ))}
+                  <br />
+                </div>
+                <div className="d-flex mt-4 justify-content-center align-items-center mb-4">
+                  <div className="d-flex gap-2 align-items-center">
+                    <button
+                      className={currentPage === 0?"disabled-btn":"custom-btn"}
+                      onClick={handlePreviousPage}
+                      disabled={currentPage === 0}
+                    >
+                      Previous
+                    </button>
+                    <span>Page {currentPage + 1}</span>
+                    <button
+                      className="custom-btn"
+                      onClick={handleNextPage}
+                      disabled={ProductListData.length < pageSize}
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              </>
             ) : (
               <div className="d-flex justify-content-center align-items-center h-25">
                 <h3 className="m-0 text-muted py-4">
