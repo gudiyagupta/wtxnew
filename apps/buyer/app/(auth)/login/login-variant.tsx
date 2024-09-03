@@ -16,6 +16,7 @@ import { LOGIN_USER, SEND_OTP, SOCIAL_SIGNIN_USER } from '../../../graphql/mutat
 import OtpPage from '../../../components/modal/otp';
 import validationSchema from '../../../validations/loginValidation';
 import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
+import { clearUserData } from 'apps/buyer/utils/functions';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -58,9 +59,9 @@ export default function RegisterControl() {
           input: { token: token },
         },
       });
-      console.log("api response ", data)
       if (!data?.socialLogin?.success) {
         toast.error(data?.socialLogin?.message);
+        clearUserData()
       } else {
         setFCMCalled(true);
         toast.success('Logged in Successfully');

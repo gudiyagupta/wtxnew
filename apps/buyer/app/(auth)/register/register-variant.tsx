@@ -225,6 +225,10 @@ export default function RegisterControl() {
   //   }
   // }, [data])
 
+  useEffect(()=>{
+    clearUserData()
+  },[])
+  
   return (
     <div
       className="col-12 col-md-12 col-xl-12 sign_up_container p-4 position-relative"
