@@ -1,5 +1,6 @@
 'use client';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import axios from 'axios'; // Import Axios
 import ReactCountryFlag from 'react-country-flag';
 import 'primeicons/primeicons.css';
 import arrowDown from '../../../assets/arrow-down.png';
@@ -8,9 +9,6 @@ import 'primeflex/primeflex.css';
 import 'primereact/resources/primereact.css';
 import 'primereact/resources/themes/lara-light-indigo/theme.css';
 import ProductCard3 from '../../../components/cards/product-card-3';
-import { useLazyQuery } from '@apollo/client';
-import { SEARCH_PRODUCT_LIST_DATA } from 'apps/buyer/graphql/queries';
-import toast from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
 
 const SearchPage = (props: any) => {
@@ -19,28 +17,22 @@ const SearchPage = (props: any) => {
   const NewId = id?.replace(/%20/g, ' ');
   const [loading, setLoading] = useState<boolean>(false);
   const [ProductListData, setProductListData] = useState<any>([]);
-  const [min, setMin] = useState<any>('');
-  const [max, setMax] = useState<any>('');
-  const [lastKey, setLastKey] = useState<string | null>(null);
-  const [countryArray,setCountryArray]=useState<any>([])
-  const [quantity, setQuantity] = useState<any>('');
+  const [countryArray, setCountryArray] = useState<any>([]);
   const [countrySearch, SetCountrySearch] = useState('');
-  const [resetClick, setresetClick] = useState<boolean>(true);
-  const [unit, setUnit] = useState<any>('tons');
-  const [ListProducts] = useLazyQuery(SEARCH_PRODUCT_LIST_DATA);
   const [expand, setExpand] = useState(true);
   const [searchValue, setSearchValue] = useState<any>(NewId);
   const [CountryData, setCountryData] = useState<any>('');
-  const [filterValue, setFilterValue] = useState<any>({
-    search: searchValue,
-    minRating: undefined,
-    minOrder: undefined,
-    minMax: undefined,
-    sellerCountry: [],
-  });
-  useEffect(() => {
+  const [minRating, setMinRating] = useState('');
+  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
+  const [minOrder, setMinOrder] = useState('');
+  const [resetClick, setResetClick] = useState<boolean>(true);
+  const [unitType, setUnitType] = useState('');
+  const [selectedCountries, setSelectedCountries] = useState<any>([]);
+  const SearchUrl = `${process.env.NEXT_PUBLIC_PRODUCT_ELASTIC_SEARCH_BASE_URL}`;
 
-    // Get list of countries and states logic start here
+  // Fetch Countries and States on component mount
+  useEffect(() => {
     const requestOptions: any = {
       method: 'GET',
       redirect: 'follow',
@@ -54,95 +46,186 @@ const SearchPage = (props: any) => {
       .then((result) => {
         const transformedData = result?.data.map((country: any) => ({
           name: country.name,
-          countryCode: country.iso2,  // Assuming `iso2` is the country code
+          countryCode: country.iso2, // Assuming `iso2` is the country code
           value: country.iso2.toLowerCase(),
         }));
-        setCountryArray(transformedData)
-        setCountryData(transformedData)
-        console.log("result?.data",transformedData)
-        // setCountriesAndStates(result?.data);
+       
+        setCountryArray(transformedData);
+        setCountryData(transformedData);
+      
       })
       .catch((error) => console.log('error', error));
-    // Get list of countries and states logic end here
   }, []);
-  const getProductList = async (isLoadMore: any = false) => {
-    setLoading(true);
-    try {
-      const { data } = await ListProducts({
-        variables: {
-          input: { ...filterValue, lastKey: isLoadMore ? lastKey : null },
-          // input: filterValue,
-        },
-      });
 
-      if (data?.listProducts?.success) {
-        const list = data?.listProducts?.items?.map((item: any) => {
-          return {
-            title: item?.name,
-            price: `$ ${item?.unitPrice}`,
-            quantity: item?.minQuantity,
-            unit: item?.unitType,
-            discount: `$ ${item?.discountedPrice}`,
-            rating: item?.rating,
-            country: item?.country,
-            Id: item?.id,
-            thumbnailImageSrc: item?.image,
-            itemImageSrc: item?.images,
-          };
-        });
-        setProductListData((prevData: any) =>
-          isLoadMore ? [...prevData, ...list] : list
-        );
-        setLastKey(data?.listProducts?.lastKey || null);
-        // setProductListData(list);
-
-        setLoading(false);
-      } else {
-        // toast.error(data?.ListProducts?.message);
-        setLoading(false);
-      }
-    } catch (err: any) {
-      console.log(err);
-      // toast.error(err.message);
-      setLoading(false);
-    }
-  };
-  const handleScroll = useCallback(() => {
-    const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
-
-    // Check if the user has scrolled to the bottom (or near the bottom)
-    if (scrollTop + clientHeight >= scrollHeight - 10 && lastKey && !loading) {
-      console.log('Reached bottom, loading more items...');
-      getProductList(true); // Load more products if lastKey exists
-    }
-  }, [loading, lastKey]);
-
-  useEffect(() => {
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [handleScroll]);
-
-  useEffect(() => {
-    getProductList();
-  }, [searchValue, resetClick]);
+  // Filter country list based on search input
   useEffect(() => {
     if (countrySearch === '') {
       setCountryData(countryArray);
     } else {
       const filteredCountry = countryArray?.filter((product: any) => {
         const searchTerm = countrySearch.toLowerCase();
-
         const matchesName = product.name.toLowerCase().includes(searchTerm);
-
         return matchesName;
       });
       setCountryData(filteredCountry);
     }
-  }, [countrySearch]);
-  console.log("filterValue",filterValue)
+  }, [countrySearch, countryArray]);
+  const handleCountryChange = (e: any) => {
+    const value = e.target.id;
+    setSelectedCountries((prev: any) =>
+      prev.includes(value)
+        ? prev.filter((country: any) => country !== value)
+        : [...prev, value]
+    );
+  };
+  const handleApplyFilters = () => {
+    const filters = {
+      minRating,
+      minPrice,
+      maxPrice,
+      minOrder,
+      unitType,
+      countries: selectedCountries,
+    };
+
+    fetchProducts(filters);
+  };
+
+  // Fetch Product List based on search value
+
+  const token = Buffer.from(
+    `${process.env.NEXT_PUBLIC_USER_NAME}:${process.env.NEXT_PUBLIC_USER_PASSWORD}`,
+    'utf8'
+  ).toString('base64');
+  const fetchProducts = async (filters?: any) => {
+    setLoading(true);
+
+    const requestData =
+      searchValue?.length > 0
+        ? {
+            query: {
+              bool: {
+                must: [
+                  searchValue?.length > 0 && {
+                    match: { name: searchValue },
+                  },
+                  filters.minRating && {
+                    term: { averageRating: Number(filters.minRating) },
+                  },
+                  filters.minPrice && {
+                    range: {
+                      discountedPrice: {
+                        ...(filters.minPrice && { gte: filters.minPrice }), // Include minPrice if it exists
+                        ...(filters.maxPrice && { lte: filters.maxPrice }),
+                      },
+                    },
+                  },
+                  filters.minOrder && {
+                    range: {
+                      minQuantity: {
+                        gte: Number(filters.minOrder),
+                      },
+                    },
+                  },
+                  filters.unitType && {
+                    term: { unitType: filters.unitType },
+                  },
+                  filters.countries.length > 0 && {
+                    terms: { country: filters.countries },
+                  },
+                ].filter(Boolean),
+              },
+            },
+          }
+        : {
+            query: {
+              bool: {
+                must: [
+                  filters.minRating && {
+                    term: { averageRating: Number(filters.minRating) },
+                  },
+                  filters.minPrice && {
+                    range: {
+                      discountedPrice: {
+                        ...(filters.minPrice && { gte: filters.minPrice }), // Include minPrice if it exists
+                        ...(filters.maxPrice && { lte: filters.maxPrice }),
+                      },
+                    },
+                  },
+                  filters.minOrder && {
+                    range: {
+                      minQuantity: {
+                        gte: Number(filters.minOrder),
+                      },
+                    },
+                  },
+                  filters.unitType && {
+                    term: { unitType: filters.unitType },
+                  },
+                  filters.countries.length > 0 && {
+                    terms: { country: filters.countries },
+                  },
+                ].filter(Boolean),
+              },
+            },
+          };
+
+    const config = {
+      headers: {
+        Authorization: `Basic ${token}`,
+        'Content-Type': 'application/json',
+      },
+    };
+
+    try {
+      const response = await axios.post(SearchUrl, requestData, config);
+
+      const products = response.data.hits.hits.map((hit: any) => hit._source);
+      const list = products?.map((item: any) => {
+        return {
+          title: item?.name,
+          price: `$ ${item?.unitPrice}`,
+          quantity: item?.minQuantity,
+          unit: item?.unitType,
+          discount: `$ ${item?.discountedPrice}`,
+          rating: item?.rating,
+          country: item?.country,
+          Id: item?.id,
+          thumbnailImageSrc: item?.image,
+          itemImageSrc: item?.images,
+        };
+      });
+
+      setProductListData(list);
+      setLoading(false);
+    } catch (error) {
+      console.error('Error fetching products: ', error);
+      setLoading(false);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      const filters = {
+        searchValue,
+        minRating,
+        minPrice,
+        maxPrice,
+        minOrder,
+        countries: selectedCountries,
+      };
+
+      fetchProducts(filters);
+    }, 100); // Adjust delay as needed
+
+    return () => clearTimeout(timeoutId);
+  }, [searchValue, resetClick]);
   return (
     <div className="container-fluid ps-10 pe-10">
       <div className="row mt-3">
+        {/* Filter Section */}
         <div className="col-md-3">
           <h3 className="mb-3 filter-title">Filters</h3>
           <h3 className="mb-2 filter-sub-title">Product Reviews</h3>
@@ -158,13 +241,8 @@ const SearchPage = (props: any) => {
                 type="radio"
                 name="minRating"
                 id="inlineRadio1"
-                value="Yes"
-                onChange={(e: any) => {
-                  setFilterValue({
-                    ...filterValue,
-                    minRating: 0,
-                  });
-                }}
+                value="5"
+                onChange={(e) => setMinRating(e.target.value)}
               />
               <label className="form-check-label" htmlFor="customRadio">
                 All
@@ -179,13 +257,8 @@ const SearchPage = (props: any) => {
                 type="radio"
                 name="minRating"
                 id="inlineRadio1"
-                value="Yes"
-                onChange={(e: any) => {
-                  setFilterValue({
-                    ...filterValue,
-                    minRating: 1,
-                  });
-                }}
+                value="1"
+                onChange={(e) => setMinRating(e.target.value)}
               />
               <label className="form-check-label" htmlFor="customRadio">
                 1.0 & up
@@ -200,13 +273,8 @@ const SearchPage = (props: any) => {
                 type="radio"
                 name="minRating"
                 id="inlineRadio1"
-                value="Yes"
-                onChange={(e: any) => {
-                  setFilterValue({
-                    ...filterValue,
-                    minRating: 2,
-                  });
-                }}
+                value="2"
+                onChange={(e) => setMinRating(e.target.value)}
               />
               <label className="form-check-label" htmlFor="customRadio">
                 2.0 & up
@@ -221,13 +289,8 @@ const SearchPage = (props: any) => {
                 type="radio"
                 name="minRating"
                 id="inlineRadio1"
-                value="Yes"
-                onChange={(e: any) => {
-                  setFilterValue({
-                    ...filterValue,
-                    minRating: 3,
-                  });
-                }}
+                value="3"
+                onChange={(e) => setMinRating(e.target.value)}
               />
               <label className="form-check-label" htmlFor="customRadio">
                 3.0 & up
@@ -242,13 +305,8 @@ const SearchPage = (props: any) => {
                 type="radio"
                 name="minRating"
                 id="inlineRadio1"
-                value="Yes"
-                onChange={(e: any) => {
-                  setFilterValue({
-                    ...filterValue,
-                    minRating: 4,
-                  });
-                }}
+                value="4"
+                onChange={(e) => setMinRating(e.target.value)}
               />
               <label className="form-check-label" htmlFor="customRadio">
                 4.0 & up
@@ -263,13 +321,8 @@ const SearchPage = (props: any) => {
                 type="radio"
                 name="minRating"
                 id="inlineRadio1"
-                value="Yes"
-                onChange={(e: any) => {
-                  setFilterValue({
-                    ...filterValue,
-                    minRating: 5,
-                  });
-                }}
+                value="5"
+                onChange={(e) => setMinRating(e.target.value)}
               />
               <label className="form-check-label" htmlFor="customRadio">
                 5.0
@@ -287,19 +340,8 @@ const SearchPage = (props: any) => {
                   id="min"
                   className="form-control custom-input"
                   name="min"
-                  value={min}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    const minimum = value === "" ? undefined : Number(value);
-                    setFilterValue({
-                      ...filterValue,
-                      minMax: {
-                        max: max?Number(max):undefined,
-                        min: minimum,
-                      },
-                    });
-                    setMin(value);
-                  }}
+                  value={minPrice}
+                  onChange={(e) => setMinPrice(e.target.value)}
                 />
               </div>
               <span className="align-self-center text-center p-0 minus">-</span>
@@ -310,26 +352,10 @@ const SearchPage = (props: any) => {
                   id="max"
                   className="form-control custom-input w-100"
                   name="max"
-                  value={max}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    const maximum = value === "" ? undefined : Number(value);
-                    // const maximum = Number(e.target.value);
-                    setFilterValue({
-                      ...filterValue,
-                      minMax: {
-                        max: maximum,
-                        min: min?Number(min):undefined,
-                      },
-                    });
-                    setMax(value);
-                  }}
+                  value={maxPrice}
+                  onChange={(e) => setMaxPrice(e.target.value)}
                 />
               </div>
-
-              {/* <div className="col-3 ps-1 ms-1">
-                <button className="btn-filled">OK</button>
-              </div> */}
             </div>
           </div>
 
@@ -339,42 +365,23 @@ const SearchPage = (props: any) => {
               <div className="row align-items-center">
                 <div className="col-4 p-0">
                   <input
-                    type="number"
+                    type="text"
                     id="minOrder"
                     className="form-control custom-input"
                     name="minOrder"
-                    value={quantity}
                     placeholder="quantity"
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      const quantity = value === "" ? undefined : Number(value);
-                      setFilterValue({
-                        ...filterValue,
-                        minOrder: {
-                          minQuantity: quantity,
-                          unitType: unit,
-                        },
-                      });
-                      setQuantity(value);
-                    }}
+                    value={minOrder}
+                    onChange={(e) => setMinOrder(e.target.value)}
                   />
                 </div>
                 <div className="col-5 ps-1 pe-0 ms-2">
                   <select
-                    className="form-select "
-                    value={unit}
-                    onChange={(e) => {
-                      const unitdata = e.target.value;
-                      setFilterValue({
-                        ...filterValue,
-                        minOrder: {
-                          minQuantity: quantity,
-                          unitType: unitdata,
-                        },
-                      });
-                      setUnit(unitdata);
-                    }}
+                    className="form-select"
+                    value={unitType}
+                    onChange={(e) => setUnitType(e.target.value)}
+
                   >
+                    <option value="" disabled>Select</option>
                     <option value="tons">Tons</option>
                     <option value="kilograms">Kilogram</option>
                     <option value="meters">Meters</option>
@@ -439,29 +446,12 @@ const SearchPage = (props: any) => {
                             <input
                               className="form-check-input"
                               type="checkbox"
-                              checked={filterValue?.sellerCountry?.includes(
+                              checked={selectedCountries?.includes(
                                 country?.name
                               )}
-                              id={country?.value}
+                              id={country?.name}
                               name={`${country?.name}`.toLowerCase()}
-                              onChange={(e) => {
-                                const isChecked = e.target.checked;
-                                const countryName = country?.name;
-                                // setIsChecked(e.target.checked)
-
-                                // Create a new array with the updated values
-                                const updatedSellerCountry = isChecked
-                                  ? [...filterValue?.sellerCountry, countryName]
-                                  : filterValue?.sellerCountry?.filter(
-                                      (name: string) => name !== countryName
-                                    );
-
-                                // Update the state with the new array
-                                setFilterValue({
-                                  ...filterValue,
-                                  sellerCountry: updatedSellerCountry,
-                                });
-                              }}
+                              onChange={handleCountryChange}
                             />
                             <label
                               className="form-check-label"
@@ -491,38 +481,27 @@ const SearchPage = (props: any) => {
           </div>
 
           <div className="d-flex mb-6 mt-10">
-            <button
-              className="btn-filled"
-              onClick={() => {
-                getProductList(false);
-                // setLastKey(null);
-              }}
-            >
+            <button className="btn-filled" onClick={handleApplyFilters}>
               Apply
             </button>
             <button
               className="btn-contained ms-2"
               onClick={() => {
-                setFilterValue({
-                  search: searchValue,
-                  minRating: undefined,
-                  minOrder: undefined,
-                  minMax: undefined,
-                  sellerCountry: [],
-                });
-                setQuantity('');
-                setMax('');
-                setMin('');
-                setUnit('tons');
-                SetCountrySearch('');
-                setLastKey(null);
-                setresetClick(!resetClick);
+                setMinRating('');
+                setMinPrice('');
+                setMaxPrice('');
+                setMinOrder('');
+                setUnitType('');
+                setSelectedCountries([]);
+                setResetClick(!resetClick);
               }}
             >
               Reset
             </button>
           </div>
         </div>
+
+        {/* Product Listing Section */}
         <div className="col-md-9">
           <div className="d-flex align-items-center w-100 mb-5">
             <div className="container p-0 m-0 max-width-none">
@@ -536,15 +515,9 @@ const SearchPage = (props: any) => {
                       placeholder="Search"
                       aria-label="Search"
                       onChange={(e: any) => {
-                        setFilterValue({
-                          ...filterValue,
-                          search: e.target.value,
-                        });
-                        localStorage.setItem('searchValue', e.target.value);
                         setSearchValue(e.target.value);
-                        setLastKey(null);
                       }}
-                      onKeyDown={(e) => {
+                      onKeyDown={(e: any) => {
                         if (e.key === 'Enter') {
                           e.preventDefault();
                         }
@@ -563,7 +536,6 @@ const SearchPage = (props: any) => {
                     key={index}
                     items={items}
                     unique={index}
-                    // ImageArray={ImageArrayData}
                     countryArray={countryArray}
                   />
                 ))}
