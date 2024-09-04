@@ -1340,10 +1340,11 @@ td {
 }
 
 #google_translate_element {
-  width: 300px;
+  width: auto;
   float: right;
   text-align: right;
-  display: block
+  display: block;
+  margin-left: 10px;
 }
 
 .goog-te-banner-frame.skiptranslate {

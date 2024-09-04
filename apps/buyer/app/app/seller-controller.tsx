@@ -188,12 +188,13 @@ const SellerController = () => {
     <div>
       {/* <FcmTokenComp /> */}
       <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
-        {/* google translate */}
-        <li><div id="google_translate_element" ></div> </li>
         
         <li className='dropdown ms-4 search-size'>
         <SearchProduct />
         </li>
+        {/* google translate */}
+        <li><div id="google_translate_element" ></div> </li>
+        
         <li className="dropdown ms-4">
           <a
             className="d-flex align-items-center w-auto cursor-pointer"
