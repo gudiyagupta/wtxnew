@@ -186,8 +186,9 @@ const SellerController = () => {
   return (
     <div>
       <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
-        {/* notification */}
+        {/* google translate */}
         <li><div id="google_translate_element" ></div> </li>
+        {/* notification */}
         <li className="dropdown ms-4">
           <a
             href=""

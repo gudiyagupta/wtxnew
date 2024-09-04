@@ -4,9 +4,10 @@ import { GraphQLQuery } from '@aws-amplify/api';
 import { API, Auth } from 'aws-amplify';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import Cookies from 'js-cookie';
+
 import messageIcon from '../../../ppd/assets/message-icon.svg';
 import notificationIcon from '../../../ppd/assets/message-icon.svg';
-
 import Message from './message';
 import { useRouter } from 'next/navigation';
 import {
@@ -122,11 +123,52 @@ const SellerController = () => {
       console.log('Error', err);
     }
   };
+  const googleTranslateElementInit = () => {
+    Cookies.set('googtrans', '/en/en');
+    // @ts-ignore
+    new window.google.translate.TranslateElement(
+      {
+        // pageLanguage: "en",
+        autoDisplay: false,
+      },
+      'google_translate_element'
+    );
+  };
+
+  useEffect(() => {
+    var addScript = document.createElement('script');
+
+    addScript.setAttribute(
+      'src',
+      '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
+    );
+    document.body.appendChild(addScript);
+
+    // @ts-ignore
+    window.googleTranslateElementInit = googleTranslateElementInit;
+
+    // hide default Google Translate widget after 2 seconds
+    const hideTranslateWidget = setTimeout(() => {
+      const skipTranslateDiv =
+        document.getElementsByClassName('skiptranslate')[0];
+      if (skipTranslateDiv) {
+        // @ts-ignore
+        skipTranslateDiv.childNodes[0].style.visibility = 'hidden';
+      }
+    }, 2000);
+
+    // clear timeout on unmount
+    return () => clearTimeout(hideTranslateWidget);
+  }, []);
+
   
   return (
     <div>
       <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
         {/* <p className='mt-3'>Welcome, {user?.name}</p> */}
+        {/* google translate */}
+        <li><div id="google_translate_element" ></div> </li>
+        
         <li className="dropdown ms-4">
           <a
             href=""
