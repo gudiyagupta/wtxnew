@@ -19,9 +19,9 @@ import { onError } from '@apollo/client/link/error';
 // Function to handle logout
 const logout = () => {
   // Perform logout actions: clear tokens, reset local state, etc.
+  Cookies.remove('accessToken')
   localStorage.clear();
   clearUserData()
-  Cookies.remove('authToken')
   toast.error('Session Timeout! Please Login.');
   window.location.href = '/login';
 };

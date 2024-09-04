@@ -89,7 +89,7 @@ export default function RegisterControl() {
         toast.error(data?.socialSignUp?.message);
       } else {
         // toast.success('Logged in Successfully');
-        // Cookies.set('accessToken', accessToken, { expires: 7, secure: true });
+        // Cookies.set('accessToken', accessToken, { expires: 1, secure: true });
         // localStorage.setItem('accessToken', accessToken);
         // localStorage.setItem('idToken', accessToken);
         // localStorage.setItem('refreshToken', accessToken);
@@ -214,7 +214,7 @@ console.log("socialData",socialData);
           localStorage.setItem('userId', data?.socialSignUp?.userId);
           localStorage.setItem('accessToken', data?.socialSignUp?.accessToken);
           Cookies.set('accessToken', data?.socialSignUp?.accessToken, {
-            expires: 7,
+            expires: 1,
             secure: true,
           });
           localStorage.setItem('idToken', data?.socialSignUp?.idToken);

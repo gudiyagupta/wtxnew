@@ -68,7 +68,7 @@ export default function RegisterControl() {
         localStorage.setItem('userId', data?.socialLogin?.userId);
         localStorage.setItem('accessToken', data?.socialLogin?.accessToken);
         Cookies.set('accessToken', data?.socialLogin?.accessToken, {
-          expires: 7,
+          expires: 1,
           secure: true,
         });
         localStorage.setItem('idToken', data?.socialLogin?.idToken);
