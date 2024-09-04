@@ -5,9 +5,9 @@ import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import moment from 'moment';
 import { useRouter } from 'next/navigation';
-import DatePicker from 'react-datepicker';
 
 // Static imports
+import { formatDate } from 'apps/ppd/utils';
 import searchIcon from '../../../assets/searchIcon.png';
 import moreIcon from '../../../assets/moreIcon.png';
 import sendIcon from '../../../assets/sendIcon.png';
@@ -16,7 +16,6 @@ import backIcon from '../../../assets/Chevron-left.png';
 // import { Mention } from 'primereact/mention';
 import RFDMessageModal from '../../../components/modal/rfd-message';
 import OrderMessageModal from '../../../components/modal/order-message';
-import dropdown from '../../../assets/dropdown.png';
 import {
   GET_CHATS,
   GET_MESSAGES,
@@ -36,14 +35,6 @@ import {
 //   CREATE_MESSAGE_SUBSCRIPTION,
 //   CREATE_CHAT_SUBSCRIPTION,
 // } from '../../../graphql/subscription/index';
-import {
-  ThisNextWeekDate,
-  ThisPrevMonth,
-  ThisPrev6Month,
-  ThisPrevYear,
-} from '../../../components/number-converter/utils';
-import datePickerImage from '../../../assets/datepicker.png';
-
 // import Lightbox, { PLUGIN_ZOOM } from 'yet-another-react-lightbox';
 // import Zoom from 'yet-another-react-lightbox/plugins/zoom';
 import 'yet-another-react-lightbox/styles.css';
@@ -286,7 +277,7 @@ const Message = () => {
   });
 
   // Function to format date
-  const formatDate = (date: any) => {
+  const formatChatDate = (date: any) => {
     const today = moment().format('YYYY-MM-DD');
     const yesterday = moment().subtract(1, 'day').format('YYYY-MM-DD');
     if (date === today) {
@@ -672,9 +663,9 @@ const Message = () => {
                               </div>
                               <div className="d-flex flex-column justify-space-between align-items-end">
                                 <small className="align-self-baseline">
-                                  {user?.updatedAt
-                                    ? moment(user?.updatedAt).format('h:mm A')
-                                    : ''}
+                                {user?.lastMessage?.createdAt
+                                    ? formatDate(user?.lastMessage?.createdAt, "hh:mm A")
+                                      : ''}
                                 </small>
                               
                                 {/* Need Atttention */}
@@ -1137,7 +1128,7 @@ const Message = () => {
                                     <small
                                       className={`d-block pt-1 me-1 text-center text-black mt-1`}
                                     >
-                                      {formatDate(date)}
+                                      {formatChatDate(date)}
                                     </small>
                                     {commonMessages[date]?.map(
                                       (message: any) => (
