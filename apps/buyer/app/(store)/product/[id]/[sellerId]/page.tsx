@@ -225,36 +225,63 @@ export default function Id(props: Props) {
                 </div>
 
                 <div className="mt-5">
-                  {product?.seller?.images?.length && (
-                    <h2>Company Images and Videos</h2>
+                {product?.seller?.images?.length>0 && (
+                    <h2>Attachments</h2>
                   )}
-                  <div className="row">
-                    {product?.seller?.images?.gallery?.map((item: any, i: any) => (
-                      <div key={i} className="col-lg-4">
-                        {item?.type === 'image' ? (
-                          <div className="">
-                            <a href={item?.url} target="_blank">
+                  <div className="d-flex flex-row gap-4 cursor-pointer flex-wrap mt-7">
+                    {product?.seller?.images?.map((media: any, i: any) => (
+                      <div key={i} className="mb-6">
+                        {media?.type === 'image' ? (
+                          <div className="position-relative ">
+                            <a href={media?.url} target="_blank">
                               <img
                                 alt="docx"
-                                src={item?.url}
+                                src={media?.url}
+                                height={100}
+                                width={100}
                                 style={{
                                   cursor: 'pointer',
                                   objectFit: 'cover',
                                   borderRadius: 7,
                                 }}
-                                className="img-fluid rounded"
                               />
                             </a>
                           </div>
+                        ) : media?.type === 'video' ? (
+                          <div className="h-100  image-container1 d-flex rfq-details2">
+                            <div className="d-block">
+                              <a
+                                href={media?.url}
+                                target="_blank"
+                                className="d-flex gap-2 mx-2 position-relative rounded-2 text-dark  overflow-auto "
+                                key={i}
+                              >
+                                <video
+                                  autoPlay
+                                  muted
+                                  loop
+                                  className="d-block object-fit-contain w-auto company_profile_images"
+                                  height={100}
+                                  style={{
+                                    cursor: 'pointer',
+                                    borderRadius: 7,
+                                  }}
+                                >
+                                  <source src={media?.url} type="video/mp4" />
+                                </video>
+                              </a>
+                            </div>
+                          </div>
                         ) : (
-                          <div className="">
-                            <a href={item?.url} target="_blank">
+                          <div className="position-relative ">
+                            <a href={media?.url} target="_blank">
                               <img
                                 alt="docx"
                                 src={
                                   'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
                                 }
-                                className="img-fluid rounded"
+                                height={100}
+                                width={100}
                                 style={{
                                   cursor: 'pointer',
                                   objectFit: 'contain',
@@ -267,92 +294,6 @@ export default function Id(props: Props) {
                       </div>
                     ))}
                   </div>
-                </div>
-
-                <div className="row mt-10">
-                  {product?.seller?.images?.awards?.length && (
-                    <h2>Awards and Recognition</h2>
-                  )}
-                  {product?.seller?.images?.awards?.map((item: any, i: any) => (
-                    <div key={i} className="col-lg-4">
-                      {item?.type === 'image' ? (
-                        <div className="">
-                          <a href={item?.url} target="_blank">
-                            <img
-                              alt="docx"
-                              src={item?.url}
-                              style={{
-                                cursor: 'pointer',
-                                objectFit: 'cover',
-                                borderRadius: 7,
-                              }}
-                              className="img-fluid rounded"
-                            />
-                          </a>
-                        </div>
-                      ) : (
-                        <div className="">
-                          <a href={item?.url} target="_blank">
-                            <img
-                              alt="docx"
-                              src={
-                                'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                              }
-                              className="img-fluid rounded"
-                              style={{
-                                cursor: 'pointer',
-                                objectFit: 'contain',
-                                borderRadius: 7,
-                              }}
-                            />
-                          </a>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-
-                <div className="row mt-10">
-                  {product?.seller?.images?.certificates?.length && (
-                    <h2>Additional Certificates</h2>
-                  )}
-                  {product?.seller?.images?.certificates?.map((item: any, i: any) => (
-                    <div key={i} className="col-lg-4">
-                      {item?.type === 'image' ? (
-                        <div className="">
-                          <a href={item?.url} target="_blank">
-                            <img
-                              alt="docx"
-                              src={item?.url}
-                              style={{
-                                cursor: 'pointer',
-                                objectFit: 'cover',
-                                borderRadius: 7,
-                              }}
-                              className="img-fluid rounded"
-                            />
-                          </a>
-                        </div>
-                      ) : (
-                        <div className="">
-                          <a href={item?.url} target="_blank">
-                            <img
-                              alt="docx"
-                              src={
-                                'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                              }
-                              className="img-fluid rounded"
-                              style={{
-                                cursor: 'pointer',
-                                objectFit: 'contain',
-                                borderRadius: 7,
-                              }}
-                            />
-                          </a>
-                        </div>
-                      )}
-                    </div>
-                  ))}
                 </div>
               </div>
             </div>

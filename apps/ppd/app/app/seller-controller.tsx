@@ -246,7 +246,7 @@ const SellerController = () => {
                       </div>
                       <div>
                         <span>
-                          {moment(item?.createdAt)?.format('MMM DD YYYY,HH:MM')}
+                          {moment(item?.createdAt)?.format('MMM DD YYYY,HH:mm')}
                         </span>
                       </div>
                     </div>

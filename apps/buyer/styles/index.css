@@ -1406,3 +1406,21 @@ body {
   scrollbar-width: thin; /* Thin scrollbar */
   scrollbar-color: #888 #f1f1f1; /* Thumb color and track color */
 }
+/* google translate css ends */
+
+.custom-btn{
+  text-decoration: none;
+  color: #fff !important;
+  background-color: #183b59!important;
+  border-radius: 5px!important;
+  padding: 8px 12px!important;
+  cursor: pointer;
+}
+.disabled-btn{
+  cursor: not-allowed;
+  background-color: #e9ecef!important;
+  border-radius: 5px!important;
+  padding: 8px 12px!important;
+  cursor: pointer;
+  text-decoration: none;
+}

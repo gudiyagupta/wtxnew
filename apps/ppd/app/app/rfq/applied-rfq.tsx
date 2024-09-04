@@ -57,7 +57,7 @@ const AppliedRFQ = (props: any) => {
       subtitle2: 'Sourcing Quantity: ',
       subtitle2_value: `${item?.quantity} ${item?.unit}`,
       subtitle3: 'Posted On: ',
-      subtitle3_value: `${moment(item?.createdAt).format('MM/DD/YYYY, HH:MM')}`,
+      subtitle3_value: `${moment(item?.createdAt).format('MM/DD/YYYY, HH:mm')}`,
       subtitle4: 'Seller Name: ',
       subtitle4_value: `${item?.sellerName}`,
       subtitle5: 'Overall Estimated Amount: ',
