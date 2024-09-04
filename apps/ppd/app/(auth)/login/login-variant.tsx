@@ -64,7 +64,7 @@ export default function RegisterControl() {
         localStorage.setItem('userId', data?.socialLogin?.userId);
         localStorage.setItem('accessToken', data?.socialLogin?.accessToken);
         Cookies.set('accessToken', data?.socialLogin?.accessToken, {
-          expires: 7,
+          expires: 1,
           secure: true,
         });
         localStorage.setItem('idToken', data?.socialLogin?.idToken);
@@ -144,7 +144,7 @@ export default function RegisterControl() {
       if (data?.ppdSignin?.success) {
         setFCMCalled(true);
         toast.success('Logged in Successfully');
-        Cookies.set('accessToken', data?.ppdSignin?.accessToken, { expires: 7, secure: true });
+        Cookies.set('accessToken', data?.ppdSignin?.accessToken, { expires: 1, secure: true });
         localStorage.setItem('userId', data?.ppdSignin?.userId);
         localStorage.setItem('accessToken', data?.ppdSignin?.accessToken);
         localStorage.setItem('idToken', data?.ppdSignin?.idToken);

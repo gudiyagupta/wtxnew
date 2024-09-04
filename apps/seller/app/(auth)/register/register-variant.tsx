@@ -147,7 +147,7 @@ const verifySignInWithSocials = async() => {
       localStorage.setItem('userId', data?.socialSignUp?.userId);
       localStorage.setItem('accessToken', data?.socialSignUp?.accessToken);
       Cookies.set('accessToken', data?.socialSignUp?.accessToken, {
-        expires: 7,
+        expires: 1,
         secure: true,
       });
       localStorage.setItem('idToken', data?.socialSignUp?.idToken);
