@@ -61,7 +61,7 @@ const page = (props: any) => {
   const [assignedDriverName, setAssignedDriverName] = useState('');
   const [assignedDriverNumber, setAssignedDriverNumber] = useState('');
 
-  const [showOrderDetailsModal,setShowOrderDetailsModal] = useState(false)
+  const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
 
   const router = useRouter();
   const { id } = useParams();
@@ -137,9 +137,13 @@ const page = (props: any) => {
 
   const [chnageOrderStatus] = useMutation(CHANGE_ORDER_STATUS, {
     errorPolicy: 'all',
-    onCompleted: () => {
-      toast.success('Order status changed.');
-      window.location.href = '/app/order-history';
+    onCompleted: (data) => {
+      if (!data?.updateOrderStatus?.success) {
+        toast.error(data?.updateOrderStatus?.message);
+      } else {
+        toast.success('Order status changed.');
+        window.location.href = '/app/order-history';
+      }
     },
   });
   const apiData: any = data?.viewOrderHistory?.data;
@@ -265,11 +269,11 @@ const page = (props: any) => {
   //     setAssignedDriverNumber(apiData?.deliveryAddress[0]?.assignedDriverPhone);
   //   }
   // }, [apiData]);
- const handleUpdate =()=>{
-  setshowNftReceivedCard(false)
-  refetch()
-  vehicleRefetch()
- }
+  const handleUpdate = () => {
+    setshowNftReceivedCard(false);
+    refetch();
+    vehicleRefetch();
+  };
   useEffect(() => {
     if (openDriverData !== '') {
       getDriverList();
@@ -737,69 +741,71 @@ const page = (props: any) => {
             <div className="mt-5">No vehicle available to assign</div>
           )
         )}
-         {SHOW_QR_BTN.includes(apiData?.orderStatus) && (
- <div className="mt-5">
- <button
-   className="btn btn-secondary pb-2"
-   disabled={isloading}
-   onClick={() => generateQrCodeHandler()}
- >
-   {!isloading ? (
-     'Show QR for pickup'
-   ) : (
-     <>
-       <span
-         className="spinner-border spinner-border-sm loader-btn"
-         role="status"
-         aria-hidden="true"
-       ></span>
-       <span className="sr-only"> Loading...</span>
-     </>
-   )}
- </button>
- <button className="btn btn-secondary pb-2 mx-2">
-   Use NFC to pickup
- </button>
-</div>
- )}   
-       
+        {SHOW_QR_BTN.includes(apiData?.orderStatus) && (
+          <div className="mt-5">
+            <button
+              className="btn btn-secondary pb-2"
+              disabled={isloading}
+              onClick={() => generateQrCodeHandler()}
+            >
+              {!isloading ? (
+                'Show QR for pickup'
+              ) : (
+                <>
+                  <span
+                    className="spinner-border spinner-border-sm loader-btn"
+                    role="status"
+                    aria-hidden="true"
+                  ></span>
+                  <span className="sr-only"> Loading...</span>
+                </>
+              )}
+            </button>
+            <button className="btn btn-secondary pb-2 mx-2">
+              Use NFC to pickup
+            </button>
+          </div>
+        )}
+
         {SHOW_SCAN_QR_BTN.includes(apiData?.orderStatus) && (
-        <div className="mt-5">
-          <button
-            className="btn btn-secondary pb-2"
-            disabled={isloading}
-            onClick={() => setOpenQRModal(true)}
-          >
-            {!isloading ? (
-              'Scan QR from driver'
-            ) : (
-              <>
-                <span
-                  className="spinner-border spinner-border-sm loader-btn"
-                  role="status"
-                  aria-hidden="true"
-                ></span>
-                <span className="sr-only"> Loading...</span>
-              </>
-            )}
-          </button>
-          <button className="btn btn-secondary pb-2 mx-2">
-            Use NFC from driver
-          </button>
-        </div>
-        )} 
+          <div className="mt-5">
+            <button
+              className="btn btn-secondary pb-2"
+              disabled={isloading}
+              onClick={() => setOpenQRModal(true)}
+            >
+              {!isloading ? (
+                'Scan QR from driver'
+              ) : (
+                <>
+                  <span
+                    className="spinner-border spinner-border-sm loader-btn"
+                    role="status"
+                    aria-hidden="true"
+                  ></span>
+                  <span className="sr-only"> Loading...</span>
+                </>
+              )}
+            </button>
+            <button className="btn btn-secondary pb-2 mx-2">
+              Use NFC from driver
+            </button>
+          </div>
+        )}
       </div>
 
-      {showNft && <NftCardPreview
-        order={apiData}
-        show={showNft}
-        onClose={() => setShowNft(false)}
-        handleQRClick={(e: any) => {
-          e.preventDefault();
-          e.stopPropagation();
-          setShowOrderDetailsModal(true);
-        }}
-      />}
+      {showNft && (
+        <NftCardPreview
+          order={apiData}
+          show={showNft}
+          onClose={() => setShowNft(false)}
+          handleQRClick={(e: any) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setShowOrderDetailsModal(true);
+          }}
+        />
+      )}
 
       {/* popup shows on click QR of card preview */}
       {showOrderDetailsModal && (
