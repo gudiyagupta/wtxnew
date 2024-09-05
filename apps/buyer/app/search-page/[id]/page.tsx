@@ -117,7 +117,9 @@ const SearchPage = (props: any) => {
               bool: {
                 must: [
                   searchValue?.length > 0 && {
-                    match: { name: searchValue },
+                    wildcard: {
+                      name: `*${searchValue.toLowerCase()}*`, // Wildcard search for "contains"
+                    },
                   },
                   filters.minRating && {
                     term: { averageRating: Number(filters.minRating) },
@@ -560,7 +562,9 @@ const SearchPage = (props: any) => {
                 <div className="d-flex mt-4 justify-content-center align-items-center mb-4">
                   <div className="d-flex gap-2 align-items-center">
                     <button
-                      className={currentPage === 0?"disabled-btn":"custom-btn"}
+                      className={
+                        currentPage === 0 ? 'disabled-btn' : 'custom-btn'
+                      }
                       onClick={handlePreviousPage}
                       disabled={currentPage === 0}
                     >
