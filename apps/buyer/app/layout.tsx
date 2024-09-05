@@ -15,18 +15,17 @@ import { createClient } from 'graphql-ws';
 import Footer from '../components/footer/footer';
 import Header from '../components/header/header';
 import Menu from '../components/menu/menu-variant';
-import store from '../store';
-
 import {
   ApolloClient,
   InMemoryCache,
   ApolloProvider,
   HttpLink,
   ApolloLink,
-  split,
 } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
 import { onError } from '@apollo/client/link/error';
+import { PersistGate } from 'redux-persist/integration/react';
+import { store, persistor } from './(store)/store';
 
 // Function to handle logout
 const logout = () => {
@@ -186,14 +185,26 @@ export default function RootLayout({
       </head>
       <body>
         <Provider store={store}>
-          <ApolloProvider client={client}>
-            <Header />
-            {(!pathname.includes('/app') &&
-              !pathname.includes('/onboarding')) && <Menu />}
-            <main>{children}</main>
-            <Toaster containerStyle={{ zIndex: 9999999999 }} />
-            {!pathname.includes('/app') && <Footer />}
-          </ApolloProvider>
+          <PersistGate
+            persistor={persistor}
+            loading={
+              <div
+                className="d-flex justify-content-center align-items-lg-center"
+                style={{ height: '30rem' }}
+              >
+                <div className="spinner-border primary" role="status"></div>
+              </div>
+            }
+          >
+            <ApolloProvider client={client}>
+              <Header />
+              {!pathname.includes('/app') &&
+                !pathname.includes('/onboarding') && <Menu />}
+              <main>{children}</main>
+              <Toaster containerStyle={{ zIndex: 9999999999 }} />
+              {!pathname.includes('/app') && <Footer />}
+            </ApolloProvider>
+          </PersistGate>
         </Provider>
       </body>
     </html>

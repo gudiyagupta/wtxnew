@@ -7,7 +7,8 @@ import dropdown from '../../../../../assets/dropdown.png';
 import trash from '../../../../../assets/trash.png';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { Spinner } from '@wtx/shared/ui';
+import { useDispatch } from 'react-redux';
+import { SET_BUYER_SHIPMENT_DATA } from 'apps/buyer/app/(store)/constant';
 interface Dimension {
   length: string;
   width: string;
@@ -27,7 +28,6 @@ interface Package {
 }
 const validationSchema = Yup.object().shape({
   addressLine1: Yup.string().required('Address 1 is required'),
-  // addressLine2: Yup.string().required('Address 2 is required'),
   city: Yup.string().required('City is required'),
   country: Yup.string().required('Country is required'),
   state: Yup.string().required('State is required'),
@@ -71,7 +71,7 @@ const ViewRaiseRFQ = () => {
     const updatedPackages = packages.filter((_, i) => i !== index);
     setPackages(updatedPackages);
   };
-
+  const dispatch = useDispatch();
   const handleDimensionChange = (
     index: number,
     key: keyof Dimension,
@@ -283,9 +283,7 @@ const ViewRaiseRFQ = () => {
         deliveryAddress: values?.deliveryAddress,
         dimensions: newPackageDimensions,
       };
-      console.log('newbody', NewBody);
-      const data = JSON.stringify(NewBody);
-      window?.localStorage?.setItem('BuyerShipmentDetails', data);
+      dispatch({ type: SET_BUYER_SHIPMENT_DATA, payload: NewBody });
       setError('');
       handleNavigate();
       setloading(false);
@@ -391,13 +389,6 @@ const ViewRaiseRFQ = () => {
                 newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name
               );
               formik.setFieldValue('addressLine2', newAdd1.join(' '));
-
-              // setLocation((prev) => ({
-              //   ...prev,
-              //   address1: newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
-              //   address2: newAdd1.join(' '),
-              //   country: item.long_name,
-              // }));
               break;
             }
             case 'administrative_area_level_1': {
@@ -423,15 +414,8 @@ const ViewRaiseRFQ = () => {
 
         setStates(selectedCountryData?.states || []);
         getCities(state, country);
-        // setFieldValue("address1",address[0].long_name)
-        // setFieldValue("address2",address[1].long_name)
-        // setFieldValue("country",address[7].long_name)
-        // setFieldValue("state",address[6].long_name)
-        // setFieldValue("city",address[4].long_name)
-        // setFieldValue("pincode",address[8].long_name)
       });
     }, 1000);
-    // autoComplete.addListener("place_changed", handlePlaceSelect)
   }, []);
   useEffect(() => {
     setTimeout(() => {
@@ -532,14 +516,11 @@ const ViewRaiseRFQ = () => {
                 'deliveryAddress.addressLine1',
                 newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name
               );
-              formik.setFieldValue('deliveryAddress.addressLine2', newAdd1.join(' '));
+              formik.setFieldValue(
+                'deliveryAddress.addressLine2',
+                newAdd1.join(' ')
+              );
 
-              // setLocation((prev) => ({
-              //   ...prev,
-              //   address1: newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
-              //   address2: newAdd1.join(' '),
-              //   country: item.long_name,
-              // }));
               break;
             }
             case 'administrative_area_level_1': {
@@ -565,15 +546,8 @@ const ViewRaiseRFQ = () => {
 
         setDeliverystates(selectedCountryData?.states || []);
         DeliverygetCities(state, country);
-        // setFieldValue("address1",address[0].long_name)
-        // setFieldValue("address2",address[1].long_name)
-        // setFieldValue("country",address[7].long_name)
-        // setFieldValue("state",address[6].long_name)
-        // setFieldValue("city",address[4].long_name)
-        // setFieldValue("pincode",address[8].long_name)
       });
     }, 1000);
-    // autoComplete.addListener("place_changed", handlePlaceSelect)
   }, []);
   return (
     <div className="container">
@@ -630,14 +604,7 @@ const ViewRaiseRFQ = () => {
                   name="addressLine2"
                   value={formik.values.addressLine2}
                   onChange={formik.handleChange}
-                  // onBlur={formik.handleBlur}
                 />
-                {/* {formik.touched.addressLine2 &&
-                typeof formik.errors.addressLine2 === 'string' ? (
-                  <div className="text-danger">
-                    {formik.errors.addressLine2}
-                  </div>
-                ) : null} */}
               </div>
             </div>
             <div className="row my-4 mx-2 align-items-center">
@@ -702,29 +669,6 @@ const ViewRaiseRFQ = () => {
                 typeof formik.errors.state === 'string' ? (
                   <div className="text-danger">{formik.errors.state}</div>
                 ) : null}
-                {/* <select
-                    className="form-control"
-                    name="state"
-                    onChange={async (e: any) => {
-                      formik.handleChange(e);
-                      await getCities(e.target.value, formik.values.country);
-                      formik.setFieldValue('city', '');
-                    }}
-                    value={formik.values.state}
-                    required
-                  >
-                    <option value="">Select</option>
-                    {states?.map((item: any, index: number) => (
-                      <option key={index} value={item?.name}>
-                        {item?.name}
-                      </option>
-                    ))}
-                  </select>
-                  <img
-                    src={dropdown.src}
-                    className="dropdown-icon"
-                    alt="dropdown"
-                  /> */}
               </div>
             </div>
             <div className="row my-4 mx-2 align-items-center">
@@ -755,26 +699,6 @@ const ViewRaiseRFQ = () => {
                 typeof formik.errors.city === 'string' ? (
                   <div className="text-danger">{formik.errors.city}</div>
                 ) : null}
-                {/* <select
-                    className="form-control"
-                    name="city"
-                    onChange={formik.handleChange}
-                    value={formik.values.city}
-                    required
-                  >
-                    <option value="">Select</option>
-                    {cities?.map((item: any, index: number) => (
-                      <option key={index} value={item}>
-                        {item}
-                      </option>
-                    ))}
-                  </select>
-                  <img
-                    src={dropdown.src}
-                    className="dropdown-icon"
-                    alt="dropdown"
-                  />
-                </div> */}
               </div>
 
               <div className="col-md-4">
@@ -792,17 +716,6 @@ const ViewRaiseRFQ = () => {
                 typeof formik.errors.zipCode === 'string' ? (
                   <div className="text-danger">{formik.errors.zipCode}</div>
                 ) : null}
-                {/* <input
-                  type="text"
-                  id="zipCode"
-                  className="form-control"
-                  placeholder="22002"
-                  value={formik.values.zipCode}
-                  name="zipCode"
-                  onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                  required
-                /> */}
               </div>
             </div>
             <div className="row my-4 mx-2 align-items-center">
@@ -823,17 +736,6 @@ const ViewRaiseRFQ = () => {
                 typeof formik.errors.phone === 'string' ? (
                   <div className="text-danger">{formik.errors.phone}</div>
                 ) : null}
-                {/* <input
-                  type="text"
-                  id="phone"
-                  className="form-control"
-                  placeholder="Phone Number"
-                  value={formik.values.phone}
-                  name="phone"
-                  onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                  required
-                /> */}
               </div>
             </div>
           </div>

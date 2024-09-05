@@ -1,69 +1,40 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Spinner } from '@wtx/shared/ui';
 import { useMutation } from '@apollo/client';
 import { ADD_LOGISTIC } from '../../../graphql/mutation/index';
 import toast from 'react-hot-toast';
+import { useSelector } from 'react-redux';
 
 const Carrier = () => {
-  const router = useRouter();
   const [loading, setloading] = useState<boolean>(false);
   const [addLogisticOrder] = useMutation(ADD_LOGISTIC);
-  const [carrierDataSipDetail, setCarrierDataShipDetail] = useState<any>(null);
-  const [labelData, setLabelData] = useState<any>(null);
-  const [carrierDataRateDetail, setCarrierDataRateDetail] = useState<any>(null);
-  const [shipmentDetails, setShipmentDetails] = useState<any>(null);
+  const { BuyerShipmentData, CarrierData, PaymentId } = useSelector(
+    (state: any) => state
+  );
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const storedCarrierData = localStorage.getItem('buyercarriedData');
-      const storePaymentId = localStorage.getItem('buyerPaymentId');
-      const storedLabelData = localStorage.getItem('buyerLabelData');
-      const extractedCarrierData = storedCarrierData
-        ? JSON.parse(storedCarrierData)
-        : null;
-      const extractedLabelData = storedLabelData
-        ? JSON.parse(storedLabelData)
-        : null;
-        console.log("extractedCarrierData",extractedCarrierData)
-      setCarrierDataShipDetail(
-        extractedCarrierData?.[0].shipment?.shipments?.[0]
-      );
-      setCarrierDataRateDetail(extractedCarrierData?.[0].rates?.[0]);
-      setLabelData(extractedLabelData);
-
-      const storedShipmentDetails = localStorage.getItem(
-        'BuyerShipmentDetails'
-      );
-      const extractedShipmentDetails = storedShipmentDetails
-        ? JSON.parse(storedShipmentDetails)
-        : null;
-      setShipmentDetails(extractedShipmentDetails);
-      handleAddLogistic(
-        extractedCarrierData?.[1]?.order_id,
-        extractedCarrierData?.[1]?.DeliveryDate,
-        extractedCarrierData?.[0]?.shipment?.shipments?.[0],
-        extractedCarrierData?.[0].rates?.[0],
-        extractedLabelData,
-        storePaymentId,
-        extractedShipmentDetails
-
-      );
-    }
+    handleAddLogistic(
+      CarrierData?.[1]?.order_id,
+      CarrierData?.[1]?.DeliveryDate,
+      CarrierData?.[0]?.shipment?.shipments?.[0],
+      CarrierData?.[0].rates?.[0],
+      PaymentId,
+      BuyerShipmentData
+    );
+    // }
   }, []);
   const handleNavigate = () => {
     window.location.href = `/app/orders`;
   };
   const handleAddLogistic = async (
     order_id: any,
-    delivertDate:any,
+    delivertDate: any,
     logisticData: any,
     RateData: any,
-    labelDataformat: any,
     storePaymentId: any,
-    extractedShipmentDetails:any
+    extractedShipmentDetails: any
   ) => {
     try {
       setloading(true);
@@ -73,41 +44,29 @@ const Carrier = () => {
           shippingDetails: {
             carrierCode: RateData?.carrier_code,
             carrierId: logisticData?.carrier_id,
-            chargeEvent: labelDataformat?.labels?.charge_event,
-            deliveryDate:delivertDate,
-            displayScheme: labelDataformat?.labels?.display_scheme,
-            insuranceCost: labelDataformat?.labels?.insurance_cost,
-            isInternational: labelDataformat?.labels?.is_international,
-            isReturnLabel: labelDataformat?.labels?.is_return_label,
-            labelDownload: labelDataformat?.labels?.label_download,
-            labelFormat: labelDataformat?.labels?.label_format,
-            labelId: labelDataformat?.labels?.label_id,
-            labelLayout: labelDataformat?.labels?.label_layout,
+            deliveryDate: delivertDate,
+            rateId: RateData?.rate_id,
+
             packages: [
               {
                 packageCode: logisticData?.packages?.[0]?.package_code,
-                packageId: Number(
-                  labelDataformat?.labels?.packages?.[0]?.package_id
-                ),
-                sequence: labelDataformat?.labels?.packages?.[0]?.sequence,
-                trackingNumber:
-                  labelDataformat?.labels?.packages?.[0]?.tracking_number,
+
                 weight: logisticData?.packages?.[0]?.weight,
               },
             ],
-            paymentId: storePaymentId,
             shipmentCost: RateData?.shipping_amount,
             shipmentId: logisticData?.shipment_id,
-            trackingLink: labelDataformat?.labels?.tracking_url,
-            trackingNumber: labelDataformat?.labels?.tracking_number,
+            paymentId: storePaymentId,
           },
           deliveryAddress: {
-            addressLine1: extractedShipmentDetails?.deliveryAddress?.addressLine1,
-            addressLine2: extractedShipmentDetails?.deliveryAddress?.addressLine2,
+            addressLine1:
+              extractedShipmentDetails?.deliveryAddress?.addressLine1,
+            addressLine2:
+              extractedShipmentDetails?.deliveryAddress?.addressLine2,
             city: extractedShipmentDetails?.deliveryAddress?.city,
             country: extractedShipmentDetails?.deliveryAddress?.country,
-            state:  extractedShipmentDetails?.deliveryAddress?.state,
-            zipCode:  extractedShipmentDetails?.deliveryAddress?.zipCode,
+            state: extractedShipmentDetails?.deliveryAddress?.state,
+            zipCode: extractedShipmentDetails?.deliveryAddress?.zipCode,
           },
         },
       });
@@ -122,8 +81,7 @@ const Carrier = () => {
       setloading(false);
     }
   };
-  const Link = `${labelData?.labels?.label_download?.href}`;
-  console.log('link', Link);
+
   return (
     <Spinner show={loading}>
       <div className="container">
@@ -134,76 +92,13 @@ const Carrier = () => {
 
             <div className="p-10">
               <h5 className="mb-10 fw-medium">
-                Congratulations your shipment order has been confirmed!
+                Congratulations! Your payment has been initiated. Shipment
+                details will be provided in Order History after Label has been
+                created.
               </h5>
-              <h5 className="fw-medium mb-5">Shipment Details:</h5>
-
-              <div>
-                <p>
-                  <b>Carrier: </b>
-                  {carrierDataRateDetail?.carrier_friendly_name}
-                </p>
-                <p>
-                  <b>Tracking ID: </b>
-                  {labelData?.labels?.tracking_number}
-                </p>
-                <p>
-                  <b>Tracking URL: </b>
-                  <span>
-                    <a
-                      className="order-history-link"
-                      href={labelData?.labels?.tracking_url}
-                    >
-                      {labelData?.labels?.tracking_url}
-                    </a>
-                  </span>
-                </p>
-                <p>
-                  <b>Scheduled Pickup Date: </b>{' '}
-                  {shipmentDetails?.pickupAddress?.ship_date}
-                </p>
-                <div className="row">
-                  <div className="col-md-4 col-xs-12 ">
-                    <div className="d-flex justify-content-between">
-                      <p className="confirmationText">Shipment Amount</p>
-                      <p className="confirmationText">
-                        ${' '}
-                        {carrierDataRateDetail?.shipping_amount?.amount ||
-                          'N/A'}
-                      </p>
-                    </div>
-                    <div className="d-flex justify-content-between">
-                      <p className="confirmationText">Insurance Amount</p>
-                      <p className="confirmationText">
-                        ${' '}
-                        {carrierDataRateDetail?.insurance_amount?.amount ||
-                          'N/A'}
-                      </p>
-                    </div>
-                    <div className="d-flex justify-content-between">
-                      <p className="confirmationText">
-                        Total Amount to be paid
-                      </p>
-                      <p className="confirmationText">
-                        $
-                        {carrierDataRateDetail?.shipping_amount?.amount +
-                          carrierDataRateDetail?.other_amount?.amount || 'N/A'}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
-          <div className="d-flex ps-10">
-            <button
-              className="btn btn-outline-dark me-4"
-              onClick={() =>
-                window.open(labelData?.labels?.label_download?.href)
-              }
-            >
-              Download Shipment Label
-            </button>
+          <div className="text-center">
             <button className="btn btn-outline-dark" onClick={handleNavigate}>
               Redirect to Order History
             </button>

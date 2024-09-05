@@ -18,9 +18,12 @@ import {
 } from '../../../../graphql/mutation/query/index';
 
 import 'react-datepicker/dist/react-datepicker.css';
+import { useDispatch, useSelector } from 'react-redux';
+import { SET_PPD_PAYMENT_ID } from 'apps/ppd/app/(store)/constant';
 
 const VerifyShipmentDetails = (props: any) => {
   const router = useRouter();
+  const dispatch=useDispatch()
   const [carrierData, setCarrierData] = useState<any>(null);
   const [shipmentDetails, setShipmentDetails] = useState<any>(null);
   const { id } = useParams();
@@ -39,7 +42,7 @@ const VerifyShipmentDetails = (props: any) => {
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
   const [acceptOpen, setAcceptOpen] = useState(false);
-
+  const {PpdDeliveryAddress,PpdCarrierData,PpdShipmentData}=useSelector((state:any)=>state)
   let toastId: any;
 
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
@@ -120,11 +123,6 @@ const VerifyShipmentDetails = (props: any) => {
 
 
   const makeTransferApiCall = async () => {
-    // Todo : Uncomment after we are getting the total amount to be paid
-    // if (selectedBank?.balances?.available < QuoteDetail?.overallPrice) {
-    //   toast.error('Insufficient Funds!');
-    //   return;
-    // }
     toastId = toast.loading('Payment in progress...');
     setTranferLoader(true);
     try {
@@ -144,15 +142,10 @@ const VerifyShipmentDetails = (props: any) => {
         },
       });
       if (data?.makeTransfer?.success) {
-        window.localStorage?.setItem(
-          'ppdPaymentId',
-          data?.makeTransfer?.paymentId
-        );
-        // if(validateDate(shipmentDetails?.pickupAddress?.ship_date)){
-        //   createShipMentLabel();
-        // }else{
+
+        dispatch({type:SET_PPD_PAYMENT_ID,payload: data?.makeTransfer?.paymentId})
           router.push('/app/payment-confirmation');
-        // }
+        
 
       } else {
         toast.error(data?.makeTransfer?.message);
@@ -176,62 +169,48 @@ const VerifyShipmentDetails = (props: any) => {
 
   useEffect(() => {
     setIsloading(true);
-    if (typeof window !== 'undefined') {
-      const storedCarrierData = localStorage.getItem('ppdcarriedData');
-      const storedFinalDelivery = localStorage.getItem(
-        'ppdshipDeliveryAddress'
-      );
-      const extractDelivery = storedFinalDelivery
-        ? JSON.parse(storedFinalDelivery)
-        : null;
-      const extractedCarrierData = storedCarrierData
-        ? JSON.parse(storedCarrierData)
-        : null;
+
       setCarrierDataShipDetail(
-        extractedCarrierData?.[0]?.shipment?.shipments?.[0]
+        PpdCarrierData?.[0]?.shipment?.shipments?.[0]
       );
-      setCarrierDataRateDetail(extractedCarrierData?.[0]?.rates?.[0]);
-      setFinalDeliveryAddress(extractDelivery);
-      const storedShipmentDetails = localStorage.getItem('ppdshipmentDetails');
-      const extractedShipmentDetails = storedShipmentDetails
-        ? JSON.parse(storedShipmentDetails)
-        : null;
-      setShipmentDetails(extractedShipmentDetails);
-    }
+      setCarrierDataRateDetail(PpdCarrierData?.[0]?.rates?.[0]);
+      setFinalDeliveryAddress(PpdDeliveryAddress);
+      setShipmentDetails(PpdShipmentData);
+    
     setIsloading(false);
   }, []);
 
-  const createShipMentLabel = async () => {
-    const data = {
-      rate_id: carrierDataRateDetail?.rate_id,
-      shipment_id: carrierDataSipDetail?.shipment_id,
-    };
-    const requestOptions: any = {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
-    };
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/labels`,
-        requestOptions
-      );
-      const result = await response.json();
-      if (result?.shipment) {
-        window?.localStorage?.setItem('ppdLabelData', JSON.stringify(result));
-        toast.success('Label Created Successfully!');
-        router.push('/app/payment-confirmation');
-      }
-      else{
-        toast.error(result?.Error?.errors[0]?.message || "Label not created yet.");
-        window?.localStorage?.removeItem('ppdLabelData');
-      }
-    } catch (error) {
-      console.log('error', error);
-    }
-  };
+  // const createShipMentLabel = async () => {
+  //   const data = {
+  //     rate_id: carrierDataRateDetail?.rate_id,
+  //     shipment_id: carrierDataSipDetail?.shipment_id,
+  //   };
+  //   const requestOptions: any = {
+  //     method: 'POST',
+  //     headers: {
+  //       'Content-Type': 'application/json',
+  //     },
+  //     body: JSON.stringify(data),
+  //   };
+  //   try {
+  //     const response = await fetch(
+  //       `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/labels`,
+  //       requestOptions
+  //     );
+  //     const result = await response.json();
+  //     if (result?.shipment) {
+  //       window?.localStorage?.setItem('ppdLabelData', JSON.stringify(result));
+  //       toast.success('Label Created Successfully!');
+  //       router.push('/app/payment-confirmation');
+  //     }
+  //     else{
+  //       toast.error(result?.Error?.errors[0]?.message || "Label not created yet.");
+  //       window?.localStorage?.removeItem('ppdLabelData');
+  //     }
+  //   } catch (error) {
+  //     console.log('error', error);
+  //   }
+  // };
   const handleBack = async () => {
     const requestOptions: any = {
       method: 'POST',
@@ -335,7 +314,9 @@ const VerifyShipmentDetails = (props: any) => {
                   type="text"
                   id="inputProductName"
                   className="form-control"
-                  value={carrierDataSipDetail?.ship_from?.country_code}
+                 
+                  value={PpdShipmentData?.pickupAddress?.country}
+              
                   disabled
                 />
               </div>
@@ -344,7 +325,8 @@ const VerifyShipmentDetails = (props: any) => {
                   type="text"
                   id="inputProductName"
                   className="form-control"
-                  value={carrierDataSipDetail?.ship_from?.state_province}
+                  value={PpdShipmentData?.pickupAddress?.state}
+                 
                   disabled
                 />
               </div>

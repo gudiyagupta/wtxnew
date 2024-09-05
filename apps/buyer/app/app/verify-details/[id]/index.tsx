@@ -16,10 +16,13 @@ import {
   MAKE_TRANSFER,
 } from 'apps/buyer/graphql/mutation';
 import { Spinner } from '@wtx/shared/ui';
+import { useDispatch, useSelector } from 'react-redux';
+import { SET_PAYMENT_ID } from 'apps/buyer/app/(store)/constant';
 
 const VerifyShipmentDetails = (props: any) => {
   const router = useRouter();
   const { id } = useParams();
+  const dispatch = useDispatch();
   const [open, setOpen] = useState<boolean>(false);
   const [isAgreementChecked, setIsAgreementChecked] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
@@ -43,6 +46,9 @@ const VerifyShipmentDetails = (props: any) => {
   const [makeTransfer] = useMutation(MAKE_TRANSFER, {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
+  const { BuyerShipmentData, CarrierData } = useSelector((state: any) => state);
+  console.log('BuyerShipentData', BuyerShipmentData);
+  console.log('CarrierData', CarrierData);
 
   const {
     loading: bankLoader,
@@ -115,11 +121,6 @@ const VerifyShipmentDetails = (props: any) => {
   const { open: openPlaid, ready } = usePlaidLink(config);
 
   const makeTransferApiCall = async () => {
-    // Todo : Uncomment after we are getting the total amount to be paid
-    // if (selectedBank?.balances?.available < QuoteDetail?.overallPrice) {
-    //   toast.error('Insufficient Funds!');
-    //   return;
-    // }
     toastId = toast.loading('Payment in progress...');
     setTranferLoader(true);
     try {
@@ -140,10 +141,10 @@ const VerifyShipmentDetails = (props: any) => {
         },
       });
       if (data?.makeTransfer?.success) {
-        window.localStorage?.setItem(
-          'buyerPaymentId',
-          data?.makeTransfer?.paymentId
-        );
+        dispatch({
+          type: SET_PAYMENT_ID,
+          payload: data?.makeTransfer?.paymentId,
+        });
         router.push('/app/payment-confirmation');
       } else {
         toast.error(data?.makeTransfer?.message);
@@ -167,54 +168,39 @@ const VerifyShipmentDetails = (props: any) => {
 
   useEffect(() => {
     setIsloading(true);
-    if (typeof window !== 'undefined') {
-      const storedCarrierData = localStorage.getItem('buyercarriedData');
-      const extractedCarrierData = storedCarrierData
-        ? JSON.parse(storedCarrierData)
-        : null;
-      console.log('extractedCarrierData', extractedCarrierData);
-      setCarrierDataShipDetail(
-        extractedCarrierData?.[0]?.shipment?.shipments?.[0]
-      );
-      setCarrierDataRateDetail(extractedCarrierData?.[0]?.rates?.[0]);
-
-      const storedShipmentDetails = localStorage.getItem(
-        'BuyerShipmentDetails'
-      );
-      const extractedShipmentDetails = storedShipmentDetails
-        ? JSON.parse(storedShipmentDetails)
-        : null;
-      setShipmentDetails(extractedShipmentDetails);
-    }
+    setCarrierDataShipDetail(CarrierData?.[0]?.shipment?.shipments?.[0]);
+    setCarrierDataRateDetail(CarrierData?.[0]?.rates?.[0]);
+    setShipmentDetails(BuyerShipmentData);
+    // }
     setIsloading(false);
   }, [isLoading]);
   // CreateShipmentLabel
-  const createShipMentLabel = async () => {
-    const data = {
-      rate_id: carrierDataRateDetail?.rate_id,
-      shipment_id: carrierDataSipDetail?.shipment_id,
-    };
-    const requestOptions: any = {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
-    };
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/labels`,
-        requestOptions
-      );
-      const result = await response.json();
-      if (result) {
-        window?.localStorage?.setItem('buyerLabelData', JSON.stringify(result));
-        toast.success('Label Created Successfully!');
-      }
-    } catch (error) {
-      console.log('error', error);
-    }
-  };
+  // const createShipMentLabel = async () => {
+  //   const data = {
+  //     rate_id: carrierDataRateDetail?.rate_id,
+  //     shipment_id: carrierDataSipDetail?.shipment_id,
+  //   };
+  //   const requestOptions: any = {
+  //     method: 'POST',
+  //     headers: {
+  //       'Content-Type': 'application/json',
+  //     },
+  //     body: JSON.stringify(data),
+  //   };
+  //   try {
+  //     const response = await fetch(
+  //       `${process.env.NEXT_PUBLIC_SHIP_ENGINE_BASE_URL}/shipengine/shipment/labels`,
+  //       requestOptions
+  //     );
+  //     const result = await response.json();
+  //     if (result) {
+  //       window?.localStorage?.setItem('buyerLabelData', JSON.stringify(result));
+  //       toast.success('Label Created Successfully!');
+  //     }
+  //   } catch (error) {
+  //     console.log('error', error);
+  //   }
+  // };
   const handleBack = async () => {
     const requestOptions: any = {
       method: 'POST',
@@ -240,7 +226,7 @@ const VerifyShipmentDetails = (props: any) => {
 
   const handleProceedToPay = () => {
     if (isAgreementChecked) {
-      createShipMentLabel();
+      // createShipMentLabel();
       addBankHandler();
       setError('');
     } else {
@@ -249,9 +235,6 @@ const VerifyShipmentDetails = (props: any) => {
       );
     }
   };
-  console.log('ShipmentDetailData', shipmentDetails);
-  console.log('carrierDataRateDetail', carrierDataRateDetail);
-  console.log('carrierDataRateDetail', carrierDataRateDetail);
   return (
     <Spinner show={isLoading || bankLoader}>
       <div className="container">
@@ -319,7 +302,7 @@ const VerifyShipmentDetails = (props: any) => {
                   type="text"
                   id="inputProductName"
                   className="form-control"
-                  value={carrierDataSipDetail?.ship_from?.country_code}
+                  value={shipmentDetails?.pickupAddress?.country}
                   disabled
                 />
               </div>
@@ -328,7 +311,7 @@ const VerifyShipmentDetails = (props: any) => {
                   type="text"
                   id="inputProductName"
                   className="form-control"
-                  value={carrierDataSipDetail?.ship_from?.state_province}
+                  value={shipmentDetails?.pickupAddress?.state}
                   disabled
                 />
               </div>
@@ -529,7 +512,7 @@ const VerifyShipmentDetails = (props: any) => {
                   type="text"
                   id="inputProductName"
                   className="form-control"
-                  value={carrierDataSipDetail?.ship_to?.country_code}
+                  value={shipmentDetails?.deliveryAddress?.country}
                   disabled
                 />
               </div>
@@ -538,7 +521,7 @@ const VerifyShipmentDetails = (props: any) => {
                   type="text"
                   id="inputProductName"
                   className="form-control"
-                  value={carrierDataSipDetail?.ship_to?.state_province}
+                  value={shipmentDetails?.deliveryAddress?.state}
                   disabled
                 />
               </div>

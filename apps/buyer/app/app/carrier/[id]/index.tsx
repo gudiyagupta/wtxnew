@@ -5,25 +5,20 @@ import { useParams, useRouter } from 'next/navigation';
 import Accordion from 'react-bootstrap/Accordion';
 import { Spinner } from '@wtx/shared/ui';
 import toast from 'react-hot-toast';
+import { useDispatch, useSelector } from 'react-redux';
+import { SET_CARRIER_DATA } from 'apps/buyer/app/(store)/constant';
 
 const Carrier = () => {
   const router = useRouter();
+  const dispatch=useDispatch();
   const [isLoading, setLoading] = useState<boolean>(false);
   const [carrierList, setCarrierList] = useState<any>([]);
   const [ShipmentDetailData, setShipmentDetailData] = useState<any>([]);
   const { id } = useParams();
-
+  const BuyerShipentData = useSelector((state: any) => state?.BuyerShipmentData);
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const shipmentDetails = window?.localStorage?.getItem(
-        'BuyerShipmentDetails'
-      );
-      const extractedShipmentData = shipmentDetails
-        ? JSON.parse(shipmentDetails)
-        : null;
-      setShipmentDetailData(extractedShipmentData);
-      carrierData(extractedShipmentData);
-    }
+    setShipmentDetailData(BuyerShipentData);
+    carrierData(BuyerShipentData);
   }, []);
 
   // Getting Carrier List Name
@@ -80,6 +75,7 @@ const Carrier = () => {
       const result = await response.json();
       if (result) {
         console.log('result', result?.rates?.[0]);
+
         if (
           result?.rates?.length === 0 ||
           result?.rates?.[0]?.rate_id === null
@@ -90,14 +86,10 @@ const Carrier = () => {
           result,
           { order_id: id, DeliveryDate: carrierData?.estimated_delivery_date },
         ];
-        console.log('finalresult', FInalResult);
         setLoading(false);
-        window?.localStorage?.setItem(
-          'buyercarriedData',
-          JSON.stringify(FInalResult)
-        );
+        dispatch({ type:SET_CARRIER_DATA, payload: FInalResult });
         toast.success('Shipment Created Successfully!');
-        window.location.href = `/app/verify-details/${id}`;
+        router.push(`/app/verify-details/${id}`);
       }
     } catch (error) {
       console.log('error', error);
@@ -106,8 +98,6 @@ const Carrier = () => {
   const handleNavigate = (selectedCarrier: any) => {
     CreateShipment(ShipmentDetailData, selectedCarrier);
   };
-  // Create Shipment
-  console.log('ShipmentDetailData', ShipmentDetailData);
   return (
     <Spinner show={isLoading}>
       <div className="container">
@@ -135,7 +125,7 @@ const Carrier = () => {
             return (
               hasRates &&
               item?.length > 0 && (
-                <Accordion defaultActiveKey="0" key={index} className='mt-2'>
+                <Accordion defaultActiveKey="0" key={index} className="mt-2">
                   <Accordion.Item eventKey={`${index}`}>
                     <Accordion.Header>
                       {item?.[0]?.carrier_name}

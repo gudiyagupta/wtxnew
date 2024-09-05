@@ -15,6 +15,9 @@ import {
 } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
 import { onError } from '@apollo/client/link/error';
+import { Provider } from 'react-redux';
+import { PersistGate } from 'redux-persist/integration/react';
+import { store, persistor } from './(store)/store';
 
 // Function to handle logout
 const logout = () => {
@@ -169,10 +172,24 @@ export default function RootLayout({
         ></script>
       </head>
       <body>
+      <Provider store={store}>
+          <PersistGate
+            persistor={persistor}
+            loading={
+              <div
+                className="d-flex justify-content-center align-items-lg-center"
+                style={{ height: '30rem' }}
+              >
+                <div className="spinner-border primary" role="status"></div>
+              </div>
+            }
+          >
         <ApolloProvider client={client}>
           <main>{children}</main>
           <Toaster />
         </ApolloProvider>
+        </PersistGate>
+        </Provider>
       </body>
     </html>
   );
