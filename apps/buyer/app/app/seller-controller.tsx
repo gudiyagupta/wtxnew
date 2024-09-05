@@ -144,44 +144,44 @@ const SellerController = () => {
     }
   };
 
-  const googleTranslateElementInit = () => {
-    Cookies.set('googtrans', '/en/en');
-    // @ts-ignore
-    new window.google.translate.TranslateElement(
-      {
-        // pageLanguage: "en",
-        autoDisplay: false
-      },
-      "google_translate_element"
-    );
-  };
+  // const googleTranslateElementInit = () => {
+  //   Cookies.set('googtrans', '/en/en');
+  //   // @ts-ignore
+  //   new window.google.translate.TranslateElement(
+  //     {
+  //       // pageLanguage: "en",
+  //       autoDisplay: false
+  //     },
+  //     "google_translate_element"
+  //   );
+  // };
   
-  useEffect(() => {
+  // useEffect(() => {
     
-      var addScript = document.createElement("script");
+  //     var addScript = document.createElement("script");
       
-      addScript.setAttribute(
-        "src",
-        "//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
-      );
-      document.body.appendChild(addScript);
+  //     addScript.setAttribute(
+  //       "src",
+  //       "//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
+  //     );
+  //     document.body.appendChild(addScript);
 
-      // @ts-ignore
-      window.googleTranslateElementInit = googleTranslateElementInit;
+  //     // @ts-ignore
+  //     window.googleTranslateElementInit = googleTranslateElementInit;
 
-       // hide default Google Translate widget after 2 seconds
-    const hideTranslateWidget = setTimeout(() => {
-      const skipTranslateDiv = document.getElementsByClassName('skiptranslate')[0];
-      if (skipTranslateDiv) {
-        // @ts-ignore
-        skipTranslateDiv.childNodes[0].style.visibility = 'hidden';
-      }
-    }, 2000);
+  //      // hide default Google Translate widget after 2 seconds
+  //   const hideTranslateWidget = setTimeout(() => {
+  //     const skipTranslateDiv = document.getElementsByClassName('skiptranslate')[0];
+  //     if (skipTranslateDiv) {
+  //       // @ts-ignore
+  //       skipTranslateDiv.childNodes[0].style.visibility = 'hidden';
+  //     }
+  //   }, 2000);
 
-    // clear timeout on unmount
-    return () => clearTimeout(hideTranslateWidget);
+  //   // clear timeout on unmount
+  //   return () => clearTimeout(hideTranslateWidget);
     
-  }, []);
+  // }, []);
 
 
   return (
@@ -193,7 +193,7 @@ const SellerController = () => {
         <SearchProduct />
         </li>
         {/* google translate */}
-        <li><div id="google_translate_element" ></div> </li>
+        {/* <li><div id="google_translate_element" ></div> </li> */}
         
         <li className="dropdown ms-4">
           <a
