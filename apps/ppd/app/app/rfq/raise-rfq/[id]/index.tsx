@@ -11,6 +11,8 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
+import { SET_PPD_DELIVERY_ADDRESS, SET_PPD_SHIPMENT_DATA } from 'apps/ppd/app/(store)/constant';
+import { useDispatch } from 'react-redux';
 interface Dimension {
   length: string;
   width: string;
@@ -41,6 +43,7 @@ const validationSchema = Yup.object().shape({
 });
 
 const ViewRaiseRFQ = (props: any) => {
+  const dispatch=useDispatch()
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [states, setStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
@@ -244,12 +247,8 @@ const ViewRaiseRFQ = (props: any) => {
         },
         dimensions: newPackageDimensions,
       };
-      const data = JSON.stringify(NewBody);
-      window?.localStorage?.setItem('ppdshipmentDetails', data);
-      window?.localStorage?.setItem(
-        'ppdshipDeliveryAddress',
-        JSON.stringify(final?.deliveryAddress)
-      );
+      dispatch({ type: SET_PPD_SHIPMENT_DATA, payload: NewBody });
+      dispatch({ type: SET_PPD_DELIVERY_ADDRESS, payload: final?.deliveryAddress });
       setError('');
       handleNavigate();
     },

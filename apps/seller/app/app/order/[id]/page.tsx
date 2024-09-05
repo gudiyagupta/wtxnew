@@ -165,7 +165,7 @@ export default function OrderDetails({ params }: any) {
           poId: id,
         },
       });
-      if (data?.updateOrderStatus?.success) {
+      if (data?.updateOrderStatus?.success ) {
         toast.success(data?.updateOrderStatus?.message);
         window.location.href = '/app/order';
       } else {
