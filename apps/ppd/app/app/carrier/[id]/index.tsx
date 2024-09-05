@@ -4,24 +4,21 @@ import { useParams, useRouter } from 'next/navigation';
 import Accordion from 'react-bootstrap/Accordion';
 import { Spinner } from '@wtx/shared/ui';
 import toast from 'react-hot-toast';
+import { useDispatch, useSelector } from 'react-redux';
+import { SET_PPD_CARRIER_DATA } from 'apps/ppd/app/(store)/constant';
 
 const Carrier = () => {
   const router = useRouter();
+  const dispatch=useDispatch()
   const [isLoading, setLoading] = useState<boolean>(false);
   const [ShipmentDetailData, setShipmentDetailData] = useState<any>([]);
   const [carrierList, setCarrierList] = useState<any>([]);
   const { id } = useParams();
-
+  const PPdShipmentData=useSelector((state:any)=>state?.PpdShipmentData)
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const shipmentDetails =
-        window?.localStorage?.getItem('ppdshipmentDetails');
-      const extractedShipmentData = shipmentDetails
-        ? JSON.parse(shipmentDetails)
-        : null;
-      setShipmentDetailData(extractedShipmentData);
-      carrierData(extractedShipmentData);
-    }
+
+      setShipmentDetailData(PPdShipmentData);
+      carrierData(PPdShipmentData);
   }, []);
 
   const carrierData = async (orderData: any) => {
@@ -85,10 +82,7 @@ const Carrier = () => {
         }
         const FInalResult = [result, { order_id: id }];
         setLoading(false);
-        window?.localStorage?.setItem(
-          'ppdcarriedData',
-          JSON.stringify(FInalResult)
-        );
+        dispatch({type:SET_PPD_CARRIER_DATA,payload:FInalResult})
         toast.success('Shipment Created Successfully!');
         window.location.href = `/app/verify-details/${id}`;
       }else{
