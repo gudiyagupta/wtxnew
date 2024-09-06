@@ -105,7 +105,7 @@ const Carrier = () => {
           <div className="d-flex justify-content-between align-items-center mb-5">
             <div
               className="d-flex align-items-center cursor-pointer back-arrow-container mb-1 mt-1"
-              onClick={() => router.back()}
+              onClick={() => router.push(`/app/rfq/raise-rfq-shipment/${id}`)}
             >
               <i
                 className="fa fa-angle-left back-arrow"

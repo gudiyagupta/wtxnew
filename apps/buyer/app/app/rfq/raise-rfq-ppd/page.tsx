@@ -8,6 +8,7 @@ import { toast } from 'react-hot-toast';
 import DatePicker from 'react-datepicker';
 import { useMutation, useQuery } from '@apollo/client';
 
+
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
 import ToolTip from '../../../../components/tooltip';
@@ -36,6 +37,7 @@ const RaiseRFQ = (props: any) => {
   const [states, setStates] = useState<any>([]);
   const [files, setFiles] = useState<any>([]);
   const [loading, setLoading] = useState(false);
+  const [Notes,setNotes]=useState("")
 
   const { loading: detailsLoader, data } = useQuery(GET_RAISED_RFQ_DETAIL, {
     variables: {
@@ -72,7 +74,7 @@ const RaiseRFQ = (props: any) => {
     },
 
     package_dimension: quote?.packageDimensions || [],
-    details: additionalNotes,
+    details: "",
     expected_price: '',
     expected_delivery_time: estimateTime,
     rfq_expiry_date: expiryDate,
@@ -224,7 +226,7 @@ const RaiseRFQ = (props: any) => {
       rfq_expiry_date,
     } = values;
     const body = {
-      additionalNotes: details,
+      additionalNotes: Notes,
       deliveryAddress: [delivery_address],
       estimateTime: expected_delivery_time,
       expectedPrice: expected_price,
@@ -437,7 +439,7 @@ const RaiseRFQ = (props: any) => {
       },
       attachments: files,
       package_dimension: quote?.packageDimensions || [],
-      details: additionalNotes,
+      details: "",
       expected_price: '',
       expected_delivery_time: estimateTime,
       rfq_expiry_date: expiryDate,
@@ -1042,6 +1044,7 @@ const RaiseRFQ = (props: any) => {
                     <DynamicBundledEditor
                       defaultContent={''}
                       setFieldValue={setFieldValue}
+                      setNotes={setNotes}
                     />
                   </div>
                   <div className="mb-3">
@@ -1370,6 +1373,7 @@ const RaiseRFQ = (props: any) => {
                               onChange={(date) => {
                                 console.log('aa', date);
                                 setFieldValue('rfq_expiry_date', date); // Update Formik's state with selected date
+                               
                               }}
                             />
                           </label>

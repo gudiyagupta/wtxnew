@@ -209,7 +209,7 @@ console.log("socialData",socialData);
           toast.error(data?.socialSignUp?.message);
           setLoading(false);
           return;
-        } else if (data?.socialSignUp?.isEmailVerified === null) {
+        } else if (data?.socialSignUp?.isEmailVerified === true) {
           console.log('data social', data);
           localStorage.setItem('userId', data?.socialSignUp?.userId);
           localStorage.setItem('accessToken', data?.socialSignUp?.accessToken);
