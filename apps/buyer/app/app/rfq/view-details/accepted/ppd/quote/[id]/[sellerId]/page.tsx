@@ -457,6 +457,74 @@ export default function Id({ params }: Props) {
                    
                   </div> */}
                 </div>
+                <div className="d-flex flex-row gap-4 cursor-pointer flex-wrap mt-7">
+                {Rfq_Ppd_Quote_Detail?.attachments?.map(
+                  (media: any, i: any) => (
+                    <div key={i} className="mb-6">
+                      {media?.type === 'image' ? (
+                        <div className="position-relative ">
+                          <a href={media?.url} target="_blank">
+                            <img
+                              alt="docx"
+                              src={media?.url}
+                              height={100}
+                              width={100}
+                              style={{
+                                cursor: 'pointer',
+                                objectFit: 'cover',
+                                borderRadius: 7,
+                              }}
+                            />
+                          </a>
+                        </div>
+                      ) : media?.type === 'video' ? (
+                        <div className="h-100  image-container1 d-flex rfq-details2">
+                          <div className="d-block">
+                            <a
+                              href={media?.url}
+                              target="_blank"
+                              className="d-flex gap-2 mx-2 position-relative rounded-2 text-dark  overflow-auto "
+                              key={i}
+                            >
+                              <video
+                                autoPlay
+                                muted
+                                loop
+                                className="d-block object-fit-contain w-auto company_profile_images"
+                                height={100}
+                                style={{
+                                  cursor: 'pointer',
+                                  borderRadius: 7,
+                                }}
+                              >
+                                <source src={media?.url} type="video/mp4" />
+                              </video>
+                            </a>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="position-relative ">
+                          <a href={media?.url} target="_blank">
+                            <img
+                              alt="docx"
+                              src={
+                                'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                              }
+                              height={100}
+                              width={100}
+                              style={{
+                                cursor: 'pointer',
+                                objectFit: 'contain',
+                                borderRadius: 7,
+                              }}
+                            />
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  )
+                )}
+              </div>
                 {/* <div className="row">
                   <div className="col-12">
                     <p>{Rfq_Ppd_Quote_Detail?.quote?.additionalNotes}</p>

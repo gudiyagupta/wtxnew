@@ -1687,6 +1687,11 @@ export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
         createdAt
         overallPrice
         additionalNotes
+         attachments {
+        name
+        type
+        url
+      }
         expectedPrice
         estimateTime
         deliveryAddress {
