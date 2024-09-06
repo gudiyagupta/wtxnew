@@ -117,7 +117,7 @@ export default function RegisterControl() {
       toast.error(data?.socialSignUp?.message);
       setLoading(false);
       return;
-    } else if (data?.socialSignUp?.isEmailVerified === null) {
+    } else if (data?.socialSignUp?.isEmailVerified === true) {
       localStorage.setItem('userId', data?.socialSignUp?.userId);
       localStorage.setItem('accessToken', data?.socialSignUp?.accessToken);
       Cookies.set('accessToken', data?.socialSignUp?.accessToken, {
