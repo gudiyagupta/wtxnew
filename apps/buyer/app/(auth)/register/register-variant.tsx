@@ -5,6 +5,8 @@ import { useMutation, useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import PhoneInput from 'react-phone-number-input';
 import validationSchema from '../../../validations/registerValidation';
+import socialValidationSchema from '../../../validations/socialSignupValidation'
+
 import { useState, useRef, useEffect } from 'react';
 import OtpPage from '../../../components/modal/otp';
 import { SIGNUP_USER, SEND_OTP, SOCIAL_SIGNUP_USER } from '../../../graphql/mutation/auth';
@@ -101,7 +103,7 @@ export default function RegisterControl() {
     const body = {
       fullName: values?.name,
       email: values?.email,
-      password: values?.password,
+      // password: values?.password,
       businessName: values?.business_name,
       phone: values?.mobileNumber,
       country: values?.country,
@@ -112,12 +114,12 @@ export default function RegisterControl() {
         input: body,
       },
     });
-
+    console.log("social data", data)
     if (!data?.socialSignUp?.success) {
       toast.error(data?.socialSignUp?.message);
       setLoading(false);
       return;
-    } else if (data?.socialSignUp?.isEmailVerified === null) {
+    } else if (data?.socialSignUp?.isEmailVerified === true) {
       localStorage.setItem('userId', data?.socialSignUp?.userId);
       localStorage.setItem('accessToken', data?.socialSignUp?.accessToken);
       Cookies.set('accessToken', data?.socialSignUp?.accessToken, {
@@ -130,9 +132,9 @@ export default function RegisterControl() {
       clearUserData();
       window.location.href = '/onboarding';
     } else {
-      toast.success('Otp sent succesfully!');
+      // toast.success('Otp sent succesfully!');
       setLoading(false);
-      setShowVerification(true);
+      // setShowVerification(true);
       setInitialValues(values);
     }
   };
@@ -246,7 +248,7 @@ export default function RegisterControl() {
             <Formik
               initialValues={initialValues}
               enableReinitialize
-              validationSchema={validationSchema}
+              validationSchema={isSocial ? socialValidationSchema : validationSchema}
               onSubmit={(values, { setSubmitting }) => {
                 submitForm(values);
                 console.log('values', values);
@@ -312,83 +314,93 @@ export default function RegisterControl() {
                     )}
                   </div>
 
-                  <div className="mb-3">
-                    <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">Login Password</span>
-                      <span className="form-label-required">*</span>
-                    </label>
-                    <div className="input-group flex-nowrap">
-                      <input
-                        type={`${!show?.new ? 'password' : 'text'}`}
-                        id="password"
-                        className="form-control custom-input"
-                        // placeholder="email@example.com"
-                        name="password"
-                        onChange={handleChange}
-                        // onBlur={handleBlur}
-                        value={values.password}
-                      />
-                      <span
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setShow({ ...show, new: !show.new });
-                        }}
-                        className="input-group-text cursor-pointer"
-                        id="addon-wrapping"
-                      >
-                        <i
-                          className={`feather-icon icon-${
-                            !show?.new ? 'eye' : 'eye-off'
-                          } me-2`}
-                        ></i>
-                      </span>
-                    </div>
-                    {errors.password && touched.password && errors.password && (
-                      <p className="text-danger">{errors?.password}</p>
-                    )}
-                  </div>
+                  {!isSocial && (
+                    <>
+                      {/* login password */}
+                      <div className="mb-3">
+                        <label className="form-label-custom" htmlFor="email">
+                          <span className="form-label-custom">
+                            Login Password
+                          </span>
+                          <span className="form-label-required">*</span>
+                        </label>
+                        <div className="input-group flex-nowrap">
+                          <input
+                            type={`${!show?.new ? 'password' : 'text'}`}
+                            id="password"
+                            className="form-control custom-input"
+                            // placeholder="email@example.com"
+                            name="password"
+                            onChange={handleChange}
+                            // onBlur={handleBlur}
+                            value={values.password}
+                          />
+                          <span
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setShow({ ...show, new: !show.new });
+                            }}
+                            className="input-group-text cursor-pointer"
+                            id="addon-wrapping"
+                          >
+                            <i
+                              className={`feather-icon icon-${
+                                !show?.new ? 'eye' : 'eye-off'
+                              } me-2`}
+                            ></i>
+                          </span>
+                        </div>
+                        {errors.password &&
+                          touched.password &&
+                          errors.password && (
+                            <p className="text-danger">{errors?.password}</p>
+                          )}
+                      </div>
 
-                  <div className="mb-3">
-                    <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">
-                        Confirm Password
-                      </span>
-                      <span className="form-label-required">*</span>
-                    </label>
-                    <div className="input-group flex-nowrap">
-                      <input
-                        type={`${!show?.old ? 'password' : 'text'}`}
-                        id="confirm_password"
-                        className="form-control custom-input"
-                        // placeholder="email@example.com"
-                        name="confirm_password"
-                        onChange={handleChange}
-                        // onBlur={handleBlur}
-                        value={values.confirm_password}
-                      />
-                      <span
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setShow({ ...show, old: !show.old });
-                        }}
-                        className="input-group-text cursor-pointer"
-                        id="addon-wrapping"
-                      >
-                        <i
-                          className={`feather-icon icon-${
-                            !show?.old ? 'eye' : 'eye-off'
-                          } me-2`}
-                        ></i>
-                      </span>
-                    </div>
-                    {errors.confirm_password &&
-                      touched.confirm_password &&
-                      errors.confirm_password && (
-                        <p className="text-danger">
-                          {errors?.confirm_password}
-                        </p>
-                      )}
-                  </div>
+                      {/* confirm password */}
+                      <div className="mb-3">
+                        <label className="form-label-custom" htmlFor="email">
+                          <span className="form-label-custom">
+                            Confirm Password
+                          </span>
+                          <span className="form-label-required">*</span>
+                        </label>
+                        <div className="input-group flex-nowrap">
+                          <input
+                            type={`${!show?.old ? 'password' : 'text'}`}
+                            id="confirm_password"
+                            className="form-control custom-input"
+                            // placeholder="email@example.com"
+                            name="confirm_password"
+                            onChange={handleChange}
+                            // onBlur={handleBlur}
+                            value={values.confirm_password}
+                          />
+                          <span
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setShow({ ...show, old: !show.old });
+                            }}
+                            className="input-group-text cursor-pointer"
+                            id="addon-wrapping"
+                          >
+                            <i
+                              className={`feather-icon icon-${
+                                !show?.old ? 'eye' : 'eye-off'
+                              } me-2`}
+                            ></i>
+                          </span>
+                        </div>
+                        {errors.confirm_password &&
+                          touched.confirm_password &&
+                          errors.confirm_password && (
+                            <p className="text-danger">
+                              {errors?.confirm_password}
+                            </p>
+                          )}
+                      </div>
+                    </>
+                  )}
 
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="email">

@@ -51,7 +51,7 @@ function AuthControl() {
   };
 
   return (
-    <div className="btn-hover-box auth_button">
+    <div className="btn-hover-box auth_button d-flex justify-content-end">
       {loggedIn ? (
         <>
           <Link className="btn btn-outline-dark me-2" href="/app/dashboard">
