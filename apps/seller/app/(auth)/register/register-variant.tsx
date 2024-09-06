@@ -128,7 +128,7 @@ const verifySignInWithSocials = async() => {
     const body = {
       fullName: values?.name,
       email: values?.email,
-      password: values?.password,
+      // password: values?.password,
       businessName: values?.business_name,
       phone: values?.mobileNumber,
       country: values?.country,
@@ -157,9 +157,9 @@ const verifySignInWithSocials = async() => {
       clearUserData();
       window.location.href = '/onboarding';
     } else {
-      toast.success('Otp sent succesfully!');
+      // toast.success('Otp sent succesfully!');
       setLoading(false);
-      setShowVerification(true);
+      // setShowVerification(true);
       setInitialValues(values);
     }
   };

@@ -103,7 +103,7 @@ export default function RegisterControl() {
     const body = {
       fullName: values?.name,
       email: values?.email,
-      password: values?.password,
+      // password: values?.password,
       businessName: values?.business_name,
       phone: values?.mobileNumber,
       country: values?.country,
@@ -114,7 +114,7 @@ export default function RegisterControl() {
         input: body,
       },
     });
-
+    console.log("social data", data)
     if (!data?.socialSignUp?.success) {
       toast.error(data?.socialSignUp?.message);
       setLoading(false);
@@ -132,9 +132,9 @@ export default function RegisterControl() {
       clearUserData();
       window.location.href = '/onboarding';
     } else {
-      toast.success('Otp sent succesfully!');
+      // toast.success('Otp sent succesfully!');
       setLoading(false);
-      setShowVerification(true);
+      // setShowVerification(true);
       setInitialValues(values);
     }
   };
