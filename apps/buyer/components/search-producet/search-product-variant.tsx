@@ -66,7 +66,7 @@ const SearchProduct = () => {
         let searchProductData: any = await algolia
           .initIndex('product')
           .search(search, {
-            hitsPerPage: 10,
+            hitsPerPage: 1000,
             page: 0,
           });
         setProducts(searchProductData?.hits);
@@ -130,9 +130,9 @@ const SearchProduct = () => {
           </svg>
         </div>
       </div>
-      {products?.length > 0 && searchDrop && (
+      {/* {products?.length > 0 && searchDrop && (
         <section
-          className="rounded search_dropdown" /* style={{ maxHeight: '150px', overflowY: 'auto', border: '1px solid #ccc', }} */
+          className="rounded search_dropdown" 
         >
           {products?.map((item: any, index: number) => (
             <div
@@ -144,7 +144,7 @@ const SearchProduct = () => {
             </div>
           ))}
         </section>
-      )}
+      )} */}
       {/* </form> */}
     </section>
   );
