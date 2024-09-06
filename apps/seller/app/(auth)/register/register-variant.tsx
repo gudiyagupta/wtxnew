@@ -11,6 +11,7 @@ import { signInWithPopup } from 'firebase/auth';
 import toast from 'react-hot-toast';
 // custom components
 import validationSchema from '../../../validations/registerValidation';
+import socialValidationSchema from '../../../validations/socialSignupValidation'
 import OtpPage from '../../../components/modal/otp';
 import countriesList from '../../../data/countries.json';
 import { clearUserData } from 'apps/seller/utils/functions';
@@ -143,7 +144,7 @@ const verifySignInWithSocials = async() => {
       toast.error(data?.socialSignUp?.message);
       setLoading(false);
       return;
-    } else if (data?.socialSignUp?.isEmailVerified === null) {
+    } else if (data?.socialSignUp?.isEmailVerified === true) {
       localStorage.setItem('userId', data?.socialSignUp?.userId);
       localStorage.setItem('accessToken', data?.socialSignUp?.accessToken);
       Cookies.set('accessToken', data?.socialSignUp?.accessToken, {
@@ -243,7 +244,7 @@ const verifySignInWithSocials = async() => {
             <Formik
               initialValues={initialValues}
               enableReinitialize
-              validationSchema={validationSchema}
+              validationSchema={isSocial ? socialValidationSchema : validationSchema}
               onSubmit={(values, { setSubmitting }) => {
                 submitForm(values);
               }}
@@ -307,83 +308,93 @@ const verifySignInWithSocials = async() => {
                     )}
                   </div>
 
-                  <div className="mb-3">
-                    <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">Login Password</span>
-                      <span className="form-label-required">*</span>
-                    </label>
-                    <div className="input-group flex-nowrap">
-                      <input
-                        type={`${!show?.new ? 'password' : 'text'}`}
-                        id="password"
-                        className="form-control custom-input"
-                        // placeholder="email@example.com"
-                        name="password"
-                        onChange={handleChange}
-                        // onBlur={handleBlur}
-                        value={values.password}
-                      />
-                      <span
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setShow({ ...show, new: !show.new });
-                        }}
-                        className="input-group-text cursor-pointer"
-                        id="addon-wrapping"
-                      >
-                        <i
-                          className={`feather-icon icon-${
-                            !show?.new ? 'eye' : 'eye-off'
-                          } me-2`}
-                        ></i>
-                      </span>
-                    </div>
-                    {errors.password && touched.password && errors.password && (
-                      <p className="text-danger">{errors?.password}</p>
-                    )}
-                  </div>
+                  {!isSocial && (
+                    <>
+                      {/* login password */}
+                      <div className="mb-3">
+                        <label className="form-label-custom" htmlFor="email">
+                          <span className="form-label-custom">
+                            Login Password
+                          </span>
+                          <span className="form-label-required">*</span>
+                        </label>
+                        <div className="input-group flex-nowrap">
+                          <input
+                            type={`${!show?.new ? 'password' : 'text'}`}
+                            id="password"
+                            className="form-control custom-input"
+                            // placeholder="email@example.com"
+                            name="password"
+                            onChange={handleChange}
+                            // onBlur={handleBlur}
+                            value={values.password}
+                          />
+                          <span
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setShow({ ...show, new: !show.new });
+                            }}
+                            className="input-group-text cursor-pointer"
+                            id="addon-wrapping"
+                          >
+                            <i
+                              className={`feather-icon icon-${
+                                !show?.new ? 'eye' : 'eye-off'
+                              } me-2`}
+                            ></i>
+                          </span>
+                        </div>
+                        {errors.password &&
+                          touched.password &&
+                          errors.password && (
+                            <p className="text-danger">{errors?.password}</p>
+                          )}
+                      </div>
 
-                  <div className="mb-3">
-                    <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">
-                        Confirm Password
-                      </span>
-                      <span className="form-label-required">*</span>
-                    </label>
-                    <div className="input-group flex-nowrap">
-                      <input
-                        type={`${!show?.old ? 'password' : 'text'}`}
-                        id="confirm_password"
-                        className="form-control custom-input"
-                        // placeholder="email@example.com"
-                        name="confirm_password"
-                        onChange={handleChange}
-                        // onBlur={handleBlur}
-                        value={values.confirm_password}
-                      />
-                      <span
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setShow({ ...show, old: !show.old });
-                        }}
-                        className="input-group-text cursor-pointer"
-                        id="addon-wrapping"
-                      >
-                        <i
-                          className={`feather-icon icon-${
-                            !show?.old ? 'eye' : 'eye-off'
-                          } me-2`}
-                        ></i>
-                      </span>
-                    </div>
-                    {errors.confirm_password &&
-                      touched.confirm_password &&
-                      errors.confirm_password && (
-                        <p className="text-danger">
-                          {errors?.confirm_password}
-                        </p>
-                      )}
-                  </div>
+                      {/* confirm password */}
+                      <div className="mb-3">
+                        <label className="form-label-custom" htmlFor="email">
+                          <span className="form-label-custom">
+                            Confirm Password
+                          </span>
+                          <span className="form-label-required">*</span>
+                        </label>
+                        <div className="input-group flex-nowrap">
+                          <input
+                            type={`${!show?.old ? 'password' : 'text'}`}
+                            id="confirm_password"
+                            className="form-control custom-input"
+                            // placeholder="email@example.com"
+                            name="confirm_password"
+                            onChange={handleChange}
+                            // onBlur={handleBlur}
+                            value={values.confirm_password}
+                          />
+                          <span
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setShow({ ...show, old: !show.old });
+                            }}
+                            className="input-group-text cursor-pointer"
+                            id="addon-wrapping"
+                          >
+                            <i
+                              className={`feather-icon icon-${
+                                !show?.old ? 'eye' : 'eye-off'
+                              } me-2`}
+                            ></i>
+                          </span>
+                        </div>
+                        {errors.confirm_password &&
+                          touched.confirm_password &&
+                          errors.confirm_password && (
+                            <p className="text-danger">
+                              {errors?.confirm_password}
+                            </p>
+                          )}
+                      </div>
+                    </>
+                  )}
 
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="email">
@@ -443,7 +454,9 @@ const verifySignInWithSocials = async() => {
                       {errors.mobileNumber &&
                         touched.mobileNumber &&
                         errors.mobileNumber && (
-                          <p className="text-danger">{errors?.mobileNumber as string}</p>
+                          <p className="text-danger">
+                            {errors?.mobileNumber as string}
+                          </p>
                         )}
                       {/* {(values?.mobileNumber?.length >= 8 && values?.mobileNumber?.length <= 13) && !values.isMobileVerified && (
                       <p className="text-danger">Mobile Number not verified!</p>
