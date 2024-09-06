@@ -635,10 +635,29 @@
   border: 2px solid #ffbf3a;
 }
 .search-size{
-  width:600px!important;
+  width:500px!important;
 }
-
-
+.justify_navbar{
+  justify-content: end;
+}
+.wtx_logo{
+  display: flex !important;
+}
+@media (max-width: 1200px) {
+  .justify_navbar{
+    justify-content: space-around;
+  } 
+  .wtx_logo{
+    display: none !important;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1450px) {
+}
+@media (min-width: 1024px) and (max-width: 1450px) {
+  .search-size{
+    width:300px!important;
+  }
+}
 @media (min-width: 700px) and (max-width: 1024px) {
   .track-wrapper {
     max-width: 100% !important;
@@ -1340,11 +1359,10 @@ td {
 }
 
 #google_translate_element {
-  width: 200px;
+  width: 150px;
   float: right;
   text-align: right;
   display: block;
-  margin-left: 10px;
 }
 
 .goog-te-banner-frame.skiptranslate {
@@ -1425,3 +1443,11 @@ body {
   cursor: pointer;
   text-decoration: none;
 }
+/* sidebar - header css */
+.common_navbar {
+  z-index: 10000;
+  position: fixed;
+  width: 100%;
+  background-color: white;
+}
+
