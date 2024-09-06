@@ -9,7 +9,7 @@ export function AdminMenu() {
 
   return (
     <div className="simplebar-content" style={{ padding: '0px' }}>
-      <ul className="navbar-nav flex-column">
+      <ul className="navbar-nav flex-column mt-8">
         <div>
           {items &&
             items.map((item: any, index: number) => {

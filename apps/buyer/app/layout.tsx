@@ -200,7 +200,7 @@ export default function RootLayout({
               <Header />
               {!pathname.includes('/app') &&
                 !pathname.includes('/onboarding') && <Menu />}
-              <main>{children}</main>
+              <main className={`${pathname.includes('/app') ? 'mt-15' : ''}`}>{children}</main>
               <Toaster containerStyle={{ zIndex: 9999999999 }} />
               {!pathname.includes('/app') && <Footer />}
             </ApolloProvider>
