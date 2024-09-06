@@ -166,7 +166,7 @@ export default function RegisterControl() {
       <div className="col-12 col-md-12 col-xl-12 onboarding_container p-4">
       {fcmCalled && <FcmTokenComp />}
         <div
-          className="row col-12 col-md-10 col-xl-10 z-index-100 d-flex align-items-center justify-content-center rounded inner-container"
+          className="row col-12 col-md-10 col-xl-10 z-index-100 d-flex align-items-center justify-content-center rounded inner-container mt-15"
           style={{ margin: '20px 20px' }}
         >
           <div className="col-lg-12 mx-auto bac pad-container">

@@ -119,7 +119,6 @@ export const SOCIAL_SIGNUP_USER = gql`
       userId
       isEmailVerified
       email
-      userName
       businessName
       userType
     }
