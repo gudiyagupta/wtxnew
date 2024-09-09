@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-sync-scripts */
 'use client';
 
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Amplify } from 'aws-amplify';
 import awsExports from 'src/aws-exports';
@@ -130,6 +131,26 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
+
+  useEffect(() => {
+    // Check if window is defined (ensuring this code runs only in the browser)
+    if (typeof window !== 'undefined') {
+      // Set initial width
+      setWidth(window.innerWidth);
+
+      // Define the resize handler
+      function handleResize() {
+        setWidth(window.innerWidth);
+      }
+
+      // Add event listener
+      window.addEventListener('resize', handleResize);
+
+      // Clean up the event listener on component unmount
+      return () => window.removeEventListener('resize', handleResize);
+    }
+  }, []); 
   return (
     <html lang="en">
       <head>
@@ -197,12 +218,25 @@ export default function RootLayout({
             }
           >
             <ApolloProvider client={client}>
-              <Header />
-              {!pathname.includes('/app') &&
-                !pathname.includes('/onboarding') && <Menu />}
-              <main className={`${pathname.includes('/app') ? 'mt-15' : ''}`}>{children}</main>
-              <Toaster containerStyle={{ zIndex: 9999999999 }} />
-              {!pathname.includes('/app') && <Footer />}
+              {width < 800 ? (
+                <div className="mobile-warning">
+                  For the best experience with World Trade X, we recommend using
+                  the web view.
+                </div>
+              ) : (
+                <>
+                  <Header />
+                  {!pathname.includes('/app') &&
+                    !pathname.includes('/onboarding') && <Menu />}
+                  <main
+                    className={`${pathname.includes('/app') ? 'mt-15' : ''}`}
+                  >
+                    {children}
+                  </main>
+                  <Toaster containerStyle={{ zIndex: 9999999999 }} />
+                  {!pathname.includes('/app') && <Footer />}
+                </>
+              )}
             </ApolloProvider>
           </PersistGate>
         </Provider>
