@@ -143,13 +143,13 @@
   height: 100%;
   width: 100%;
   text-align: center;
-  /* margin: auto 0; */
-  /* z-index: 111111111111; */
   background: white;
   overflow: hidden;
   display: flex;
   justify-content: center;
   align-items: center;
+  padding: 5px;
+  z-index: 11111111;
 }
 .z-auto{
   z-index: auto !important;

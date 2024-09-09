@@ -5,35 +5,10 @@ import HeaderCartCounter from './headerCartCounter';
 import { useEffect, useState } from 'react';
 
 function Header() {
-  const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
-
-  useEffect(() => {
-    // Check if window is defined (ensuring this code runs only in the browser)
-    if (typeof window !== 'undefined') {
-      // Set initial width
-      setWidth(window.innerWidth);
-
-      // Define the resize handler
-      function handleResize() {
-        setWidth(window.innerWidth);
-      }
-
-      // Add event listener
-      window.addEventListener('resize', handleResize);
-
-      // Clean up the event listener on component unmount
-      return () => window.removeEventListener('resize', handleResize);
-    }
-  }, []); 
-
+  
   return (
     <div>
-      {width < 800 ? (
-        <div className="mobile-warning">
-          For the best experience with World Trade X, we recommend using the web
-          view.
-        </div>
-      ) : (
+      
         <div className="border-bottom">
           <header className="py-lg-5 py-4 border-bottom border-bottom-lg-0">
             <div className="container-fluid">
@@ -67,7 +42,7 @@ function Header() {
             </div>
           </header>
         </div>
-      )}
+      
     </div>
   );
 }
