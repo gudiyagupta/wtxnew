@@ -5,9 +5,12 @@ import { GoogleMap, useLoadScript, Marker } from '@react-google-maps/api';
 import rightVerified from '../../../../../assets/rightVerified.png';
 import infoIcon from '../../../../../assets/info-temp-icon.png';
 // import React from "react";
+import Select from 'react-select';
 import Chart from 'chart.js/auto';
 import { Line } from 'react-chartjs-2';
+import { selectColor } from 'apps/admin/components/utils/utils';
 import moment from 'moment';
+
 interface TemperatureData {
   temp: string; // Assuming temperature is in string format like '35.09 °C'
   timeStamp: string;
@@ -105,13 +108,11 @@ const TrackOrder = () => {
         });
         const min: any = Math.min(...tempData);
         const max: any = Math.max(...tempData);
-
       }
     }
     setMaxTemp(TrackOrderDetail?.maxTemp);
     setMinTemp(TrackOrderDetail?.minTemp);
   }, [TrackOrderDetail]);
-
 
   const findMinMaxTemperatures = (LiveTempData: TemperatureData[]) => {
     if (LiveTempData?.length === 0) {
@@ -178,17 +179,22 @@ const TrackOrder = () => {
 
   // Filter out records with duplicate timestamps based on minute precision
   const uniqueRecords: TemperatureRecord[] = TrackOrderDetail?.liveTemperature
-    ? TrackOrderDetail?.liveTemperature?.reduce((acc: TemperatureRecord[], current: TemperatureRecord) => {
-        const truncatedCurrent = truncateToMinute(current?.timeStamp);
-        const exists = acc?.some(item => truncateToMinute(item?.timeStamp) === truncatedCurrent);
-        if (!exists) {
-          return [...acc, current];
-        }
-        return acc;
-      }, [])
+    ? TrackOrderDetail?.liveTemperature?.reduce(
+        (acc: TemperatureRecord[], current: TemperatureRecord) => {
+          const truncatedCurrent = truncateToMinute(current?.timeStamp);
+          const exists = acc?.some(
+            (item) => truncateToMinute(item?.timeStamp) === truncatedCurrent
+          );
+          if (!exists) {
+            return [...acc, current];
+          }
+          return acc;
+        },
+        []
+      )
     : [];
 
-  console.log("uniqueRecords",uniqueRecords)
+  console.log('uniqueRecords', uniqueRecords);
   const SetAlertHandler = async () => {
     setisloading(true);
     try {
@@ -266,22 +272,59 @@ const TrackOrder = () => {
             <div className="row">
               <div className="col-4">
                 <div className="ps-3 mt-4 mb-4">
-                  <h3 className="purchase-title f-16">Real Time Location</h3>
-                  <GoogleMap
-                      mapContainerStyle={mapContainerStyle}
-                      zoom={10}
-                      center={{
-                        lat:
-                          +TrackOrderDetail?.liveLocation?.[
-                            TrackOrderDetail?.liveLocation?.length - 1
-                          ]?.lat || 72.2905715, // default latitude
-                        lng:
-                          +TrackOrderDetail?.liveLocation?.[
-                            TrackOrderDetail?.liveLocation?.length - 1
-                          ]?.lan || 80.6337262, // default longitude
+                  <div className="d-flex  gap-2">
+                    <Select
+                      theme={selectColor}
+                      styles={{
+                        control: (base) => ({
+                          ...base,
+                          width: '200px', // Custom width
+                        }),
                       }}
-                    >
-                      {TrackOrderDetail?.liveLocation?.length && TrackOrderDetail?.liveLocation?.map(
+                      placeholder="Tracker (Summary)"
+                      options={[
+                        { label: 'All Summary', value: 'All Summary' },
+                        {
+                          label: 'Pallet 1 Tracker',
+                          value: 'Pallet 1 Tracker',
+                        },
+                        {
+                          label: 'Pallet 2 Tracker',
+                          value: 'Pallet 2 Tracker',
+                        },
+                        {
+                          label: 'Pallet 3 Tracker',
+                          value: 'Pallet 3 Tracker',
+                        },
+                      ]}
+
+                      // defaultValue={{ label: orderDetails?.orderStatus, value: orderDetails?.orderStatus }}
+                      // onChange={(e) => updateOrderStatus(e?.value!)}
+                    />
+                    <div className="purchase-title">
+                      Last data transmitted on 04/09/2024 | 09:23
+                    </div>
+                  </div>
+
+                  <h3 className="purchase-title f-16 mt-5">
+                    Real Time Location
+                  </h3>
+                  <GoogleMap
+                    mapContainerStyle={mapContainerStyle}
+                    zoom={10}
+                    center={{
+                      lat:
+                        +TrackOrderDetail?.liveLocation?.[
+                          TrackOrderDetail?.liveLocation?.length - 1
+                        ]?.lat || 72.2905715, // default latitude
+                      lng:
+                        +TrackOrderDetail?.liveLocation?.[
+                          TrackOrderDetail?.liveLocation?.length - 1
+                        ]?.lan || 80.6337262, // default longitude
+                    }}
+                  >
+                    {TrackOrderDetail?.liveLocation?.length &&
+                      TrackOrderDetail?.liveLocation?.map(
                         (marker: any, idx: number) => (
                           <Marker
                             key={idx}
@@ -292,7 +335,7 @@ const TrackOrder = () => {
                           />
                         )
                       )}
-                    </GoogleMap>
+                  </GoogleMap>
                   {/* {TrackOrderDetail?.liveLocation?.length > 0 ? (
                     <GoogleMap
                       mapContainerStyle={mapContainerStyle}
@@ -348,7 +391,9 @@ const TrackOrder = () => {
                     >
                       <div className="d-flex gap-2 align-items-center">
                         <div>
-                          <label className="track-label">Higher Than (°C)</label>
+                          <label className="track-label">
+                            Higher Than (°C)
+                          </label>
                         </div>
                         <div>
                           <input
@@ -447,36 +492,36 @@ const TrackOrder = () => {
 
                     <tbody>
                       {uniqueRecords?.length > 0 ? (
-                        uniqueRecords?.map(
-                          (product: any, idx: number) => {
-                            return (
-                              <tr key={idx} className="cursor-pointer">
-                                <td>
-                                
-                                {moment(product?.timeStamp)?.format('MM/DD/YY HH mm')}
-                                 
-                                </td>
-                                <td>{product?.temp}</td>
-                                <td>
-                                  <img
-                                    src={
-                                      product?.alert
-                                        ? rightVerified?.src
-                                        : infoIcon?.src
-                                    }
-                                    alt="tick"
-                                    width={18}
-                                    height={18}
-                                  />
-                                  <span> {product?.alert ? 'Yes' : 'No'}</span>
-                                </td>
-                              </tr>
-                            );
-                          }
-                        )
+                        uniqueRecords?.map((product: any, idx: number) => {
+                          return (
+                            <tr key={idx} className="cursor-pointer">
+                              <td>
+                                {moment(product?.timeStamp)?.format(
+                                  'MM/DD/YY HH mm'
+                                )}
+                              </td>
+                              <td>{product?.temp}</td>
+                              <td>
+                                <img
+                                  src={
+                                    product?.alert
+                                      ? rightVerified?.src
+                                      : infoIcon?.src
+                                  }
+                                  alt="tick"
+                                  width={18}
+                                  height={18}
+                                />
+                                <span> {product?.alert ? 'Yes' : 'No'}</span>
+                              </td>
+                            </tr>
+                          );
+                        })
                       ) : (
                         <tr>
-                          <td colSpan={3} className='text-center'>No records found</td>
+                          <td colSpan={3} className="text-center">
+                            No records found
+                          </td>
                         </tr>
                       )}
                     </tbody>

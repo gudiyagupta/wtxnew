@@ -15,6 +15,7 @@ import datepickerImage from '../../../../../assets/datepicker.png';
 import { GET_PRODUCT } from '../../../../../graphql/queries';
 import { CREATE_INVITED_RFQ } from '../../../../../graphql/mutation/index';
 import Counter from '../../../../../components/cartCounter/cartCounter';
+import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
 
 const RequestForQuotation = (props: any) => {
   const id = props?.params?.id;
@@ -22,8 +23,8 @@ const RequestForQuotation = (props: any) => {
   const [count, setCount] = useState(totalItems);
   const [createInvitedRFQ] = useMutation(CREATE_INVITED_RFQ);
   const [loading, setLoading] = useState(false);
-  const [profileAddress,setrofileAddress]=useState<any>()
-  
+  const [profileAddress, setrofileAddress] = useState<any>();
+  const [openTracker, setOpenTracker] = useState(false);
   const getProfile = () => {
     const profile = window.localStorage.getItem('profile');
     if (profile) {
@@ -44,7 +45,7 @@ const RequestForQuotation = (props: any) => {
     details: '',
     date: '',
     specification: '',
-    integrity_tracker: 'No',
+    integrity_tracker: 'Yes',
   };
 
   const product = data ? data.getProduct.data : {};
@@ -71,7 +72,7 @@ const RequestForQuotation = (props: any) => {
   };
 
   const handleRaiseRequest = async (values: any) => {
-    if(profileAddress===undefined|| profileAddress===null){
+    if (profileAddress === undefined || profileAddress === null) {
       toast.error('Please add business address in your profile to proceed!');
       return;
     }
@@ -217,7 +218,7 @@ const RequestForQuotation = (props: any) => {
                           }}
                           setCount={setCount}
                           ProductID={product?.id}
-                          minQuantity={product?.minQuantity }
+                          minQuantity={product?.minQuantity}
                           unitType={product?.unitType}
                           readOnly={false}
                         />
@@ -310,6 +311,7 @@ const RequestForQuotation = (props: any) => {
                       id="inlineRadio1"
                       onChange={(e) => {
                         setFieldValue('integrity_tracker', 'Yes'); // Set value to 'Yes' when selected
+                        setOpenTracker(false);
                       }}
                     />
                     <label
@@ -329,6 +331,7 @@ const RequestForQuotation = (props: any) => {
                       checked={values.integrity_tracker === 'No'} // Check if the value matches 'No'
                       onChange={(e) => {
                         setFieldValue('integrity_tracker', 'No'); // Set value to 'No' when selected
+                        setOpenTracker(true);
                       }}
                     />
                     <label
@@ -443,6 +446,10 @@ const RequestForQuotation = (props: any) => {
                   </button>
                 </div>
               </form>
+              {openTracker && (
+                <IntegrityTracker onClose={() => setOpenTracker(false)} 
+                setFieldValue={setFieldValue}/>
+              )}
             </div>
           </>
         )}
