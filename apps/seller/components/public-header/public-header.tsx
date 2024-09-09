@@ -7,7 +7,7 @@ import Link from 'next/link';
 import toast from 'react-hot-toast';
 
 import { LOGOUT_USER } from '../../graphql/mutation/auth';
-import { clearUserData } from 'apps/seller/utils/functions';
+import { clearUserData, handleGlobalLogout } from 'apps/seller/utils/functions';
 import Cookies from 'js-cookie';
 
 export function PublicHeader() {
@@ -26,19 +26,7 @@ export function PublicHeader() {
     checkAuth();
   }, []);
 
-  async function handleLogout() {
-    try {
-      toast.success('Logout Success!');
-      localStorage.clear();
-      clearUserData()
-      Cookies.remove('accessToken')
-      window.location.href = "/login"
-      
-    } catch (err: any) {
-      console.log(err);
-      toast.error(err.message);
-    }
-  }
+  
   return (
     <div className="pt-sm-5 px-sm-4 px-lg-0 pt-lg-0 ">
       <div className="border-bottom ">
@@ -104,7 +92,7 @@ export function PublicHeader() {
                   <button
                     className="btn btn-dark btn-radius"
                     type="submit"
-                    onClick={handleLogout}
+                    onClick={handleGlobalLogout}
                   >
                     Logout
                   </button>
@@ -228,7 +216,7 @@ export function PublicHeader() {
               <button
                 className="btn btn-dark btn-radius"
                 type="submit"
-                onClick={handleLogout}
+                onClick={handleGlobalLogout}
               >
                 Logout
               </button>

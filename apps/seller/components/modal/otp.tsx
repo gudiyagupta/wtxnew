@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { VERIFY_OTP, SEND_OTP } from '../../graphql/mutation/auth';
 import { useMutation } from '@apollo/client';
 import OtpInput from 'react-otp-input';
+import Cookies from 'js-cookie';
 
 interface IProps {
     backButton: any
@@ -58,6 +59,10 @@ const OtpPage = ({ backButton, title, email } : IProps) => {
               'accessToken',
               data?.signupOtpVerify?.accessToken
             );
+            Cookies.set('accessToken', data?.signupOtpVerify?.accessToken, {
+              expires: 1,
+              secure: true,
+            });
             localStorage.setItem('idToken', data?.signupOtpVerify?.idToken);
             localStorage.setItem(
               'refreshToken',

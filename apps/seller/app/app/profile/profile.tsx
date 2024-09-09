@@ -1,6 +1,7 @@
 "use client"
 import { GraphQLQuery } from '@aws-amplify/api';
 import { Spinner } from "@wtx/shared/ui";
+import { handleGlobalLogout } from 'apps/seller/utils/functions';
 import { API, Amplify, Auth } from "aws-amplify";
 import { useEffect, useState } from "react";
 import awsmobile from 'src/aws-exports';
@@ -125,7 +126,7 @@ const Profile = () => {
                                                 <input className='form-control bg-light' disabled type='text' name='email' placeholder='e.g. address@example.com' value={profile?.email} />
                                             </div>
                                         </form>
-                                        <button type='button' onClick={handleLogout} className='btn btn-primary'>Logout</button>
+                                        <button type='button' onClick={handleGlobalLogout} className='btn btn-primary'>Logout</button>
                                     </Spinner>
                                 </div>
                             </div>
