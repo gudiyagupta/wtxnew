@@ -56,15 +56,15 @@ export function PublicHeader() {
                 {!loggedIn ? (
                   <div className="d-flex align-items-center lh-1 gap-2">
                     <div className="d-flex align-items-center gap-3">
-                      <Link className="cursor-pointer m-btn" href="/login">
+                      <Link className="cursor-pointer m-btn text-dark" href="/login">
                         Sign In
                       </Link>
-                      <button
+                      {/* <button
                         type="button"
                         className="btn btn-outline-dark btn-radius btn-padding display-lg-screen"
                       >
                         Upgrade
-                      </button>
+                      </button> */}
                       <Link
                         className="btn btn-dark btn-radius display-lg-screen"
                         type="submit"
