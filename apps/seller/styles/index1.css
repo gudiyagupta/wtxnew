@@ -1580,6 +1580,9 @@ body {
 .started-activity-container {
   display: none !important;
 }
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf-ti6hGc{
+  display: none;
+}
 
 /* dropdwon option css - not working on hover*/
 #google_translate_element .goog-te-combo option:hover {
@@ -1610,4 +1613,20 @@ body {
 #google_translate_element .goog-te-combo {
   scrollbar-width: thin; /* Thin scrollbar */
   scrollbar-color: #888 #f1f1f1; /* Thumb color and track color */
+}
+
+/* restrict mobile view */
+.mobile-warning{
+  position: fixed;
+  top: 0;
+  height: 100%;
+  width: 100%;
+  text-align: center;
+  background: white;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 5px;
+  z-index: 11111111;
 }
