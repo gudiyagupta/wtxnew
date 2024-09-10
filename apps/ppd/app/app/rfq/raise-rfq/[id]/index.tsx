@@ -11,7 +11,7 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
-import { SET_PPD_DELIVERY_ADDRESS, SET_PPD_SHIPMENT_DATA } from 'apps/ppd/app/(store)/constant';
+import { SET_LOGISTIC_ID, SET_PPD_DELIVERY_ADDRESS, SET_PPD_SHIPMENT_DATA } from 'apps/ppd/app/(store)/constant';
 import { useDispatch } from 'react-redux';
 interface Dimension {
   length: string;
@@ -249,6 +249,7 @@ const ViewRaiseRFQ = (props: any) => {
       };
       dispatch({ type: SET_PPD_SHIPMENT_DATA, payload: NewBody });
       dispatch({ type: SET_PPD_DELIVERY_ADDRESS, payload: final?.deliveryAddress });
+      dispatch({type:SET_LOGISTIC_ID,payload:id})
       setError('');
       handleNavigate();
     },

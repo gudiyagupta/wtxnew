@@ -15,6 +15,7 @@ const Carrier = () => {
   const [carrierList, setCarrierList] = useState<any>([]);
   const { id } = useParams();
   const PPdShipmentData=useSelector((state:any)=>state?.PpdShipmentData)
+  const logisticId=useSelector((state:any)=>state?.logisticOrderId)
   useEffect(() => {
 
       setShipmentDetailData(PPdShipmentData);
@@ -105,7 +106,7 @@ const Carrier = () => {
           <div className="d-flex justify-content-between align-items-center mb-5">
             <div
               className="d-flex align-items-center cursor-pointer back-arrow-container mb-1 mt-1"
-              onClick={() => router.back()}
+              onClick={() => router.push(`/app/rfq/raise-rfq/${logisticId}`)}
             >
               <i
                 className="fa fa-angle-left back-arrow"
