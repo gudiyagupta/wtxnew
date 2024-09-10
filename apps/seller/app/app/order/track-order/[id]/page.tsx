@@ -16,6 +16,8 @@ import moment from 'moment';
 import Stepper from 'apps/buyer/components/stepper/stepper';
 import { GET_TRACK_ORDER_DETAILS } from 'apps/seller/graphql/queries/order';
 import { formatDate } from 'apps/seller/utils/functions';
+import { selectColor } from 'apps/admin/components/utils/utils';
+import Select from 'react-select';
 
 import './index.css';
 
@@ -239,7 +241,62 @@ const TrackOrder = () => {
             <div className="row">
               <div className="col-4">
                 <div className="ps-3 mt-4 mb-4">
-                  <h3 className="purchase-title f-16">Real Time Location</h3>
+                <div className="row">
+                    <div className="col-7">
+                      <Select
+                        theme={selectColor}
+                        styles={{
+                          control: (base) => ({
+                            ...base,
+                            width: '185px', // Custom width
+                          }),
+                        }}
+                        placeholder="Tracker(Summary)"
+                        options={[
+                          { label: 'All Summary', value: 'All Summary' },
+                          {
+                            label: (
+                              <div className="d-flex gap-3">
+                                <div>Pallet 1 Tracker</div>
+                                <div className="tracker-yellow-dots"></div>
+                              </div>
+                            ),
+                            value: 'Pallet 1 Tracker',
+                          },
+                          {
+                            label: (
+                              <div className="d-flex gap-3">
+                                <div>Pallet 2 Tracker</div>
+                                <div className="tracker-green-dots"></div>
+                              </div>
+                            ),
+                            value: 'Pallet 2 Tracker',
+                          },
+                          {
+                            label: (
+                              <div className="d-flex gap-3">
+                                <div>Pallet 3 Tracker</div>
+                                <div className="tracker-yellow-dots"></div>
+                              </div>
+                            ),
+                            value: 'Pallet 3 Tracker',
+                          },
+                        ]}
+
+                        // defaultValue={{ label: orderDetails?.orderStatus, value: orderDetails?.orderStatus }}
+                        // onChange={(e) => updateOrderStatus(e?.value!)}
+                      />
+                    </div>
+                    <div className="col-1">
+                      <div className="tracker-green-dots"></div>
+                    </div>
+                    <div className="col-3">
+                      <div className="purchase-title">
+                        Last data transmitted on 04/09/2024 | 09:23
+                      </div>
+                    </div>
+                  </div>
+                  <h3 className="purchase-title f-16 mt-1">Real Time Location</h3>
                   {/* {TrackOrderDetail?.liveLocation?.length > 0 ? ( */}
                   <GoogleMap
                     mapContainerStyle={mapContainerStyle}
@@ -289,7 +346,7 @@ const TrackOrder = () => {
                 </div>
                 {TrackOrderDetail?.integrityTracker ? (
                   <>
-                    <div style={{ width: '100%', height: '350px' }}>
+                    <div style={{ width: '100%', height: '350px' }} className='mt-9'>
                       <Line data={data} />
                     </div>
                     <div className="row text-center mt-2 px-2">
@@ -309,7 +366,7 @@ const TrackOrder = () => {
                   </>
                 ) : (
                   <>
-                    <div className="blurred-background">
+                    <div className="blurred-background mt-9">
                       <p>
                         Integrity tracker is not associated with this order.
                       </p>
