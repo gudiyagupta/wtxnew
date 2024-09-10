@@ -8,6 +8,7 @@ import parse from 'html-react-parser';
 import toast from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
 
+
 // Static Imports
 import { convertAmountToWords } from '../../../../components/number-converter/page';
 import {
@@ -187,7 +188,6 @@ const RFQDetails = (props: any) => {
   };
 
   const RenderMedia = (item: any) => {
-    
     switch (item?.type) {
       case 'image':
         return (
@@ -201,17 +201,14 @@ const RFQDetails = (props: any) => {
                 cursor: 'pointer',
                 objectFit: 'contain',
                 borderRadius: 10,
-                border:'1px solid black'
+                border: '1px solid black',
               }}
             />
           </a>
         );
       case 'video':
         return (
-          <a
-            href={item?.url}
-            target="_blank"
-          >
+          <a href={item?.url} target="_blank">
             <video
               autoPlay
               muted
@@ -221,11 +218,28 @@ const RFQDetails = (props: any) => {
                 width: '200px',
                 height: '200px',
                 borderRadius: '10px',
-                border:'1px solid black'
+                border: '1px solid black',
               }}
             >
               <source src={item?.url} type="video/mp4" />
             </video>
+          </a>
+        );
+      case 'application/pdf':
+        return (
+          <a href={item?.url} target="_blank">
+            <img
+              alt="product_image"
+              src={"https://stormwater.pca.state.mn.us/images/8/8d/Pdf_image.png"}
+              height={200}
+              width={200}
+              style={{
+                cursor: 'pointer',
+                objectFit: 'contain',
+                borderRadius: 10,
+                border: '1px solid black',
+              }}
+            />
           </a>
         );
       default:
@@ -240,7 +254,7 @@ const RFQDetails = (props: any) => {
                 cursor: 'pointer',
                 objectFit: 'contain',
                 borderRadius: 10,
-                border:'1px solid black'
+                border: '1px solid black',
               }}
             />
           </a>
@@ -270,7 +284,6 @@ const RFQDetails = (props: any) => {
 
   return (
     <div className="table-tabs rounded rf-det-container">
-
       <div
         className={`${
           params?.id === `invited-${ids}` ? '' : 'd-flex'
@@ -832,21 +845,21 @@ const RFQDetails = (props: any) => {
                 </div>
               </div>
               <div className="row">
-                  <div className="col-12">
-                    <div className=" mb-0 fw-bold text-dark ps-3">Attachment</div>
-                    <div className='mt-2 d-flex gap-2 ps-3'>
-                      {data?.getRfqViewDetail?.data?.attachments?.length > 0
-                        ? data?.getRfqViewDetail?.data?.attachments?.map(
-                            (item: any) => RenderMedia(item)
-                          )
-                        : 'No attachment found!'}
-                    </div>
-                    {/* {truncateText(
+                <div className="col-12">
+                  <div className=" mb-0 fw-bold text-dark ps-3">Attachment</div>
+                  <div className="mt-2 d-flex gap-2 ps-3">
+                    {data?.getRfqViewDetail?.data?.attachments?.length > 0
+                      ? data?.getRfqViewDetail?.data?.attachments?.map(
+                          (item: any) => RenderMedia(item)
+                        )
+                      : 'No attachment found!'}
+                  </div>
+                  {/* {truncateText(
                       data?.getRfqViewDetail?.data?.quoteAdditionalNotes,
                       50
                     )} */}
-                  </div>
                 </div>
+              </div>
               <div className="container-fluid ps-3 pe-3">
                 <div className="row">
                   <h5 className="mt-4 ps-3 text-dark fw-bold">User Details</h5>
@@ -1524,22 +1537,22 @@ const RFQDetails = (props: any) => {
                 </div>
               </div>
               <div className="row">
-                  <div className="col-12">
-                    <div className=" mb-0 fw-bold text-dark ps-3">Attachment</div>
-                    
-                    <div className='mt-2 d-flex gap-2 ps-3'>
-                      {data?.getRfqViewDetail?.data?.attachments?.length > 0
-                        ? data?.getRfqViewDetail?.data?.attachments?.map(
-                            (item: any) => RenderMedia(item)
-                          )
-                        : 'No attachment found!'}
-                    </div>
-                    {/* {truncateText(
+                <div className="col-12">
+                  <div className=" mb-0 fw-bold text-dark ps-3">Attachment</div>
+
+                  <div className="mt-2 d-flex gap-2 ps-3">
+                    {data?.getRfqViewDetail?.data?.attachments?.length > 0
+                      ? data?.getRfqViewDetail?.data?.attachments?.map(
+                          (item: any) => RenderMedia(item)
+                        )
+                      : 'No attachment found!'}
+                  </div>
+                  {/* {truncateText(
                       data?.getRfqViewDetail?.data?.quoteAdditionalNotes,
                       50
                     )} */}
-                  </div>
                 </div>
+              </div>
               <div className="container-fluid ps-3 pe-3">
                 <div className="row">
                   <h5 className="mt-4 ps-3 text-dark fw-bold">User Details</h5>
@@ -2573,8 +2586,10 @@ const RFQDetails = (props: any) => {
                 </div>
                 <div className="row">
                   <div className="col-12">
-                    <div className=" mb-0 fw-bold text-dark ps-3">Attachment</div>
-                    <div className='mt-2 d-flex gap-2 ps-3'>
+                    <div className=" mb-0 fw-bold text-dark ps-3">
+                      Attachment
+                    </div>
+                    <div className="mt-2 d-flex gap-2 ps-3">
                       {data?.getRfqViewDetail?.data?.attachments?.length > 0
                         ? data?.getRfqViewDetail?.data?.attachments?.map(
                             (item: any) => RenderMedia(item)

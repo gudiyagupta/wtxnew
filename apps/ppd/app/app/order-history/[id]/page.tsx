@@ -158,17 +158,17 @@ const page = (props: any) => {
   };
 
   const handleOpenVehicleChange = (e: any) => {
-    setAssignedVehicleNumber(e.target.value);
-    const index = e.target.selectedIndex;
-    const el = e.target.childNodes[index];
-    const id = el.getAttribute('id');
+    setAssignedVehicleNumber(e?.target?.value);
+    const index = e?.target?.selectedIndex;
+    const el = e?.target?.childNodes[index];
+    const id = el?.getAttribute('id');
     setAssignedVehickeId(id);
   };
 
   const handleOpenDriverChange = (e: any) => {
-    setAssignedDriverId(e.target.value);
-    const index = e.target.selectedIndex;
-    const el = e.target.childNodes[index];
+    setAssignedDriverId(e?.target?.value);
+    const index = e?.target?.selectedIndex;
+    const el = e?.target?.childNodes[index];
     const name = el.getAttribute('da-name');
     const no = el.getAttribute('da-number');
     setAssignedDriverName(name);
@@ -241,9 +241,9 @@ const page = (props: any) => {
   useEffect(() => {
     if (vehicleData?.getAllVehiclesList?.data && assignedVehicleType) {
       let filtered = [];
-      for (let i = 0; i < vehicleData?.getAllVehiclesList?.data.length; i++) {
+      for (let i = 0; i < vehicleData?.getAllVehiclesList?.data?.length; i++) {
         if (
-          vehicleData?.getAllVehiclesList?.data[i].vehicleType ===
+          vehicleData?.getAllVehiclesList?.data[i]?.vehicleType ===
           assignedVehicleType
         ) {
           filtered = [...filtered, vehicleData?.getAllVehiclesList?.data[i]];
@@ -475,7 +475,7 @@ const page = (props: any) => {
             </div>
           </div>
         </div>
-        {apiData?.shipmentDetails && (
+        {apiData?.shipmentDetails?.labelDownload?.href && (
           <div className="  mb-3">
             <div className="row">
               <div className="d-flex align-items-center">

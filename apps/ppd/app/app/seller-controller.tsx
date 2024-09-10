@@ -136,13 +136,13 @@ const SellerController = () => {
   };
 
   useEffect(() => {
-    var addScript = document.createElement('script');
+    var addScript = document?.createElement('script');
 
     addScript.setAttribute(
       'src',
       '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
     );
-    document.body.appendChild(addScript);
+    document?.body?.appendChild(addScript);
 
     // @ts-ignore
     window.googleTranslateElementInit = googleTranslateElementInit;
@@ -150,7 +150,7 @@ const SellerController = () => {
     // hide default Google Translate widget after 2 seconds
     const hideTranslateWidget = setTimeout(() => {
       const skipTranslateDiv =
-        document.getElementsByClassName('skiptranslate')[0];
+        document?.getElementsByClassName('skiptranslate')?.[0];
       if (skipTranslateDiv) {
         // @ts-ignore
         skipTranslateDiv.childNodes[0].style.visibility = 'hidden';
