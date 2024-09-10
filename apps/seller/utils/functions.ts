@@ -2,6 +2,8 @@ import { signOut } from 'firebase/auth';
 import { jwtDecode } from 'jwt-decode';
 import moment from 'moment';
 import { auth } from '../firebase';
+import toast from 'react-hot-toast';
+import Cookies from 'js-cookie';
 
 export const decodeJWTToken = (jwtToken: string) => {
   const decodedToken = jwtDecode(jwtToken);
@@ -84,3 +86,18 @@ export const clearUserData = async () =>{
     console.error("Error clearing user data or storage:", error);
   }
 }
+
+// fucntion to handle logout 
+export const handleGlobalLogout = () => {
+  try {
+    toast.success('Logout Success!');
+    localStorage.clear();
+    clearUserData();
+    Cookies.remove('accessToken');
+    Cookies.remove('googtrans');
+    window.location.href = '/login';
+  } catch (err: any) {
+    console.log(err);
+    toast.error(err.message);
+  }
+};

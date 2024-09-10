@@ -147,6 +147,10 @@ export default function RegisterControl() {
           data?.sellerSignin?.onboardedStatus
         );
         localStorage.setItem('accessToken', data?.sellerSignin?.accessToken);
+        Cookies.set('accessToken', data?.sellerSignin?.accessToken, {
+          expires: 1,
+          secure: true,
+        });
         localStorage.setItem('idToken', data?.sellerSignin?.idToken);
         localStorage.setItem('refreshToken', data?.sellerSignin?.refreshToken);
         localStorage.setItem('userId', data?.sellerSignin?.userId);
