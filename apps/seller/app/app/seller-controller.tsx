@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 
 import messageIcon from '../../../seller/assets/Message.png';
-import { formatDate } from 'apps/seller/utils/functions';
+import { formatDate, handleGlobalLogout } from 'apps/seller/utils/functions';
 import { GET_NOTIFICATION_LIST } from 'apps/seller/graphql/queries/notifications';
 import { MARK_AS_READ_NOTIFICATION } from 'apps/seller/graphql/mutation/notifications';
 import { GET_USER_DETAILS } from '../../graphql/queries/profile';
@@ -124,24 +124,6 @@ const SellerController = () => {
       console.log(err);
     }
   };
-
-  async function handleLogout() {
-    const id = localStorage.getItem('FcmTokenId');
-      const data = await deleteFCMToken({
-      variables: {
-        deleteUserDeviceId: id,
-      },
-    });
-
-    try {
-      setIsLoggedIn(false);
-      await Auth.signOut();
-      window.localStorage.clear();
-      window.location.href = '/';
-    } catch (error) {
-      console.log(error);
-    }
-  }
 
   const googleTranslateElementInit = () => {
     Cookies.set('googtrans', '/en/en');
@@ -359,7 +341,7 @@ const SellerController = () => {
                     <button
                       className="dropdown-item"
                       style={{ cursor: 'pointer' }}
-                      onClick={handleLogout}
+                      onClick={handleGlobalLogout}
                     >
                       Logout
                     </button>

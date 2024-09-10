@@ -1479,3 +1479,18 @@ body {
   border-radius: 50%;
   ;
 }
+/* restrict mobile view */
+.mobile-warning{
+  position: fixed;
+  top: 0;
+  height: 100%;
+  width: 100%;
+  text-align: center;
+  background: white;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 5px;
+  z-index: 11111111;
+}
