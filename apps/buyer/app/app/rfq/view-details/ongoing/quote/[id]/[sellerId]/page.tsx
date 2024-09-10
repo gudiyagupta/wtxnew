@@ -44,7 +44,7 @@ export default function Id({ params }: Props) {
   const [bankListOpen, setBankListOpen] = useState(false);
   const [fetchToken, setFetchToken] = useState('');
   const [existingModal, setExistingModal] = useState(false);
-  const [PoIDData,setPoIdData]=useState("")
+  const [PoIDData, setPoIdData] = useState('');
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
@@ -216,7 +216,7 @@ export default function Id({ params }: Props) {
       });
       if (data?.acceptRFQ?.success) {
         setLoading(false);
-        setPoIdData(data?.acceptRFQ?.data?.sellerPoId)
+        setPoIdData(data?.acceptRFQ?.data?.sellerPoId);
         setShowRedirectButton(true);
         setIsComponentVisible(true);
         setCardMove(false);
@@ -481,112 +481,118 @@ export default function Id({ params }: Props) {
                       {Rfq_Quote_Detail?.detailRequirements || 'N/A'}
                     </p>
                   </div>
-                  {
-                    Rfq_Quote_Detail?.attachments?.length>0 &&     <div className="mb-3">
-                    <label className="form-label-custom" htmlFor="name">
-                      <span className="form-label-custom">Attachments</span>
-                    </label>
-                    <div className="mt-2 w-100 w-md-50 w-lg-50 mb-5">
-                      {Rfq_Quote_Detail?.attachments?.map((item: any) => {
-                        return (
-                          <>
-                            {item?.type === 'image' ? (
-                              <>
-                                <div className="container mt-2 m-0 p-0">
-                                  <div className="row">
-                                    <div className="col-2">
-                                      <img
-                                        className="attach-icon"
-                                        src={item?.url}
-                                        alt="image"
-                                      />
-                                    </div>
-                                    <div className="col-8">
-                                      <p className="text-danger font-size-14 m-0">
-                                        {item?.name}
-                                      </p>
-                                    </div>
-                                    <div
-                                      className="col-2 cursor-pointer"
-                                      onClick={() => handleDownload(item?.url)}
-                                    >
-                                      <img
-                                        className="attach-icon"
-                                        src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zl6zr5sv9a.png"
-                                        alt="download"
-                                      />
-                                    </div>
-                                  </div>
-                                </div>
-                              </>
-                            ) : item?.type === 'docs' ? (
-                              <>
-                                <div className="container mt-2 m-0 p-0">
-                                  <div className="row">
-                                    <div className="col-2">
-                                      <img
-                                        className="attach-icon"
-                                        src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-27xpixz20nc.png"
-                                        alt="image"
-                                      />
-                                    </div>
-                                    <div className="col-8">
-                                      <p className="text-danger font-size-14 m-0">
-                                        {item?.name}
-                                      </p>
-                                    </div>
-                                    <div
-                                      className="col-2 cursor-pointer"
-                                      onClick={() => handleDownload(item?.url)}
-                                    >
-                                      <img
-                                        className="attach-icon"
-                                        src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zl6zr5sv9a.png"
-                                        alt="download"
-                                      />
+                  {Rfq_Quote_Detail?.attachments?.length > 0 && (
+                    <div className="mb-3">
+                      <label className="form-label-custom" htmlFor="name">
+                        <span className="form-label-custom">Attachments</span>
+                      </label>
+                      <div className="mt-2 w-100 w-md-50 w-lg-50 mb-5">
+                        {Rfq_Quote_Detail?.attachments?.map((item: any) => {
+                          return (
+                            <>
+                              {item?.type === 'image' ? (
+                                <>
+                                  <div className="container mt-2 m-0 p-0">
+                                    <div className="row">
+                                      <div className="col-2">
+                                        <img
+                                          className="attach-icon"
+                                          src={item?.url}
+                                          alt="image"
+                                        />
+                                      </div>
+                                      <div className="col-8">
+                                        <p className="text-danger font-size-14 m-0">
+                                          {item?.name}
+                                        </p>
+                                      </div>
+                                      <div
+                                        className="col-2 cursor-pointer"
+                                        onClick={() =>
+                                          handleDownload(item?.url)
+                                        }
+                                      >
+                                        <img
+                                          className="attach-icon"
+                                          src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zl6zr5sv9a.png"
+                                          alt="download"
+                                        />
+                                      </div>
                                     </div>
                                   </div>
-                                </div>
-                              </>
-                            ) : item?.type === 'pdf' ? (
-                              <>
-                                <div className="container mt-2 m-0 p-0">
-                                  <div className="row">
-                                    <div className="col-2">
-                                      <img
-                                        className="attach-icon1"
-                                        src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-82qmhxsqlra.png"
-                                        alt="image"
-                                      />
-                                    </div>
-                                    <div className="col-8">
-                                      <p className="text-danger font-size-14 m-0">
-                                        {item?.name}
-                                      </p>
-                                    </div>
-                                    <div
-                                      className="col-2 cursor-pointer"
-                                      onClick={() => handleDownload(item?.url)}
-                                    >
-                                      <img
-                                        className="attach-icon"
-                                        src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zl6zr5sv9a.png"
-                                        alt="download"
-                                      />
+                                </>
+                              ) : item?.type === 'docs' ? (
+                                <>
+                                  <div className="container mt-2 m-0 p-0">
+                                    <div className="row">
+                                      <div className="col-2">
+                                        <img
+                                          className="attach-icon"
+                                          src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-27xpixz20nc.png"
+                                          alt="image"
+                                        />
+                                      </div>
+                                      <div className="col-8">
+                                        <p className="text-danger font-size-14 m-0">
+                                          {item?.name}
+                                        </p>
+                                      </div>
+                                      <div
+                                        className="col-2 cursor-pointer"
+                                        onClick={() =>
+                                          handleDownload(item?.url)
+                                        }
+                                      >
+                                        <img
+                                          className="attach-icon"
+                                          src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zl6zr5sv9a.png"
+                                          alt="download"
+                                        />
+                                      </div>
                                     </div>
                                   </div>
-                                </div>
-                              </>
-                            ) : (
-                              ''
-                            )}
-                          </>
-                        );
-                      })}
+                                </>
+                              ) : item?.type === 'pdf' ? (
+                                <>
+                                  <div className="container mt-2 m-0 p-0">
+                                    <div className="row">
+                                      <div className="col-2">
+                                        <img
+                                          className="attach-icon1"
+                                          src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-82qmhxsqlra.png"
+                                          alt="image"
+                                        />
+                                      </div>
+                                      <div className="col-8">
+                                        <p className="text-danger font-size-14 m-0">
+                                          {item?.name}
+                                        </p>
+                                      </div>
+                                      <div
+                                        className="col-2 cursor-pointer"
+                                        onClick={() =>
+                                          handleDownload(item?.url)
+                                        }
+                                      >
+                                        <img
+                                          className="attach-icon"
+                                          src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zl6zr5sv9a.png"
+                                          alt="download"
+                                        />
+                                      </div>
+                                    </div>
+                                  </div>
+                                </>
+                              ) : (
+                                ''
+                              )}
+                            </>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
-                  }
-              
+                  )}
+
                   <div className="d-flex justify-space-between">
                     <label htmlFor="textarea-input" className="form-big-label">
                       Quote Details
@@ -933,6 +939,78 @@ export default function Id({ params }: Props) {
                         </div>
                       </div>
                     ))}
+                  </div>
+                  <div className="container p-0 m-0 mt-2">
+                    <div className="row p-0 m-0">
+                      <div className="d-flex align-items-center  pr-6">
+                        {/* <div className="d-flex align-items-center "> */}
+                        <div className="d-flex gap-2 align-items-center">
+                          <span className="form-label-custom ">
+                            No. of pallets
+                          </span>
+                          <input
+                            type="Number"
+                            id="quantity"
+                            disabled
+                            className="form-control custom-input w-25 "
+                            name="length"
+                            value={5}
+                            required
+                          />
+                        </div>
+                        <div className="d-flex gap-2  align-items-center">
+                          <span className="form-label-custom ">
+                            Boxes/Pallet
+                          </span>
+                          <input
+                            type="text"
+                            id="quantity"
+                            disabled
+                            className="form-control custom-input w-25"
+                            name="width"
+                            // onChange={handleChange}
+                            value={2}
+                            required
+                          />
+                        </div>
+                        <div className="d-flex gap-2 align-items-center">
+                          <span className="form-label-custom ">
+                            Tracker/Pallet
+                          </span>
+                          <input
+                            type="text"
+                            id="quantity"
+                            disabled
+                            className="form-control custom-input w-25"
+                            name="height"
+                            // onChange={handleChange}
+                            value={1}
+                            required
+                          />
+                        </div>
+                        <div className="d-flex gap-2  align-items-center">
+                          <span className="form-label-custom ">
+                            Trackers required
+                          </span>
+                          <input
+                            type="text"
+                            id="quantity"
+                            disabled
+                            className="form-control custom-input w-25 "
+                            name="height"
+                            // onChange={handleChange}
+                            value={1}
+                            required
+                          />
+                        </div>
+                        <div>
+                          <span className="form-label-custom ">
+                            Total Cost $=100
+                          </span>
+                        </div>
+                      </div>
+                      {/* </div> */}
+                    </div>
                   </div>
                   <div className="mb-3 mt-3">
                     <label

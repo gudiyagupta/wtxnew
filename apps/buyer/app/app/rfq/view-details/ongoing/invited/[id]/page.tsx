@@ -150,11 +150,11 @@ export default function Id({ params }: Props) {
     setIsComponentVisible(true);
     setTranferLoader(true);
 
-    if(!QuoteDetail?.overallPrice){
-      toast.error("Quote details not found")
+    if (!QuoteDetail?.overallPrice) {
+      toast.error('Quote details not found');
       setTranferLoader(false);
       setIsComponentVisible(false);
-      return
+      return;
     }
     try {
       const { data } = await makeTransfer({
@@ -828,6 +828,87 @@ export default function Id({ params }: Props) {
                         </div>
                       )
                     )}
+                  </div>
+                  <div className="mb-3">
+                    <label
+                      htmlFor="textarea-input"
+                      className="form-big-label mb-3"
+                    >
+                      Tracker Requirement
+                    </label>
+
+                    <div className="container p-0 m-0 mt-2">
+                      <div className="row p-0 m-0">
+                        <div className="d-flex align-items-center  pr-6">
+                          {/* <div className="d-flex align-items-center "> */}
+                          <div className="d-flex gap-2 align-items-center">
+                            <span className="form-label-custom ">
+                              No. of pallets
+                            </span>
+                            <input
+                              type="Number"
+                              id="quantity"
+                              disabled
+                              className="form-control custom-input w-25 "
+                              name="length"
+                              value={5}
+                              required
+                            />
+                          </div>
+                          <div className="d-flex gap-2  align-items-center">
+                            <span className="form-label-custom ">
+                              Boxes/Pallet
+                            </span>
+                            <input
+                              type="text"
+                              id="quantity"
+                              disabled
+                              className="form-control custom-input w-25"
+                              name="width"
+                              // onChange={handleChange}
+                              value={2}
+                              required
+                            />
+                          </div>
+                          <div className="d-flex gap-2 align-items-center">
+                            <span className="form-label-custom ">
+                              Tracker/Pallet
+                            </span>
+                            <input
+                              type="text"
+                              id="quantity"
+                              disabled
+                              className="form-control custom-input w-25"
+                              name="height"
+                              // onChange={handleChange}
+                              value={1}
+                              required
+                            />
+                          </div>
+                          <div className="d-flex gap-2  align-items-center">
+                            <span className="form-label-custom ">
+                              Trackers required
+                            </span>
+                            <input
+                              type="text"
+                              id="quantity"
+                              disabled
+                              className="form-control custom-input w-25 "
+                              name="height"
+                              // onChange={handleChange}
+                              value={1}
+                              required
+                            />
+                          </div>
+                          <div>
+                            <span className="form-label-custom ">
+                              Total Cost $=100
+                            </span>
+                          </div>
+                        </div>
+                        {/* </div> */}
+                      </div>
+                    </div>
                   </div>
                   <div className="mb-3 mt-3">
                     <label

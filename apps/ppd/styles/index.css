@@ -3419,3 +3419,21 @@ body {
   scrollbar-width: thin; /* Thin scrollbar */
   scrollbar-color: #888 #f1f1f1; /* Thumb color and track color */
 }
+.tracker-green-dots{
+  height: 10px;
+  margin-top: 7px;
+  width:10px;
+  background-color: #34947B;
+  border-radius: 50%;
+  ;
+}
+
+.tracker-yellow-dots{
+  height: 10px;
+  margin-top: 7px;
+  width:10px;
+  background-color: #FFD600;
+  ;
+  border-radius: 50%;
+  ;
+}
