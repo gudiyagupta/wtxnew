@@ -2,7 +2,7 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
-import { Formik, useFormikContext } from 'formik';
+import { Formik } from 'formik';
 import toast from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
 
@@ -18,8 +18,6 @@ import {
   Product,
   RfqProps,
   Weight,
-  AddressUpdaterProps,
-  Location,
 } from '../interfaces';
 import useOpenRfqQuote from '../useOpenRfqQuote';
 import RFQDetails from '../RFQDetails';
@@ -68,6 +66,7 @@ const RfqOpenSendQuote = (props: any) => {
   const [businessAddress, setBusinessAddress] =
     useState<businessAddressProps>();
   const [error, setError] = useState('');
+  const [trackerDetailsError, setTrackerDetailsError] = useState('');
   const [hsnCode, setHsnCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [showSpinner, setShowSpinner] = useState(false);
@@ -115,6 +114,10 @@ const RfqOpenSendQuote = (props: any) => {
     zipCode: '',
     additionalNotes: '',
     furtherNegotiationPossible: '',
+    noOfPallets: '',
+    BoxesPerPallet: '',
+    TrackerPerPallet: '',
+    TrackersRequired: '',
   });
 
   const [packages, setPackages] = useState<Package[]>([
@@ -397,6 +400,17 @@ const RfqOpenSendQuote = (props: any) => {
         return;
       }
     }
+    
+    // if (
+    //   e.noOfPallets ||
+    //   e.BoxesPerPallet ||
+    //   e.TrackerPerPallet ||
+    //   e.TrackersRequired
+    // ) {
+    //   setTrackerDetailsError('Tracker Details are required');
+    //   return;
+    // }
+
     setLoading(true);
     const toastId = toast.loading('Loading...');
     try {
@@ -869,7 +883,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                 <input
                                                   type="number"
                                                   id="length"
-                                                  className="form-control "
+                                                  className="form-control rounded-2"
                                                   placeholder="L"
                                                   min={1}
                                                   step={1}
@@ -906,7 +920,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                 <input
                                                   type="number"
                                                   id="width"
-                                                  className="form-control"
+                                                  className="form-control rounded-2"
                                                   min={1}
                                                   step={1}
                                                   placeholder="W"
@@ -940,7 +954,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                 <input
                                                   type="number"
                                                   id="height"
-                                                  className="form-control"
+                                                  className="form-control rounded-2"
                                                   placeholder="H"
                                                   min={1}
                                                   step={1}
@@ -1150,6 +1164,134 @@ const RfqOpenSendQuote = (props: any) => {
                                   )}
                                 </div>
                               </div>
+                            </div>
+
+                            {/* Tracker Requirements */}
+                            <div className="d-flex flex-column">
+                              <div>
+                                <h5 className="mt-5">Tracker Requirement</h5>
+                              </div>
+                              <div className="d-flex justify-content-between">
+                                {/* No of Pallets */}
+                                <div className="d-flex align-items-center overflow_break_word me-1">
+                                  <label htmlFor="noOfPallets" className="me-1">
+                                    No of Pallets
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="noOfPallets"
+                                    className="form-control rounded-2 mw_120px"
+                                    min={1}
+                                    step={1}
+                                    value={formData?.noOfPallets}
+                                    onKeyDown={(event) => {
+                                      if (
+                                        event.key == '.' ||
+                                        event.key === '-'
+                                      ) {
+                                        event.preventDefault();
+                                      }
+                                    }}
+                                    // onChange={(e) =>
+                                    // }
+                                    onWheel={(e) => e.currentTarget.blur()}
+                                  />
+                                </div>
+                                {/* Boxes/Pallet */}
+                                <div className="d-flex align-items-center overflow_break_word me-1">
+                                  <label
+                                    htmlFor="BoxesPerPallet"
+                                    className="me-1"
+                                  >
+                                    Boxes/Pallet
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="BoxesPerPallet"
+                                    className="form-control rounded-2 mw_120px"
+                                    min={1}
+                                    step={1}
+                                    value={formData.BoxesPerPallet}
+                                    onKeyDown={(event) => {
+                                      if (
+                                        event.key == '.' ||
+                                        event.key === '-'
+                                      ) {
+                                        event.preventDefault();
+                                      }
+                                    }}
+                                    // onChange={(e) =>
+                                    // }
+                                    onWheel={(e) => e.currentTarget.blur()}
+                                  />
+                                </div>
+                                {/* Tracker/Pallet */}
+                                <div className="d-flex align-items-center overflow_break_word me-1">
+                                  <label
+                                    htmlFor="TrackerPerPallet"
+                                    className="me-1"
+                                  >
+                                    Tracker/Pallet
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="TrackerPerPallet"
+                                    className="form-control rounded-2 mw_120px"
+                                    min={1}
+                                    step={1}
+                                    value={formData.TrackerPerPallet}
+                                    onKeyDown={(event) => {
+                                      if (
+                                        event.key == '.' ||
+                                        event.key === '-'
+                                      ) {
+                                        event.preventDefault();
+                                      }
+                                    }}
+                                    // onChange={(e) =>
+                                    // }
+                                    onWheel={(e) => e.currentTarget.blur()}
+                                  />
+                                </div>
+                                {/* Trackers Required */}
+                                <div className="d-flex align-items-center overflow_break_word me-1 mb-5">
+                                  <label
+                                    htmlFor="TrackerRequired"
+                                    className="me-1"
+                                  >
+                                    Trackers Required
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="TrackerRequired"
+                                    className="form-control rounded-2 mw_120px"
+                                    min={1}
+                                    step={1}
+                                    value={formData.TrackersRequired}
+                                    onKeyDown={(event) => {
+                                      if (
+                                        event.key == '.' ||
+                                        event.key === '-'
+                                      ) {
+                                        event.preventDefault();
+                                      }
+                                    }}
+                                    // onChange={(e) =>
+                                    // }
+                                    onWheel={(e) => e.currentTarget.blur()}
+                                  />
+                                </div>
+
+                                {/* Total Cost $ ={' '}  */}
+                                <div className="d-flex align-items-center input=group ">
+                                  <div>Total Cost $ = 000.00</div>
+                                </div>
+                              </div>
+                              {trackerDetailsError && (
+                                <p className="text-danger">
+                                  {trackerDetailsError}
+                                </p>
+                              )}
                             </div>
 
                             {/* Additional Notes */}
