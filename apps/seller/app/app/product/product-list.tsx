@@ -74,6 +74,7 @@ const ProductList = () => {
   const { loading: productLoading, data } = useQuery(GET_PRODUCTS, {
     variables: productInput,
     skip: !productInput?.sellerId,
+    fetchPolicy: 'network-only',
   });
 
   const currentSellerData = data;
