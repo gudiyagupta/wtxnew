@@ -7,11 +7,17 @@ import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import toast from 'react-hot-toast';
 import { formatDate } from 'apps/seller/utils/functions';
+import IntegrityTracker from 'apps/seller/components/integrityTracker/tracker';
+import AddIntegrityTracker from 'apps/seller/components/integrityTracker/trackerAddDetail';
+import ConfirmTracker from 'apps/seller/components/integrityTracker/confirmTracker';
 
 const AcceptedRfq = (props: any) => {
   const router = useRouter();
   const [spinner, showSpinner] = useState<boolean>(true);
   const [newArray, setNewArray] = useState<any[]>([]);
+  const [openTrackerModal, setOpenTrackerModal] = useState<boolean>(false);
+  const [openAddTracker, setOpenAddTracker] = useState<boolean>(false);
+  const [openConfirmTracker, setOpenConfirmTracker] = useState<boolean>(false);
   const { Acceptedfilter, currentSeller, acceptedsearchParam } = props;
 
   // api to get accepted RFQ list
@@ -42,7 +48,9 @@ const AcceptedRfq = (props: any) => {
       subtitle2_value: `${item.quantity} ${item.unit}`,
       subtitle3: 'Amount:',
       subtitle3_value: `${
-        item.productUnitPrice ? ` $${(item.productUnitPrice * item.quantity).toFixed(2)}` : ' N/A'
+        item.productUnitPrice
+          ? ` $${(item.productUnitPrice * item.quantity).toFixed(2)}`
+          : ' N/A'
       }`,
       buyerId: item?.buyerId,
       buyerName: item?.buyerName,
@@ -65,7 +73,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'Send Quotation by: ',
                 value: `${
                   item?.expiryDate
-                    ? formatDate(item?.expiryDate,'MM/DD/YYYY')
+                    ? formatDate(item?.expiryDate, 'MM/DD/YYYY')
                     : 'N/A'
                 }`,
               },
@@ -93,7 +101,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'RFQ Posted On',
                 value: `${
                   item?.createdAt
-                    ? formatDate(item.createdAt,'MM/DD/YYYY')
+                    ? formatDate(item.createdAt, 'MM/DD/YYYY')
                     : 'N/A'
                 }`,
               },
@@ -101,7 +109,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'RFQ Accepted On',
                 value: `${
                   item?.updatedAt
-                    ? formatDate(item.updatedAt,'MM/DD/YYYY') 
+                    ? formatDate(item.updatedAt, 'MM/DD/YYYY')
                     : 'N/A'
                 }`,
               },
@@ -111,7 +119,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'RFQ Posted On',
                 value: `${
                   item?.createdAt
-                    ? formatDate(item.createdAt,'MM/DD/YYYY')
+                    ? formatDate(item.createdAt, 'MM/DD/YYYY')
                     : 'N/A'
                 }`,
               },
@@ -119,7 +127,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'RFQ Accepted On',
                 value: `${
                   item?.updatedAt
-                    ? formatDate(item.updatedAt,'MM/DD/YYYY') 
+                    ? formatDate(item.updatedAt, 'MM/DD/YYYY')
                     : 'N/A'
                 }`,
               },
@@ -150,7 +158,9 @@ const AcceptedRfq = (props: any) => {
               .includes(searchTerm);
 
             // based on seller po id
-            const matchesRFQID = item.sellerPoId?.toLowerCase().includes(searchTerm);
+            const matchesRFQID = item.sellerPoId
+              ?.toLowerCase()
+              .includes(searchTerm);
             return matchesName || matchesRFQID;
           });
 
@@ -190,6 +200,7 @@ const AcceptedRfq = (props: any) => {
                   key={item}
                   status="seller-ongoing-rfq"
                   index={index}
+                  onPlaceTrackOrder={() => setOpenTrackerModal(true)}
                   onSendQuote={() =>
                     router.push(`/app/accepted-rfq-view-quote/${item.id}`)
                   }
@@ -220,6 +231,26 @@ const AcceptedRfq = (props: any) => {
             </div>
           )}
         </Spinner>
+        {openTrackerModal && (
+          <IntegrityTracker
+            onClose={() => setOpenTrackerModal(false)}
+            setOpenTracker={setOpenTrackerModal}
+            setOpenAddTracker={setOpenAddTracker}
+          />
+        )}
+        {openAddTracker && (
+          <AddIntegrityTracker
+            onClose={() => setOpenAddTracker(false)}
+            setOpenTracker={setOpenConfirmTracker}
+
+          />
+        )}
+         {openConfirmTracker && (
+          <ConfirmTracker
+            onClose={() => setOpenConfirmTracker(false)}
+            setOpenTracker={setOpenConfirmTracker}
+          />
+        )}
       </div>
     </div>
   );

@@ -2,7 +2,7 @@ import React from 'react';
 import CloseIcon from '../../assets/Close.png';
 
 const IntegrityTracker = (props: any) => {
-  const { setFieldValue,onClose } = props;
+  const { setFieldValue,onClose,setOpenTracker } = props;
   return (
     <div>
       <div
@@ -100,6 +100,7 @@ const IntegrityTracker = (props: any) => {
                   className="btn-internal-5 mb-2 w-25"
                   onClick={() => {
                     setFieldValue('integrity_tracker', 'Yes');
+                    setOpenTracker(false)
                     onClose();
                   }}
                 >

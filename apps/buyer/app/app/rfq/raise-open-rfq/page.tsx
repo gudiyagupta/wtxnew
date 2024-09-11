@@ -17,12 +17,14 @@ import datepickerImage from '../../../../assets/datepicker.png';
 
 // css
 import 'react-datepicker/dist/react-datepicker.css';
+import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
 
 const ViewRaisedDetails = () => {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [files, setFiles] = useState<any>([]);
   const [open, setOpen] = useState(false);
+  const [openTracker, setOpenTracker] = useState(false);
   const [createOpenRFQ] = useMutation(RAISE_OPEN_RFQ);
   const [loading, setLoading] = useState(false);
   const [profileAddress,setrofileAddress]=useState<any>()
@@ -138,7 +140,7 @@ const ViewRaisedDetails = () => {
         <Formik
           initialValues={{
             detailRequirements: '',
-            integrityTracker: 'No',
+            integrityTracker: 'Yes',
             productName: '',
             quantity: '',
             attachments: [],
@@ -299,6 +301,7 @@ const ViewRaisedDetails = () => {
                             id="inlineRadio1"
                             onChange={(e) => {
                               setFieldValue('integrityTracker', 'Yes');
+                              setOpenTracker(false);
                             }}
                           />
                           <label
@@ -318,6 +321,7 @@ const ViewRaisedDetails = () => {
                             checked={values.integrityTracker === 'No'}
                             onChange={(e) => {
                               setFieldValue('integrityTracker', 'No');
+                              setOpenTracker(true);
                             }}
                           />
                           <label
@@ -532,6 +536,10 @@ const ViewRaisedDetails = () => {
                   </div>
                 </div>
               </form>
+              {openTracker && (
+                <IntegrityTracker onClose={() => setOpenTracker(false)} 
+                setFieldValue={setFieldValue} setOpenTracker={setOpenTracker} />
+              )}
             </>
           )}
         </Formik>
