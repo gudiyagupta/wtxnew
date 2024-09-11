@@ -100,6 +100,10 @@ const AcceptedRfqViewQuote = (props: any) => {
     zipCode: '',
     additionalNotes: '',
     furtherNegotiationPossible: '',
+    noOfPallets: '',
+    BoxesPerPallet: '',
+    TrackerPerPallet: '',
+    TrackersRequired: '',
   });
 
   const [packages, setPackages] = useState<Package[]>([
@@ -183,6 +187,10 @@ const AcceptedRfqViewQuote = (props: any) => {
           estimatedPreparationTime: res?.estimateTime,
           furtherNegotiationPossible:
             res?.furtherNegotiationPossible === true ? 'Yes' : 'No',
+          // noOfPallets: '',
+          // BoxesPerPallet: '',
+          // TrackerPerPallet: '',
+          // TrackersRequired: '',
         });
         const formattedData = res?.packageDimensions?.map(
           (item: any, index: any) => ({
@@ -880,6 +888,8 @@ const AcceptedRfqViewQuote = (props: any) => {
                             //     </div>
                             //   </div>
                             // </div>
+
+                            // Package dimension/weight
                             <div className="row">
                               <div className="col-12 col-md-12 col-lg-12 mt-3">
                                 <div className="row mb-2">
@@ -1083,6 +1093,92 @@ const AcceptedRfqViewQuote = (props: any) => {
                           ) : (
                             ''
                           )}
+
+  {/* Tracker Requirements */}
+  <div className="d-flex flex-column">
+                              <div>
+                                <h5 className="mt-5">Tracker Requirement</h5>
+                              </div>
+                              <div className="d-flex justify-content-between">
+                                {/* No of Pallets */}
+                                <div className="d-flex align-items-center overflow_break_word me-1">
+                                  <label htmlFor="noOfPallets" className="me-1">
+                                    No of Pallets
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="noOfPallets"
+                                    className="form-control rounded-2 mw_120px"
+                                    placeholder=""
+                                    min={1}
+                                    step={1}
+                                    value={formData?.noOfPallets}
+                                    disabled
+                                  />
+                                </div>
+                                {/* Boxes/Pallet */}
+                                <div className="d-flex align-items-center overflow_break_word me-1">
+                                  <label
+                                    htmlFor="BoxesPerPallet"
+                                    className="me-1"
+                                  >
+                                    Boxes/Pallet
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="BoxesPerPallet"
+                                    className="form-control rounded-2 mw_120px"
+                                    min={1}
+                                    step={1}
+                                    value={formData.BoxesPerPallet}
+                                    disabled
+                                  />
+                                </div>
+                                {/* Tracker/Pallet */}
+                                <div className="d-flex align-items-center overflow_break_word me-1">
+                                  <label
+                                    htmlFor="TrackerPerPallet"
+                                    className="me-1"
+                                  >
+                                    Tracker/Pallet
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="TrackerPerPallet"
+                                    className="form-control rounded-2 mw_120px"
+                                    min={1}
+                                    step={1}
+                                    value={formData.TrackerPerPallet}
+                                    disabled
+                                  />
+                                </div>
+                                {/* Trackers Required */}
+                                <div className="d-flex align-items-center overflow_break_word me-1 mb-5">
+                                  <label
+                                    htmlFor="TrackersRequired"
+                                    className="me-1"
+                                  >
+                                    Trackers Required
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="TrackersRequired"
+                                    className="form-control rounded-2 mw_120px"
+                                    min={1}
+                                    step={1}
+                                    value={formData.TrackersRequired}
+                                    disabled
+                                  />
+                                </div>
+
+                                {/* Total Cost $ ={' '}  */}
+                                <div className="d-flex align-items-center input=group ">
+                                  <div>Total Cost $ = 000.00</div>
+                                </div>
+                              </div>
+
+                            </div>
+
                           {formData?.additionalNotes ? (
                             <div className="row">
                               <h5 className="mb-2 mt-4">Additional Notes</h5>

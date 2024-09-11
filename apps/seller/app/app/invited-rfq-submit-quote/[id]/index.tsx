@@ -2,7 +2,7 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
-import { Formik, useFormikContext } from 'formik';
+import { Formik } from 'formik';
 import { useMutation, useQuery } from '@apollo/client';
 import toast from 'react-hot-toast';
 import moment from 'moment';
@@ -17,11 +17,9 @@ import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidati
 import { GET_PRODUCT_DETAILS } from '../../../../graphql/queries/product';
 import { formatDate } from 'apps/seller/utils/functions';
 import {
-  AddressUpdaterProps,
   businessProps,
   Dimension,
   InvitedRfqProps,
-  Location,
   Package,
   Weight,
 } from '../../open-rfq-quote-form/interfaces';
@@ -37,6 +35,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
   const [sendForm] = useMutation(INVITED_RFQ_SEND_QUOTE_FORM);
   const [error, setError] = useState('');
+  const [trackerDetailsError, setTrackerDetailsError] = useState('');
+  
   const [currentSeller, setcurrentSeller] = useState<any>(null);
 
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
@@ -69,6 +69,10 @@ const InvitedRfqSumbitQuote = (props: any) => {
     zipCode: '',
     additionalNotes: '',
     furtherNegotiationPossible: '',
+    noOfPallets: '',
+    BoxesPerPallet: '',
+    TrackerPerPallet: '',
+    TrackersRequired: '',
   });
 
   const [packages, setPackages] = useState<Package[]>([
@@ -143,6 +147,16 @@ const InvitedRfqSumbitQuote = (props: any) => {
         return;
       }
     }
+    // if (
+    //   !e.noOfPallets ||
+    //   !e.BoxesPerPallet ||
+    //   !e.TrackerPerPallet ||
+    //   !e.TrackersRequired
+    // ) {
+    //   setTrackerDetailsError('Tracker Details are required');
+    //   return;
+    // }
+
     setLoading(true);
     const toastId = toast.loading('Loading...');
     try {
@@ -255,6 +269,10 @@ const InvitedRfqSumbitQuote = (props: any) => {
           city: matchedItem?.farmLocation?.city,
           state: matchedItem?.farmLocation?.state,
           zipCode: matchedItem?.farmLocation?.zipCode,
+          // noOfPallets: '',
+          // BoxesPerPallet: '',
+          // TrackerPerPallet: '',
+          // TrackersRequired: '',
         });
         setShowSpinner(false);
       }
@@ -893,7 +911,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             <h5 className="mb-2 mt-4">Pickup Address</h5>
                             <div className="row">
                               <div className="col-12 col-md-6 col-lg-5 mt-3">
-                              {/* <AddressUpdater
+                                {/* <AddressUpdater
                                   address1={location.address1}
                                   address2={location.address2}
                                   country={location.country}
@@ -944,12 +962,12 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                 <input
                                                   type="number"
                                                   id="length"
-                                                  className="form-control "
+                                                  className="form-control rounded-2"
                                                   placeholder="L"
                                                   value={
                                                     packageItem.dimension.length
                                                   }
-                                                  min={0}
+                                                  min={1}
                                                   step={1}
                                                   onKeyDown={(event) => {
                                                     if (
@@ -966,7 +984,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                       e.target.value
                                                     )
                                                   }
-                                                  onWheel={(e) => e.currentTarget.blur()}
+                                                  onWheel={(e) =>
+                                                    e.currentTarget.blur()
+                                                  }
                                                 />
                                               </div>
                                               <div className="d-flex align-items-center input-group me-1">
@@ -979,9 +999,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                 <input
                                                   type="number"
                                                   id="width"
-                                                  className="form-control"
+                                                  className="form-control rounded-2"
                                                   placeholder="W"
-                                                  min={0}
+                                                  min={1}
                                                   step={1}
                                                   onKeyDown={(event) => {
                                                     if (
@@ -998,7 +1018,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                       e.target.value
                                                     )
                                                   }
-                                                  onWheel={(e) => e.currentTarget.blur()}
+                                                  onWheel={(e) =>
+                                                    e.currentTarget.blur()
+                                                  }
                                                 />
                                               </div>
                                               <div className="d-flex align-items-center input-group me-1">
@@ -1011,9 +1033,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                 <input
                                                   type="number"
                                                   id="height"
-                                                  className="form-control"
+                                                  className="form-control rounded-2"
                                                   placeholder="H"
-                                                  min={0}
+                                                  min={1}
                                                   step={1}
                                                   onKeyDown={(event) => {
                                                     if (
@@ -1030,7 +1052,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                       e.target.value
                                                     )
                                                   }
-                                                  onWheel={(e) => e.currentTarget.blur()}
+                                                  onWheel={(e) =>
+                                                    e.currentTarget.blur()
+                                                  }
                                                 />
                                               </div>
                                               <select
@@ -1101,7 +1125,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                       event.preventDefault();
                                                     }
                                                   }}
-                                                  onWheel={(e) => e.currentTarget.blur()}
+                                                  onWheel={(e) =>
+                                                    e.currentTarget.blur()
+                                                  }
                                                 />
                                                 <select
                                                   className="input-group-text dropdown_small_screen"
@@ -1168,7 +1194,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                 }}
                                                 step="1"
                                                 min="1"
-                                                onWheel={(e) => e.currentTarget.blur()}
+                                                onWheel={(e) =>
+                                                  e.currentTarget.blur()
+                                                }
                                               />
                                             </div>
                                           </div>
@@ -1213,6 +1241,158 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                 </div>
                               </div>
                             </div>
+
+                            {/* Tracker Requirements */}
+                            <div className="d-flex flex-column">
+                              <div>
+                                <h5 className="mt-5">Tracker Requirement</h5>
+                              </div>
+                              <div className="d-flex justify-content-between">
+                                {/* No of Pallets */}
+                                <div className="d-flex align-items-center overflow_break_word me-1">
+                                  <label htmlFor="noOfPallets" className="me-1">
+                                    No of Pallets
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="noOfPallets"
+                                    className="form-control rounded-2 mw_120px"
+                                    placeholder=""
+                                    min={1}
+                                    step={1}
+                                    value={formData?.noOfPallets}
+                                    onKeyDown={(event) => {
+                                      if (
+                                        event.key == '.' ||
+                                        event.key === '-'
+                                      ) {
+                                        event.preventDefault();
+                                      }
+                                    }}
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        noOfPallets:
+                                          e.target.value,
+                                      }));
+                                    }}
+                                    onWheel={(e) => e.currentTarget.blur()}
+                                  />
+                                </div>
+                                {/* Boxes/Pallet */}
+                                <div className="d-flex align-items-center overflow_break_word me-1">
+                                  <label
+                                    htmlFor="BoxesPerPallet"
+                                    className="me-1"
+                                  >
+                                    Boxes/Pallet
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="BoxesPerPallet"
+                                    className="form-control rounded-2 mw_120px"
+                                    min={1}
+                                    step={1}
+                                    value={formData.BoxesPerPallet}
+                                    onKeyDown={(event) => {
+                                      if (
+                                        event.key == '.' ||
+                                        event.key === '-'
+                                      ) {
+                                        event.preventDefault();
+                                      }
+                                    }}
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        BoxesPerPallet:
+                                          e.target.value,
+                                      }));
+                                    }}
+                                    onWheel={(e) => e.currentTarget.blur()}
+                                  />
+                                </div>
+                                {/* Tracker/Pallet */}
+                                <div className="d-flex align-items-center overflow_break_word me-1">
+                                  <label
+                                    htmlFor="TrackerPerPallet"
+                                    className="me-1"
+                                  >
+                                    Tracker/Pallet
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="TrackerPerPallet"
+                                    className="form-control rounded-2 mw_120px"
+                                    min={1}
+                                    step={1}
+                                    value={formData.TrackerPerPallet}
+                                    onKeyDown={(event) => {
+                                      if (
+                                        event.key == '.' ||
+                                        event.key === '-'
+                                      ) {
+                                        event.preventDefault();
+                                      }
+                                    }}
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        TrackerPerPallet:
+                                          e.target.value,
+                                      }));
+                                    }}
+                                    onWheel={(e) => e.currentTarget.blur()}
+                                  />
+                                </div>
+                                {/* Trackers Required */}
+                                <div className="d-flex align-items-center overflow_break_word me-1 mb-5">
+                                  <label
+                                    htmlFor="TrackersRequired"
+                                    className="me-1"
+                                  >
+                                    Trackers Required
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="TrackersRequired"
+                                    className="form-control rounded-2 mw_120px"
+                                    min={1}
+                                    step={1}
+                                    value={formData.TrackersRequired}
+                                    onKeyDown={(event) => {
+                                      if (
+                                        event.key == '.' ||
+                                        event.key === '-'
+                                      ) {
+                                        event.preventDefault();
+                                      }
+                                    }}
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        TrackersRequired:
+                                          e.target.value,
+                                      }));
+                                    }}
+                                    onWheel={(e) => e.currentTarget.blur()}
+                                  />
+                                </div>
+
+                                {/* Total Cost $ ={' '}  */}
+                                <div className="d-flex align-items-center input=group ">
+                                  <div>Total Cost $ = 000.00</div>
+                                </div>
+                              </div>
+
+                              {trackerDetailsError && (
+                                <p className="text-danger">
+                                  {trackerDetailsError}
+                                </p>
+                              )}
+                            </div>
+
+                            {/* Additional Notes */}
                             <div className="row">
                               <h5 className="mb-2 mt-4">Additional Notes</h5>
                               <div className="col-md-12">

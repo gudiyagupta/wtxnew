@@ -1086,5 +1086,10 @@
   border-bottom: none !important;
   color: black;
   justify-content: center !important;
-
+}
+.overflow_break_word{
+  overflow-wrap: break-word;
+}
+.mw_120px{
+  max-width: 120px;
 }
