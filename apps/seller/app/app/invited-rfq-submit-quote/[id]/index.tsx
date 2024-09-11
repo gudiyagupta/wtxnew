@@ -269,6 +269,10 @@ const InvitedRfqSumbitQuote = (props: any) => {
           city: matchedItem?.farmLocation?.city,
           state: matchedItem?.farmLocation?.state,
           zipCode: matchedItem?.farmLocation?.zipCode,
+          // noOfPallets: '',
+          // BoxesPerPallet: '',
+          // TrackerPerPallet: '',
+          // TrackersRequired: '',
         });
         setShowSpinner(false);
       }
@@ -1265,8 +1269,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                         event.preventDefault();
                                       }
                                     }}
-                                    // onChange={(e) =>
-                                    // }
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        noOfPallets:
+                                          e.target.value,
+                                      }));
+                                    }}
                                     onWheel={(e) => e.currentTarget.blur()}
                                   />
                                 </div>
@@ -1293,8 +1302,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                         event.preventDefault();
                                       }
                                     }}
-                                    // onChange={(e) =>
-                                    // }
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        BoxesPerPallet:
+                                          e.target.value,
+                                      }));
+                                    }}
                                     onWheel={(e) => e.currentTarget.blur()}
                                   />
                                 </div>
@@ -1321,9 +1335,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                         event.preventDefault();
                                       }
                                     }}
-                                    // onChange={(e) =>
-                                    //
-                                    // }
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        TrackerPerPallet:
+                                          e.target.value,
+                                      }));
+                                    }}
                                     onWheel={(e) => e.currentTarget.blur()}
                                   />
                                 </div>
@@ -1350,8 +1368,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                         event.preventDefault();
                                       }
                                     }}
-                                    // onChange={(e) =>
-                                    // }
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        TrackersRequired:
+                                          e.target.value,
+                                      }));
+                                    }}
                                     onWheel={(e) => e.currentTarget.blur()}
                                   />
                                 </div>
