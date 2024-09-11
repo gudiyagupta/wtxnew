@@ -13,6 +13,9 @@ import {
   RFQ_BY_QUOTE_ID,
 } from '../../../..//graphql/queries/rfq';
 import { formatDate } from 'apps/seller/utils/functions';
+import IntegrityTracker from 'apps/seller/components/integrityTracker/tracker';
+import AddIntegrityTracker from 'apps/seller/components/integrityTracker/trackerAddDetail';
+import ConfirmTracker from 'apps/seller/components/integrityTracker/confirmTracker';
 
 interface RfqProps {
   id: string;
@@ -33,7 +36,7 @@ interface RfqProps {
   subCategoryName: string;
   updatedAt: string;
   sellerPoId: string;
-  productUnitPrice: string
+  productUnitPrice: string;
 }
 interface Dimension {
   length: string;
@@ -78,6 +81,9 @@ const AcceptedRfqViewQuote = (props: any) => {
   const [showSpinner, setShowSpinner] = useState(false);
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [rfqStatus, setRfqStatus] = useState('');
+  const [openTrackerModal, setOpenTrackerModal] = useState<boolean>(false);
+  const [openAddTracker, setOpenAddTracker] = useState<boolean>(false);
+  const [openConfirmTracker, setOpenConfirmTracker] = useState<boolean>(false);
   const [formData, setFormData] = useState({
     category: '',
     subCategory: '',
@@ -147,7 +153,7 @@ const AcceptedRfqViewQuote = (props: any) => {
         rfqId: id,
         status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
       },
-      skip: !id || !rfqStatus
+      skip: !id || !rfqStatus,
     }
   );
 
@@ -237,7 +243,17 @@ const AcceptedRfqViewQuote = (props: any) => {
                     <form>
                       <div className="row mb-3">
                         <div className="mt-2">
-                          <h3 className="mb-2 mt-4">RFQ/Product Details</h3>
+                          <div className="d-flex align-items-center justify-content-between">
+                            <h3 className="mb-2 mt-4">RFQ/Product Details</h3>
+                            <button
+                            type="button"
+                              className="btn-track-order"
+                              style={{ marginRight: '10px' }}
+                              onClick={() => setOpenTrackerModal(true)}
+                            >
+                              Place Tracker Order
+                            </button>
+                          </div>
 
                           <div className="row">
                             <div className="col-12 col-md-6 col-lg-5">
@@ -432,10 +448,11 @@ const AcceptedRfqViewQuote = (props: any) => {
                                       <p className="tit-2-a">
                                         {rfqDetails?.productUnitPrice &&
                                         rfqDetails?.quantity
-                                          ? `$${
-                                              (parseFloat(rfqDetails?.productUnitPrice) *
-                                              parseInt(rfqDetails?.quantity)).toFixed(2)
-                                            }`
+                                          ? `$${(
+                                              parseFloat(
+                                                rfqDetails?.productUnitPrice
+                                              ) * parseInt(rfqDetails?.quantity)
+                                            ).toFixed(2)}`
                                           : 'N/A'}
                                       </p>
                                     </div>
@@ -465,8 +482,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                     <div className="col-md-6 col-6">
                                       <p className="tit-1">
                                         {' '}
-                                        {rfqDetails?.estimateTime ||
-                                          'N/A'}
+                                        {rfqDetails?.estimateTime || 'N/A'}
                                       </p>
                                     </div>
                                   </div>
@@ -1127,6 +1143,25 @@ const AcceptedRfqViewQuote = (props: any) => {
             </div>
           </div>
         </Spinner>
+        {openTrackerModal && (
+          <IntegrityTracker
+            onClose={() => setOpenTrackerModal(false)}
+            setOpenTracker={setOpenTrackerModal}
+            setOpenAddTracker={setOpenAddTracker}
+          />
+        )}
+        {openAddTracker && (
+          <AddIntegrityTracker
+            onClose={() => setOpenAddTracker(false)}
+            setOpenTracker={setOpenConfirmTracker}
+          />
+        )}
+        {openConfirmTracker && (
+          <ConfirmTracker
+            onClose={() => setOpenConfirmTracker(false)}
+            setOpenTracker={setOpenConfirmTracker}
+          />
+        )}
       </div>
     </section>
   );
