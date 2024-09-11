@@ -387,10 +387,8 @@ export default function OrderDetails({ params }: any) {
 
                       {/* Tracker Order Button */}
                       <button
-                        className="btn btn-outline-dark sub_button pb-2 mb-2"
-                        onClick={() => {
-                          //
-                        }}
+                        className="btn btn-outline-dark sub_button pb-2 mb-2 cursor-default opacity-100"
+                        disabled
                       >
                         Tracker Order Placed
                       </button>
