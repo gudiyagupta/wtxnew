@@ -1233,7 +1233,7 @@ const CreateProductLayout = () => {
                                   type="number"
                                   name="minQuantity"
                                   value={formData?.minQuantity}
-                                  min="0"
+                                  min="1"
                                   onChange={(e) => {
                                     const inputValue = e.target.value;
                                     // Check if the input is not negative
@@ -1467,7 +1467,7 @@ const CreateProductLayout = () => {
                                         type="number"
                                         name="minDuration"
                                         value={formData?.minDuration}
-                                        min="0"
+                                        min="1"
                                         onChange={(e) => {
                                           const inputValue = e.target.value;
                                           // Check if the input is not negative
@@ -1491,7 +1491,7 @@ const CreateProductLayout = () => {
                                         type="number"
                                         name="maxDuration"
                                         maxLength={2}
-                                        min="0"
+                                        min="1"
                                         onChange={(e) => {
                                           const inputValue = e.target.value;
                                           // Check if the input is not negative

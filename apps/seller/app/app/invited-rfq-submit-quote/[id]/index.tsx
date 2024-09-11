@@ -949,7 +949,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                   value={
                                                     packageItem.dimension.length
                                                   }
-                                                  min={0}
+                                                  min={1}
                                                   step={1}
                                                   onKeyDown={(event) => {
                                                     if (
@@ -981,7 +981,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                   id="width"
                                                   className="form-control"
                                                   placeholder="W"
-                                                  min={0}
+                                                  min={1}
                                                   step={1}
                                                   onKeyDown={(event) => {
                                                     if (
@@ -1013,7 +1013,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                   id="height"
                                                   className="form-control"
                                                   placeholder="H"
-                                                  min={0}
+                                                  min={1}
                                                   step={1}
                                                   onKeyDown={(event) => {
                                                     if (

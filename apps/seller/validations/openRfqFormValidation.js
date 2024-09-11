@@ -4,24 +4,24 @@ import * as yup from 'yup';
 const openRfqFormValidation = yup.object().shape({
   product: yup.string().required('Product is required'),
   category: yup.string().required('Category is required'),
-  subCategory: yup.string().required('Sub Category is required'),
+  subCategory: yup.string().required('Sub category is required'),
   productQuotePrice: yup
     .number()
-    .min(0, 'Product quote price must be a non-negative number')
+    .min(0.1, 'Product quote price can not be zero')
     .required('Product quote price is required')
     .typeError('Product quote price must be a number'),
   estimatedPreparationTime: yup
     .number()
-    .required('Estimation Preparation Time is required'),
+    .required('Estimation preparation time is required'),
   hsnCode: yup
     .number()
     .required('HSN Code is required')
     .typeError('HSN code must be a number'),
   estimatedInvoiceAmount: yup
     .number()
-    .min(0, 'Estimation Amount must be a non-negative number')
-    .required('Estimation Amount is required')
-    .typeError('Estimation Amount be a number'),
+    .min(0.1, 'Estimation amount can not be zero')
+    .required('Estimation amount is required')
+    .typeError('Estimation amount must be a number'),
   addressLine1: yup.string().required('AddressLine 1  is required'),
   addressLine2: yup.string(),
   country: yup.string().required('Country is required'),

@@ -871,7 +871,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                   id="length"
                                                   className="form-control "
                                                   placeholder="L"
-                                                  min={0}
+                                                  min={1}
                                                   step={1}
                                                   value={
                                                     packageItem.dimension.length
@@ -907,7 +907,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                   type="number"
                                                   id="width"
                                                   className="form-control"
-                                                  min={0}
+                                                  min={1}
                                                   step={1}
                                                   placeholder="W"
                                                   onKeyDown={(event) => {
@@ -942,7 +942,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                   id="height"
                                                   className="form-control"
                                                   placeholder="H"
-                                                  min={0}
+                                                  min={1}
                                                   step={1}
                                                   onKeyDown={(event) => {
                                                     if (
@@ -1011,7 +1011,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                 <input
                                                   type="number"
                                                   id="weight"
-                                                  min={0}
+                                                  min={1}
                                                   className="form-control me-2 w-50"
                                                   placeholder=""
                                                   value={
@@ -1084,8 +1084,8 @@ const RfqOpenSendQuote = (props: any) => {
                                                 type="number"
                                                 id="boxes"
                                                 className="form-control"
-                                                step="1"
-                                                min="1"
+                                                step={1}
+                                                min={1}
                                                 value={
                                                   packageItem.numberOfBoxes
                                                 }
