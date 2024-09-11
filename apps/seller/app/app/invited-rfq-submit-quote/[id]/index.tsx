@@ -148,10 +148,10 @@ const InvitedRfqSumbitQuote = (props: any) => {
       }
     }
     // if (
-    //   e.noOfPallets ||
-    //   e.BoxesPerPallet ||
-    //   e.TrackerPerPallet ||
-    //   e.TrackersRequired
+    //   !e.noOfPallets ||
+    //   !e.BoxesPerPallet ||
+    //   !e.TrackerPerPallet ||
+    //   !e.TrackersRequired
     // ) {
     //   setTrackerDetailsError('Tracker Details are required');
     //   return;
