@@ -341,7 +341,10 @@ const SellerController = () => {
                     <button
                       className="dropdown-item"
                       style={{ cursor: 'pointer' }}
-                      onClick={handleGlobalLogout}
+                      onClick={() => {
+                        setIsLoggedIn(false);
+                        handleGlobalLogout();
+                      }}
                     >
                       Logout
                     </button>
