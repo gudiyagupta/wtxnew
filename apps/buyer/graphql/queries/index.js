@@ -10,6 +10,15 @@ export const VERIFY_SOCIAL_LOGIN = gql`
     }
   }
 `;
+export const GET_MSG_UNREAD_COUNT = gql`
+query UnreadCount {
+  unreadCount {
+    message
+    success
+    total
+  }
+}
+`
 
 export const SEARCH_PRODUCTS = gql`
  query SearchProducts($input: SearchProductsInput!) {

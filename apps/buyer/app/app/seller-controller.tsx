@@ -5,6 +5,7 @@ import { useMutation, useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 
 import {
+  GET_MSG_UNREAD_COUNT,
   GET_PROFILE_INFO,
   LOGOUTFCMTOEKN,
   READ_NOTIFICATION,
@@ -12,7 +13,6 @@ import {
 import messageIcon from '../../assets/Message.png';
 import notification from '../../assets/notification.png';
 import { GET_NOTIFICATIONS } from '../../graphql/queries/index';
-import { GET_MSG_UNREAD_COUNT } from 'apps/ppd/graphql/queries';
 import moment from 'moment';
 import toast from 'react-hot-toast';
 import SearchProduct from 'apps/buyer/components/search-producet/search-product-variant';

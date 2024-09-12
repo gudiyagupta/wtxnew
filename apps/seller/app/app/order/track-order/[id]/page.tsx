@@ -13,13 +13,14 @@ import infoIcon from '../../../../../assets/info-temp-icon.png';
 import Chart from 'chart.js/auto';
 import { CategoryScale } from 'chart.js';
 import moment from 'moment';
-import Stepper from 'apps/buyer/components/stepper/stepper';
+// import Stepper from 'apps/buyer/components/stepper/stepper';
 import { GET_TRACK_ORDER_DETAILS } from 'apps/seller/graphql/queries/order';
 import { formatDate } from 'apps/seller/utils/functions';
-import { selectColor } from 'apps/admin/components/utils/utils';
+import { selectColor } from 'apps/seller/utils/functions';
 import Select from 'react-select';
 
 import './index.css';
+import Stepper from 'apps/seller/components/stepper/stepper';
 
 interface TemperatureData {
   temp: string; // Assuming temp is in string format like '35.09 °C'
