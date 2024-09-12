@@ -20,6 +20,7 @@ import { formatDate } from 'apps/seller/utils/functions';
 import NftSentCard from 'apps/seller/app/(todo)/nft-sent/page';
 import NftCardPreview from 'apps/seller/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../OrderDetailModal';
+import DetailsModal from 'apps/seller/components/modal/DetailsModal';
 
 interface buyerProps {
   name: string;
@@ -90,7 +91,8 @@ export default function OrderDetails({ params }: any) {
   const [updateOrderStatus] = useMutation(UPDATE_ORDER_STATUS);
   const [isflyDown, setFlyDown] = useState(true);
   const [isflyUp, setFlyUp] = useState(true);
-  const [showOrderDetailsModal,setShowOrderDetailsModal] = useState(false)
+  const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false)
+  const [openViewDetailsModal, setOpenViewDetailsModal] = useState(false);
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -247,7 +249,7 @@ export default function OrderDetails({ params }: any) {
 
   // function to handle view details of tracker
   const handleViewDetailsClick = () => {
-
+    setOpenViewDetailsModal(true)
   }
   
   useEffect(() => {
@@ -804,6 +806,14 @@ export default function OrderDetails({ params }: any) {
           <OrderDetailModal
             orderDetails={OrderData}
             onClose={() => setShowOrderDetailsModal(false)}
+          />
+        )}
+
+        {/* view details of tracker order */}
+        {openViewDetailsModal && (
+          <DetailsModal
+            title="Tracker Order Details"
+            onClose={() => setOpenViewDetailsModal(false)}
           />
         )}
       </Spinner>
