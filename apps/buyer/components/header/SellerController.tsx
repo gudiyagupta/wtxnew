@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 
 import {
+  GET_MSG_UNREAD_COUNT,
   GET_NOTIFICATIONS,
   GET_PROFILE_INFO,
   LOGOUTFCMTOEKN,
@@ -13,7 +14,6 @@ import {
 } from '../../graphql/queries';
 import messageIcon from '../../assets/Message.png';
 import notification from '../../assets/notification.png';
-import { GET_MSG_UNREAD_COUNT } from 'apps/ppd/graphql/queries';
 import toast from 'react-hot-toast';
 import moment from 'moment';
 import SearchProduct from '../search-producet/search-product-variant';

@@ -7,6 +7,14 @@ export const formatDate = (dateValue: any, format?: any) => {
     return dateValue ? moment(dateValue).format(dateFormat) : 'N/A';
   };
   
+  export const selectColor = (theme:any) => ({
+    ...theme,
+    colors: {
+      ...theme.colors,
+      primary25: '#ececec',
+      primary: 'black',
+    },
+  })
 // function to map product attributes
 export const getProductAttribute = (attr: string) => {
   const attributes: any = {

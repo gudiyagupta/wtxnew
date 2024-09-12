@@ -8,7 +8,7 @@ import infoIcon from '../../../../../assets/info-temp-icon.png';
 import Select from 'react-select';
 import Chart from 'chart.js/auto';
 import { Line } from 'react-chartjs-2';
-import { selectColor } from 'apps/admin/components/utils/utils';
+import { selectColor } from 'apps/buyer/utils/functions';
 import moment from 'moment';
 
 interface TemperatureData {
