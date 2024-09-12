@@ -19,7 +19,6 @@ const DetailsModal = (props: any) => {
             <div
               className="modal-content position-relative"
               style={{
-                height: '390px',
                 width: '480px',
               }}
             >
