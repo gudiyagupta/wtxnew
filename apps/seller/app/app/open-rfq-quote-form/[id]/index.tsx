@@ -38,6 +38,7 @@ const RfqOpenSendQuote = (props: any) => {
     categoryData,
     subCategoryData,
     _farmData,
+    getTotalCost,
   } = useOpenRfqQuote();
 
   const [productList, setProductList] = useState<Product[]>();
@@ -118,6 +119,7 @@ const RfqOpenSendQuote = (props: any) => {
     BoxesPerPallet: '',
     TrackerPerPallet: '',
     TrackersRequired: '',
+    trackerCost: '',
   });
 
   const [packages, setPackages] = useState<Package[]>([
@@ -128,6 +130,28 @@ const RfqOpenSendQuote = (props: any) => {
       numberOfBoxes: '',
     },
   ]);
+
+  // function to call api - get total cost
+  const handleGetTotalCost = async () => {
+    const { data } = await getTotalCost({
+      variables: {
+        input: {
+          pallets: parseFloat(formData?.noOfPallets),
+          boxesPerPallet: parseFloat(formData?.BoxesPerPallet),
+          trackerPerPallet: parseFloat(formData?.TrackerPerPallet),
+          trackerRequired: parseFloat(formData?.TrackersRequired),
+        },
+      },
+    });
+    if(data.getTotalCost.success){
+      setFormData((prev: any) => ({
+        ...prev,
+        trackerCost: data?.getTotalCost?.data?.totalTrackerCost,
+      }));
+    }else{
+      toast.error(data?.getTotalCost?.message)
+    }
+  };
 
   const addPackage = () => {
     const newPackage = {
@@ -385,7 +409,10 @@ const RfqOpenSendQuote = (props: any) => {
     }
   }, [productListData]);
 
+  // function to handle submit open RFQ form
   const onSubmit = async (values: any) => {
+
+    // check for package data
     for (const pkg of packages) {
       if (
         !pkg.dimension.length ||
@@ -400,16 +427,18 @@ const RfqOpenSendQuote = (props: any) => {
         return;
       }
     }
-    
-    // if (
-    //   !e.noOfPallets ||
-    //   !e.BoxesPerPallet ||
-    //   !e.TrackerPerPallet ||
-    //   !e.TrackersRequired
-    // ) {
-    //   setTrackerDetailsError('Tracker Details are required');
-    //   return;
-    // }
+
+    // check for tracker data
+    if (
+      !values.noOfPallets ||
+      !values.BoxesPerPallet ||
+      !values.TrackerPerPallet ||
+      !values.TrackersRequired ||
+      !values.trackerCost
+    ) {
+      setTrackerDetailsError('Tracker Details are required');
+      return;
+    }
 
     setLoading(true);
     const toastId = toast.loading('Loading...');
@@ -444,6 +473,13 @@ const RfqOpenSendQuote = (props: any) => {
         furtherNegotiationPossible:
           values.furtherNegotiationPossible === 'Yes' ? true : false,
         packageDimensions: newPackageDimensions,
+        trackerData: {
+          pallets: parseFloat(formData?.noOfPallets),
+          boxesPerPallet: parseFloat(formData?.BoxesPerPallet),
+          trackerPerPallet: parseFloat(formData?.TrackerPerPallet),
+          trackerRequired: parseFloat(formData?.TrackersRequired),
+          trackerCost: parseFloat(formData?.trackerCost),
+        },
       };
       const { data } = await sendForm({
         variables: {
@@ -564,6 +600,23 @@ const RfqOpenSendQuote = (props: any) => {
     subCategoryData,
     categoryData,
     productDetailData?.getProductDetailsById?.data,
+  ]);
+
+  // api call - get total cost
+  useEffect(() => {
+    if (
+      formData?.noOfPallets &&
+      formData?.BoxesPerPallet &&
+      formData?.TrackerPerPallet &&
+      formData?.TrackersRequired
+    ) {
+      handleGetTotalCost();
+    }
+  }, [
+    formData?.noOfPallets,
+    formData?.BoxesPerPallet,
+    formData?.TrackerPerPallet,
+    formData?.TrackersRequired,
   ]);
 
   return (
@@ -1195,8 +1248,7 @@ const RfqOpenSendQuote = (props: any) => {
                                     onChange={(e) => {
                                       setFormData((prev: any) => ({
                                         ...prev,
-                                        noOfPallets:
-                                          e.target.value,
+                                        noOfPallets: e.target.value,
                                       }));
                                     }}
                                     onWheel={(e) => e.currentTarget.blur()}
@@ -1228,8 +1280,7 @@ const RfqOpenSendQuote = (props: any) => {
                                     onChange={(e) => {
                                       setFormData((prev: any) => ({
                                         ...prev,
-                                        BoxesPerPallet:
-                                          e.target.value,
+                                        BoxesPerPallet: e.target.value,
                                       }));
                                     }}
                                     onWheel={(e) => e.currentTarget.blur()}
@@ -1261,8 +1312,7 @@ const RfqOpenSendQuote = (props: any) => {
                                     onChange={(e) => {
                                       setFormData((prev: any) => ({
                                         ...prev,
-                                        TrackerPerPallet:
-                                          e.target.value,
+                                        TrackerPerPallet: e.target.value,
                                       }));
                                     }}
                                     onWheel={(e) => e.currentTarget.blur()}
@@ -1294,8 +1344,7 @@ const RfqOpenSendQuote = (props: any) => {
                                     onChange={(e) => {
                                       setFormData((prev: any) => ({
                                         ...prev,
-                                        TrackersRequired:
-                                          e.target.value,
+                                        TrackersRequired: e.target.value,
                                       }));
                                     }}
                                     onWheel={(e) => e.currentTarget.blur()}
