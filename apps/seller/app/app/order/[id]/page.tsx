@@ -20,6 +20,7 @@ import { formatDate } from 'apps/seller/utils/functions';
 import NftSentCard from 'apps/seller/app/(todo)/nft-sent/page';
 import NftCardPreview from 'apps/seller/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../OrderDetailModal';
+import DetailsModal from 'apps/seller/components/modal/DetailsModal';
 
 interface buyerProps {
   name: string;
@@ -90,7 +91,8 @@ export default function OrderDetails({ params }: any) {
   const [updateOrderStatus] = useMutation(UPDATE_ORDER_STATUS);
   const [isflyDown, setFlyDown] = useState(true);
   const [isflyUp, setFlyUp] = useState(true);
-  const [showOrderDetailsModal,setShowOrderDetailsModal] = useState(false)
+  const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false)
+  const [openViewDetailsModal, setOpenViewDetailsModal] = useState(false);
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -247,7 +249,7 @@ export default function OrderDetails({ params }: any) {
 
   // function to handle view details of tracker
   const handleViewDetailsClick = () => {
-
+    setOpenViewDetailsModal(true)
   }
   
   useEffect(() => {
@@ -572,14 +574,15 @@ export default function OrderDetails({ params }: any) {
                   <div className="row align-items-center">
                     <div className="card_link col-4">
                       {/* NFT Card */}
-                        <h6>NFT Card - {' '}
+                      <h6>
+                        NFT Card -{' '}
                         <span
                           className="link_button view-link mt-1 cursor-pointer"
                           onClick={handleViewCardClick}
-                          >
+                        >
                           View Card
                         </span>
-                          </h6>
+                      </h6>
                     </div>
 
                     {/* Current Owner */}
@@ -599,7 +602,9 @@ export default function OrderDetails({ params }: any) {
                       <button
                         className="btn btn-outline-dark sub_button pb-2 mb-2 "
                         onClick={() => {
-                          toast.error("Please switch to mobile App to assign Trackers")
+                          toast.error(
+                            'Please switch to mobile App to assign Trackers'
+                          );
                         }}
                       >
                         Assign Trackers
@@ -803,6 +808,14 @@ export default function OrderDetails({ params }: any) {
           <OrderDetailModal
             orderDetails={OrderData}
             onClose={() => setShowOrderDetailsModal(false)}
+          />
+        )}
+
+        {/* view details of tracker order */}
+        {openViewDetailsModal && (
+          <DetailsModal
+            title="Tracker Order Details"
+            onClose={() => setOpenViewDetailsModal(false)}
           />
         )}
       </Spinner>
