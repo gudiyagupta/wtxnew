@@ -244,6 +244,11 @@ export default function OrderDetails({ params }: any) {
       setShowNft(true);
     }
   };
+
+  // function to handle view details of tracker
+  const handleViewDetailsClick = () => {
+
+  }
   
   useEffect(() => {
     if (
@@ -275,7 +280,7 @@ export default function OrderDetails({ params }: any) {
           orderDetails?.orderStatus === 'DELIVERED' ||
           orderDetails?.orderStatus === 'READY_FOR_PICKUP_PPD') && (
           <button
-            className="btn btn-outline-secondary sub_button mx-4"
+            className="btn btn-outline-dark sub_button mx-4"
             onClick={() => {
               router.push(`/app/order/track-order/${id}`);
             }}
@@ -299,7 +304,7 @@ export default function OrderDetails({ params }: any) {
               <div className="card-body p-6">
                 <>
                   <div className="d-md-flex justify-content-between">
-                    <div className="d-flex align-items-center mb-2 mb-md-0">
+                    <div className="d-flex mb-2 mb-md-0">
                       <div className="d-block">
                         <h2 className="mb-0">
                           Order ID: {orderDetails?.id ? orderDetails?.id : ''}
@@ -309,31 +314,57 @@ export default function OrderDetails({ params }: any) {
                           Ref. RFQ ID: {OrderData?.sellerPo?.rfqId}
                         </h6>
                       </div>
-                      <span
-                        className={`${
-                          orderStatusData?.data?.find(
-                            (data: any) =>
-                              data?.orderStatus === orderDetails?.orderStatus &&
-                              data?.order_css
-                          )?.order_css
-                        } ms-2 mb-6`}
-                      >
-                        {
-                          orderStatusData?.data?.find(
-                            (data: any) =>
-                              data?.orderStatus === orderDetails?.orderStatus &&
-                              data?.order_css
-                          )?.search_value
-                        }
-                      </span>
+                      <div>
+                        <span
+                          className={`${
+                            orderStatusData?.data?.find(
+                              (data: any) =>
+                                data?.orderStatus ===
+                                  orderDetails?.orderStatus && data?.order_css
+                            )?.order_css
+                          } ms-2 mb-6`}
+                        >
+                          {
+                            orderStatusData?.data?.find(
+                              (data: any) =>
+                                data?.orderStatus ===
+                                  orderDetails?.orderStatus && data?.order_css
+                            )?.search_value
+                          }
+                        </span>
+                      </div>
                     </div>
 
-                    {/* select option */}
-                    <div className="mb-2">
+                    {/* order option buttons */}
+                    <div className="d-flex flex-column align-items-end">
+                      {/* Change Status Button */}
+                      {orderDetails?.orderStatus === 'OPEN' && (
+                        <>
+                          <button
+                            className="btn btn-primary rounded me-1 mb-2"
+                            onClick={UpdateOrderStstus}
+                          >
+                            {!statusLoading ? (
+                              <>{'Change Status to Ready for Pick Up'}</>
+                            ) : (
+                              <>
+                                <span
+                                  className="spinner-border spinner-border-sm loader-btn"
+                                  role="status"
+                                  aria-hidden="true"
+                                ></span>
+                                <span className="sr-only"> Loading...</span>
+                              </>
+                            )}
+                          </button>
+                        </>
+                      )}
+
+                      {/* Message Button */}
                       {orderDetails?.orderStatus ===
                         'READY_FOR_PICKUP_SELLER' && (
                         <button
-                          className="btn btn-secondary pb-2 mx-2"
+                          className="btn btn-outline-dark sub_button pb-2 mb-2"
                           onClick={() => {
                             if (orderDetails?.buyerId) {
                               localStorage.setItem(
@@ -353,42 +384,22 @@ export default function OrderDetails({ params }: any) {
                           Message for Pickup Seller
                         </button>
                       )}
-                      {/* {orderDetails?.orderStatus !== 'OPEN' && (
-                          <Select
-                            placeholder="Change Order Status"
-                            options={
-                              orderStatusData?.filter
-                                ? orderStatusData?.filter
-                                : []
-                            }
-                            defaultValue={{
-                              label: orderDetails?.orderStatus,
-                              value: orderDetails?.orderStatus,
-                            }}
-                            // onChange={(e) => updateOrderStatus(e?.value)}
-                          />
-                        )} */}
-                      {orderDetails?.orderStatus === 'OPEN' && (
-                        <>
-                          <button
-                            className="btn btn-primary rounded me-1"
-                            onClick={UpdateOrderStstus}
-                          >
-                            {!statusLoading ? (
-                              <>{'Change Status to Ready for Pick Up'}</>
-                            ) : (
-                              <>
-                                <span
-                                  className="spinner-border spinner-border-sm loader-btn"
-                                  role="status"
-                                  aria-hidden="true"
-                                ></span>
-                                <span className="sr-only"> Loading...</span>
-                              </>
-                            )}
-                          </button>
-                        </>
-                      )}
+
+                      {/* Tracker Order Button */}
+                      <button
+                        className="btn btn-outline-dark sub_button pb-2 mb-2 cursor-default opacity-100"
+                        disabled
+                      >
+                        Tracker Order Placed
+                      </button>
+
+                      {/* View Details */}
+                      <div
+                        className="link_button view-link cursor-pointer"
+                        onClick={handleViewDetailsClick}
+                      >
+                        View Details
+                      </div>
                     </div>
                   </div>
                   <div className="mt-8">
@@ -558,20 +569,21 @@ export default function OrderDetails({ params }: any) {
                       </div>
                     )}
 
-                  <div className="col-8 ">
-                    <div className="d-flex card_link">
+                  <div className="row align-items-center">
+                    <div className="card_link col-4">
                       {/* NFT Card */}
-                      <div className="d-flex gap-2 align-items-center justify-content-center">
-                        <h6>NFT Card - </h6>
-                        <p
+                        <h6>NFT Card - {' '}
+                        <span
                           className="link_button view-link mt-1 cursor-pointer"
                           onClick={handleViewCardClick}
-                        >
+                          >
                           View Card
-                        </p>
-                      </div>
+                        </span>
+                          </h6>
+                    </div>
 
-                      {/* Current Owner */}
+                    {/* Current Owner */}
+                    <div className="col-4">
                       <h6 className="m-auto">
                         Current Owner -{' '}
                         {orderDetails?.nftDetails?.nftHolder
@@ -580,6 +592,18 @@ export default function OrderDetails({ params }: any) {
                             : orderDetails?.nftDetails?.nftHolder
                           : 'N/A'}
                       </h6>
+                    </div>
+
+                    {/* Tracker Order Button */}
+                    <div className="col-4">
+                      <button
+                        className="btn btn-outline-dark sub_button pb-2 mb-2 "
+                        onClick={() => {
+                          toast.error("Please switch to mobile App to assign Trackers")
+                        }}
+                      >
+                        Assign Trackers
+                      </button>
                     </div>
                   </div>
                 </>
@@ -750,7 +774,7 @@ export default function OrderDetails({ params }: any) {
           <NftCardPreview
             order={OrderData}
             onClose={() => setShowNft(false)}
-            handleQRClick={(e:any) => {
+            handleQRClick={(e: any) => {
               e.preventDefault();
               e.stopPropagation();
               setShowOrderDetailsModal(true);
@@ -773,7 +797,7 @@ export default function OrderDetails({ params }: any) {
             handleUpdate={handleUpdate}
           />
         )}
-        
+
         {/* popup shows on click QR of card preview */}
         {showOrderDetailsModal && (
           <OrderDetailModal

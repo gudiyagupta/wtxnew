@@ -448,7 +448,7 @@ const RequestForQuotation = (props: any) => {
               </form>
               {openTracker && (
                 <IntegrityTracker onClose={() => setOpenTracker(false)} 
-                setFieldValue={setFieldValue}/>
+                setFieldValue={setFieldValue} setOpenTracker={setOpenTracker} />
               )}
             </div>
           </>
