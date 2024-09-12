@@ -409,11 +409,11 @@ export default function OrderDetails({ params }: any) {
                         <div className="mb-6">
                           <h6>Customer Details</h6>
                           <p className="mb-1 lh-lg">
-                            {buyerDetails?.fullName || 'N/A'}
+                            {buyerDetails?.fullName && buyerDetails?.fullName}
                             <br />
-                            {buyerDetails?.email}
+                            {buyerDetails?.email && buyerDetails?.email}
                             <br />
-                            {buyerDetails?.phone}
+                            {buyerDetails?.phone && buyerDetails?.phone}
                           </p>
                         </div>
                       </div>
@@ -457,20 +457,18 @@ export default function OrderDetails({ params }: any) {
                             )}
                             Pick up Address -{' '}
                             <span className="text-dark">
-                              {`${
-                                orderDetails?.pickupAddress?.addressLine1
-                                  ? orderDetails?.pickupAddress?.addressLine1
-                                  : 'N/A'
-                              }
-                               ${
-                                 orderDetails?.pickupAddress?.addressLine2 &&
-                                 orderDetails?.pickupAddress?.addressLine2
-                               }`}
-                              <br />
-                              {`${orderDetails?.pickupAddress?.city}, ${orderDetails?.pickupAddress?.state}, ${orderDetails?.pickupAddress?.country}`}
-                              {orderDetails?.pickupAddress?.pincode
-                                ? ` - ${orderDetails?.pickupAddress?.pincode}`
-                                : ''}
+                              {orderDetails?.pickupAddress?.addressLine1 &&
+                                orderDetails?.pickupAddress?.addressLine1}
+                              {orderDetails?.pickupAddress?.addressLine2 &&
+                                `, ${orderDetails?.pickupAddress?.addressLine2}`}
+                              {orderDetails?.pickupAddress?.city &&
+                                `, ${orderDetails?.pickupAddress?.city}`}
+                              {orderDetails?.pickupAddress?.state &&
+                                `, ${orderDetails?.pickupAddress?.state}`}
+                              {orderDetails?.pickupAddress?.country &&
+                                `, ${orderDetails?.pickupAddress?.country}`}
+                              {orderDetails?.pickupAddress?.pincode &&
+                                ` - ${orderDetails?.pickupAddress?.pincode}`}
                             </span>
                             <br />
                             Pickup date & time -{' '}
@@ -572,14 +570,15 @@ export default function OrderDetails({ params }: any) {
                   <div className="row align-items-center">
                     <div className="card_link col-4">
                       {/* NFT Card */}
-                        <h6>NFT Card - {' '}
+                      <h6>
+                        NFT Card -{' '}
                         <span
                           className="link_button view-link mt-1 cursor-pointer"
                           onClick={handleViewCardClick}
-                          >
+                        >
                           View Card
                         </span>
-                          </h6>
+                      </h6>
                     </div>
 
                     {/* Current Owner */}
@@ -599,7 +598,9 @@ export default function OrderDetails({ params }: any) {
                       <button
                         className="btn btn-outline-dark sub_button pb-2 mb-2 "
                         onClick={() => {
-                          toast.error("Please switch to mobile App to assign Trackers")
+                          toast.error(
+                            'Please switch to mobile App to assign Trackers'
+                          );
                         }}
                       >
                         Assign Trackers

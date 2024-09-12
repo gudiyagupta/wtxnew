@@ -145,7 +145,8 @@ const OrderDetailModal = (props: any) => {
                     'Address',
                     orderDetails?.farmData?.location?.addressLine1 && (
                       <>
-                        {orderDetails?.farmData?.location?.addressLine1}
+                        {orderDetails?.farmData?.location?.addressLine1 &&
+                          orderDetails?.farmData?.location?.addressLine1}
                         {orderDetails?.farmData?.location?.addressLine2 &&
                           `, ${orderDetails?.farmData?.location?.addressLine2}`}
                         {orderDetails?.farmData?.location?.city &&
