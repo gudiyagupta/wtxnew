@@ -1351,9 +1351,16 @@ const RfqOpenSendQuote = (props: any) => {
                                   />
                                 </div>
 
-                                {/* Total Cost $ ={' '}  */}
+                                {/* Total Cost $ */}
                                 <div className="d-flex align-items-center input=group ">
-                                  <div>Total Cost $ = 000.00</div>
+                                  <div>
+                                    Total Cost $ ={' '}
+                                    {formData?.trackerCost
+                                      ? parseFloat(
+                                          formData?.trackerCost
+                                        ).toFixed(2)
+                                      : '0.00'}
+                                  </div>
                                 </div>
                               </div>
                               {trackerDetailsError && (

@@ -11,7 +11,7 @@ import { Spinner } from '@wtx/shared/ui';
 // static imports
 import backButton from '../../../../assets/Chevron-left.png';
 import trash from '../../../../assets/trash.png';
-import { INVITED_RFQ_SEND_QUOTE_FORM } from '../../../../graphql/mutation/rfq';
+import { GET_TOTAL_COST, INVITED_RFQ_SEND_QUOTE_FORM } from '../../../../graphql/mutation/rfq';
 import { GET__INVITED_RFQ_LIST } from '../../../../graphql/queries/rfq';
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
 import { GET_PRODUCT_DETAILS } from '../../../../graphql/queries/product';
@@ -33,7 +33,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
   const [rfqStatus, setRfqStatus] = useState('');
   const [rfqDetails, setRfqDetails] = useState<InvitedRfqProps>();
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
+
+  // send invite RFQ quote
   const [sendForm] = useMutation(INVITED_RFQ_SEND_QUOTE_FORM);
+  // get total cost
+  const [getTotalCost] = useMutation(GET_TOTAL_COST)
+
+  
   const [error, setError] = useState('');
   const [trackerDetailsError, setTrackerDetailsError] = useState('');
   
@@ -73,6 +79,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
     BoxesPerPallet: '',
     TrackerPerPallet: '',
     TrackersRequired: '',
+    trackerCost: ''
   });
 
   const [packages, setPackages] = useState<Package[]>([
@@ -83,6 +90,29 @@ const InvitedRfqSumbitQuote = (props: any) => {
       numberOfBoxes: '',
     },
   ]);
+
+  // function to call api - get total cost
+  const handleGetTotalCost = async () => {
+    const { data } = await getTotalCost({
+      variables: {
+        input: {
+          pallets: parseFloat(formData?.noOfPallets),
+          boxesPerPallet: parseFloat(formData?.BoxesPerPallet),
+          trackerPerPallet: parseFloat(formData?.TrackerPerPallet),
+          trackerRequired: parseFloat(formData?.TrackersRequired),
+        },
+      },
+    });
+    if(data?.getTotalCost?.success){
+      setFormData((prev: any) => ({
+        ...prev,
+        trackerCost: data?.getTotalCost?.data?.totalTrackerCost,
+      }));
+    }else{
+      toast.error(data?.getTotalCost?.message)
+    }
+  };
+
 
   const addPackage = () => {
     const newPackage = {
@@ -147,15 +177,16 @@ const InvitedRfqSumbitQuote = (props: any) => {
         return;
       }
     }
-    // if (
-    //   !e.noOfPallets ||
-    //   !e.BoxesPerPallet ||
-    //   !e.TrackerPerPallet ||
-    //   !e.TrackersRequired
-    // ) {
-    //   setTrackerDetailsError('Tracker Details are required');
-    //   return;
-    // }
+    if (
+      !formData.noOfPallets ||
+      !formData.BoxesPerPallet ||
+      !formData.TrackerPerPallet ||
+      !formData.TrackersRequired ||
+      !formData.trackerCost
+    ) {
+      setTrackerDetailsError('Tracker Details are required');
+      return;
+    }
 
     setLoading(true);
     const toastId = toast.loading('Loading...');
@@ -189,6 +220,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
         productId: formData?.product,
         subCategoryId: formData?.subCategory,
         productQuotePrice: parseFloat(formData.productQuotePrice),
+        trackerData: {
+          pallets: parseFloat(formData?.noOfPallets),
+          boxesPerPallet: parseFloat(formData?.BoxesPerPallet),
+          trackerPerPallet: parseFloat(formData?.TrackerPerPallet),
+          trackerRequired: parseFloat(formData?.TrackersRequired),
+          trackerCost: parseFloat(formData?.trackerCost),
+        },
       };
       const { data } = await sendForm({
         variables: {
@@ -521,6 +559,23 @@ const InvitedRfqSumbitQuote = (props: any) => {
     // autoComplete.addListener("place_changed", handlePlaceSelect)
   }, []);
 
+
+  // api call - get total cost
+  useEffect(() => {
+    if (
+      formData?.noOfPallets &&
+      formData?.BoxesPerPallet &&
+      formData?.TrackerPerPallet &&
+      formData?.TrackersRequired
+    ) {
+      handleGetTotalCost();
+    }
+  }, [
+    formData?.noOfPallets,
+    formData?.BoxesPerPallet,
+    formData?.TrackerPerPallet,
+    formData?.TrackersRequired,
+  ]);
 
   return (
     <section className="">
@@ -1379,9 +1434,16 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                   />
                                 </div>
 
-                                {/* Total Cost $ ={' '}  */}
+                                {/* Total Cost $   */}
                                 <div className="d-flex align-items-center input=group ">
-                                  <div>Total Cost $ = 000.00</div>
+                                <div>
+                                    Total Cost $ ={' '}
+                                    {formData?.trackerCost
+                                      ? parseFloat(
+                                          formData?.trackerCost
+                                        ).toFixed(2)
+                                      : '0.00'}
+                                  </div>
                                 </div>
                               </div>
 
