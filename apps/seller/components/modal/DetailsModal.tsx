@@ -1,0 +1,94 @@
+import CloseIcon from '../../assets/Close.png';
+
+const DetailsModal = (props: any) => {
+  return (
+    <>
+      <div>
+        <div
+          className="modal show d-block"
+          style={{ background: ' #00000080' }}
+          id="exampleModalCenter"
+          role="dialog"
+          aria-labelledby="exampleModalCenterTitle"
+          aria-hidden="true"
+        >
+          <div
+            className="modal-dialog filter-modal modal-dialog-centered"
+            role="document"
+          >
+            <div
+              className="modal-content position-relative"
+              style={{
+                height: '390px',
+                width: '480px',
+              }}
+            >
+              <div
+                className="position-absolute"
+                style={{ right: '10px', top: '10px' }}
+              >
+                <img
+                  src={CloseIcon?.src}
+                  alt="close"
+                  className="cursor-pointer"
+                  onClick={props.onClose}
+                />
+              </div>
+
+              <h5 className="text-center tracker-header mt-5">
+                {' '}
+                Confirm Order
+              </h5>
+              <div
+                className="modal-body mb-9 mt-6"
+                style={{ marginTop: '', padding: '0px 30px' }}
+              >
+                <div className="d-flex justify-content-between align-items-center mt-4">
+                  <p className="form-label-custom-1 ">PO ID #xxx</p>
+                  <p className="form-label-custom-1 ">
+                    Total Number of Boxes: 10
+                  </p>
+                </div>
+
+                <div className="d-flex justify-content-between align-items-center mt-4">
+                  <p className="form-label-custom-1 ">Number of Trackers</p>
+                  <p className="form-label-custom-1 ">5</p>
+                </div>
+                <div className="d-flex justify-content-between align-items-center mt-4">
+                  <p className="form-label-custom-1 ">Amount ($)</p>
+                  <p className="form-label-custom-1 ">5*20=100</p>
+                </div>
+
+                <div className="d-flex justify-content-between align-items-center mt-4">
+                  <p className="form-label-custom-1 ">Delivery Address</p>
+
+                  <p className="form-label-custom-1 ">
+                    Mango Farm Manchester,
+                    <br /> Nevada Connecticut,
+                    <br /> Bethel Us Zipcode- 92011
+                  </p>
+                </div>
+
+                <div
+                  className="w-100 d-flex gap-4 mt-6"
+                  style={{ justifyContent: 'center' }}
+                >
+                  <button
+                    className="btn-internal-5 mb-2 w-50"
+                    //   onClick={() => {
+
+                    //   }}
+                  >
+                    Confirm and Pay
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default DetailsModal;
