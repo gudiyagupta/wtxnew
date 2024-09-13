@@ -1,6 +1,5 @@
 import React from 'react';
-
-import rightVerified from '../../assets/check.png';
+import rightVerified from "../../assets/check.png"
 import info from '../../assets/pending-status-icon.png';
 import { formatDate } from 'apps/seller/utils/functions';
 
