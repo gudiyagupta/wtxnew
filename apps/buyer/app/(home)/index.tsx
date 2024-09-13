@@ -8,6 +8,7 @@ import TopRanking from '../../components/top-ranking-new/page';
 import NewArrivalProducts from '../../components/new-arrivals/page';
 import SearchProduct from '../../components/search-producet/search-product-variant';
 import ViewBrowsingHistory from '../../components/browsing-history/page';
+import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 // import { getToken } from 'firebase/messaging';
 // import { messaging } from 'apps/buyer/firebase';
 
@@ -49,6 +50,7 @@ export default function Home() {
     getProfile();
     // requestPermission()
   }, []);
+  useSocketHook()
   return (
     <>
       <div className="position-relative">
