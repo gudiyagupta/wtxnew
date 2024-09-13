@@ -8,7 +8,7 @@ import { Line } from 'react-chartjs-2';
 import rightVerified from '../../../../../assets/rightVerified.png';
 import infoIcon from '../../../../../assets/info-temp-icon.png';
 import Select from 'react-select';
-import { selectColor } from 'apps/admin/components/utils/utils';
+// import { selectColor } from 'apps/admin/components/utils/utils';
 
 
 const labels = [
@@ -28,6 +28,7 @@ import { GET_PPD_TRACK_ORDER } from 'apps/ppd/graphql/queries';
 import { useMutation, useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import toast from 'react-hot-toast';
+import { selectColor } from 'apps/ppd/utils';
 const TrackOrder = () => {
   const router = useRouter();
   const { id } = useParams();

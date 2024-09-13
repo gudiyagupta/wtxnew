@@ -10,6 +10,14 @@ export const decodeJWTToken = (jwtToken: string) => {
   // console.log('🎈 decodedToken ', decodedToken);
   return decodedToken;
 };
+export const selectColor = (theme:any) => ({
+  ...theme,
+  colors: {
+    ...theme.colors,
+    primary25: '#ececec',
+    primary: 'black',
+  },
+})
 
 // function to remove empty key-value pairs
 export const removeEmptyKeys = (obj: any) => {
