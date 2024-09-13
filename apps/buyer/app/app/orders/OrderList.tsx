@@ -177,7 +177,7 @@ const OrderList = () => {
                         return (
                           <tr
                             key={product?.id}
-                            /* onClick={() => router.push(`/app/product/${product?.id}`)} */ className="cursor-pointer"
+                            /* onClick={() => routerr.push(`/app/product/${product?.id}`)} */ className="cursor-pointer"
                           >
                             <td>{product?.sellerPo?.poId || 'N/A'}</td>
                             <td className="text-truncate">
@@ -193,7 +193,9 @@ const OrderList = () => {
                             <td
                               className="link_button view-link"
                               onClick={() => {
-                                router.push(`/app/orders/${product?.id}`);
+                                window.location.href=`/app/orders/${product?.id}`
+                                // GTI
+                                // routerr.push(`/app/orders/${product?.id}`);
                               }}
                             >
                               View

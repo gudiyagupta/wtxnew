@@ -246,7 +246,9 @@ const RaiseRFQ = (props: any) => {
       });
       if (data?.raiseRFQPPD?.success) {
         toast.success(data?.raiseRFQPPD?.message);
-        router.push('/app/rfq');
+        window.location.href='/app/rfq'
+        // GTI
+        // routerr.push('/app/rfq');
       } else {
         toast.error(data?.raiseRFQPPD?.message);
       }
@@ -515,7 +517,7 @@ const RaiseRFQ = (props: any) => {
           onSubmit={(values) => {
             console.log('values', values);
             handleSubmit(values);
-            // router.push('/app/rfq');
+            // routerr.push('/app/rfq');
           }}
           // validationSchema={raiseRfqValidation}
         >

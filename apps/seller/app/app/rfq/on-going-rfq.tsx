@@ -156,7 +156,9 @@ const OnGoingRfq = (props: any) => {
                   status="seller-ongoing-rfq"
                   index={index}
                   onSendQuote={() =>
-                    router.push(`/app/onGoing-rfq-view-quote/${item.id}`)
+                    window.location.href=`/app/onGoing-rfq-view-quote/${item.id}`
+// GTI
+                    // routerr.push(`/app/onGoing-rfq-view-quote/${item.id}`)
                   }
                   onSendMessage={() => {
                     if (item?.buyerId) {

@@ -40,7 +40,8 @@ const SearchProduct = () => {
     },[searchDrop])
 
     const handleGotoProduct = (productId: string) => {
-        router.push(`/product/${productId}`)
+         // GTI
+        window.location.href=`/product/${productId}`
         setSearchDrop(false)
         // window.location.href = `/product/${productId}`
     }

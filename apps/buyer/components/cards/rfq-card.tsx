@@ -134,7 +134,9 @@ const RFQCard = (props: any) => {
                       <b className={`${item.key === 'Product Name: ' ? 'cursor-pointer' : ''}`}
                         onClick={() => {
                           if (item.key === 'Product Name: ') {
-                            router.push(`/product/${data.productId}`)
+                            window.location.href=`/product/${data.productId}`
+                               // GTI
+                            // routerr.push(`/product/${data.productId}`)
                           }
                         }}
                       >

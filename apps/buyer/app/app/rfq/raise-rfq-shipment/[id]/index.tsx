@@ -219,7 +219,9 @@ const ViewRaiseRFQ = () => {
   };
 
   const handleNavigate = () => {
-    router.push(`/app/carrier/${id}`);
+    window.location.href=`/app/carrier/${id}`
+    // GTI
+    // routerr.push(`/app/carrier/${id}`);
   };
 
   const formik = useFormik({
