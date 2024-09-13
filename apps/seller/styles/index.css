@@ -1069,13 +1069,19 @@
   padding: 8px 15px !important;
   border-radius: 4px;
   gap: 4px;
-  background: #FF3344;
   color: white!important;
-  border: 1px solid #FF3344 !important;
   font-size: 12px;
   font-weight: 500;
   line-height: 16px;
   letter-spacing: 0em;
+}
+.btn_red{
+  background: #FF3344;
+  border: 1px solid #FF3344 !important;
+}
+.btn_green{
+  background: #00a162;
+  border: 1px solid #00a162 !important;
 }
 .tracker-header{
   font-size: 24px;

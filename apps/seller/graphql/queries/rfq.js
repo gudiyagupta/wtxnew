@@ -302,6 +302,18 @@ export const GET_ACCEPTED_RFQ_LIST = gql`
           trackerCost
           isPayed
         }
+        farmLocation {
+          lat
+          lan
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
+          state
+          zipCode
+        }
       }
     }
   }

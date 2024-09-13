@@ -241,12 +241,16 @@ const RFQCard = (props: any) => {
         )}
         {type === 'accepted-rfq' && (
           <div className="h-50 d-flex justify-content-end">
-             <button
-              className="btn-track-order"
+            <button
+              className={`btn-track-order ${
+                data?.placeTrackerOrder ? 'btn_red' : 'btn_green'
+              }`}
               style={{ marginRight: '10px' }}
               onClick={() => onPlaceTrackOrder()}
             >
-              Place Tracker Order
+              {data?.placeTrackerOrder
+                ? 'Place Tracker Order'
+                : 'TrackerOrder Placed'}
             </button>
             <button
               className="btn-internal-1"
@@ -359,12 +363,16 @@ const RFQCard = (props: any) => {
         )}
         {type === 'accepted-rfq' && (
           <div className="h-50 d-flex justify-content-end">
-              <button
-              className="btn-track-order"
+            <button
+              className={`btn-track-order ${
+                data?.placeTrackerOrder ? 'btn_red' : 'btn_green'
+              }`}
               style={{ marginRight: '10px' }}
               onClick={() => onPlaceTrackOrder()}
             >
-              Place Tracker Order
+              {data?.placeTrackerOrder
+                ? 'Place Tracker Order'
+                : 'TrackerOrder Placed'}
             </button>
             <button
               className="btn-internal-1"

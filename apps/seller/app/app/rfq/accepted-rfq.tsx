@@ -55,6 +55,8 @@ const AcceptedRfq = (props: any) => {
       buyerId: item?.buyerId,
       buyerName: item?.buyerName,
       buyerImage: item?.buyerData?.image,
+      placeTrackerOrder : item?.trackerData?.isPayed === false ? false : true,
+      // orderStatus - change once done from backend
       items:
         item.status === 'Invited'
           ? [
