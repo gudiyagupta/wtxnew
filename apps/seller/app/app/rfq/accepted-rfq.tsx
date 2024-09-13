@@ -204,7 +204,9 @@ const AcceptedRfq = (props: any) => {
                   index={index}
                   onPlaceTrackOrder={() => setOpenTrackerModal(true)}
                   onSendQuote={() =>
-                    router.push(`/app/accepted-rfq-view-quote/${item.id}`)
+                    window.location.href=`/app/accepted-rfq-view-quote/${item.id}`
+                      // GTI
+                    // routerr.push(`/app/accepted-rfq-view-quote/${item.id}`)
                   }
                   onSendMessage={() => {
                     if (item?.buyerId) {

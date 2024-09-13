@@ -123,12 +123,18 @@ const OngoingRFQ = (props: any) => {
                   name: 'View Details',
                   handler: () => {
                     item?.openRFQ
-                      ? router.push(
-                          `/app/rfq/view-details/ongoing/open/${item?.id}`
-                        )
-                      : router.push(
-                          `/app/rfq/view-details/ongoing/invited/${item?.id}`
-                        );
+                      ?
+                      window.location.href= `/app/rfq/view-details/ongoing/open/${item?.id}`
+                      // GTI
+                      //  routerr.push(
+                      //     `/app/rfq/view-details/ongoing/open/${item?.id}`
+                      //   )
+                      : 
+                      window.location.href= `/app/rfq/view-details/ongoing/invited/${item?.id}`
+                      // GTI
+                      // routerr.push(
+                      //     `/app/rfq/view-details/ongoing/invited/${item?.id}`
+                      //   );
                   },
                 },
               ],
@@ -246,12 +252,18 @@ const OngoingRFQ = (props: any) => {
                   name: 'View Details',
                   handler: () => {
                     item?.openRFQ
-                      ? router.push(
-                          `/app/rfq/view-details/ongoing/open/${item?.id}`
-                        )
-                      : router.push(
-                          `/app/rfq/view-details/ongoing/invited/${item?.id}`
-                        );
+                      ?
+                      window.location.href= `/app/rfq/view-details/ongoing/open/${item?.id}`
+                      // GTI
+                      //  routerr.push(
+                      //     `/app/rfq/view-details/ongoing/open/${item?.id}`
+                      //   )
+                      :
+                      window.location.href=  `/app/rfq/view-details/ongoing/invited/${item?.id}`
+                      // GTI
+                      //  routerr.push(
+                      //     `/app/rfq/view-details/ongoing/invited/${item?.id}`
+                      //   );
                   },
                 },
               ],
@@ -318,7 +330,13 @@ const OngoingRFQ = (props: any) => {
                   data={item}
                   type="open"
                   key={item}
-                  onView={() => router.push('/app/rfq-details/open-rfq')}
+                  onView={()  =>
+                    {
+                      window.location.href='/app/rfq-details/open-rfq'
+                      // GTI
+                      // routerr.push('/app/rfq-details/open-rfq')
+                    }
+                      }
                 />
               ))
             ) : (

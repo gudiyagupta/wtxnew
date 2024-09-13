@@ -134,7 +134,9 @@ const InvitedRfq = (props: any) => {
                   key={item}
                   index={index}
                   onSendQuote={() =>
-                    router.push(`/app/invited-rfq-submit-quote/${item.id}`)
+                    window.location.href=`/app/invited-rfq-submit-quote/${item.id}`
+                    // GTI
+                    // routerr.push(`/app/invited-rfq-submit-quote/${item.id}`)
                   }
                 />
               ))}

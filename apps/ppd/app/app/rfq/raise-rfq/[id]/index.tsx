@@ -179,7 +179,9 @@ const ViewRaiseRFQ = (props: any) => {
     }
   }, [FinalData]);
   const handleNavigate = () => {
-    router.push(`/app/carrier/${final?.sellerPo?.poId}`);
+    window.location.href=`/app/carrier/${final?.sellerPo?.poId}`
+    // GTI
+    // routerr.push(`/app/carrier/${final?.sellerPo?.poId}`);
   };
   const formik = useFormik({
     initialValues: {

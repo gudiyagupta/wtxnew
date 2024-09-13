@@ -129,7 +129,9 @@ const OpenRFQ = (props: any) => {
                   key={index}
                   index={index}
                   onSendQuote={() => {
-                    router.push(`/app/open-rfq-quote-form/${item.id}`);
+                    window.location.href=`/app/open-rfq-quote-form/${item.id}`
+                    // GTO
+                    // routerr.push(`/app/open-rfq-quote-form/${item.id}`);
                   }}
                 />
               ))}
