@@ -1,9 +1,9 @@
 'use-client';
 import io, { Socket } from 'socket.io-client';
 // MAin Dev URl
-// const baseURL = 'https://dev-socket.worldtradex.com';
+const baseURL = 'https://dev-socket.worldtradex.com';
 // Ng rock URL
-const baseURL = 'https://e3a5-150-129-206-7.ngrok-free.app';
+// const baseURL = 'https://e3a5-150-129-206-7.ngrok-free.app';
 let socket: Socket | undefined = undefined;
 const initiatesocket = (callback: any) => {
   const token = localStorage.getItem('accessToken');
