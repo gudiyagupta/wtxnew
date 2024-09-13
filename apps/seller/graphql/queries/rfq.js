@@ -294,6 +294,14 @@ export const GET_ACCEPTED_RFQ_LIST = gql`
         stage
         subCategoryName
         updateType
+        trackerData {
+          pallets
+          boxesPerPallet
+          trackerPerPallet
+          trackerRequired
+          trackerCost
+          isPayed
+        }
       }
     }
   }
