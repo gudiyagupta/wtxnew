@@ -78,7 +78,13 @@ const {id} =useParams()
                 })}
                 type="vehicle_list"
                 key={index}
-                onView={() => router.push(`/app/vehicle-details/${item.id}`)}
+                onView={() =>
+                {
+window.location.href=`/app/vehicle-details/${item.id}`
+// GTI
+                  // routerr.push(`/app/vehicle-details/${item.id}`)}
+                }
+                }
               />
             ))}
           </>

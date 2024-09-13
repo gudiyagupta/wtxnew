@@ -158,7 +158,9 @@ const  NftCardPreview = (props: any) => {
                           order?.orderStatus !== 'READY_FOR_PICKUP_SELLER'
                         ) {
                           onClose();
-                          router.push(`/app/order/track-order/${order?.id}`);
+                          window.location.href=`/app/order/track-order/${order?.id}`
+                          // GTI
+                          // routerr.push(`/app/order/track-order/${order?.id}`);
                         }
                       }}
                     >

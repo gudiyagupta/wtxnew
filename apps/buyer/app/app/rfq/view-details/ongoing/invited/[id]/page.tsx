@@ -245,7 +245,9 @@ export default function Id({ params }: Props) {
   };
 
   const redirectToRFQ = () => {
-    router.push(`/app/rfq/raise-rfq`);
+    window.location.href=`/app/rfq/raise-rfq`
+    // GTI
+    // routerr.push(`/app/rfq/raise-rfq`);
     setShowRedirectButton(false);
   };
 

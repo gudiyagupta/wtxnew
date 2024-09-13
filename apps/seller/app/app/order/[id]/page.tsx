@@ -284,7 +284,9 @@ export default function OrderDetails({ params }: any) {
           <button
             className="btn btn-outline-dark sub_button mx-4"
             onClick={() => {
-              router.push(`/app/order/track-order/${id}`);
+              window.location.href=`/app/order/track-order/${id}`
+              // GTI
+              // routerr.push(`/app/order/track-order/${id}`);
             }}
           >
             Track your order

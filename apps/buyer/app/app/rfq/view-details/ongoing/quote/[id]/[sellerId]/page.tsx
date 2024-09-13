@@ -252,7 +252,9 @@ export default function Id({ params }: Props) {
     setTranferLoader(false);
   };
   const redirectToRFQ = () => {
-    router.push(`/app/rfq/raise-rfq`);
+    window.location.href=`/app/rfq/raise-rfq`
+    // GTI
+    // routerr.push(`/app/rfq/raise-rfq`);
     setShowRedirectButton(false);
   };
 
@@ -620,7 +622,9 @@ export default function Id({ params }: Props) {
                           <label
                             htmlFor="textarea-input"
                             onClick={() =>
-                              router.push(`/product/${QuoteDetail?.productId}`)
+                              window.location.href=`/product/${QuoteDetail?.productId}`
+                              // GTI
+                              // routerr.push(`/product/${QuoteDetail?.productId}`)
                             }
                             className="link-text product-link me-5 cursor-pointer position-absolute"
                           >

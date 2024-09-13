@@ -31,9 +31,13 @@ const ReceivedQuotationList = (props: any) => {
             type="posted_received_quotation"
             key={item}
             onViewPreviousQuote={() =>
-              router.push(
-                'app/rfq/view-received-quotations/previous-quote-details'
-              )
+            {
+              window.location.href= 'app/rfq/view-received-quotations/previous-quote-details'
+              // GTI
+              // routerr.push(
+              //   'app/rfq/view-received-quotations/previous-quote-details'
+              // )
+            }
             }
           />
         ))}
