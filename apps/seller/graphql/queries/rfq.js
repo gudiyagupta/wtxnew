@@ -216,6 +216,14 @@ query GetOngoingDiscussionRFQList($sellerId: ID!, $filter: RFQFilter) {
         longitude
         state
         zipCode
+      }
+      trackerData {
+        pallets
+        boxesPerPallet
+        trackerPerPallet
+        trackerRequired
+        trackerCost
+        isPayed
       }     
     }
     message
@@ -420,6 +428,14 @@ query getProductByQuoteID($rfqId: ID!, $status: Status) {
       categoryId
       additionalNotes
       HSNCode
+      trackerData {
+        pallets
+        boxesPerPallet
+        trackerPerPallet
+        trackerRequired
+        trackerCost
+        isPayed
+      }
     }
     message
     success

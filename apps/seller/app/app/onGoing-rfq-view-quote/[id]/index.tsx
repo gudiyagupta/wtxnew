@@ -21,6 +21,7 @@ import {
 } from '../../../../graphql/queries/rfq';
 import { GET_PRODUCTS } from '../../../../graphql/queries/product';
 import {
+  GET_TOTAL_COST,
   ONGOING_RFQ_SEND_QUOTE_FORM,
   ONGOING_RFQ_UPDATE,
 } from '../../../../graphql/mutation/rfq';
@@ -91,6 +92,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
   const ref: any = useRef(null);
   const [sendForm] = useMutation(ONGOING_RFQ_SEND_QUOTE_FORM);
   const [updateForm] = useMutation(ONGOING_RFQ_UPDATE);
+  // get total cost
+  const [getTotalCost] = useMutation(GET_TOTAL_COST)
+
   const [error, setError] = useState('');
   const [showSpinner, setShowSpinner] = useState(false);
   const [rfqStatus, setRfqStatus] = useState('');
@@ -123,6 +127,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
     BoxesPerPallet: '',
     TrackerPerPallet: '',
     TrackersRequired: '',
+    trackerCost: ''
   });
 
   // state to handle is update form
@@ -159,6 +164,29 @@ const OngoingRfqSumbitQuote = (props: any) => {
       numberOfBoxes: '',
     },
   ]);
+
+  // function to call api - get total cost
+  const handleGetTotalCost = async () => {
+    const { data } = await getTotalCost({
+      variables: {
+        input: {
+          pallets: parseFloat(formData?.noOfPallets),
+          boxesPerPallet: parseFloat(formData?.BoxesPerPallet),
+          trackerPerPallet: parseFloat(formData?.TrackerPerPallet),
+          trackerRequired: parseFloat(formData?.TrackersRequired),
+        },
+      },
+    });
+    if(data?.getTotalCost?.success){
+      setFormData((prev: any) => ({
+        ...prev,
+        trackerCost: data?.getTotalCost?.data?.totalTrackerCost,
+      }));
+    }else{
+      toast.error(data?.getTotalCost?.message)
+    }
+  };
+
 
   const addPackage = () => {
     const newPackage = {
@@ -217,6 +245,24 @@ const OngoingRfqSumbitQuote = (props: any) => {
     skip: !currentSeller,
   });
 
+  // api call - get total cost
+  useEffect(() => {
+    if (
+      formData?.noOfPallets &&
+      formData?.BoxesPerPallet &&
+      formData?.TrackerPerPallet &&
+      formData?.TrackersRequired
+    ) {
+      setTrackerDetailsError("");
+      handleGetTotalCost();
+    }
+  }, [
+    formData?.noOfPallets,
+    formData?.BoxesPerPallet,
+    formData?.TrackerPerPallet,
+    formData?.TrackersRequired,
+  ]);
+
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
     if (getToken) {
@@ -269,15 +315,16 @@ const OngoingRfqSumbitQuote = (props: any) => {
         return;
       }
     }
-    // if (
-    //   !e.noOfPallets ||
-    //   !e.BoxesPerPallet ||
-    //   !e.TrackerPerPallet ||
-    //   !e.TrackersRequired
-    // ) {
-    //   setTrackerDetailsError('Tracker Details are required');
-    //   return;
-    // }
+    if (
+      !formData?.noOfPallets ||
+      !formData?.BoxesPerPallet ||
+      !formData?.TrackerPerPallet ||
+      !formData?.TrackersRequired ||
+      !formData?.trackerCost
+    ) {
+      setTrackerDetailsError('Tracker Details are required');
+      return;
+    }
 
     const toastId = toast.loading('Loading...');
 
@@ -312,6 +359,13 @@ const OngoingRfqSumbitQuote = (props: any) => {
         estimateTime: [parseInt(formData.estimatedPreparationTime)],
         additionalNotes: formData.additionalNotes,
         HSNCode: formData?.hsnCode,
+        trackerData: {
+          pallets: parseFloat(formData?.noOfPallets),
+          boxesPerPallet: parseFloat(formData?.BoxesPerPallet),
+          trackerPerPallet: parseFloat(formData?.TrackerPerPallet),
+          trackerRequired: parseFloat(formData?.TrackersRequired),
+          trackerCost: parseFloat(formData?.trackerCost),
+        },
       };
       if (flag === 'update') {
         const { data } = await updateForm({
@@ -423,10 +477,11 @@ const OngoingRfqSumbitQuote = (props: any) => {
           additionalNotes: res?.additionalNotes,
           furtherNegotiationPossible:
             res?.furtherNegotiationPossible === true ? 'Yes' : 'No',
-          // noOfPallets: '',
-          // BoxesPerPallet: '',
-          // TrackerPerPallet: '',
-          // TrackersRequired: '',
+          noOfPallets: res?.trackerData?.pallets,
+          BoxesPerPallet: res?.trackerData?.boxesPerPallet,
+          TrackerPerPallet: res?.trackerData?.trackerPerPallet,
+          TrackersRequired: res?.trackerData?.trackerRequired,
+          trackerCost: res?.trackerData?.trackerCost
         });
         const formattedData = res?.packageDimensions?.map(
           (item: any, index: any) => ({
@@ -517,9 +572,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                             type="submit"
                             onClick={handleIsUpdating}
                           >
-                            {!isUpdating ? (
-                              'Update Quote'
-                            ) : "Cancel"}
+                            {!isUpdating ? 'Update Quote' : 'Cancel'}
                           </button>
                         )}
                     </div>
@@ -1292,7 +1345,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                     )
                                                   }
                                                   disabled={!isUpdating}
-                                                  onWheel={(e) => e.currentTarget.blur()}
+                                                  onWheel={(e) =>
+                                                    e.currentTarget.blur()
+                                                  }
                                                 />
                                               </div>
                                               <div className="d-flex align-items-center input-group me-1">
@@ -1318,7 +1373,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                     )
                                                   }
                                                   disabled={!isUpdating}
-                                                  onWheel={(e) => e.currentTarget.blur()}
+                                                  onWheel={(e) =>
+                                                    e.currentTarget.blur()
+                                                  }
                                                 />
                                               </div>
                                               <div className="d-flex align-items-center input-group me-1">
@@ -1344,7 +1401,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                     )
                                                   }
                                                   disabled={!isUpdating}
-                                                  onWheel={(e) => e.currentTarget.blur()}
+                                                  onWheel={(e) =>
+                                                    e.currentTarget.blur()
+                                                  }
                                                 />
                                               </div>
                                               <select
@@ -1419,7 +1478,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                     )
                                                   }
                                                   disabled={!isUpdating}
-                                                  onWheel={(e) => e.currentTarget.blur()}
+                                                  onWheel={(e) =>
+                                                    e.currentTarget.blur()
+                                                  }
                                                 />
                                                 <select
                                                   className="input-group-text dropdown_small_screen"
@@ -1488,7 +1549,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                   )
                                                 }
                                                 disabled={!isUpdating}
-                                                onWheel={(e) => e.currentTarget.blur()}
+                                                onWheel={(e) =>
+                                                  e.currentTarget.blur()
+                                                }
                                               />
                                             </div>
                                           </div>
@@ -1583,8 +1646,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                     onChange={(e) => {
                                       setFormData((prev: any) => ({
                                         ...prev,
-                                        noOfPallets:
-                                          e.target.value,
+                                        noOfPallets: e.target.value,
                                       }));
                                     }}
                                     onWheel={(e) => e.currentTarget.blur()}
@@ -1605,7 +1667,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                     className="form-control rounded-2 mw_120px"
                                     min={1}
                                     step={1}
-                                    value={formData.BoxesPerPallet}
+                                    value={formData?.BoxesPerPallet}
                                     onKeyDown={(event) => {
                                       if (
                                         event.key == '.' ||
@@ -1617,8 +1679,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                     onChange={(e) => {
                                       setFormData((prev: any) => ({
                                         ...prev,
-                                        BoxesPerPallet:
-                                          e.target.value,
+                                        BoxesPerPallet: e.target.value,
                                       }));
                                     }}
                                     onWheel={(e) => e.currentTarget.blur()}
@@ -1639,7 +1700,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                     className="form-control rounded-2 mw_120px"
                                     min={1}
                                     step={1}
-                                    value={formData.TrackerPerPallet}
+                                    value={formData?.TrackerPerPallet}
                                     onKeyDown={(event) => {
                                       if (
                                         event.key == '.' ||
@@ -1651,8 +1712,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                     onChange={(e) => {
                                       setFormData((prev: any) => ({
                                         ...prev,
-                                        TrackerPerPallet:
-                                          e.target.value,
+                                        TrackerPerPallet: e.target.value,
                                       }));
                                     }}
                                     onWheel={(e) => e.currentTarget.blur()}
@@ -1673,7 +1733,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                     className="form-control rounded-2 mw_120px"
                                     min={1}
                                     step={1}
-                                    value={formData.TrackersRequired}
+                                    value={formData?.TrackersRequired}
                                     onKeyDown={(event) => {
                                       if (
                                         event.key == '.' ||
@@ -1685,8 +1745,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                     onChange={(e) => {
                                       setFormData((prev: any) => ({
                                         ...prev,
-                                        TrackersRequired:
-                                          e.target.value,
+                                        TrackersRequired: e.target.value,
                                       }));
                                     }}
                                     onWheel={(e) => e.currentTarget.blur()}
@@ -1696,7 +1755,14 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
                                 {/* Total Cost $ ={' '}  */}
                                 <div className="d-flex align-items-center input=group ">
-                                  <div>Total Cost $ = 000.00</div>
+                                  <div>
+                                    Total Cost $ ={' '}
+                                    {formData?.trackerCost
+                                      ? parseFloat(
+                                          formData?.trackerCost
+                                        ).toFixed(2)
+                                      : '0.00'}
+                                  </div>
                                 </div>
                               </div>
 
