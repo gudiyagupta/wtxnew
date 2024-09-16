@@ -86,7 +86,7 @@ const getRedirectionRoute = (type,id) => {
       case 'ORDER':
         return `/app/order-history/${id}`;
       default:
-        return '/app/notification';
+        return window.location.hred='/app/notifications';
     }
   };
 self.addEventListener('notificationclick', (event) => {
