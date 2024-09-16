@@ -212,34 +212,38 @@ export default function Id({ params }: Props) {
           },
         },
       });
-
+      const element=document?.getElementById('google-translate-script')
+      if(element){
+        console.log("script remove")
+        element.remove()
+      }
       if (data?.acceptRFQ?.success) {
         setLoading(false);
-        console.log("stage 1")
+      
         setPoIdData(data?.acceptRFQ?.data?.sellerPoId);
-        console.log("stage 2")
+     
         setShowRedirectButton(true);
-        console.log("stage 3")
+     
         setIsComponentVisible(true);
-        console.log("stage 4")
+        
         setCardMove(false);
-        console.log("stage 5")
+       
         setShowNFTCard(true);
-        console.log("stage 6")
+      
         setCountdown(5);
-        console.log("stage 7")
+       
         toast.success(data?.acceptRFQ?.message);
-        console.log("stage 8")
+       
         localStorage.setItem(
           'raise-rfq-details',
           JSON.stringify(data?.acceptRFQ?.data)
         );
-        console.log("stage 9")
+     
         
         refetchBankList();
-        console.log("stage 10")
+      
         setAcceptOpen(false);
-        console.log("stage 11")
+      
       } else {
         toast.error(data?.acceptRFQ?.message);
         setIsComponentVisible(false);

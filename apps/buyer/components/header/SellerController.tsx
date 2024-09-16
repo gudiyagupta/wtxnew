@@ -178,6 +178,10 @@ const SellerController = () => {
       'src',
       '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
     );
+    addScript.setAttribute(
+      'id',
+      'google-translate-script'
+    );
     document.body.appendChild(addScript);
 
     // @ts-ignore
