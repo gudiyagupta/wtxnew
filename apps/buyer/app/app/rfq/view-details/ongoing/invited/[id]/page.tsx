@@ -212,6 +212,14 @@ export default function Id({ params }: Props) {
           },
         },
       });
+      // @ts-ignore
+      if (window.google && window.google.translate) {
+        // Remove the google.translate object
+          // @ts-ignore
+        delete window.google.translate;
+      
+        console.log('Google Translate object removed from window.google');
+      }
       const element=document?.getElementById('google-translate-script')
       if(element){
         console.log("script remove")
