@@ -338,6 +338,41 @@ export default function Id({ params }: Props) {
               >
                 Accept
               </button>
+              {/* <button
+                className="btn-relative me-2 bg-accept mt-2"
+                disabled={transferLoader}
+                onClick={() => {
+                  setIsComponentVisible(true);
+                 setTranferLoader(true);
+                 setTimeout(() => {
+                  setLoading(false);
+      
+                  // setPoIdData(data?.acceptRFQ?.data?.sellerPoId);
+               
+                  setShowRedirectButton(true);
+               
+                  setIsComponentVisible(true);
+                  
+                  setCardMove(false);
+                 
+                  setShowNFTCard(true);
+                
+                  setCountdown(5);
+                 
+                  
+                 
+                 
+               
+                  
+                  refetchBankList();
+                
+                  setAcceptOpen(false);
+                 }, 3000);
+                
+                }}
+              >
+                Click Modal
+              </button> */}
               <button
                 className="btn-relative me-2 bg-reject mt-2"
                 onClick={() => setOpen(true)}
