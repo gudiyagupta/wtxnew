@@ -37,11 +37,22 @@ import { useMutation, useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import toast from 'react-hot-toast';
 import Stepper from 'apps/buyer/components/stepper/stepper';
+import { socket } from '../../../../../utils/socket';
+import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 const TrackOrder = () => {
   Chart.register(CategoryScale);
   const router = useRouter();
   const [latitude, setlatitude] = useState(0);
+  const [loading, setloading] = useState<boolean>(false);
+  const [trackData, settrackData] = useState<any>([]);
+  const [trackDataId, setTrackDataId] = useState('AllSummary');
+  const [trackerId, setTackerId] = useState<any>({
+    label: 'All Summary',
+    value: 'AllSummary',
+  });
+
   const [longitude, setlongitude] = useState(0);
+  const [tokenData, setTokenData] = useState<any>(null);
   const { id } = useParams();
   const [MaxTemp, setMaxTemp] = useState('');
   const [MinTemp, setMinTemp] = useState('');
@@ -49,13 +60,91 @@ const TrackOrder = () => {
   const [isloading, setisloading] = useState<boolean>(false);
   Chart.register(CategoryScale);
   const [setAlert] = useMutation(SET_TEMPERATURE_ALERT);
-  const { data: trackData, loading } = useQuery(GET_BUYER_TRACK_ORDER, {
-    variables: {
-      orderId: id,
-    },
-  });
-  const TrackOrderDetail = trackData?.getOrderTracking?.data;
-  const LiveTempData = trackData?.getOrderTracking?.data?.liveTemperature;
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const token = window.localStorage.getItem('accessToken');
+      setTokenData(token);
+    }
+  }, []);
+  useSocketHook();
+  console.log('socket', socket);
+  useEffect(() => {
+    if (socket) {
+      socket.on('successfullySubscribe', (data) => {
+        console.log('Subscription successful:', data);
+      });
+      socket.on('liveTrackerData', (data) => {
+        console.log('Live Tracker Data:', data);
+      });
+
+      socket.emit('getTrackerData', { trackerId: '727582727' });
+      // return () => {
+      //   // @ts-ignore
+      //   socket.off('successfullySubscribe');
+      //   // @ts-ignore
+      //   socket.off('liveTrackerData');
+      // };
+    }
+  }, [socket, trackDataId]);
+  const getDataByOrderId = async () => {
+    setloading(true);
+    try {
+      const response = await fetch(
+        `${process?.env?.NEXT_PUBLIC_SOCKET_URL}/getCommonTracking/${id}`,
+        {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${tokenData}`,
+          },
+        }
+      );
+
+      const result = await response.json();
+      if (result) {
+        console.log('result from Order Id', result);
+        setloading(false);
+        settrackData(result?.data);
+      }
+    } catch (error) {
+      console.error('Error:', error);
+    }
+  };
+  const getDataByTrackerID = async () => {
+    setloading(true);
+    try {
+      const response = await fetch(
+        `${process?.env?.NEXT_PUBLIC_SOCKET_URL}/getTracker/${trackDataId}`,
+        {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${tokenData}`,
+          },
+        }
+      );
+
+      const result = await response.json();
+      if (result) {
+        console.log('result from TrackerId', result);
+        setloading(false);
+        settrackData(result?.data);
+      }
+    } catch (error) {
+      console.error('Error:', error);
+    }
+  };
+  console.log('trackerID', trackerId);
+  useEffect(() => {
+    if (trackDataId === 'AllSummary') {
+      getDataByOrderId();
+    } else {
+      getDataByTrackerID();
+    }
+  }, [trackDataId, tokenData]);
+  const TrackOrderDetail = trackData;
+  console.log('trackerorderdetail', TrackOrderDetail);
+  const LiveTempData = trackData?.liveTemperature;
   const data = {
     labels:
       TrackOrderDetail?.liveTemperature?.length > 0
@@ -228,6 +317,12 @@ const TrackOrder = () => {
       setisloading(false);
     }
   };
+
+  const handleTrackerChange = (selectedOption: any) => {
+    setTackerId(selectedOption); // Set the selected option
+    setTrackDataId(selectedOption?.value);
+    // console.log('Selected Tracker ID: ', selectedOption?.value);
+  };
   return (
     <Spinner show={loading || !isLoaded}>
       <div className="container mt-4 mb-4 track-order-detail bg-white">
@@ -274,7 +369,42 @@ const TrackOrder = () => {
                 <div className="ps-3 mt-4 mb-4">
                   <div className="row">
                     <div className="col-7">
+                      {/* <select
+                      className="track-select "
+                        placeholder="Tracker(Summary)"
+                        value={trackerId}
+                        onChange={(e) => {
+                          setTackerId(e.target.value);
+                        }}
+                      >
+                        <option value="AllSummary" selected>
+                          All Summary 
+                        </option>
+                        <option value="727582727">
+                          {' '}
+                          <div className="d-flex gap-3">
+                            <div>Pallet 1 Tracker <span className="tracker-yellow-dots"></span></div>
+                            <div className="tracker-yellow-dots"></div>
+                          </div>
+                        </option>
+                        <option value="727582728">
+                          {' '}
+                          <div className="d-flex gap-3">
+                            <div>Pallet 2 Tracker</div>
+                            <div className="tracker-yellow-dots"></div>
+                          </div>
+                        </option>
+                        <option value="7275827277">
+                          {' '}
+                          <div className="d-flex gap-3">
+                            <div>Pallet 3 Tracker</div>
+                            <div className="tracker-yellow-dots"></div>
+                          </div>
+                        </option>
+                      </select> */}
                       <Select
+                        value={trackerId} // Controlled value
+                        onChange={handleTrackerChange} // Update state on selection change
                         theme={selectColor}
                         styles={{
                           control: (base) => ({
@@ -284,7 +414,7 @@ const TrackOrder = () => {
                         }}
                         placeholder="Tracker(Summary)"
                         options={[
-                          { label: 'All Summary', value: 'All Summary' },
+                          { label: 'All Summary', value: 'AllSummary' },
                           {
                             label: (
                               <div className="d-flex gap-3">
@@ -292,7 +422,7 @@ const TrackOrder = () => {
                                 <div className="tracker-yellow-dots"></div>
                               </div>
                             ),
-                            value: 'Pallet 1 Tracker',
+                            value: '727582727',
                           },
                           {
                             label: (
@@ -301,7 +431,7 @@ const TrackOrder = () => {
                                 <div className="tracker-green-dots"></div>
                               </div>
                             ),
-                            value: 'Pallet 2 Tracker',
+                            value: '72758272457',
                           },
                           {
                             label: (
@@ -310,12 +440,9 @@ const TrackOrder = () => {
                                 <div className="tracker-yellow-dots"></div>
                               </div>
                             ),
-                            value: 'Pallet 3 Tracker',
+                            value: '7275827276',
                           },
                         ]}
-
-                        // defaultValue={{ label: orderDetails?.orderStatus, value: orderDetails?.orderStatus }}
-                        // onChange={(e) => updateOrderStatus(e?.value!)}
                       />
                     </div>
                     <div className="col-1">
