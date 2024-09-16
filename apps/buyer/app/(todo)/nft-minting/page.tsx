@@ -52,7 +52,8 @@ const MovingCard = (props: any) => {
           const newCountdown = prevCountdown - 1;
           if (newCountdown <= 0) {
             clearInterval(timer);
-            router.push('/app/rfq/raise-rfq');
+            window.location.href='/app/rfq/raise-rfq'
+            // router.push('/app/rfq/raise-rfq');
           }
           return Math.max(newCountdown, 0);
         });

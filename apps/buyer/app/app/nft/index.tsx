@@ -345,7 +345,7 @@ const NftList = () => {
                             return (
                               <tr
                                 key={product?.id}
-                                /* onClick={() => router.push(`/app/product/${product?.id}`)} */ className="cursor-pointer"
+                                /* onClick={() => routerr.push(`/app/product/${product?.id}`)} */ className="cursor-pointer"
                               >
                                 <td style={{ width: '50%' }}>
                                   {product?.orderNumber}
@@ -356,6 +356,7 @@ const NftList = () => {
                                 <td
                                   className="link_button"
                                   onClick={() =>
+                                    
                                     router.push('/show/view-order')
                                   }
                                 >

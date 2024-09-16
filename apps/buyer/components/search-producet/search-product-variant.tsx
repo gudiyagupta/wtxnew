@@ -39,7 +39,7 @@ const SearchProduct = () => {
   //     setSearch(SearchData);
   //   }
   // }, []);
-  console.log("search",search)
+  console.log('search', search);
   const onClickOutsideHandler = useCallback(
     (event: any) => {
       if (searchDrop && !inputRef?.current?.contains(event.target)) {
@@ -51,7 +51,6 @@ const SearchProduct = () => {
   );
 
   const handleGotoProduct = (productId: string) => {
-    router.push(`/product/${productId}`);
     setSearchDrop(false);
     // window.location.href = `/product/${productId}`
   };
@@ -102,7 +101,11 @@ const SearchProduct = () => {
           ref={inputRef}
           onKeyPress={(e: any) => {
             if (e.key === 'Enter') {
-              search.length && router.push(`/search-page/${search}`);
+              if (search.length) {
+                window.location.href = `/search-page/${search}`;
+              }
+               // GTI
+              // search.length && routerr.push(`/search-page/${search}`);
             }
           }}
           onChange={changeHandler}
@@ -111,7 +114,13 @@ const SearchProduct = () => {
         />
         <div
           className="search_icon cursor-pointer"
-          onClick={() => search.length && router.push(`/search-page/${search}`)}
+          onClick={() => {
+            if (search.length) {
+              window.location.href = `/search-page/${search}`;
+            }
+          }}
+          // GTI
+          // search.length && routerr.push(`/search-page/${search}`);
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"

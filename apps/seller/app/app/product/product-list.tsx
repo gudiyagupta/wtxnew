@@ -195,14 +195,18 @@ const ProductList = () => {
                               key={product?.id}
                               className="cursor-pointer"
                               onClick={() =>
-                                router.push(`/app/product/edit/${product?.id}`)
+                                window.location.href=`/app/product/edit/${product?.id}`
+                                // GTI
+                                // routerr.push(`/app/product/edit/${product?.id}`)
                               }
                             >
                               <td
                                 onClick={(e) => {
                                   e.preventDefault();
                                   e.stopPropagation();
-                                  router.push(`/app/product/${product?.id}`);
+                                  window.location.href=`/app/product/${product?.id}`
+                                  // GTI
+                                  // routerr.push(`/app/product/${product?.id}`);
                                 }}
                               >
                                 <img
@@ -225,7 +229,9 @@ const ProductList = () => {
                                 onClick={(e) => {
                                   e.preventDefault();
                                   e.stopPropagation();
-                                  router.push(`/app/product/${product?.id}`);
+                                  window.location.href=`/app/product/${product?.id}`
+                                  // GTI
+                                  // routerr.push(`/app/product/${product?.id}`);
                                 }}
                               >
                                 {product?.productName

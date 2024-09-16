@@ -144,7 +144,9 @@ const VerifyShipmentDetails = (props: any) => {
       if (data?.makeTransfer?.success) {
 
         dispatch({type:SET_PPD_PAYMENT_ID,payload: data?.makeTransfer?.paymentId})
-          router.push('/app/payment-confirmation');
+        window.location.href='/app/payment-confirmation'
+        // GTI
+          // routerr.push('/app/payment-confirmation');
         
 
       } else {

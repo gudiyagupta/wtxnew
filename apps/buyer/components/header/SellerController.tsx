@@ -195,7 +195,7 @@ const SellerController = () => {
 
     return () => {
       // Remove the script element from the DOM
-      document.body.removeChild(addScript);
+      // document.body.removeChild(addScript);
 
       // Clear the timeout
       clearTimeout(hideTranslateWidget);

@@ -145,7 +145,9 @@ const VerifyShipmentDetails = (props: any) => {
           type: SET_PAYMENT_ID,
           payload: data?.makeTransfer?.paymentId,
         });
-        router.push('/app/payment-confirmation');
+        window.location.href=`/app/payment-confirmation`
+        // GTI
+        // routerr.push('/app/payment-confirmation');
       } else {
         toast.error(data?.makeTransfer?.message);
       }

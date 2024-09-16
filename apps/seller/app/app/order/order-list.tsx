@@ -270,14 +270,23 @@ function OrderList() {
                       currentItems!.map((order: Orders) => (
                         <tr
                           key={order.code}
-                          onClick={() => router.push(`/app/order/${order?.id}`)}
+                          onClick={() =>{
+                            window.location.href=`/app/order/${order?.id}`
+                          } 
+                          // GTI
+                          // routerr.push(`/app/order/${order?.id}`)
+                        }
                           style={{ cursor: 'pointer' }}
                         >
                           {/* Order Number */}
                           <td
                             className="text-reset"
                             onClick={() =>
-                              router.push(`/app/order/${order?.id}`)
+                            {
+window.location.href=`/app/order/${order?.id}`
+// GTI
+                              // routerr.push(`/app/order/${order?.id}`)
+                            }
                             }
                           >
                             {order.id}
@@ -319,7 +328,9 @@ function OrderList() {
                             <i
                               className="bi bi-eye btn bg-light text-dark"
                               onClick={() =>
-                                router.push(`/app/order/${order?.id}`)
+                                window.location.href=`/app/order/${order?.id}`
+                                // GTI
+                                // routerr.push(`/app/order/${order?.id}`)
                               }
                             ></i>
                           </td>
