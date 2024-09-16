@@ -53,14 +53,13 @@ const MovingCard = (props: any) => {
           if (newCountdown <= 0) {
             clearInterval(timer);
             window.location.href='/app/rfq/raise-rfq'
-            // router.push('/app/rfq/raise-rfq');
           }
-          return Math.max(newCountdown, 0);
+          return Math?.max(newCountdown, 0);
         });
       }, 1000);
       return () => clearInterval(timer); // Cleanup the interval on component unmount
     }
-  }, [countdown, setCountdown, router]);
+  }, [countdown, setCountdown]);
 
 
   return (
