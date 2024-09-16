@@ -212,7 +212,11 @@ export default function Id({ params }: Props) {
           },
         },
       });
-
+      const element=document?.getElementById('google-translate-script')
+      if(element){
+        console.log("script remove")
+        element.remove()
+      }
       if (data?.acceptRFQ?.success) {
         setLoading(false);
       
