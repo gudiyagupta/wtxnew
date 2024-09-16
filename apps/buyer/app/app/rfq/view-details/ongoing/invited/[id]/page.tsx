@@ -220,10 +220,12 @@ export default function Id({ params }: Props) {
       
         console.log('Google Translate object removed from window.google');
       }
-      const element=document?.getElementById('google-translate-script')
-      if(element){
-        console.log("script remove")
-        element.remove()
+      const element = document?.getElementById('google-translate-script');
+      const selectElement = document?.getElementById('google_translate_element');
+      if (element && selectElement) {
+        console.log('script remove from nft card');
+        element.remove();
+        selectElement?.remove()
       }
       if (data?.acceptRFQ?.success) {
         setLoading(false);
@@ -248,7 +250,7 @@ export default function Id({ params }: Props) {
         );
      
         
-        refetchBankList();
+        // refetchBankList();
       
         setAcceptOpen(false);
       
