@@ -405,11 +405,11 @@ const RfqOpenSendQuote = (props: any) => {
     if (rfqDetails?.integrityTracker === true) {
       // if integrityTracker is true -> compulsory
       if (
-        !values.noOfPallets ||
-        !values.BoxesPerPallet ||
-        !values.TrackerPerPallet ||
-        !values.TrackersRequired ||
-        !formData.trackerCost
+        !values?.noOfPallets ||
+        !values?.BoxesPerPallet ||
+        !values?.TrackerPerPallet ||
+        !values?.TrackersRequired ||
+        !formData?.trackerCost
       ) {
         setTrackerDetailsError('Tracker Details are required');
         return false;
@@ -418,17 +418,17 @@ const RfqOpenSendQuote = (props: any) => {
       // if integrityTracker is false -> fields are optional 
       // but if seller still fills any data, all data will be compulsory
       const filledAny =
-        values.noOfPallets ||
-        values.BoxesPerPallet ||
-        values.TrackerPerPallet ||
-        values.TrackersRequired ||
-        formData.trackerCost;
+        values?.noOfPallets ||
+        values?.BoxesPerPallet ||
+        values?.TrackerPerPallet ||
+        values?.TrackersRequired ||
+        formData?.trackerCost;
       const filledAll =
-        values.noOfPallets &&
-        values.BoxesPerPallet &&
-        values.TrackerPerPallet &&
-        values.TrackersRequired &&
-        formData.trackerCost;
+        values?.noOfPallets &&
+        values?.BoxesPerPallet &&
+        values?.TrackerPerPallet &&
+        values?.TrackersRequired &&
+        formData?.trackerCost;
 
       if (filledAny && !filledAll) {
         setTrackerDetailsError(
