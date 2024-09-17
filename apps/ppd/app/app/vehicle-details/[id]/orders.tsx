@@ -101,7 +101,13 @@ const Orders = () => {
                 data={item}
                 key={index}
                 type="orders"
-                onView={() => router.push(`/app/rfq-details/applied-${item?.id}`)}
+                onView={() => 
+                {
+                 window.location.href=`/app/rfq-details/applied-${item?.id}`
+                //  GTI
+                  // routerr.push(`/app/rfq-details/applied-${item?.id}`)}
+                }
+                }
               />
             ))}
           </Spinner>

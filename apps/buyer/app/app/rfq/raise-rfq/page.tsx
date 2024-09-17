@@ -114,7 +114,12 @@ const RaiseRFQ = (props: any) => {
           <div className="d-flex justify-content-center mt-5">
             <div
               className="raise-container me-2 me-sm-9 cursor-pointer"
-              onClick={() => router.push('/app/rfq/raise-rfq-ppd')}
+              onClick={() => {
+                window.location.href='/app/rfq/raise-rfq-ppd'
+                // GTI
+                // routerr.push('/app/rfq/raise-rfq-ppd')
+              }
+               }
             >
               <p className="font-size-16 color-black text-center fw-bold">
                 Packers, Processors & Distributors
@@ -123,9 +128,11 @@ const RaiseRFQ = (props: any) => {
             <div
               className="raise-container cursor-pointer"
               onClick={() =>
-                router.push(
-                  `/app/rfq/raise-rfq-shipment/${productData?.sellerPoId}`
-                )
+                window.location.href=  `/app/rfq/raise-rfq-shipment/${productData?.sellerPoId}`
+                // GTI
+                // routerr.push(
+                //   `/app/rfq/raise-rfq-shipment/${productData?.sellerPoId}`
+                // )
               }
             >
               <p className="font-size-16 color-black text-center fw-bold">

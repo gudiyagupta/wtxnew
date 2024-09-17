@@ -66,7 +66,9 @@ const DriverList = (props: any) => {
                 type="drivers_list"
                 key={index}
                 onView={() => {
-                  router.push(`/app/driver-details/${item?.id}`);
+                  window.location.href=`/app/driver-details/${item?.id}`
+                  // GTI
+                  // routerr.push(`/app/driver-details/${item?.id}`);
                 }}
               />
             ))}

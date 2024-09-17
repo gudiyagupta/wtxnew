@@ -27,7 +27,7 @@ const MovingCard = (props: any) => {
     const y = (1 + Math.sin(t / 900)) * -50;
     const x = (1 + Math.sin(t / 800)) * -50;
 
-    if (ref) {
+    if (ref && ref?.current?.style) {
       ref.current.style.transform = `translateY(${y}px) translateX(${x}px)`;
     }
     // if (isCardMove) {
@@ -52,15 +52,14 @@ const MovingCard = (props: any) => {
           const newCountdown = prevCountdown - 1;
           if (newCountdown <= 0) {
             clearInterval(timer);
-            router.push('/app/rfq/raise-rfq');
+            window.location.href='/app/rfq/raise-rfq'
           }
-          return Math.max(newCountdown, 0);
+          return Math?.max(newCountdown, 0);
         });
       }, 1000);
       return () => clearInterval(timer); // Cleanup the interval on component unmount
     }
-  }, [countdown, setCountdown, router]);
-
+  }, [countdown, setCountdown]);
 
   return (
     <div className="modal-wrapper">

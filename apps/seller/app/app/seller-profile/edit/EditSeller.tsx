@@ -130,7 +130,9 @@ const CreateSeller = () => {
                 }
             })
             toast.success("Seller profile updated successfully.")
-            router.push("/app/seller-profile")
+            window.location.href="/app/seller-profile"
+            // GTI
+            // routerr.push("/app/seller-profile")
             // window.location.href = "/app/seller-profile"
         } catch (err) {
             toast.error("Failed to update seller profile.")
