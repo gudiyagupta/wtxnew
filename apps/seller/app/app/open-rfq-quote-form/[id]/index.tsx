@@ -55,6 +55,7 @@ const RfqOpenSendQuote = (props: any) => {
   const [states, setStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
 
+  console.log(rfqDetails);
   // const [location, setLocation] = useState({
   //   address1: '',
   //   address2: '',
@@ -143,13 +144,13 @@ const RfqOpenSendQuote = (props: any) => {
         },
       },
     });
-    if(data.getTotalCost.success){
+    if (data?.getTotalCost?.success) {
       setFormData((prev: any) => ({
         ...prev,
         trackerCost: data?.getTotalCost?.data?.totalTrackerCost,
       }));
-    }else{
-      toast.error(data?.getTotalCost?.message)
+    } else {
+      toast.error(data?.getTotalCost?.message);
     }
   };
 
@@ -409,9 +410,50 @@ const RfqOpenSendQuote = (props: any) => {
     }
   }, [productListData]);
 
+  // function to validate tracker requirements data
+  const validateTrackerData = (values: any) => {
+    if (rfqDetails?.integrityTracker === true) {
+      // if integrityTracker is true -> compulsory
+      if (
+        !values.noOfPallets ||
+        !values.BoxesPerPallet ||
+        !values.TrackerPerPallet ||
+        !values.TrackersRequired ||
+        !formData.trackerCost
+      ) {
+        setTrackerDetailsError('Tracker Details are required');
+        return false;
+      }
+    } else if (rfqDetails?.integrityTracker === false) {
+      // if integrityTracker is false -> fields are optional 
+      // but if seller still fills any data, all data will be compulsory
+      const filledAny =
+        values.noOfPallets ||
+        values.BoxesPerPallet ||
+        values.TrackerPerPallet ||
+        values.TrackersRequired ||
+        formData.trackerCost;
+      const filledAll =
+        values.noOfPallets &&
+        values.BoxesPerPallet &&
+        values.TrackerPerPallet &&
+        values.TrackersRequired &&
+        formData.trackerCost;
+
+      if (filledAny && !filledAll) {
+        setTrackerDetailsError(
+          'Tracker Details are optional for this quote but if any tracker detail is provided, all fields must be filled'
+        );
+        return false;
+      }
+    }
+    return true;
+  };
+
   // function to handle submit open RFQ form
   const onSubmit = async (values: any) => {
-
+    setTrackerDetailsError('');
+    setError('');
     // check for package data
     for (const pkg of packages) {
       if (
@@ -428,17 +470,11 @@ const RfqOpenSendQuote = (props: any) => {
       }
     }
 
-    // check for tracker data
-    if (
-      !values.noOfPallets ||
-      !values.BoxesPerPallet ||
-      !values.TrackerPerPallet ||
-      !values.TrackersRequired ||
-      !values.trackerCost
-    ) {
-      setTrackerDetailsError('Tracker Details are required');
-      return;
-    }
+    // check for tracker data validation
+    const  validateTracker  = validateTrackerData(values)
+    if(validateTracker === false){
+      return
+    }  
 
     setLoading(true);
     const toastId = toast.loading('Loading...');
@@ -473,14 +509,27 @@ const RfqOpenSendQuote = (props: any) => {
         furtherNegotiationPossible:
           values.furtherNegotiationPossible === 'Yes' ? true : false,
         packageDimensions: newPackageDimensions,
-        trackerData: {
-          pallets: parseFloat(formData?.noOfPallets),
-          boxesPerPallet: parseFloat(formData?.BoxesPerPallet),
-          trackerPerPallet: parseFloat(formData?.TrackerPerPallet),
-          trackerRequired: parseFloat(formData?.TrackersRequired),
-          trackerCost: parseFloat(formData?.trackerCost),
-        },
       };
+
+      // check if integrityTracker is true or any tracker data is provided
+      const filledAnyTrackerData =
+        values?.noOfPallets ||
+        values?.BoxesPerPallet ||
+        values?.TrackerPerPallet ||
+        values?.TrackersRequired ||
+        formData?.trackerCost;
+
+      if (rfqDetails?.integrityTracker === true || filledAnyTrackerData) {
+        input.trackerData = {
+          pallets: parseFloat(values?.noOfPallets),
+          boxesPerPallet: parseFloat(values?.BoxesPerPallet),
+          trackerPerPallet: parseFloat(values?.TrackerPerPallet),
+          trackerRequired: parseFloat(values?.TrackersRequired),
+          trackerCost: parseFloat(formData?.trackerCost),
+        };
+      }
+
+      // api calling - send open RFQ quote
       const { data } = await sendForm({
         variables: {
           rfqId: id,
