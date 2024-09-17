@@ -30,7 +30,6 @@ interface TrackOrderDetail {
 
 import { CategoryScale } from 'chart.js';
 import {
-  GET_BUYER_TRACK_ORDER,
   SET_TEMPERATURE_ALERT,
 } from 'apps/buyer/graphql/queries';
 import { useMutation, useQuery } from '@apollo/client';
@@ -43,6 +42,7 @@ const TrackOrder = () => {
   Chart.register(CategoryScale);
   const router = useRouter();
   const [latitude, setlatitude] = useState(0);
+  const [trackerList, setTrackerList] = useState<any>([]);
   const [loading, setloading] = useState<boolean>(false);
   const [trackData, settrackData] = useState<any>([]);
   const [trackDataId, setTrackDataId] = useState('AllSummary');
@@ -50,9 +50,7 @@ const TrackOrder = () => {
     label: 'All Summary',
     value: 'AllSummary',
   });
-
   const [longitude, setlongitude] = useState(0);
-  const [tokenData, setTokenData] = useState<any>(null);
   const { id } = useParams();
   const [MaxTemp, setMaxTemp] = useState('');
   const [MinTemp, setMinTemp] = useState('');
@@ -60,12 +58,7 @@ const TrackOrder = () => {
   const [isloading, setisloading] = useState<boolean>(false);
   Chart.register(CategoryScale);
   const [setAlert] = useMutation(SET_TEMPERATURE_ALERT);
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const token = window.localStorage.getItem('accessToken');
-      setTokenData(token);
-    }
-  }, []);
+  const token = window.localStorage.getItem('accessToken');
   useSocketHook();
   console.log('socket', socket);
   useEffect(() => {
@@ -86,6 +79,31 @@ const TrackOrder = () => {
       // };
     }
   }, [socket, trackDataId]);
+  const getTrackerList = async () => {
+    setloading(true);
+    try {
+      const response = await fetch(
+        `${process?.env?.NEXT_PUBLIC_SOCKET_URL}/getOrderTracker/${id}`,
+        {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const result = await response.json();
+      if (result) {
+        console.log('trackerList', result);
+        setloading(false);
+        setTrackerList(result?.data);
+      }
+    } catch (error) {
+      setloading(false);
+      console.error('Error:', error);
+    }
+  };
   const getDataByOrderId = async () => {
     setloading(true);
     try {
@@ -95,7 +113,7 @@ const TrackOrder = () => {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${tokenData}`,
+            Authorization: `Bearer ${token}`,
           },
         }
       );
@@ -107,6 +125,7 @@ const TrackOrder = () => {
         settrackData(result?.data);
       }
     } catch (error) {
+      setloading(false);
       console.error('Error:', error);
     }
   };
@@ -119,7 +138,7 @@ const TrackOrder = () => {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${tokenData}`,
+            Authorization: `Bearer ${token}`,
           },
         }
       );
@@ -131,6 +150,7 @@ const TrackOrder = () => {
         settrackData(result?.data);
       }
     } catch (error) {
+      setloading(false);
       console.error('Error:', error);
     }
   };
@@ -141,7 +161,7 @@ const TrackOrder = () => {
     } else {
       getDataByTrackerID();
     }
-  }, [trackDataId, tokenData]);
+  }, [trackDataId, token]);
   const TrackOrderDetail = trackData;
   console.log('trackerorderdetail', TrackOrderDetail);
   const LiveTempData = trackData?.liveTemperature;
@@ -266,6 +286,9 @@ const TrackOrder = () => {
     return moment(timestamp)?.startOf('minute')?.toISOString();
   };
 
+  useEffect(() => {
+    getTrackerList();
+  }, [token]);
   // Filter out records with duplicate timestamps based on minute precision
   const uniqueRecords: TemperatureRecord[] = TrackOrderDetail?.liveTemperature
     ? TrackOrderDetail?.liveTemperature?.reduce(
@@ -323,6 +346,7 @@ const TrackOrder = () => {
     setTrackDataId(selectedOption?.value);
     // console.log('Selected Tracker ID: ', selectedOption?.value);
   };
+  console.log('trackerList', trackerList);
   return (
     <Spinner show={loading || !isLoaded}>
       <div className="container mt-4 mb-4 track-order-detail bg-white">
@@ -414,34 +438,23 @@ const TrackOrder = () => {
                         }}
                         placeholder="Tracker(Summary)"
                         options={[
-                          { label: 'All Summary', value: 'AllSummary' },
-                          {
-                            label: (
-                              <div className="d-flex gap-3">
-                                <div>Pallet 1 Tracker</div>
-                                <div className="tracker-yellow-dots"></div>
-                              </div>
-                            ),
-                            value: '727582727',
-                          },
-                          {
-                            label: (
-                              <div className="d-flex gap-3">
-                                <div>Pallet 2 Tracker</div>
-                                <div className="tracker-green-dots"></div>
-                              </div>
-                            ),
-                            value: '72758272457',
-                          },
-                          {
-                            label: (
-                              <div className="d-flex gap-3">
-                                <div>Pallet 3 Tracker</div>
-                                <div className="tracker-yellow-dots"></div>
-                              </div>
-                            ),
-                            value: '7275827276',
-                          },
+                          { label: 'All Summary', value: 'AllSummary' }, // Static option
+                          // Dynamic mapping of trackerList
+                          ...(trackerList?.length > 0
+                            ? trackerList.map((item: any) => ({
+                                label: (
+                                  <div className="d-flex gap-3">
+                                    <div>{item.name}</div>{' '}
+                                    {/* Assuming 'name' is the tracker name */}
+                                    <div
+                                      className={`tracker-${item.color}-dots`}
+                                    ></div>{' '}
+                                    {/* Assuming 'color' represents dot color */}
+                                  </div>
+                                ),
+                                value: item.trackerId, // Assuming 'trackerId' is the unique value
+                              }))
+                            : []),
                         ]}
                       />
                     </div>
