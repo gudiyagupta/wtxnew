@@ -239,7 +239,7 @@ export default function Id({ params }: Props) {
         setShowNFTCard(true);
         setTimeout(() => {
           window.location.href = '/app/rfq/raise-rfq';
-        }, 5000);
+        }, 6000);
         // setCountdown(5);
 
         toast.success(data?.acceptRFQ?.message);
