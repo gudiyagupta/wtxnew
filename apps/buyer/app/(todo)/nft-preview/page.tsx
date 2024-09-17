@@ -176,7 +176,9 @@ const NftCardPreview = (props: any) => {
                         order?.orderStatus === 'PAYMENT_FAILED'
                       }
                       onClick={() => {
-                        router.push(`/app/orders/track-order/${order?.id}`);
+                        window.location.href=`/app/orders/track-order/${order?.id}`
+                        // GTI
+                        // routerr.push(`/app/orders/track-order/${order?.id}`);
                       }}
                     >
                       View Live Location
@@ -200,7 +202,10 @@ const NftCardPreview = (props: any) => {
                         order?.orderStatus === 'PAYMENT_FAILED'
                         }
                         onClick={() => {
-                          router.push(`/app/orders/track-order/${order?.id}`);
+                          window.location.href=`/app/orders/track-order/${order?.id}`
+                          // GTI
+                          // routerr.push(`/app/orders/track-order/${order?.id}`);
+                         
                         }}
                       >
                         View Integrity Tracker record

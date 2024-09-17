@@ -334,7 +334,9 @@ const page = (props: any) => {
                   <button
                     className="btn-filled width-140px ms-1"
                     onClick={() => {
-                      router.push(`/app/track-order?id=${apiData?.id}`);
+                      window.location.href=`/app/track-order?id=${apiData?.id}`
+                      // GTI
+                      // routerr.push(`/app/track-order?id=${apiData?.id}`);
                     }}
                   >
                     Track Order

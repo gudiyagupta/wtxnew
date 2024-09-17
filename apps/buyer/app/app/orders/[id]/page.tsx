@@ -128,7 +128,9 @@ export default function Id({ params }: Props) {
                     <button
                       className="btn-filled width-140px ms-1"
                       onClick={() => {
-                        router.push(`/app/orders/track-order/${orderId}`);
+                        window.location.href=`/app/orders/track-order/${orderId}`
+                        // GTI
+                        // routerr.push(`/app/orders/track-order/${orderId}`);
                       }}
                     >
                       Track Order

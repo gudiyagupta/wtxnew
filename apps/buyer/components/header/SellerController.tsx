@@ -178,6 +178,10 @@ const SellerController = () => {
       'src',
       '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
     );
+    addScript.setAttribute(
+      'id',
+      'google-translate-script'
+    );
     document.body.appendChild(addScript);
 
     // @ts-ignore
@@ -195,7 +199,7 @@ const SellerController = () => {
 
     return () => {
       // Remove the script element from the DOM
-      document.body.removeChild(addScript);
+      // document.body.removeChild(addScript);
 
       // Clear the timeout
       clearTimeout(hideTranslateWidget);

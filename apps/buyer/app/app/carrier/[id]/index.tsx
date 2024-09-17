@@ -89,7 +89,9 @@ const Carrier = () => {
         setLoading(false);
         dispatch({ type:SET_CARRIER_DATA, payload: FInalResult });
         toast.success('Shipment Created Successfully!');
-        router.push(`/app/verify-details/${id}`);
+        window.location.href=`/app/verify-details/${id}`
+        // GTI
+        // routerr.push(`/app/verify-details/${id}`);
       }
     } catch (error) {
       console.log('error', error);
@@ -105,7 +107,9 @@ const Carrier = () => {
           <div className="d-flex justify-content-between align-items-center mb-5">
             <div
               className="d-flex align-items-center cursor-pointer back-arrow-container mb-1 mt-1"
-              onClick={() => router.push(`/app/rfq/raise-rfq-shipment/${id}`)}
+              onClick={() => 
+             
+                router.push(`/app/rfq/raise-rfq-shipment/${id}`)}
             >
               <i
                 className="fa fa-angle-left back-arrow"

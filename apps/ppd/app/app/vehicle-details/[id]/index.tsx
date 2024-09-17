@@ -282,7 +282,11 @@ const VehicleDetails = (props: any) => {
                           status={item?.status}
                           cancel={true}
                           onView={() =>
-                            router.push(`/app/rfq-details/applied/${item.id}`)
+                          {
+window.location.href=`/app/rfq-details/applied/${item.id}`
+// GTI
+                            // routerr.push(`/app/rfq-details/applied/${item.id}`)
+                          }
                           }
                           vehicleId={id}
                           isCurrent={item?.isCurrent}

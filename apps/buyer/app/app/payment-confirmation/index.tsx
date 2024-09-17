@@ -17,7 +17,7 @@ const Carrier = () => {
   useEffect(() => {
     handleAddLogistic(
       CarrierData?.[1]?.order_id,
-      CarrierData?.[1]?.DeliveryDate,
+      BuyerShipmentData?.pickupAddress?.ship_date,
       CarrierData?.[0]?.shipment?.shipments?.[0],
       CarrierData?.[0].rates?.[0],
       PaymentId,
