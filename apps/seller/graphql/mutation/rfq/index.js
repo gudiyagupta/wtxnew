@@ -1,5 +1,6 @@
 import { gql } from '@apollo/client';
 
+// send quote - open RFQ
 export const OPEN_RFQ_SEND_QUOTE_FORM = gql`
   mutation InsertOpenRFQQuote($rfqId: ID!,$sellerId: ID!, $input: RFQInput!) {
     insertOpenRFQQuote(rfqId: $rfqId,sellerId: $sellerId, input: $input) {
@@ -9,6 +10,7 @@ export const OPEN_RFQ_SEND_QUOTE_FORM = gql`
   }
 `;
 
+// send quote - invited RFQ
 export const INVITED_RFQ_SEND_QUOTE_FORM = gql`
   mutation InsertInviteRFQQuote($rfqId: ID!,$sellerId: ID!, $input: RFQInput!) {
     insertInviteRFQQuote(rfqId: $rfqId,sellerId: $sellerId, input: $input) {
@@ -40,6 +42,20 @@ export const ONGOING_RFQ_UPDATE = gql`
     insertOngoingDiscussionRFQDetailsById(rfqId: $rfqId,sellerId: $sellerId, input: $input) {
       success
       message
+    }
+  }
+`;
+
+// get total cost for tracker requirements
+export const GET_TOTAL_COST = gql`
+  mutation GetTotalCost($input: trackerRequirementInput!) {
+    getTotalCost(input: $input) {
+      data {
+        trackerFee
+        totalTrackerCost
+      }
+      message
+      success
     }
   }
 `;
