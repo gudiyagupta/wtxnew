@@ -247,14 +247,24 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
   // api call - get total cost
   useEffect(() => {
+    setTrackerDetailsError("");
     if (
       formData?.noOfPallets &&
       formData?.BoxesPerPallet &&
       formData?.TrackerPerPallet &&
       formData?.TrackersRequired
     ) {
-      setTrackerDetailsError("");
       handleGetTotalCost();
+    }else if(
+      !formData?.noOfPallets &&
+      !formData?.BoxesPerPallet &&
+      !formData?.TrackerPerPallet &&
+      !formData?.TrackersRequired
+    ){
+      setFormData((prev: any) => ({
+        ...prev,
+        trackerCost: "",
+      }));
     }
   }, [
     formData?.noOfPallets,
@@ -276,6 +286,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
     }
   }, [OnGoingRfqList]);
 
+  // function to set rfqDetails from ongoing list
   const fetchDetails = () => {
     try {
       setShowSpinner(true);
@@ -300,7 +311,49 @@ const OngoingRfqSumbitQuote = (props: any) => {
     }
   };
 
-  const onSubmit = async (e: any, flag: any) => {
+  // function to validate tracker requirements data
+  const validateTrackerData = (values: any) => {
+    if (rfqDetails?.integrityTracker === true) {
+      // if integrityTracker is true -> compulsory
+      if (
+        !values?.noOfPallets ||
+        !values?.BoxesPerPallet ||
+        !values?.TrackerPerPallet ||
+        !values?.TrackersRequired ||
+        !formData?.trackerCost
+      ) {
+        setTrackerDetailsError('Tracker Details are required');
+        return false;
+      }
+    } else if (rfqDetails?.integrityTracker === false) {
+      // if integrityTracker is false -> fields are optional 
+      // but if seller still fills any data, all data will be compulsory
+      const filledAny =
+        values?.noOfPallets ||
+        values?.BoxesPerPallet ||
+        values?.TrackerPerPallet ||
+        values?.TrackersRequired ||
+        formData?.trackerCost;
+      const filledAll =
+        values?.noOfPallets &&
+        values?.BoxesPerPallet &&
+        values?.TrackerPerPallet &&
+        values?.TrackersRequired &&
+        formData?.trackerCost;
+
+      if (filledAny && !filledAll) {
+        setTrackerDetailsError(
+          'Tracker Details are optional for this quote but if any tracker detail is provided, all fields must be filled'
+        );
+        return false;
+      }
+    }
+    return true;
+  };
+
+  // function to handle submit ongoing RFQ send quote form
+  const onSubmit = async (values: any, flag: any) => {
+    // check for package data
     for (const pkg of packages) {
       if (
         !pkg.dimension.length ||
@@ -315,15 +368,11 @@ const OngoingRfqSumbitQuote = (props: any) => {
         return;
       }
     }
-    if (
-      !formData?.noOfPallets ||
-      !formData?.BoxesPerPallet ||
-      !formData?.TrackerPerPallet ||
-      !formData?.TrackersRequired ||
-      !formData?.trackerCost
-    ) {
-      setTrackerDetailsError('Tracker Details are required');
-      return;
+
+    // check for tracker data validation
+    const  validateTracker  = validateTrackerData(values)
+    if(validateTracker === false){
+      return
     }
 
     const toastId = toast.loading('Loading...');
@@ -359,14 +408,26 @@ const OngoingRfqSumbitQuote = (props: any) => {
         estimateTime: [parseInt(formData.estimatedPreparationTime)],
         additionalNotes: formData.additionalNotes,
         HSNCode: formData?.hsnCode,
-        trackerData: {
-          pallets: parseFloat(formData?.noOfPallets),
-          boxesPerPallet: parseFloat(formData?.BoxesPerPallet),
-          trackerPerPallet: parseFloat(formData?.TrackerPerPallet),
-          trackerRequired: parseFloat(formData?.TrackersRequired),
-          trackerCost: parseFloat(formData?.trackerCost),
-        },
       };
+
+      // check if integrityTracker is true or any tracker data is provided
+      const filledAnyTrackerData =
+        values?.noOfPallets ||
+        values?.BoxesPerPallet ||
+        values?.TrackerPerPallet ||
+        values?.TrackersRequired ||
+        formData?.trackerCost;
+
+      if (rfqDetails?.integrityTracker === true || filledAnyTrackerData) {
+        input.trackerData = {
+          pallets: parseFloat(values?.noOfPallets),
+          boxesPerPallet: parseFloat(values?.BoxesPerPallet),
+          trackerPerPallet: parseFloat(values?.TrackerPerPallet),
+          trackerRequired: parseFloat(values?.TrackersRequired),
+          trackerCost: parseFloat(formData?.trackerCost),
+        };
+      }
+
       if (flag === 'update') {
         const { data } = await updateForm({
           variables: {
@@ -413,6 +474,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
     }
   };
 
+  // api - get RFQ by quote ID
   const { data: productInfo, loading: getRfqLoading, refetch: refetchRfqByQuote } = useQuery(
     RFQ_BY_QUOTE_ID,
     {
@@ -424,6 +486,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
     }
   );
 
+  // set form data once we get productInfo
   useEffect(() => {
     if (productInfo) {
       fetchProductInfo();
@@ -443,7 +506,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
       setSelectedProductId(productInfo.getProductByQuoteID.data.productId);
       setFormData((prev: any) => ({
         ...prev,
-        product: productSelected.id,
+        product: productSelected[0].id,
       }));
 
       // set id of cateogory, sub category
