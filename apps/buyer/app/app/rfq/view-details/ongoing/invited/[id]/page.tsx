@@ -212,24 +212,46 @@ export default function Id({ params }: Props) {
           },
         },
       });
+      // @ts-ignore
+      if (window.google && window.google.translate) {
+        // Remove the google.translate object
+        // @ts-ignore
+        delete window.google.translate;
 
+        console.log('Google Translate object removed from window.google');
+      }
+      const element = document?.getElementById('google-translate-script');
+      if (element) {
+        console.log('script remove');
+        element.remove();
+      }
       if (data?.acceptRFQ?.success) {
         setLoading(false);
+
         setPoIdData(data?.acceptRFQ?.data?.sellerPoId);
+
         setShowRedirectButton(true);
+
         setIsComponentVisible(true);
+
         setCardMove(false);
+
         setShowNFTCard(true);
-        setCountdown(5);
+        setTimeout(() => {
+          window.location.href = '/app/rfq/raise-rfq';
+        }, 5000);
+        // setCountdown(5);
+
         toast.success(data?.acceptRFQ?.message);
 
         localStorage.setItem(
           'raise-rfq-details',
           JSON.stringify(data?.acceptRFQ?.data)
         );
+
         refetchBankList();
 
-        setAcceptOpen(false);
+        // setAcceptOpen(false);
       } else {
         toast.error(data?.acceptRFQ?.message);
         setIsComponentVisible(false);
@@ -245,7 +267,7 @@ export default function Id({ params }: Props) {
   };
 
   const redirectToRFQ = () => {
-    window.location.href=`/app/rfq/raise-rfq`
+    window.location.href = `/app/rfq/raise-rfq`;
     // GTI
     // routerr.push(`/app/rfq/raise-rfq`);
     setShowRedirectButton(false);
@@ -324,6 +346,41 @@ export default function Id({ params }: Props) {
               >
                 Accept
               </button>
+              {/* <button
+                className="btn-relative me-2 bg-accept mt-2"
+                disabled={transferLoader}
+                onClick={() => {
+                  setIsComponentVisible(true);
+                 setTranferLoader(true);
+                 setTimeout(() => {
+                  setLoading(false);
+      
+                  // setPoIdData(data?.acceptRFQ?.data?.sellerPoId);
+               
+                  setShowRedirectButton(true);
+               
+                  setIsComponentVisible(true);
+                  
+                  setCardMove(false);
+                 
+                  setShowNFTCard(true);
+                
+                  setCountdown(5);
+                 
+                  
+                 
+                 
+               
+                  
+                  refetchBankList();
+                
+                  setAcceptOpen(false);
+                 }, 3000);
+                
+                }}
+              >
+                Click Modal
+              </button> */}
               <button
                 className="btn-relative me-2 bg-reject mt-2"
                 onClick={() => setOpen(true)}
