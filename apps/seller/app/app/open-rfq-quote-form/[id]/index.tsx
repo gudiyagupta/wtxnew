@@ -55,16 +55,6 @@ const RfqOpenSendQuote = (props: any) => {
   const [states, setStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
 
-  console.log(rfqDetails);
-  // const [location, setLocation] = useState({
-  //   address1: '',
-  //   address2: '',
-  //   country: '',
-  //   state: '',
-  //   city: '',
-  //   pincode: '',
-  // });
-
   const [businessAddress, setBusinessAddress] =
     useState<businessAddressProps>();
   const [error, setError] = useState('');
@@ -450,10 +440,11 @@ const RfqOpenSendQuote = (props: any) => {
     return true;
   };
 
-  // function to handle submit open RFQ form
+  // function to handle submit open RFQ send quote form
   const onSubmit = async (values: any) => {
     setTrackerDetailsError('');
     setError('');
+
     // check for package data
     for (const pkg of packages) {
       if (
