@@ -622,6 +622,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
       formData?.TrackerPerPallet &&
       formData?.TrackersRequired
     ) {
+      setTrackerDetailsError("");
       handleGetTotalCost();
     }
   }, [

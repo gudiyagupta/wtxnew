@@ -650,6 +650,7 @@ const RfqOpenSendQuote = (props: any) => {
       formData?.TrackerPerPallet &&
       formData?.TrackersRequired
     ) {
+      setTrackerDetailsError("");
       handleGetTotalCost();
     }
   }, [
