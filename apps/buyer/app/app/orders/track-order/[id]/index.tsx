@@ -464,8 +464,9 @@ const TrackOrder = () => {
                                 label: (
                                   <div className="d-flex gap-3">
                                     <div>{item.name}</div>{' '}
+                                  
                                     <div
-                                      className={`tracker-yellow-dots`}
+                                      className={item?.name?`tracker-yellow-dots`:""}
                                     ></div>{' '}
                                   </div>
                                 ),
