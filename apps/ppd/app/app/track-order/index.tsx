@@ -460,12 +460,19 @@ const TrackOrder = () => {
 
         socket.emit('getAllTrackerData', { orderId: id });
       }
-      // return () => {
-      //   // @ts-ignore
-      //   socket.off('successfullySubscribe');
-      //   // @ts-ignore
-      //   socket.off('liveTrackerData');
-      // };
+      socket.on('successfullySubscribeToLocationUpdate', (data) => {
+        console.log('successfullySubscribeToLocationUpdate successful:', data);
+      });
+      socket.on('UpdatedLocations', (data) => {
+        console.log('UpdatedLocations', data);
+        settrackData((prevData: any) => ({
+          ...prevData, // Keep the existing fields
+
+          liveLocation: [...prevData.liveLocation, data.liveLocation], // Merge liveLocation data
+        }));
+      });
+
+      socket.emit('getLocationUpdates', { orderId: id });
     }
   }, [socket, trackDataId]);
   console.log('trackData', trackData);
@@ -787,7 +794,7 @@ const TrackOrder = () => {
                                   <div className="d-flex gap-3">
                                     <div>{item.name}</div>{' '}
                                     <div
-                                      className={`tracker-yellow-dots`}
+                                      className={item?.name?`tracker-yellow-dots`:""}
                                     ></div>{' '}
                                   </div>
                                 ),
