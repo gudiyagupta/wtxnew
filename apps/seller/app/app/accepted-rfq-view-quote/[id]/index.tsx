@@ -1,123 +1,63 @@
 'use client';
 
-import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
-import { useQuery } from '@apollo/client';
-import moment from 'moment';
+import { useQuery, useLazyQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
-
 // static imports
 import backButton from '../../../../assets/Chevron-left.png';
+import { formatDate } from 'apps/seller/utils/functions';
+import { businessAddressProps, businessProps } from './interface';
+// modals
+import IntegrityTracker from 'apps/seller/components/integrityTracker/tracker';
+import AddIntegrityTracker from 'apps/seller/components/integrityTracker/trackerAddDetail';
+import ConfirmTracker from 'apps/seller/components/integrityTracker/confirmTracker';
+// api
 import {
   GET_ACCEPTED_RFQ_LIST,
   RFQ_BY_QUOTE_ID,
 } from '../../../..//graphql/queries/rfq';
-import { formatDate } from 'apps/seller/utils/functions';
-import IntegrityTracker from 'apps/seller/components/integrityTracker/tracker';
-import AddIntegrityTracker from 'apps/seller/components/integrityTracker/trackerAddDetail';
-import ConfirmTracker from 'apps/seller/components/integrityTracker/confirmTracker';
-
-interface RfqProps {
-  id: string;
-  productName: string;
-  createdAt: string;
-  quantity: string;
-  unit: string;
-  detailRequirements: string;
-  expiryDate: string;
-  integrityTracker: string;
-  HSNCode: string;
-  estimateTime: string;
-  additionalNotes: string;
-  buyerName: string;
-  quoteId: string;
-  reason: string;
-  categoryName: string;
-  subCategoryName: string;
-  updatedAt: string;
-  sellerPoId: string;
-  productUnitPrice: string;
-}
-interface Dimension {
-  length: string;
-  width: string;
-  height: string;
-  unit: string;
-}
-interface Weight {
-  noOfboxes: string;
-  unit: string;
-}
-interface Package {
-  id: number;
-  dimension: Dimension;
-  weight: Weight;
-  numberOfBoxes: string;
-}
-interface businessProps {
-  fullName: string;
-  name: string;
-  businessName: string;
-  createdAt: string;
-  phone: string;
-  businessType: string;
-}
-
-interface businessAddressProps {
-  address_line1: string;
-  address_line2: string;
-  city: string;
-  country: string;
-  state: string;
-  postal_code: string;
-}
+import useAcceptedRfqDetail from './useAcceptedRfqDetail';
 
 const AcceptedRfqViewQuote = (props: any) => {
-  const { id } = useParams();
+  const {
+    id,
+    router,
+    formData,
+    // setFormData,
+    packages,
+    // setPackages,
+    showSpinner,
+    setShowSpinner,
+    fetchProductInfo,
+    paymentInputData,
+    setPaymentInputData
+  } = useAcceptedRfqDetail();
+
+  // states
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
   const [businessAddress, setBusinessAddress] =
     useState<businessAddressProps>();
-  const [rfqDetails, setRfqDetails] = useState<RfqProps>();
-  const [showSpinner, setShowSpinner] = useState(false);
+  const [rfqDetails, setRfqDetails] = useState<any>();
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [rfqStatus, setRfqStatus] = useState('');
+  // states for modals
   const [openTrackerModal, setOpenTrackerModal] = useState<boolean>(false);
   const [openAddTracker, setOpenAddTracker] = useState<boolean>(false);
   const [openConfirmTracker, setOpenConfirmTracker] = useState<boolean>(false);
-  const [formData, setFormData] = useState({
-    category: '',
-    subCategory: '',
-    product: '',
-    productQuotePrice: '',
-    estimatedPreparationTime: '',
-    hsnCode: '',
-    estimatedInvoiceAmount: '',
-    addressLine1: '',
-    addressLine2: '',
-    country: '',
-    city: '',
-    state: '',
-    zipCode: '',
-    additionalNotes: '',
-    furtherNegotiationPossible: '',
-    noOfPallets: '',
-    BoxesPerPallet: '',
-    TrackerPerPallet: '',
-    TrackersRequired: '',
-    trackerCost: ''
-  });
-
-  const [packages, setPackages] = useState<Package[]>([
+  
+  // api - get RFQ by quote id
+  const { data: productInfo, loading: productInfoLoading } = useQuery(
+    RFQ_BY_QUOTE_ID,
     {
-      id: 1,
-      dimension: { length: '', width: '', height: '', unit: '' },
-      weight: { noOfboxes: '', unit: '' },
-      numberOfBoxes: '',
-    },
-  ]);
+      variables: {
+        rfqId: id,
+        status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
+      },
+      skip: !id || !rfqStatus,
+    }
+  );
 
-  const router = useRouter();
-
+  // api - get accepted RFQ list
   const { data: acceptedRFqList } = useQuery(GET_ACCEPTED_RFQ_LIST, {
     variables: {
       sellerId: currentSeller,
@@ -125,12 +65,12 @@ const AcceptedRfqViewQuote = (props: any) => {
     skip: !currentSeller,
   });
 
-  useEffect(() => {
-    if (acceptedRFqList) {
-      fetchDetails();
-    }
-  }, [acceptedRFqList]);
+  // get product data bu quote once clicked on place tracker button
+  const [getProductData, { data: productData, loading: productDataLoading }] =
+    useLazyQuery(RFQ_BY_QUOTE_ID);
 
+
+// set rfqDetails by matching id from accepted list
   const fetchDetails = () => {
     try {
       setShowSpinner(true);
@@ -151,75 +91,63 @@ const AcceptedRfqViewQuote = (props: any) => {
     }
   };
 
-  const { data: productInfo, loading: productInfoLoading } = useQuery(
-    RFQ_BY_QUOTE_ID,
-    {
+// function to handle place tracker order button
+const handlePlaceTrackOrder = async (item: any) => {
+  console.log('🎈 accepted RFQ item ', item);
+
+  setRfqDetails(item);
+
+  // call api - to get product data
+  if (item?.id && item?.btn_value) {
+    await getProductData({
       variables: {
-        rfqId: id,
-        status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
+        rfqId: item?.id,
+        status: item?.btn_value === 'Open' ? 'OPEN' : 'INVITE',
       },
-      skip: !id || !rfqStatus,
-    }
-  );
+    });
+  }
+
+  // if tracker is placed, show tracker details modal
+  if(item?.trackerData && item?.trackerData?.isPayed === true){
+    console.log('1 🎈 tracker is placed ', item?.trackerData?.isPayed);
+    setOpenViewDetailsModal(true);
+    return;
+  }
+
+  console.log("2 🎈 Tracker Required ",item?.integrityTrackerRequired)
+
+  setPaymentInputData({
+    ...paymentInputData,
+    amount: parseFloat(item?.trackerData?.trackerCost).toFixed(2),
+    quoteId: item?.quoteId,
+    orderId: item?.sellerPoId
+  });
+
+  // if tracker not required from buyer
+  if(item?.integrityTrackerRequired === false){
+    // open ask add tracker modal
+    setOpenTrackerModal(true);
+
+  }
+  // integrityTrackerRequired-true -> required from buyer 
+  else{
+  // open confirm to continue modal
+  // setPaymentInputData({
+  //   ...paymentInputData,
+  //   amount: parseFloat(item?.trackerData?.trackerCost).toFixed(2),
+  //   quoteId: item?.quoteId,
+  //   orderId: item?.sellerPoId
+  // });
+  setOpenConfirmTracker(true);
+  }
+};
 
   useEffect(() => {
-    if (productInfo) {
-      fetchProductInfo();
+    if (acceptedRFqList) {
+      fetchDetails();
     }
-  }, [productInfo]);
+  }, [acceptedRFqList]);
 
-  const fetchProductInfo = () => {
-    setShowSpinner(true);
-    try {
-      const res = productInfo?.getProductByQuoteID?.data;
-      if (res) {
-        setFormData({
-          ...formData,
-          productQuotePrice: res?.productQuotePrice,
-          estimatedInvoiceAmount: res?.overallPrice,
-          addressLine1: res?.pickUpAddress?.addressLine1,
-          addressLine2: res?.pickUpAddress?.addressLine2,
-          country: res?.pickUpAddress?.country,
-          city: res?.pickUpAddress?.city,
-          state: res?.pickUpAddress?.state,
-          zipCode: res?.pickUpAddress?.zipCode,
-          hsnCode: res?.attributes?.hsnCode,
-          additionalNotes: res?.additionalNotes,
-          estimatedPreparationTime: res?.estimateTime,
-          furtherNegotiationPossible:
-            res?.furtherNegotiationPossible === true ? 'Yes' : 'No',
-          noOfPallets: res?.trackerData?.pallets,
-          BoxesPerPallet: res?.trackerData?.boxesPerPallet,
-          TrackerPerPallet: res?.trackerData?.trackerPerPallet,
-          TrackersRequired: res?.trackerData?.trackerRequired,
-          trackerCost: res?.trackerData?.trackerCost,
-        });
-        const formattedData = res?.packageDimensions?.map(
-          (item: any, index: any) => ({
-            id: index + 1,
-            dimension: {
-              length: item.length.toString(),
-              width: item.width.toString(),
-              height: item.height.toString(),
-              unit: item.measurementUnit,
-            },
-            weight: {
-              noOfboxes: item.weight.toString(),
-              unit: item.unit,
-            },
-            numberOfBoxes: item.boxCount.toString(),
-          })
-        );
-        setPackages(formattedData);
-      }
-      setShowSpinner(false);
-    } catch (error) {
-      console.log(error);
-      setShowSpinner(false);
-    } finally {
-      setShowSpinner(false);
-    }
-  };
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -227,6 +155,20 @@ const AcceptedRfqViewQuote = (props: any) => {
       setcurrentSeller(getToken);
     }
   }, []);
+
+  useEffect(()=>{
+    if(rfqDetails){
+      console.log("🚀 ~ useEffect ~ rfqDetails:", rfqDetails)
+    } 
+  },[rfqDetails])
+
+  useEffect(() => {
+    if (productInfo) {
+      console.log("🚀 ~ useEffect ~ productInfo:", productInfo)      
+      fetchProductInfo(productInfo);
+    }
+  }, [productInfo]);
+
 
   return (
     <section className="">
@@ -255,14 +197,23 @@ const AcceptedRfqViewQuote = (props: any) => {
                         <div className="mt-2">
                           <div className="d-flex align-items-center justify-content-between">
                             <h3 className="mb-2 mt-4">RFQ/Product Details</h3>
+                            {rfqDetails?.orderStatus==="OPEN" && 
                             <button
                               type="button"
-                              className="btn-track-order"
+                              
+                              className={`btn-track-order ${
+                                rfqDetails?.trackerData?.isPayed === true
+                                  ? 'btn_green'
+                                  : 'btn_red'
+                              } `}
                               style={{ marginRight: '10px' }}
-                              onClick={() => setOpenTrackerModal(true)}
+                              // onClick={() => setOpenTrackerModal(true)}
+                              // onClick={() => handlePlaceTrackOrder()}
                             >
-                              Place Tracker Order
-                            </button>
+                              {rfqDetails?.trackerData?.isPayed === true
+                    ? 'Tracker Order Placed'
+                    : 'Place Tracker Order'}
+                            </button>}
                           </div>
 
                           <div className="row">
@@ -571,9 +522,9 @@ const AcceptedRfqViewQuote = (props: any) => {
                                 <div className="col-md-6 col-6">
                                   <p className="tit-2-a">
                                     {businessDetails?.createdAt
-                                      ? moment(
+                                      ? formatDate(
                                           businessDetails?.createdAt
-                                        ).format('YYYY')
+                                        , 'YYYY')
                                       : 'N/A'}
                                   </p>
                                 </div>
