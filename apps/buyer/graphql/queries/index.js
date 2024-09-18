@@ -1457,6 +1457,7 @@ export const GET_ONGOING_RFQ_DETAIL = gql`
         category {
           name
         }
+
         categoryId
         createdAt
         detailRequirements
@@ -1477,6 +1478,16 @@ export const GET_ONGOING_RFQ_DETAIL = gql`
           category {
             name
           }
+          trackerData {
+          pallets
+          boxesPerPallet
+          trackerPerPallet
+          trackerRequired
+          trackerCost
+          isPayed
+          trackerOrderStatus
+          trackingLink
+        }
           subCategory {
             name
           }

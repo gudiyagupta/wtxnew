@@ -252,7 +252,7 @@ export default function Id({ params }: Props) {
     setTranferLoader(false);
   };
   const redirectToRFQ = () => {
-    window.location.href=`/app/rfq/raise-rfq`
+    window.location.href = `/app/rfq/raise-rfq`;
     // GTI
     // routerr.push(`/app/rfq/raise-rfq`);
     setShowRedirectButton(false);
@@ -621,8 +621,9 @@ export default function Id({ params }: Props) {
                           />
                           <label
                             htmlFor="textarea-input"
-                            onClick={() =>
-                              window.location.href=`/product/${QuoteDetail?.productId}`
+                            onClick={
+                              () =>
+                                (window.location.href = `/product/${QuoteDetail?.productId}`)
                               // GTI
                               // routerr.push(`/product/${QuoteDetail?.productId}`)
                             }
@@ -944,78 +945,94 @@ export default function Id({ params }: Props) {
                       </div>
                     ))}
                   </div>
-                  <div className="container p-0 m-0 mt-2">
-                    <div className="row p-0 m-0">
-                      <div className="d-flex align-items-center  pr-6">
-                        {/* <div className="d-flex align-items-center "> */}
-                        <div className="d-flex gap-2 align-items-center">
-                          <span className="form-label-custom ">
-                            No. of pallets
-                          </span>
-                          <input
-                            type="Number"
-                            id="quantity"
-                            disabled
-                            className="form-control custom-input w-25 "
-                            name="length"
-                            value={5}
-                            required
-                          />
-                        </div>
-                        <div className="d-flex gap-2  align-items-center">
-                          <span className="form-label-custom ">
-                            Boxes/Pallet
-                          </span>
-                          <input
-                            type="text"
-                            id="quantity"
-                            disabled
-                            className="form-control custom-input w-25"
-                            name="width"
-                            // onChange={handleChange}
-                            value={2}
-                            required
-                          />
-                        </div>
-                        <div className="d-flex gap-2 align-items-center">
-                          <span className="form-label-custom ">
-                            Tracker/Pallet
-                          </span>
-                          <input
-                            type="text"
-                            id="quantity"
-                            disabled
-                            className="form-control custom-input w-25"
-                            name="height"
-                            // onChange={handleChange}
-                            value={1}
-                            required
-                          />
-                        </div>
-                        <div className="d-flex gap-2  align-items-center">
-                          <span className="form-label-custom ">
-                            Trackers required
-                          </span>
-                          <input
-                            type="text"
-                            id="quantity"
-                            disabled
-                            className="form-control custom-input w-25 "
-                            name="height"
-                            // onChange={handleChange}
-                            value={1}
-                            required
-                          />
-                        </div>
-                        <div>
-                          <span className="form-label-custom ">
-                            Total Cost $=100
-                          </span>
+                  {QuoteDetail?.trackerData?.trackerRequired && (
+                    <div className="mb-3">
+                      <label
+                        htmlFor="textarea-input"
+                        className="form-big-label mb-3"
+                      >
+                        Tracker Requirement
+                      </label>
+
+                      <div className="container p-0 m-0 mt-2">
+                        <div className="row p-0 m-0">
+                          <div className="d-flex align-items-center  pr-6">
+                            {/* <div className="d-flex align-items-center "> */}
+                            <div className="d-flex gap-2 align-items-center">
+                              <span className="form-label-custom ">
+                                No. of pallets
+                              </span>
+                              <input
+                                type="Number"
+                                id="quantity"
+                                disabled
+                                className="form-control custom-input w-25 "
+                                name="length"
+                                value={QuoteDetail?.trackerData?.pallets}
+                                required
+                              />
+                            </div>
+                            <div className="d-flex gap-2  align-items-center">
+                              <span className="form-label-custom ">
+                                Boxes/Pallet
+                              </span>
+                              <input
+                                type="text"
+                                id="quantity"
+                                disabled
+                                className="form-control custom-input w-25"
+                                name="width"
+                                // onChange={handleChange}
+                                value={QuoteDetail?.trackerData?.boxesPerPallet}
+                                required
+                              />
+                            </div>
+                            <div className="d-flex gap-2 align-items-center">
+                              <span className="form-label-custom ">
+                                Tracker/Pallet
+                              </span>
+                              <input
+                                type="text"
+                                id="quantity"
+                                disabled
+                                className="form-control custom-input w-25"
+                                name="height"
+                                // onChange={handleChange}
+                                value={
+                                  QuoteDetail?.trackerData?.trackerPerPallet
+                                }
+                                required
+                              />
+                            </div>
+                            <div className="d-flex gap-2  align-items-center">
+                              <span className="form-label-custom ">
+                                Trackers required
+                              </span>
+                              <input
+                                type="text"
+                                id="quantity"
+                                disabled
+                                className="form-control custom-input w-25 "
+                                name="height"
+                                // onChange={handleChange}
+                                value={
+                                  QuoteDetail?.trackerData?.trackerRequired
+                                }
+                                required
+                              />
+                            </div>
+                            <div>
+                              <span className="form-label-custom ">
+                                Total Cost $=
+                                {QuoteDetail?.trackerData?.trackerCost}
+                              </span>
+                            </div>
+                          </div>
+                          {/* </div> */}
                         </div>
                       </div>
-                      {/* </div> */}
                     </div>
-                  </div>
+                  )}
                   <div className="mb-3 mt-3">
                     <label
                       htmlFor="textarea-input"

@@ -890,7 +890,9 @@ export default function Id({ params }: Props) {
                       )
                     )}
                   </div>
-                  <div className="mb-3">
+                  {
+                    QuoteDetail?.trackerData?.trackerRequired &&
+                    <div className="mb-3">
                     <label
                       htmlFor="textarea-input"
                       className="form-big-label mb-3"
@@ -912,7 +914,7 @@ export default function Id({ params }: Props) {
                               disabled
                               className="form-control custom-input w-25 "
                               name="length"
-                              value={5}
+                              value={QuoteDetail?.trackerData?.pallets }
                               required
                             />
                           </div>
@@ -927,7 +929,7 @@ export default function Id({ params }: Props) {
                               className="form-control custom-input w-25"
                               name="width"
                               // onChange={handleChange}
-                              value={2}
+                              value={QuoteDetail?.trackerData?.boxesPerPallet }
                               required
                             />
                           </div>
@@ -942,7 +944,7 @@ export default function Id({ params }: Props) {
                               className="form-control custom-input w-25"
                               name="height"
                               // onChange={handleChange}
-                              value={1}
+                              value={QuoteDetail?.trackerData?.trackerPerPallet }
                               required
                             />
                           </div>
@@ -957,13 +959,13 @@ export default function Id({ params }: Props) {
                               className="form-control custom-input w-25 "
                               name="height"
                               // onChange={handleChange}
-                              value={1}
+                              value={QuoteDetail?.trackerData?.trackerRequired }
                               required
                             />
                           </div>
                           <div>
                             <span className="form-label-custom ">
-                              Total Cost $=100
+                              Total Cost $={QuoteDetail?.trackerData?.trackerCost }
                             </span>
                           </div>
                         </div>
@@ -971,6 +973,8 @@ export default function Id({ params }: Props) {
                       </div>
                     </div>
                   </div>
+                  }
+                 
                   <div className="mb-3 mt-3">
                     <label
                       htmlFor="textarea-input"
