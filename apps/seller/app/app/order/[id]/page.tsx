@@ -815,6 +815,7 @@ export default function OrderDetails({ params }: any) {
         {openViewDetailsModal && (
           <DetailsModal
             title="Tracker Order Details"
+            OrderData={OrderData}
             onClose={() => setOpenViewDetailsModal(false)}
           />
         )}
