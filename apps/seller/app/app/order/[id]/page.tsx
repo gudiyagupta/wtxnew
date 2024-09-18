@@ -389,21 +389,25 @@ export default function OrderDetails({ params }: any) {
                         </button>
                       )}
 
+                      {OrderData?.trackerData && OrderData?.trackerData?.isPayed===true &&
+                      <>
                       {/* Tracker Order Button */}
-                      <button
+                       <button
                         className="btn btn-outline-dark sub_button pb-2 mb-2 cursor-default opacity-100"
                         disabled
                       >
                         Tracker Order Placed
                       </button>
 
-                      {/* View Details */}
+                      {/* View Details  */}
                       <div
                         className="link_button view-link cursor-pointer"
                         onClick={handleViewDetailsClick}
-                      >
+                        >
                         View Details
                       </div>
+                        </>
+                      }
                     </div>
                   </div>
                   <div className="mt-8">
@@ -598,6 +602,7 @@ export default function OrderDetails({ params }: any) {
                     </div>
 
                     {/* Tracker Order Button */}
+                    {OrderData?.trackerData && OrderData?.trackerData?.isPayed===true && 
                     <div className="col-4">
                       <button
                         className="btn btn-outline-dark sub_button pb-2 mb-2 "
@@ -609,7 +614,7 @@ export default function OrderDetails({ params }: any) {
                       >
                         Assign Trackers
                       </button>
-                    </div>
+                    </div>}
                   </div>
                 </>
               </div>
