@@ -1036,6 +1036,16 @@ export const GET_ORDER_DETAILS = gql`
         taxTotal
         deliveryTotal
         integrityTracker
+        trackerData {
+        pallets
+        boxesPerPallet
+        trackerPerPallet
+        trackerRequired
+        trackerCost
+        isPayed
+        trackerOrderStatus
+        trackingLink
+      }
         changeLog {
           userId
           message
