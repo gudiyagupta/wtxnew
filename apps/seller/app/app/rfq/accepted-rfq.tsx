@@ -18,6 +18,7 @@ import AddIntegrityTracker from 'apps/seller/components/integrityTracker/tracker
 import ConfirmTracker from 'apps/seller/components/integrityTracker/confirmTracker';
 import DetailsModal from 'apps/seller/components/modal/DetailsModal';
 import SelectBankModal from 'apps/seller/components/modal/SelectBankModal';
+import { ADD_ORDER_FOR_TRACKER } from 'apps/seller/graphql/mutation/rfq';
 
 const AcceptedRfq = (props: any) => {
   const router = useRouter();
@@ -42,7 +43,7 @@ const AcceptedRfq = (props: any) => {
   let toastId: any;
 
   // api to get accepted RFQ list
-  const { data, loading } = useQuery(GET_ACCEPTED_RFQ_LIST, {
+  const { data, loading, refetch: refetchAcceptedList } = useQuery(GET_ACCEPTED_RFQ_LIST, {
     variables: {
       filter: Acceptedfilter,
       sellerId: currentSeller,
@@ -61,6 +62,9 @@ const AcceptedRfq = (props: any) => {
   const [makeTransfer] = useMutation(MAKE_PAYMENT, {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
+
+  // api - add tracker data for tracker
+  const [addOrderForTracker] = useMutation(ADD_ORDER_FOR_TRACKER)
 
   // store plaid creds
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDS, {
@@ -322,11 +326,68 @@ const AcceptedRfq = (props: any) => {
     }
   };
 
+  // handle add Order For Tracker
+  const handleAddOrderForTracker = async (values: any) => {
+
+  console.log("🚀 ~ handleAddOrderForTracker ~ values:", values)
+
+    setPaymentInputData({
+      ...paymentInputData,
+      amount: values?.trackerCost
+    })
+    const { data } = await addOrderForTracker({
+      variables: {
+        poId: rfqDetails?.sellerPoId,
+        input: {
+          pallets: parseFloat(values?.noOfPallets),
+          boxesPerPallet: parseFloat(values?.BoxesPerPallet),
+          trackerPerPallet: parseFloat(values?.TrackerPerPallet),
+          trackerRequired: parseFloat(values?.TrackersRequired),
+          trackerCost: parseFloat(values?.trackerCost),
+        },
+      },
+    });
+
+    // also update payment state
+    if(data?.addOrderForTracker?.success){
+      toast.success(data?.addOrderForTracker?.message)
+      // close add modal
+      setOpenAddTracker(false)
+
+      // on success open continue to pay modal
+      setOpenConfirmTracker(true);
+      
+      // call accepted api again
+      refetchAcceptedList()
+    }
+  };
+
+  // function to check if seller has already added data when tracker is false
+  const handleAddIntegrity = () =>{
+    if(rfqDetails){
+      // check if seller has added tracker data
+      if(rfqDetails?.trackerData){
+        // open continue to pay modal
+        setOpenConfirmTracker(true)
+        setPaymentInputData({
+          ...paymentInputData,
+          amount: parseFloat(rfqDetails?.trackerData?.trackerCost).toFixed(2),
+          quoteId: rfqDetails?.quoteId,
+          orderId: rfqDetails?.sellerPoId
+        });
+      }else{
+        // open add tracker modal
+        setOpenAddTracker(true)
+      }
+    }
+  }
+
   // function to handle place tracker order button
   const handlePlaceTrackOrder = async (item: any) => {
     console.log('🎈 accepted RFQ item ', item);
 
     setRfqDetails(item);
+
     // call api - to get product data
     if (item?.id && item?.btn_value) {
       await getProductData({
@@ -337,48 +398,44 @@ const AcceptedRfq = (props: any) => {
       });
     }
 
-    if (item?.trackerData?.isPayed === false || item?.trackerData?.isPayed === null) {
-      // integrityTrackerRequired === false, show confirmation modal to add tracker
-      // if tracker isn't placed, show confirmation modal to add tracker
-      if (item?.integrityTrackerRequired === false) {
-        console.log(
-          '1 🎈 integrityTrackerRequired ',
-          item?.integrityTrackerRequired
-        );
-        setOpenTrackerModal(true);
-      }
-      // if tracker is required
-      else if (item?.integrityTrackerRequired === true) {
-        console.log(
-          '2 🎈 integrityTrackerRequired',
-          item?.integrityTrackerRequired
-        );
-        setPaymentInputData({
-          ...paymentInputData,
-          amount: parseFloat(item?.trackerData?.trackerCost).toFixed(2),
-        });
-        setOpenConfirmTracker(true);
-      }
-    }
     // if tracker is placed, show tracker details modal
-    else {
-      console.log(
-        ' 3 🎈 tracker is placed ',
-        item?.trackerData?.isPayed === true
-      );
+    if(item?.trackerData && item?.trackerData?.isPayed === true){
+      console.log('1 🎈 tracker is placed ', item?.trackerData?.isPayed);
       setOpenViewDetailsModal(true);
+      return;
+    }
+
+    console.log("2 🎈 Tracker Required ",item?.integrityTrackerRequired)
+
+    setPaymentInputData({
+      ...paymentInputData,
+      amount: parseFloat(item?.trackerData?.trackerCost).toFixed(2),
+      quoteId: item?.quoteId,
+      orderId: item?.sellerPoId
+    });
+
+    // if tracker not required from buyer
+    if(item?.integrityTrackerRequired === false){
+      // open ask add tracker modal
+      setOpenTrackerModal(true);
+
+    }
+    // integrityTrackerRequired-true -> required from buyer 
+    else{
+    // open confirm to continue modal
+    // setPaymentInputData({
+    //   ...paymentInputData,
+    //   amount: parseFloat(item?.trackerData?.trackerCost).toFixed(2),
+    //   quoteId: item?.quoteId,
+    //   orderId: item?.sellerPoId
+    // });
+    setOpenConfirmTracker(true);
     }
   };
 
   // set productInfo & update amount in payment input data
   useEffect(() => {
     if (productData) {
-      // product data
-      console.log(
-        '🎈 product by quote data ',
-        productData?.getProductByQuoteID?.data?.trackerData?.trackerCost
-      );
-
       // Set product data once data is fetched
       setProductInfo(productData?.getProductByQuoteID?.data);
     }
@@ -395,18 +452,6 @@ const AcceptedRfq = (props: any) => {
     }
   }, [selectedBank]);
 
-  // set rfq details
-  useEffect(() => {
-    if (rfqDetails) {
-      console.log('🚀 ~ useEffect ~ rfqDetails:', rfqDetails);
-      if (rfqDetails?.quoteId && rfqDetails?.sellerPoId)
-        setPaymentInputData({
-          ...paymentInputData,
-          quoteId: rfqDetails?.quoteId,
-          orderId: rfqDetails?.sellerPoId,
-        });
-    }
-  }, [rfqDetails]);
 
   useEffect(() => {
     if (paymentInputData) {
@@ -478,6 +523,7 @@ const AcceptedRfq = (props: any) => {
             onClose={() => setOpenTrackerModal(false)}
             setOpenTracker={setOpenTrackerModal}
             setOpenAddTracker={setOpenAddTracker}
+            handleAddIntegrity={handleAddIntegrity}
           />
         )}
 
@@ -487,6 +533,7 @@ const AcceptedRfq = (props: any) => {
             onClose={() => setOpenAddTracker(false)}
             setOpenTracker={setOpenConfirmTracker}
             productInfo={productInfo}
+            handleAddOrderForTracker={handleAddOrderForTracker}
           />
         )}
 
