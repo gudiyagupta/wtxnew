@@ -214,6 +214,19 @@ export default function Id({ params }: Props) {
           },
         },
       });
+        // @ts-ignore
+      if (window.google && window.google.translate) {
+        // Remove the google.translate object
+        // @ts-ignore
+        delete window.google.translate;
+
+        console.log('Google Translate object removed from window.google');
+      }
+      const element = document?.getElementById('google-translate-script');
+      if (element) {
+        console.log('script remove');
+        element.remove();
+      }
       if (data?.acceptRFQ?.success) {
         setLoading(false);
         setPoIdData(data?.acceptRFQ?.data?.sellerPoId);
@@ -221,7 +234,10 @@ export default function Id({ params }: Props) {
         setIsComponentVisible(true);
         setCardMove(false);
         setShowNFTCard(true);
-        setCountdown(5);
+        setTimeout(() => {
+          window.location.href = '/app/rfq/raise-rfq';
+        }, 6000);
+        // setCountdown(5);
         toast.success(data?.acceptRFQ?.message);
 
         localStorage.setItem(
@@ -230,7 +246,7 @@ export default function Id({ params }: Props) {
         );
         refetchBankList();
 
-        setAcceptOpen(false);
+        // setAcceptOpen(false);
         // setShow(true);
         // toast.success(data?.acceptRFQ?.message);
         // setIsComponentVisible(false);
