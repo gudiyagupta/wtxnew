@@ -88,6 +88,7 @@ const TrackOrder = () => {
           console.log('successfullySubscribeToSummarize successful:', data);
         });
         socket.on('liveCommonTrackerData', (data) => {
+          console.log('liveCommonTrackerData', data);
           settrackData((prevData: any) => ({
             ...prevData, // Keep the existing fields
             updatedAt: data.updatedAt, // Update only specific fields with new data
@@ -100,19 +101,26 @@ const TrackOrder = () => {
             battery: [...prevData.battery, data.battery], // Merge battery data
             humidity: [...prevData.humidity, data.humidity], // Merge humidity data
           }));
-          console.log('liveCommonTrackerData', data);
         });
 
         socket.emit('getAllTrackerData', { orderId: id });
       }
-      // return () => {
-      //   // @ts-ignore
-      //   socket.off('successfullySubscribe');
-      //   // @ts-ignore
-      //   socket.off('liveTrackerData');
-      // };
+      socket.on('successfullySubscribeToLocationUpdate', (data) => {
+        console.log('successfullySubscribeToLocationUpdate successful:', data);
+      });
+      socket.on('UpdatedLocations', (data) => {
+        console.log('UpdatedLocations', data);
+        settrackData((prevData: any) => ({
+          ...prevData, // Keep the existing fields
+
+          liveLocation: [...prevData.liveLocation, data.liveLocation], // Merge liveLocation data
+        }));
+      });
+
+      socket.emit('getLocationUpdates', { orderId: id });
     }
   }, [socket, trackDataId]);
+
   console.log('trackData', trackData);
   const getTrackerList = async () => {
     setloading(true);
@@ -464,9 +472,10 @@ const TrackOrder = () => {
                                 label: (
                                   <div className="d-flex gap-3">
                                     <div>{item.name}</div>{' '}
-                                  
                                     <div
-                                      className={item?.name?`tracker-yellow-dots`:""}
+                                      className={
+                                        item?.name ? `tracker-yellow-dots` : ''
+                                      }
                                     ></div>{' '}
                                   </div>
                                 ),
