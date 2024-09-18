@@ -59,3 +59,13 @@ export const GET_TOTAL_COST = gql`
     }
   }
 `;
+
+// add tracker order api
+
+export const ADD_ORDER_FOR_TRACKER = gql`mutation AddOrderForTracker($poId: String!, $input: TrackerRequirementInput!) {
+  addOrderForTracker(poId: $poId, input: $input) {
+    success
+    message
+  }
+}`
+
