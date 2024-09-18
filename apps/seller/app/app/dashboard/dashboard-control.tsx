@@ -10,6 +10,7 @@ import Link from 'next/link';
 
 import { GET_SELLER_DASHBOARD } from '../../../graphql/queries/review';
 import { formatDate } from 'apps/seller/utils/functions';
+import { useSocketHook } from 'apps/seller/utils/useSocketHook';
 
 const DashboardControl = () => {
   // storing sellerId
@@ -29,7 +30,7 @@ const DashboardControl = () => {
     },
     skip: !currentSeller,
   });
-
+useSocketHook();
   const DashboardDetail: any =
     DashboardData?.getDashboardDataBySellerId?.data?.[0];
   const LineData = DashboardDetail?.ordersPerYearAndMonth[2024];

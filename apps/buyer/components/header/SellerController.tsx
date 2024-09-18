@@ -202,6 +202,10 @@ const SellerController = () => {
       // document.body.removeChild(addScript);
 
       // Clear the timeout
+  // const scriptElement = document.getElementById('google-translate-script');
+  // if (scriptElement) {
+  //   document.body.removeChild(scriptElement);
+  // }
       clearTimeout(hideTranslateWidget);
     };
   }, []);

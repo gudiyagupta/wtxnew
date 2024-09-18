@@ -115,9 +115,10 @@ const RaisedRFQ = (props: any) => {
                       type: 'outlined',
                       name: 'View Details',
                       handler: () => {
-                        router.push(
-                          `/app/rfq/view-details/raised/open/${item?.id}`
-                        );
+                        window.location.href= `/app/rfq/view-details/raised/open/${item?.id}`
+                        // router.push(
+                        //   `/app/rfq/view-details/raised/open/${item?.id}`
+                        // );
                       },
                     },
                   ]
@@ -136,11 +137,14 @@ const RaisedRFQ = (props: any) => {
                             type: item?.openRFQ ? 'Open' : 'Invited',
                           });
                         } else {
-                          router.push(
-                            `/app/rfq/raise-again/${item?.id}/${
+                          window.location.href=`/app/rfq/raise-again/${item?.id}/${
                               item?.openRFQ ? 'Open' : 'Invited'
                             }`
-                          );
+                          // router.push(
+                          //   `/app/rfq/raise-again/${item?.id}/${
+                          //     item?.openRFQ ? 'Open' : 'Invited'
+                          //   }`
+                          // );
                         }
                       },
                     },
@@ -148,9 +152,10 @@ const RaisedRFQ = (props: any) => {
                       type: 'outlined',
                       name: 'View Details',
                       handler: () => {
-                        router.push(
-                          `/app/rfq/view-details/raised/invited/${item?.id}`
-                        );
+                        window.location.href=     `/app/rfq/view-details/raised/invited/${item?.id}`
+                        // router.push(
+                        //   `/app/rfq/view-details/raised/invited/${item?.id}`
+                        // );
                       },
                     },
                   ],
@@ -268,9 +273,10 @@ const RaisedRFQ = (props: any) => {
                       type: 'outlined',
                       name: 'View Details',
                       handler: () => {
-                        router.push(
-                          `/app/rfq/view-details/raised/open/${item?.id}`
-                        );
+                        window.location.href= `/app/rfq/view-details/raised/open/${item?.id}`
+                        // router.push(
+                        //   `/app/rfq/view-details/raised/open/${item?.id}`
+                        // );
                       },
                     },
                   ]
@@ -289,11 +295,14 @@ const RaisedRFQ = (props: any) => {
                             type: item?.openRFQ ? 'Open' : 'Invited',
                           });
                         } else {
-                          router.push(
-                            `/app/rfq/raise-again/${item?.id}/${
+                          window.location.href=`/app/rfq/raise-again/${item?.id}/${
                               item?.openRFQ ? 'Open' : 'Invited'
                             }`
-                          );
+                          // router.push(
+                          //   `/app/rfq/raise-again/${item?.id}/${
+                          //     item?.openRFQ ? 'Open' : 'Invited'
+                          //   }`
+                          // );
                         }
                       },
                     },
@@ -301,9 +310,12 @@ const RaisedRFQ = (props: any) => {
                       type: 'outlined',
                       name: 'View Details',
                       handler: () => {
-                        router.push(
+                        window.location.href= 
                           `/app/rfq/view-details/raised/invited/${item?.id}`
-                        );
+                        
+                        // router.push(
+                        //   `/app/rfq/view-details/raised/invited/${item?.id}`
+                        // );
                       },
                     },
                   ],
@@ -363,7 +375,12 @@ const RaisedRFQ = (props: any) => {
                 data={item}
                 type="open"
                 key={item}
-                onView={() => router.push('/app/rfq-details/open-rfq')}
+                onView={() => 
+                {
+                  window.location.href='/app/rfq-details/open-rfq'
+                  // routerr.push('/app/rfq-details/open-rfq')
+                }
+                }
               />
             ))
           ) : (

@@ -34,7 +34,7 @@ export default function Id({ params }: Props) {
   const [isRotate, setRotate] = useState(true);
   const [isLoadingFirst, setIsLoadingFirst] = useState(true);
 
-  const [showOrderDetailsModal,setShowOrderDetailsModal] = useState(false)
+  const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
 
   const router = useRouter();
   const orderId: any = Number(params.id);
@@ -94,7 +94,7 @@ export default function Id({ params }: Props) {
       setShowNft(true);
     }
   };
-  
+
   return (
     <Spinner show={loading}>
       <div className="container mt-4 mb-4 bg-white">
@@ -128,7 +128,7 @@ export default function Id({ params }: Props) {
                     <button
                       className="btn-filled width-140px ms-1"
                       onClick={() => {
-                        window.location.href=`/app/orders/track-order/${orderId}`
+                        window.location.href = `/app/orders/track-order/${orderId}`;
                         // GTI
                         // routerr.push(`/app/orders/track-order/${orderId}`);
                       }}
@@ -201,6 +201,20 @@ export default function Id({ params }: Props) {
                         <div className="col-8">
                           <p className="tit-7">
                             {order?.seller?.phone || 'N/A'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8"> Integrity Tracker</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">
+                            {order?.integrityTracker ? `Yes ` : 'No'}
+                            {order?.trackerData?.trackerRequired &&
+                              ` ( No. Of Tracke ${order?.trackerData?.trackerRequired})`}
                           </p>
                         </div>
                       </div>
@@ -400,10 +414,10 @@ export default function Id({ params }: Props) {
           />
         )}
         {showNft && (
-          <NftCardPreview 
-            order={order} 
-            onClose={() => setShowNft(false)} 
-            handleQRClick={(e:any) => {
+          <NftCardPreview
+            order={order}
+            onClose={() => setShowNft(false)}
+            handleQRClick={(e: any) => {
               e.preventDefault();
               e.stopPropagation();
               setShowOrderDetailsModal(true);
@@ -425,8 +439,8 @@ export default function Id({ params }: Props) {
           />
         )}
 
-         {/* popup shows on click QR of card preview */}
-         {showOrderDetailsModal && (
+        {/* popup shows on click QR of card preview */}
+        {showOrderDetailsModal && (
           <OrderDetailModal
             orderDetails={order}
             onClose={() => setShowOrderDetailsModal(false)}
