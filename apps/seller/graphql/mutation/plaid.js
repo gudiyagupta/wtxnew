@@ -19,3 +19,24 @@ export const DELETE_BANK_ACCOUNT = gql`
     }
   }
 `;
+
+// plaid payment
+export const MAKE_PAYMENT1 = gql`
+  mutation MakeTransfer($input: TransferInputs!) {
+    makeTransfer(input: $input) {
+      paymentId
+      success
+      message
+    }
+  }
+`
+
+export const MAKE_PAYMENT = gql`
+  mutation MakeTransfer($input: TransferInputs!, $userType: UserTypes) {
+    makeTransfer(input: $input, userType: $userType) {
+      paymentId
+      success
+      message
+    }
+  }
+`

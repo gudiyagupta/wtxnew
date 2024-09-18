@@ -301,6 +301,8 @@ export const GET_ACCEPTED_RFQ_LIST = gql`
           trackerRequired
           trackerCost
           isPayed
+          trackerOrderStatus
+          trackingLink
         }
         farmLocation {
           lat
@@ -314,6 +316,7 @@ export const GET_ACCEPTED_RFQ_LIST = gql`
           state
           zipCode
         }
+        orderStatus
       }
     }
   }
