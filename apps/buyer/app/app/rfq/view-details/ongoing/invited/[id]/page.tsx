@@ -215,45 +215,43 @@ export default function Id({ params }: Props) {
       // @ts-ignore
       if (window.google && window.google.translate) {
         // Remove the google.translate object
-          // @ts-ignore
+        // @ts-ignore
         delete window.google.translate;
-      
+
         console.log('Google Translate object removed from window.google');
       }
       const element = document?.getElementById('google-translate-script');
-      const selectElement = document?.getElementById('google_translate_element');
-      if (element && selectElement) {
-        console.log('script remove from nft card');
+      if (element) {
+        console.log('script remove');
         element.remove();
-        selectElement?.remove()
       }
       if (data?.acceptRFQ?.success) {
         setLoading(false);
-      
+
         setPoIdData(data?.acceptRFQ?.data?.sellerPoId);
-     
+
         setShowRedirectButton(true);
-     
+
         setIsComponentVisible(true);
-        
+
         setCardMove(false);
-       
+
         setShowNFTCard(true);
-      
-        setCountdown(5);
-       
+        setTimeout(() => {
+          window.location.href = '/app/rfq/raise-rfq';
+        }, 5000);
+        // setCountdown(5);
+
         toast.success(data?.acceptRFQ?.message);
-       
+
         localStorage.setItem(
           'raise-rfq-details',
           JSON.stringify(data?.acceptRFQ?.data)
         );
-     
-        
-        // refetchBankList();
-      
-        setAcceptOpen(false);
-      
+
+        refetchBankList();
+
+        // setAcceptOpen(false);
       } else {
         toast.error(data?.acceptRFQ?.message);
         setIsComponentVisible(false);
@@ -269,7 +267,7 @@ export default function Id({ params }: Props) {
   };
 
   const redirectToRFQ = () => {
-    window.location.href=`/app/rfq/raise-rfq`
+    window.location.href = `/app/rfq/raise-rfq`;
     // GTI
     // routerr.push(`/app/rfq/raise-rfq`);
     setShowRedirectButton(false);

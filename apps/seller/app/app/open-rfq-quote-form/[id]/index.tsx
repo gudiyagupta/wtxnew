@@ -38,6 +38,7 @@ const RfqOpenSendQuote = (props: any) => {
     categoryData,
     subCategoryData,
     _farmData,
+    getTotalCost,
   } = useOpenRfqQuote();
 
   const [productList, setProductList] = useState<Product[]>();
@@ -53,15 +54,6 @@ const RfqOpenSendQuote = (props: any) => {
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [states, setStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
-
-  // const [location, setLocation] = useState({
-  //   address1: '',
-  //   address2: '',
-  //   country: '',
-  //   state: '',
-  //   city: '',
-  //   pincode: '',
-  // });
 
   const [businessAddress, setBusinessAddress] =
     useState<businessAddressProps>();
@@ -118,6 +110,7 @@ const RfqOpenSendQuote = (props: any) => {
     BoxesPerPallet: '',
     TrackerPerPallet: '',
     TrackersRequired: '',
+    trackerCost: '',
   });
 
   const [packages, setPackages] = useState<Package[]>([
@@ -128,6 +121,28 @@ const RfqOpenSendQuote = (props: any) => {
       numberOfBoxes: '',
     },
   ]);
+
+  // function to call api - get total cost
+  const handleGetTotalCost = async () => {
+    const { data } = await getTotalCost({
+      variables: {
+        input: {
+          pallets: parseFloat(formData?.noOfPallets),
+          boxesPerPallet: parseFloat(formData?.BoxesPerPallet),
+          trackerPerPallet: parseFloat(formData?.TrackerPerPallet),
+          trackerRequired: parseFloat(formData?.TrackersRequired),
+        },
+      },
+    });
+    if (data?.getTotalCost?.success) {
+      setFormData((prev: any) => ({
+        ...prev,
+        trackerCost: data?.getTotalCost?.data?.totalTrackerCost,
+      }));
+    } else {
+      toast.error(data?.getTotalCost?.message);
+    }
+  };
 
   const addPackage = () => {
     const newPackage = {
@@ -385,7 +400,52 @@ const RfqOpenSendQuote = (props: any) => {
     }
   }, [productListData]);
 
+  // function to validate tracker requirements data
+  const validateTrackerData = (values: any) => {
+    if (rfqDetails?.integrityTracker === true) {
+      // if integrityTracker is true -> compulsory
+      if (
+        !values?.noOfPallets ||
+        !values?.BoxesPerPallet ||
+        !values?.TrackerPerPallet ||
+        !values?.TrackersRequired ||
+        !formData?.trackerCost
+      ) {
+        setTrackerDetailsError('Tracker Details are required');
+        return false;
+      }
+    } else if (rfqDetails?.integrityTracker === false) {
+      // if integrityTracker is false -> fields are optional 
+      // but if seller still fills any data, all data will be compulsory
+      const filledAny =
+        values?.noOfPallets ||
+        values?.BoxesPerPallet ||
+        values?.TrackerPerPallet ||
+        values?.TrackersRequired ||
+        formData?.trackerCost;
+      const filledAll =
+        values?.noOfPallets &&
+        values?.BoxesPerPallet &&
+        values?.TrackerPerPallet &&
+        values?.TrackersRequired &&
+        formData?.trackerCost;
+
+      if (filledAny && !filledAll) {
+        setTrackerDetailsError(
+          'Tracker Details are optional for this quote but if any tracker detail is provided, all fields must be filled'
+        );
+        return false;
+      }
+    }
+    return true;
+  };
+
+  // function to handle submit open RFQ send quote form
   const onSubmit = async (values: any) => {
+    setTrackerDetailsError('');
+    setError('');
+
+    // check for package data
     for (const pkg of packages) {
       if (
         !pkg.dimension.length ||
@@ -400,16 +460,12 @@ const RfqOpenSendQuote = (props: any) => {
         return;
       }
     }
-    
-    // if (
-    //   !e.noOfPallets ||
-    //   !e.BoxesPerPallet ||
-    //   !e.TrackerPerPallet ||
-    //   !e.TrackersRequired
-    // ) {
-    //   setTrackerDetailsError('Tracker Details are required');
-    //   return;
-    // }
+
+    // check for tracker data validation
+    const  validateTracker  = validateTrackerData(values)
+    if(validateTracker === false){
+      return
+    }  
 
     setLoading(true);
     const toastId = toast.loading('Loading...');
@@ -445,6 +501,26 @@ const RfqOpenSendQuote = (props: any) => {
           values.furtherNegotiationPossible === 'Yes' ? true : false,
         packageDimensions: newPackageDimensions,
       };
+
+      // check if integrityTracker is true or any tracker data is provided
+      const filledAnyTrackerData =
+        values?.noOfPallets ||
+        values?.BoxesPerPallet ||
+        values?.TrackerPerPallet ||
+        values?.TrackersRequired ||
+        formData?.trackerCost;
+
+      if (rfqDetails?.integrityTracker === true || filledAnyTrackerData) {
+        input.trackerData = {
+          pallets: parseFloat(values?.noOfPallets),
+          boxesPerPallet: parseFloat(values?.BoxesPerPallet),
+          trackerPerPallet: parseFloat(values?.TrackerPerPallet),
+          trackerRequired: parseFloat(values?.TrackersRequired),
+          trackerCost: parseFloat(formData?.trackerCost),
+        };
+      }
+
+      // api calling - send open RFQ quote
       const { data } = await sendForm({
         variables: {
           rfqId: id,
@@ -564,6 +640,24 @@ const RfqOpenSendQuote = (props: any) => {
     subCategoryData,
     categoryData,
     productDetailData?.getProductDetailsById?.data,
+  ]);
+
+  // api call - get total cost
+  useEffect(() => {
+    if (
+      formData?.noOfPallets &&
+      formData?.BoxesPerPallet &&
+      formData?.TrackerPerPallet &&
+      formData?.TrackersRequired
+    ) {
+      setTrackerDetailsError("");
+      handleGetTotalCost();
+    }
+  }, [
+    formData?.noOfPallets,
+    formData?.BoxesPerPallet,
+    formData?.TrackerPerPallet,
+    formData?.TrackersRequired,
   ]);
 
   return (
@@ -1195,8 +1289,7 @@ const RfqOpenSendQuote = (props: any) => {
                                     onChange={(e) => {
                                       setFormData((prev: any) => ({
                                         ...prev,
-                                        noOfPallets:
-                                          e.target.value,
+                                        noOfPallets: e.target.value,
                                       }));
                                     }}
                                     onWheel={(e) => e.currentTarget.blur()}
@@ -1228,8 +1321,7 @@ const RfqOpenSendQuote = (props: any) => {
                                     onChange={(e) => {
                                       setFormData((prev: any) => ({
                                         ...prev,
-                                        BoxesPerPallet:
-                                          e.target.value,
+                                        BoxesPerPallet: e.target.value,
                                       }));
                                     }}
                                     onWheel={(e) => e.currentTarget.blur()}
@@ -1261,8 +1353,7 @@ const RfqOpenSendQuote = (props: any) => {
                                     onChange={(e) => {
                                       setFormData((prev: any) => ({
                                         ...prev,
-                                        TrackerPerPallet:
-                                          e.target.value,
+                                        TrackerPerPallet: e.target.value,
                                       }));
                                     }}
                                     onWheel={(e) => e.currentTarget.blur()}
@@ -1294,17 +1385,23 @@ const RfqOpenSendQuote = (props: any) => {
                                     onChange={(e) => {
                                       setFormData((prev: any) => ({
                                         ...prev,
-                                        TrackersRequired:
-                                          e.target.value,
+                                        TrackersRequired: e.target.value,
                                       }));
                                     }}
                                     onWheel={(e) => e.currentTarget.blur()}
                                   />
                                 </div>
 
-                                {/* Total Cost $ ={' '}  */}
+                                {/* Total Cost $ */}
                                 <div className="d-flex align-items-center input=group ">
-                                  <div>Total Cost $ = 000.00</div>
+                                  <div>
+                                    Total Cost $ ={' '}
+                                    {formData?.trackerCost
+                                      ? parseFloat(
+                                          formData?.trackerCost
+                                        ).toFixed(2)
+                                      : '0.00'}
+                                  </div>
                                 </div>
                               </div>
                               {trackerDetailsError && (
