@@ -498,21 +498,21 @@ const OngoingRfqSumbitQuote = (props: any) => {
     if (data?.getProductsBySellerId?.data && productInfo) {
       const productSelected = data?.getProductsBySellerId?.data.filter(
         (item: any) =>
-          item?.id === productInfo.getProductByQuoteID.data.productId
+          item?.id === productInfo?.getProductByQuoteID?.data?.productId
       );
 
       // selected product
       setSelectedProduct(productSelected);
-      setSelectedProductId(productInfo.getProductByQuoteID.data.productId);
+      setSelectedProductId(productInfo?.getProductByQuoteID?.data?.productId);
       setFormData((prev: any) => ({
         ...prev,
-        product: productSelected[0].id,
+        product: productInfo?.getProductByQuoteID?.data?.productId,
       }));
 
       // set id of cateogory, sub category
-      setSelectedCategoryId(productInfo.getProductByQuoteID.data.categoryId);
+      setSelectedCategoryId(productInfo?.getProductByQuoteID?.data?.categoryId);
       setSelectedSubCategoryId(
-        productInfo.getProductByQuoteID.data.subCategoryId
+        productInfo?.getProductByQuoteID?.data?.subCategoryId
       );
     }
   }, [productInfo, data?.getProductsBySellerId?.data]);

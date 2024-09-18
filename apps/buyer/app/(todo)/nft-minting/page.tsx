@@ -37,13 +37,27 @@ const MovingCard = (props: any) => {
     //   ref.current.style.transform = `rotateY(${rotate}deg)`;
     // }
   });
-  // useEffect(() => {
-  //   if (!show) {
-  //     setTimeout(() => {
-  //       setRes(false);
-  //     }, 15000);
-  //   }
-  // }, [show]);
+  useEffect(() => {
+    if (showNFTCard) {
+      // @ts-ignore
+      if (window.google && window.google.translate) {
+        // Remove the google.translate object
+        // @ts-ignore
+        delete window.google.translate;
+
+        console.log(
+          'Google Translate object removed from window.google '
+        );
+      }
+      const element = document?.getElementById('google-translate-script');
+      const selectElement = document?.getElementById('google_translate_element');
+      if (element && selectElement) {
+        console.log('script remove ');
+        element.remove();
+        selectElement?.remove()
+      }
+    }
+  }, [showNFTCard]);
 
   useEffect(() => {
     if (countdown > 0) {
@@ -52,7 +66,7 @@ const MovingCard = (props: any) => {
           const newCountdown = prevCountdown - 1;
           if (newCountdown <= 0) {
             clearInterval(timer);
-            window.location.href='/app/rfq/raise-rfq'
+            window.location.href = '/app/rfq/raise-rfq';
           }
           return Math?.max(newCountdown, 0);
         });

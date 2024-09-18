@@ -6,6 +6,7 @@ import { useQuery } from '@apollo/client';
 
 import RecentIcon from '../../../assets/recentIcon.png';
 import { GET_DASHBOARD_STATS, GET_MSG_UNREAD_COUNT } from '../../../../ppd/graphql/queries';
+import { useSocketHook } from 'apps/ppd/utils/useSocketHook';
 
 const Dashboard = () => {
   const router = useRouter();
@@ -17,7 +18,7 @@ const Dashboard = () => {
 
   // api to get dashboard stats
   const { data: dashboardStatsData } = useQuery(GET_DASHBOARD_STATS);
-
+useSocketHook()
   useEffect(() => {
     if (!validateAuth()) {
       router.push('/login');

@@ -86,7 +86,7 @@ const SellerController = () => {
       case 'PRODUCT':
         return '/app/product';
       default:
-        return '/app/notifications';
+        return window.location.href='/app/notifications';
     }
   };
 
@@ -261,7 +261,7 @@ const SellerController = () => {
               </div>
               {/* see all */}
               {notificationList && notificationList?.length > 5 && (
-                <div onClick={() => router.push('/app/notifications')}>
+                <div onClick={() => {window.location.href='/app/notifications'}}>
                   <p className="mb-0 p-2 see-all">See all</p>
                 </div>
               )}

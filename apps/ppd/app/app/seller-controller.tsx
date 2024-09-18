@@ -87,7 +87,8 @@ const SellerController = () => {
   };
 
   const handleNavigate = () => {
-    router.push('/app/notifications');
+    window.location.href='/app/notifications'
+    // router.push('/app/notifications');
   };
   const handleProfile = () => {
     router.push('/app/profile');
