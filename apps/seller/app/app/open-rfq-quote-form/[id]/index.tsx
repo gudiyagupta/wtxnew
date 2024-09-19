@@ -644,13 +644,13 @@ const RfqOpenSendQuote = (props: any) => {
 
   // api call - get total cost
   useEffect(() => {
+    setTrackerDetailsError("");
     if (
       formData?.noOfPallets &&
       formData?.BoxesPerPallet &&
       formData?.TrackerPerPallet &&
       formData?.TrackersRequired
     ) {
-      setTrackerDetailsError("");
       handleGetTotalCost();
     }
   }, [
