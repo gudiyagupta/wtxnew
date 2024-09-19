@@ -2,7 +2,7 @@ import React from 'react';
 import CloseIcon from '../../assets/Close.png';
 
 const IntegrityTracker = (props: any) => {
-  const { onClose, setOpenAddTracker, handleAddIntegrity } = props;
+  const { onClose, handleAddIntegrity } = props;
   return (
     <div>
       <div
@@ -80,14 +80,13 @@ const IntegrityTracker = (props: any) => {
               >
                 <button
                   className="btn-internal-4 mb-2 w-25"
-                  onClick={props.onClose}
+                  onClick={onClose}
                 >
                   No
                 </button>
                 <button
                   className="btn-internal-5 mb-2 w-25"
                   onClick={() => {
-                    // setOpenAddTracker(true);
                     handleAddIntegrity()
                     onClose();
                   }}

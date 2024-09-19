@@ -2,7 +2,7 @@ import React from 'react';
 import CloseIcon from '../../assets/Close.png';
 
 const ConfirmTracker = (props: any) => {
-  const {productInfo, rfqDetails, handleConfirmPay} = props;
+  const {onClose,productInfo, rfqDetails, handleConfirmPay} = props;
 
   return (
     <div>
@@ -88,7 +88,8 @@ const ConfirmTracker = (props: any) => {
                 <button
                   className="btn-internal-5 mb-2 w-50"
                     onClick={() => {
-                      handleConfirmPay()
+                      handleConfirmPay();
+                      onClose()
                     }}
                   disabled={!productInfo?.trackerData?.trackerCost}
                 >
