@@ -159,25 +159,53 @@ export default function OrderDetails({ params }: any) {
   const handleClose = () => {
     setShowQr(false);
   };
+
+  // function to handel 'change status to ready for pickup' button
   const UpdateOrderStstus = async () => {
-    setStatusLoading(true);
-    try {
-      const { data } = await updateOrderStatus({
-        variables: {
-          poId: id,
-        },
-      });
-      if (data?.updateOrderStatus?.success ) {
-        toast.success(data?.updateOrderStatus?.message);
-        window.location.href = '/app/order';
-      } else {
-        toast.error(data?.updateOrderStatus?.message);
+    if (orderDetails?.integrityTracker === true) {
+      if (
+        orderDetails?.trackerData?.isPayed === false ||
+        orderDetails?.trackerData === null
+      ) {
+        toast.error(
+          'Integrity tracker is required, please add tracker to update the status'
+        );
+        return;
+      } else if (orderDetails?.trackerData?.trackerRequired) {
+        if (orderDetails?.trackerList === null) {
+          toast.error('Trackers are not assigned yet');
+          return;
+        }
+        if (
+          orderDetails?.trackerList?.length !==
+          parseInt(orderDetails?.trackerData?.trackerRequired)
+        ) {
+          toast.error(
+            `Total number of ${orderDetails?.trackerData?.trackerRequired} must be assigned before update status`
+          );
+          return;
+        }
       }
-      setStatusLoading(false);
-    } catch (err: any) {
-      console.log(err);
-      toast.error(err.message);
-      setStatusLoading(false);
+    } else {
+      setStatusLoading(true);
+      try {
+        const { data } = await updateOrderStatus({
+          variables: {
+            poId: id,
+          },
+        });
+        if (data?.updateOrderStatus?.success) {
+          toast.success(data?.updateOrderStatus?.message);
+          window.location.href = '/app/order';
+        } else {
+          toast.error(data?.updateOrderStatus?.message);
+        }
+        setStatusLoading(false);
+      } catch (err: any) {
+        console.log(err);
+        toast.error(err.message);
+        setStatusLoading(false);
+      }
     }
   };
 

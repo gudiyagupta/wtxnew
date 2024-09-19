@@ -9,6 +9,7 @@ import toast from 'react-hot-toast';
 import { GET_ACCEPTED_RFQ_LIST, RFQ_BY_QUOTE_ID } from '../../../graphql/queries/rfq';
 import { MAKE_PAYMENT, STORE_PLAID_CREDS } from 'apps/seller/graphql/mutation/plaid';
 import { FETCH_PLAID_DETAILS, GET_LINK_TOKEN } from 'apps/seller/graphql/queries/plaid';
+import { ADD_ORDER_FOR_TRACKER } from 'apps/seller/graphql/mutation/rfq';
 // components
 import { formatDate } from 'apps/seller/utils/functions';
 import RFQCard from '../../../components/cards/rfq-card';
@@ -18,7 +19,6 @@ import AddIntegrityTracker from 'apps/seller/components/integrityTracker/tracker
 import ConfirmTracker from 'apps/seller/components/integrityTracker/confirmTracker';
 import DetailsModal from 'apps/seller/components/modal/DetailsModal';
 import SelectBankModal from 'apps/seller/components/modal/SelectBankModal';
-import { ADD_ORDER_FOR_TRACKER } from 'apps/seller/graphql/mutation/rfq';
 
 const AcceptedRfq = (props: any) => {
   const router = useRouter();
