@@ -599,10 +599,12 @@ const Message = () => {
           `/app/rfq/view-details/ongoing/quote/${item?.id}/${QuoteIdData?.[0]?.quoteId}`
         );
       else {
-        router.push(`/app/rfq/view-details/ongoing/open/${item?.id}`);
+        window.location.href=`/app/rfq/view-details/ongoing/open/${item?.id}`
+        // router.push(`/app/rfq/view-details/ongoing/open/${item?.id}`);
       }
     } else {
-      router.push(`/app/rfq/view-details/accepted/ppd/raised/${item?.id}`);
+      window.location.href=`/app/rfq/view-details/accepted/ppd/raised/${item?.id}`
+      // router.push(`/app/rfq/view-details/accepted/ppd/raised/${item?.id}`);
     }
   };
   return (
@@ -1289,13 +1291,15 @@ const Message = () => {
                                                               item?.type ===
                                                               'Seller'
                                                             ) {
-                                                              router.push(
-                                                                `/app/rfq/view-details/accepted/seller/${item?.id}`
-                                                              );
+                                                              window.location.href= `/app/rfq/view-details/accepted/seller/${item?.id}`
+                                                              // router.push(
+                                                              //   `/app/rfq/view-details/accepted/seller/${item?.id}`
+                                                              // );
                                                             } else {
-                                                              router.push(
-                                                                `/app/rfq/view-details/accepted/ppd/received/${item?.id}`
-                                                              );
+                                                              window.location.href=    `/app/rfq/view-details/accepted/ppd/received/${item?.id}`
+                                                              // router.push(
+                                                              //   `/app/rfq/view-details/accepted/ppd/received/${item?.id}`
+                                                              // );
                                                             }
                                                           }}
                                                           className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
@@ -1345,13 +1349,15 @@ const Message = () => {
                                                               item?.type ===
                                                               'Seller'
                                                             ) {
-                                                              router.push(
-                                                                `/app/rfq/view-details/accepted/seller/${item?.id}`
-                                                              );
+                                                              window.location.href=  `/app/rfq/view-details/accepted/seller/${item?.id}`
+                                                              // router.push(
+                                                              //   `/app/rfq/view-details/accepted/seller/${item?.id}`
+                                                              // );
                                                             } else {
-                                                              router.push(
-                                                                `/app/rfq/view-details/accepted/ppd/received/${item?.id}`
-                                                              );
+                                                              window.location.href=   `/app/rfq/view-details/accepted/ppd/received/${item?.id}`
+                                                              // router.push(
+                                                              //   `/app/rfq/view-details/accepted/ppd/received/${item?.id}`
+                                                              // );
                                                             }
                                                           }}
                                                           className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
