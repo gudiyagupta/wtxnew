@@ -31,7 +31,14 @@ interface TemperatureRecord {
   temp: number;
   alert: boolean;
 }
-
+interface HumidityRecord {
+  createdAt: string;
+  humidity: number;
+}
+interface BatteryRecord {
+  createdAt: string;
+  battery: number;
+}
 
 // const TrackOrder = () => {
 //   Chart.register(CategoryScale);
@@ -569,6 +576,10 @@ const TrackOrder = () => {
         );
       })[0]?.timeStamp
     )?.format('MM/DD/YY HH mm');
+    const LastBatteryData = TrackOrderDetail?.battery?.length > 0
+    ? TrackOrderDetail?.battery
+        ?.sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0]
+    : null;
   const data = {
     labels:
       TrackOrderDetail?.liveTemperature?.length > 0
@@ -723,7 +734,29 @@ const TrackOrder = () => {
         []
       )
     : [];
+    const humidityRecords: HumidityRecord[] = TrackOrderDetail?.humidity || [];
+    const BatteryRecords: BatteryRecord[] = TrackOrderDetail?.battery || [];
 
+const combinedRecords = uniqueRecords.map((tempRecord) => {
+  const truncatedTempTime = truncateToMinute(tempRecord?.timeStamp);
+  
+  // Find the matching humidity record
+  const matchingHumidityRecord = humidityRecords?.find(
+    (humidityRecord) =>
+      truncateToMinute(humidityRecord?.createdAt) === truncatedTempTime
+  );
+  const matchingBattingRecord = BatteryRecords?.find(
+    (batteryRecord) =>
+      truncateToMinute(batteryRecord?.createdAt) === truncatedTempTime
+  );
+
+  // If matching humidity is found, add it to the temperature record
+  return {
+    ...tempRecord,
+    humidity: matchingHumidityRecord ? matchingHumidityRecord.humidity : undefined,
+    battery: matchingBattingRecord ? matchingBattingRecord.battery : undefined,
+  };
+});
   const handleTrackerChange = (selectedOption: any) => {
     setTackerId(selectedOption);
     setTrackDataId(selectedOption?.value);
@@ -811,6 +844,7 @@ const TrackOrder = () => {
                       <div className="purchase-title">
                         Last data transmitted on{' '}
                         {LastTransmittedData && LastTransmittedData}
+                        {LastBatteryData?.battery && ` with ${LastBatteryData?.battery} % Battery` } 
                       </div>
                     </div>
                   </div>
@@ -919,15 +953,18 @@ const TrackOrder = () => {
                           <span></span>
                         </th>
                         <th>
+                          <span>Humidity</span>
+                          <span></span>
+                        </th>
+                        <th>
                           <span>Cargo Alert</span>
                           <span></span>
                         </th>
                       </tr>
                     </thead>
-
                     <tbody>
-                      {uniqueRecords?.length > 0 ? (
-                        uniqueRecords
+                      {combinedRecords?.length > 0 ? (
+                        combinedRecords
                           ?.sort((a: any, b: any) => {
                             return (
                               new Date(b.timeStamp).getTime() -
@@ -943,6 +980,7 @@ const TrackOrder = () => {
                                   )}
                                 </td>
                                 <td>{product?.temp}</td>
+                                <td>{product?.humidity}</td>
                                 <td>
                                   <img
                                     src={

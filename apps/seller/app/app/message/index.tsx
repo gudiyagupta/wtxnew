@@ -1234,9 +1234,10 @@ const Message = () => {
                                                                 //   'Seller' &&
                                                                 item?.rfqId
                                                               ) {
-                                                                router.push(
-                                                                  `/app/accepted-rfq-view-quote/${item?.rfqId}`
-                                                                );
+                                                                window.location.href=    `/app/accepted-rfq-view-quote/${item?.rfqId}`
+                                                                // router.push(
+                                                                //   `/app/accepted-rfq-view-quote/${item?.rfqId}`
+                                                                // );
                                                               } else {
                                                                 toast.error(
                                                                   'RFQ ID not available'
@@ -1261,16 +1262,18 @@ const Message = () => {
                                                                 item?.status ===
                                                                 'Ongoing_Discussion'
                                                               ) {
-                                                                router.push(
-                                                                  `/app/onGoing-rfq-view-quote/${item?.id}`
-                                                                );
+                                                                window.location.href=   `/app/onGoing-rfq-view-quote/${item?.id}`
+                                                                // router.push(
+                                                                //   `/app/onGoing-rfq-view-quote/${item?.id}`
+                                                                // );
                                                               } else if (
                                                                 item?.status ===
                                                                 'Accepted'
                                                               ) {
-                                                                router.push(
-                                                                  `/app/accepted-rfq-view-quote/${item?.id}`
-                                                                );
+                                                                window.location.href=  `/app/accepted-rfq-view-quote/${item?.id}`
+                                                                // router.push(
+                                                                //   `/app/accepted-rfq-view-quote/${item?.id}`
+                                                                // );
                                                               } else {
                                                                 toast.error(
                                                                   'Status not available'
@@ -1315,9 +1318,10 @@ const Message = () => {
                                                                 //   'Seller' &&
                                                                 item?.rfqId
                                                               ) {
-                                                                router.push(
-                                                                  `/app/accepted-rfq-view-quote/${item?.rfqId}`
-                                                                );
+                                                                window.location.href=  `/app/accepted-rfq-view-quote/${item?.rfqId}`
+                                                                // router.push(
+                                                                //   `/app/accepted-rfq-view-quote/${item?.rfqId}`
+                                                                // );
                                                               } else {
                                                                 toast.error(
                                                                   'RFQ ID not available'
@@ -1342,16 +1346,18 @@ const Message = () => {
                                                                 item?.status ===
                                                                 'Ongoing_Discussion'
                                                               ) {
-                                                                router.push(
-                                                                  `/app/onGoing-rfq-view-quote/${item?.id}`
-                                                                );
+                                                                window.location.href=   `/app/onGoing-rfq-view-quote/${item?.id}`
+                                                                // router.push(
+                                                                //   `/app/onGoing-rfq-view-quote/${item?.id}`
+                                                                // );
                                                               } else if (
                                                                 item?.status ===
                                                                 'Accepted'
                                                               ) {
-                                                                router.push(
-                                                                  `/app/accepted-rfq-view-quote/${item?.id}`
-                                                                );
+                                                                window.location.href=   `/app/accepted-rfq-view-quote/${item?.id}`
+                                                                // router.push(
+                                                                //   `/app/accepted-rfq-view-quote/${item?.id}`
+                                                                // );
                                                               } else {
                                                                 toast.error(
                                                                   'Status not available'
