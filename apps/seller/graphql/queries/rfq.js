@@ -294,6 +294,30 @@ export const GET_ACCEPTED_RFQ_LIST = gql`
         stage
         subCategoryName
         updateType
+        trackerData {
+          pallets
+          boxesPerPallet
+          trackerPerPallet
+          trackerRequired
+          trackerCost
+          isPayed
+          trackerOrderStatus
+          trackingLink
+          trackerOrderDate
+        }
+        farmLocation {
+          lat
+          lan
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
+          state
+          zipCode
+        }
+        orderStatus
       }
     }
   }

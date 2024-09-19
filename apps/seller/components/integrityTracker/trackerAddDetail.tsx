@@ -1,8 +1,78 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
+import { Formik } from 'formik';
+import toast from 'react-hot-toast';
+
 import CloseIcon from '../../assets/Close.png';
+import { GET_TOTAL_COST } from 'apps/seller/graphql/mutation/rfq';
 
 const AddIntegrityTracker = (props: any) => {
-  const { onClose, setOpenTracker } = props;
+  const { onClose, setOpenTracker, productInfo, handleAddOrderForTracker } = props;
+
+  // tracker error state
+  const [trackerDetailsError, setTrackerDetailsError] = useState('');
+  // initial values for add tracker form
+  const [trackerInitialValues, setTrackerInitialValues] = useState({
+    noOfPallets: '',
+    BoxesPerPallet: '',
+    TrackerPerPallet: '',
+    TrackersRequired: '',
+    trackerCost: '',
+    trackerFee: ''
+  });
+
+  // get total cost
+  const [getTotalCost] = useMutation(GET_TOTAL_COST);
+
+  // function to call api - get total cost
+  const handleGetTotalCost = async () => {
+    const { data } = await getTotalCost({
+      variables: {
+        input: {
+          pallets: parseFloat(trackerInitialValues?.noOfPallets),
+          boxesPerPallet: parseFloat(trackerInitialValues?.BoxesPerPallet),
+          trackerPerPallet: parseFloat(trackerInitialValues?.TrackerPerPallet),
+          trackerRequired: parseFloat(trackerInitialValues?.TrackersRequired),
+        },
+      },
+    });
+    if (data?.getTotalCost?.success) {
+      setTrackerInitialValues((prev: any) => ({
+        ...prev,
+        trackerFee: data?.getTotalCost?.data?.trackerFee,
+        trackerCost: data?.getTotalCost?.data?.totalTrackerCost,
+      }));
+    } else {
+      toast.error(data?.getTotalCost?.message);
+    }
+  };
+
+  // function to handle onSubmit - add integrity tracker
+  const onSubmit = (values: any) => {
+    // console.log('🚀 ~ onSubmit ~ values:', values);
+    // call api to add order
+    handleAddOrderForTracker(values)
+    
+  };
+
+    // api call - get total cost
+    useEffect(() => {
+      if (
+        trackerInitialValues?.noOfPallets &&
+        trackerInitialValues?.BoxesPerPallet &&
+        trackerInitialValues?.TrackerPerPallet &&
+        trackerInitialValues?.TrackersRequired
+      ) {
+        setTrackerDetailsError("");
+        handleGetTotalCost();
+      }
+    }, [
+      trackerInitialValues?.noOfPallets,
+      trackerInitialValues?.BoxesPerPallet,
+      trackerInitialValues?.TrackerPerPallet,
+      trackerInitialValues?.TrackersRequired,
+    ]);
+
   return (
     <div>
       <div
@@ -37,6 +107,15 @@ const AddIntegrityTracker = (props: any) => {
             </div>
 
             <h5 className="text-center tracker-header mt-5"> Add details</h5>
+            <Formik
+              initialValues={trackerInitialValues}
+              enableReinitialize
+              // validationSchema={openRfqFormValidation}
+              onSubmit={onSubmit}
+            >
+              {({ values, errors, touched, handleChange, handleSubmit }) => (
+                <form onSubmit={handleSubmit}>
+                  {/* add inputs */}      
             <div
               className="modal-body mb-9 mt-6"
               style={{ marginTop: '', padding: '0px 30px' }}
@@ -44,33 +123,85 @@ const AddIntegrityTracker = (props: any) => {
               <div className="d-flex justify-content-between align-items-center mt-4">
                 <p className="form-label-custom-1 ">PO ID #xxx</p>
                 <p className="form-label-custom-1 ">
-                  Total Number of Boxes: 10
+                  Total Number of Boxes:{' '}
+                  {productInfo?.packageDimensions[0]?.boxCount || 'N/A'}
                 </p>
               </div>
               <div className="d-flex justify-content-between align-items-center mt-4">
                 <p className="form-label-custom-1 ">Number of Pallets</p>
-                <input type="number" className="input-tracker-box" />
+                <input
+                  name='noOfPallets'
+                  type="number"
+                  className="input-tracker-box text-end"
+                  value={trackerInitialValues?.noOfPallets}
+                  onChange={(e) => {
+                    setTrackerInitialValues((prev: any) => ({
+                      ...prev,
+                      noOfPallets: e.target.value,
+                    }));
+                  }}
+                  onWheel={(e) => e.currentTarget.blur()}
+                />
               </div>
               <div className="d-flex justify-content-between align-items-center mt-4">
                 <p className="form-label-custom-1 ">Boxes/Pallets</p>
-                <input type="number" className="input-tracker-box" />
+                <input
+                  name='BoxesPerPallet'
+                  type="number"
+                  className="input-tracker-box text-end"
+                  value={trackerInitialValues?.BoxesPerPallet}
+                  onChange={(e) => {
+                    setTrackerInitialValues((prev: any) => ({
+                      ...prev,
+                      BoxesPerPallet: e.target.value,
+                    }));
+                  }}
+                  onWheel={(e) => e.currentTarget.blur()}
+                />
               </div>
               <div className="d-flex justify-content-between align-items-center mt-4">
                 <p className="form-label-custom-1 ">Tracker/Pallets</p>
-                <input type="number" className="input-tracker-box" />
+                <input
+                  name='TrackerPerPallet'
+                  type="number"
+                  className="input-tracker-box text-end"
+                  value={trackerInitialValues?.TrackerPerPallet}
+                  onChange={(e) => {
+                    setTrackerInitialValues((prev: any) => ({
+                      ...prev,
+                      TrackerPerPallet: e.target.value,
+                    }));
+                  }}
+                  onWheel={(e) => e.currentTarget.blur()}
+                />
               </div>
               <div className="d-flex justify-content-between align-items-center mt-4">
                 <p className="form-label-custom-1 ">Trackers Required</p>
-                <input type="number" className="input-tracker-box" />
+                <input
+                  type="TrackersRequired"
+                  className="input-tracker-box text-end"
+                  value={trackerInitialValues?.TrackersRequired}
+                  onChange={(e) => {
+                    setTrackerInitialValues((prev: any) => ({
+                      ...prev,
+                      TrackersRequired: e.target.value,
+                    }));
+                  }}
+                  onWheel={(e) => e.currentTarget.blur()}
+                />
               </div>
               <div className="d-flex justify-content-between align-items-center mt-4">
                 <p className="form-label-custom-1 ">Price per Pallet ($)</p>
-                <p className="form-label-custom-1 ">20.00</p>
+                <p className="form-label-custom-1 ">
+                  {trackerInitialValues?.trackerFee}
+                </p>
               </div>
               <hr />
               <div className="d-flex justify-content-between align-items-center mt-4">
                 <p className="form-label-custom-1 ">Total Amount ($)</p>
-                <p className="form-label-custom-1 ">100.00</p>
+                <p className="form-label-custom-1 ">
+                  {trackerInitialValues?.trackerCost}
+                </p>
               </div>
 
               <div
@@ -79,15 +210,19 @@ const AddIntegrityTracker = (props: any) => {
               >
                 <button
                   className="btn-internal-5 mb-2 w-50"
-                  onClick={() => {
-                    setOpenTracker(true);
-                    onClose();
-                  }}
+                  // onClick={() => {
+                  //   setOpenTracker(true);
+                  //   onClose();
+                  // }}
+                  disabled={!trackerInitialValues?.trackerCost}
                 >
                   Continue
                 </button>
               </div>
             </div>
+                  </form>
+              )}
+            </Formik>
           </div>
         </div>
       </div>

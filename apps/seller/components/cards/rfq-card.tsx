@@ -10,7 +10,7 @@ const RFQCard = (props: any) => {
     type,
     onSendQuote,
     onSendMessage,
-    onPlaceTrackOrder,
+    handlePlaceTrackOrder,
     index,
     status,
     onSubmitInvitedQuote,
@@ -241,13 +241,21 @@ const RFQCard = (props: any) => {
         )}
         {type === 'accepted-rfq' && (
           <div className="h-50 d-flex justify-content-end">
-             <button
-              className="btn-track-order"
-              style={{ marginRight: '10px' }}
-              onClick={() => onPlaceTrackOrder()}
-            >
-              Place Tracker Order
-            </button>
+            {data?.orderStatus==="OPEN" &&
+                <button
+                  className={`btn-track-order ${
+                    data?.trackerData?.isPayed === true
+                      ? 'btn_green'
+                      : 'btn_red'
+                  } `}
+                  style={{ marginRight: '10px' }}
+                  onClick={() => handlePlaceTrackOrder()}
+                >
+                  {data?.trackerData?.isPayed === true
+                    ? 'Tracker Order Placed'
+                    : 'Place Tracker Order'}
+                </button>
+              }
             <button
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
@@ -359,13 +367,22 @@ const RFQCard = (props: any) => {
         )}
         {type === 'accepted-rfq' && (
           <div className="h-50 d-flex justify-content-end">
-              <button
-              className="btn-track-order"
-              style={{ marginRight: '10px' }}
-              onClick={() => onPlaceTrackOrder()}
-            >
-              Place Tracker Order
-            </button>
+            {data?.orderStatus==="OPEN" &&
+                <button
+                  className={`btn-track-order ${
+                    data?.trackerData?.isPayed === true
+                      ? 'btn_green'
+                      : 'btn_red'
+                  } `}
+                  style={{ marginRight: '10px' }}
+                  onClick={() => handlePlaceTrackOrder()}
+                  // disabled={data?.orderStatus!=="OPEN"}
+                >
+                  {data?.trackerData?.isPayed === true
+                    ? 'Tracker Order Placed'
+                    : 'Place Tracker Order'}
+                </button>
+              }
             <button
               className="btn-internal-1"
               style={{ marginRight: '10px' }}
