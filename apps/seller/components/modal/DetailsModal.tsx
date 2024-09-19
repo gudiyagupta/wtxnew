@@ -2,8 +2,9 @@ import { formatDate } from 'apps/seller/utils/functions';
 import CloseIcon from '../../assets/Close.png';
 
 const DetailsModal = (props: any) => {
-  const { title, onClose, rfqDetails } = props;
-  // console.log("🎈RfqDetails",rfqDetails)
+  const { title, onClose, OrderData } = props;
+  
+  // console.log("🎈 OrderData ",OrderData)
 
   return (
     <>
@@ -47,8 +48,8 @@ const DetailsModal = (props: any) => {
                 <div className="d-flex justify-content-between align-items-center mt-4">
                   <p className="form-label-custom-1 ">Parent PO ID</p>
                   <p className="form-label-custom-1 ">
-                    {rfqDetails?.sellerPoId
-                      ? `#${rfqDetails?.sellerPoId}`
+                    {OrderData?.id
+                      ? `#${OrderData?.id}`
                       : 'N/A'}
                   </p>
                 </div>
@@ -57,8 +58,8 @@ const DetailsModal = (props: any) => {
                 <div className="d-flex justify-content-between align-items-center mt-4">
                   <p className="form-label-custom-1 ">Tracker PO ID</p>
                   <p className="form-label-custom-1 ">
-                    {rfqDetails?.sellerPoId
-                      ? `#${rfqDetails?.sellerPoId}`
+                    {OrderData?.id
+                      ? `#${OrderData?.id}`
                       : 'N/A'}
                   </p>
                 </div>
@@ -67,8 +68,8 @@ const DetailsModal = (props: any) => {
                 <div className="d-flex justify-content-between align-items-center mt-4">
                   <p className="form-label-custom-1 ">No. of Trackers</p>
                   <p className="form-label-custom-1 ">
-                    {rfqDetails?.trackerData?.trackerRequired
-                      ? rfqDetails?.trackerData?.trackerRequired
+                    {OrderData?.trackerData?.trackerRequired
+                      ? OrderData?.trackerData?.trackerRequired
                       : 'N/A'}
                   </p>
                 </div>
@@ -77,8 +78,8 @@ const DetailsModal = (props: any) => {
                 <div className="d-flex justify-content-between align-items-center mt-4">
                   <p className="form-label-custom-1 ">Amount ($)</p>
                   <p className="form-label-custom-1 ">
-                    {rfqDetails?.trackerData?.trackerCost
-                      ? rfqDetails?.trackerData?.trackerCost
+                    {OrderData?.trackerData?.trackerCost
+                      ? OrderData?.trackerData?.trackerCost
                       : 'N/A'}
                   </p>
                 </div>
@@ -87,9 +88,9 @@ const DetailsModal = (props: any) => {
                 <div className="d-flex justify-content-between align-items-center mt-4">
                   <p className="form-label-custom-1 ">Order Date</p>
                   <p className="form-label-custom-1 ">
-                    {rfqDetails?.trackerData?.trackerOrderDate
+                    {OrderData?.trackerData?.trackerOrderDate
                       ? formatDate(
-                          rfqDetails?.trackerData?.trackerOrderDate,
+                          OrderData?.trackerData?.trackerOrderDate,
                           'MM/DD/YYYY'
                         )
                       : 'N/A'}
@@ -100,8 +101,8 @@ const DetailsModal = (props: any) => {
                 <div className="d-flex justify-content-between align-items-center mt-4">
                   <p className="form-label-custom-1 ">Order Status</p>
                   <p className="form-label-custom-1 ">
-                    {rfqDetails?.trackerData?.trackerOrderStatus
-                      ? rfqDetails?.trackerData?.trackerOrderStatus
+                    {OrderData?.trackerData?.trackerOrderStatus
+                      ? OrderData?.trackerData?.trackerOrderStatus
                       : 'N/A'}
                   </p>
                 </div>
@@ -110,8 +111,8 @@ const DetailsModal = (props: any) => {
                 <div className="d-flex justify-content-between align-items-center mt-4">
                   <p className="form-label-custom-1 ">Tracking Link</p>
                   <p className="form-label-custom-1 ">
-                    {rfqDetails?.trackerData?.trackingLink
-                      ? rfqDetails?.trackerData?.trackingLink
+                    {OrderData?.trackerData?.trackingLink
+                      ? OrderData?.trackerData?.trackingLink
                       : 'N/A'}
                   </p>
                 </div>

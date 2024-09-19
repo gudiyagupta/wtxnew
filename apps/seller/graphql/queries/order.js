@@ -520,6 +520,17 @@ export const GET_ORDER_DETAIL = gql`query GetOrderDetailsById($orderId: String!)
       }
       subcategoryName
       categoryName
+      trackerData {
+        pallets
+        boxesPerPallet
+        trackerPerPallet
+        trackerRequired
+        trackerCost
+        isPayed
+        trackerOrderStatus
+        trackingLink
+        trackerOrderDate
+      }
     }
     success
     message
