@@ -178,7 +178,8 @@ const AcceptedRfq = (props: any) => {
       orderStatus: item?.orderStatus,
       integrityTrackerRequired: item?.integrityTracker === true ? true : false,
       sellerPoId: item?.sellerPoId,
-      quoteId: item?.quoteId,
+      quoteId: item?.quoteId,      
+      farmLocation: item?.farmLocation,
       items:
         item.status === 'Invited'
           ? [
@@ -329,7 +330,7 @@ const AcceptedRfq = (props: any) => {
   // handle add Order For Tracker
   const handleAddOrderForTracker = async (values: any) => {
 
-  console.log("🚀 ~ handleAddOrderForTracker ~ values:", values)
+  // console.log("🚀 ~ handleAddOrderForTracker ~ values:", values)
 
     setPaymentInputData({
       ...paymentInputData,
@@ -384,7 +385,7 @@ const AcceptedRfq = (props: any) => {
 
   // function to handle place tracker order button
   const handlePlaceTrackOrder = async (item: any) => {
-    console.log('🎈 accepted RFQ item ', item);
+    // console.log('🎈 accepted RFQ item ', item);
 
     setRfqDetails(item);
 
@@ -400,12 +401,12 @@ const AcceptedRfq = (props: any) => {
 
     // if tracker is placed, show tracker details modal
     if(item?.trackerData && item?.trackerData?.isPayed === true){
-      console.log('1 🎈 tracker is placed ', item?.trackerData?.isPayed);
+      // console.log('1 🎈 tracker is placed ', item?.trackerData?.isPayed);
       setOpenViewDetailsModal(true);
       return;
     }
 
-    console.log("2 🎈 Tracker Required ",item?.integrityTrackerRequired)
+    // console.log("2 🎈 Tracker Required ",item?.integrityTrackerRequired)
 
     setPaymentInputData({
       ...paymentInputData,
@@ -444,7 +445,7 @@ const AcceptedRfq = (props: any) => {
   // update account id in payment input data
   useEffect(() => {
     if (selectedBank) {
-      console.log('🎈 selectedBank ', selectedBank);
+      // console.log('🎈 selectedBank ', selectedBank);
       setPaymentInputData({
         ...paymentInputData,
         accountId: selectedBank?.account_id,
@@ -453,11 +454,11 @@ const AcceptedRfq = (props: any) => {
   }, [selectedBank]);
 
 
-  useEffect(() => {
-    if (paymentInputData) {
-      console.log('🚀 ~ useEffect ~ paymentInputData:', paymentInputData);
-    }
-  }, [paymentInputData]);
+  // useEffect(() => {
+  //   if (paymentInputData) {
+  //     console.log('🚀 ~ useEffect ~ paymentInputData:', paymentInputData);
+  //   }
+  // }, [paymentInputData]);
 
   // update array of list on change of filter or search
   useEffect(() => {
@@ -543,7 +544,7 @@ const AcceptedRfq = (props: any) => {
             onClose={() => setOpenConfirmTracker(false)}
             setOpenTracker={setOpenConfirmTracker}
             productInfo={productInfo}
-            RfqDetails={rfqDetails}
+            rfqDetails={rfqDetails}
             handleConfirmPay={() => setOpenBankListModal(true)}
           />
         )}

@@ -303,6 +303,7 @@ export const GET_ACCEPTED_RFQ_LIST = gql`
           isPayed
           trackerOrderStatus
           trackingLink
+          trackerOrderDate
         }
         farmLocation {
           lat
