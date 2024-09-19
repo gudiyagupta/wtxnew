@@ -579,8 +579,7 @@ const AcceptedRfq = (props: any) => {
           <DetailsModal
             title="Tracker Order Details"
             onClose={() => setOpenViewDetailsModal(false)}
-            productInfo={productInfo}
-            rfqDetails={rfqDetails}
+            OrderData={rfqDetails}
           />
         )}
 
