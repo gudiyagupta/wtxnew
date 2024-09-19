@@ -265,7 +265,8 @@ const AdditionalBusinessInfo = (props: any) => {
       </div>
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
-          <span className="form-label-custom">Company Website</span>
+          <span className="form-label-custom">Company Website </span>
+          {/* <span className="form-label-required">*</span> */}
         </label>
         <input
           type="text"

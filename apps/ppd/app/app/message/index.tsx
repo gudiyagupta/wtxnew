@@ -1255,9 +1255,10 @@ const Message = () => {
                                                         <span
                                                           key={item?.id}
                                                           onClick={() => {
-                                                            router.push(
-                                                              `/app/rfq-details/applied-${item?.id}`
-                                                            );
+                                                            window.location.href= `/app/rfq-details/applied-${item?.id}`
+                                                            // router.push(
+                                                            //   `/app/rfq-details/applied-${item?.id}`
+                                                            // );
                                                             // if (
                                                             //   item?.type ===
                                                             //   'Seller'
@@ -1288,13 +1289,15 @@ const Message = () => {
                                                               item?.type ===
                                                                 'Invited'
                                                             ) {
-                                                              router.push(
-                                                                `/app/rfq-details/invited-${item?.id}`
-                                                              );
+                                                              window.location.href=  `/app/rfq-details/invited-${item?.id}`
+                                                              // router.push(
+                                                              //   `/app/rfq-details/invited-${item?.id}`
+                                                              // );
                                                             } else {
-                                                              router.push(
-                                                                `/app/rfq-details/applied-${item?.id}`
-                                                              );
+                                                              window.location.href=  `/app/rfq-details/applied-${item?.id}`
+                                                              // router.push(
+                                                              //   `/app/rfq-details/applied-${item?.id}`
+                                                              // );
                                                             }
                                                           }}
                                                           className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
@@ -1324,9 +1327,10 @@ const Message = () => {
                                                         <span
                                                           key={item?.id}
                                                           onClick={() => {
-                                                            router.push(
-                                                              `/app/rfq-details/applied-${item?.id}`
-                                                            );
+                                                            window.location.href=  `/app/rfq-details/applied-${item?.id}`
+                                                            // router.push(
+                                                            //   `/app/rfq-details/applied-${item?.id}`
+                                                            // );
                                                             // if (
                                                             //   item?.type ===
                                                             //   'Seller'
@@ -1357,13 +1361,15 @@ const Message = () => {
                                                               item?.type ===
                                                                 'Invited'
                                                             ) {
-                                                              router.push(
-                                                                `/app/rfq-details/invited-${item?.id}`
-                                                              );
+                                                              window.location.href= `/app/rfq-details/invited-${item?.id}`
+                                                              // router.push(
+                                                              //   `/app/rfq-details/invited-${item?.id}`
+                                                              // );
                                                             } else {
-                                                              router.push(
-                                                                `/app/rfq-details/applied-${item?.id}`
-                                                              );
+                                                              window.location.href=  `/app/rfq-details/applied-${item?.id}`
+                                                              // router.push(
+                                                              //   `/app/rfq-details/applied-${item?.id}`
+                                                              // );
                                                             }
                                                           }}
                                                           className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"

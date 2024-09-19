@@ -109,3 +109,15 @@ export const handleGlobalLogout = () => {
     toast.error(err.message);
   }
 };
+
+// get tracker order status in tracker details modal
+export const getTrackerOrderStatus = (val: string) => {
+  const trackerOrder: any = {
+    Pending: 'Pending',
+    Payment_Initiated: 'Payment Initiated',
+    Payment_completed: 'Payment Completed',
+    Dispatch: 'Dispatched',
+    Delivered: 'Delivered',
+  };
+  return trackerOrder[val] || val;
+};

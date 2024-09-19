@@ -1,11 +1,9 @@
-import { formatDate } from 'apps/seller/utils/functions';
+import { formatDate, getTrackerOrderStatus } from 'apps/seller/utils/functions';
 import CloseIcon from '../../assets/Close.png';
 
 const DetailsModal = (props: any) => {
   const { title, onClose, OrderData } = props;
   
-  // console.log("🎈 OrderData ",OrderData)
-
   return (
     <>
       <div>
@@ -102,7 +100,7 @@ const DetailsModal = (props: any) => {
                   <p className="form-label-custom-1 ">Order Status</p>
                   <p className="form-label-custom-1 ">
                     {OrderData?.trackerData?.trackerOrderStatus
-                      ? OrderData?.trackerData?.trackerOrderStatus
+                      ? getTrackerOrderStatus(OrderData?.trackerData?.trackerOrderStatus)
                       : 'N/A'}
                   </p>
                 </div>

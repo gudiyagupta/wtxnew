@@ -531,6 +531,14 @@ export const GET_ORDER_DETAIL = gql`query GetOrderDetailsById($orderId: String!)
         trackingLink
         trackerOrderDate
       }
+      trackerList {
+        trackerId
+        name
+        lastUpdatedAt
+        humidity
+        battery
+        temperature
+      }
     }
     success
     message
