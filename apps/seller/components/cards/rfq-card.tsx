@@ -250,7 +250,6 @@ const RFQCard = (props: any) => {
                   } `}
                   style={{ marginRight: '10px' }}
                   onClick={() => handlePlaceTrackOrder()}
-                  // disabled={data?.orderStatus!=="OPEN"}
                 >
                   {data?.trackerData?.isPayed === true
                     ? 'Tracker Order Placed'

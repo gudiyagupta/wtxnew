@@ -178,7 +178,8 @@ const AcceptedRfq = (props: any) => {
       orderStatus: item?.orderStatus,
       integrityTrackerRequired: item?.integrityTracker === true ? true : false,
       sellerPoId: item?.sellerPoId,
-      quoteId: item?.quoteId,
+      quoteId: item?.quoteId,      
+      farmLocation: item?.farmLocation,
       items:
         item.status === 'Invited'
           ? [
@@ -543,7 +544,7 @@ const AcceptedRfq = (props: any) => {
             onClose={() => setOpenConfirmTracker(false)}
             setOpenTracker={setOpenConfirmTracker}
             productInfo={productInfo}
-            RfqDetails={rfqDetails}
+            rfqDetails={rfqDetails}
             handleConfirmPay={() => setOpenBankListModal(true)}
           />
         )}
