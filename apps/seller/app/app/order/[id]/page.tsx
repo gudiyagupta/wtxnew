@@ -181,7 +181,7 @@ export default function OrderDetails({ params }: any) {
           parseInt(orderDetails?.trackerData?.trackerRequired)
         ) {
           toast.error(
-            `Total number of ${orderDetails?.trackerData?.trackerRequired} must be assigned before update status`
+            `Total number of ${orderDetails?.trackerData?.trackerRequired} tracker must be assigned before update status`
           );
           return;
         }
