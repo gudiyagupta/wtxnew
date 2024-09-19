@@ -18,7 +18,10 @@ const registerValidationSchema = yup.object({
   reg_number: yup.string(),
   business_email: yup.string().email(EMAIL_VALID).required("Business Email is required"),
   business_phone: yup.string().required("Business Phone is required"),
-  company_website: yup.string(),
+  company_website: yup.string().matches(
+    /((https?):\/\/)?(www.)?[a-z0-9]+(\.[a-z]{2,}){1,3}(#?\/?[a-zA-Z0-9#]+)*\/?(\?[a-zA-Z0-9-_]+=[a-zA-Z0-9-%]+&?)?$/,
+    'Enter correct url'
+),
   company_description: yup.string().required("Company Description is required"),
   company_logo: yup.string(),
 });
