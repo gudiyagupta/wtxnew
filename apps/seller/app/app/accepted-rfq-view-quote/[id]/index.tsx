@@ -11,12 +11,20 @@ import { businessAddressProps, businessProps } from './interface';
 import IntegrityTracker from 'apps/seller/components/integrityTracker/tracker';
 import AddIntegrityTracker from 'apps/seller/components/integrityTracker/trackerAddDetail';
 import ConfirmTracker from 'apps/seller/components/integrityTracker/confirmTracker';
+import useAcceptedRfqDetail from './useAcceptedRfqDetail';
 // api
 import {
   GET_ACCEPTED_RFQ_LIST,
   RFQ_BY_QUOTE_ID,
 } from '../../../..//graphql/queries/rfq';
-import useAcceptedRfqDetail from './useAcceptedRfqDetail';
+import {
+  FETCH_PLAID_DETAILS,
+  GET_LINK_TOKEN,
+} from 'apps/seller/graphql/queries/plaid';
+import { usePlaidLink } from 'react-plaid-link';
+import toast from 'react-hot-toast';
+import SelectBankModal from 'apps/seller/components/modal/SelectBankModal';
+import DetailsModal from 'apps/seller/components/modal/DetailsModal';
 
 const AcceptedRfqViewQuote = (props: any) => {
   const {
@@ -30,7 +38,10 @@ const AcceptedRfqViewQuote = (props: any) => {
     setShowSpinner,
     fetchProductInfo,
     paymentInputData,
-    setPaymentInputData
+    setPaymentInputData,
+    makeTransfer,
+    addOrderForTracker,
+    storePlaidCreds,
   } = useAcceptedRfqDetail();
 
   // states
@@ -44,7 +55,17 @@ const AcceptedRfqViewQuote = (props: any) => {
   const [openTrackerModal, setOpenTrackerModal] = useState<boolean>(false);
   const [openAddTracker, setOpenAddTracker] = useState<boolean>(false);
   const [openConfirmTracker, setOpenConfirmTracker] = useState<boolean>(false);
-  
+  const [openViewDetailsModal, setOpenViewDetailsModal] = useState(false);
+
+  // plaid states
+  const [openBankListModal, setOpenBankListModal] = useState<boolean>(false);
+  const [bankList, setBankList] = useState([]);
+  const [fetchToken, setFetchToken] = useState('');
+  const [existingModal, setExistingModal] = useState(false);
+  const [selectedBank, setSelectedBank] = useState<any>(null);
+  const [transferLoader, setTranferLoader] = useState(false);
+  let toastId: any;
+
   // api - get RFQ by quote id
   const { data: productInfo, loading: productInfoLoading } = useQuery(
     RFQ_BY_QUOTE_ID,
@@ -58,19 +79,239 @@ const AcceptedRfqViewQuote = (props: any) => {
   );
 
   // api - get accepted RFQ list
-  const { data: acceptedRFqList } = useQuery(GET_ACCEPTED_RFQ_LIST, {
-    variables: {
-      sellerId: currentSeller,
+  const { data: acceptedRFqList, refetch: refetchAcceptedList } = useQuery(
+    GET_ACCEPTED_RFQ_LIST,
+    {
+      variables: {
+        sellerId: currentSeller,
+      },
+      skip: !currentSeller,
+      fetchPolicy: 'network-only',
+    }
+  );
+
+  // get product data by quote once clicked on place tracker button
+  const [
+    getProductData,
+    {
+      data: productData,
+      loading: productDataLoading,
+      refetch: refetchGetProductData,
     },
-    skip: !currentSeller,
+  ] = useLazyQuery(RFQ_BY_QUOTE_ID);
+
+  // fetch plaid details
+  const {
+    loading: bankLoader,
+    data: bankListData,
+    refetch: refetchBankList,
+  } = useQuery(FETCH_PLAID_DETAILS, {
+    variables: {
+      userType: 'SELLER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
   });
 
-  // get product data bu quote once clicked on place tracker button
-  const [getProductData, { data: productData, loading: productDataLoading }] =
-    useLazyQuery(RFQ_BY_QUOTE_ID);
+  // get link token
+  const {
+    loading: linkTokenLoader,
+    data: linkTokenData,
+    refetch,
+  } = useQuery(GET_LINK_TOKEN, {
+    variables: {
+      userType: 'SELLER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
 
+  // Plaid logic starts here
+  const config = {
+    token: fetchToken,
+    onSuccess: async (public_token: any, metadata: any) => {
+      setFetchToken('');
+      refetch();
+      try {
+        const { data } = await storePlaidCreds({
+          variables: {
+            publicToken: metadata?.public_token,
+            userType: 'SELLER',
+          },
+        });
+        if (data?.storePlaidCredentials?.success) {
+          toast.success('Bank account added successfully!');
+          refetchBankList();
+          setOpenBankListModal(true);
+        } else {
+          toast.error(data?.storePlaidCredentials?.message);
+        }
+      } catch (err: any) {
+        console.log(err.message);
+      }
+    },
+    onExit: (error: any, metadata: any) => {
+      existingModal && setOpenBankListModal(true);
+    },
+  };
 
-// set rfqDetails by matching id from accepted list
+  // plaid config
+  const { open: openPlaid, ready } = usePlaidLink(config);
+
+  // set token data
+  useEffect(() => {
+    if (linkTokenData?.getLinkToken?.token)
+      setFetchToken(linkTokenData?.getLinkToken?.token);
+  }, [linkTokenData]);
+
+  // set bank list data
+  useEffect(() => {
+    if (bankListData?.fetchPlaidDetail?.accounts)
+      setBankList(bankListData?.fetchPlaidDetail?.accounts);
+  }, [bankListData]);
+
+  // function to handle plaid payment
+  const handlePlaidPayment = async () => {
+    toastId = toast.loading('Payment in progress...');
+    setTranferLoader(true);
+    try {
+      const { data } = await makeTransfer({
+        variables: {
+          input: paymentInputData,
+          userType: 'SELLER',
+        },
+      });
+      if (data?.makeTransfer?.success) {
+        toast.success(data?.makeTransfer?.message);
+        // refetch accepted list
+        refetchAcceptedList();
+      } else {
+        toast.error(data?.makeTransfer?.message);
+      }
+      toast.dismiss(toastId);
+      setTranferLoader(false);
+    } catch (err: any) {
+      console.log(err?.message);
+      toast.dismiss(toastId);
+      setTranferLoader(false);
+    }
+  };
+
+  // handle add Order For Tracker
+  const handleAddOrderForTracker = async (values: any) => {
+    setPaymentInputData({
+      ...paymentInputData,
+      amount: values?.trackerCost,
+    });
+
+    // api call - add tracker details in order
+    const { data } = await addOrderForTracker({
+      variables: {
+        poId: rfqDetails?.sellerPoId,
+        input: {
+          pallets: parseFloat(values?.noOfPallets),
+          boxesPerPallet: parseFloat(values?.BoxesPerPallet),
+          trackerPerPallet: parseFloat(values?.TrackerPerPallet),
+          trackerRequired: parseFloat(values?.TrackersRequired),
+          trackerCost: parseFloat(values?.trackerCost),
+        },
+      },
+    });
+
+    // also update payment state
+    if (data?.addOrderForTracker?.success) {
+      toast.success(data?.addOrderForTracker?.message);
+
+      // console.log("🎈 rfqDetails ",rfqDetails)
+
+      // call api - to refetch product data
+      if (rfqDetails?.id && rfqDetails?.btn_value) {
+        console.log(rfqDetails?.id, rfqDetails?.btn_value);
+        // getProductData({
+        //   variables: {
+        //     rfqId: rfqDetails?.id,
+        //     status: rfqDetails?.btn_value === 'Open' ? 'OPEN' : 'INVITE',
+        //   },
+        // });
+
+        refetchGetProductData({
+          rfqId: rfqDetails?.id,
+          status: rfqDetails?.btn_value === 'Open' ? 'OPEN' : 'INVITE',
+        });
+      }
+      // call accepted api again
+      refetchAcceptedList();
+
+      // close add modal
+      setOpenAddTracker(false);
+
+      // on success open continue to pay modal
+      setOpenConfirmTracker(true);
+    }
+  };
+
+  // function to check if seller has already added data when tracker is false
+  const handleAddIntegrity = () => {
+    if (rfqDetails) {
+      // check if seller has added tracker data
+      if (rfqDetails?.trackerData) {
+        // open continue to pay modal
+        setOpenConfirmTracker(true);
+        setPaymentInputData({
+          ...paymentInputData,
+          amount: parseFloat(rfqDetails?.trackerData?.trackerCost).toFixed(2),
+          quoteId: rfqDetails?.quoteId,
+          orderId: rfqDetails?.sellerPoId,
+        });
+      } else {
+        // open add tracker modal
+        setOpenAddTracker(true);
+      }
+    }
+  };
+
+  // function to handle place tracker order button
+  const handlePlaceTrackOrder = async (item: any) => {
+    console.log('🎈 accepted RFQ item ', item);
+
+    // setRfqDetails(item);
+
+    // call api - to get product data
+    if (item?.id && item?.btn_value) {
+      await getProductData({
+        variables: {
+          rfqId: item?.id,
+          status: item?.btn_value === 'Open' ? 'OPEN' : 'INVITE',
+        },
+      });
+    }
+
+    // if tracker is placed, show tracker details modal
+    if (item?.trackerData && item?.trackerData?.isPayed === true) {
+      console.log('1 🎈 tracker is placed ', item?.trackerData?.isPayed);
+      setOpenViewDetailsModal(true);
+      return;
+    }
+
+    console.log('2 🎈 Tracker Required ', item?.integrityTrackerRequired);
+
+    setPaymentInputData({
+      ...paymentInputData,
+      amount: parseFloat(item?.trackerData?.trackerCost).toFixed(2),
+      quoteId: item?.quoteId,
+      orderId: item?.sellerPoId,
+    });
+
+    // if tracker not required from buyer
+    if (item?.integrityTrackerRequired === false) {
+      // open ask add tracker modal
+      setOpenTrackerModal(true);
+    }
+    // integrityTrackerRequired-true -> required from buyer
+    else {
+      setOpenConfirmTracker(true);
+    }
+  };
+
+  // set rfqDetails by matching id from accepted list
   const fetchDetails = () => {
     try {
       setShowSpinner(true);
@@ -91,63 +332,21 @@ const AcceptedRfqViewQuote = (props: any) => {
     }
   };
 
-// function to handle place tracker order button
-const handlePlaceTrackOrder = async (item: any) => {
-  console.log('🎈 accepted RFQ item ', item);
-
-  setRfqDetails(item);
-
-  // call api - to get product data
-  if (item?.id && item?.btn_value) {
-    await getProductData({
-      variables: {
-        rfqId: item?.id,
-        status: item?.btn_value === 'Open' ? 'OPEN' : 'INVITE',
-      },
-    });
-  }
-
-  // if tracker is placed, show tracker details modal
-  if(item?.trackerData && item?.trackerData?.isPayed === true){
-    console.log('1 🎈 tracker is placed ', item?.trackerData?.isPayed);
-    setOpenViewDetailsModal(true);
-    return;
-  }
-
-  console.log("2 🎈 Tracker Required ",item?.integrityTrackerRequired)
-
-  setPaymentInputData({
-    ...paymentInputData,
-    amount: parseFloat(item?.trackerData?.trackerCost).toFixed(2),
-    quoteId: item?.quoteId,
-    orderId: item?.sellerPoId
-  });
-
-  // if tracker not required from buyer
-  if(item?.integrityTrackerRequired === false){
-    // open ask add tracker modal
-    setOpenTrackerModal(true);
-
-  }
-  // integrityTrackerRequired-true -> required from buyer 
-  else{
-  // open confirm to continue modal
-  // setPaymentInputData({
-  //   ...paymentInputData,
-  //   amount: parseFloat(item?.trackerData?.trackerCost).toFixed(2),
-  //   quoteId: item?.quoteId,
-  //   orderId: item?.sellerPoId
-  // });
-  setOpenConfirmTracker(true);
-  }
-};
+  // update account id in payment input data
+  useEffect(() => {
+    if (selectedBank) {
+      setPaymentInputData({
+        ...paymentInputData,
+        accountId: selectedBank?.account_id,
+      });
+    }
+  }, [selectedBank]);
 
   useEffect(() => {
     if (acceptedRFqList) {
       fetchDetails();
     }
   }, [acceptedRFqList]);
-
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -156,19 +355,24 @@ const handlePlaceTrackOrder = async (item: any) => {
     }
   }, []);
 
-  useEffect(()=>{
-    if(rfqDetails){
-      console.log("🚀 ~ useEffect ~ rfqDetails:", rfqDetails)
-    } 
-  },[rfqDetails])
+  useEffect(() => {
+    if (rfqDetails) {
+      console.log('🚀 ~ useEffect ~ rfqDetails:', rfqDetails);
+    }
+  }, [rfqDetails]);
 
   useEffect(() => {
     if (productInfo) {
-      console.log("🚀 ~ useEffect ~ productInfo:", productInfo)      
+      console.log('🚀 ~ useEffect ~ productInfo:', productInfo);
       fetchProductInfo(productInfo);
     }
   }, [productInfo]);
 
+  useEffect(() => {
+    if (paymentInputData) {
+      console.log('🚀 ~ useEffect ~ paymentInputData:', paymentInputData);
+    }
+  }, [paymentInputData]);
 
   return (
     <section className="">
@@ -197,23 +401,22 @@ const handlePlaceTrackOrder = async (item: any) => {
                         <div className="mt-2">
                           <div className="d-flex align-items-center justify-content-between">
                             <h3 className="mb-2 mt-4">RFQ/Product Details</h3>
-                            {rfqDetails?.orderStatus==="OPEN" && 
-                            <button
-                              type="button"
-                              
-                              className={`btn-track-order ${
-                                rfqDetails?.trackerData?.isPayed === true
-                                  ? 'btn_green'
-                                  : 'btn_red'
-                              } `}
-                              style={{ marginRight: '10px' }}
-                              // onClick={() => setOpenTrackerModal(true)}
-                              // onClick={() => handlePlaceTrackOrder()}
-                            >
-                              {rfqDetails?.trackerData?.isPayed === true
-                    ? 'Tracker Order Placed'
-                    : 'Place Tracker Order'}
-                            </button>}
+                            {rfqDetails?.orderStatus === 'OPEN' && (
+                              <button
+                                type="button"
+                                className={`btn-track-order ${
+                                  rfqDetails?.trackerData?.isPayed === true
+                                    ? 'btn_green'
+                                    : 'btn_red'
+                                } `}
+                                style={{ marginRight: '10px' }}
+                                onClick={() => handlePlaceTrackOrder(rfqDetails)}
+                              >
+                                {rfqDetails?.trackerData?.isPayed === true
+                                  ? 'Tracker Order Placed'
+                                  : 'Place Tracker Order'}
+                              </button>
+                            )}
                           </div>
 
                           <div className="row">
@@ -523,8 +726,9 @@ const handlePlaceTrackOrder = async (item: any) => {
                                   <p className="tit-2-a">
                                     {businessDetails?.createdAt
                                       ? formatDate(
-                                          businessDetails?.createdAt
-                                        , 'YYYY')
+                                          businessDetails?.createdAt,
+                                          'YYYY'
+                                        )
                                       : 'N/A'}
                                   </p>
                                 </div>
@@ -676,172 +880,6 @@ const handlePlaceTrackOrder = async (item: any) => {
                             </div>
                           </div>
                           {packages?.length > 0 ? (
-                            // <div className="row">
-                            //   <div className="col-12 col-md-12 col-lg-12 mt-3">
-                            //     <div className="row mb-2">
-                            //       <div className="">
-                            //         <h5 className="mt-5">Package dimension/weight</h5>
-                            //         {packages?.map((packageItem, index) => (
-                            //           <>
-                            //             <div className="row align-items-center mb-3 dimensions_section position-relative">
-                            //               <div className="col-md-6">
-                            //                 <label
-                            //                   htmlFor="dimension"
-                            //                   className="py-2"
-                            //                 >
-                            //                   Dimension (L x W x H Per Box)
-                            //                 </label>
-                            //                 <div className="d-flex ">
-                            //                   <div className="d-flex align-items-center input-group me-1">
-                            //                     <label
-                            //                       htmlFor="length"
-                            //                       className="me-2"
-                            //                     >
-                            //                       L
-                            //                     </label>
-                            //                     <input
-                            //                       type="text"
-                            //                       id="length"
-                            //                       className="form-control "
-                            //                       placeholder="L"
-                            //                       disabled
-                            //                       value={packageItem.dimension.length}
-                            //                     />
-                            //                   </div>
-                            //                   <div className="d-flex align-items-center input-group me-1">
-                            //                     <label
-                            //                       htmlFor="width"
-                            //                       className="me-2"
-                            //                     >
-                            //                       W
-                            //                     </label>
-                            //                     <input
-                            //                       type="text"
-                            //                       id="width"
-                            //                       className="form-control"
-                            //                       placeholder=""
-                            //                       disabled
-                            //                       value={packageItem.dimension.width}
-                            //                     />
-                            //                   </div>
-                            //                   <div className="d-flex align-items-center input-group me-1">
-                            //                     <label
-                            //                       htmlFor="height"
-                            //                       className="me-2"
-                            //                     >
-                            //                       H
-                            //                     </label>
-                            //                     <input
-                            //                       type="text"
-                            //                       id="height"
-                            //                       className="form-control"
-                            //                       placeholder="H"
-                            //                       disabled
-                            //                       value={packageItem.dimension.height}
-                            //                     />
-                            //                   </div>
-                            //                   <select
-                            //                     className="input-group-text dropdown_small_screen"
-                            //                     id="lengthUnit"
-                            //                     disabled
-                            //                   >
-                            //                     <option
-                            //                         value=""
-                            //                         className="text-start"
-                            //                       >
-                            //                         Select
-                            //                       </option>
-                            //                     <option
-                            //                       value="cm"
-                            //                       className="text-start"
-                            //                       selected={"CM" === packageItem.dimension.unit}
-                            //                     >
-                            //                       CM
-                            //                     </option>
-                            //                     <option
-                            //                       value="in"
-                            //                       className="text-start"
-                            //                       selected={("INCH" || "in") === packageItem.dimension.unit}
-                            //                     >
-                            //                       IN
-                            //                     </option>
-                            //                   </select>
-                            //                 </div>
-                            //               </div>
-                            //               <div className="col-md-5 d-flex justify-items-evenly">
-                            //                 <div className="col-lg-6 mb-md-0 mb-2 d-flex flex-column justify-content-between  text-start me-2">
-                            //                   <label
-                            //                     htmlFor="weight-div"
-                            //                     className="py-2"
-                            //                   >
-                            //                     Weight (Per Box)
-                            //                   </label>
-                            //                   <div
-                            //                     id="weight-div"
-                            //                     className="d-flex flex-row"
-                            //                   >
-                            //                     <input
-                            //                       type="text"
-                            //                       id="weight"
-                            //                       className="form-control me-2 w-50"
-                            //                       placeholder=""
-                            //                       disabled
-                            //                       value={
-                            //                         packageItem.weight.noOfboxes
-                            //                       }
-                            //                     />
-                            //                     <select
-                            //                       className="input-group-text dropdown_small_screen"
-                            //                       id="weightUnit"
-                            //                       disabled
-                            //                     >
-                            //                       <option
-                            //                         value=""
-                            //                         className="text-start"
-                            //                       >
-                            //                         Select
-                            //                       </option>
-                            //                       <option
-                            //                         value="kg"
-                            //                         className="text-start"
-                            //                         selected={"KG" === packageItem.weight.unit}
-                            //                       >
-                            //                         KG
-                            //                       </option>
-                            //                       <option
-                            //                         value="lbs"
-                            //                         className="text-start"
-                            //                         selected={("GM" || "lbs") === packageItem?.weight?.unit}
-                            //                         >
-                            //                         LBS
-                            //                       </option>
-
-                            //                     </select>
-                            //                   </div>
-                            //                 </div>
-                            //                 <div className="col-lg-6">
-                            //                   <label htmlFor="boxes" className="py-2">
-                            //                     # of Boxes
-                            //                   </label>
-                            //                   <input
-                            //                     type="number"
-                            //                     id="boxes"
-                            //                     className="form-control"
-                            //                     disabled
-                            //                     value={
-                            //                       packageItem.numberOfBoxes
-                            //                     }
-                            //                   />
-                            //                 </div>
-                            //               </div>
-                            //             </div>
-                            //           </>
-                            //         ))}
-                            //       </div>
-                            //     </div>
-                            //   </div>
-                            // </div>
-
                             // Package dimension/weight
                             <div className="row">
                               <div className="col-12 col-md-12 col-lg-12 mt-3">
@@ -1198,23 +1236,67 @@ const handlePlaceTrackOrder = async (item: any) => {
             </div>
           </div>
         </Spinner>
+
+        {/* confirmation modal to add tracker or not */}
         {openTrackerModal && (
           <IntegrityTracker
             onClose={() => setOpenTrackerModal(false)}
-            setOpenTracker={setOpenTrackerModal}
-            setOpenAddTracker={setOpenAddTracker}
+            handleAddIntegrity={handleAddIntegrity}
           />
         )}
+
+        {/* modal to add tracker details */}
         {openAddTracker && (
           <AddIntegrityTracker
             onClose={() => setOpenAddTracker(false)}
             setOpenTracker={setOpenConfirmTracker}
+            productInfo={productInfo?.getProductByQuoteID?.data}
+            handleAddOrderForTracker={handleAddOrderForTracker}
           />
         )}
+
+        {/* modal to confirm & pay for tracker */}
         {openConfirmTracker && (
           <ConfirmTracker
             onClose={() => setOpenConfirmTracker(false)}
             setOpenTracker={setOpenConfirmTracker}
+            productInfo={productInfo?.getProductByQuoteID?.data}
+            rfqDetails={rfqDetails}
+            handleConfirmPay={() => setOpenBankListModal(true)}
+          />
+        )}
+
+        {/* select bank */}
+        {openBankListModal && (
+          <SelectBankModal
+            title="Select Bank"
+            banks={bankList}
+            loading={bankLoader}
+            addBank={() => {
+              setOpenBankListModal(false);
+              setExistingModal(true);
+              ready && fetchToken.length && openPlaid();
+            }}
+            onClose={() => {
+              setOpenBankListModal(false);
+              setExistingModal(false);
+            }}
+            successHandler={() => {
+              refetchBankList();
+              setOpenBankListModal(false);
+            }}
+            selectedBank={selectedBank}
+            setSelectedBank={setSelectedBank}
+            handlePlaidPayment={handlePlaidPayment}
+          />
+        )}
+
+        {/* details of tracker order - shows when tracker is placed */}
+        {openViewDetailsModal && (
+          <DetailsModal
+            title="Tracker Order Details"
+            onClose={() => setOpenViewDetailsModal(false)}
+            OrderData={rfqDetails}
           />
         )}
       </div>

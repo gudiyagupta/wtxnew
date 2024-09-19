@@ -1,6 +1,14 @@
-import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import {  useMutation } from '@apollo/client';
+
 import { Package } from './interface';
+// api
+import {
+  MAKE_PAYMENT,
+  STORE_PLAID_CREDS,
+} from 'apps/seller/graphql/mutation/plaid';
+import { ADD_ORDER_FOR_TRACKER } from 'apps/seller/graphql/mutation/rfq';
 
 const useAcceptedRfqDetail = () => {
   const { id } = useParams();
@@ -51,6 +59,19 @@ const useAcceptedRfqDetail = () => {
     quoteId: '',
     orderId: '',
     paymentType: 'TRACKER',
+  });
+
+  // api - tracker payment
+  const [makeTransfer] = useMutation(MAKE_PAYMENT, {
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  // api - add tracker data for tracker
+  const [addOrderForTracker] = useMutation(ADD_ORDER_FOR_TRACKER);
+
+  // store plaid creds
+  const [storePlaidCreds] = useMutation(STORE_PLAID_CREDS, {
+    context: { clientName: 'plaid' }, // Set the endpoint context
   });
 
   // set form dat once we get product info by quote id
@@ -118,7 +139,10 @@ const useAcceptedRfqDetail = () => {
     setShowSpinner,
     fetchProductInfo,
     paymentInputData,
-    setPaymentInputData
+    setPaymentInputData,
+    makeTransfer,
+    addOrderForTracker,
+    storePlaidCreds,
   };
 };
 

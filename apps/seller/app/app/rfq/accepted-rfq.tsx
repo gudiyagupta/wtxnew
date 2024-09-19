@@ -54,7 +54,7 @@ const AcceptedRfq = (props: any) => {
   // data from api
   const acceptedRFQListData = data?.getAcceptedRFQList?.data;
 
-  // get product data bu quote once clicked on place tracker button
+  // get product data by quote once clicked on place tracker button
   const [
     getProductData,
     {
@@ -338,12 +338,12 @@ const AcceptedRfq = (props: any) => {
 
   // handle add Order For Tracker
   const handleAddOrderForTracker = async (values: any) => {
-
-
     setPaymentInputData({
       ...paymentInputData,
       amount: values?.trackerCost,
     });
+    
+    // api call - add tracker details in order
     const { data } = await addOrderForTracker({
       variables: {
         poId: rfqDetails?.sellerPoId,
