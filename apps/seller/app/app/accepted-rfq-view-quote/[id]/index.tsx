@@ -199,7 +199,7 @@ const AcceptedRfqViewQuote = (props: any) => {
   const handleAddOrderForTracker = async (values: any) => {
     setPaymentInputData({
       ...paymentInputData,
-      amount: values?.trackerCost,
+      amount: parseFloat(values?.trackerCost).toFixed(2),
     });
 
     // api call - add tracker details in order
