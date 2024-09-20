@@ -2059,7 +2059,7 @@ input:disabled {
       top:-500px;
   }
   100% {
-      top: 500px;
+      top: 150px;
   }
 }
 @keyframes floatBubbleDown {
@@ -2067,6 +2067,6 @@ input:disabled {
       top:-500px;
   }
   100% {
-      top: 500px;
+      top: 150px;
   }
 }
