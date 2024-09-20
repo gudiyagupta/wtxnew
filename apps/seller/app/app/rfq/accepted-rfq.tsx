@@ -361,18 +361,9 @@ const AcceptedRfq = (props: any) => {
     if (data?.addOrderForTracker?.success) {
       toast.success(data?.addOrderForTracker?.message);
 
-      // console.log("🎈 rfqDetails ",rfqDetails)
-
       // call api - to refetch product data
     if (rfqDetails?.id && rfqDetails?.btn_value) {
-      console.log(rfqDetails?.id, rfqDetails?.btn_value)
-      // getProductData({
-      //   variables: {
-      //     rfqId: rfqDetails?.id,
-      //     status: rfqDetails?.btn_value === 'Open' ? 'OPEN' : 'INVITE',
-      //   },
-      // });
-
+    
       refetchGetProductData({
         rfqId: rfqDetails?.id,
           status: rfqDetails?.btn_value === 'Open' ? 'OPEN' : 'INVITE',
@@ -413,8 +404,7 @@ const AcceptedRfq = (props: any) => {
 
   // function to handle place tracker order button
   const handlePlaceTrackOrder = async (item: any) => {
-    // console.log('🎈 accepted RFQ item ', item);
-
+    
     setRfqDetails(item);
 
     // call api - to get product data
@@ -455,7 +445,6 @@ const AcceptedRfq = (props: any) => {
   // set productInfo & update amount in payment input data
   useEffect(() => {
     if (productData) {
-      // console.log("🎈 product data fetched ")
       // Set product data once data is fetched
       setProductInfo(productData?.getProductByQuoteID?.data);
     }
@@ -470,13 +459,6 @@ const AcceptedRfq = (props: any) => {
       });
     }
   }, [selectedBank]);
-
-
-  // useEffect(() => {
-  //   if (paymentInputData) {
-  //     console.log('🚀 ~ useEffect ~ paymentInputData:', paymentInputData);
-  //   }
-  // }, [paymentInputData]);
 
   // update array of list on change of filter or search
   useEffect(() => {

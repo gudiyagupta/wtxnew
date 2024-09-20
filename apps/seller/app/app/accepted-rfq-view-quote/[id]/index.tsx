@@ -220,17 +220,8 @@ const AcceptedRfqViewQuote = (props: any) => {
     if (data?.addOrderForTracker?.success) {
       toast.success(data?.addOrderForTracker?.message);
 
-      // console.log("🎈 rfqDetails ",rfqDetails)
-
       // call api - to refetch product data
       if (rfqDetails?.id && rfqDetails?.btn_value) {
-        console.log(rfqDetails?.id, rfqDetails?.btn_value);
-        // getProductData({
-        //   variables: {
-        //     rfqId: rfqDetails?.id,
-        //     status: rfqDetails?.btn_value === 'Open' ? 'OPEN' : 'INVITE',
-        //   },
-        // });
 
         refetchGetProductData({
           rfqId: rfqDetails?.id,
@@ -270,9 +261,6 @@ const AcceptedRfqViewQuote = (props: any) => {
 
   // function to handle place tracker order button
   const handlePlaceTrackOrder = async (item: any) => {
-    console.log('🎈 accepted RFQ item ', item);
-
-    // setRfqDetails(item);
 
     // call api - to get product data
     if (item?.id && item?.btn_value) {
@@ -286,12 +274,9 @@ const AcceptedRfqViewQuote = (props: any) => {
 
     // if tracker is placed, show tracker details modal
     if (item?.trackerData && item?.trackerData?.isPayed === true) {
-      console.log('1 🎈 tracker is placed ', item?.trackerData?.isPayed);
       setOpenViewDetailsModal(true);
       return;
     }
-
-    console.log('2 🎈 Tracker Required ', item?.integrityTrackerRequired);
 
     setPaymentInputData({
       ...paymentInputData,
@@ -356,23 +341,11 @@ const AcceptedRfqViewQuote = (props: any) => {
   }, []);
 
   useEffect(() => {
-    if (rfqDetails) {
-      console.log('🚀 ~ useEffect ~ rfqDetails:', rfqDetails);
-    }
-  }, [rfqDetails]);
-
-  useEffect(() => {
     if (productInfo) {
-      console.log('🚀 ~ useEffect ~ productInfo:', productInfo);
       fetchProductInfo(productInfo);
     }
   }, [productInfo]);
 
-  useEffect(() => {
-    if (paymentInputData) {
-      console.log('🚀 ~ useEffect ~ paymentInputData:', paymentInputData);
-    }
-  }, [paymentInputData]);
 
   return (
     <section className="">
