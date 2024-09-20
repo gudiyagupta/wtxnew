@@ -616,13 +616,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
   // api call - get total cost
   useEffect(() => {
+    setTrackerDetailsError("");
     if (
       formData?.noOfPallets &&
       formData?.BoxesPerPallet &&
       formData?.TrackerPerPallet &&
       formData?.TrackersRequired
     ) {
-      setTrackerDetailsError("");
       handleGetTotalCost();
     }
   }, [
@@ -1216,7 +1216,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                   id="weight"
                                                   className="form-control me-2 w-50"
                                                   placeholder=""
-                                                  min={0}
+                                                  min={1}
                                                   value={
                                                     packageItem.weight.noOfboxes
                                                   }

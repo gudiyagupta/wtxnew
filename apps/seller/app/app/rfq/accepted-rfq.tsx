@@ -54,9 +54,15 @@ const AcceptedRfq = (props: any) => {
   // data from api
   const acceptedRFQListData = data?.getAcceptedRFQList?.data;
 
-  // get product data bu quote once clicked on place tracker button
-  const [getProductData, { data: productData, loading: productDataLoading }] =
-    useLazyQuery(RFQ_BY_QUOTE_ID);
+  // get product data by quote once clicked on place tracker button
+  const [
+    getProductData,
+    {
+      data: productData,
+      loading: productDataLoading,
+      refetch: refetchGetProductData,
+    },
+  ] = useLazyQuery(RFQ_BY_QUOTE_ID);
 
   // api - tracker payment
   const [makeTransfer] = useMutation(MAKE_PAYMENT, {
@@ -315,6 +321,9 @@ const AcceptedRfq = (props: any) => {
       });
       if (data?.makeTransfer?.success) {
         toast.success(data?.makeTransfer?.message);
+        // refetch accepted list
+        refetchAcceptedList();
+        
       } else {
         toast.error(data?.makeTransfer?.message);
       }
@@ -329,13 +338,12 @@ const AcceptedRfq = (props: any) => {
 
   // handle add Order For Tracker
   const handleAddOrderForTracker = async (values: any) => {
-
-  // console.log("🚀 ~ handleAddOrderForTracker ~ values:", values)
-
     setPaymentInputData({
       ...paymentInputData,
-      amount: values?.trackerCost
-    })
+      amount: parseFloat(values?.trackerCost).toFixed(2),
+    });
+    
+    // api call - add tracker details in order
     const { data } = await addOrderForTracker({
       variables: {
         poId: rfqDetails?.sellerPoId,
@@ -350,16 +358,27 @@ const AcceptedRfq = (props: any) => {
     });
 
     // also update payment state
-    if(data?.addOrderForTracker?.success){
-      toast.success(data?.addOrderForTracker?.message)
+    if (data?.addOrderForTracker?.success) {
+      toast.success(data?.addOrderForTracker?.message);
+
+      // call api - to refetch product data
+    if (rfqDetails?.id && rfqDetails?.btn_value) {
+    
+      refetchGetProductData({
+        rfqId: rfqDetails?.id,
+          status: rfqDetails?.btn_value === 'Open' ? 'OPEN' : 'INVITE',
+      })
+
+    }
+      // call accepted api again
+      refetchAcceptedList();
+
       // close add modal
-      setOpenAddTracker(false)
+      setOpenAddTracker(false);
 
       // on success open continue to pay modal
       setOpenConfirmTracker(true);
-      
-      // call accepted api again
-      refetchAcceptedList()
+
     }
   };
 
@@ -385,8 +404,7 @@ const AcceptedRfq = (props: any) => {
 
   // function to handle place tracker order button
   const handlePlaceTrackOrder = async (item: any) => {
-    // console.log('🎈 accepted RFQ item ', item);
-
+    
     setRfqDetails(item);
 
     // call api - to get product data
@@ -401,12 +419,9 @@ const AcceptedRfq = (props: any) => {
 
     // if tracker is placed, show tracker details modal
     if(item?.trackerData && item?.trackerData?.isPayed === true){
-      // console.log('1 🎈 tracker is placed ', item?.trackerData?.isPayed);
       setOpenViewDetailsModal(true);
       return;
     }
-
-    // console.log("2 🎈 Tracker Required ",item?.integrityTrackerRequired)
 
     setPaymentInputData({
       ...paymentInputData,
@@ -423,13 +438,6 @@ const AcceptedRfq = (props: any) => {
     }
     // integrityTrackerRequired-true -> required from buyer 
     else{
-    // open confirm to continue modal
-    // setPaymentInputData({
-    //   ...paymentInputData,
-    //   amount: parseFloat(item?.trackerData?.trackerCost).toFixed(2),
-    //   quoteId: item?.quoteId,
-    //   orderId: item?.sellerPoId
-    // });
     setOpenConfirmTracker(true);
     }
   };
@@ -445,20 +453,12 @@ const AcceptedRfq = (props: any) => {
   // update account id in payment input data
   useEffect(() => {
     if (selectedBank) {
-      // console.log('🎈 selectedBank ', selectedBank);
       setPaymentInputData({
         ...paymentInputData,
         accountId: selectedBank?.account_id,
       });
     }
   }, [selectedBank]);
-
-
-  // useEffect(() => {
-  //   if (paymentInputData) {
-  //     console.log('🚀 ~ useEffect ~ paymentInputData:', paymentInputData);
-  //   }
-  // }, [paymentInputData]);
 
   // update array of list on change of filter or search
   useEffect(() => {
@@ -522,8 +522,6 @@ const AcceptedRfq = (props: any) => {
         {openTrackerModal && (
           <IntegrityTracker
             onClose={() => setOpenTrackerModal(false)}
-            setOpenTracker={setOpenTrackerModal}
-            setOpenAddTracker={setOpenAddTracker}
             handleAddIntegrity={handleAddIntegrity}
           />
         )}
