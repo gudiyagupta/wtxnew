@@ -37,7 +37,7 @@ const RFQDetails = (props: any) => {
   const [overAllPrice, setOverallPrice] = useState<any>(0);
   const [estimateTime, setEstimateTime] = useState<any>(0);
   const [bankList, setBankList] = useState([]);
-  const [overAllPriceOpenRFQ, setOverallPriceOpenRFQ] = useState<any>(0);
+  const [overAllPriceOpenRFQ, setOverallPriceOpenRFQ] = useState<any>("");
   const [estimateTimeOpenRFQ, setEstimateTimeOpenRFQ] = useState<any>('');
   const [UpdatedEstimateTime, setUpdatedEstimateTime] = useState<any>(0);
   const [UpdateAdditionalData, setUpdateAdditionalData] = useState<any>(0);
@@ -958,12 +958,28 @@ console.log("banlist",bankList)
                       <div className="mb-3">
                         <h6 className="fw-bold">Overall Estimated Price</h6>
                         <input
-                          type="text"
+                          type="number"
                           className="form-control form-control-input"
                           id="exampleFormControlInput1"
-                          onChange={(e) =>
-                            setOverallPriceOpenRFQ(e.target.value)
-                          }
+                          // onChange={(e) =>
+                          //   setOverallPriceOpenRFQ(e.target.value)
+                          // }
+                          value={overAllPriceOpenRFQ}
+                          min="0"
+                          onChange={(e) => {
+                            const inputValue = e.target.value;
+                            // Check if the input is not negative and not zero
+                            if (
+                              (parseFloat(inputValue) > 0 ||
+                                inputValue === '') &&
+                              inputValue !== '-' &&
+                              inputValue !== '0'
+                            ) {
+                              setOverallPriceOpenRFQ(inputValue)
+                             
+                            }
+                          }}
+
                           onWheel={(e) => e.currentTarget.blur()}
                         />
                       </div>
