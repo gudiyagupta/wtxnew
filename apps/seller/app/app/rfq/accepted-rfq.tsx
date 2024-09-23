@@ -165,6 +165,8 @@ const AcceptedRfq = (props: any) => {
       image:
         item?.status === 'Invited'
           ? `${item.productImage}`
+          : item?.attachments[0]?.url
+          ? item?.attachments[0]?.url
           : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
       title_value: `${item.sellerPoId}`,
       btn_value: `${item.status}`,
@@ -184,7 +186,7 @@ const AcceptedRfq = (props: any) => {
       orderStatus: item?.orderStatus,
       integrityTrackerRequired: item?.integrityTracker === true ? true : false,
       sellerPoId: item?.sellerPoId,
-      quoteId: item?.quoteId,      
+      quoteId: item?.quoteId,
       farmLocation: item?.farmLocation,
       items:
         item.status === 'Invited'
