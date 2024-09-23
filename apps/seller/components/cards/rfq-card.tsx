@@ -253,7 +253,7 @@ const RFQCard = (props: any) => {
                 disabled={data?.trackerData?.trackerOrderStatus==="Payment_Initiated"}
               >
                 {data?.trackerData?.isPayed === true
-                  ? 'Tracker Order Placed' : data?.trackerData?.trackerOrderStatus==="Payment_Initiated" ? "Payment Initiated"
+                  ? 'Tracker Order Placed' : data?.trackerData?.trackerOrderStatus==="Payment_Initiated" ? "Tracker Payment Initiated"
                   : 'Place Tracker Order'}
                 </button>
               }

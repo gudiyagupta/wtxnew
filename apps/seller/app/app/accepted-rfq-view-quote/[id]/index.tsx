@@ -67,7 +67,7 @@ const AcceptedRfqViewQuote = (props: any) => {
   let toastId: any;
 
   // api - get RFQ by quote id
-  const { data: productInfo, loading: productInfoLoading } = useQuery(
+  const { data: productInfo, loading: productInfoLoading, refetch: refetchGetProductData } = useQuery(
     RFQ_BY_QUOTE_ID,
     {
       variables: {
@@ -75,7 +75,9 @@ const AcceptedRfqViewQuote = (props: any) => {
         status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
       },
       skip: !id || !rfqStatus,
+      fetchPolicy: 'network-only',
     }
+    
   );
 
   // api - get accepted RFQ list
@@ -89,16 +91,6 @@ const AcceptedRfqViewQuote = (props: any) => {
       fetchPolicy: 'network-only',
     }
   );
-
-  // get product data by quote once clicked on place tracker button
-  const [
-    getProductData,
-    {
-      data: productData,
-      loading: productDataLoading,
-      refetch: refetchGetProductData,
-    },
-  ] = useLazyQuery(RFQ_BY_QUOTE_ID);
 
   // fetch plaid details
   const {
@@ -224,8 +216,8 @@ const AcceptedRfqViewQuote = (props: any) => {
       if (rfqDetails?.id && rfqDetails?.btn_value) {
 
         refetchGetProductData({
-          rfqId: rfqDetails?.id,
-          status: rfqDetails?.btn_value === 'Open' ? 'OPEN' : 'INVITE',
+          rfqId: id,  
+          status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
         });
       }
       // call accepted api again
@@ -262,15 +254,6 @@ const AcceptedRfqViewQuote = (props: any) => {
   // function to handle place tracker order button
   const handlePlaceTrackOrder = async (item: any) => {
 
-    // call api - to get product data
-    if (item?.id && item?.btn_value) {
-      await getProductData({
-        variables: {
-          rfqId: item?.id,
-          status: item?.btn_value === 'Open' ? 'OPEN' : 'INVITE',
-        },
-      });
-    }
 
     // if tracker is placed, show tracker details modal
     if (item?.trackerData && item?.trackerData?.isPayed === true) {
@@ -286,7 +269,7 @@ const AcceptedRfqViewQuote = (props: any) => {
     });
 
     // if tracker not required from buyer
-    if (item?.integrityTrackerRequired === false) {
+    if (item?.integrityTracker === false) {
       // open ask add tracker modal
       setOpenTrackerModal(true);
     }
@@ -378,15 +361,16 @@ const AcceptedRfqViewQuote = (props: any) => {
                               <button
                                 type="button"
                                 className={`btn-track-order ${
-                                  rfqDetails?.trackerData?.isPayed === true
+                                  rfqDetails?.trackerData?.isPayed === true || rfqDetails?.trackerData?.trackerOrderStatus==="Payment_Initiated"
                                     ? 'btn_green'
                                     : 'btn_red'
-                                } `}
+                                } ${rfqDetails?.trackerData?.trackerOrderStatus==="Payment_Initiated" ? 'opacity-50' : 'opacity-100'}`}
                                 style={{ marginRight: '10px' }}
                                 onClick={() => handlePlaceTrackOrder(rfqDetails)}
+                                disabled={rfqDetails?.trackerData?.trackerOrderStatus==="Payment_Initiated"}
                               >
                                 {rfqDetails?.trackerData?.isPayed === true
-                                  ? 'Tracker Order Placed'
+                                  ? 'Tracker Order Placed' : rfqDetails?.trackerData?.trackerOrderStatus==="Payment_Initiated" ? "Tracker Payment Initiated"
                                   : 'Place Tracker Order'}
                               </button>
                             )}
