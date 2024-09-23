@@ -12,6 +12,7 @@ import { Spinner } from '@wtx/shared/ui';
 // Static Imports
 import { convertAmountToWords } from '../../../../components/number-converter/page';
 import {
+  FETCH_BANK_LIST,
   GET_RFQ_VIEW_DETAIL,
   GET_USER_DATA,
   VIEW_RFQ_ORDER_HISTORY,
@@ -35,6 +36,7 @@ const RFQDetails = (props: any) => {
   const [edit, setEdit] = useState<boolean>(false);
   const [overAllPrice, setOverallPrice] = useState<any>(0);
   const [estimateTime, setEstimateTime] = useState<any>(0);
+  const [bankList, setBankList] = useState([]);
   const [overAllPriceOpenRFQ, setOverallPriceOpenRFQ] = useState<any>(0);
   const [estimateTimeOpenRFQ, setEstimateTimeOpenRFQ] = useState<any>('');
   const [UpdatedEstimateTime, setUpdatedEstimateTime] = useState<any>(0);
@@ -98,7 +100,21 @@ const RFQDetails = (props: any) => {
     skip: !userId,
     errorPolicy: 'all',
   });
-
+  const {
+    loading: bankLoader,
+    data: bankListData,
+    refetch: refetchBankList,
+  } = useQuery(FETCH_BANK_LIST, {
+    variables: {
+      userType: 'PPD',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+  useEffect(() => {
+    if (bankListData?.fetchPlaidDetail?.accounts)
+      setBankList(bankListData?.fetchPlaidDetail?.accounts);
+  }, [bankListData]);
+console.log("banlist",bankList)
   const handleNavToMessage = () => {
     router.push('/app/message');
   };
@@ -108,6 +124,10 @@ const RFQDetails = (props: any) => {
       return;
     } else if (+UpdatedEstimateTime <= 0) {
       toast.error('Estimated Delivery Time (Days) cannot be 0 or negative');
+      return;
+    }
+    if(bankList?.length===0){
+      toast.error('please add bank account before sending any quote !');
       return;
     }
     setisLoading(true);
@@ -138,6 +158,7 @@ const RFQDetails = (props: any) => {
     }
   };
   const acceptRFQHandler = async () => {
+ 
     if (+overAllPriceOpenRFQ <= 0) {
       toast.error('Overall Estimated Price cannot be 0 or negative.');
       return;
@@ -150,6 +171,10 @@ const RFQDetails = (props: any) => {
       return;
     } else if (estimateTimeOpenRFQ === 0 || estimateTimeOpenRFQ === '') {
       toast.error('Please add estimated delivery time (Days).');
+      return;
+    }
+    if(bankList?.length===0){
+      toast.error('please add bank account before sending any quote !');
       return;
     }
     setisLoading(true);
