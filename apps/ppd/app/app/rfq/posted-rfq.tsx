@@ -53,9 +53,14 @@ const PostedRFQ = () => {
             key={item}
             type="posted"
             cancel={true}
-            onView={() => router.push(`/app/rfq-details/posted`)}
+            onView={() => {
+              window.location.href=`/app/rfq-details/posted`
+            }
+            // router.push(`/app/rfq-details/posted`)
+          }
             onViewReceivedQuote={() =>
-              router.push('app/rfq/view-received-quotations')
+              window.location.href='app/rfq/view-received-quotations'
+              // router.push('app/rfq/view-received-quotations')
             }
           />
         ))}

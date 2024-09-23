@@ -76,7 +76,10 @@ const InvitedRFQ = (props: any) => {
                 key={index}
                 type="invite"
                 onView={() =>
-                  router.push(`/app/rfq-details/invited-${item.title_value}`)
+                {
+                  window.location.href=`/app/rfq-details/invited-${item.title_value}`
+                }
+                  // router.push(`/app/rfq-details/invited-${item.title_value}`)
                 }
                 onReject={() => setRejectRfq(true)}
               />

@@ -84,7 +84,8 @@ const OpenRFQ = (props: any) => {
                 index={index}
                 id={item.title_value}
                 onView={() => {
-                  router.push(`/app/rfq-details/open-rfq-${item.id}/`);
+                  window.location.href=`/app/rfq-details/open-rfq-${item.id}/`
+                  // router.push(`/app/rfq-details/open-rfq-${item.id}/`);
                 }}
               />
             ))}
