@@ -19,7 +19,7 @@ import Cookies from 'js-cookie';
 
 const SellerController = () => {
   const router = useRouter();
-  const client = useApolloClient();  // Fetch Apollo Client
+  const client = useApolloClient();
 
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [seller, setSeller] = useState<any>({});

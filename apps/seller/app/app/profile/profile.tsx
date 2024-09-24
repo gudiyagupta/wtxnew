@@ -39,7 +39,7 @@ interface UserProps {
 }
 
 const Profile = () => {
-    const client = useApolloClient();  // Fetch Apollo Client
+    const client = useApolloClient();
 
     const [spinner, showSpinner] = useState<boolean>(true)
     const [profile, setProfile] = useState<UserDataProps>()

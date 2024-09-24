@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { handleDeleteFCM, handleGlobalLogout } from 'apps/seller/utils/functions';
 
 export function PublicHeader() {
-  const client = useApolloClient();  // Fetch Apollo Client
+  const client = useApolloClient();
 
   const [loggedIn, setLoggedIn] = useState(false);
 
