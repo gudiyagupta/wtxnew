@@ -176,7 +176,7 @@
 
 @-webkit-keyframes floatBubble {
   0% {
-      top: 100px;
+      top: 500px;
   }
   100% {
       top: -400px;
@@ -184,7 +184,7 @@
 }
 @keyframes floatBubble {
   0% {
-      top: 100px;
+      top: 500px;
   }
   100% {
       top: -400px;
@@ -196,7 +196,7 @@
       top:-500px;
   }
   100% {
-      top: 100px;
+      top: 150px;
   }
 }
 @keyframes floatBubbleDown {
@@ -204,6 +204,6 @@
       top:-500px;
   }
   100% {
-      top: 100px;
+      top: 150px;
   }
 }

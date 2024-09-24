@@ -102,13 +102,22 @@ const AppliedRFQ = (props: any) => {
                 index={index}
                 key={index}
                 type="applied"
-                onViewQuote={() => router.push('/app/rfq/view-quote')}
+                onViewQuote={() =>{
+                  window.location.href='/app/rfq/view-quote'
+                }}
+                //  router.push('/app/rfq/view-quote')}
                 onViewRaiseRFQ={() =>
-                  router.push(`/app/rfq/raise-rfq/${item?.title_value}`)
+                {
+                  window.location.href=`/app/rfq/raise-rfq/${item?.title_value}`
+                }
+                  // router.push(`/app/rfq/raise-rfq/${item?.title_value}`)
                 }
                 cancel={true}
                 onView={() =>
-                  router.push(`/app/rfq-details/applied-${item?.title_value}`)
+                {
+                  window.location.href=`/app/rfq-details/applied-${item?.title_value}`
+                }
+                  // router.push(`/app/rfq-details/applied-${item?.title_value}`)
                 }
                 options={options}
                 selctedTabIndex={selctedTabIndex}
