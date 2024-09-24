@@ -243,17 +243,18 @@ const RFQCard = (props: any) => {
           <div className="h-50 d-flex justify-content-end">
             {data?.orderStatus==="OPEN" &&
                 <button
-                  className={`btn-track-order ${
-                    data?.trackerData?.isPayed === true
-                      ? 'btn_green'
-                      : 'btn_red'
-                  } `}
-                  style={{ marginRight: '10px' }}
-                  onClick={() => handlePlaceTrackOrder()}
-                >
-                  {data?.trackerData?.isPayed === true
-                    ? 'Tracker Order Placed'
-                    : 'Place Tracker Order'}
+                className={`btn-track-order ${
+                  data?.trackerData?.isPayed === true || data?.trackerData?.trackerOrderStatus==="Payment_Initiated"
+                    ? 'btn_green'
+                    : 'btn_red'
+                } ${data?.trackerData?.trackerOrderStatus==="Payment_Initiated" ? 'opacity-50' : 'opacity-100'}`}
+                style={{ marginRight: '10px' }}
+                onClick={() => handlePlaceTrackOrder(data)}
+                disabled={data?.trackerData?.trackerOrderStatus==="Payment_Initiated"}
+              >
+                {data?.trackerData?.isPayed === true
+                  ? 'Tracker Order Placed' : data?.trackerData?.trackerOrderStatus==="Payment_Initiated" ? "Tracker Payment Initiated"
+                  : 'Place Tracker Order'}
                 </button>
               }
             <button
