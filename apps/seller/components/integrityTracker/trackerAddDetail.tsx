@@ -65,6 +65,12 @@ const AddIntegrityTracker = (props: any) => {
       ) {
         setTrackerDetailsError("");
         handleGetTotalCost();
+      }else{
+        setTrackerInitialValues((prev: any) => ({
+          ...prev,
+          trackerFee: '',
+          trackerCost: '',
+        }));
       }
     }, [
       trackerInitialValues?.noOfPallets,
