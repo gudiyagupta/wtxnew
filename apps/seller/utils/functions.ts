@@ -134,3 +134,30 @@ export const getTrackerOrderStatus = (val: string) => {
   };
   return trackerOrder[val] || val;
 };
+
+// replace emojies with empty string
+export const removeEmojis = (text: string) => {
+  const emojiRegex =
+    /[\u{1F600}-\u{1F64F}]|[\u{1F300}-\u{1F5FF}]|[\u{1F680}-\u{1F6FF}]|[\u{1F700}-\u{1F77F}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]|[\u{1F900}-\u{1F9FF}]|[\u{1FA00}-\u{1FA6F}]|[\u{1FB00}-\u{1FBFF}]/gu;
+
+  // show error if there's any emojis 
+  if (emojiRegex.test(text)) {
+    toast.error('Emojis are not allowed');
+  }
+  return text.replace(emojiRegex, '');
+};
+
+// handle input on blur for emoji restriction
+export const handleNameBlur = (
+  e: React.ChangeEvent<HTMLInputElement>,
+  setFieldValue: (field: string, value: any) => void
+) => {
+  const { name, value } = e.target;
+
+  // remove emojis from value if any
+  const cleanValue = removeEmojis(value);
+
+  // update field value 
+  setFieldValue(name, cleanValue);
+};
+

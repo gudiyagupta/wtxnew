@@ -1,7 +1,7 @@
 import React from 'react';
 import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
-import { positionDropdownValues } from 'apps/seller/utils/functions';
+import { handleNameBlur, positionDropdownValues } from 'apps/seller/utils/functions';
 
 const PersonalInfo = (props: any) => {
   const { handleChange, values, touched, errors, setFieldValue, setPersonal } =
@@ -153,8 +153,9 @@ const PersonalInfo = (props: any) => {
               id="applicant_full_name"
               className="form-control custom-input"
               name="applicant_full_name"
-              onChange={handleChange}
               value={values.applicant_full_name}
+              onChange={handleChange}
+              onBlur={(e) => handleNameBlur(e, setFieldValue)}
             />
             {errors.applicant_full_name &&
               touched.applicant_full_name &&
@@ -320,8 +321,9 @@ const PersonalInfo = (props: any) => {
           id="full_name"
           className="form-control custom-input"
           name="full_name"
-          onChange={handleChange}
           value={values.full_name}
+          onChange={handleChange}
+          onBlur={(e) => handleNameBlur(e, setFieldValue)}
         />
         {errors.full_name && touched.full_name && errors.full_name && (
           <p className="text-danger">{errors?.full_name}</p>

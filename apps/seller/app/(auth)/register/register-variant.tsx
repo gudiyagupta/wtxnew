@@ -14,7 +14,7 @@ import validationSchema from '../../../validations/registerValidation';
 import socialValidationSchema from '../../../validations/socialSignupValidation'
 import OtpPage from '../../../components/modal/otp';
 import countriesList from '../../../data/countries.json';
-import { clearUserData } from 'apps/seller/utils/functions';
+import { clearUserData, handleNameBlur } from 'apps/seller/utils/functions';
 import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
 import useSocialAuth from 'apps/seller/hooks/useSocialAuth';
 import { SIGNUP_USER, SEND_OTP, SOCIAL_SIGNUP_USER } from '../../../graphql/mutation/auth';
@@ -408,7 +408,7 @@ const verifySignInWithSocials = async() => {
                       // placeholder="email@example.com"
                       name="business_name"
                       onChange={handleChange}
-                      // onBlur={handleBlur}
+                      onBlur={(e) => handleNameBlur(e, setFieldValue)}
                       value={values.business_name}
                     />
                     {errors.business_name &&
@@ -430,7 +430,7 @@ const verifySignInWithSocials = async() => {
                       // placeholder="email@example.com"
                       name="name"
                       onChange={handleChange}
-                      // onBlur={handleBlur}
+                      onBlur={(e) => handleNameBlur(e, setFieldValue)}
                       value={values.name}
                     />
                     {errors.name && touched.name && errors.name && (
