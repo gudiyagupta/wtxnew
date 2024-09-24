@@ -4,6 +4,9 @@ import moment from 'moment';
 import { auth } from '../firebase';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
+import { ApolloClient } from '@apollo/client';
+
+import { LOGOUTFCMTOEKN } from '../graphql/queries';
 
 export const decodeJWTToken = (jwtToken: string) => {
   const decodedToken = jwtDecode(jwtToken);
@@ -94,6 +97,16 @@ export const clearUserData = async () =>{
     console.error("Error clearing user data or storage:", error);
   }
 }
+
+export const handleDeleteFCM = async (client: ApolloClient<any>) => {
+  const id = localStorage.getItem('FcmTokenId');
+
+  // api call - delete fcm token
+  const  data  = await client.mutate({
+    mutation: LOGOUTFCMTOEKN,
+    variables: { deleteUserDeviceId: id },
+  });
+};
 
 // fucntion to handle logout 
 export const handleGlobalLogout = () => {

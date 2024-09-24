@@ -1,7 +1,8 @@
 "use client"
+import { useApolloClient } from '@apollo/client';
 import { GraphQLQuery } from '@aws-amplify/api';
 import { Spinner } from "@wtx/shared/ui";
-import { handleGlobalLogout } from 'apps/seller/utils/functions';
+import { handleDeleteFCM, handleGlobalLogout } from 'apps/seller/utils/functions';
 import { API, Amplify, Auth } from "aws-amplify";
 import { useEffect, useState } from "react";
 import awsmobile from 'src/aws-exports';
@@ -38,6 +39,8 @@ interface UserProps {
 }
 
 const Profile = () => {
+    const client = useApolloClient();  // Fetch Apollo Client
+
     const [spinner, showSpinner] = useState<boolean>(true)
     const [profile, setProfile] = useState<UserDataProps>()
 
@@ -126,7 +129,13 @@ const Profile = () => {
                                                 <input className='form-control bg-light' disabled type='text' name='email' placeholder='e.g. address@example.com' value={profile?.email} />
                                             </div>
                                         </form>
-                                        <button type='button' onClick={handleGlobalLogout} className='btn btn-primary'>Logout</button>
+                                        <button type='button' 
+                                        onClick={async () => {
+                                            await handleDeleteFCM(client)
+                                            handleGlobalLogout();
+                                          }}
+                                        className='btn btn-primary'
+                                        >Logout</button>
                                     </Spinner>
                                 </div>
                             </div>

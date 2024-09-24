@@ -1,16 +1,14 @@
 'use client';
 
-import { useMutation } from '@apollo/client';
+import { useApolloClient } from '@apollo/client';
 import headerData from '../../data/header.json';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import toast from 'react-hot-toast';
-
-import { LOGOUT_USER } from '../../graphql/mutation/auth';
-import { clearUserData, handleGlobalLogout } from 'apps/seller/utils/functions';
-import Cookies from 'js-cookie';
+import { handleDeleteFCM, handleGlobalLogout } from 'apps/seller/utils/functions';
 
 export function PublicHeader() {
+  const client = useApolloClient();  // Fetch Apollo Client
+
   const [loggedIn, setLoggedIn] = useState(false);
 
   async function checkAuth() {
@@ -92,7 +90,10 @@ export function PublicHeader() {
                   <button
                     className="btn btn-dark btn-radius"
                     type="submit"
-                    onClick={handleGlobalLogout}
+                    onClick={async () => {
+                      await handleDeleteFCM(client)
+                      handleGlobalLogout();
+                    }}
                   >
                     Logout
                   </button>
@@ -216,7 +217,10 @@ export function PublicHeader() {
               <button
                 className="btn btn-dark btn-radius"
                 type="submit"
-                onClick={handleGlobalLogout}
+                onClick={async () => {
+                  await handleDeleteFCM(client)
+                  handleGlobalLogout();
+                }}
               >
                 Logout
               </button>
