@@ -12,7 +12,7 @@ import {
   GET_USER_DETAILS,
   UPDATE_SELLER_PROFILE,
 } from '../../../graphql/queries/profile';
-import { positionDropdownValues } from 'apps/seller/utils/functions';
+import { handleNameBlur, positionDropdownValues } from 'apps/seller/utils/functions';
 
 const EditProfile = () => {
   const router = useRouter()
@@ -535,6 +535,7 @@ const EditProfile = () => {
                                   className="form-control custom-input"
                                   name="fullName"
                                   onChange={handleChange}
+                                  onBlur={(e) => handleNameBlur(e, setFieldValue)}
                                   value={values?.fullName || ''}
                                 />
                                 {errors.fullName &&

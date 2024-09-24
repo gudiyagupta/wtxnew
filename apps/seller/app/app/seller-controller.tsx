@@ -1,5 +1,5 @@
 'use client';
-import { useQuery, useMutation } from '@apollo/client';
+import { useQuery, useMutation, useApolloClient } from '@apollo/client';
 import { GraphQLQuery } from '@aws-amplify/api';
 import { API, Auth } from 'aws-amplify';
 import { useEffect, useState } from 'react';
@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 
 import messageIcon from '../../../seller/assets/Message.png';
-import { formatDate, handleGlobalLogout } from 'apps/seller/utils/functions';
+import { formatDate, handleDeleteFCM, handleGlobalLogout } from 'apps/seller/utils/functions';
 import { GET_NOTIFICATION_LIST } from 'apps/seller/graphql/queries/notifications';
 import { MARK_AS_READ_NOTIFICATION } from 'apps/seller/graphql/mutation/notifications';
 import { GET_USER_DETAILS } from '../../graphql/queries/profile';
@@ -19,6 +19,8 @@ import Cookies from 'js-cookie';
 
 const SellerController = () => {
   const router = useRouter();
+  const client = useApolloClient();
+
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [seller, setSeller] = useState<any>({});
   const [sellers, setSellers] = useState<any>({});
@@ -341,8 +343,9 @@ const SellerController = () => {
                     <button
                       className="dropdown-item"
                       style={{ cursor: 'pointer' }}
-                      onClick={() => {
+                      onClick={async () => {
                         setIsLoggedIn(false);
+                        await handleDeleteFCM(client)
                         handleGlobalLogout();
                       }}
                     >
