@@ -636,7 +636,7 @@ export default function OrderDetails({ params }: any) {
                         className="btn btn-outline-dark sub_button pb-2 mb-2 "
                         onClick={() => {
                           toast.error(
-                            'Please switch to mobile App to assign Trackers'
+                            'Please switch to mobile app to assign trackers'
                           );
                         }}
                       >
