@@ -102,6 +102,7 @@ const AcceptedRfqViewQuote = (props: any) => {
       userType: 'SELLER',
     },
     context: { clientName: 'plaid' }, // Set the endpoint context
+    fetchPolicy: 'network-only',
   });
 
   // get link token

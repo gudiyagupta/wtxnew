@@ -101,6 +101,16 @@ const SelectBankModal = (props: any) => {
                     </div>
                   ))}
                 </div>
+              </div>
+            ) : (
+              <div>
+                {/* no data */}
+                <div className="h-50-custom d-flex justify-content-center align-items-center p-16">
+                  <p>No Data to display</p>
+                </div>
+              </div>
+            )}
+                {/* add bank account */}
                 <span
                   onClick={() => addBank()}
                   className="text-info p-0 m-0 cursor-pointer"
@@ -112,11 +122,12 @@ const SelectBankModal = (props: any) => {
                   />
                   Add Bank Account
                 </span>
-                <div className="w-100 d-flex justify-content-center mb-3">
+                {/* continue button */}
+                <div className="w-100 d-flex justify-content-center mb-3 px-4">
                   <button
                     onClick={() => {
                       // successHandler();
-                      handlePlaidPayment()
+                      handlePlaidPayment();
                       onClose();
                     }}
                     disabled={!selectedBank}
@@ -126,12 +137,6 @@ const SelectBankModal = (props: any) => {
                     Continue
                   </button>
                 </div>
-              </div>
-            ) : (
-              <div className="h-50-custom d-flex justify-content-center align-items-center">
-                <p>No Data to display</p>
-              </div>
-            )}
           </div>
         </div>
       </div>
