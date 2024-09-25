@@ -128,6 +128,9 @@ console.log("banlist",bankList)
     }
     if(bankList?.length===0){
       toast.error('please add bank account before sending any quote !');
+      setTimeout(() => {
+        window.location.href = '/app/profile';
+      }, 2000); 
       return;
     }
     setisLoading(true);
@@ -175,6 +178,10 @@ console.log("banlist",bankList)
     }
     if(bankList?.length===0){
       toast.error('please add bank account before sending any quote !');
+      setTimeout(() => {
+        window.location.href = '/app/profile';
+      }, 2000); 
+     
       return;
     }
     setisLoading(true);
@@ -2511,7 +2518,7 @@ console.log("banlist",bankList)
                     {data?.getRfqViewDetail?.data?.packageDimensions.length > 0
                       ? data?.getRfqViewDetail?.data?.packageDimensions?.map(
                           (items: any, idx: number) => (
-                            <div className="d-flex align-items-center info-item1 mb-3">
+                            <div key={idx} className="d-flex align-items-center info-item1 mb-3">
                               <div className="row w-100">
                                 <div className="col-4">
                                   <p className="tit-8">
