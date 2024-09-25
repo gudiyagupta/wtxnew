@@ -235,7 +235,11 @@ const CancelledRFQ = (props: any) => {
                   data={item}
                   type="open"
                   key={item}
-                  onView={() => router.push('/app/rfq-details/open-rfq')}
+                  onView={() => {
+                    window.location.href='/app/rfq-details/open-rfq'
+                  // }router.push('/app/rfq-details/open-rfq')
+                  }
+                }
                 />
               ))
             ) : (

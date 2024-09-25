@@ -62,7 +62,8 @@ const AcceptedPPD = (props: any) => {
             image: ppdData?.getPPDRFQDetails?.data?.quote?.ppdImage?.image,
           })
         );
-        router.push('/app/message');
+        window.location.href='/app/message'
+        // router.push('/app/message');
       } else {
         // toast.error('No Seller Exist!');
       }
@@ -153,17 +154,20 @@ const AcceptedPPD = (props: any) => {
                     name:  item?.ppdRFQId && !item?.ppdPoId ?"View Quotes from PPD providers":'View Details',
                     handler: () => {
                       item?.ppdRFQId && !item?.ppdPoId
-                        ? router.push(
-                            `/app/rfq/view-details/accepted/ppd/raised/${item?.ppdRFQId}`
-                          )
+                        ?window.location.href= `/app/rfq/view-details/accepted/ppd/raised/${item?.ppdRFQId}`
+                        // router.push(
+                        //     `/app/rfq/view-details/accepted/ppd/raised/${item?.ppdRFQId}`
+                        //   )
                         : item?.ppdRFQId && item?.ppdPoId
-                        ? router.push(
-                            `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
-                          )
+                        ? window.location.href=  `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                        // router.push(
+                        //     `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                        //   )
                         : item?.ppdPoId
-                        ? router.push(
-                            `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
-                          )
+                        ? window.location.href=     `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                        // router.push(
+                        //     `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                        //   )
                         : '';
                     },
                   },
@@ -288,17 +292,20 @@ const AcceptedPPD = (props: any) => {
                       name: 'View Details',
                       handler: () => {
                         item?.ppdRFQId && !item?.ppdPoId
-                          ? router.push(
-                              `/app/rfq/view-details/accepted/ppd/raised/${item?.ppdRFQId}`
-                            )
+                          ? window.location.href=  `/app/rfq/view-details/accepted/ppd/raised/${item?.ppdRFQId}`
+                          // router.push(
+                          //     `/app/rfq/view-details/accepted/ppd/raised/${item?.ppdRFQId}`
+                          //   )
                           : item?.ppdRFQId && item?.ppdPoId
-                          ? router.push(
-                              `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
-                            )
+                          ? window.location.href=     `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                          //  router.push(
+                          //     `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                          //   )
                           : item?.ppdPoId
-                          ? router.push(
-                              `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
-                            )
+                          ? window.location.href=   `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                          // router.push(
+                          //     `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                          //   )
                           : '';
                       },
                     },
@@ -384,7 +391,10 @@ const AcceptedPPD = (props: any) => {
                   data={item}
                   type="open"
                   key={item}
-                  onView={() => router.push('/app/rfq-details/open-rfq')}
+                  onView={() => {
+                    window.location.href='/app/rfq-details/open-rfq'
+                  }}
+                    // router.push('/app/rfq-details/open-rfq')}
                 />
               ))
             ) : (
