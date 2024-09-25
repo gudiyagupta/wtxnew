@@ -247,10 +247,9 @@ const RFQCard = (props: any) => {
                   data?.trackerData?.isPayed === true || data?.trackerData?.trackerOrderStatus==="Payment_Initiated"
                     ? 'btn_green'
                     : 'btn_red'
-                } ${data?.trackerData?.trackerOrderStatus==="Payment_Initiated" ? 'opacity-50' : 'opacity-100'}`}
+                }`}
                 style={{ marginRight: '10px' }}
                 onClick={() => handlePlaceTrackOrder(data)}
-                disabled={data?.trackerData?.trackerOrderStatus==="Payment_Initiated"}
               >
                 {data?.trackerData?.isPayed === true
                   ? 'Tracker Order Placed' : data?.trackerData?.trackerOrderStatus==="Payment_Initiated" ? "Tracker Payment Initiated"
