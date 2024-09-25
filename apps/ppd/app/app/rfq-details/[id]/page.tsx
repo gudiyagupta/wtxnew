@@ -180,7 +180,7 @@ console.log("banlist",bankList)
       toast.error('please add bank account before sending any quote !');
       setTimeout(() => {
         window.location.href = '/app/profile';
-      }, 2000); 
+      }, 1000); 
      
       return;
     }
