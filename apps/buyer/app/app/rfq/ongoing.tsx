@@ -111,7 +111,8 @@ const OngoingRFQ = (props: any) => {
                               image: item?.quote?.sellerImage?.image,
                             })
                           );
-                          router.push('/app/message');
+                          window.location.href='/app/message'
+                          // router.push('/app/message');
                         } else {
                           toast.error('No Seller Exist!');
                         }
@@ -240,7 +241,8 @@ const OngoingRFQ = (props: any) => {
                               image: item?.quote?.sellerImage?.image,
                             })
                           );
-                          router.push('/app/message');
+                          window.location.href='/app/message'
+                          // router.push('/app/message');
                         } else {
                           toast.error('No Seller Exist!');
                         }

@@ -204,7 +204,11 @@ const RFQ = () => {
           </div>
           {(options[0]?.status || selctedTabIndex === '0') && (
             <button
-              onClick={() => router.push('/app/rfq/raise-open-rfq')}
+              onClick={() =>
+              {
+                window.location.href='/app/rfq/raise-open-rfq'
+              }}
+                //  router.push('/app/rfq/raise-open-rfq')}
               className="btn-filled width-140px ms-1"
             >
               Raise Open RFQ
