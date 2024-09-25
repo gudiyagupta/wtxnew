@@ -98,7 +98,8 @@ const AcceptedActionNeeded = (props: any) => {
                       'raise-rfq-details',
                       JSON.stringify(item)
                     );
-                    router.push(`/app/rfq/raise-rfq`);
+                    window.location.href=`/app/rfq/raise-rfq`
+                    // router.push(`/app/rfq/raise-rfq`);
                   },
                 },
                 currentDate > new Date(item?.expiryDate) &&
@@ -111,7 +112,8 @@ const AcceptedActionNeeded = (props: any) => {
                         'raise-rfq-details',
                         JSON.stringify(item)
                       );
-                      router.push(`/app/rfq/raise-rfq`);
+                      window.location.href=`/app/rfq/raise-rfq`
+                      // router.push(`/app/rfq/raise-rfq`);
                     },
                   },
                 // !item?.ppdPoId &&
@@ -141,7 +143,8 @@ const AcceptedActionNeeded = (props: any) => {
                           image: item?.quote?.sellerImage?.image,
                         })
                       );
-                      router.push('/app/message');
+                      window.location.href='/app/message'
+                      // router.push('/app/message');
                     } else {
                       toast.error('No Seller Exist!');
                     }
@@ -151,9 +154,10 @@ const AcceptedActionNeeded = (props: any) => {
                   type: 'outlined',
                   name: 'View Details',
                   handler: () => {
-                    router.push(
-                      `/app/rfq/view-details/accepted/seller/${item?.sellerPoId}`
-                    );
+                    window.location.href=  `/app/rfq/view-details/accepted/seller/${item?.sellerPoId}`
+                    // router.push(
+                    //   `/app/rfq/view-details/accepted/seller/${item?.sellerPoId}`
+                    // );
                   },
                 },
               ],
@@ -255,7 +259,8 @@ const AcceptedActionNeeded = (props: any) => {
                       'raise-rfq-details',
                       JSON.stringify(item)
                     );
-                    router.push(`/app/rfq/raise-rfq`);
+                    window.location.href=`/app/rfq/raise-rfq`
+                    // router.push(`/app/rfq/raise-rfq`);
                   },
                 },
                 currentDate > new Date(item?.expiryDate) &&
@@ -268,7 +273,8 @@ const AcceptedActionNeeded = (props: any) => {
                         'raise-rfq-details',
                         JSON.stringify(item)
                       );
-                      router.push(`/app/rfq/raise-rfq`);
+                      window.location.href=`/app/rfq/raise-rfq`
+                      // router.push(`/app/rfq/raise-rfq`);
                     },
                   },
                 {
@@ -285,7 +291,8 @@ const AcceptedActionNeeded = (props: any) => {
                           image: item?.quote?.sellerImage?.image,
                         })
                       );
-                      router.push('/app/message');
+                      window.location.href='/app/message'
+                      // router.push('/app/message');
                     } else {
                       toast.error('No Seller Exist!');
                     }
@@ -295,9 +302,10 @@ const AcceptedActionNeeded = (props: any) => {
                   type: 'outlined',
                   name: 'View Details',
                   handler: () => {
-                    router.push(
-                      `/app/rfq/view-details/accepted/seller/${item?.sellerPoId}`
-                    );
+                    window.location.href=   `/app/rfq/view-details/accepted/seller/${item?.sellerPoId}`
+                    // router.push(
+                    //   `/app/rfq/view-details/accepted/seller/${item?.sellerPoId}`
+                    // );
                   },
                 },
               ],
@@ -358,7 +366,10 @@ const AcceptedActionNeeded = (props: any) => {
                   data={item}
                   type="open"
                   key={item}
-                  onView={() => router.push('/app/rfq-details/open-rfq')}
+                  onView={() =>{
+                    window.location.href='/app/rfq-details/open-rfq'
+                  }}
+                  //  router.push('/app/rfq-details/open-rfq')}
                 />
               ))
             ) : (
