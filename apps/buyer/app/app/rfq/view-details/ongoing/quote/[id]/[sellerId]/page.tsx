@@ -164,7 +164,13 @@ export default function Id({ params }: Props) {
         variables: {
           input: {
             accountId: selectedBank?.account_id,
-            amount: parseFloat(QuoteDetail?.overallPrice).toFixed(2).toString(),
+            amount: QuoteDetail?.trackerData?.trackerCost
+              ? (
+                  parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+                  parseFloat(QuoteDetail?.overallPrice)
+                ).toFixed(2)
+              : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
+
             receipientEmail: 'vani@yopmail.com',
             receipientId: QuoteDetail?.sellerId
               ? QuoteDetail?.sellerId
@@ -214,7 +220,7 @@ export default function Id({ params }: Props) {
           },
         },
       });
-        // @ts-ignore
+      // @ts-ignore
       if (window.google && window.google.translate) {
         // Remove the google.translate object
         // @ts-ignore
