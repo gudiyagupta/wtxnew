@@ -10,6 +10,7 @@ import {
   GET_PRODUCT_SUB_CATEGORIES,
   GET_PRODUCTS,
 } from 'apps/seller/graphql/queries/product';
+import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
 
 const useOpenRfqQuote = () => {
   const [currentSeller, setcurrentSeller] = useState<any>(null);
@@ -78,6 +79,16 @@ const useOpenRfqQuote = () => {
     skip: !currentSeller,
   });
 
+  
+  // fetch plaid details
+  const {
+    data: bankListData,
+  } = useQuery(FETCH_PLAID_DETAILS, {
+    variables: {
+      userType: 'SELLER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
 
   return {
     currentSeller,
@@ -93,6 +104,7 @@ const useOpenRfqQuote = () => {
     categoryData,
     subCategoryData,
     _farmData,
+    bankListData
   };
 };
 
