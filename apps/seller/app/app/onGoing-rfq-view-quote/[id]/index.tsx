@@ -27,6 +27,7 @@ import {
 } from '../../../../graphql/mutation/rfq';
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
 import { formatDate } from 'apps/seller/utils/functions';
+import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
 // import { handleDownload } from '../../../../../seller/utils/functions';
 
 interface RfqProps {
@@ -105,7 +106,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
   const [businessAddress, setBusinessAddress] =
     useState<businessAddressProps>();
   const [trackerDetailsError, setTrackerDetailsError] = useState('');
-  
+  const [bankList, setBankList] = useState([]);
+ 
   const [formData, setFormData] = useState({
     category: '',
     subCategory: '',
@@ -155,6 +157,21 @@ const OngoingRfqSumbitQuote = (props: any) => {
       setProductList(productListData);
     }
   }, [productListData]);
+
+  // fetch plaid details
+  const {
+    data: bankListData,
+  } = useQuery(FETCH_PLAID_DETAILS, {
+    variables: {
+      userType: 'SELLER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+  
+  useEffect(() => {
+    if (bankListData?.fetchPlaidDetail?.accounts)
+      setBankList(bankListData?.fetchPlaidDetail?.accounts);
+  }, [bankListData]);
 
   const [packages, setPackages] = useState<Package[]>([
     {
@@ -373,6 +390,16 @@ const OngoingRfqSumbitQuote = (props: any) => {
     const  validateTracker  = validateTrackerData(values)
     if(validateTracker === false){
       return
+    }
+
+    
+    // check if bank details available - required to send quote
+    if(bankList?.length===0){
+      toast.error('please add bank account before sending any quote !');
+      setTimeout(() => {
+        window.location.href = '/app/profile';
+      }, 1000); 
+      return;
     }
 
     const toastId = toast.loading('Loading...');

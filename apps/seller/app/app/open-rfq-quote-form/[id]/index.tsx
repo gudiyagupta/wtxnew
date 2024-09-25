@@ -39,6 +39,7 @@ const RfqOpenSendQuote = (props: any) => {
     subCategoryData,
     _farmData,
     getTotalCost,
+    bankListData
   } = useOpenRfqQuote();
 
   const [productList, setProductList] = useState<Product[]>();
@@ -63,6 +64,12 @@ const RfqOpenSendQuote = (props: any) => {
   const [loading, setLoading] = useState(false);
   const [showSpinner, setShowSpinner] = useState(false);
   const router = useRouter();
+  const [bankList, setBankList] = useState([]);
+  
+  useEffect(() => {
+    if (bankListData?.fetchPlaidDetail?.accounts)
+      setBankList(bankListData?.fetchPlaidDetail?.accounts);
+  }, [bankListData]);
 
   useEffect(() => {
     if (openRfqList) {
@@ -466,6 +473,15 @@ const RfqOpenSendQuote = (props: any) => {
     if(validateTracker === false){
       return
     }  
+
+    // check if bank details available - required to send quote
+    if(bankList?.length===0){
+      toast.error('please add bank account before sending any quote !');
+      setTimeout(() => {
+        window.location.href = '/app/profile';
+      }, 1000); 
+      return;
+    }
 
     setLoading(true);
     const toastId = toast.loading('Loading...');

@@ -105,6 +105,7 @@ export const handleDeleteFCM = async (client: ApolloClient<any>) => {
   const  data  = await client.mutate({
     mutation: LOGOUTFCMTOEKN,
     variables: { deleteUserDeviceId: id },
+    skip: !id,
   });
 };
 

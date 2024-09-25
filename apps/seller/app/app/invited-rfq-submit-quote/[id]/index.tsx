@@ -24,6 +24,7 @@ import {
   Weight,
 } from '../../open-rfq-quote-form/interfaces';
 import AddressComponent from '../../open-rfq-quote-form/AddressComponent';
+import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
 
 const InvitedRfqSumbitQuote = (props: any) => {
   const { id } = useParams();
@@ -39,7 +40,16 @@ const InvitedRfqSumbitQuote = (props: any) => {
   // get total cost
   const [getTotalCost] = useMutation(GET_TOTAL_COST)
 
-  
+  // fetch plaid details
+  const {
+    data: bankListData,
+  } = useQuery(FETCH_PLAID_DETAILS, {
+    variables: {
+      userType: 'SELLER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
   const [error, setError] = useState('');
   const [trackerDetailsError, setTrackerDetailsError] = useState('');
   
@@ -48,6 +58,12 @@ const InvitedRfqSumbitQuote = (props: any) => {
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [states, setStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
+  const [bankList, setBankList] = useState([]);
+  
+  useEffect(() => {
+    if (bankListData?.fetchPlaidDetail?.accounts)
+      setBankList(bankListData?.fetchPlaidDetail?.accounts);
+  }, [bankListData]);
 
   // const [location, setLocation] = useState({
   //   address1: '',
@@ -226,6 +242,15 @@ const InvitedRfqSumbitQuote = (props: any) => {
     // check for tracker data validation
     const validateTracker = validateTrackerData(values);
     if (validateTracker === false) {
+      return;
+    }
+
+    // check if bank details available - required to send quote
+    if(bankList?.length===0){
+      toast.error('please add bank account before sending any quote !');
+      setTimeout(() => {
+        window.location.href = '/app/profile';
+      }, 1000); 
       return;
     }
 
