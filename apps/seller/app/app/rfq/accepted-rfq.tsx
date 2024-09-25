@@ -407,7 +407,6 @@ const AcceptedRfq = (props: any) => {
 
   // function to handle place tracker order button
   const handlePlaceTrackOrder = async (item: any) => {
-    
     setRfqDetails(item);
 
     // call api - to get product data
@@ -421,7 +420,11 @@ const AcceptedRfq = (props: any) => {
     }
 
     // if tracker is placed, show tracker details modal
-    if(item?.trackerData && item?.trackerData?.isPayed === true){
+    if (
+      item?.trackerData &&
+      (item?.trackerData?.isPayed === true ||
+        item?.trackerData?.trackerOrderStatus === 'Payment_Initiated')
+    ) {
       setOpenViewDetailsModal(true);
       return;
     }
@@ -430,18 +433,17 @@ const AcceptedRfq = (props: any) => {
       ...paymentInputData,
       amount: parseFloat(item?.trackerData?.trackerCost).toFixed(2),
       quoteId: item?.quoteId,
-      orderId: item?.sellerPoId
+      orderId: item?.sellerPoId,
     });
 
     // if tracker not required from buyer
-    if(item?.integrityTrackerRequired === false){
+    if (item?.integrityTrackerRequired === false) {
       // open ask add tracker modal
       setOpenTrackerModal(true);
-
     }
-    // integrityTrackerRequired-true -> required from buyer 
-    else{
-    setOpenConfirmTracker(true);
+    // integrityTrackerRequired-true -> required from buyer
+    else {
+      setOpenConfirmTracker(true);
     }
   };
 

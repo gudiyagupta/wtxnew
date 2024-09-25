@@ -668,6 +668,11 @@ const RfqOpenSendQuote = (props: any) => {
       formData?.TrackersRequired
     ) {
       handleGetTotalCost();
+    }else{
+      setFormData((prev: any) => ({
+        ...prev,
+        trackerCost: "",
+      }));
     }
   }, [
     formData?.noOfPallets,
@@ -675,6 +680,26 @@ const RfqOpenSendQuote = (props: any) => {
     formData?.TrackerPerPallet,
     formData?.TrackersRequired,
   ]);
+
+  // update value of tracker required
+  useEffect(() => {
+    if (
+      formData?.noOfPallets &&
+      formData?.TrackerPerPallet
+    ) {
+      setFormData((prev: any) => ({
+        ...prev,
+        TrackersRequired:
+          parseInt(formData?.noOfPallets) *
+          parseInt(formData?.TrackerPerPallet),
+      }));
+    }else{
+      setFormData((prev: any) => ({
+        ...prev,
+        TrackersRequired: ''
+      }));
+    }
+  }, [formData?.noOfPallets, formData?.TrackerPerPallet]);
 
   return (
     <section className="">

@@ -94,7 +94,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
   const [sendForm] = useMutation(ONGOING_RFQ_SEND_QUOTE_FORM);
   const [updateForm] = useMutation(ONGOING_RFQ_UPDATE);
   // get total cost
-  const [getTotalCost] = useMutation(GET_TOTAL_COST)
+  const [getTotalCost] = useMutation(GET_TOTAL_COST);
 
   const [error, setError] = useState('');
   const [showSpinner, setShowSpinner] = useState(false);
@@ -107,7 +107,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
     useState<businessAddressProps>();
   const [trackerDetailsError, setTrackerDetailsError] = useState('');
   const [bankList, setBankList] = useState([]);
- 
+
   const [formData, setFormData] = useState({
     category: '',
     subCategory: '',
@@ -159,16 +159,14 @@ const OngoingRfqSumbitQuote = (props: any) => {
   }, [productListData]);
 
   // fetch plaid details
-  const {
-    data: bankListData,
-  } = useQuery(FETCH_PLAID_DETAILS, {
+  const { data: bankListData } = useQuery(FETCH_PLAID_DETAILS, {
     variables: {
       userType: 'SELLER',
     },
     context: { clientName: 'plaid' }, // Set the endpoint context
     fetchPolicy: 'network-only',
   });
-  
+
   useEffect(() => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
@@ -195,16 +193,15 @@ const OngoingRfqSumbitQuote = (props: any) => {
         },
       },
     });
-    if(data?.getTotalCost?.success){
+    if (data?.getTotalCost?.success) {
       setFormData((prev: any) => ({
         ...prev,
         trackerCost: data?.getTotalCost?.data?.totalTrackerCost,
       }));
-    }else{
-      toast.error(data?.getTotalCost?.message)
+    } else {
+      toast.error(data?.getTotalCost?.message);
     }
   };
-
 
   const addPackage = () => {
     const newPackage = {
@@ -256,16 +253,19 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
   const router = useRouter();
 
-  const { data: OnGoingRfqList, refetch: refetchOngoingList } = useQuery(GET_ONGOING_RFQ_LIST, {
-    variables: {
-      sellerId: currentSeller,
-    },
-    skip: !currentSeller,
-  });
+  const { data: OnGoingRfqList, refetch: refetchOngoingList } = useQuery(
+    GET_ONGOING_RFQ_LIST,
+    {
+      variables: {
+        sellerId: currentSeller,
+      },
+      skip: !currentSeller,
+    }
+  );
 
   // api call - get total cost
   useEffect(() => {
-    setTrackerDetailsError("");
+    setTrackerDetailsError('');
     if (
       formData?.noOfPallets &&
       formData?.BoxesPerPallet &&
@@ -273,15 +273,10 @@ const OngoingRfqSumbitQuote = (props: any) => {
       formData?.TrackersRequired
     ) {
       handleGetTotalCost();
-    }else if(
-      !formData?.noOfPallets &&
-      !formData?.BoxesPerPallet &&
-      !formData?.TrackerPerPallet &&
-      !formData?.TrackersRequired
-    ){
+    } else {
       setFormData((prev: any) => ({
         ...prev,
-        trackerCost: "",
+        trackerCost: '',
       }));
     }
   }, [
@@ -290,6 +285,25 @@ const OngoingRfqSumbitQuote = (props: any) => {
     formData?.TrackerPerPallet,
     formData?.TrackersRequired,
   ]);
+
+  // update value of tracker required
+  useEffect(() => {
+    if (isUpdating) {
+      if (formData?.noOfPallets && formData?.TrackerPerPallet) {
+        setFormData((prev: any) => ({
+          ...prev,
+          TrackersRequired:
+            parseInt(formData?.noOfPallets) *
+            parseInt(formData?.TrackerPerPallet),
+        }));
+      } else {
+        setFormData((prev: any) => ({
+          ...prev,
+          TrackersRequired: '',
+        }));
+      }
+    }
+  }, [formData?.noOfPallets, formData?.TrackerPerPallet]);
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -344,7 +358,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
         return false;
       }
     } else if (rfqDetails?.integrityTracker === false) {
-      // if integrityTracker is false -> fields are optional 
+      // if integrityTracker is false -> fields are optional
       // but if seller still fills any data, all data will be compulsory
       const filledAny =
         values?.noOfPallets ||
@@ -388,18 +402,17 @@ const OngoingRfqSumbitQuote = (props: any) => {
     }
 
     // check for tracker data validation
-    const  validateTracker  = validateTrackerData(values)
-    if(validateTracker === false){
-      return
+    const validateTracker = validateTrackerData(values);
+    if (validateTracker === false) {
+      return;
     }
 
-    
     // check if bank details available - required to send quote
-    if(bankList?.length===0){
+    if (bankList?.length === 0) {
       toast.error('please add bank account before sending any quote !');
       setTimeout(() => {
         window.location.href = '/app/profile';
-      }, 1000); 
+      }, 1000);
       return;
     }
 
@@ -503,16 +516,17 @@ const OngoingRfqSumbitQuote = (props: any) => {
   };
 
   // api - get RFQ by quote ID
-  const { data: productInfo, loading: getRfqLoading, refetch: refetchRfqByQuote } = useQuery(
-    RFQ_BY_QUOTE_ID,
-    {
-      variables: {
-        rfqId: id,
-        status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
-      },
-      skip: !id || !rfqStatus,
-    }
-  );
+  const {
+    data: productInfo,
+    loading: getRfqLoading,
+    refetch: refetchRfqByQuote,
+  } = useQuery(RFQ_BY_QUOTE_ID, {
+    variables: {
+      rfqId: id,
+      status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
+    },
+    skip: !id || !rfqStatus,
+  });
 
   // set form data once we get productInfo
   useEffect(() => {
@@ -572,7 +586,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
           BoxesPerPallet: res?.trackerData?.boxesPerPallet,
           TrackerPerPallet: res?.trackerData?.trackerPerPallet,
           TrackersRequired: res?.trackerData?.trackerRequired,
-          trackerCost: res?.trackerData?.trackerCost
+          trackerCost: res?.trackerData?.trackerCost,
         });
         const formattedData = res?.packageDimensions?.map(
           (item: any, index: any) => ({

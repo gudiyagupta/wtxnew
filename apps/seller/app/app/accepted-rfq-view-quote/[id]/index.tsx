@@ -257,7 +257,11 @@ const AcceptedRfqViewQuote = (props: any) => {
 
 
     // if tracker is placed, show tracker details modal
-    if (item?.trackerData && item?.trackerData?.isPayed === true) {
+    if (
+      item?.trackerData &&
+      (item?.trackerData?.isPayed === true ||
+        item?.trackerData?.trackerOrderStatus === 'Payment_Initiated')
+    ) {
       setOpenViewDetailsModal(true);
       return;
     }
@@ -365,10 +369,9 @@ const AcceptedRfqViewQuote = (props: any) => {
                                   rfqDetails?.trackerData?.isPayed === true || rfqDetails?.trackerData?.trackerOrderStatus==="Payment_Initiated"
                                     ? 'btn_green'
                                     : 'btn_red'
-                                } ${rfqDetails?.trackerData?.trackerOrderStatus==="Payment_Initiated" ? 'opacity-50' : 'opacity-100'}`}
+                                }`}
                                 style={{ marginRight: '10px' }}
                                 onClick={() => handlePlaceTrackOrder(rfqDetails)}
-                                disabled={rfqDetails?.trackerData?.trackerOrderStatus==="Payment_Initiated"}
                               >
                                 {rfqDetails?.trackerData?.isPayed === true
                                   ? 'Tracker Order Placed' : rfqDetails?.trackerData?.trackerOrderStatus==="Payment_Initiated" ? "Tracker Payment Initiated"
