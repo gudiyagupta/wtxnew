@@ -2279,6 +2279,10 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 .add-vehicle .react-datepicker-wrapper {
   width: 100%;
 }
+.add-vehicle .react-datepicker__year-dropdown {
+  max-height: 150px; /* Set a fixed height */
+  overflow-y: auto; /* Enable vertical scrolling */
+}
 .navbar-vertical-nav .navbar-vertical{
 z-index:1 !important
 }

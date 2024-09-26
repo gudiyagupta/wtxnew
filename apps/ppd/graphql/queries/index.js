@@ -1303,7 +1303,8 @@ query GetTransactions($transactionStatus: PaymentStatusKey) {
 export const GET_MSG_UNREAD_COUNT = gql`
 query UnreadCount {
   unreadCount {
-    message
+      message
+    notificationCount
     success
     total
   }

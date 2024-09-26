@@ -29,9 +29,7 @@ const SellerController = () => {
   });
 
   const [markAsReadNotification] = useMutation(MARK_AS_READ_MUTATION);
-  const { data, loading, refetch } = useQuery(GET_NOTIFICATIONS, {
-    pollInterval: 10000,
-  });
+  const { data, loading, refetch: listApi } = useQuery(GET_NOTIFICATIONS, {});
   const list = data?.listNotifications?.notificationList;
 
   // useEffect(() => {
@@ -87,7 +85,7 @@ const SellerController = () => {
   };
 
   const handleNavigate = () => {
-    window.location.href='/app/notifications'
+    window.location.href = '/app/notifications';
     // router.push('/app/notifications');
   };
   const handleProfile = () => {
@@ -111,7 +109,7 @@ const SellerController = () => {
   };
   const handleMarkAsRead = async (data: any, index: string) => {
     try {
-      const { data:newData } = await markAsReadNotification({
+      const { data: newData } = await markAsReadNotification({
         variables: {
           index: index || '',
         },
@@ -161,15 +159,17 @@ const SellerController = () => {
     // clear timeout on unmount
     return () => clearTimeout(hideTranslateWidget);
   }, []);
-
-  
+const NotificationCount=unreadCount?.unreadCount?.notificationCount 
+console.log("NotificationCount",NotificationCount)
   return (
     <div>
       <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
         {/* <p className='mt-3'>Welcome, {user?.name}</p> */}
         {/* google translate */}
-        <li><div id="google_translate_element" ></div> </li>
-        
+        <li>
+          <div id="google_translate_element"></div>{' '}
+        </li>
+
         <li className="dropdown ms-4">
           <a
             href=""
@@ -177,6 +177,9 @@ const SellerController = () => {
             data-bs-toggle="dropdown"
             aria-expanded="false"
             className="position-relative"
+            onClick={() => {
+              listApi();
+            }}
           >
             <img
               src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-7nt53eowbn5.png"
@@ -185,7 +188,7 @@ const SellerController = () => {
               width={24}
             />
             <div className="msg-count">
-              {data?.listNotifications?.unreadCount || 0}
+              {NotificationCount || 0}
             </div>
           </a>
           <Link
@@ -198,6 +201,7 @@ const SellerController = () => {
               src={messageIcon.src}
               alt="message"
               height={24}
+              
             />
             <div className="msg-count">
               {unreadCount?.unreadCount?.total || 0}
