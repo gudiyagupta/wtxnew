@@ -1825,7 +1825,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                   />
                                 </div>
                                 {/* Trackers Required */}
-                                <div className="d-flex align-items-center overflow_break_word me-1 mb-5">
+                                <div className="d-flex align-items-center overflow_break_word me-1">
                                   <label
                                     htmlFor="TrackersRequired"
                                     className="me-1"
