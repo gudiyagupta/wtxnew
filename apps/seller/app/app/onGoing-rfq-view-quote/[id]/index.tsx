@@ -696,35 +696,33 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               <p className="tit-2-a">#{rfqDetails?.id}</p>
                             </div>
                           </div>
-                          {rfqStatus !== 'Open' && (
-                            <>
-                              <div className="row">
-                                <div className="col-md-6 col-6">
-                                  <p className="tit-8"> Quotation ID</p>
-                                </div>
-                                <div className="col-md-6 col-6">
-                                  <p className="tit-2-a">
-                                    {rfqDetails?.quoteId
-                                      ? `#${rfqDetails?.quoteId}`
-                                      : 'N/A'}
-                                  </p>
-                                </div>
-                              </div>
-                              <div className="row">
-                                <div className="col-md-6 col-6">
-                                  <p className="tit-8">Quote Sent On</p>
-                                </div>
+                          
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8"> Quotation ID</p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-2-a">
+                                {rfqDetails?.quoteId
+                                  ? `#${rfqDetails?.quoteId}`
+                                  : 'N/A'}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">Quote Sent On</p>
+                            </div>
 
-                                <div className="col-md-6 col-6">
-                                  <p className="tit-2-a">
-                                    {rfqDetails?.updatedAt
-                                      ? formatDate(rfqDetails?.updatedAt)
-                                      : 'N/A'}
-                                  </p>
-                                </div>
-                              </div>
-                            </>
-                          )}
+                            <div className="col-md-6 col-6">
+                              <p className="tit-2-a">
+                                {rfqDetails?.updatedAt
+                                  ? formatDate(rfqDetails?.updatedAt)
+                                  : 'N/A'}
+                              </p>
+                            </div>
+                          </div>
+                            
                           <div className="row">
                             <div className="col-md-6 col-6">
                               <p className="tit-8">Product Name</p>
