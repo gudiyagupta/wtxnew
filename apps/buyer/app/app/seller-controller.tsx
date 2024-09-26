@@ -37,7 +37,7 @@ const SellerController = () => {
   useEffect(() => {
     const interval = setInterval(() => {
       refetch();
-      listapi();
+      // listapi();
     }, 10000);
 
     return () => clearInterval(interval);
@@ -53,7 +53,8 @@ const SellerController = () => {
       setList(notificationData?.listNotifications?.notificationList);
     }
   }, [notificationData]);
-  const CountNumber = Number(notificationData?.listNotifications?.unreadCount);
+  // const CountNumber = Number(notificationData?.listNotifications?.unreadCount);
+  const CountNumber = Number(data?.unreadCount?.notificationCount);
   const { data: profileData, loading: profileLoader } = useQuery(
     GET_PROFILE_INFO,
     {
@@ -159,6 +160,9 @@ const SellerController = () => {
             role="button"
             data-bs-toggle="dropdown"
             aria-expanded="false"
+            onClick={()=>{
+              listapi()
+            }}
           >
             <div className="notification-icon">
               <img src={notification.src} alt="bell" />
