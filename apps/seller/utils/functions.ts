@@ -101,11 +101,13 @@ export const clearUserData = async () =>{
 export const handleDeleteFCM = async (client: ApolloClient<any>) => {
   const id = localStorage.getItem('FcmTokenId');
 
+  if (!id) {
+    return;
+  }
   // api call - delete fcm token
   const  data  = await client.mutate({
     mutation: LOGOUTFCMTOEKN,
     variables: { deleteUserDeviceId: id },
-    skip: !id,
   });
 };
 
