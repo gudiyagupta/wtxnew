@@ -921,6 +921,7 @@ const AddNewDriverControl = (props: any) => {
                         <DatePicker
                           showIcon
                           showYearDropdown
+                          yearDropdownItemNumber={100} // Number of years to show in the dropdown
                           maxDate={moment().toDate()}
                           name="date_of_birth"
                           dateFormat="DD/MM/YYYY"
