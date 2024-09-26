@@ -391,55 +391,49 @@ const AcceptedRfqViewQuote = (props: any) => {
                                   <p className="tit-2-a">#{rfqDetails?.id}</p>
                                 </div>
                               </div>
-                              {rfqStatus !== 'Open' && (
-                                <>
-                                  {/* Quotation ID */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">Quotation ID</p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-2-a">
-                                        {rfqDetails?.quoteId
-                                          ? `#${rfqDetails?.quoteId}`
-                                          : 'N/A'}
-                                      </p>
-                                    </div>
-                                  </div>
-                                  {/* Purchase Order ID */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">Purchase Order ID</p>
-                                    </div>
+                              
+                              {/* Quotation ID */}
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">Quotation ID</p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-2-a">
+                                    {rfqDetails?.quoteId
+                                      ? `#${rfqDetails?.quoteId}`
+                                      : 'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+                                                            
+                              {/* Purchase Order ID */}
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">Purchase Order ID</p>
+                                </div>
 
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-2-a">
-                                        {rfqDetails?.sellerPoId
-                                          ? `#${rfqDetails?.sellerPoId}`
-                                          : 'N/A'}
-                                      </p>
-                                    </div>
-                                  </div>
-                                </>
-                              )}
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-2-a">
+                                    {rfqDetails?.sellerPoId
+                                      ? `#${rfqDetails?.sellerPoId}`
+                                      : 'N/A'}
+                                  </p>
+                                </div>
+                              </div>
 
-                              {rfqStatus !== 'Open' && (
-                                <>
-                                  {/* Quote Accepted on */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">Quote Accepted on</p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-2-a">
-                                        {rfqDetails?.updatedAt
-                                          ? formatDate(rfqDetails?.updatedAt)
-                                          : 'N/A'}
-                                      </p>
-                                    </div>
-                                  </div>
-                                </>
-                              )}
+                              {/* Quote Accepted on */}
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">Quote Accepted on</p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-2-a">
+                                    {rfqDetails?.updatedAt
+                                      ? formatDate(rfqDetails?.updatedAt)
+                                      : 'N/A'}
+                                  </p>
+                                </div>
+                              </div>
 
                               {/* Product Name */}
                               <div className="row">
