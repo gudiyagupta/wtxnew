@@ -11,10 +11,7 @@ import { formatDate, handleDeleteFCM, handleGlobalLogout } from 'apps/seller/uti
 import { GET_NOTIFICATION_LIST } from 'apps/seller/graphql/queries/notifications';
 import { MARK_AS_READ_NOTIFICATION } from 'apps/seller/graphql/mutation/notifications';
 import { GET_USER_DETAILS } from '../../graphql/queries/profile';
-import {
-  GET_MSG_UNREAD_COUNT,
-  LOGOUTFCMTOEKN,
-} from 'apps/seller/graphql/queries';
+import { GET_MSG_UNREAD_COUNT } from 'apps/seller/graphql/queries';
 import Cookies from 'js-cookie';
 
 const SellerController = () => {
@@ -34,8 +31,9 @@ const SellerController = () => {
   }, []);
 
   // api - msg unread count
-  const { data: unreadCount } = useQuery(GET_MSG_UNREAD_COUNT, {
+  const { data: unreadCount,refetch: refetchCount } = useQuery(GET_MSG_UNREAD_COUNT, {
     pollInterval: isLoggedIn ? 10000 : 0,
+    fetchPolicy: 'network-only',
   });
 
   // api - get notification list
@@ -43,13 +41,11 @@ const SellerController = () => {
     data: notificationData,
     loading: notificationListLoading,
     refetch: refetchNotification,
-  } = useQuery(GET_NOTIFICATION_LIST, {
-    pollInterval: isLoggedIn ? 10000 : 0,
+  } = useQuery(GET_NOTIFICATION_LIST,{
+    fetchPolicy: 'network-only',
   });
 
-  // api - delete fcm token
-  const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
-
+  
   const notificationList =
     notificationData?.listNotifications?.notificationList;
 
@@ -64,6 +60,7 @@ const SellerController = () => {
       if (data?.markNotificationAsRead?.success) {
         if (!index) toast.success(data?.markNotificationAsRead?.message);
         refetchNotification();
+        refetchCount();
       } else {
         toast.error(data?.markNotificationAsRead?.message);
       }
@@ -179,17 +176,16 @@ const SellerController = () => {
             role="button"
             data-bs-toggle="dropdown"
             aria-expanded="false"
+            onClick={() => refetchNotification()}
           >
             <img
               src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-7nt53eowbn5.png"
               alt="bell"
             />
             {/* unread count */}
-            {notificationData &&
-              notificationData?.listNotifications &&
-              notificationData?.listNotifications?.unreadCount > 0 && (
+            {unreadCount?.unreadCount?.notificationCount > 0 && (
                 <span className="notification-count text-center d-flex align-items-center justify-content-center">
-                  {notificationData?.listNotifications?.unreadCount > 99 ? "99+" :  parseInt(notificationData?.listNotifications?.unreadCount)}
+                  {unreadCount?.unreadCount?.notificationCount > 99 ? "99+" :  parseInt(unreadCount?.unreadCount?.notificationCount)}
                   
                 </span>
               )}

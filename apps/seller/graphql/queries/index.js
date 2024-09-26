@@ -158,6 +158,7 @@ query UnreadCount {
     message
     success
     total
+    notificationCount
   }
 }
 `
