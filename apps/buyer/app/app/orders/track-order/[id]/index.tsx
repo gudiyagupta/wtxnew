@@ -75,15 +75,15 @@ const TrackOrder = () => {
         socket.on('liveTrackerData', (data) => {
           settrackData((prevData: any) => ({
             ...prevData, // Keep the existing fields
-            updatedAt: data.updatedAt, // Update only specific fields with new data
-            alertCount: data.alertCount,
+            updatedAt: data?.updatedAt, // Update only specific fields with new data
+            alertCount: data?.alertCount,
             liveTemperature: [
-              ...prevData.liveTemperature,
-              data.liveTemperature,
+              ...prevData?.liveTemperature,
+              data?.liveTemperature,
             ],
-            liveLocation: [...prevData.liveLocation, data.liveLocation], // Merge liveLocation data
-            battery: [...prevData.battery, data.battery], // Merge battery data
-            humidity: [...prevData.humidity, data.humidity], // Merge humidity data
+            liveLocation: [...prevData?.liveLocation, data?.liveLocation], // Merge liveLocation data
+            battery: [...prevData?.battery, data?.battery], // Merge battery data
+            humidity: [...prevData?.humidity, data?.humidity], // Merge humidity data
           }));
 
           console.log('Live Tracker Data:', data);
@@ -98,15 +98,15 @@ const TrackOrder = () => {
           console.log('liveCommonTrackerData', data);
           settrackData((prevData: any) => ({
             ...prevData, // Keep the existing fields
-            updatedAt: data.updatedAt, // Update only specific fields with new data
-            alertCount: data.alertCount,
+            updatedAt: data?.updatedAt, // Update only specific fields with new data
+            alertCount: data?.alertCount,
             liveTemperature: [
-              ...prevData.liveTemperature,
-              data.liveTemperature,
+              ...prevData?.liveTemperature,
+              data?.liveTemperature,
             ],
-            liveLocation: [...prevData.liveLocation, data.liveLocation], // Merge liveLocation data
-            battery: [...prevData.battery, data.battery], // Merge battery data
-            humidity: [...prevData.humidity, data.humidity], // Merge humidity data
+            liveLocation: [...prevData?.liveLocation, data?.liveLocation], // Merge liveLocation data
+            battery: [...prevData?.battery, data?.battery], // Merge battery data
+            humidity: [...prevData?.humidity, data?.humidity], // Merge humidity data
           }));
         });
 
@@ -120,7 +120,7 @@ const TrackOrder = () => {
         settrackData((prevData: any) => ({
           ...prevData, // Keep the existing fields
 
-          liveLocation: [...prevData.liveLocation, data.liveLocation], // Merge liveLocation data
+          liveLocation: [...prevData?.liveLocation, data?.liveLocation], // Merge liveLocation data
         }));
       });
 
@@ -213,7 +213,7 @@ const TrackOrder = () => {
   }, [trackDataId, token]);
   const TrackOrderDetail = trackData;
   const LiveTempData = trackData?.liveTemperature;
-  const LastTransmittedData =
+  const LastTransmittedData: any =
     TrackOrderDetail?.liveTemperature?.length > 0 &&
     moment(
       TrackOrderDetail?.liveTemperature?.sort((a: any, b: any) => {
@@ -222,10 +222,13 @@ const TrackOrder = () => {
         );
       })[0]?.timeStamp
     )?.format('MM/DD/YY HH mm');
-    const LastBatteryData = TrackOrderDetail?.battery?.length > 0
-    ? TrackOrderDetail?.battery
-        ?.sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0]
-    : null;
+  const LastBatteryData =
+    TrackOrderDetail?.battery?.length > 0
+      ? TrackOrderDetail?.battery?.sort(
+          (a: any, b: any) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        )[0]
+      : null;
   const data = {
     labels:
       TrackOrderDetail?.liveTemperature?.length > 0
@@ -294,10 +297,13 @@ const TrackOrder = () => {
         const max: any = Math.max(...tempData);
       }
     }
-    setMaxTemp(TrackOrderDetail?.maxTemp);
-    setMinTemp(TrackOrderDetail?.minTemp);
   }, [TrackOrderDetail]);
-
+  useEffect(() => {
+    if (TrackOrderDetail?.minTemp && TrackOrderDetail?.maxTemp) {
+      setMaxTemp(TrackOrderDetail?.maxTemp);
+      setMinTemp(TrackOrderDetail?.minTemp);
+    }
+  }, [TrackOrderDetail]);
   const findMinMaxTemperatures = (LiveTempData: TemperatureData[]) => {
     if (LiveTempData?.length === 0) {
       return { minTemp: null, maxTemp: null };
@@ -364,6 +370,22 @@ const TrackOrder = () => {
   useEffect(() => {
     getTrackerList();
   }, [token]);
+  // Comapre with time
+  const currentTime = moment();
+  const lastUpdateTime = moment(LastTransmittedData, 'MM/DD/YY HH mm');
+  const differenceInMinutes = currentTime.diff(lastUpdateTime, 'minutes');
+  let className = '';
+  if (differenceInMinutes === 5) {
+    className = 'tracker-green-dots';
+  } else if (differenceInMinutes > 5 && differenceInMinutes ===10) {
+    className = 'tracker-yellow-dots';
+  } else if (differenceInMinutes > 10 && differenceInMinutes === 30) {
+    className = 'tracker-orange-dots';
+  } else if (differenceInMinutes > 30) {
+    className = 'tracker-red-dots';
+  } else {
+    className = '';
+  }
   // Filter out records with duplicate timestamps based on minute precision
   const uniqueRecords: TemperatureRecord[] = TrackOrderDetail?.liveTemperature
     ? TrackOrderDetail?.liveTemperature?.reduce(
@@ -380,30 +402,34 @@ const TrackOrder = () => {
         []
       )
     : [];
-    const humidityRecords: HumidityRecord[] = TrackOrderDetail?.humidity || [];
-    const BatteryRecords: BatteryRecord[] = TrackOrderDetail?.battery || [];
+  const humidityRecords: HumidityRecord[] = TrackOrderDetail?.humidity || [];
+  const BatteryRecords: BatteryRecord[] = TrackOrderDetail?.battery || [];
 
-const combinedRecords = uniqueRecords.map((tempRecord) => {
-  const truncatedTempTime = truncateToMinute(tempRecord?.timeStamp);
-  
-  // Find the matching humidity record
-  const matchingHumidityRecord = humidityRecords?.find(
-    (humidityRecord) =>
-      truncateToMinute(humidityRecord?.createdAt) === truncatedTempTime
-  );
-  const matchingBattingRecord = BatteryRecords?.find(
-    (batteryRecord) =>
-      truncateToMinute(batteryRecord?.createdAt) === truncatedTempTime
-  );
+  const combinedRecords = uniqueRecords.map((tempRecord) => {
+    const truncatedTempTime = truncateToMinute(tempRecord?.timeStamp);
 
-  // If matching humidity is found, add it to the temperature record
-  return {
-    ...tempRecord,
-    humidity: matchingHumidityRecord ? matchingHumidityRecord.humidity : undefined,
-    battery: matchingBattingRecord ? matchingBattingRecord.battery : undefined,
-  };
-});
-console.log("combinedRecords",combinedRecords)
+    // Find the matching humidity record
+    const matchingHumidityRecord = humidityRecords?.find(
+      (humidityRecord) =>
+        truncateToMinute(humidityRecord?.createdAt) === truncatedTempTime
+    );
+    const matchingBattingRecord = BatteryRecords?.find(
+      (batteryRecord) =>
+        truncateToMinute(batteryRecord?.createdAt) === truncatedTempTime
+    );
+
+    // If matching humidity is found, add it to the temperature record
+    return {
+      ...tempRecord,
+      humidity: matchingHumidityRecord
+        ? matchingHumidityRecord.humidity
+        : undefined,
+      battery: matchingBattingRecord
+        ? matchingBattingRecord.battery
+        : undefined,
+    };
+  });
+  console.log('combinedRecords', combinedRecords);
   const SetAlertHandler = async () => {
     setisloading(true);
     try {
@@ -484,10 +510,10 @@ console.log("combinedRecords",combinedRecords)
 
           <div className="graph-map-card">
             <div className="row">
-              <div className="col-4">
+              <div className="col-5">
                 <div className="ps-3 mt-4 mb-4">
                   <div className="row">
-                    <div className="col-7">
+                    <div className="col-6">
                       <Select
                         value={trackerId}
                         onChange={handleTrackerChange}
@@ -509,7 +535,7 @@ console.log("combinedRecords",combinedRecords)
                                     <div>{item.name}</div>{' '}
                                     <div
                                       className={
-                                        item?.name ? `tracker-yellow-dots` : ''
+                                        item?.name && className
                                       }
                                     ></div>{' '}
                                   </div>
@@ -521,13 +547,14 @@ console.log("combinedRecords",combinedRecords)
                       />
                     </div>
                     <div className="col-1">
-                      <div className="tracker-green-dots"></div>
+                      <div className={className}></div>
                     </div>
-                    <div className="col-3">
+                    <div className="col-5">
                       <div className="purchase-title">
                         Last data transmitted on{' '}
-                        {LastTransmittedData && LastTransmittedData}  
-                        {LastBatteryData?.battery && ` with ${LastBatteryData?.battery} % Battery` } 
+                        {LastTransmittedData && LastTransmittedData}
+                        {LastBatteryData?.battery &&
+                          ` with ${LastBatteryData?.battery} % Battery`}
                       </div>
                     </div>
                   </div>
@@ -569,7 +596,7 @@ console.log("combinedRecords",combinedRecords)
                   </GoogleMap>
                 </div>
               </div>
-              <div className="col-8 ">
+              <div className="col-7">
                 <div className="d-flex justify-content-between">
                   <div className="ps-3 mt-4 mb-4">
                     <h3 className="purchase-title f-16">
@@ -591,7 +618,7 @@ console.log("combinedRecords",combinedRecords)
                             Higher Than (°C)
                           </label>
                         </div>
-                        <div>
+                        <div className="d-flex">
                           <input
                             type="number"
                             placeholder="0"
@@ -612,7 +639,7 @@ console.log("combinedRecords",combinedRecords)
                         <div>
                           <label className="track-label">Lower Than (°C)</label>
                         </div>
-                        <div>
+                        <div className="d-flex">
                           <input
                             type="number"
                             style={{ width: '150px' }}
@@ -714,7 +741,7 @@ console.log("combinedRecords",combinedRecords)
                                   )}
                                 </td>
                                 <td>{product?.temp}</td>
-                                <td>{product?.humidity}</td>
+                                <td>{Number(product.humidity).toFixed(2)} %</td>
                                 <td>
                                   <img
                                     src={
