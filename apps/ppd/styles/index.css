@@ -3250,7 +3250,7 @@ width: 150px;
 /* stepper classes */
 .blurred-background {
   position: relative;
-  width: 700px;
+  width: 500px;
   height: 340px;
   display: flex;
   justify-content: center;
@@ -3431,7 +3431,22 @@ body {
   border-radius: 50%;
   ;
 }
-
+.tracker-red-dots{
+  height: 10px;
+  margin-top: 7px;
+  width:10px;
+  background-color:red;
+  border-radius: 50%;
+  ;
+}
+.tracker-orange-dots{
+  height: 10px;
+  margin-top: 7px;
+  width:10px;
+  background-color:orange;
+  border-radius: 50%;
+  ;
+}
 .tracker-yellow-dots{
   height: 10px;
   margin-top: 7px;
