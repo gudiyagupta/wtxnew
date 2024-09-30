@@ -38,9 +38,9 @@ const IntegrityTracker = (props: any) => {
 
             <h5 className="text-center tracker-header mt-5">
               {' '}
-              Do you want to add Integrity
+              Are you sure you want to continue
               <br />
-              Tracker for insurance purposes?
+              without an Integrity Tracker ?
             </h5>
             <div
               className="modal-body mb-9 mt-6"
@@ -48,29 +48,29 @@ const IntegrityTracker = (props: any) => {
             >
               <div>
                 <p className="form-label-custom me-2">
-                  The Integrity Tracker is a feature that ensures the security
-                  and accuracy of your shipment data. By opting in, you can:
+                  The Integrity Tracker is a World TradeX temperature and
+                  location sensor that provides real-time data on your shipment.
+                  By enabling this feature, you can:
                 </p>
                 <p className="form-label-custom me-2 m-0">
-                  <b>Monitor Changes</b>: Keep track of any modifications to
-                  your shipment details in real-time.
+                  <b>Real-Time Monitoring</b>: Track temperature and location
+                  changes instantly.
                 </p>
                 <p className="form-label-custom me-2 m-0">
-                  <b>Ensure Accuracy</b>: Verify that your data remains
-                  consistent and unaltered from origin to destination.
+                  <b>Data Accuracy</b>: Ensure your shipment data stays
+                  consistent from origin to destination.
                 </p>
                 <p className="form-label-custom me-2 m-0">
-                  <b>Receive Alerts</b>: Get immediate notifications if any
-                  unexpected changes occur, helping to prevent potential issues.
+                  <b>Instant Alerts</b>: Receive notifications for any
+                  unexpected changes to prevent potential issues.
                 </p>
                 <p className="form-label-custom me-2 m-0">
-                  <b>Maintain Records</b>: Access detailed logs for auditing and
-                  compliance purposes.
+                  <b>Comprehensive Logs</b>:: Access detailed logs for auditing
+                  and compliance.
                 </p>
                 <p className="form-label-custom me-2 mb-2 mt-2">
-                  Opting in enhances the reliability of your shipment
-                  information, providing peace of mind and safeguarding your
-                  goods.
+                  Opting in strengthens the protection of your shipment, giving
+                  you full visibility into its journey.
                 </p>
               </div>
 
@@ -78,16 +78,13 @@ const IntegrityTracker = (props: any) => {
                 className="w-100 d-flex gap-4 mt-3"
                 style={{ justifyContent: 'center' }}
               >
-                <button
-                  className="btn-internal-4 mb-2 w-25"
-                  onClick={onClose}
-                >
+                <button className="btn-internal-4 mb-2 w-25" onClick={onClose}>
                   No
                 </button>
                 <button
                   className="btn-internal-5 mb-2 w-25"
                   onClick={() => {
-                    handleAddIntegrity()
+                    handleAddIntegrity();
                     onClose();
                   }}
                 >

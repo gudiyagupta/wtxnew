@@ -51,6 +51,7 @@ export default function Id({ params }: Props) {
             quantity: RaisedOpenDetail?.quantity || 'N/A',
             details: RaisedOpenDetail?.detailRequirements || 'N/A',
             unit: RaisedOpenDetail?.unit || 'N/A',
+            integrity_tracker: RaisedOpenDetail?.integrityTracker,
           }}
           enableReinitialize
           onSubmit={(values) => {}}
@@ -141,6 +142,43 @@ export default function Id({ params }: Props) {
                           value={values.details}
                           onChange={handleChange}
                         />
+                      </div>
+                      <label className="form-small-label" htmlFor="textInput">
+                        Integrity Tracker 
+                      </label>
+                      <div className="mb-3">
+                        <div className="form-check form-check-inline mt-2">
+                          <input
+                            className="form-check-input"
+                            type="radio"
+                            name="integrity_tracker"
+                            disabled
+                            checked={values.integrity_tracker === true} // Check if the value matches 'Yes'
+                            id="inlineRadio1"
+                          />
+                          <label
+                            className="form-check-label-1"
+                            htmlFor="inlineRadio1"
+                          >
+                            Yes
+                          </label>
+                        </div>
+                        <div className="form-check form-check-inline mt-2">
+                          <input
+                            className="form-check-input"
+                            type="radio"
+                            disabled
+                            name="integrity_tracker"
+                            id="inlineRadio2"
+                            checked={values.integrity_tracker === false} // Check if the value matches 'No'
+                          />
+                          <label
+                            className="form-check-label-1"
+                            htmlFor="inlineRadio1"
+                          >
+                            No
+                          </label>
+                        </div>
                       </div>
                       {RaisedOpenDetail?.attachments?.length > 0 && (
                         <div className="mb-3">

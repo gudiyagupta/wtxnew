@@ -18,6 +18,7 @@ import datepickerImage from '../../../../assets/datepicker.png';
 // css
 import 'react-datepicker/dist/react-datepicker.css';
 import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
+import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
 
 const ViewRaisedDetails = () => {
   const router = useRouter();
@@ -25,6 +26,7 @@ const ViewRaisedDetails = () => {
   const [files, setFiles] = useState<any>([]);
   const [open, setOpen] = useState(false);
   const [openTracker, setOpenTracker] = useState(false);
+  const [showAddressPopUp, setShowAddressPopup] = useState(false);
   const [createOpenRFQ] = useMutation(RAISE_OPEN_RFQ);
   const [loading, setLoading] = useState(false);
   const [profileAddress,setrofileAddress]=useState<any>()
@@ -92,7 +94,8 @@ const ViewRaisedDetails = () => {
   const handleRaiseRequest = async (values: any) => {
     try {
       if(profileAddress===undefined|| profileAddress===null){
-        toast.error('Please add business address in your profile to proceed!');
+        setShowAddressPopup(true);
+        // toast.error('Please add business address in your profile to proceed!');
         return;
       }
       setLoading(true);
@@ -539,6 +542,9 @@ const ViewRaisedDetails = () => {
               {openTracker && (
                 <IntegrityTracker onClose={() => setOpenTracker(false)} 
                 setFieldValue={setFieldValue} setOpenTracker={setOpenTracker} />
+              )}
+               {showAddressPopUp && (
+                <AddressModal onClose={() => setShowAddressPopup(false)} />
               )}
             </>
           )}
