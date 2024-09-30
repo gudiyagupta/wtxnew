@@ -21,6 +21,7 @@ import NftSentCard from 'apps/seller/app/(todo)/nft-sent/page';
 import NftCardPreview from 'apps/seller/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../OrderDetailModal';
 import DetailsModal from 'apps/seller/components/modal/DetailsModal';
+import AlertModal from 'apps/seller/components/modal/AlertModal';
 
 interface buyerProps {
   name: string;
@@ -93,6 +94,7 @@ export default function OrderDetails({ params }: any) {
   const [isflyUp, setFlyUp] = useState(true);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false)
   const [openViewDetailsModal, setOpenViewDetailsModal] = useState(false);
+  const [showAlertModal, setShowAlertModal] = useState(false)
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -214,6 +216,14 @@ export default function OrderDetails({ params }: any) {
       fetchOrder();
     }
   }, []);
+
+  useEffect(()=>{
+    if(orderDetails && orderDetails?.orderStatus === 'OPEN'){
+      setTimeout(() => {
+        setShowAlertModal(true)
+      }, 1000);
+    }
+  },[orderDetails])
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -852,6 +862,17 @@ export default function OrderDetails({ params }: any) {
             onClose={() => setOpenViewDetailsModal(false)}
           />
         )}
+
+        {/* alert modal for open order */}
+        {showAlertModal &&
+          <AlertModal
+            successHandler={() => { setShowAlertModal(false) }}
+            title="Attention"
+            subtitle={`The Order Status for Order ID ${orderDetails?.id} is "OPEN". Please turn it to "Ready For Pick Up" to enter the supply chain flow.`}
+            note="Note: You need to assign the Trackers before you update the order status if Trackers are required in this order."
+            btnName="I understand"
+          />
+        }
       </Spinner>
     </>
   );
