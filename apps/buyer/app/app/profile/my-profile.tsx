@@ -195,7 +195,9 @@ const BuyerProfile = () => {
               <div className="mb-4 d-flex position-relative profile-card card pb-5">
                 <button
                   type="submit"
-                  onClick={() => router.push('/app/profile/edit/company-info')}
+                  onClick={() => {
+                    window.location.href = '/app/profile/edit/company-info';
+                  }}
                   className="btn-absol  btn-mob-absol btn-save top-10"
                 >
                   Edit Profile

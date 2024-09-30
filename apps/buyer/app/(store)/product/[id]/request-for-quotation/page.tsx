@@ -16,6 +16,7 @@ import { GET_PRODUCT } from '../../../../../graphql/queries';
 import { CREATE_INVITED_RFQ } from '../../../../../graphql/mutation/index';
 import Counter from '../../../../../components/cartCounter/cartCounter';
 import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
+import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
 
 const RequestForQuotation = (props: any) => {
   const id = props?.params?.id;
@@ -24,6 +25,7 @@ const RequestForQuotation = (props: any) => {
   const [createInvitedRFQ] = useMutation(CREATE_INVITED_RFQ);
   const [loading, setLoading] = useState(false);
   const [profileAddress, setrofileAddress] = useState<any>();
+  const [showAddressPopUp, setShowAddressPopup] = useState(false);
   const [openTracker, setOpenTracker] = useState(false);
   const getProfile = () => {
     const profile = window.localStorage.getItem('profile');
@@ -73,7 +75,8 @@ const RequestForQuotation = (props: any) => {
 
   const handleRaiseRequest = async (values: any) => {
     if (profileAddress === undefined || profileAddress === null) {
-      toast.error('Please add business address in your profile to proceed!');
+      setShowAddressPopup(true);
+      // toast.error('Please add business address in your profile to proceed!');
       return;
     }
     if (Number(count) < product?.minQuantity) {
@@ -264,35 +267,33 @@ const RequestForQuotation = (props: any) => {
                           Make sure you include:
                         </span> */}
                         <p className="form-label-custom me-2">
-                          The Integrity Tracker is a feature that ensures the
-                          security and accuracy of your shipment data. By opting
-                          in, you can:
+                          The Integrity Tracker is a World TradeX temperature
+                          and location sensor that provides real-time data on
+                          your shipment. By enabling this feature, you can:
                         </p>
                         <p className="form-label-custom me-2 m-0">
-                          <b>Monitor Changes</b>: Keep track of any
-                          modifications to your shipment details in real-time.
+                          <b>Real-Time Monitoring</b>: Track temperature and
+                          location changes instantly.
                         </p>
                         <p className="form-label-custom me-2 m-0">
-                          <b>Ensure Accuracy</b>: Verify that your data remains
-                          consistent and unaltered from origin to destination.
+                          <b>Data Accuracy</b>: Ensure your shipment data stays
+                          consistent from origin to destination.
                         </p>
                         <p className="form-label-custom me-2 m-0">
-                          <b>Receive Alerts</b>: Get immediate notifications if
-                          any unexpected changes occur, helping to prevent
-                          potential issues.
+                          <b>Instant Alerts</b>: Receive notifications for any
+                          unexpected changes to prevent potential issues.
                         </p>
                         <p className="form-label-custom me-2 m-0">
-                          <b>Maintain Records</b>: Access detailed logs for
-                          auditing and compliance purposes.
+                          <b>Comprehensive Logs</b>:: Access detailed logs for
+                          auditing and compliance.
                         </p>
                         <p className="form-label-custom me-2 mb-2 mt-2">
-                          Opting in enhances the reliability of your shipment
-                          information, providing peace of mind and safeguarding
-                          your goods.
+                          Opting in strengthens the protection of your shipment,
+                          giving you full visibility into its journey.
                         </p>
                         <p className="form-label-custom me-2">
-                          Note: Opting for integrity tracker may result in
-                          higher quotation amount
+                          <b>Note: </b> Enabling the Integrity Tracker may
+                          increase your quoted cost.
                         </p>
                       </div>
                     </ToolTip>
@@ -447,8 +448,14 @@ const RequestForQuotation = (props: any) => {
                 </div>
               </form>
               {openTracker && (
-                <IntegrityTracker onClose={() => setOpenTracker(false)} 
-                setFieldValue={setFieldValue} setOpenTracker={setOpenTracker} />
+                <IntegrityTracker
+                  onClose={() => setOpenTracker(false)}
+                  setFieldValue={setFieldValue}
+                  setOpenTracker={setOpenTracker}
+                />
+              )}
+              {showAddressPopUp && (
+                <AddressModal onClose={() => setShowAddressPopup(false)} />
               )}
             </div>
           </>
