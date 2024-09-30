@@ -262,7 +262,7 @@ export default function RegisterControl() {
         (cert: any) => cert.certificate_number
       );
       const body = {
-        usdaNumber: farm_number,
+        ...farm_number && { usdaNumber: farm_number },
         images: [
           ...companyLogos,
           ...regCertificates,

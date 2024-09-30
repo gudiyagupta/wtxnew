@@ -294,7 +294,7 @@ const BusinessInfo = (props: any) => {
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
           <span className="form-label-custom">USDA (FSA) Farm Number</span>
-          <span className="form-label-required">*</span>
+          {/* <span className="form-label-required">*</span> */}
         </label>
         <input
           type="number"
