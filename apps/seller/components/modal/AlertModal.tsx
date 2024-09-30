@@ -1,6 +1,3 @@
-/* eslint-disable @typescript-eslint/no-empty-function */
-import React from 'react';
-
 interface Props {
     successHandler: any
     title: any
