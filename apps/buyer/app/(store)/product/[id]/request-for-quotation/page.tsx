@@ -16,6 +16,7 @@ import { GET_PRODUCT } from '../../../../../graphql/queries';
 import { CREATE_INVITED_RFQ } from '../../../../../graphql/mutation/index';
 import Counter from '../../../../../components/cartCounter/cartCounter';
 import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
+import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
 
 const RequestForQuotation = (props: any) => {
   const id = props?.params?.id;
@@ -24,6 +25,7 @@ const RequestForQuotation = (props: any) => {
   const [createInvitedRFQ] = useMutation(CREATE_INVITED_RFQ);
   const [loading, setLoading] = useState(false);
   const [profileAddress, setrofileAddress] = useState<any>();
+  const [showAddressPopUp, setShowAddressPopup] = useState(false);
   const [openTracker, setOpenTracker] = useState(false);
   const getProfile = () => {
     const profile = window.localStorage.getItem('profile');
@@ -73,7 +75,8 @@ const RequestForQuotation = (props: any) => {
 
   const handleRaiseRequest = async (values: any) => {
     if (profileAddress === undefined || profileAddress === null) {
-      toast.error('Please add business address in your profile to proceed!');
+      setShowAddressPopup(true);
+      // toast.error('Please add business address in your profile to proceed!');
       return;
     }
     if (Number(count) < product?.minQuantity) {
@@ -450,6 +453,9 @@ const RequestForQuotation = (props: any) => {
                   setFieldValue={setFieldValue}
                   setOpenTracker={setOpenTracker}
                 />
+              )}
+              {showAddressPopUp && (
+                <AddressModal onClose={() => setShowAddressPopup(false)} />
               )}
             </div>
           </>
