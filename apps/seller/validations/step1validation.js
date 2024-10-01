@@ -10,7 +10,8 @@ import {
 
 const registerValidationSchema = yup.object({
 
-  farm_number: yup.number().required("Farm Number is required"),
+  farm_number: yup.number(),
+  // .required("Farm Number is required"),
   business_name: yup.string().required("Buisness Name is required"),
   country: yup.string().required(COUNTRY_REQUIRED),
   address_line: yup.string().required(ADDRESS_REQUIRED),

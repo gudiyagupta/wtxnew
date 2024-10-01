@@ -5,8 +5,7 @@ const addFarmValidation = yup.object({
   farmNumber: yup
     .string()
     .max(50, 'Must be of maximum 50 letters')
-    .trim()
-    .required('Farm Number is required'),
+    .trim(),
   farmName: yup
     .string()
     .max(100, 'Must be of maximum 100 letters')

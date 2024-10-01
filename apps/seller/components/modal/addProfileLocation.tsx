@@ -432,7 +432,7 @@ const AddFarm = (props: any) => {
                           >
                             <span className="form-label-custom">
                               USDA (FSA) Farm Number{' '}
-                              <span className="text-danger">*</span>
+                              {/* <span className="text-danger">*</span> */}
                             </span>
                           </label>
                           <p className="m-0 p-0 modal_desc">
