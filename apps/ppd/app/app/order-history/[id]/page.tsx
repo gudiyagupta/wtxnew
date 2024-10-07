@@ -621,7 +621,7 @@ const page = (props: any) => {
               </div>
             </div>
           )}
-        {(apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+        {/* {(apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
           (apiData?.orderStatus === 'PROCESSING' &&
             !apiData?.shipmentDetails) ||
           (apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' &&
@@ -631,7 +631,7 @@ const page = (props: any) => {
             <h5 className="mb-2">Assign Vehicle:</h5>
 
             <div className="row align-items-center">
-              <div className="col-md-3 col-xs-12 mt-3">
+              {/* <div className="col-md-3 col-xs-12 mt-3">
                 <select
                   className="form-select form-select-sm cm-custom-select h-40"
                   aria-label="Disabled select example"
@@ -660,8 +660,8 @@ const page = (props: any) => {
                       </option>
                     ))}
                 </select>
-              </div>
-              <div className="col-md-3 col-xs-12 mt-3">
+              </div> */}
+              {/* <div className="col-md-3 col-xs-12 mt-3">
                 <select
                   className="form-select form-select-sm cm-custom-select h-40"
                   aria-label="Disabled select example"
@@ -688,10 +688,10 @@ const page = (props: any) => {
                       </option>
                     ))}
                 </select>
-              </div>
+              </div> */}
 
               <div className="col-md-3 col-xs-12 mt-3">
-                <select
+                {/* <select
                   className="form-select form-select-sm cm-custom-select h-40"
                   aria-label="Disabled select example"
                   disabled={
@@ -720,9 +720,9 @@ const page = (props: any) => {
                         </option>
                       )
                     )}
-                </select>
+                </select> */}
               </div>
-              {apiData?.orderStatus !== 'DELIVERED' && (
+              {/* {apiData?.orderStatus !== 'DELIVERED' && (
                 <div className="col-md-3 col-xs-12 mt-3">
                   <button
                     className="btn-filled width-140px ms-1 status-box ps-3 pe-3"
@@ -731,8 +731,8 @@ const page = (props: any) => {
                     Save
                   </button>
                 </div>
-              )}
-            </div>
+              )} */}
+            {/* </div>
           </div>
         ) : (
           (apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
@@ -742,7 +742,7 @@ const page = (props: any) => {
               !apiData?.shipmentDetails)) && (
             <div className="mt-5">No vehicle available to assign</div>
           )
-        )}
+        )}  */}
         {SHOW_QR_BTN.includes(apiData?.orderStatus) && (
           <div className="mt-5">
             <button

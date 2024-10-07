@@ -5,9 +5,9 @@ import { useRouter } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
+import trash from '../../../../assets/trash.png';
 import DatePicker from 'react-datepicker';
 import { useMutation, useQuery } from '@apollo/client';
-
 
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
@@ -19,6 +19,23 @@ import { RAISE_RFQ_PPD } from '../../../../graphql/mutation';
 import { GET_RAISED_RFQ_DETAIL } from '../../../../graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
 import RFQDetails from '../view-details';
+interface Dimension {
+  length: string;
+  width: string;
+  height: string;
+  unit: string;
+}
+interface Weight {
+  noOfboxes: string;
+  unit: string;
+}
+
+interface Package {
+  id: number;
+  dimension: Dimension;
+  weight: Weight;
+  numberOfBoxes: string;
+}
 
 const DynamicBundledEditor = dynamic(
   () => import('../../../../components/text-editor/variant'),
@@ -36,8 +53,57 @@ const RaiseRFQ = (props: any) => {
   const [isLoading, setIsLoading] = useState<any>(false);
   const [states, setStates] = useState<any>([]);
   const [files, setFiles] = useState<any>([]);
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [Notes,setNotes]=useState("")
+  const [Notes, setNotes] = useState('');
+  const [packages, setPackages] = useState<Package[]>([
+    {
+      id: 1,
+      dimension: { length: '', width: '', height: '', unit: '' },
+      weight: { noOfboxes: '', unit: '' },
+      numberOfBoxes: '',
+    },
+  ]);
+
+  const addPackage = () => {
+    const newPackage = {
+      id: packages.length + 1,
+      dimension: { length: '', width: '', height: '', unit: '' },
+      weight: { noOfboxes: '', unit: '' },
+      numberOfBoxes: '',
+    };
+    setPackages([...packages, newPackage]);
+  };
+
+  const removePackage = (index: any) => {
+    const updatedPackages = packages.filter((_, i) => i !== index);
+    setPackages(updatedPackages);
+  };
+  const handleDimensionChange = (
+    index: number,
+    key: keyof Dimension,
+    value: string
+  ) => {
+    const updatedPackages = [...packages];
+    updatedPackages[index].dimension[key] = value;
+    setPackages(updatedPackages);
+  };
+
+  const handleWeightChange = (
+    index: number,
+    key: keyof Weight,
+    value: string
+  ) => {
+    const updatedPackages = [...packages];
+    updatedPackages[index].weight[key] = value;
+    setPackages(updatedPackages);
+  };
+
+  const handleNumberOfBoxesChange = (index: number, value: string) => {
+    const updatedPackages = [...packages];
+    updatedPackages[index].numberOfBoxes = value;
+    setPackages(updatedPackages);
+  };
 
   const { loading: detailsLoader, data } = useQuery(GET_RAISED_RFQ_DETAIL, {
     variables: {
@@ -74,7 +140,7 @@ const RaiseRFQ = (props: any) => {
     },
 
     package_dimension: quote?.packageDimensions || [],
-    details: "",
+    details: '',
     expected_price: '',
     expected_delivery_time: estimateTime,
     rfq_expiry_date: expiryDate,
@@ -225,6 +291,29 @@ const RaiseRFQ = (props: any) => {
       expected_price,
       rfq_expiry_date,
     } = values;
+    for (const pkg of packages) {
+      if (
+        !pkg.dimension.length ||
+        !pkg.dimension.height ||
+        !pkg.dimension.width ||
+        !pkg.dimension.unit ||
+        !pkg.weight.noOfboxes ||
+        !pkg.weight.unit ||
+        !pkg.numberOfBoxes
+      ) {
+        setError('All fields are required to enter');
+        return;
+      }
+    }
+    const newPackageDimensions = packages.map((obj) => ({
+      length: parseFloat(obj.dimension.length),
+      height: parseFloat(obj.dimension.height),
+      width: parseFloat(obj.dimension.width),
+      measurementUnit: obj.dimension.unit,
+      weight: parseFloat(obj.weight.noOfboxes),
+      unit: obj.weight.unit,
+      boxCount: parseFloat(obj.numberOfBoxes),
+    }));
     const body = {
       additionalNotes: Notes,
       deliveryAddress: [delivery_address],
@@ -246,7 +335,7 @@ const RaiseRFQ = (props: any) => {
       });
       if (data?.raiseRFQPPD?.success) {
         toast.success(data?.raiseRFQPPD?.message);
-        window.location.href='/app/rfq'
+        window.location.href = '/app/rfq';
         // GTI
         // routerr.push('/app/rfq');
       } else {
@@ -441,7 +530,7 @@ const RaiseRFQ = (props: any) => {
       },
       attachments: files,
       package_dimension: quote?.packageDimensions || [],
-      details: "",
+      details: '',
       expected_price: '',
       expected_delivery_time: estimateTime,
       rfq_expiry_date: expiryDate,
@@ -534,44 +623,83 @@ const RaiseRFQ = (props: any) => {
               <form onSubmit={handleSubmit} className="p-2">
                 <div className="container m-0 p-0">
                   <div className="row">
-                    <div className="col-12 col-lg-8 col-xl-5">
+                    <div className="col-12 col-lg-8 col-xl-6">
                       <div className="mb-3">
                         <label className="form-label-custom" htmlFor="name">
                           <span className="form-label-custom">
                             Product Name
                           </span>
-                          {/* <span className="form-label-required">*</span> */}
+                          <span className="form-label-required">*</span>
                         </label>
                         <input
                           type="text"
-                          id="product_name"
-                          disabled
+                          id="productName"
                           className="form-control custom-input"
-                          name="product_name"
+                          name="productName"
                           onChange={handleChange}
-                          value={values.product_name}
+                          value={values.productName}
                           required
                         />
                       </div>
                       <div className="mb-3">
                         <label className="form-label-custom" htmlFor="name">
                           <span className="form-label-custom">
-                            Overall Estimated Invoice amount ($)
+                            Source Quantity
                           </span>
-                          {/* <span className="form-label-required">*</span> */}
+                          <span className="form-label-required">*</span>
                         </label>
-                        <input
-                          type="text"
-                          id="overall_invoice_amount"
-                          disabled
-                          className="form-control custom-input"
-                          name="overall_invoice_amount"
-                          onChange={handleChange}
-                          value={values.overall_invoice_amount}
-                          required
-                        />
+                        <div className="d-flex">
+                          <input
+                            id="quantity"
+                            className="form-control custom-input w-50 me-2"
+                            name="quantity"
+                            placeholder="Please Enter"
+                            type="number"
+                            value={values.quantity}
+                            min="1"
+                            max="9999999999"
+                            step="1"
+                            required
+                            onChange={(e) => {
+                              const inputValue = e.target.value;
+                              // Check if the input is not negative
+                              if (
+                                inputValue === '' ||
+                                (parseInt(inputValue) >= 1 &&
+                                  parseInt(inputValue) <= 9999999999)
+                              ) {
+                                setFieldValue('quantity', inputValue);
+                              }
+                            }}
+                            onKeyDown={(event) => {
+                              if (event.key == '.' || event.key === '-') {
+                                event.preventDefault();
+                              }
+                            }}
+                          />
+                          <div className="custom-select-dropdown w-50">
+                            <select
+                              className="form-control"
+                              name="unit"
+                              onChange={handleChange}
+                              value={values.unit}
+                              required
+                            >
+                              <option value="tons">tons</option>
+                              <option value="kilograms">kilograms</option>
+                              <option value="meters">meters</option>
+                              <option value="units">units</option>
+                              <option value="Litres">Litres</option>
+                            </select>
+                            <img
+                              src={dropdown.src}
+                              className="dropdown-icon"
+                              alt="dropdown"
+                            />
+                          </div>
+                        </div>
                       </div>
-                      <label
+                      {/* <label
                         htmlFor="textarea-input"
                         className="form-big-label mb-3"
                       >
@@ -588,8 +716,8 @@ const RaiseRFQ = (props: any) => {
                           value={values.pickup_address.addressLine1}
                           required
                         />
-                      </div>
-                      <div className="mb-3">
+                      </div> */}
+                      {/* <div className="mb-3">
                         <input
                           type="text"
                           id="name"
@@ -612,8 +740,8 @@ const RaiseRFQ = (props: any) => {
                           value={values.pickup_address.country}
                           required
                         />
-                      </div>
-                      <div className="mb-3">
+                      </div> */}
+                      {/* <div className="mb-3">
                         <input
                           type="text"
                           id="name"
@@ -648,9 +776,9 @@ const RaiseRFQ = (props: any) => {
                           value={values.pickup_address.zipCode}
                           required
                         />
-                      </div>
+                      </div> */}
 
-                      <div>
+                      {/* <div>
                         <div>
                           <label
                             htmlFor="textarea-input"
@@ -869,11 +997,11 @@ const RaiseRFQ = (props: any) => {
                             />
                           </div>
                         </div>
-                      </div>
+                      </div> */}
                     </div>
                   </div>
                 </div>
-                <div className="mb-3">
+                {/* <div className="mb-3">
                   <label
                     htmlFor="textarea-input"
                     className="form-big-label mb-3"
@@ -889,7 +1017,7 @@ const RaiseRFQ = (props: any) => {
                               <span className="form-label-custom">
                                 Dimension (L x W x H Per Box)
                               </span>
-                              {/* <span className="form-label-required">*</span> */}
+                             
                             </label>
                             <div className="d-flex align-items-center">
                               <span className="form-label-custom me-2">L</span>
@@ -950,7 +1078,7 @@ const RaiseRFQ = (props: any) => {
                               <span className="form-label-custom ms-2">
                                 Weight(Per Box)
                               </span>
-                              {/* <span className="form-label-required">*</span> */}
+                           
                             </label>
                             <div className="d-flex align-items-center">
                               <input
@@ -988,7 +1116,7 @@ const RaiseRFQ = (props: any) => {
                               <span className="form-label-custom ms-2">
                                 # of Boxes
                               </span>
-                              {/* <span className="form-label-required">*</span> */}
+                      
                             </label>
                             <input
                               type="text"
@@ -1005,7 +1133,8 @@ const RaiseRFQ = (props: any) => {
                       </div>
                     );
                   })}
-                </div>
+                </div> */}
+
                 <div className="mb-3 mt-2 add-raise-details">
                   <div className="d-flex align-items-center">
                     <label
@@ -1259,6 +1388,185 @@ const RaiseRFQ = (props: any) => {
                     </div>
                   </div>
                 </div>
+                <div className="row">
+                  <div className="col-12 col-md-12 col-lg-12 mt-3">
+                    <div className="row mb-2">
+                      <div className="">
+                        <h5 className="mt-5">Packaging Requirements</h5>
+                        {packages.map((packageItem, index) => (
+                          <>
+                            <div className="row align-items-center mb-3 dimensions_section position-relative">
+                              <div className="col-md-6">
+                                <label htmlFor="dimension" className="py-2">
+                                  Dimension (L x W x H Per Box)
+                                </label>
+                                <div className="d-flex ">
+                                  <div className="d-flex align-items-center input-group me-1">
+                                    <label htmlFor="length" className="me-2">
+                                      L
+                                    </label>
+                                    <input
+                                      type="number"
+                                      id="length"
+                                      className="form-control "
+                                      placeholder="L"
+                                      value={packageItem.dimension.length}
+                                      onChange={(e) =>
+                                        handleDimensionChange(
+                                          index,
+                                          'length',
+                                          e.target.value
+                                        )
+                                      }
+                                    />
+                                  </div>
+                                  <div className="d-flex align-items-center input-group me-1">
+                                    <label htmlFor="width" className="me-2">
+                                      W
+                                    </label>
+                                    <input
+                                      type="number"
+                                      id="width"
+                                      className="form-control"
+                                      placeholder="W"
+                                      onChange={(e) =>
+                                        handleDimensionChange(
+                                          index,
+                                          'width',
+                                          e.target.value
+                                        )
+                                      }
+                                    />
+                                  </div>
+                                  <div className="d-flex align-items-center input-group me-1">
+                                    <label htmlFor="height" className="me-2">
+                                      H
+                                    </label>
+                                    <input
+                                      type="number"
+                                      id="height"
+                                      className="form-control"
+                                      placeholder="H"
+                                      onChange={(e) =>
+                                        handleDimensionChange(
+                                          index,
+                                          'height',
+                                          e.target.value
+                                        )
+                                      }
+                                    />
+                                  </div>
+                                  <select
+                                    className="input-group-text dropdown_small_screen"
+                                    id="lengthUnit"
+                                    onChange={(e) =>
+                                      handleDimensionChange(
+                                        index,
+                                        'unit',
+                                        e.target.value
+                                      )
+                                    }
+                                  >
+                                    <option value="">Select</option>
+                                    <option value="centimeter">CM</option>
+                                    <option value="inch">INCH</option>
+                                  </select>
+                                </div>
+                              </div>
+                              <div className="col-md-5 d-flex justify-items-evenly">
+                                <div className="col-lg-6 mb-md-0 mb-2 d-flex flex-column justify-content-between  text-start me-2">
+                                  <label htmlFor="weight-div" className="py-2">
+                                    Weight (Per Box)
+                                  </label>
+                                  <div
+                                    id="weight-div"
+                                    className="d-flex flex-row"
+                                  >
+                                    <input
+                                      type="number"
+                                      id="weight"
+                                      className="form-control me-2 w-50"
+                                      placeholder=""
+                                      value={packageItem.weight.noOfboxes}
+                                      onChange={(e) =>
+                                        handleWeightChange(
+                                          index,
+                                          'noOfboxes',
+                                          e.target.value
+                                        )
+                                      }
+                                    />
+                                    <select
+                                      className="input-group-text dropdown_small_screen"
+                                      id="weightUnit"
+                                      value={packageItem.weight.unit}
+                                      onChange={(e) =>
+                                        handleWeightChange(
+                                          index,
+                                          'unit',
+                                          e.target.value
+                                        )
+                                      }
+                                    >
+                                      <option value="">Select</option>
+                                      <option value="ounce">OUNCE</option>
+                                      <option value="pound">POUND</option>
+                                      <option value="gram">GRAM</option>
+                                      <option value="kilogram">KG</option>
+                                    </select>
+                                  </div>
+                                </div>
+                                <div className="col-lg-6">
+                                  <label htmlFor="boxes" className="py-2">
+                                    # No. of Boxes
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="boxes"
+                                    className="form-control"
+                                    value={packageItem.numberOfBoxes}
+                                    onChange={(e) =>
+                                      handleNumberOfBoxesChange(
+                                        index,
+                                        e.target.value
+                                      )
+                                    }
+                                  />
+                                </div>
+                              </div>
+                              {/* Put delete and other icon here...  */}
+                              {/* This one is for smaller devices... */}
+                              <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
+                                <img
+                                  src={trash.src}
+                                  onClick={() => removePackage(index)}
+                                  className="cursor-pointer"
+                                />
+                              </div>
+                              {/* This one is for bigger screens... */}
+                              <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                                <img
+                                  src={trash.src}
+                                  alt="del icon"
+                                  onClick={() => removePackage(index)}
+                                  className="cursor-pointer"
+                                />
+                              </div>
+                            </div>
+                          </>
+                        ))}
+                        <div
+                          className="col-3 d-flex my-4 tit-11 cursor-pointer package_container"
+                          onClick={() => addPackage()}
+                        >
+                          <i className="bi bi-plus mx-2 add_package_icon"></i>
+                          <p className="mb-0 mt-1"> Add another package</p>
+                        </div>
+                      </div>
+                      {/* {error && <p className="text-danger">{error}</p>} */}
+                    </div>
+                  </div>
+                </div>
                 <div className="container m-0 p-0 mt-2">
                   <div className="row">
                     <div className="col-12 col-lg-8 col-xl-5">
@@ -1375,7 +1683,6 @@ const RaiseRFQ = (props: any) => {
                               onChange={(date) => {
                                 console.log('aa', date);
                                 setFieldValue('rfq_expiry_date', date); // Update Formik's state with selected date
-                               
                               }}
                             />
                           </label>

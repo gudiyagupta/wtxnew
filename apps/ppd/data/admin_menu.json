@@ -16,14 +16,6 @@
     "href": "/app/transactions"
   },
   {
-    "name": "Vehicles",
-    "href": "/app/vehicles"
-  },
-  {
-    "name": "Drivers",
-    "href": "/app/drivers"
-  },
-  {
     "name": "Messages",
     "href": "/app/message"
   },

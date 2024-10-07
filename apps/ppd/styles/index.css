@@ -3206,6 +3206,12 @@ z-index:1 !important
 .graph-map-card{
   margin-top: 80px;
 }
+.add_package_icon {
+  font-size: 20px;
+}
+.package_container {
+  width: 180px !important;
+}
 .stepper-title{
   position: relative;
   display: flex;

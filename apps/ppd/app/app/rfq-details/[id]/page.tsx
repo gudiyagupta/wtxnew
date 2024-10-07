@@ -7,7 +7,7 @@ import moment from 'moment';
 import parse from 'html-react-parser';
 import toast from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
-
+import trash from '../../../../assets/trash.png';
 
 // Static Imports
 import { convertAmountToWords } from '../../../../components/number-converter/page';
@@ -24,6 +24,19 @@ import {
 import Filters from '../../../../components/modal/view-full-screen';
 
 import './style.css';
+interface Dimension {
+  name: string;
+}
+interface Weight {
+  quantity: string;
+  unit: string;
+}
+
+interface Package {
+  id: number;
+  dimension: Dimension;
+  weight: Weight;
+}
 
 const RFQDetails = (props: any) => {
   const { params } = props;
@@ -37,11 +50,51 @@ const RFQDetails = (props: any) => {
   const [overAllPrice, setOverallPrice] = useState<any>(0);
   const [estimateTime, setEstimateTime] = useState<any>(0);
   const [bankList, setBankList] = useState([]);
-  const [overAllPriceOpenRFQ, setOverallPriceOpenRFQ] = useState<any>("");
+  const [overAllPriceOpenRFQ, setOverallPriceOpenRFQ] = useState<any>('');
   const [estimateTimeOpenRFQ, setEstimateTimeOpenRFQ] = useState<any>('');
   const [UpdatedEstimateTime, setUpdatedEstimateTime] = useState<any>(0);
   const [UpdateAdditionalData, setUpdateAdditionalData] = useState<any>(0);
   const [negotiation, setNegotiation] = useState<boolean>(true);
+  const [packages, setPackages] = useState<Package[]>([
+    {
+      id: 1,
+      dimension: { name: '' },
+      weight: { quantity: '', unit: '' },
+    },
+  ]);
+
+  const addPackage = () => {
+    const newPackage = {
+      id: packages.length + 1,
+      dimension: { name: '' },
+      weight: { quantity: '', unit: '' },
+    };
+    setPackages([...packages, newPackage]);
+  };
+
+  const removePackage = (index: any) => {
+    const updatedPackages = packages.filter((_, i) => i !== index);
+    setPackages(updatedPackages);
+  };
+  const handleDimensionChange = (
+    index: number,
+    key: keyof Dimension,
+    value: string
+  ) => {
+    const updatedPackages = [...packages];
+    updatedPackages[index].dimension[key] = value;
+    setPackages(updatedPackages);
+  };
+
+  const handleWeightChange = (
+    index: number,
+    key: keyof Weight,
+    value: string
+  ) => {
+    const updatedPackages = [...packages];
+    updatedPackages[index].weight[key] = value;
+    setPackages(updatedPackages);
+  };
 
   const userId = window.localStorage.getItem('userId');
 
@@ -114,7 +167,7 @@ const RFQDetails = (props: any) => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
-console.log("banlist",bankList)
+  console.log('banlist', bankList);
   const handleNavToMessage = () => {
     router.push('/app/message');
   };
@@ -126,11 +179,11 @@ console.log("banlist",bankList)
       toast.error('Estimated Delivery Time (Days) cannot be 0 or negative');
       return;
     }
-    if(bankList?.length===0){
+    if (bankList?.length === 0) {
       toast.error('please add bank account before sending any quote !');
       setTimeout(() => {
         window.location.href = '/app/profile';
-      }, 1000); 
+      }, 1000);
       return;
     }
     setisLoading(true);
@@ -161,7 +214,6 @@ console.log("banlist",bankList)
     }
   };
   const acceptRFQHandler = async () => {
- 
     if (+overAllPriceOpenRFQ <= 0) {
       toast.error('Overall Estimated Price cannot be 0 or negative.');
       return;
@@ -176,12 +228,12 @@ console.log("banlist",bankList)
       toast.error('Please add estimated delivery time (Days).');
       return;
     }
-    if(bankList?.length===0){
+    if (bankList?.length === 0) {
       toast.error('please add bank account before sending any quote !');
       setTimeout(() => {
         window.location.href = '/app/profile';
-      }, 1000); 
-     
+      }, 1000);
+
       return;
     }
     setisLoading(true);
@@ -262,7 +314,9 @@ console.log("banlist",bankList)
           <a href={item?.url} target="_blank">
             <img
               alt="product_image"
-              src={"https://stormwater.pca.state.mn.us/images/8/8d/Pdf_image.png"}
+              src={
+                'https://stormwater.pca.state.mn.us/images/8/8d/Pdf_image.png'
+              }
               height={200}
               width={200}
               style={{
@@ -958,7 +1012,108 @@ console.log("banlist",bankList)
                   </h5>
                   <hr className="onDiscuss-hr" />
                 </div>
+                <div className="row">
+                  <div className="col-12 col-md-12 col-lg-12 ">
+                    <div className="row">
+                      <div className="">
+                        <h5 className="">Raw Material Requirements</h5>
+                        {packages.map((packageItem, index) => (
+                          <>
+                            <div className="row align-items-center mb-3  position-relative">
+                              <div className="col-md-10 ">
+                                <div className="d-flex gap-5 mt-3">
+                                  <div className="d-flex align-items-center input-group me-1">
+                                    <label htmlFor="name " className="me-4">
+                                      Raw Material {index + 1}
+                                    </label>
+                                    <input
+                                      type="text"
+                                      id="name"
+                                      className="form-control "
+                                      placeholder="Raw material"
+                                      value={packageItem.dimension.name}
+                                      onChange={(e) =>
+                                        handleDimensionChange(
+                                          index,
+                                          'name',
+                                          e.target.value
+                                        )
+                                      }
+                                    />
+                                  </div>
+                                  <div className="d-flex align-items-center input-group me-1">
+                                    <label htmlFor="quantity" className="me-2">
+                                      Quantity
+                                    </label>
+                                    <input
+                                      type="text"
+                                      id="quantity"
+                                      className="form-control"
+                                      placeholder="Quantity"
+                                      onChange={(e) =>
+                                        handleWeightChange(
+                                          index,
+                                          'quantity',
+                                          e.target.value
+                                        )
+                                      }
+                                    />
+                                  </div>
 
+                                  <select
+                                    className="input-group-text dropdown_small_screen"
+                                    id="unit"
+                                    onChange={(e) =>
+                                      handleWeightChange(
+                                        index,
+                                        'unit',
+                                        e.target.value
+                                      )
+                                    }
+                                  >
+                                    <option value="">Select</option>
+                                    <option value="tons">tons</option>
+                                    <option value="kilograms">kilograms</option>
+                                    <option value="meters">meters</option>
+                                    <option value="units">units</option>
+                                    <option value="Litres">Litres</option>
+                                  </select>
+                                </div>
+                              </div>
+
+                              {/* Put delete and other icon here...  */}
+                              {/* This one is for smaller devices... */}
+                              <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
+                                <img
+                                  src={trash.src}
+                                  onClick={() => removePackage(index)}
+                                  className="cursor-pointer"
+                                />
+                              </div>
+                              {/* This one is for bigger screens... */}
+                              <div className="col-md-1 mt-1 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                                <img
+                                  src={trash.src}
+                                  alt="del icon"
+                                  onClick={() => removePackage(index)}
+                                  className="cursor-pointer"
+                                />
+                              </div>
+                            </div>
+                          </>
+                        ))}
+                        <div
+                          className="col-3 d-flex my-4 tit-11 cursor-pointer package_container"
+                          onClick={() => addPackage()}
+                        >
+                          <i className="bi bi-plus mx-2 add_package_icon"></i>
+                          <p className="mb-0 mt-1"> Add More</p>
+                        </div>
+                      </div>
+                      {/* {error && <p className="text-danger">{error}</p>} */}
+                    </div>
+                  </div>
+                </div>
                 <div className="container">
                   <div className="row">
                     <div className="col-md-5 col-xs-12">
@@ -982,11 +1137,9 @@ console.log("banlist",bankList)
                               inputValue !== '-' &&
                               inputValue !== '0'
                             ) {
-                              setOverallPriceOpenRFQ(inputValue)
-                             
+                              setOverallPriceOpenRFQ(inputValue);
                             }
                           }}
-
                           onWheel={(e) => e.currentTarget.blur()}
                         />
                       </div>
@@ -1663,7 +1816,7 @@ console.log("banlist",bankList)
 
                 <div className="ps-3">
                   <h5 className="mt-4 text-dark fw-bold">
-                    Enter details for Quote
+                    {/* Enter details for Quote */}
                   </h5>
                   <hr className="onDiscuss-hr" />
                 </div>
@@ -1672,7 +1825,7 @@ console.log("banlist",bankList)
                   <div className="row">
                     <div className="col-md-5 col-xs-12">
                       <div className="mb-3">
-                        <h6 className="fw-bold">Over all Estimated Price</h6>
+                        {/* <h6 className="fw-bold">Over all Estimated Price</h6> */}
                         <input
                           ref={ref}
                           type="text"
@@ -2518,7 +2671,10 @@ console.log("banlist",bankList)
                     {data?.getRfqViewDetail?.data?.packageDimensions.length > 0
                       ? data?.getRfqViewDetail?.data?.packageDimensions?.map(
                           (items: any, idx: number) => (
-                            <div key={idx} className="d-flex align-items-center info-item1 mb-3">
+                            <div
+                              key={idx}
+                              className="d-flex align-items-center info-item1 mb-3"
+                            >
                               <div className="row w-100">
                                 <div className="col-4">
                                   <p className="tit-8">
