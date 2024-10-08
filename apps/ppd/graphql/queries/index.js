@@ -101,6 +101,12 @@ export const GET_RFQ_VIEW_DETAIL = gql`
 query GetRFQViewDetail($input: GetRfqDetail!) {
   getRfqViewDetail(input: $input) {
     data {
+     additionalRequiredProduct {
+        name
+        productId
+        quantity
+        unit
+      }
       packageDimensions {
         width
         weight

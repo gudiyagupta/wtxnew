@@ -40,18 +40,18 @@ const InvitedRFQ = (props: any) => {
         },
       ],
       features: [
-        {
-          key: 'Pickup',
-          value: `${item.pickUpAddress?.city ?? 'City Name'}, ${
-            item.pickUpAddress?.state ?? 'State'
-          }`,
-        },
-        {
-          key: 'Delivery',
-          value: `${item?.deliveryAddress?.[0].city ?? 'City Name'}, ${
-            item?.deliveryAddress?.[0].state ?? 'State'
-          }`,
-        },
+        // {
+        //   key: 'Pickup',
+        //   value: `${item.pickUpAddress?.city ?? 'City Name'}, ${
+        //     item.pickUpAddress?.state ?? 'State'
+        //   }`,
+        // },
+        // {
+        //   key: 'Delivery',
+        //   value: `${item?.deliveryAddress?.[0].city ?? 'City Name'}, ${
+        //     item?.deliveryAddress?.[0].state ?? 'State'
+        //   }`,
+        // },
         {
           key: 'Expected Delivery (Days)',
           value: item?.estimateTime,
