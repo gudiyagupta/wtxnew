@@ -22,6 +22,7 @@ const RfqFilters = (props: any) => {
     SetOngoingFilter,
     SelectOngoingFilter,
     setSelectOngoingFIlter,
+    TabType
   } = props;
   return (
     <div>
@@ -335,7 +336,8 @@ const RfqFilters = (props: any) => {
                   </div>
                 </div>
               </div>
-              <div className="container mb-6 mt-6">
+              {  TabType==="Seller" &&
+                <div className="container mb-6 mt-6">
                 <div className="row">
                   <>
                     <div className="col-md-6 col-lg-6">
@@ -446,6 +448,8 @@ const RfqFilters = (props: any) => {
                   </>
                 </div>
               </div>
+              }
+            
               <div
                 className="w-100 d-flex"
                 style={{ justifyContent: 'space-between' }}

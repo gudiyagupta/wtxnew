@@ -20,7 +20,7 @@ const RaisedRFQ = (props: any) => {
   const [cancelOpen, setCancelOpen] = useState(false);
   const [itemOffset, setItemOffset] = useState<number>(0);
   const [itemsPerPage] = useState(5); // Set the number of items per page
-  const [SearchLoading, setsearchloading] = useState<boolean>(true);
+  const [SearchLoading, setsearchloading] = useState<boolean>(false);
   const [rfqType, setRfqType] = useState<any>({});
   const { RaisedFilter, RiasedsearchParam } = props;
   const currentDate = new Date();
