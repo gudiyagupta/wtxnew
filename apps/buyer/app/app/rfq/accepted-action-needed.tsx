@@ -3,12 +3,10 @@ import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 
 import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries';
 import RFQCard from '../../../components/cards/rfq-card-1';
-import PaginatedItems from 'apps/buyer/components/pagination/pagination';
 export const formatDecimalPrice = (price: any) => {
   // Check if the number is an integer
   if (Number.isInteger(price)) {
@@ -21,18 +19,22 @@ export const formatDecimalPrice = (price: any) => {
 
 const AcceptedActionNeeded = (props: any) => {
   const [SellerAccepredData, setSellerAcceptedData] = useState([]);
-  const router = useRouter();
-  const [itemOffset, setItemOffset] = useState<number>(0);
-  const [itemsPerPage] = useState(5); // Set the number of items per page
   const [SearchLoading, setsearchloading] = useState<boolean>(true);
-  const { acceptedsellerfilter, SellerAccepredsearchParam } = props;
+  const { acceptedsellerfilter, SellerAccepredsearchParam, TabType } = props;
   const currentDate = new Date();
-  const { loading, data: RaisedData } = useQuery(BUYER_GET_RFQ_LIST, {
+  const {
+    loading,
+    data: RaisedData,
+    refetch,
+  } = useQuery(BUYER_GET_RFQ_LIST, {
     variables: {
       input: acceptedsellerfilter,
     },
   });
   const RaisedProduct = RaisedData?.searchRFQ?.items;
+  useEffect(() => {
+    refetch();
+  }, [TabType, acceptedsellerfilter]);
   const getRaisedList = () => {
     setsearchloading(true);
     try {
@@ -90,32 +92,32 @@ const AcceptedActionNeeded = (props: any) => {
                   ],
 
               actions: [
-                (!item?.ppdRFQId && !item?.quote?.isLogisticAssign) && {
-                  type: 'outlined',
-                  name: 'Raise RFQ',
-                  handler: () => {
-                    localStorage.setItem(
-                      'raise-rfq-details',
-                      JSON.stringify(item)
-                    );
-                    window.location.href=`/app/rfq/raise-rfq`
-                    // router.push(`/app/rfq/raise-rfq`);
-                  },
-                },
-                currentDate > new Date(item?.expiryDate) &&
-                  !item?.ppdPoId &&
-                  item?.ppdRFQId && {
-                    type: 'outlined',
-                    name: 'Raise Again',
-                    handler: () => {
-                      localStorage.setItem(
-                        'raise-rfq-details',
-                        JSON.stringify(item)
-                      );
-                      window.location.href=`/app/rfq/raise-rfq`
-                      // router.push(`/app/rfq/raise-rfq`);
-                    },
-                  },
+                // (!item?.ppdRFQId && !item?.quote?.isLogisticAssign) && {
+                //   type: 'outlined',
+                //   name: 'Raise RFQ',
+                //   handler: () => {
+                //     localStorage.setItem(
+                //       'raise-rfq-details',
+                //       JSON.stringify(item)
+                //     );
+                //     window.location.href=`/app/rfq/raise-rfq`
+                //     // router.push(`/app/rfq/raise-rfq`);
+                //   },
+                // },
+                // currentDate > new Date(item?.expiryDate) &&
+                //   !item?.ppdPoId &&
+                //   item?.ppdRFQId && {
+                //     type: 'outlined',
+                //     name: 'Raise Again',
+                //     handler: () => {
+                //       localStorage.setItem(
+                //         'raise-rfq-details',
+                //         JSON.stringify(item)
+                //       );
+                //       window.location.href=`/app/rfq/raise-rfq`
+                //       // router.push(`/app/rfq/raise-rfq`);
+                //     },
+                //   },
                 // !item?.ppdPoId &&
                 //   item?.ppdRFQId &&
                 // {
@@ -143,7 +145,7 @@ const AcceptedActionNeeded = (props: any) => {
                           image: item?.quote?.sellerImage?.image,
                         })
                       );
-                      window.location.href='/app/message'
+                      window.location.href = '/app/message';
                       // router.push('/app/message');
                     } else {
                       toast.error('No Seller Exist!');
@@ -154,10 +156,13 @@ const AcceptedActionNeeded = (props: any) => {
                   type: 'outlined',
                   name: 'View Details',
                   handler: () => {
-                    window.location.href=  `/app/rfq/view-details/accepted/seller/${item?.sellerPoId}`
-                    // router.push(
-                    //   `/app/rfq/view-details/accepted/seller/${item?.sellerPoId}`
-                    // );
+                    TabType === 'Seller'
+                      ? (window.location.href = `/app/rfq/view-details/accepted/seller/${item?.sellerPoId}`)
+                      : TabType === 'PPD'
+                      ? ''
+                      : TabType === 'TransX'
+                      ? ''
+                      : '';
                   },
                 },
               ],
@@ -175,12 +180,12 @@ const AcceptedActionNeeded = (props: any) => {
                   name: 'Seller PO Received',
                   type: 'basic',
                 },
-                item?.ppdRFQId || item?.quote?.isLogisticAssign
-                  ? ''
-                  : {
-                      name: 'Action Needed',
-                      type: 'basic',
-                    },
+                // item?.ppdRFQId || item?.quote?.isLogisticAssign
+                //   ? ''
+                //   : {
+                //       name: 'Action Needed',
+                //       type: 'basic',
+                //     },
               ],
             };
           });
@@ -251,32 +256,32 @@ const AcceptedActionNeeded = (props: any) => {
                   ],
 
               actions: [
-                (!item?.ppdRFQId && !item?.quote?.isLogisticAssign) && {
-                  type: 'outlined',
-                  name: 'Raise RFQ',
-                  handler: () => {
-                    localStorage.setItem(
-                      'raise-rfq-details',
-                      JSON.stringify(item)
-                    );
-                    window.location.href=`/app/rfq/raise-rfq`
-                    // router.push(`/app/rfq/raise-rfq`);
-                  },
-                },
-                currentDate > new Date(item?.expiryDate) &&
-                  !item?.ppdPoId &&
-                  item?.ppdRFQId && {
-                    type: 'outlined',
-                    name: 'Raise Again',
-                    handler: () => {
-                      localStorage.setItem(
-                        'raise-rfq-details',
-                        JSON.stringify(item)
-                      );
-                      window.location.href=`/app/rfq/raise-rfq`
-                      // router.push(`/app/rfq/raise-rfq`);
-                    },
-                  },
+                // (!item?.ppdRFQId && !item?.quote?.isLogisticAssign) && {
+                //   type: 'outlined',
+                //   name: 'Raise RFQ',
+                //   handler: () => {
+                //     localStorage.setItem(
+                //       'raise-rfq-details',
+                //       JSON.stringify(item)
+                //     );
+                //     window.location.href=`/app/rfq/raise-rfq`
+                //     // router.push(`/app/rfq/raise-rfq`);
+                //   },
+                // },
+                // currentDate > new Date(item?.expiryDate) &&
+                //   !item?.ppdPoId &&
+                //   item?.ppdRFQId && {
+                //     type: 'outlined',
+                //     name: 'Raise Again',
+                //     handler: () => {
+                //       localStorage.setItem(
+                //         'raise-rfq-details',
+                //         JSON.stringify(item)
+                //       );
+                //       window.location.href=`/app/rfq/raise-rfq`
+                //       // router.push(`/app/rfq/raise-rfq`);
+                //     },
+                //   },
                 {
                   type: 'outlined',
                   name: 'Message',
@@ -291,7 +296,7 @@ const AcceptedActionNeeded = (props: any) => {
                           image: item?.quote?.sellerImage?.image,
                         })
                       );
-                      window.location.href='/app/message'
+                      window.location.href = '/app/message';
                       // router.push('/app/message');
                     } else {
                       toast.error('No Seller Exist!');
@@ -302,10 +307,13 @@ const AcceptedActionNeeded = (props: any) => {
                   type: 'outlined',
                   name: 'View Details',
                   handler: () => {
-                    window.location.href=   `/app/rfq/view-details/accepted/seller/${item?.sellerPoId}`
-                    // router.push(
-                    //   `/app/rfq/view-details/accepted/seller/${item?.sellerPoId}`
-                    // );
+                    TabType === 'Seller'
+                      ? (window.location.href = `/app/rfq/view-details/accepted/seller/${item?.sellerPoId}`)
+                      : TabType === 'PPD'
+                      ? ''
+                      : TabType === 'TransX'
+                      ? ''
+                      : '';
                   },
                 },
               ],
@@ -323,12 +331,12 @@ const AcceptedActionNeeded = (props: any) => {
                   name: 'Seller PO Received',
                   type: 'basic',
                 },
-                item?.ppdRFQId || item?.quote?.isLogisticAssign
-                  ? ''
-                  : {
-                      name: 'Action Needed',
-                      type: 'basic',
-                    },
+                // item?.ppdRFQId || item?.quote?.isLogisticAssign
+                //   ? ''
+                //   : {
+                //       name: 'Action Needed',
+                //       type: 'basic',
+                //     },
               ],
             };
           });
@@ -348,13 +356,8 @@ const AcceptedActionNeeded = (props: any) => {
       }, 250);
       return () => clearTimeout(timer);
     }
-  }, [SellerAccepredsearchParam, acceptedsellerfilter, RaisedProduct]);
-  const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = SellerAccepredData.slice(
-    indexOfFirstItem,
-    indexOfLastItem
-  );
+  }, [SellerAccepredsearchParam, RaisedProduct]);
+
   return (
     <>
       <Spinner show={loading || SearchLoading}>
@@ -366,10 +369,15 @@ const AcceptedActionNeeded = (props: any) => {
                   data={item}
                   type="open"
                   key={item}
-                  onView={() =>{
-                    window.location.href='/app/rfq-details/open-rfq'
+                  onView={() => {
+                    TabType === 'Seller'
+                      ? (window.location.href = '/app/rfq-details/open-rfq')
+                      : TabType === 'PPD'
+                      ? ''
+                      : TabType === 'TransX'
+                      ? ''
+                      : '';
                   }}
-                  //  router.push('/app/rfq-details/open-rfq')}
                 />
               ))
             ) : (
@@ -380,12 +388,6 @@ const AcceptedActionNeeded = (props: any) => {
           </div>
         </div>
       </Spinner>
-      {/* <PaginatedItems
-        itemsPerPage={itemsPerPage}
-        items={SellerAccepredData}
-        setItemOffset={setItemOffset}
-      
-      /> */}
     </>
   );
 };

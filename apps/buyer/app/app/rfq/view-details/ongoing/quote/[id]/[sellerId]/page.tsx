@@ -241,15 +241,15 @@ export default function Id({ params }: Props) {
         setCardMove(false);
         setShowNFTCard(true);
         setTimeout(() => {
-          window.location.href = '/app/rfq/raise-rfq';
+          window.location.href = '/app/rfq';
         }, 6000);
         // setCountdown(5);
         toast.success(data?.acceptRFQ?.message);
 
-        localStorage.setItem(
-          'raise-rfq-details',
-          JSON.stringify(data?.acceptRFQ?.data)
-        );
+        // localStorage.setItem(
+        //   'raise-rfq-details',
+        //   JSON.stringify(data?.acceptRFQ?.data)
+        // );
         refetchBankList();
 
         // setAcceptOpen(false);
@@ -274,7 +274,7 @@ export default function Id({ params }: Props) {
     setTranferLoader(false);
   };
   const redirectToRFQ = () => {
-    window.location.href = `/app/rfq/raise-rfq`;
+    window.location.href = `/app/rfq`;
     // GTI
     // routerr.push(`/app/rfq/raise-rfq`);
     setShowRedirectButton(false);
