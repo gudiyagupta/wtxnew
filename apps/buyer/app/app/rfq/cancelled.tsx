@@ -8,19 +8,19 @@ import { Spinner } from '@wtx/shared/ui';
 
 import RFQCard from '../../../components/cards/rfq-card-1';
 import ViewDetailsModal from '../../../components/modal/view-detail-modal';
-import PaginatedItems from 'apps/buyer/components/pagination/pagination';
 import { formatDecimalPrice } from './accepted-action-needed';
 
 const CancelledRFQ = (props: any) => {
-  const router = useRouter();
   const [CancelListdata, setCancelListData] = useState([]);
   const [detail, setDetail] = useState([]);
-  const [itemOffset, setItemOffset] = useState<number>(0);
-  const [itemsPerPage] = useState(5); // Set the number of items per page
   const [open, setOpen] = useState(false);
   const [SearchLoading, setsearchloading] = useState<boolean>(true);
-  const { CancelledFilter, CancelsearchParam } = props;
-  const { loading, data: RaisedData } = useQuery(BUYER_GET_RFQ_LIST, {
+  const { CancelledFilter, CancelsearchParam, TabType } = props;
+  const {
+    loading,
+    data: RaisedData,
+    refetch,
+  } = useQuery(BUYER_GET_RFQ_LIST, {
     variables: {
       input: CancelledFilter,
     },
@@ -32,6 +32,9 @@ const CancelledRFQ = (props: any) => {
     );
     setDetail(FilterReason);
   };
+  useEffect(() => {
+    refetch();
+  }, [TabType, CancelledFilter]);
   const RaisedProduct = RaisedData?.searchRFQ?.items;
   const getCancelledList = () => {
     setsearchloading(true);
@@ -86,8 +89,10 @@ const CancelledRFQ = (props: any) => {
                     },
                     {
                       key: 'Overall Estimated Amount: ',
-                      value:      formatDecimalPrice(item?.productUnitPrice * item?.quantity),
-                    
+                      value: formatDecimalPrice(
+                        item?.productUnitPrice * item?.quantity
+                      ),
+
                       index: 1,
                     },
                   ],
@@ -174,11 +179,10 @@ const CancelledRFQ = (props: any) => {
                     },
                     {
                       key: 'Overall Estimated Amount: ',
-                      value:
-                      formatDecimalPrice(item?.productUnitPrice * item?.quantity)
-                    
-                    ,
-                     
+                      value: formatDecimalPrice(
+                        item?.productUnitPrice * item?.quantity
+                      ),
+
                       index: 1,
                     },
                   ],
@@ -220,10 +224,8 @@ const CancelledRFQ = (props: any) => {
       }, 250);
       return () => clearTimeout(timer);
     }
-  }, [CancelsearchParam, CancelledFilter, RaisedProduct]);
-  const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = CancelListdata.slice(indexOfFirstItem, indexOfLastItem);
+  }, [CancelsearchParam, RaisedProduct]);
+
   return (
     <>
       <Spinner show={loading || SearchLoading}>
@@ -236,10 +238,14 @@ const CancelledRFQ = (props: any) => {
                   type="open"
                   key={item}
                   onView={() => {
-                    window.location.href='/app/rfq-details/open-rfq'
-                  // }router.push('/app/rfq-details/open-rfq')
-                  }
-                }
+                    TabType === 'Seller'
+                      ? (window.location.href = '/app/rfq-details/open-rfq')
+                      : TabType === 'PPD'
+                      ? ''
+                      : TabType === 'TransX'
+                      ? ''
+                      : '';
+                  }}
                 />
               ))
             ) : (
@@ -252,11 +258,6 @@ const CancelledRFQ = (props: any) => {
         </div>
       </Spinner>
       <br />
-      {/* <PaginatedItems
-        itemsPerPage={itemsPerPage}
-        items={CancelListdata}
-        setItemOffset={setItemOffset}
-      /> */}
     </>
   );
 };

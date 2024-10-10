@@ -22,6 +22,7 @@ const Filters = (props: any) => {
     SetCancelledFilter,
     SelectCancelledFilter,
     setSelectCancelledFilter,
+    TabType,
   } = props;
   return (
     <div>
@@ -350,10 +351,26 @@ const Filters = (props: any) => {
                     SetCancelledFilter({
                       sort: 'NEW_TO_OLD',
                       status: 'Cancelled',
+                      createdFor:
+                        TabType === 'Seller'
+                          ? 'Seller'
+                          : TabType === 'PPD'
+                          ? 'Ppd'
+                          : TabType === 'TransX'
+                          ? 'Transx'
+                          : '',
                     });
                     setSelectCancelledFilter({
                       sort: 'NEW_TO_OLD',
                       status: 'Cancelled',
+                      createdFor:
+                        TabType === 'Seller'
+                          ? 'Seller'
+                          : TabType === 'PPD'
+                          ? 'Ppd'
+                          : TabType === 'TransX'
+                          ? 'Transx'
+                          : '',
                     });
                   }}
                 >

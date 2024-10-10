@@ -405,10 +405,26 @@ const Filters = (props: any) => {
                     SetRaisedFilter({
                       sort: 'NEW_TO_OLD',
                       status: 'Raised',
+                      createdFor:
+                      TabType === 'Seller'
+                        ? 'Seller'
+                        : TabType === 'PPD'
+                        ? 'Ppd'
+                        : TabType === 'TransX'
+                        ? 'Transx'
+                        : '',
                     });
                     setSelectRaisedFilter({
                       sort: 'NEW_TO_OLD',
                       status: 'Raised',
+                      createdFor:
+                      TabType === 'Seller'
+                        ? 'Seller'
+                        : TabType === 'PPD'
+                        ? 'Ppd'
+                        : TabType === 'TransX'
+                        ? 'Transx'
+                        : '',
                     });
                   }}
                 >

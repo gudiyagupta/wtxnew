@@ -1,29 +1,36 @@
 'use client';
 import { useQuery } from '@apollo/client';
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
 import toast from 'react-hot-toast';
 
 import RFQCard from '../../../components/cards/rfq-card-1';
 import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries/index';
-import PaginatedItems from 'apps/buyer/components/pagination/pagination';
 import { formatDecimalPrice } from './accepted-action-needed';
 
 const OngoingRFQ = (props: any) => {
-  const router = useRouter();
-  const { OngoingFilter, viewDetails, setViewDetails, OngoingsearchParam } =
-    props;
+  const {
+    OngoingFilter,
+    viewDetails,
+    setViewDetails,
+    OngoingsearchParam,
+    TabType,
+  } = props;
   const [OngoingListData, setOngoingListData] = useState([]);
   const [SearchLoading, setsearchloading] = useState<boolean>(true);
-  const [itemOffset, setItemOffset] = useState<number>(0);
-  const [itemsPerPage] = useState(5); // Set the number of items per page
-  const { loading, data: RaisedData } = useQuery(BUYER_GET_RFQ_LIST, {
+  const {
+    loading,
+    data: RaisedData,
+    refetch,
+  } = useQuery(BUYER_GET_RFQ_LIST, {
     variables: {
       input: OngoingFilter,
     },
   });
+  useEffect(() => {
+    refetch();
+  }, [TabType, OngoingFilter]);
   const RaisedProduct = RaisedData?.searchRFQ?.items;
   const getRaisedList = () => {
     setsearchloading(true);
@@ -67,8 +74,10 @@ const OngoingRFQ = (props: any) => {
                     },
                     {
                       key: 'Amount: ',
-                      value:     formatDecimalPrice(item?.productUnitPrice * item?.quantity),
-                    
+                      value: formatDecimalPrice(
+                        item?.productUnitPrice * item?.quantity
+                      ),
+
                       index: 0,
                     },
                     {
@@ -100,8 +109,6 @@ const OngoingRFQ = (props: any) => {
                       type: 'outlined',
                       name: 'Message',
                       handler: () => {
-                        // Handler function for the Message action when item.openRFQ is true
-                        // Need attention
                         if (item?.quote?.sellerId) {
                           localStorage.setItem(
                             'mDetails',
@@ -111,8 +118,7 @@ const OngoingRFQ = (props: any) => {
                               image: item?.quote?.sellerImage?.image,
                             })
                           );
-                          window.location.href='/app/message'
-                          // router.push('/app/message');
+                          window.location.href = '/app/message';
                         } else {
                           toast.error('No Seller Exist!');
                         }
@@ -123,19 +129,15 @@ const OngoingRFQ = (props: any) => {
                   type: 'outlined',
                   name: 'View Details',
                   handler: () => {
-                    item?.openRFQ
-                      ?
-                      window.location.href= `/app/rfq/view-details/ongoing/open/${item?.id}`
-                      // GTI
-                      //  routerr.push(
-                      //     `/app/rfq/view-details/ongoing/open/${item?.id}`
-                      //   )
-                      : 
-                      window.location.href= `/app/rfq/view-details/ongoing/invited/${item?.id}`
-                      // GTI
-                      // routerr.push(
-                      //     `/app/rfq/view-details/ongoing/invited/${item?.id}`
-                      //   );
+                    TabType === 'Seller'
+                      ? item?.openRFQ
+                        ? (window.location.href = `/app/rfq/view-details/ongoing/open/${item?.id}`)
+                        : (window.location.href = `/app/rfq/view-details/ongoing/invited/${item?.id}`)
+                      : TabType === 'PPD'
+                      ? ''
+                      : TabType === 'TransX'
+                      ? ''
+                      : '';
                   },
                 },
               ],
@@ -195,10 +197,10 @@ const OngoingRFQ = (props: any) => {
                     },
                     {
                       key: 'Amount: ',
-                      value:formatDecimalPrice(item?.productUnitPrice * item?.quantity),
-                   
-                    
-                     
+                      value: formatDecimalPrice(
+                        item?.productUnitPrice * item?.quantity
+                      ),
+
                       index: 0,
                     },
                     {
@@ -241,7 +243,7 @@ const OngoingRFQ = (props: any) => {
                               image: item?.quote?.sellerImage?.image,
                             })
                           );
-                          window.location.href='/app/message'
+                          window.location.href = '/app/message';
                           // router.push('/app/message');
                         } else {
                           toast.error('No Seller Exist!');
@@ -253,19 +255,15 @@ const OngoingRFQ = (props: any) => {
                   type: 'outlined',
                   name: 'View Details',
                   handler: () => {
-                    item?.openRFQ
-                      ?
-                      window.location.href= `/app/rfq/view-details/ongoing/open/${item?.id}`
-                      // GTI
-                      //  routerr.push(
-                      //     `/app/rfq/view-details/ongoing/open/${item?.id}`
-                      //   )
-                      :
-                      window.location.href=  `/app/rfq/view-details/ongoing/invited/${item?.id}`
-                      // GTI
-                      //  routerr.push(
-                      //     `/app/rfq/view-details/ongoing/invited/${item?.id}`
-                      //   );
+                    TabType === 'Seller'
+                      ? item?.openRFQ
+                        ? (window.location.href = `/app/rfq/view-details/ongoing/open/${item?.id}`)
+                        : (window.location.href = `/app/rfq/view-details/ongoing/invited/${item?.id}`)
+                      : TabType === 'PPD'
+                      ? ''
+                      : TabType === 'TransX'
+                      ? ''
+                      : '';
                   },
                 },
               ],
@@ -297,11 +295,8 @@ const OngoingRFQ = (props: any) => {
       }, 250);
       return () => clearTimeout(timer);
     }
-  }, [OngoingsearchParam, OngoingFilter, RaisedProduct]);
-  const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = OngoingListData.slice(indexOfFirstItem, indexOfLastItem);
-  console.log('currentItems', currentItems);
+  }, [OngoingsearchParam, RaisedProduct]);
+
   return (
     <>
       <Spinner show={loading || SearchLoading}>
@@ -332,13 +327,15 @@ const OngoingRFQ = (props: any) => {
                   data={item}
                   type="open"
                   key={item}
-                  onView={()  =>
-                    {
-                      window.location.href='/app/rfq-details/open-rfq'
-                      // GTI
-                      // routerr.push('/app/rfq-details/open-rfq')
-                    }
-                      }
+                  onView={() => {
+                    TabType === 'Seller'
+                      ? (window.location.href = '/app/rfq-details/open-rfq')
+                      : TabType === 'PPD'
+                      ? ''
+                      : TabType === 'TransX'
+                      ? ''
+                      : '';
+                  }}
                 />
               ))
             ) : (
@@ -350,12 +347,6 @@ const OngoingRFQ = (props: any) => {
         </div>
       </Spinner>
       <br />
-      {/* <PaginatedItems
-        itemsPerPage={itemsPerPage}
-        items={OngoingListData}
-        setItemOffset={setItemOffset}
-       
-      /> */}
     </>
   );
 };
