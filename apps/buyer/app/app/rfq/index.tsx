@@ -34,10 +34,11 @@ const RfqTabData = (props: any) => {
       TabType === 'Seller'
         ? 'Seller'
         : TabType === 'PPD'
-        ? 'Ppd'
+        ? 'PPD'
         : TabType === 'TransX'
         ? 'Transx'
         : '',
+    type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : '',
   });
   const [SelectRaisedFilter, setSelectRaisedFilter] = useState<any>({
     sort: 'NEW_TO_OLD',
@@ -46,10 +47,11 @@ const RfqTabData = (props: any) => {
       TabType === 'Seller'
         ? 'Seller'
         : TabType === 'PPD'
-        ? 'Ppd'
+        ? 'PPD'
         : TabType === 'TransX'
         ? 'Transx'
         : '',
+        type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : '',
   });
   const [CancelledFilter, SetCancelledFilter] = useState<any>({
     sort: 'NEW_TO_OLD',
@@ -58,10 +60,11 @@ const RfqTabData = (props: any) => {
       TabType === 'Seller'
         ? 'Seller'
         : TabType === 'PPD'
-        ? 'Ppd'
+        ? 'PPD'
         : TabType === 'TransX'
         ? 'Transx'
         : '',
+        type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : '',
   });
   const [SelectCancelledFilter, setSelectCancelledFilter] = useState<any>({
     sort: 'NEW_TO_OLD',
@@ -70,10 +73,11 @@ const RfqTabData = (props: any) => {
       TabType === 'Seller'
         ? 'Seller'
         : TabType === 'PPD'
-        ? 'Ppd'
+        ? 'PPD'
         : TabType === 'TransX'
         ? 'Transx'
         : '',
+        type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : '',
   });
   const [OngoingFilter, SetOngoingFilter] = useState<any>({
     sort: 'NEW_TO_OLD',
@@ -82,10 +86,11 @@ const RfqTabData = (props: any) => {
       TabType === 'Seller'
         ? 'Seller'
         : TabType === 'PPD'
-        ? 'Ppd'
+        ? 'PPD'
         : TabType === 'TransX'
         ? 'Transx'
         : '',
+        type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : '',
   });
   const [SelectOngoingFilter, setSelectOngoingFIlter] = useState<any>({
     sort: 'NEW_TO_OLD',
@@ -94,35 +99,38 @@ const RfqTabData = (props: any) => {
       TabType === 'Seller'
         ? 'Seller'
         : TabType === 'PPD'
-        ? 'Ppd'
+        ? 'PPD'
         : TabType === 'TransX'
         ? 'Transx'
         : '',
+        type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : '',
   });
   const [acceptedsellerfilter, SetacceptedSellerFilter] = useState<any>({
     sort: 'NEW_TO_OLD',
     status: 'Accepted',
     createdFor:
-    TabType === 'Seller'
-      ? 'Seller'
-      : TabType === 'PPD'
-      ? 'Ppd'
-      : TabType === 'TransX'
-      ? 'Transx'
-      : '',
+      TabType === 'Seller'
+        ? 'Seller'
+        : TabType === 'PPD'
+        ? 'PPD'
+        : TabType === 'TransX'
+        ? 'Transx'
+        : '',
+        type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : '',
   });
   const [SelectacceptedSellerFilter, setSelectacceptedsellerfilter] =
     useState<any>({
       sort: 'NEW_TO_OLD',
       status: 'Accepted',
       createdFor:
-      TabType === 'Seller'
-        ? 'Seller'
-        : TabType === 'PPD'
-        ? 'Ppd'
-        : TabType === 'TransX'
-        ? 'Transx'
-        : '',
+        TabType === 'Seller'
+          ? 'Seller'
+          : TabType === 'PPD'
+          ? 'PPD'
+          : TabType === 'TransX'
+          ? 'Transx'
+          : '',
+          type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : '',
     });
   const [acceptedSellerCustomSelected, setAcceptedSellerCustomSelected] =
     useState(false);

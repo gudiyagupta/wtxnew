@@ -417,7 +417,7 @@ const RaisedRFQ = (props: any) => {
           <CancelOpenRfq
             rfqId={rfqType?.id}
             refetch={refetch}
-            rfqType={rfqType?.type}
+            rfqType={TabType === 'Seller' ? rfqType?.type : 'Ppd'}
             onClose={() => setCancelOpen(false)}
             onOpen={() => {
               setOpen(true);

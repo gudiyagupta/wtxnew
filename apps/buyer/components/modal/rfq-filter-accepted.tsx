@@ -410,25 +410,27 @@ const RfqFilters = (props: any) => {
                       sort: 'NEW_TO_OLD',
                       status: 'Ongoing_Discussion',
                       createdFor:
-                        TabType === 'Seller'
-                          ? 'Seller'
-                          : TabType === 'PPD'
-                          ? 'Ppd'
-                          : TabType === 'TransX'
-                          ? 'Transx'
-                          : '',
+                      TabType === 'Seller'
+                        ? 'Seller'
+                        : TabType === 'PPD'
+                        ? 'PPD'
+                        : TabType === 'TransX'
+                        ? 'Transx'
+                        : '',
+                    type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : '',
                     });
                     setSelectOngoingFIlter({
                       sort: 'NEW_TO_OLD',
                       status: 'Ongoing_Discussion',
                       createdFor:
-                        TabType === 'Seller'
-                          ? 'Seller'
-                          : TabType === 'PPD'
-                          ? 'Ppd'
-                          : TabType === 'TransX'
-                          ? 'Transx'
-                          : '',
+      TabType === 'Seller'
+        ? 'Seller'
+        : TabType === 'PPD'
+        ? 'PPD'
+        : TabType === 'TransX'
+        ? 'Transx'
+        : '',
+    type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : '',
                     });
                   }}
                 >

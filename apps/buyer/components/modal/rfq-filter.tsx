@@ -406,25 +406,37 @@ const Filters = (props: any) => {
                       sort: 'NEW_TO_OLD',
                       status: 'Raised',
                       createdFor:
-                      TabType === 'Seller'
-                        ? 'Seller'
-                        : TabType === 'PPD'
-                        ? 'Ppd'
-                        : TabType === 'TransX'
-                        ? 'Transx'
-                        : '',
+                        TabType === 'Seller'
+                          ? 'Seller'
+                          : TabType === 'PPD'
+                          ? 'PPD'
+                          : TabType === 'TransX'
+                          ? 'Transx'
+                          : '',
+                      type:
+                        TabType === 'Seller'
+                          ? undefined
+                          : TabType === 'PPD'
+                          ? 'Open'
+                          : '',
                     });
                     setSelectRaisedFilter({
                       sort: 'NEW_TO_OLD',
                       status: 'Raised',
                       createdFor:
-                      TabType === 'Seller'
-                        ? 'Seller'
-                        : TabType === 'PPD'
-                        ? 'Ppd'
-                        : TabType === 'TransX'
-                        ? 'Transx'
-                        : '',
+                        TabType === 'Seller'
+                          ? 'Seller'
+                          : TabType === 'PPD'
+                          ? 'PPD'
+                          : TabType === 'TransX'
+                          ? 'Transx'
+                          : '',
+                      type:
+                        TabType === 'Seller'
+                          ? undefined
+                          : TabType === 'PPD'
+                          ? 'Open'
+                          : '',
                     });
                   }}
                 >
