@@ -159,7 +159,7 @@ const AcceptedActionNeeded = (props: any) => {
                     TabType === 'Seller'
                       ? (window.location.href = `/app/rfq/view-details/accepted/seller/${item?.sellerPoId}`)
                       : TabType === 'PPD'
-                      ? ''
+                      ? (window.location.href = `/app/rfq/view-details/accepted/ppd/received/${item?.sellerPoId}`)
                       : TabType === 'TransX'
                       ? ''
                       : '';
@@ -310,7 +310,7 @@ const AcceptedActionNeeded = (props: any) => {
                     TabType === 'Seller'
                       ? (window.location.href = `/app/rfq/view-details/accepted/seller/${item?.sellerPoId}`)
                       : TabType === 'PPD'
-                      ? ''
+                      ? (window.location.href = `/app/rfq/view-details/accepted/ppd/received/${item?.sellerPoId}`)
                       : TabType === 'TransX'
                       ? ''
                       : '';

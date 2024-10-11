@@ -355,7 +355,7 @@ const RFQDetails = (props: any) => {
   };
 
   useEffect(() => {
-    if (data?.getRfqViewDetail?.data) {
+    if (data?.getRfqViewDetail?.data && params?.id !== `open-rfq-${ids}`) {
       setOverallPrice(data?.getRfqViewDetail?.data?.overallPrice);
       setEstimateTime(data?.getRfqViewDetail?.data?.estimateTime);
       setUpdatedEstimateTime(
@@ -387,7 +387,7 @@ const RFQDetails = (props: any) => {
       );
       setPackages(formattedData);
     }
-  }, [data]);
+  }, [data,params]);
 
   return (
     <div className="table-tabs rounded rf-det-container">
@@ -758,7 +758,7 @@ const RFQDetails = (props: any) => {
                     <div className="row">
                       <div className="">
                         <h5 className="">Raw Material Requirements</h5>
-                        {packages.map((packageItem, index) => (
+                        {packages?.map((packageItem, index) => (
                           <>
                             <div className="row align-items-center mb-3  position-relative">
                               <div className="col-md-10 ">

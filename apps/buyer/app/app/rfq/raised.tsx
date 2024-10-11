@@ -116,7 +116,7 @@ const RaisedRFQ = (props: any) => {
                         TabType === 'Seller'
                           ? (window.location.href = `/app/rfq/view-details/raised/open/${item?.id}`)
                           : TabType === 'PPD'
-                          ? ''
+                          ? (window.location.href = `/app/rfq/raise-rfq-ppd?id=${item?.id}`)
                           : TabType === 'TransX'
                           ? ''
                           : '';

@@ -1,13 +1,13 @@
 'use client';
 import dynamic from 'next/dynamic';
 import { Formik } from 'formik';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 import trash from '../../../../assets/trash.png';
 import DatePicker from 'react-datepicker';
-import { useMutation } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
@@ -15,6 +15,8 @@ import ToolTip from '../../../../components/tooltip';
 import datepickerImage from '../../../../assets/datepicker.png';
 import dropdown from '../../../../assets/dropdown.png';
 import { RAISE_RFQ_PPD } from '../../../../graphql/mutation';
+import { GET_RAISED_RFQ_DETAIL, GET_RFQ_PPD_QUOTE_DETAIL } from 'apps/buyer/graphql/queries';
+import { Spinner } from '@wtx/shared/ui';
 interface Dimension {
   length: string;
   width: string;
@@ -48,6 +50,19 @@ const RaiseRFQ = () => {
   const [files, setFiles] = useState<any>([]);
   const [loading, setLoading] = useState(false);
   const [Notes, setNotes] = useState('');
+  const searchParams = useSearchParams();
+  const Id = searchParams.get('id');
+  const { loading: detailsLoader, data } = useQuery(GET_RAISED_RFQ_DETAIL, {
+    variables: {
+      input: {
+        rfqId: Id,
+        rfqType: 'Open',
+      },
+    },
+  });
+  const RaisedPPDDetails = data?.getRFQDetails?.data;
+  console.log("RaisedPPDDetails",RaisedPPDDetails)
+
   const [packages, setPackages] = useState<Package[]>([
     {
       id: 1,
@@ -105,13 +120,6 @@ const RaiseRFQ = () => {
     quantity: '',
     unit: '',
   });
-  // useEffect(() => {
-  //   const details = JSON.parse(
-  //     window.localStorage.getItem('raise-rfq-details') || '{}'
-  //   );
-  //   setProductData(details);
-  // }, []);
-
   // Create Raise Rfq PPD api call
 
   const handleSubmit = async (values: any) => {
@@ -214,6 +222,9 @@ const RaiseRFQ = () => {
     }
   };
   return (
+    <Spinner show={detailsLoader}>
+
+ 
     <div className="table-tabs rounded rf-det-container position-relative mt-2">
       <div className="d-flex justify-content-between detail-top-box2 ms-2">
         <div
@@ -851,6 +862,7 @@ const RaiseRFQ = () => {
         )}
       </Formik>
     </div>
+    </Spinner>
   );
 };
 

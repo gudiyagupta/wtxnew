@@ -134,7 +134,7 @@ const OngoingRFQ = (props: any) => {
                         ? (window.location.href = `/app/rfq/view-details/ongoing/open/${item?.id}`)
                         : (window.location.href = `/app/rfq/view-details/ongoing/invited/${item?.id}`)
                       : TabType === 'PPD'
-                      ? ''
+                      ? (window.location.href = `/app/rfq/view-details/ppd/ongoing/${item?.id}`)
                       : TabType === 'TransX'
                       ? ''
                       : '';
@@ -260,7 +260,7 @@ const OngoingRFQ = (props: any) => {
                         ? (window.location.href = `/app/rfq/view-details/ongoing/open/${item?.id}`)
                         : (window.location.href = `/app/rfq/view-details/ongoing/invited/${item?.id}`)
                       : TabType === 'PPD'
-                      ? ''
+                      ? (window.location.href = `/app/rfq/view-details/ppd/ongoing/${item?.id}`)
                       : TabType === 'TransX'
                       ? ''
                       : '';
