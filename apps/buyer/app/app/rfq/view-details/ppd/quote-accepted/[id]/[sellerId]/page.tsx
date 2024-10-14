@@ -8,20 +8,24 @@ import moment from 'moment';
 import { usePlaidLink } from 'react-plaid-link';
 import toast from 'react-hot-toast';
 import parse from 'html-react-parser';
-import CancelOpenRfq from 'apps/buyer/components/modal/cancel-rfq-modal';
-import { FETCH_BANK_LIST,  GET_RFQ_PPD_QUOTE_DETAIL,
-    GET_LINK_TOKEN, } from '../../../../../../../graphql/queries';
-import dropdown from "../../../../../../../assets/dropdown.png";
-import ConfirmationModal from '../../../../../../../components/modal/confirmation-modal';
-import Request from '../../../../../../../components/modal/change-request-modal';
+
+import {
+  GET_RFQ_PPD_QUOTE_DETAIL,
+  GET_LINK_TOKEN,
+  FETCH_BANK_LIST,
+} from '../../../../../../../../graphql/queries';
+import dropdown from "../../../../../../../../assets/dropdown.png"
+import ConfirmationModal from '../../../../../../../../components/modal/confirmation-modal';
+import CancelOpenRfq from '../../../../../../../../components/modal/cancel-rfq-modal';
+import Request from '../../../../../../../../components/modal/change-request-modal';
 import {
   ACCEPT_PPD_RFQ,
   STORE_PLAID_CREDENTIALS,
   MAKE_TRANSFER,
   MARK_UNREAD,
   MARK_READ,
-} from '../../../../../../.././graphql/mutation';
-import BankListModal from '../../../../../../../components/modal/select-bank';
+} from '../../../../../../../.././graphql/mutation';
+import BankListModal from '../../../../../../../../components/modal/select-bank';
 import 'react-datepicker/dist/react-datepicker.css';
 import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import ViewFullScreen from 'apps/buyer/components/view-full-screen';
@@ -42,7 +46,6 @@ export default function Id({ params }: Props) {
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
-  const [isComponentVisible, setIsComponentVisible] = useState(false);
   const [markQuoteUnread] = useMutation(MARK_UNREAD);
   const [markQuoteRead] = useMutation(MARK_READ);
   let toastId: any;
@@ -319,14 +322,14 @@ export default function Id({ params }: Props) {
                   <div className="w-100">
                     <div className="d-flex align-items-center info-item1">
                       <div className="row w-100 mt-1">
-                        <div className="col-4">
+                        {/* <div className="col-4">
                           <p className="tit-8">PO ID</p>
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
                             # {Rfq_Ppd_Quote_Detail?.sellerPoId || 'N/A'}
                           </p>
-                        </div>
+                        </div> */}
                       </div>
                     </div>
                     <div className="d-flex align-items-center info-item1">
@@ -377,21 +380,7 @@ export default function Id({ params }: Props) {
                         </div>
                       </div>
                     </div>
-                    <div className="d-flex align-items-center info-item1">
-                      <div className="row w-100 mt-1">
-                        <div className="col-4">
-                          <p className="tit-8">
-                            Overall Estimated Invoice Amount
-                          </p>
-                        </div>
-                        <div className="col-8">
-                          <p className="tit-7">
-                          {formatDecimalPrice(Rfq_Ppd_Quote_Detail?.overallPrice )||'N/A'}
-                           
-                          </p>
-                        </div>
-                      </div>
-                    </div>
+                   
                   </div>
                 </div>
               </div>

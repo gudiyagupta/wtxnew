@@ -43,8 +43,18 @@ const AcceptedActionNeeded = (props: any) => {
           const list = RaisedProduct?.map((item: any) => {
             return {
               title: 'PO ID:',
-              title_value: `# ${item?.sellerPoId}`,
-              subtitle1: item?.quote?.productName || 'N/A',
+              title_value:
+                TabType === 'Seller'
+                  ? `# ${item?.sellerPoId}`
+                  : TabType === 'PPD'
+                  ? `# ${item?.ppdPoId}`
+                  : '',
+              subtitle1:
+                TabType === 'Seller'
+                  ? item?.quote?.productName
+                  : TabType === 'PPD'
+                  ? item?.productName
+                  : '',
               subtitle2: 'Quantity Ordered: ',
               subtitle2_value: `${item?.quantity} ${item?.unit}`,
               items: item?.openRFQ
@@ -136,19 +146,36 @@ const AcceptedActionNeeded = (props: any) => {
                   name: 'Message',
                   handler: () => {
                     // Handler function for the Message action when item.openRFQ is true
-                    if (item?.quote?.sellerId) {
-                      localStorage.setItem(
-                        'mDetails',
-                        JSON.stringify({
-                          sellerId: item?.quote?.sellerId,
-                          name: item?.quote?.sellerName,
-                          image: item?.quote?.sellerImage?.image,
-                        })
-                      );
-                      window.location.href = '/app/message';
-                      // router.push('/app/message');
-                    } else {
-                      toast.error('No Seller Exist!');
+                    if (TabType === 'Seller') {
+                      if (item?.quote?.sellerId) {
+                        localStorage.setItem(
+                          'mDetails',
+                          JSON.stringify({
+                            sellerId: item?.quote?.sellerId,
+                            name: item?.quote?.sellerName,
+                            image: item?.quote?.sellerImage?.image,
+                          })
+                        );
+                        window.location.href = '/app/message';
+                        // router.push('/app/message');
+                      } else {
+                        toast.error('No Seller Exist!');
+                      }
+                    } else if (TabType === 'PPD') {
+                      if (item?.quote?.ppdID) {
+                        localStorage.setItem(
+                          'mDetails',
+                          JSON.stringify({
+                            ppdId: item?.quote?.ppdId,
+                            name: item?.quote?.ppdName,
+                            image: item?.quote?.ppdImage?.image,
+                          })
+                        );
+                        window.location.href = '/app/message';
+                        // router.push('/app/message');
+                      } else {
+                        toast.error('No PPD Exist!');
+                      }
                     }
                   },
                 },
@@ -159,7 +186,7 @@ const AcceptedActionNeeded = (props: any) => {
                     TabType === 'Seller'
                       ? (window.location.href = `/app/rfq/view-details/accepted/seller/${item?.sellerPoId}`)
                       : TabType === 'PPD'
-                      ? (window.location.href = `/app/rfq/view-details/accepted/ppd/received/${item?.sellerPoId}`)
+                      ? (window.location.href = `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`)
                       : TabType === 'TransX'
                       ? ''
                       : '';
@@ -173,11 +200,21 @@ const AcceptedActionNeeded = (props: any) => {
                   type: 'basic',
                 },
                 {
-                  name: 'Seller',
+                  name:
+                    TabType === 'Seller'
+                      ? 'Seller'
+                      : TabType === 'PPD'
+                      ? 'PPD'
+                      : '',
                   type: 'basic',
                 },
                 {
-                  name: 'Seller PO Received',
+                  name:
+                    TabType === 'Seller'
+                      ? 'Seller PO Received'
+                      : TabType === 'PPD'
+                      ? 'PPD PO Received'
+                      : '',
                   type: 'basic',
                 },
                 // item?.ppdRFQId || item?.quote?.isLogisticAssign
@@ -198,17 +235,27 @@ const AcceptedActionNeeded = (props: any) => {
             const matchesName = product.productName
               .toLowerCase()
               .includes(searchTerm);
-
             const matchesRFQID = product.sellerPoId
               ?.toLowerCase()
               .includes(searchTerm);
-            return matchesName || matchesRFQID;
+            const matchesPPDID = product.ppdPoId?.toLowerCase().includes(searchTerm);
+            return matchesName || matchesRFQID || matchesPPDID;
           });
           const FilteredData = filtered?.map((item: any) => {
             return {
               title: 'PO ID:',
-              title_value: `# ${item?.sellerPoId}`,
-              subtitle1: item?.quote?.productName || 'N/A',
+              title_value:
+                TabType === 'Seller'
+                  ? `# ${item?.sellerPoId}`
+                  : TabType === 'PPD'
+                  ? `# ${item?.id}`
+                  : '',
+              subtitle1:
+                TabType === 'Seller'
+                  ? item?.quote?.productName
+                  : TabType === 'PPD'
+                  ? item?.productName
+                  : '',
               subtitle2: 'Quantity Ordered: ',
               subtitle2_value: `${item?.quantity} ${item?.unit}`,
               items: item?.openRFQ

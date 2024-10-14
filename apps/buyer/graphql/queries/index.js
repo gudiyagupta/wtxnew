@@ -1599,6 +1599,16 @@ export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
         url
       }
         rfqType
+        additionalRequiredProduct {
+        productId
+        name
+        HSNCode
+        image
+        price
+        unit
+        quantity
+        sellerPoId
+      }
         item {
           id
           name
@@ -1711,52 +1721,66 @@ export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
   }
 `;
 export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
-  query Data($input: GetPPDRFQDetailsInput!) {
-    getPPDRFQDetails(input: $input) {
-      data {
-        productName
-        createdAt
-        overallPrice
-        additionalNotes
-         attachments {
+ query GetPPDRFQDetails($input: GetPPDRFQDetailsInput!) {
+  getPPDRFQDetails(input: $input) {
+    data {
+      productName
+      createdAt
+       unit
+      quantity
+      expiryDate
+      overallPrice
+      additionalNotes
+      attachments {
+        url
         name
         type
-        url
       }
-        expectedPrice
+      expectedPrice
+      estimateTime
+      deliveryAddress {
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+      }
+      packageDimensions {
+        boxCount
+        height
+        length
+        weight
+        width
+        measurementUnit
+        unit
+      }
+      sellerPoId
+      quote {
         estimateTime
-        deliveryAddress {
-          addressLine1
-          addressLine2
-          city
-          state
-          country
-          zipCode
+        overallPrice
+        additionalNotes
+        ppdName
+        ppdId
+        ppdImage {
+          image
         }
-        packageDimensions {
-          boxCount
-          height
-          length
-          weight
-          width
-          measurementUnit
+        furtherNegotiationPossible
+        additionalRequiredProduct {
+          productId
+          name
+          HSNCode
+          image
+          price
           unit
-        }
-        sellerPoId
-        quote {
-          estimateTime
-          overallPrice
-          additionalNotes
-          ppdName
-          ppdId
-          ppdImage {
-            image
-          }
-          furtherNegotiationPossible
+          quantity
         }
       }
     }
+    success
+    message
   }
+}
 `;
 export const RAISE_OPEN_RFQ = gql`
   mutation CreateOpenRFQ($input: CreateOpenRFQInput!) {

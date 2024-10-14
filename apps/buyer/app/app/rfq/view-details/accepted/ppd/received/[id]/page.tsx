@@ -2,7 +2,7 @@
 
 import { useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
-import React from 'react';
+import React, { useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 import { ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL } from 'apps/buyer/graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
@@ -12,11 +12,13 @@ import { convertAmountToWords } from 'apps/buyer/components/number-converter/pag
 import dropdown from '../../../../../../../../assets/dropdown.png';
 import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import parse from 'html-react-parser';
+import PoModal from 'apps/buyer/components/integrityTracker/poModal';
 type Props = {
   params: { id: string };
 };
 export default function Id({ params }: Props) {
   const router = useRouter();
+  const [showPoPopUp, setShowPoPopup] = useState(false);
   const poId: any = params.id;
   const { loading, data } = useQuery(ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL, {
     variables: { poId: poId },
@@ -206,21 +208,13 @@ export default function Id({ params }: Props) {
           </div>
           <div className="container max-width-none mt-7">
             <div className="row">
-              <div className="col-xl-2-3 p-0 m-0">
+              <div className="col-4 p-0 m-0">
                 <div className="">
-                  <h2 className="table-title1 p-0">Sr. No</h2>
+                  <h2 className="table-title1 p-0">Sr.No</h2>
                   <p className="tit-8 m-0">01</p>
                 </div>
               </div>
-              {/* <div className="col-xl-2-3 p-0 m-0 ">
-                <div className="">
-                  <h2 className="table-title1 p-0">Product ID</h2>
-                  <p className="tit-8 m-0 ">
-                    {Accepted_Ppd_Po_Detail?.item?.id || 'N/A'}
-                  </p>
-                </div>
-              </div> */}
-              <div className="col-xl-2-3 p-0 m-0">
+              <div className="col-4 p-0 m-0">
                 <div className="">
                   <h2 className="table-title1 p-0">Product Name</h2>
                   <p className="tit-8 m-0">
@@ -228,15 +222,7 @@ export default function Id({ params }: Props) {
                   </p>
                 </div>
               </div>
-              <div className="col-xl-2-3 p-0 m-0">
-                <div className="">
-                  <h2 className="table-title1 p-0">HSN Code</h2>
-                  <p className="tit-8 m-0">
-                    {Accepted_Ppd_Po_Detail?.item?.HSNCode || 'N/A'}
-                  </p>
-                </div>
-              </div>
-              <div className="col-xl-2-3 p-0 m-0">
+              <div className="col-4 p-0 m-0">
                 <div className="">
                   <h2 className="table-title1 p-0">QTY</h2>
                   <p className="tit-8 m-0">
@@ -247,6 +233,39 @@ export default function Id({ params }: Props) {
               </div>
             </div>
           </div>
+          <h4 className="mt-4">Raw Material Required</h4>
+          {Accepted_Ppd_Po_Detail?.additionalRequiredProduct?.length > 0 &&
+            Accepted_Ppd_Po_Detail?.additionalRequiredProduct?.map(
+              (item: any, index: any) => {
+                return (
+                  <>
+                    <div className="container max-width-none mt-7">
+                      <div className="row">
+                        <div className="d-flex align-content-center gap-4">
+                          <div>
+                            <h2 className="table-title1 p-0">
+                              {item?.name || 'N/A'} {item?.quantity}{' '}
+                              {item?.unit}
+                            </h2>
+                          </div>
+                          <div>
+                            <button
+                              key={item?.name}
+                              onClick={() => {
+                                setShowPoPopup(true);
+                              }}
+                              style={{ marginLeft: '10px' }}
+                            >
+                              Connect
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                );
+              }
+            )}
 
           <div className="container max-width-none mt-7">
             <div className="row">
@@ -343,7 +362,7 @@ export default function Id({ params }: Props) {
                       Accepted_Ppd_Po_Detail?.pickupAddress?.state ?? ''
                     }, ${
                       Accepted_Ppd_Po_Detail?.pickupAddress?.zipCode ?? ''
-                    }, ${Accepted_Ppd_Po_Detail?.pickupAddress.country ?? ''}`}
+                    }, ${Accepted_Ppd_Po_Detail?.pickupAddress?.country ?? ''}`}
                   </p>
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
@@ -640,6 +659,7 @@ export default function Id({ params }: Props) {
             </div>
           </div>
         </div>
+        {showPoPopUp && <PoModal onClose={() => setShowPoPopup(false)} />}
       </div>
     </Spinner>
   );
