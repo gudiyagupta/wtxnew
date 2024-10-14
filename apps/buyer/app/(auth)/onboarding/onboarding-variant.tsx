@@ -373,7 +373,7 @@ export default function RegisterControl() {
         router.push('/app/dashboard');
       }
     } catch (err: any) {
-      console.log("err");
+      console.log("error During form submission",err);
       toast.error(err.message);
       setLoading(false);
     }
