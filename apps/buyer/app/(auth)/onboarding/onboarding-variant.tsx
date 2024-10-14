@@ -14,7 +14,12 @@ import {
 } from '../../../graphql/queries';
 import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 import dropdown from '../../../assets/dropdown.png';
-
+interface CountryState {
+  name: string;
+  states: { name: string }[];
+}
+const COUNTRIES_STATES_API =
+  'https://countriesnow.space/api/v0.1/countries/states';
 export default function RegisterControl() {
   const markets = [
     'North America',
@@ -32,9 +37,13 @@ export default function RegisterControl() {
   const [loading, setLoading] = useState(false);
   const [buyerId, setBuyerId] = useState<any>('');
   const [fcmCalled, setFCMCalled] = useState(false);
-  const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
-  const [cities, setCities] = useState<any>([]);
-  const [states, setStates] = useState<any>([]);
+
+  const [countriesAndStates, setCountriesAndStates] = useState<CountryState[]>(
+    []
+  );
+  const [states, setStates] = useState<{ name: string }[]>([]);
+  const [cities, setCities] = useState<string[]>([]);
+
   const [user, setUser] = useState<any>({});
   const router = useRouter();
   const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
@@ -59,39 +68,27 @@ export default function RegisterControl() {
     }
   );
 
-  // const buyerData = data?.getBuyer?.data;
-
-  // const validateAuth = () => {
-  //   const loggedIn = window.localStorage.getItem('accessToken');
-  //   const id = window.localStorage.getItem('userId');
-  //   setBuyerId(id);
-  //   return loggedIn;
-  // };
   useEffect(() => {
     const id = window.localStorage.getItem('userId');
     if (id) {
       setBuyerId(id);
     }
   }, []);
+  const fetchCountriesAndStates = async () => {
+    try {
+      const response = await fetch(COUNTRIES_STATES_API);
+      const result = await response.json();
+      setCountriesAndStates(result?.data);
+    } catch (error) {
+      console.error('Error fetching countries and states:', error);
+    }
+  };
 
   useEffect(() => {
-    // Get list of countries and states logic start here
-    const requestOptions: any = {
-      method: 'GET',
-      redirect: 'follow',
-    };
-
-    fetch(
-      'https://countriesnow.space/api/v0.1/countries/states',
-      requestOptions
-    )
-      .then((response) => response?.json())
-      .then((result) => {
-        setCountriesAndStates(result?.data);
-      })
-      .catch((error) => console.log('error', error));
-    // Get list of countries and states logic end here
+    // Existing fetch logic...
+    fetchCountriesAndStates();
   }, []);
+
   const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedCountry = e.target.value;
     const selectedCountryData = countriesAndStates.find(
@@ -109,7 +106,7 @@ export default function RegisterControl() {
       },
     }));
   };
-  const fetchCity = (country: string, state: string) => {
+  const fetchCities = async (country: string, state: string) => {
     const mappingOfCountryCode = countriesAndStates?.find(
       (item: any) => item?.name === country
     );
@@ -337,7 +334,6 @@ export default function RegisterControl() {
   });
 
   useEffect(() => {
-    console.log('name updating', buyerData);
     if (buyerData?.getBuyer?.data?.businessName) {
       setInitialValues({
         ...initialValues,
@@ -624,11 +620,13 @@ export default function RegisterControl() {
                               (item1: any) =>
                                 item1.name === values.address?.country
                             )
-                            ?.states?.map((item: any) => (
-                              <option key={item?.id} value={item?.name}>
-                                {item?.name}
-                              </option>
-                            ))}
+                            ?.states?.map(
+                              (item: { name: string }, index: number) => (
+                                <option key={index} value={item?.name}>
+                                  {item?.name}
+                                </option>
+                              )
+                            )}
                         </select>
                         <img
                           src={dropdown.src}
