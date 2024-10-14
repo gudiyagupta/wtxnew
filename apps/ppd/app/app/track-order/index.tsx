@@ -45,8 +45,8 @@ const TrackOrder = () => {
   const [latitude, setlatitude] = useState(0);
   const [trackerList, setTrackerList] = useState<any>([]);
   const [loading, setloading] = useState<boolean>(false);
-  const { id } = useParams();
-  // let id = '805';
+  const searchParams = useSearchParams();
+  const id = searchParams.get('id');
   const [trackData, settrackData] = useState<any>([]);
   const [trackDataId, setTrackDataId] = useState('AllSummary');
   const [trackerId, setTackerId] = useState<any>({
