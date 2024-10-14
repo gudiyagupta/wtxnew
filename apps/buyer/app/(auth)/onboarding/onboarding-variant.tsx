@@ -14,12 +14,12 @@ import {
 } from '../../../graphql/queries';
 import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 import dropdown from '../../../assets/dropdown.png';
+import { COUNTRIES_STATES_API } from 'apps/buyer/utils/constant';
 interface CountryState {
   name: string;
   states: { name: string }[];
 }
-const COUNTRIES_STATES_API =
-  'https://countriesnow.space/api/v0.1/countries/states';
+
 export default function RegisterControl() {
   const markets = [
     'North America',
@@ -43,8 +43,6 @@ export default function RegisterControl() {
   );
   const [states, setStates] = useState<{ name: string }[]>([]);
   const [cities, setCities] = useState<string[]>([]);
-
-  const [user, setUser] = useState<any>({});
   const router = useRouter();
   const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
 
@@ -80,12 +78,11 @@ export default function RegisterControl() {
       const result = await response.json();
       setCountriesAndStates(result?.data);
     } catch (error) {
-      console.error('Error fetching countries and states:', error);
+     toast.error('Failed to load countries and states. Please try again.');
     }
   };
 
   useEffect(() => {
-    // Existing fetch logic...
     fetchCountriesAndStates();
   }, []);
 
@@ -105,36 +102,6 @@ export default function RegisterControl() {
         city: '', // Reset city
       },
     }));
-  };
-  const fetchCities = async (country: string, state: string) => {
-    const mappingOfCountryCode = countriesAndStates?.find(
-      (item: any) => item?.name === country
-    );
-    const mappingOfStateCode = mappingOfCountryCode?.states?.find(
-      (item1: any) => item1?.name === state
-    );
-    const raw = {
-      country: mappingOfCountryCode?.name,
-      state: mappingOfStateCode?.name,
-    };
-
-    const requestOptions: any = {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(raw),
-    };
-
-    fetch(
-      'https://countriesnow.space/api/v0.1/countries/state/cities',
-      requestOptions
-    )
-      .then((response) => response?.json())
-      .then((result) => {
-        setCities(result?.data);
-      })
-      .catch((error) => console.log('error', error));
   };
   const getCities = async (state: string, country: string) => {
     const raw = {
@@ -158,7 +125,7 @@ export default function RegisterControl() {
       const result = await response.json();
       setCities(result?.data);
     } catch (error) {
-      console.log('error', error);
+      console.log('error');
     }
   };
   useEffect(() => {
@@ -187,7 +154,7 @@ export default function RegisterControl() {
           const result = await response.json();
           temp = result?.data;
         } catch (error) {
-          console.log('error', error);
+          console.log('error');
         }
         for (const item of place.address_components) {
           switch (item.types[0]) {
@@ -406,7 +373,7 @@ export default function RegisterControl() {
         router.push('/app/dashboard');
       }
     } catch (err: any) {
-      console.log(err);
+      console.log("err");
       toast.error(err.message);
       setLoading(false);
     }
@@ -435,8 +402,7 @@ export default function RegisterControl() {
                 initialValues={initialValues}
                 enableReinitialize
                 validationSchema={validationSchema}
-                onSubmit={(values, { setSubmitting }) => {
-                  console.log('values', values);
+                onSubmit={(values) => {
                   submitForm(values);
                   // toast.success("Profile Created Successfully!")
                 }}
