@@ -117,7 +117,7 @@ export default function Id({ params }: Props) {
                   type: 'outlined',
                   name: 'View Quote',
                   handler: () => {
-                    window.location.href = `/app/rfq/view-details/ppd/quote-accepted/${RfqId}/${item?.id}`;
+                    window.location.href = `/app/rfq/view-details/ppd/ppdquote/${RfqId}/${item?.id}`;
                   },
                 },
               ],
@@ -203,7 +203,7 @@ export default function Id({ params }: Props) {
                   type: 'outlined',
                   name: 'View Quote',
                   handler: () => {
-                    window.location.href = `/app/rfq/view-details/accepted/ppd/quote/${RfqId}/${item?.id}`;
+                    window.location.href = `/app/rfq/view-details/ppd/ppdquote/${RfqId}/${item?.id}`;
                     // GTI
                     // routerr.push(
                     //   `/app/rfq/view-details/accepted/ppd/quote/${RfqId}/${item?.id}`
