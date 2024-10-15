@@ -28,7 +28,7 @@ const OpenRFQ = (props: any) => {
       id: item?.id,
       subtitle1: `${item?.productName}`,
       subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: `${item?.quantity} Units`,
+      subtitle2_value: `${item?.quantity} ${item?.unit}`,
       buyerId:item?.buyerId,
       buyerName:item?.buyerName,
       buyerImage:'',
@@ -47,18 +47,18 @@ const OpenRFQ = (props: any) => {
           key: 'Current Bids',
           value: item?.currentBids?.toString(),
         },
-        {
-          key: 'Pickup',
-          value: `${item.pickUpAddress?.city ?? 'City Name'}, ${
-            item.pickUpAddress?.state ?? 'State'
-          }`,
-        },
-        {
-          key: 'Delivery',
-          value: `${item?.deliveryAddress?.[0].city ?? 'City Name'}, ${
-            item?.deliveryAddress?.[0].state ?? 'State'
-          }`,
-        },
+        // {
+        //   key: 'Pickup',
+        //   value: `${item.pickUpAddress?.city ?? 'City Name'}, ${
+        //     item.pickUpAddress?.state ?? 'State'
+        //   }`,
+        // },
+        // {
+        //   key: 'Delivery',
+        //   value: `${item?.deliveryAddress?.[0].city ?? 'City Name'}, ${
+        //     item?.deliveryAddress?.[0].state ?? 'State'
+        //   }`,
+        // },
         {
           key: 'Expected Delivery (Days)',
           value: item.estimateTime,
@@ -84,7 +84,8 @@ const OpenRFQ = (props: any) => {
                 index={index}
                 id={item.title_value}
                 onView={() => {
-                  router.push(`/app/rfq-details/open-rfq-${item.id}/`);
+                  window.location.href=`/app/rfq-details/open-rfq-${item.id}/`
+                  // router.push(`/app/rfq-details/open-rfq-${item.id}/`);
                 }}
               />
             ))}

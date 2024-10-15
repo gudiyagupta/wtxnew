@@ -1,11 +1,26 @@
+import { signOut } from 'firebase/auth';
 import { jwtDecode } from 'jwt-decode';
 import moment from 'moment';
+import { auth } from '../firebase';
+import toast from 'react-hot-toast';
+import Cookies from 'js-cookie';
+import { ApolloClient } from '@apollo/client';
+
+import { LOGOUTFCMTOEKN } from '../graphql/queries';
 
 export const decodeJWTToken = (jwtToken: string) => {
   const decodedToken = jwtDecode(jwtToken);
   // console.log('🎈 decodedToken ', decodedToken);
   return decodedToken;
 };
+export const selectColor = (theme:any) => ({
+  ...theme,
+  colors: {
+    ...theme.colors,
+    primary25: '#ececec',
+    primary: 'black',
+  },
+})
 
 // function to remove empty key-value pairs
 export const removeEmptyKeys = (obj: any) => {
@@ -39,3 +54,113 @@ export const formatDate = (dateValue: any, format?: any) => {
   const dateFormat = format ? format : 'MM/DD/YYYY, HH:mm';
   return dateValue ? moment(dateValue).format(dateFormat) : 'N/A';
 };
+
+// function to map product attributes
+export const getProductAttribute = (attr: string) => {
+  const attributes: any = {
+    brand: 'Brand',
+    cultivationType: 'Cultivation Type',
+    customAttributes: 'Custom Attributes',
+    expiryDate: 'Expiry Date',
+    hsnCode: 'HSN Code',
+    manufacturerDate: 'Manufacturer Date',
+    packing: 'Packing',
+    placeOfOrigin: 'Place Of Origin',
+    shelfLife: 'Shelf Life (Days)',
+    productType: 'Product Type',
+    sku: 'SKU',
+    variety: 'Variety',
+    storageTypeId: 'Storage Type',
+    value: 'Value',
+  };
+  return attributes[attr];
+};
+
+export const positionDropdownValues = [
+  { label: 'CEO', value: 'CEO' },
+  { label: 'CTO', value: 'CTO' },
+  { label: 'Co-Founder', value: 'Co-Founder' },
+  { label: 'Director', value: 'Director' },
+  { label: 'Manager', value: 'Manager' },
+  { label: 'Team Lead', value: 'Team Lead' },
+  { label: 'Supervisor', value: 'Supervisor' },
+  { label: 'Employee', value: 'Employee' },
+];
+
+export const clearUserData = async () =>{
+  try {
+    // Clear Realtime Database data
+   await signOut(auth)
+
+    console.log("User logout from social firebase");
+  } catch (error) {
+    console.error("Error clearing user data or storage:", error);
+  }
+}
+
+export const handleDeleteFCM = async (client: ApolloClient<any>) => {
+  const id = localStorage.getItem('FcmTokenId');
+
+  if (!id) {
+    return;
+  }
+  // api call - delete fcm token
+  const  data  = await client.mutate({
+    mutation: LOGOUTFCMTOEKN,
+    variables: { deleteUserDeviceId: id },
+  });
+};
+
+// fucntion to handle logout 
+export const handleGlobalLogout = () => {
+  try {
+    toast.success('Logout Success!');
+    localStorage.clear();
+    clearUserData();
+    Cookies.remove('accessToken');
+    Cookies.remove('googtrans');
+    window.location.href = '/login';
+  } catch (err: any) {
+    console.log(err);
+    toast.error(err.message);
+  }
+};
+
+// get tracker order status in tracker details modal
+export const getTrackerOrderStatus = (val: string) => {
+  const trackerOrder: any = {
+    Pending: 'Pending',
+    Payment_Initiated: 'Payment Initiated',
+    Payment_completed: 'Payment Completed',
+    Dispatch: 'Dispatched',
+    Delivered: 'Delivered',
+  };
+  return trackerOrder[val] || val;
+};
+
+// replace emojies with empty string
+export const removeEmojis = (text: string) => {
+  const emojiRegex =
+    /[\u{1F600}-\u{1F64F}]|[\u{1F300}-\u{1F5FF}]|[\u{1F680}-\u{1F6FF}]|[\u{1F700}-\u{1F77F}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]|[\u{1F900}-\u{1F9FF}]|[\u{1FA00}-\u{1FA6F}]|[\u{1FB00}-\u{1FBFF}]/gu;
+
+  // show error if there's any emojis 
+  if (emojiRegex.test(text)) {
+    toast.error('Emojis are not allowed');
+  }
+  return text.replace(emojiRegex, '');
+};
+
+// handle input on blur for emoji restriction
+export const handleNameBlur = (
+  e: React.ChangeEvent<HTMLInputElement>,
+  setFieldValue: (field: string, value: any) => void
+) => {
+  const { name, value } = e.target;
+
+  // remove emojis from value if any
+  const cleanValue = removeEmojis(value);
+
+  // update field value 
+  setFieldValue(name, cleanValue);
+};
+

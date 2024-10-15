@@ -32,7 +32,7 @@ const InvitedRFQ = (props: any) => {
       items: [
         {
           key: 'Quantity Ordered: ',
-          value: `${item.quantity} Units`,
+          value: `${item.quantity} ${item.unit}`,
         },
         {
           key: 'Sent Quotation By: ',
@@ -40,18 +40,18 @@ const InvitedRFQ = (props: any) => {
         },
       ],
       features: [
-        {
-          key: 'Pickup',
-          value: `${item.pickUpAddress?.city ?? 'City Name'}, ${
-            item.pickUpAddress?.state ?? 'State'
-          }`,
-        },
-        {
-          key: 'Delivery',
-          value: `${item?.deliveryAddress?.[0].city ?? 'City Name'}, ${
-            item?.deliveryAddress?.[0].state ?? 'State'
-          }`,
-        },
+        // {
+        //   key: 'Pickup',
+        //   value: `${item.pickUpAddress?.city ?? 'City Name'}, ${
+        //     item.pickUpAddress?.state ?? 'State'
+        //   }`,
+        // },
+        // {
+        //   key: 'Delivery',
+        //   value: `${item?.deliveryAddress?.[0].city ?? 'City Name'}, ${
+        //     item?.deliveryAddress?.[0].state ?? 'State'
+        //   }`,
+        // },
         {
           key: 'Expected Delivery (Days)',
           value: item?.estimateTime,
@@ -76,7 +76,10 @@ const InvitedRFQ = (props: any) => {
                 key={index}
                 type="invite"
                 onView={() =>
-                  router.push(`/app/rfq-details/invited-${item.title_value}`)
+                {
+                  window.location.href=`/app/rfq-details/invited-${item.title_value}`
+                }
+                  // router.push(`/app/rfq-details/invited-${item.title_value}`)
                 }
                 onReject={() => setRejectRfq(true)}
               />

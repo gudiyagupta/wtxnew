@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { Amplify } from 'aws-amplify';
 import awsExports from 'src/aws-exports';
 import toast, { Toaster } from 'react-hot-toast';
@@ -15,13 +16,18 @@ import {
 } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
 import { onError } from '@apollo/client/link/error';
+import { Provider } from 'react-redux';
+import { PersistGate } from 'redux-persist/integration/react';
+import { store, persistor } from './(store)/store';
 
 // Function to handle logout
 const logout = () => {
   // Perform logout actions: clear tokens, reset local state, etc.
-  window.location.href = '/login';
+  Cookies.remove('accessToken')
   localStorage.clear();
+  clearUserData()
   toast.error('Session Timeout! Please Login.');
+  window.location.href = '/login';
 };
 
 // Create an error link to handle authentication errors
@@ -71,7 +77,7 @@ const httpLink = new HttpLink({
 });
 
 const plaidLink = new HttpLink({
-  uri: 'https://dev-plaid-api.worldtradex.com/graphql',
+    uri:process.env.NEXT_PUBLIC_PLAID_URL,
 });
 
 const link = ApolloLink.split(
@@ -104,6 +110,8 @@ import '../styles/index.css';
 import '../styles/index1.css';
 
 import '../assets/custom.css';
+import Cookies from 'js-cookie';
+import { clearUserData } from '../utils';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -117,6 +125,27 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
+
+  useEffect(() => {
+    // Check if window is defined (ensuring this code runs only in the browser)
+    if (typeof window !== 'undefined') {
+      // Set initial width
+      setWidth(window.innerWidth);
+
+      // Define the resize handler
+      function handleResize() {
+        setWidth(window.innerWidth);
+      }
+
+      // Add event listener
+      window.addEventListener('resize', handleResize);
+
+      // Clean up the event listener on component unmount
+      return () => window.removeEventListener('resize', handleResize);
+    }
+  }, []); 
+
   return (
     <html lang="en">
       <head>
@@ -151,6 +180,8 @@ export default function RootLayout({
           integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
           crossOrigin="anonymous"
         ></script>
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+        <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4&v=3.exp@sensor=false&libraries=places"></script>
         <script
           src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
           integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
@@ -163,10 +194,31 @@ export default function RootLayout({
         ></script>
       </head>
       <body>
+      <Provider store={store}>
+          <PersistGate
+            persistor={persistor}
+            loading={
+              <div
+                className="d-flex justify-content-center align-items-lg-center"
+                style={{ height: '30rem' }}
+              >
+                <div className="spinner-border primary" role="status"></div>
+              </div>
+            }
+          >
         <ApolloProvider client={client}>
-          <main>{children}</main>
+          <main>{width < 800 ? (
+            <div className="mobile-warning">
+              For the best experience with World Trade X, we recommend using the
+              web view.
+            </div>
+          ) : (
+            children
+          )}</main>
           <Toaster />
         </ApolloProvider>
+        </PersistGate>
+        </Provider>
       </body>
     </html>
   );

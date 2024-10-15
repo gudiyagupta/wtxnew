@@ -266,6 +266,7 @@ const PaymentList = () => {
               itemsPerPage={itemsPerPage}
               items={listPayments}
               setItemOffset={setItemOffset}
+              currentPage={itemOffset}
             />
           )}
         </div>

@@ -18,7 +18,37 @@ export const UPDATE_VEHICLE_MUTATION = gql`
   }
 }
 `;
-
+export const MARK_AS_READ_MESSAGE = gql`
+mutation MarkMessagesAsRead($chatId: String!) {
+  markMessagesAsRead(chatId: $chatId) {
+    success
+    message
+    errors
+  }
+}
+`;
+export const MARK_AS_READ_MUTATION = gql`
+mutation MarkNotificationAsRead($index: String) {
+  markNotificationAsRead(index: $index) {
+    success
+    message
+    errors
+  }
+}
+`
+export const CREATE_PUSH_NOTIFICATION = gql`
+mutation CreateUserDevice($input: CreateUserDeviceInput!) {
+  createUserDevice(input: $input) {
+    success
+    message
+    data {
+      type
+      token
+      userId
+    }
+  }
+}
+`
 export const DISABLE_DRIVER_MUTATION = gql`
  mutation DisablePpdDriver($input: DisableDriverInputs!) {
   disablePpdDriver(input: $input) {
@@ -248,17 +278,20 @@ mutation DeleteBankAccount($accountId: String!, $userType: UserTypes) {
 export const SEND_QUOTE_BY_PPD=gql`
 mutation SendQuotation($input: RfqSendQuotationInput!) {
   sendQuotation(input: $input) {
-    success
+    errors
     message
+    success
+    isBankAdded
   }
 }
 `
 export const UPDATE_QUOTE_BY_PPD=gql`
 mutation UpdateQuotation($input: updateQuotationInput!) {
   updateQuotation(input: $input) {
-    errors
-    message
     success
+    message
+    errors
+    isBankAdded
   }
 }
 `

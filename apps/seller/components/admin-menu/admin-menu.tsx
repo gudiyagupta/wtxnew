@@ -40,7 +40,7 @@ export function AdminMenu() {
                   onMouseEnter={() => handleMouseEnter(index)}
                   onMouseLeave={() => handleMouseLeave(index)}
                 >
-                  <Link className="nav-link" href={item.href}>
+                  <Link className="nav-link" href={item.href} target={item?.name ==="Disputes" ? "_blank" : '_self'}>
                     <div className="d-flex align-items-center">
                       <span className="nav-link-icon">
                         <img

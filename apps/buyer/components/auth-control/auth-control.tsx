@@ -1,61 +1,63 @@
 'use client';
 
+import { clearUserData } from 'apps/buyer/utils/functions';
 import { Auth } from 'aws-amplify';
+import Cookies from 'js-cookie';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 function AuthControl() {
-  const [loggedIn,setLoggedIn] = useState(false)
-  const [currentUser, setCurrentUser] = useState<any>()
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [currentUser, setCurrentUser] = useState<any>();
   const username = currentUser?.email.split('@')[0];
-
+  const pathname = usePathname();
 
   useEffect(() => {
     // getCurrentUser()
-    checkAuth()
-  }, [])
+    checkAuth();
+  }, []);
 
   async function checkAuth() {
     try {
-      const token = window.localStorage.getItem("accessToken")
-      if(token)
-      setLoggedIn(true)
+      const token = window.localStorage.getItem('accessToken');
+      if (token) setLoggedIn(true);
 
       // else{
       //   window.location.href = "/login"
       // }
     } catch (error) {
-      console.log(error)
+      console.log(error);
     }
   }
-
 
   const getCurrentUser = async () => {
     try {
-      const user = await Auth.currentAuthenticatedUser()
+      const user = await Auth.currentAuthenticatedUser();
       if (user?.attributes?.sub) {
-        setCurrentUser(user?.attributes)
+        setCurrentUser(user?.attributes);
       }
     } catch (error) {
-      console.log(error)
+      console.log(error);
     }
-  }
+  };
 
   const handleLogout = async () => {
+    clearUserData()
+    Cookies.remove('accessToken')
     localStorage.clear();
     // await Auth.signOut();
-    window.location.href = "/login";
-  }
-  
+    window.location.href = '/login';
+  };
 
   return (
-    <div className='btn-hover-box auth_button'>
-      {
-        loggedIn ? <>
-         <Link className="btn btn-outline-dark me-2" href="/app/dashboard">
+    <div className="btn-hover-box auth_button d-flex justify-content-end">
+      {loggedIn ? (
+        <>
+          <Link className="btn btn-outline-dark me-2" href="/app/dashboard">
             Dashboard
           </Link>
-          <button className='btn btn-dark' onClick={handleLogout}>
+          <button className="btn btn-dark" onClick={handleLogout}>
             {/* Hi, {currentUser?.name ? currentUser?.name : username } */}
             Logout
           </button>
@@ -75,16 +77,21 @@ function AuthControl() {
               </a>
             </div>
           </div> */}
-        </> :
-        <>
-          <Link className="btn btn-dark me-3" href="/login">
-            Sign In
-          </Link>
-          <Link className="btn btn-outline-dark" href="/user-selection">
-            Sign Up
-          </Link>
         </>
-      }
+      ) : (
+        <>
+          {/* {!pathname.includes('/onboarding') && ( */}
+            <>
+              <Link className="btn btn-dark me-3" href="/login">
+                Sign In
+              </Link>
+              <Link className="btn btn-outline-dark" href="/user-selection">
+                Sign Up
+              </Link>
+            </>
+          {/* )} */}
+        </>
+      )}
     </div>
   );
 }

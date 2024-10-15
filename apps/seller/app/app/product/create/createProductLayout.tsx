@@ -1,8 +1,8 @@
 /* eslint-disable*/
 'use client';
-import { API, Storage } from 'aws-amplify';
-import { useParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { Storage } from 'aws-amplify';
+import { useParams, useRouter } from 'next/navigation';
+import { KeyboardEventHandler, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import AddFarm from '../../../../components/modal/add-farm';
 import {
@@ -21,6 +21,7 @@ import {
   UPDATE_PRODCUT,
 } from '../../../../graphql/mutation/product';
 import { Spinner } from '@wtx/shared/ui';
+import CreatableSelect from 'react-select/creatable';
 
 interface Category {
   name: string;
@@ -39,8 +40,24 @@ interface farm {
   farmName: string;
   id: string;
 }
+
+const components = {
+  DropdownIndicator: null,
+};
+
+interface Option {
+  readonly label: string;
+  readonly value: string;
+}
+
+const createOption = (label: string) => ({
+  label,
+  value: label,
+});
+
 const CreateProductLayout = () => {
   const { id } = useParams();
+  const router = useRouter();
   const [createProduct] = useMutation(CREATE_PRODUCT);
   const fileref = useRef<any>(null);
   const VideoRef = useRef<any>(null);
@@ -185,7 +202,6 @@ const CreateProductLayout = () => {
     },
   ]);
 
-  const [keywords, setKeywords] = useState('');
   // country and state logic
   useEffect(() => {
     // Get list of countries and states logic start here
@@ -205,6 +221,7 @@ const CreateProductLayout = () => {
       .catch((error) => console.log('error', error));
     // Get list of countries and states logic end here
   }, []);
+
   // Get list of cities based on country and state
   const fetchCity = (country: string, state: string) => {
     const mappingOfCountryCode = countriesAndStates.find(
@@ -372,6 +389,36 @@ const CreateProductLayout = () => {
       }
     }
   };
+  
+  const [keywords, setKeywords] = useState<readonly Option[]>([]);
+  const [inputValue, setInputValue] = useState('');
+
+  //  create a string keyword object to send in payload
+  const createKeywordObject = (array: any) => {
+    return array.map((item: any) => item.label);
+  };
+
+  const handleUpdateKeyboard = (array: string[]) => {
+    // split strings and map to objects
+    const keywordArray = array.map((item) => ({
+      label: item,
+      value: item,
+    }));
+
+    // Update the keywords
+    setKeywords(keywordArray);
+  };
+
+  const handleKeyDown: KeyboardEventHandler = (event) => {
+    if (!inputValue) return;
+    switch (event.key) {
+      case 'Enter':
+      case 'Tab':
+        setKeywords((prev) => [...prev, createOption(inputValue.trim())]);
+        setInputValue('');
+        event.preventDefault();
+    }
+  };
 
   const onSubmit = async (e: any) => {
     // setLoading(true);
@@ -384,7 +431,7 @@ const CreateProductLayout = () => {
       (attr) => attr.label === 'customAttributes'
     );
     const productValue = attributes.find((attr) => attr.label === 'value');
-    const keywordsData = keywords;
+    const keywordsData = createKeywordObject(keywords);
     let manufacturerDateError = '';
     let expiryDateError = '';
     let productKeywordsError = '';
@@ -407,13 +454,13 @@ const CreateProductLayout = () => {
     if (!expiryDate || !expiryDate.value.trim()) {
       expiryDateError = 'Expiry Date is required';
     }
-    if (
-      !keywordsData ||
-      (typeof keywordsData === 'string' && !keywordsData.trim())
-    ) {
+    if (!keywordsData || keywordsData.length === 0) {
       productKeywordsError = 'Product Keywords are required';
     }
-    if (!keywordsData || !/^[a-zA-Z0-9,\s]*$/.test(keywordsData)) {
+    if (
+      !keywordsData ||
+      !keywordsData.every((kw: any) => /^[a-zA-Z0-9,\s]*$/.test(kw))
+    ) {
       productKeywordsError =
         'Product Keywords can only contain text or numbers.';
     }
@@ -483,7 +530,7 @@ const CreateProductLayout = () => {
         },
         keySpecification: {
           ...newData,
-          keywords: keywords,
+          keywords: keywordsData,
         },
       };
       if (id) {
@@ -503,7 +550,7 @@ const CreateProductLayout = () => {
         });
       }
       setTimeout(() => {
-        window.location.href = '/app/product';
+        router.push('/app/product');
       }, 2000);
       toast.success(`Product ${id ? 'Updated' : 'Created'} successfully.`);
       setSubmit(false);
@@ -537,6 +584,7 @@ const CreateProductLayout = () => {
       sellerId: currentSellerId,
       productId: id,
     },
+    fetchPolicy: 'network-only',
     skip: !currentSellerId || !id,
   });
 
@@ -649,7 +697,7 @@ const CreateProductLayout = () => {
         return attribute;
       });
       setAttributes(updatedAttributes);
-      setKeywords(res.keywords);
+      handleUpdateKeyboard(res.keywords);
       showSpinner(false);
     } catch (error) {
       console.log(error);
@@ -1158,10 +1206,7 @@ const CreateProductLayout = () => {
                                     }
                                   }}
                                   onKeyDown={(event) => {
-                                    if (
-                                      event.key == '.' ||
-                                      event.key === '-'
-                                    ) {
+                                    if (event.key == '.' || event.key === '-') {
                                       event.preventDefault();
                                     }
                                   }}
@@ -1188,7 +1233,7 @@ const CreateProductLayout = () => {
                                   type="number"
                                   name="minQuantity"
                                   value={formData?.minQuantity}
-                                  min="0"
+                                  min="1"
                                   onChange={(e) => {
                                     const inputValue = e.target.value;
                                     // Check if the input is not negative
@@ -1422,7 +1467,7 @@ const CreateProductLayout = () => {
                                         type="number"
                                         name="minDuration"
                                         value={formData?.minDuration}
-                                        min="0"
+                                        min="1"
                                         onChange={(e) => {
                                           const inputValue = e.target.value;
                                           // Check if the input is not negative
@@ -1446,7 +1491,7 @@ const CreateProductLayout = () => {
                                         type="number"
                                         name="maxDuration"
                                         maxLength={2}
-                                        min="0"
+                                        min="1"
                                         onChange={(e) => {
                                           const inputValue = e.target.value;
                                           // Check if the input is not negative
@@ -1706,11 +1751,20 @@ const CreateProductLayout = () => {
                                 Product Keywords{' '}
                                 <span className="text-danger">*</span>
                               </label>
-                              <input
-                                type="text"
-                                onChange={(e) => setKeywords(e.target.value)}
-                                className="form-control"
+                              <CreatableSelect
+                                components={components}
+                                inputValue={inputValue}
+                                isClearable
+                                isMulti
+                                menuIsOpen={false}
+                                onChange={(newValue) => setKeywords(newValue)}
+                                onInputChange={(newValue) =>
+                                  setInputValue(newValue)
+                                }
+                                onKeyDown={handleKeyDown}
+                                placeholder="Type keyword and press enter"
                                 value={keywords}
+                                className="product_keyword"
                               />
                               {error.productKeywords && (
                                 <p className="text-danger">
@@ -1758,6 +1812,7 @@ const CreateProductLayout = () => {
           cities={cities}
           countriesAndStates={countriesAndStates}
           setCities={setCities}
+          fetchCity={fetchCity}
         />
       )}
     </>

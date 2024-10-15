@@ -6,6 +6,9 @@ import 'react-datepicker/dist/react-datepicker.css';
 import dropdown from '../../../../../assets/dropdown.png';
 import trash from '../../../../../assets/trash.png';
 import { useFormik } from 'formik';
+import * as Yup from 'yup';
+import { useDispatch } from 'react-redux';
+import { SET_BUYER_SHIPMENT_DATA } from 'apps/buyer/app/(store)/constant';
 interface Dimension {
   length: string;
   width: string;
@@ -23,6 +26,16 @@ interface Package {
   weight: Weight;
   numberOfBoxes: string;
 }
+const validationSchema = Yup.object().shape({
+  addressLine1: Yup.string().required('Address 1 is required'),
+  city: Yup.string().required('City is required'),
+  country: Yup.string().required('Country is required'),
+  state: Yup.string().required('State is required'),
+  zipCode: Yup.string().required('zipCode is required'),
+  phone: Yup.string().required('phone is required'),
+  pickupDate: Yup.string().required('Shipment Date is required'),
+});
+
 const ViewRaiseRFQ = () => {
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [cDeliveryountriesAndStates, setDeliveryCountriesAndStates] =
@@ -58,7 +71,7 @@ const ViewRaiseRFQ = () => {
     const updatedPackages = packages.filter((_, i) => i !== index);
     setPackages(updatedPackages);
   };
-
+  const dispatch = useDispatch();
   const handleDimensionChange = (
     index: number,
     key: keyof Dimension,
@@ -107,6 +120,17 @@ const ViewRaiseRFQ = () => {
 
     fetchData();
   }, []);
+  const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const selectedCountry = e.target.value;
+    const selectedCountryData = countriesAndStates.find(
+      (item: any) => item?.name === selectedCountry
+    );
+    setStates(selectedCountryData?.states || []);
+    setCities([]);
+    formik.setFieldValue('country', selectedCountry);
+    formik.setFieldValue('state', '');
+    formik.setFieldValue('city', '');
+  };
   useEffect(() => {
     const fetchData = async () => {
       const requestOptions = {
@@ -128,18 +152,6 @@ const ViewRaiseRFQ = () => {
 
     fetchData();
   }, []);
-
-  const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const selectedCountry = e.target.value;
-    const selectedCountryData = countriesAndStates.find(
-      (item: any) => item?.name === selectedCountry
-    );
-    setStates(selectedCountryData?.states || []);
-    setCities([]);
-    formik.setFieldValue('country', selectedCountry);
-    formik.setFieldValue('state', '');
-    formik.setFieldValue('city', '');
-  };
 
   const getCities = async (state: string, country: string) => {
     const raw = {
@@ -207,7 +219,9 @@ const ViewRaiseRFQ = () => {
   };
 
   const handleNavigate = () => {
-    router.push(`/app/carrier/${id}`);
+    window.location.href=`/app/carrier/${id}`
+    // GTI
+    // routerr.push(`/app/carrier/${id}`);
   };
 
   const formik = useFormik({
@@ -217,7 +231,7 @@ const ViewRaiseRFQ = () => {
       country: '',
       state: '',
       zipCode: '',
-      city:'',
+      city: '',
       phone: '',
       dimensions: '',
       deliveryAddress: {
@@ -231,7 +245,7 @@ const ViewRaiseRFQ = () => {
       },
       pickupDate: '',
     },
-
+    validationSchema: validationSchema,
     onSubmit: (values: any) => {
       for (const pkg of packages) {
         if (
@@ -271,14 +285,272 @@ const ViewRaiseRFQ = () => {
         deliveryAddress: values?.deliveryAddress,
         dimensions: newPackageDimensions,
       };
-      console.log('newbody', NewBody);
-      const data = JSON.stringify(NewBody);
-      window?.localStorage?.setItem('BuyerShipmentDetails', data);
+      dispatch({ type: SET_BUYER_SHIPMENT_DATA, payload: NewBody });
       setError('');
       handleNavigate();
       setloading(false);
     },
   });
+  useEffect(() => {
+    setTimeout(() => {
+      const autocomplete: any = new google.maps.places.Autocomplete(
+        document.getElementById('addressLine1') as HTMLInputElement
+      );
+      let state: any;
+      let country: any;
+      google.maps.event.addListener(autocomplete, 'place_changed', async () => {
+        const place = autocomplete.getPlace();
+        let address: any = place.address_components;
+        let newAdd: any = [];
+        let newAdd1: any = [];
+        let temp: any;
+        const requestOptions = {
+          method: 'GET',
+          redirect: 'follow' as RequestRedirect,
+        };
+
+        try {
+          const response = await fetch(
+            'https://countriesnow.space/api/v0.1/countries/states',
+            requestOptions
+          );
+          const result = await response.json();
+          temp = result?.data;
+        } catch (error) {
+          console.log('error', error);
+        }
+        for (const item of place.address_components) {
+          switch (item.types[0]) {
+            case 'floor': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'neighborhood': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'premise': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'room': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'route': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'street_number': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'subpremise': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+
+            case 'intersection': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'landmark': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_1': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_2': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_3': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_4': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_5': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+
+            case 'country': {
+              country = item?.long_name;
+              formik.setFieldValue('country', item.long_name);
+              formik.setFieldValue(
+                'addressLine1',
+                newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name
+              );
+              formik.setFieldValue('addressLine2', newAdd1.join(' '));
+              break;
+            }
+            case 'administrative_area_level_1': {
+              state = item?.long_name;
+              formik.setFieldValue('state', item.long_name);
+              break;
+            }
+            case 'locality': {
+              formik.setFieldValue('city', item.long_name);
+              break;
+            }
+            case 'postal_code': {
+              formik.setFieldValue('zipCode', item.long_name);
+              break;
+            }
+            default:
+              break;
+          }
+        }
+        let selectedCountryData: any = await temp.find(
+          (item: any) => item?.name === country
+        );
+
+        setStates(selectedCountryData?.states || []);
+        getCities(state, country);
+      });
+    }, 1000);
+  }, []);
+  useEffect(() => {
+    setTimeout(() => {
+      const autocomplete: any = new google.maps.places.Autocomplete(
+        document.getElementById('deliveryAddressline1') as HTMLInputElement
+      );
+      let state: any;
+      let country: any;
+      google.maps.event.addListener(autocomplete, 'place_changed', async () => {
+        const place = autocomplete.getPlace();
+        let address: any = place.address_components;
+        let newAdd: any = [];
+        let newAdd1: any = [];
+        let temp: any;
+        const requestOptions = {
+          method: 'GET',
+          redirect: 'follow' as RequestRedirect,
+        };
+
+        try {
+          const response = await fetch(
+            'https://countriesnow.space/api/v0.1/countries/states',
+            requestOptions
+          );
+          const result = await response.json();
+          temp = result?.data;
+        } catch (error) {
+          console.log('error', error);
+        }
+        for (const item of place.address_components) {
+          switch (item.types[0]) {
+            case 'floor': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'neighborhood': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'premise': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'room': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'route': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'street_number': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'subpremise': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+
+            case 'intersection': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'landmark': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_1': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_2': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_3': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_4': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_5': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+
+            case 'country': {
+              country = item?.long_name;
+              formik.setFieldValue('deliveryAddress.country', item.long_name);
+              formik.setFieldValue(
+                'deliveryAddress.addressLine1',
+                newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name
+              );
+              formik.setFieldValue(
+                'deliveryAddress.addressLine2',
+                newAdd1.join(' ')
+              );
+
+              break;
+            }
+            case 'administrative_area_level_1': {
+              state = item?.long_name;
+              formik.setFieldValue('deliveryAddress.state', item.long_name);
+              break;
+            }
+            case 'locality': {
+              formik.setFieldValue('deliveryAddress.city', item.long_name);
+              break;
+            }
+            case 'postal_code': {
+              formik.setFieldValue('deliveryAddress.zipCode', item.long_name);
+              break;
+            }
+            default:
+              break;
+          }
+        }
+        let selectedCountryData: any = await temp.find(
+          (item: any) => item?.name === country
+        );
+
+        setDeliverystates(selectedCountryData?.states || []);
+        DeliverygetCities(state, country);
+      });
+    }, 1000);
+  }, []);
   return (
     <div className="container">
       <form onSubmit={formik.handleSubmit}>
@@ -310,27 +582,30 @@ const ViewRaiseRFQ = () => {
               <div className="inputBox_alignment col-md-4 mb-md-0 mb-sm-4">
                 <input
                   type="text"
-                  id="inputProductName"
+                  id="addressLine1"
                   className="form-control"
                   placeholder="2 Street"
                   name="addressLine1"
                   value={formik.values.addressLine1}
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
-                  required
                 />
+                {formik.touched.addressLine1 &&
+                typeof formik.errors.addressLine1 === 'string' ? (
+                  <div className="text-danger">
+                    {formik.errors.addressLine1}
+                  </div>
+                ) : null}
               </div>
               <div className="col-md-4">
                 <input
                   type="text"
-                  id="inputProductName"
+                  id="addressLine2"
                   className="form-control"
                   placeholder="Nevada Store"
                   name="addressLine2"
                   value={formik.values.addressLine2}
                   onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                  required
                 />
               </div>
             </div>
@@ -346,7 +621,6 @@ const ViewRaiseRFQ = () => {
                       handleCountryChange(e);
                     }}
                     value={formik.values.country}
-                    required
                   >
                     <option value="">Select</option>
                     {countriesAndStates?.map((item: any, index: number) => (
@@ -361,6 +635,11 @@ const ViewRaiseRFQ = () => {
                     alt="dropdown"
                   />
                 </div>
+
+                {formik.touched.country &&
+                typeof formik.errors.country === 'string' ? (
+                  <div className="text-danger">{formik.errors.country}</div>
+                ) : null}
               </div>
               <div className="col-md-4">
                 <div className="custom-select-dropdown">
@@ -373,7 +652,6 @@ const ViewRaiseRFQ = () => {
                       formik.setFieldValue('city', '');
                     }}
                     value={formik.values.state}
-                    required
                   >
                     <option value="">Select</option>
                     {states?.map((item: any, index: number) => (
@@ -388,6 +666,11 @@ const ViewRaiseRFQ = () => {
                     alt="dropdown"
                   />
                 </div>
+
+                {formik.touched.state &&
+                typeof formik.errors.state === 'string' ? (
+                  <div className="text-danger">{formik.errors.state}</div>
+                ) : null}
               </div>
             </div>
             <div className="row my-4 mx-2 align-items-center">
@@ -397,9 +680,8 @@ const ViewRaiseRFQ = () => {
                   <select
                     className="form-control"
                     name="city"
-                    onChange={formik.handleChange}
                     value={formik.values.city}
-                    required
+                    onChange={formik.handleChange}
                   >
                     <option value="">Select</option>
                     {cities?.map((item: any, index: number) => (
@@ -414,6 +696,11 @@ const ViewRaiseRFQ = () => {
                     alt="dropdown"
                   />
                 </div>
+
+                {formik.touched.city &&
+                typeof formik.errors.city === 'string' ? (
+                  <div className="text-danger">{formik.errors.city}</div>
+                ) : null}
               </div>
 
               <div className="col-md-4">
@@ -426,8 +713,11 @@ const ViewRaiseRFQ = () => {
                   name="zipCode"
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
-                  required
                 />
+                {formik.touched.zipCode &&
+                typeof formik.errors.zipCode === 'string' ? (
+                  <div className="text-danger">{formik.errors.zipCode}</div>
+                ) : null}
               </div>
             </div>
             <div className="row my-4 mx-2 align-items-center">
@@ -443,8 +733,11 @@ const ViewRaiseRFQ = () => {
                   name="phone"
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
-                  required
                 />
+                {formik.touched.phone &&
+                typeof formik.errors.phone === 'string' ? (
+                  <div className="text-danger">{formik.errors.phone}</div>
+                ) : null}
               </div>
             </div>
           </div>
@@ -631,7 +924,7 @@ const ViewRaiseRFQ = () => {
             <div className="inputBox_alignment col-md-4 mb-md-0 mb-sm-4">
               <input
                 type="text"
-                id="inputProductName"
+                id="deliveryAddressline1"
                 className="form-control"
                 placeholder="2 Street"
                 name={`deliveryAddress.addressLine1`}
@@ -651,7 +944,7 @@ const ViewRaiseRFQ = () => {
                 value={formik.values.deliveryAddress.addressLine2}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
-                required
+                // required
               />
             </div>
           </div>

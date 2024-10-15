@@ -6,18 +6,25 @@ import { Formik } from 'formik';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
+import Cookies from 'js-cookie';
 
 // Static imports
 import OtpPage from '../../../components/modal/otp';
-import { LOGIN_USER, SEND_OTP } from '../../../graphql/mutation/auth';
+import { LOGIN_USER, SEND_OTP, SOCIAL_SIGNIN_USER } from '../../../graphql/mutation/auth';
 import validationSchema from '../../../validations/loginValidation';
-import { auth, provider, appleProvider} from '../../../firebase';
+import { auth, provider, appleProvider } from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
 import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
+import FcmTokenComp from 'apps/ppd/components/firebaseForeground/firebaseForeground';
+import { clearUserData } from 'apps/ppd/utils';
 
 export default function RegisterControl() {
   const router = useRouter();
+  const [fcmCalled, setFCMCalled] = useState(false);
   const [sendOtp] = useMutation(SEND_OTP, {
+    errorPolicy: 'all',
+  });
+  const [socialLogin] = useMutation(SOCIAL_SIGNIN_USER, {
     errorPolicy: 'all',
   });
   const [loginUser] = useMutation(LOGIN_USER, {
@@ -33,41 +40,53 @@ export default function RegisterControl() {
     email: '',
     password: '',
   });
-  const [accessToken, setAccessToken] = useState("")
-  const {data} = useQuery(VERIFY_SOCIAL_LOGIN, {
+  const [accessToken, setAccessToken] = useState('');
+  const { data } = useQuery(VERIFY_SOCIAL_LOGIN, {
     variables: {
-      token: accessToken
+      token: accessToken,
     },
     errorPolicy: 'all',
   });
 
-  const verifySignInWithSocials = async() => {
-    try{
-      if (!data?.verifySocialLogin?.success){
-          toast.error(data?.verifySocialLogin?.message);
+  const verifySignInWithSocials = async (body:any) => {
+    try {
+      const { data } = await socialLogin({
+        variables: {
+          input: {token : body},
+        },
+      });
+      if (!data?.socialLogin?.success) {
+        toast.error(data?.socialLogin?.message);
+        clearUserData()
+      } else {
+        setFCMCalled(true);
+        toast.success('Logged in Successfully');
+        localStorage.setItem('userId', data?.socialLogin?.userId);
+        localStorage.setItem('accessToken', data?.socialLogin?.accessToken);
+        Cookies.set('accessToken', data?.socialLogin?.accessToken, {
+          expires: 1,
+          secure: true,
+        });
+        localStorage.setItem('idToken', data?.socialLogin?.idToken);
+        localStorage.setItem(
+          'refreshToken',
+          data?.socialLogin?.refreshToken
+        );
+        if (data?.socialLogin?.onboardedStatus === false)
+          window.location.href ='/onboarding';
+        else router.push('/app/dashboard');
       }
-        else {
-          toast.success("Logged in Successfully");
-          localStorage.setItem("accessToken", accessToken )
-          localStorage.setItem("idToken", accessToken)
-          localStorage.setItem("refreshToken", accessToken)
-          if(data?.verifySocialLogin?.onboardedStatus === "false")
-            window.location.href = '/onboarding';
-          else
-            window.location.href = '/app/dashboard';
-        }
-      setAccessToken("")
-    }catch(err){
-      console.log("err", err);
-  
+      setAccessToken('');
+    } catch (err) {
+      console.log('err', err);
     }
-  }
-  
-  useEffect(() => {
-    if(data?.verifySocialLogin?.success && accessToken.length){
-      verifySignInWithSocials()
-    }
-  }, [data])
+  };
+
+  // useEffect(() => {
+  //   if (data?.verifySocialLogin?.success && accessToken.length) {
+  //     verifySignInWithSocials();
+  //   }
+  // }, [data]);
 
   const validateAuth = () => {
     const loggedIn = localStorage.getItem('accessToken');
@@ -123,18 +142,23 @@ export default function RegisterControl() {
         },
       });
       if (data?.ppdSignin?.success) {
+        setFCMCalled(true);
         toast.success('Logged in Successfully');
+        Cookies.set('accessToken', data?.ppdSignin?.accessToken, { expires: 1, secure: true });
         localStorage.setItem('userId', data?.ppdSignin?.userId);
         localStorage.setItem('accessToken', data?.ppdSignin?.accessToken);
         localStorage.setItem('idToken', data?.ppdSignin?.idToken);
         localStorage.setItem('refreshToken', data?.ppdSignin?.refreshToken);
-        if (data?.ppdSignin?.onboardedStatus)
-          window.location.href = '/app/dashboard';
-        else window.location.href = '/onboarding';
+        if (data?.ppdSignin?.onboardedStatus) {
+          window.location.href ='/app/dashboard';
+        } else {          
+          window.location.href = '/onboarding';}
         setLoading(false);
       } else {
-        if (data?.ppdSignin?.message === 'User is not confirmed.') {
-          showOtpModal(values);
+        if (data?.ppdSignin?.isEmailVerified === false) {
+          setShowVerification(true);
+          setInitialValues({email:email,password:''})
+          // showOtpModal(values);
         } else toast.error(data?.ppdSignin?.message);
         setLoading(false);
       }
@@ -151,6 +175,7 @@ export default function RegisterControl() {
         className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"
         style={{ margin: '40px 20px' }}
       >
+        {fcmCalled && <FcmTokenComp />}
         {!showVerification ? (
           <div className="col-lg-11 mx-auto bac">
             <div className="d-flex justify-content-center mb-4 mt-6">
@@ -262,17 +287,17 @@ export default function RegisterControl() {
                     <button
                       // disabled={loading}
                       onClick={(e) => {
-                        try{
+                        try {
                           e.preventDefault();
-                          signInWithPopup(auth, provider).then((data:any) =>{
-                            setAccessToken(data.user.accessToken)
-                            // console.log("data from firebase", data);
-                            // verifySignInWithSocials(data);
-
-                          }).catch(err => console.log("err", err))
-                        }
-                        catch(err){
-                          console.log("err", err);
+                          signInWithPopup(auth, provider)
+                            .then((data: any) => {
+                              setAccessToken(data.user.accessToken);
+                              // console.log("data from firebase", data);
+                              verifySignInWithSocials(data.user.accessToken);
+                            })
+                            .catch((err) => console.log('err', err));
+                        } catch (err) {
+                          console.log('err', err);
                         }
                       }}
                       className="btn-custom1 mb-2 mt-4"
@@ -287,16 +312,19 @@ export default function RegisterControl() {
                     <button
                       // disabled={loading}
                       onClick={(e) => {
-                        try{
+                        try {
                           e.preventDefault();
-                          signInWithPopup(auth, appleProvider).then((data:any) =>{
-                            setAccessToken(data.user.accessToken)
-                          }).catch(error => {
-                            console.log(error.message);
-                          });
-                        }
-                        catch(err){
-                          console.log("err", err);
+                          signInWithPopup(auth, appleProvider)
+                            .then((data: any) => {
+                              setAccessToken(data.user.accessToken);
+                              verifySignInWithSocials(data.user.accessToken);
+                              
+                            })
+                            .catch((error) => {
+                              console.log(error.message);
+                            });
+                        } catch (err) {
+                          console.log('err', err);
                         }
                       }}
                       className="btn-custom1 mb-2 mt-4"

@@ -54,16 +54,16 @@ export const ProductCard1 = (props: any) => {
               )}
 
               <p className="mb-0 font-size-14">
-                Min. Order : {item?.minQuantity || 'N/A'}{' '}
+                Min. Order : {item?.minQuantity || '0'}{' '}
               </p>
               {category && (
                 <p className="mb-0 font-size-14">
                   Popularity Score: {item?.rating || 0}
                 </p>
               )}
-              {category && (
+              {/* {category && (
                 <p className="mb-0 font-size-14">14 days in top 3</p>
-              )}
+              )} */}
             </div>
           </div>
         </div>

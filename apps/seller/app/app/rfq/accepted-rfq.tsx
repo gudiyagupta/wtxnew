@@ -1,29 +1,162 @@
 'use client';
 import React, { useState, useEffect } from 'react';
+import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
-import RFQCard from '../../../components/cards/rfq-card';
-import { GET_ACCEPTED_RFQ_LIST } from '../../../graphql/queries/rfq';
-import { useQuery } from '@apollo/client';
+import { usePlaidLink } from 'react-plaid-link';
 import { Spinner } from '@wtx/shared/ui';
 import toast from 'react-hot-toast';
+// api
+import { GET_ACCEPTED_RFQ_LIST, RFQ_BY_QUOTE_ID } from '../../../graphql/queries/rfq';
+import { MAKE_PAYMENT, STORE_PLAID_CREDS } from 'apps/seller/graphql/mutation/plaid';
+import { FETCH_PLAID_DETAILS, GET_LINK_TOKEN } from 'apps/seller/graphql/queries/plaid';
+import { ADD_ORDER_FOR_TRACKER } from 'apps/seller/graphql/mutation/rfq';
+// components
 import { formatDate } from 'apps/seller/utils/functions';
+import RFQCard from '../../../components/cards/rfq-card';
+// modals
+import IntegrityTracker from 'apps/seller/components/integrityTracker/tracker';
+import AddIntegrityTracker from 'apps/seller/components/integrityTracker/trackerAddDetail';
+import ConfirmTracker from 'apps/seller/components/integrityTracker/confirmTracker';
+import DetailsModal from 'apps/seller/components/modal/DetailsModal';
+import SelectBankModal from 'apps/seller/components/modal/SelectBankModal';
 
 const AcceptedRfq = (props: any) => {
   const router = useRouter();
-  const [spinner, showSpinner] = useState<boolean>(true);
-  const [newArray, setNewArray] = useState<any[]>([]);
   const { Acceptedfilter, currentSeller, acceptedsearchParam } = props;
 
+  const [spinner, showSpinner] = useState<boolean>(true);
+  const [newArray, setNewArray] = useState<any[]>([]);
+  const [openTrackerModal, setOpenTrackerModal] = useState<boolean>(false);
+  const [openAddTracker, setOpenAddTracker] = useState<boolean>(false);
+  const [openConfirmTracker, setOpenConfirmTracker] = useState<boolean>(false);
+  const [openViewDetailsModal, setOpenViewDetailsModal] = useState(false);
+  const [productInfo, setProductInfo] = useState({});
+  const [rfqDetails, setRfqDetails] = useState<any>({});
+
+  // plaid states
+  const [openBankListModal, setOpenBankListModal] = useState<boolean>(false);
+  const [bankList, setBankList] = useState([]);
+  const [fetchToken, setFetchToken] = useState('');
+  const [existingModal, setExistingModal] = useState(false);
+  const [selectedBank, setSelectedBank] = useState<any>(null);
+  const [transferLoader, setTranferLoader] = useState(false);
+  let toastId: any;
+
   // api to get accepted RFQ list
-  const { data, loading } = useQuery(GET_ACCEPTED_RFQ_LIST, {
+  const { data, loading, refetch: refetchAcceptedList } = useQuery(GET_ACCEPTED_RFQ_LIST, {
     variables: {
       filter: Acceptedfilter,
       sellerId: currentSeller,
     },
+    fetchPolicy: 'network-only',
   });
 
   // data from api
   const acceptedRFQListData = data?.getAcceptedRFQList?.data;
+
+  // get product data by quote once clicked on place tracker button
+  const [
+    getProductData,
+    {
+      data: productData,
+      loading: productDataLoading,
+      refetch: refetchGetProductData,
+    },
+  ] = useLazyQuery(RFQ_BY_QUOTE_ID);
+
+  // api - tracker payment
+  const [makeTransfer] = useMutation(MAKE_PAYMENT, {
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  // api - add tracker data for tracker
+  const [addOrderForTracker] = useMutation(ADD_ORDER_FOR_TRACKER)
+
+  // store plaid creds
+  const [storePlaidCreds] = useMutation(STORE_PLAID_CREDS, {
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  // fetch plaid details
+  const {
+    loading: bankLoader,
+    data: bankListData,
+    refetch: refetchBankList,
+  } = useQuery(FETCH_PLAID_DETAILS, {
+    variables: {
+      userType: 'SELLER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+    fetchPolicy: 'network-only',
+  });
+
+  // get link token
+  const {
+    loading: linkTokenLoader,
+    data: linkTokenData,
+    refetch,
+  } = useQuery(GET_LINK_TOKEN, {
+    variables: {
+      userType: 'SELLER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  // state to manage payment input
+  const [paymentInputData, setPaymentInputData] = useState({
+    accountId: '',
+    amount: '',
+    receipientName: 'WTX',
+    receipientEmail: 'vani@yopmail.com',
+    receipientType: 'ADMIN',
+    quoteId: '',
+    orderId: '',
+    paymentType: 'TRACKER',
+  });
+
+  // Plaid logic starts here
+  const config = {
+    token: fetchToken,
+    onSuccess: async (public_token: any, metadata: any) => {
+      setFetchToken('');
+      refetch();
+      try {
+        const { data } = await storePlaidCreds({
+          variables: {
+            publicToken: metadata?.public_token,
+            userType: 'SELLER',
+          },
+        });
+        if (data?.storePlaidCredentials?.success) {
+          toast.success('Bank account added successfully!');
+          refetchBankList();
+          setOpenBankListModal(true);
+        } else {
+          toast.error(data?.storePlaidCredentials?.message);
+        }
+      } catch (err: any) {
+        console.log(err.message);
+      }
+    },
+    onExit: (error: any, metadata: any) => {
+      existingModal && setOpenBankListModal(true);
+    },
+  };
+
+  // plaid config
+  const { open: openPlaid, ready } = usePlaidLink(config);
+
+  // set token data
+  useEffect(() => {
+    if (linkTokenData?.getLinkToken?.token)
+      setFetchToken(linkTokenData?.getLinkToken?.token);
+  }, [linkTokenData]);
+
+  // set bank list data
+  useEffect(() => {
+    if (bankListData?.fetchPlaidDetail?.accounts)
+      setBankList(bankListData?.fetchPlaidDetail?.accounts);
+  }, [bankListData]);
 
   // map updated list
   const getUpdatedList = (listData: any) => {
@@ -33,6 +166,8 @@ const AcceptedRfq = (props: any) => {
       image:
         item?.status === 'Invited'
           ? `${item.productImage}`
+          : item?.attachments[0]?.url
+          ? item?.attachments[0]?.url
           : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
       title_value: `${item.sellerPoId}`,
       btn_value: `${item.status}`,
@@ -41,11 +176,19 @@ const AcceptedRfq = (props: any) => {
       subtitle2_value: `${item.quantity} ${item.unit}`,
       subtitle3: 'Amount:',
       subtitle3_value: `${
-        item.productUnitPrice ? ` $${(item.productUnitPrice * item.quantity).toFixed(2)}` : ' N/A'
+        item.productUnitPrice
+          ? ` $${(item.productUnitPrice * item.quantity).toFixed(2)}`
+          : ' N/A'
       }`,
       buyerId: item?.buyerId,
       buyerName: item?.buyerName,
       buyerImage: item?.buyerData?.image,
+      trackerData: item?.trackerData,
+      orderStatus: item?.orderStatus,
+      integrityTrackerRequired: item?.integrityTracker === true ? true : false,
+      sellerPoId: item?.sellerPoId,
+      quoteId: item?.quoteId,
+      farmLocation: item?.farmLocation,
       items:
         item.status === 'Invited'
           ? [
@@ -64,7 +207,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'Send Quotation by: ',
                 value: `${
                   item?.expiryDate
-                    ? formatDate(item?.expiryDate,'MM/DD/YYYY')
+                    ? formatDate(item?.expiryDate, 'MM/DD/YYYY')
                     : 'N/A'
                 }`,
               },
@@ -92,7 +235,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'RFQ Posted On',
                 value: `${
                   item?.createdAt
-                    ? formatDate(item.createdAt,'MM/DD/YYYY')
+                    ? formatDate(item.createdAt, 'MM/DD/YYYY')
                     : 'N/A'
                 }`,
               },
@@ -100,7 +243,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'RFQ Accepted On',
                 value: `${
                   item?.updatedAt
-                    ? formatDate(item.updatedAt,'MM/DD/YYYY') 
+                    ? formatDate(item.updatedAt, 'MM/DD/YYYY')
                     : 'N/A'
                 }`,
               },
@@ -110,7 +253,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'RFQ Posted On',
                 value: `${
                   item?.createdAt
-                    ? formatDate(item.createdAt,'MM/DD/YYYY')
+                    ? formatDate(item.createdAt, 'MM/DD/YYYY')
                     : 'N/A'
                 }`,
               },
@@ -118,7 +261,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'RFQ Accepted On',
                 value: `${
                   item?.updatedAt
-                    ? formatDate(item.updatedAt,'MM/DD/YYYY') 
+                    ? formatDate(item.updatedAt, 'MM/DD/YYYY')
                     : 'N/A'
                 }`,
               },
@@ -149,7 +292,9 @@ const AcceptedRfq = (props: any) => {
               .includes(searchTerm);
 
             // based on seller po id
-            const matchesRFQID = item.sellerPoId?.toLowerCase().includes(searchTerm);
+            const matchesRFQID = item.sellerPoId
+              ?.toLowerCase()
+              .includes(searchTerm);
             return matchesName || matchesRFQID;
           });
 
@@ -165,6 +310,160 @@ const AcceptedRfq = (props: any) => {
       showSpinner(false);
     }
   };
+
+  // function to handle plaid payment
+  const handlePlaidPayment = async () => {
+    toastId = toast.loading('Payment in progress...');
+    setTranferLoader(true);
+    try {
+      const { data } = await makeTransfer({
+        variables: {
+          input: paymentInputData,
+          userType: 'SELLER',
+        },
+      });
+      if (data?.makeTransfer?.success) {
+        toast.success(data?.makeTransfer?.message);
+        // refetch accepted list
+        refetchAcceptedList();
+        
+      } else {
+        toast.error(data?.makeTransfer?.message);
+      }
+      toast.dismiss(toastId);
+      setTranferLoader(false);
+    } catch (err: any) {
+      console.log(err?.message);
+      toast.dismiss(toastId);
+      setTranferLoader(false);
+    }
+  };
+
+  // handle add Order For Tracker
+  const handleAddOrderForTracker = async (values: any) => {
+    setPaymentInputData({
+      ...paymentInputData,
+      amount: parseFloat(values?.trackerCost).toFixed(2),
+    });
+    
+    // api call - add tracker details in order
+    const { data } = await addOrderForTracker({
+      variables: {
+        poId: rfqDetails?.sellerPoId,
+        input: {
+          pallets: parseFloat(values?.noOfPallets),
+          boxesPerPallet: parseFloat(values?.BoxesPerPallet),
+          trackerPerPallet: parseFloat(values?.TrackerPerPallet),
+          trackerRequired: parseFloat(values?.TrackersRequired),
+          trackerCost: parseFloat(values?.trackerCost),
+        },
+      },
+    });
+
+    // also update payment state
+    if (data?.addOrderForTracker?.success) {
+      toast.success(data?.addOrderForTracker?.message);
+
+      // call api - to refetch product data
+    if (rfqDetails?.id && rfqDetails?.btn_value) {
+    
+      refetchGetProductData({
+        rfqId: rfqDetails?.id,
+          status: rfqDetails?.btn_value === 'Open' ? 'OPEN' : 'INVITE',
+      })
+
+    }
+      // call accepted api again
+      refetchAcceptedList();
+
+      // close add modal
+      setOpenAddTracker(false);
+
+      // on success open continue to pay modal
+      setOpenConfirmTracker(true);
+
+    }
+  };
+
+  // function to check if seller has already added data when tracker is false
+  const handleAddIntegrity = () =>{
+    if(rfqDetails){
+      // check if seller has added tracker data
+      if(rfqDetails?.trackerData){
+        // open continue to pay modal
+        setOpenConfirmTracker(true)
+        setPaymentInputData({
+          ...paymentInputData,
+          amount: parseFloat(rfqDetails?.trackerData?.trackerCost).toFixed(2),
+          quoteId: rfqDetails?.quoteId,
+          orderId: rfqDetails?.sellerPoId
+        });
+      }else{
+        // open add tracker modal
+        setOpenAddTracker(true)
+      }
+    }
+  }
+
+  // function to handle place tracker order button
+  const handlePlaceTrackOrder = async (item: any) => {
+    setRfqDetails(item);
+
+    // call api - to get product data
+    if (item?.id && item?.btn_value) {
+      await getProductData({
+        variables: {
+          rfqId: item?.id,
+          status: item?.btn_value === 'Open' ? 'OPEN' : 'INVITE',
+        },
+      });
+    }
+
+    // if tracker is placed, show tracker details modal
+    if (
+      item?.trackerData &&
+      (item?.trackerData?.isPayed === true ||
+        item?.trackerData?.trackerOrderStatus === 'Payment_Initiated')
+    ) {
+      setOpenViewDetailsModal(true);
+      return;
+    }
+
+    setPaymentInputData({
+      ...paymentInputData,
+      amount: parseFloat(item?.trackerData?.trackerCost).toFixed(2),
+      quoteId: item?.quoteId,
+      orderId: item?.sellerPoId,
+    });
+
+    // if tracker not required from buyer
+    if (item?.integrityTrackerRequired === false) {
+      // open ask add tracker modal
+      setOpenTrackerModal(true);
+    }
+    // integrityTrackerRequired-true -> required from buyer
+    else {
+      setOpenConfirmTracker(true);
+    }
+  };
+
+  // set productInfo & update amount in payment input data
+  useEffect(() => {
+    if (productData) {
+      // Set product data once data is fetched
+      setProductInfo(productData?.getProductByQuoteID?.data);
+    }
+  }, [productData]);
+
+  // update account id in payment input data
+  useEffect(() => {
+    if (selectedBank) {
+      setPaymentInputData({
+        ...paymentInputData,
+        accountId: selectedBank?.account_id,
+      });
+    }
+  }, [selectedBank]);
 
   // update array of list on change of filter or search
   useEffect(() => {
@@ -189,8 +488,12 @@ const AcceptedRfq = (props: any) => {
                   key={item}
                   status="seller-ongoing-rfq"
                   index={index}
-                  onSendQuote={() =>
-                    router.push(`/app/accepted-rfq-view-quote/${item.id}`)
+                  handlePlaceTrackOrder={() => handlePlaceTrackOrder(item)}
+                  onSendQuote={
+                    () =>
+                      (window.location.href = `/app/accepted-rfq-view-quote/${item.id}`)
+                    // GTI
+                    // routerr.push(`/app/accepted-rfq-view-quote/${item.id}`)
                   }
                   onSendMessage={() => {
                     if (item?.buyerId) {
@@ -219,6 +522,70 @@ const AcceptedRfq = (props: any) => {
             </div>
           )}
         </Spinner>
+
+        {/* confirmation modal to add tracker or not */}
+        {openTrackerModal && (
+          <IntegrityTracker
+            onClose={() => setOpenTrackerModal(false)}
+            handleAddIntegrity={handleAddIntegrity}
+          />
+        )}
+
+        {/* modal to add tracker details */}
+        {openAddTracker && (
+          <AddIntegrityTracker
+            onClose={() => setOpenAddTracker(false)}
+            setOpenTracker={setOpenConfirmTracker}
+            productInfo={productInfo}
+            handleAddOrderForTracker={handleAddOrderForTracker}
+          />
+        )}
+
+        {/* modal to confirm & pay for tracker */}
+        {openConfirmTracker && (
+          <ConfirmTracker
+            onClose={() => setOpenConfirmTracker(false)}
+            setOpenTracker={setOpenConfirmTracker}
+            productInfo={productInfo}
+            rfqDetails={rfqDetails}
+            handleConfirmPay={() => setOpenBankListModal(true)}
+          />
+        )}
+
+        {/* select bank */}
+        {openBankListModal && (
+          <SelectBankModal
+            title="Select Bank"
+            banks={bankList}
+            loading={bankLoader}
+            addBank={() => {
+              setOpenBankListModal(false);
+              setExistingModal(true);
+              ready && fetchToken.length && openPlaid();
+            }}
+            onClose={() => {
+              setOpenBankListModal(false);
+              setExistingModal(false);
+            }}
+            successHandler={() => {
+              refetchBankList();
+              setOpenBankListModal(false);
+            }}
+            selectedBank={selectedBank}
+            setSelectedBank={setSelectedBank}
+            handlePlaidPayment={handlePlaidPayment}
+          />
+        )}
+
+        {/* details of tracker order - shows when tracker is placed */}
+        {openViewDetailsModal && (
+          <DetailsModal
+            title="Tracker Order Details"
+            onClose={() => setOpenViewDetailsModal(false)}
+            OrderData={rfqDetails}
+          />
+        )}
+
       </div>
     </div>
   );

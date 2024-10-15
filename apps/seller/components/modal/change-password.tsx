@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 // Static imports
 import CloseIcon from '../../assets/Close.png';
 import { SELLER_CHANGE_PASSWORD } from '../../graphql/mutation/product';
+import changePasswordValidationSchema from 'apps/seller/validations/changePasswordValidation';
 
 const ForgotPassword = (props: any) => {
   const [show, setShow] = useState({
@@ -40,9 +41,9 @@ const ForgotPassword = (props: any) => {
         },
       });
       if (!data?.changePassword?.success)
-        toast.error('Current Password is incorrect');
+        toast.error(data?.changePassword?.message);
       else {
-        toast.success('Password Changed Successfully');
+        toast.success(data?.changePassword?.message);
         props.onClose();
       }
       setIsLoading(false);
@@ -94,6 +95,7 @@ const ForgotPassword = (props: any) => {
                 onSubmit={(values) => {
                   handleRaiseRequest(values);
                 }}
+                validationSchema={changePasswordValidationSchema}
               >
                 {({
                   values,

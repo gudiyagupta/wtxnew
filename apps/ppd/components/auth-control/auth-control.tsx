@@ -1,14 +1,22 @@
 'use client';
 
-import { Auth } from 'aws-amplify';
+import { useMutation } from '@apollo/client';
+import { LOGOUTFCMTOEKN } from 'apps/ppd/graphql/mutation/auth';
+import { clearUserData } from 'apps/ppd/utils';
+import Cookies from 'js-cookie';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 
 function AuthControl() {
+  const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
+
   const [loggedIn, setLoggedIn] = useState(false);
   const [currentUser, setCurrentUser] = useState<any>();
   const username = currentUser?.email.split('@')[0];
-
+  const router = useRouter();
+  const pathname = usePathname();
   useEffect(() => {
     checkAuth();
   }, []);
@@ -38,36 +46,35 @@ function AuthControl() {
   }
 
   const handleLogout = async () => {
-    localStorage.clear();
-    window.location.href = '/login';
+    const id = localStorage.getItem('FcmTokenId');
+
+    const data = await deleteFCMToken({
+      variables: {
+        deleteUserDeviceId: id,
+      },
+    });
+    if (data) {
+      localStorage.clear();
+      clearUserData();
+      Cookies.remove('accessToken');
+      router.push('/');
+    }
   };
 
   return (
     <div className="btn-hover-box auth_button">
       {loggedIn ? (
         <>
-          <Link className="btn btn-outline-dark me-3" href="/app/dashboard">
-            Dashboard
-          </Link>
-          <button onClick={() => handleLogout()} className="btn btn-dark">
-            Logout
-          </button>
-          {/* <div className='btn-hover-box-dropdown p-5'>
-            <div>
-              <Link href="/app/orders">
-                <p className="text-primary">My Orders</p>
+          {!pathname.includes('/onboarding') && (
+            <>
+              <Link className="btn btn-outline-dark me-3" href="/app/dashboard">
+                Dashboard
               </Link>
-              <Link href="/app/messages">
-                <p className="text-primary"> Messages</p>
-              </Link>
-              <Link href="/app/profile">
-                <p className="text-primary"> Account</p>
-              </Link>
-              <a onClick={() => handleLogout()}>
-                <p className="text-primary"> Logout</p>
-              </a>
-            </div>
-          </div> */}
+              <button onClick={() => handleLogout()} className="btn btn-dark">
+                Logout
+              </button>
+            </>
+          )}
         </>
       ) : (
         <>

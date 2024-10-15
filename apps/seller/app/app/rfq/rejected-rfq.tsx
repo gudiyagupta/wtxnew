@@ -23,6 +23,7 @@ const RejectedRfq = (props: any) => {
       filter: Rejectedfilter,
       sellerId: currentSeller,
     },
+    fetchPolicy: 'network-only',
   });
 
   // data from api
@@ -54,6 +55,7 @@ const RejectedRfq = (props: any) => {
               : 'N/A'
           }`,
         },
+        !item?.openRFQ &&
         {
           key: 'Send Quotation by: ',
           value: `${

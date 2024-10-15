@@ -391,7 +391,7 @@ const Filters = (props: any) => {
                         />
                       </div>
                     </div>
-                    <div className="mb-2">
+                    {/* <div className="mb-2">
                       <>
                         <h2 className="sort-title">Update Type</h2>
 
@@ -446,7 +446,7 @@ const Filters = (props: any) => {
                           </label>
                         </div>
                       </>
-                    </div>
+                    </div> */}
                   </div>
                   <div className="col-md-6 col-lg-6">
                     <div className="mb-2">

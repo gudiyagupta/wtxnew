@@ -22,6 +22,7 @@ const Filters = (props: any) => {
     SetRaisedFilter,
     SelectRaisedFilter,
     setSelectRaisedFilter,
+    TabType,
   } = props;
   return (
     <div>
@@ -333,111 +334,64 @@ const Filters = (props: any) => {
                   </div>
                 </div>
               </div>
-              <div className="container mb-6 mt-6">
-                <div className="row">
-                  <>
-                    <div className="col-md-6 col-lg-6">
-                      <div className="mb-2">
-                        <h2 className="sort-title">Type</h2>
-                        <div className="d-flex flex-column">
-                          <div className="form-check form-check-inline mt-2">
-                            <input
-                              className="form-check-input"
-                              type="radio"
-                              name="type"
-                              id="inlineRadio1"
-                              checked={SelectRaisedFilter?.type === 'Open'}
-                              onChange={() => {
-                                setSelectRaisedFilter({
-                                  ...SelectRaisedFilter,
-                                  type: 'Open',
-                                });
-                              }}
-                            />
-                            <label
-                              className="form-check-label-1"
-                              htmlFor="inlineRadio1"
-                            >
-                              Open RFQ
-                            </label>
-                          </div>
-                          <div className="form-check form-check-inline mt-2">
-                            <input
-                              className="form-check-input"
-                              type="radio"
-                              name="type"
-                              id="inlineRadio1"
-                              checked={SelectRaisedFilter?.type === 'Invited'}
-                              onChange={() => {
-                                setSelectRaisedFilter({
-                                  ...SelectRaisedFilter,
-                                  type: 'Invited',
-                                });
-                              }}
-                            />
-                            <label
-                              className="form-check-label-1"
-                              htmlFor="inlineRadio1"
-                            >
-                              Invited RFQ
-                            </label>
+              {TabType === 'Seller' && (
+                <div className="container mb-6 mt-6">
+                  <div className="row">
+                    <>
+                      <div className="col-md-6 col-lg-6">
+                        <div className="mb-2">
+                          <h2 className="sort-title">Type</h2>
+                          <div className="d-flex flex-column">
+                            <div className="form-check form-check-inline mt-2">
+                              <input
+                                className="form-check-input"
+                                type="radio"
+                                name="type"
+                                id="inlineRadio1"
+                                checked={SelectRaisedFilter?.type === 'Open'}
+                                onChange={() => {
+                                  setSelectRaisedFilter({
+                                    ...SelectRaisedFilter,
+                                    type: 'Open',
+                                  });
+                                }}
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="inlineRadio1"
+                              >
+                                Open RFQ
+                              </label>
+                            </div>
+                            <div className="form-check form-check-inline mt-2">
+                              <input
+                                className="form-check-input"
+                                type="radio"
+                                name="type"
+                                id="inlineRadio1"
+                                checked={SelectRaisedFilter?.type === 'Invited'}
+                                onChange={() => {
+                                  setSelectRaisedFilter({
+                                    ...SelectRaisedFilter,
+                                    type: 'Invited',
+                                  });
+                                }}
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="inlineRadio1"
+                              >
+                                Invited RFQ
+                              </label>
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                    <div className="col-md-6 col-lg-6">
-                      <>
-                        <h2 className="sort-title">Status</h2>
-
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="radio"
-                            name="active"
-                            id="inlineRadio1"
-                            value="Yes"
-                            checked={SelectRaisedFilter?.active === true}
-                            onChange={() => {
-                              setSelectRaisedFilter({
-                                ...SelectRaisedFilter,
-                                active: true,
-                              });
-                            }}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            Active
-                          </label>
-                        </div>
-                        <div className="form-check mt-2">
-                          <input
-                            className="form-check-input"
-                            type="radio"
-                            name="active"
-                            id="inlineRadio1"
-                            value="Yes"
-                            checked={SelectRaisedFilter?.active === false}
-                            onChange={() => {
-                              setSelectRaisedFilter({
-                                ...SelectRaisedFilter,
-                                active: false,
-                              });
-                            }}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            Expired
-                          </label>
-                        </div>
-                      </>
-                    </div>
-                  </>
+                    </>
+                  </div>
                 </div>
-              </div>
+              )}
+
               <div
                 className="w-100 d-flex"
                 style={{ justifyContent: 'space-between' }}
@@ -451,10 +405,38 @@ const Filters = (props: any) => {
                     SetRaisedFilter({
                       sort: 'NEW_TO_OLD',
                       status: 'Raised',
+                      createdFor:
+                        TabType === 'Seller'
+                          ? 'Seller'
+                          : TabType === 'PPD'
+                          ? 'PPD'
+                          : TabType === 'TransX'
+                          ? 'Transx'
+                          : '',
+                      type:
+                        TabType === 'Seller'
+                          ? undefined
+                          : TabType === 'PPD'
+                          ? 'Open'
+                          : '',
                     });
                     setSelectRaisedFilter({
                       sort: 'NEW_TO_OLD',
                       status: 'Raised',
+                      createdFor:
+                        TabType === 'Seller'
+                          ? 'Seller'
+                          : TabType === 'PPD'
+                          ? 'PPD'
+                          : TabType === 'TransX'
+                          ? 'Transx'
+                          : '',
+                      type:
+                        TabType === 'Seller'
+                          ? undefined
+                          : TabType === 'PPD'
+                          ? 'Open'
+                          : '',
                     });
                   }}
                 >

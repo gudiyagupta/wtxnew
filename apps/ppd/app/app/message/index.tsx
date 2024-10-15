@@ -5,9 +5,9 @@ import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import moment from 'moment';
 import { useRouter } from 'next/navigation';
-import DatePicker from 'react-datepicker';
 
 // Static imports
+import { formatDate } from 'apps/ppd/utils';
 import searchIcon from '../../../assets/searchIcon.png';
 import moreIcon from '../../../assets/moreIcon.png';
 import sendIcon from '../../../assets/sendIcon.png';
@@ -16,7 +16,6 @@ import backIcon from '../../../assets/Chevron-left.png';
 // import { Mention } from 'primereact/mention';
 import RFDMessageModal from '../../../components/modal/rfd-message';
 import OrderMessageModal from '../../../components/modal/order-message';
-import dropdown from '../../../assets/dropdown.png';
 import {
   GET_CHATS,
   GET_MESSAGES,
@@ -30,19 +29,12 @@ import {
   CLEAR_CHAT,
   MUTE_CHAT,
   DELETE_CHAT,
+  MARK_AS_READ_MESSAGE,
 } from '../../../graphql/mutation/query/index';
 // import {
 //   CREATE_MESSAGE_SUBSCRIPTION,
 //   CREATE_CHAT_SUBSCRIPTION,
 // } from '../../../graphql/subscription/index';
-import {
-  ThisNextWeekDate,
-  ThisPrevMonth,
-  ThisPrev6Month,
-  ThisPrevYear,
-} from '../../../components/number-converter/utils';
-import datePickerImage from '../../../assets/datepicker.png';
-
 // import Lightbox, { PLUGIN_ZOOM } from 'yet-another-react-lightbox';
 // import Zoom from 'yet-another-react-lightbox/plugins/zoom';
 import 'yet-another-react-lightbox/styles.css';
@@ -51,6 +43,7 @@ const Message = () => {
   const searchRef = useRef<any>(null);
   const chatContainerRef = useRef<any>(null);
   const router = useRouter();
+  const intervalRef = useRef<any>();
 
   // States
   const [messageId, setMessageId] = useState('');
@@ -70,7 +63,9 @@ const Message = () => {
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [chatList, setChatList] = useState<any>([]);
   const [messageList, setMessageList] = useState<any>([]);
-  const mainChatList = searchChat.length > 0 ? searchChatList : chatList;
+  // @ts-ignore:next-line
+  const mainChatList = searchChat.length > 0 ? searchChatList : Object.values(chatList)?.sort((a:any,b:any)=> new Date(b.updatedAt) - new Date(a.updatedAt));
+  
   const [mentionedPoList, setMentionedPoList] = useState<any>([]);
   const [mentionedRfqList, setMentionedRfqList] = useState<any>([]);
   const [customSelected, setCustomSelected] = useState<any>(false);
@@ -86,6 +81,7 @@ const Message = () => {
   const [createChat] = useMutation(CREATE_CHAT);
   const [clearChat] = useMutation(CLEAR_CHAT);
   const [muteChat] = useMutation(MUTE_CHAT);
+  const [markMsgAsRead] = useMutation(MARK_AS_READ_MESSAGE)
   const [deleteChat] = useMutation(DELETE_CHAT);
   const { data, loading, refetch } = useQuery(GET_CHATS,{
     pollInterval:10000,
@@ -219,22 +215,18 @@ const Message = () => {
             },
           };
           setChatList([newUserFormattedData, ...cList]);
-          console.log("HERE");
           
           setSelectedUser(newUserFormattedData);
           setMessageId(parsedDetails);
           localStorage.removeItem('mDetails');
         } else {
           setChatList(cList);
-          console.log("HERE1");
 
           setSelectedUser(cList[activeChatIndex]);
         }
       } else {
         localStorage.removeItem('mDetails');
         setChatList(cList?.length ? cList : []);
-        console.log("HERE2",cList);
-
         setSelectedUser(cList?.length ? cList[activeChatIndex] : {});
       }
     }
@@ -285,7 +277,7 @@ const Message = () => {
   });
 
   // Function to format date
-  const formatDate = (date: any) => {
+  const formatChatDate = (date: any) => {
     const today = moment().format('YYYY-MM-DD');
     const yesterday = moment().subtract(1, 'day').format('YYYY-MM-DD');
     if (date === today) {
@@ -309,6 +301,11 @@ const Message = () => {
     setMentionedPoList([]);
     setMentionedRfqList([]);
     setValue('');
+    markMsgAsRead({
+      variables: {
+        chatId: selectedUser?.id,
+      },
+    });
   };
 
   const handleBackClick = (e:any) => {
@@ -409,7 +406,6 @@ const Message = () => {
       if (messageId) {
         chatId = await createChatHandler();
       }
-      console.log('chatCreated', chatId);
 
       if (chatId?.length) {
         const { data } = await createMessage({
@@ -567,6 +563,21 @@ const Message = () => {
     debouncedSearch(event.target.value);
   };
 
+  useEffect(() => {
+    if (selectedUser?.id) {
+      intervalRef.current = setInterval(() => {
+        refetchMessages();
+        // mark as read api call
+        markMsgAsRead({
+          variables: {
+            chatId: selectedUser?.id,
+          },
+        });
+      }, 10000); // 10 seconds
+
+      return () => clearInterval(intervalRef.current);
+    }
+  }, [selectedUser, refetchMessages]);
   return (
     <Spinner show={(loading || messageLoader) && chatList.length == 0}>
     
@@ -600,7 +611,8 @@ const Message = () => {
                           />
                         </form>
                         <ul className="custom-list-group">
-                          {mainChatList?.map((user: any, index: number) => (
+                          
+                          {mainChatList.length > 0 && mainChatList?.map((user: any, index: number) => (
                             <li
                               key={user.id}
                               className={`list-group-item d-flex align-items-center ${
@@ -651,25 +663,23 @@ const Message = () => {
                               </div>
                               <div className="d-flex flex-column justify-space-between align-items-end">
                                 <small className="align-self-baseline">
-                                  {user?.updatedAt
-                                    ? moment(user?.updatedAt).format('h:mm A')
-                                    : ''}
+                                {user?.lastMessage?.createdAt
+                                    ? formatDate(user?.lastMessage?.createdAt, "hh:mm A")
+                                      : ''}
                                 </small>
+                              
                                 {/* Need Atttention */}
-                                {(user?.ppdId && !user?.muted?.ppd) ||
-                                  (user?.buyerId && !user?.muted?.seller && (
                                     <small
                                       className={`message-count ${
                                         // Need attention - unreadCount.[userType]
-                                        user?.unreadCount?.buyer > 0
+                                        user?.unreadCount?.ppd > 0
                                           ? 'visible'
                                           : 'invisible'
                                       }`}
                                     >
                                       {/* Need attention - unreadCount.[userType] */}
-                                      {user?.unreadCount?.buyer}
+                                      {user?.unreadCount?.ppd}
                                     </small>
-                                  ))}
                               </div>
                             </li>
                           ))}
@@ -860,7 +870,7 @@ const Message = () => {
                         >
                           <div className="mt-0">
                             <div className="pt-2 ms-1 chat-container">
-                              {searchMessage?.length > 0 && (
+                              {/* {searchMessage?.length > 0 && (
                                 <div
                                   className="d-flex"
                                   style={{ marginTop: '0px !important' }}
@@ -1105,7 +1115,7 @@ const Message = () => {
                                     Mentioned PO
                                   </button>
                                 </div>
-                              )}
+                              )} */}
                               <div
                                 className={`${
                                   searchMessage?.length
@@ -1118,7 +1128,7 @@ const Message = () => {
                                     <small
                                       className={`d-block pt-1 me-1 text-center text-black mt-1`}
                                     >
-                                      {formatDate(date)}
+                                      {formatChatDate(date)}
                                     </small>
                                     {commonMessages[date]?.map(
                                       (message: any) => (
@@ -1245,9 +1255,10 @@ const Message = () => {
                                                         <span
                                                           key={item?.id}
                                                           onClick={() => {
-                                                            router.push(
-                                                              `/app/rfq-details/applied-${item?.id}`
-                                                            );
+                                                            window.location.href= `/app/rfq-details/applied-${item?.id}`
+                                                            // router.push(
+                                                            //   `/app/rfq-details/applied-${item?.id}`
+                                                            // );
                                                             // if (
                                                             //   item?.type ===
                                                             //   'Seller'
@@ -1278,13 +1289,15 @@ const Message = () => {
                                                               item?.type ===
                                                                 'Invited'
                                                             ) {
-                                                              router.push(
-                                                                `/app/rfq-details/invited-${item?.id}`
-                                                              );
+                                                              window.location.href=  `/app/rfq-details/invited-${item?.id}`
+                                                              // router.push(
+                                                              //   `/app/rfq-details/invited-${item?.id}`
+                                                              // );
                                                             } else {
-                                                              router.push(
-                                                                `/app/rfq-details/applied-${item?.id}`
-                                                              );
+                                                              window.location.href=  `/app/rfq-details/applied-${item?.id}`
+                                                              // router.push(
+                                                              //   `/app/rfq-details/applied-${item?.id}`
+                                                              // );
                                                             }
                                                           }}
                                                           className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
@@ -1314,9 +1327,10 @@ const Message = () => {
                                                         <span
                                                           key={item?.id}
                                                           onClick={() => {
-                                                            router.push(
-                                                              `/app/rfq-details/applied-${item?.id}`
-                                                            );
+                                                            window.location.href=  `/app/rfq-details/applied-${item?.id}`
+                                                            // router.push(
+                                                            //   `/app/rfq-details/applied-${item?.id}`
+                                                            // );
                                                             // if (
                                                             //   item?.type ===
                                                             //   'Seller'
@@ -1347,13 +1361,15 @@ const Message = () => {
                                                               item?.type ===
                                                                 'Invited'
                                                             ) {
-                                                              router.push(
-                                                                `/app/rfq-details/invited-${item?.id}`
-                                                              );
+                                                              window.location.href= `/app/rfq-details/invited-${item?.id}`
+                                                              // router.push(
+                                                              //   `/app/rfq-details/invited-${item?.id}`
+                                                              // );
                                                             } else {
-                                                              router.push(
-                                                                `/app/rfq-details/applied-${item?.id}`
-                                                              );
+                                                              window.location.href=  `/app/rfq-details/applied-${item?.id}`
+                                                              // router.push(
+                                                              //   `/app/rfq-details/applied-${item?.id}`
+                                                              // );
                                                             }
                                                           }}
                                                           className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
@@ -1393,7 +1409,7 @@ const Message = () => {
                             />
                           </button> */}
                             {media?.length > 0 && (
-                              <div className="d-flex pb-5 w-100 overflow-auto">
+                              <div className="d-flex pb-5 w-100" style={{overflow:'auto'}}>
                                 {media?.map((item: any, index: any) => (
                                   <div
                                     key={index}
@@ -1553,6 +1569,11 @@ const Message = () => {
                                 value={value}
                                 // onInput={handleInputChange}
                                 onChange={(e: any) => setValue(e.target.value)}
+                                onClick={()=>markMsgAsRead({
+                                  variables: {
+                                    chatId: selectedUser?.id,
+                                  },
+                                })}
                                 placeholder="Write a message..."
                                 onKeyUp={(event: any) => {
                                   if (event.key === 'Enter') {

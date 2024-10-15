@@ -44,9 +44,14 @@ export default function Id({ params }: Props) {
   const [bankListOpen, setBankListOpen] = useState(false);
   const [fetchToken, setFetchToken] = useState('');
   const [existingModal, setExistingModal] = useState(false);
+  const [PoIDData, setPoIdData] = useState('');
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
+  const [countdown, setCountdown] = useState(0);
+  const [showRedirectButton, setShowRedirectButton] = useState(false);
+  const [isCardMove, setCardMove] = useState(true);
+  const [showNFTCard, setShowNFTCard] = useState(false);
   const [markQuoteUnread] = useMutation(MARK_UNREAD);
   const [markQuoteRead] = useMutation(MARK_READ);
   let toastId: any;
@@ -159,7 +164,13 @@ export default function Id({ params }: Props) {
         variables: {
           input: {
             accountId: selectedBank?.account_id,
-            amount: parseFloat(QuoteDetail?.overallPrice).toFixed(2).toString(),
+            amount: QuoteDetail?.trackerData?.trackerCost
+              ? (
+                  parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+                  parseFloat(QuoteDetail?.overallPrice)
+                ).toFixed(2)
+              : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
+
             receipientEmail: 'vani@yopmail.com',
             receipientId: QuoteDetail?.sellerId
               ? QuoteDetail?.sellerId
@@ -174,6 +185,7 @@ export default function Id({ params }: Props) {
       });
       if (data?.makeTransfer?.success) {
         acceptRFQHandler(data?.makeTransfer?.paymentId);
+        setTranferLoader(false);
       } else {
         toast.error(data?.makeTransfer?.message);
         toast.dismiss(toastId);
@@ -208,15 +220,48 @@ export default function Id({ params }: Props) {
           },
         },
       });
+      // @ts-ignore
+      if (window.google && window.google.translate) {
+        // Remove the google.translate object
+        // @ts-ignore
+        delete window.google.translate;
+
+        console.log('Google Translate object removed from window.google');
+      }
+      const element = document?.getElementById('google-translate-script');
+      if (element) {
+        console.log('script remove');
+        element.remove();
+      }
       if (data?.acceptRFQ?.success) {
-        setShow(true);
+        setLoading(false);
+        setPoIdData(data?.acceptRFQ?.data?.sellerPoId);
+        setShowRedirectButton(true);
+        setIsComponentVisible(true);
+        setCardMove(false);
+        setShowNFTCard(true);
+        setTimeout(() => {
+          window.location.href = '/app/rfq';
+        }, 6000);
+        // setCountdown(5);
         toast.success(data?.acceptRFQ?.message);
-        setIsComponentVisible(false);
-        window.location.href = '/app/rfq';
+
+        // localStorage.setItem(
+        //   'raise-rfq-details',
+        //   JSON.stringify(data?.acceptRFQ?.data)
+        // );
         refetchBankList();
-        setAcceptOpen(false);
+
+        // setAcceptOpen(false);
+        // setShow(true);
+        // toast.success(data?.acceptRFQ?.message);
+        // setIsComponentVisible(false);
+        // window.location.href = '/app/rfq';
+        // refetchBankList();
+        // setAcceptOpen(false);
       } else {
         toast.error(data?.acceptRFQ?.message);
+
         setIsComponentVisible(false);
       }
       setLoading(false);
@@ -228,6 +273,13 @@ export default function Id({ params }: Props) {
     toast.dismiss(toastId);
     setTranferLoader(false);
   };
+  const redirectToRFQ = () => {
+    window.location.href = `/app/rfq`;
+    // GTI
+    // routerr.push(`/app/rfq/raise-rfq`);
+    setShowRedirectButton(false);
+  };
+
   const MarkQuoteUnread = async (QuoteDataId: any) => {
     try {
       const { data } = await markQuoteUnread({
@@ -359,7 +411,7 @@ export default function Id({ params }: Props) {
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
-                            {QuoteDetail?.productName || 'N/A'}
+                            {Rfq_Quote_Detail?.productName || 'N/A'}
                           </p>
                         </div>
                       </div>
@@ -417,10 +469,10 @@ export default function Id({ params }: Props) {
               category: QuoteDetail?.category?.name || 'N/A',
               hsn_code: `#${QuoteDetail?.HSNCode}`,
               subcategory: QuoteDetail?.subCategory?.name || 'N/A',
-              product_quote_price:formatDecimalPrice(QuoteDetail?.productQuotePrice)
-                || 'N/A',
-              overall_invoice_amount:formatDecimalPrice(QuoteDetail?.overallPrice)
-                 || 'N/A',
+              product_quote_price:
+                formatDecimalPrice(QuoteDetail?.productQuotePrice) || 'N/A',
+              overall_invoice_amount:
+                formatDecimalPrice(QuoteDetail?.overallPrice) || 'N/A',
               estimated_preparation_time: QuoteDetail?.estimateTime?.[0],
               street: QuoteDetail?.pickUpAddress?.addressLine1 || 'N/A',
               country: QuoteDetail?.pickUpAddress?.country || 'N/A',
@@ -453,109 +505,118 @@ export default function Id({ params }: Props) {
                       {Rfq_Quote_Detail?.detailRequirements || 'N/A'}
                     </p>
                   </div>
-                  <div className="mb-3">
-                    <label className="form-label-custom" htmlFor="name">
-                      <span className="form-label-custom">Attachments</span>
-                    </label>
-                    <div className="mt-2 w-100 w-md-50 w-lg-50 mb-5">
-                      {Rfq_Quote_Detail?.attachments?.map((item: any) => {
-                        return (
-                          <>
-                            {item?.type === 'image' ? (
-                              <>
-                                <div className="container mt-2 m-0 p-0">
-                                  <div className="row">
-                                    <div className="col-2">
-                                      <img
-                                        className="attach-icon"
-                                        src={item?.url}
-                                        alt="image"
-                                      />
-                                    </div>
-                                    <div className="col-8">
-                                      <p className="text-danger font-size-14 m-0">
-                                        {item?.name}
-                                      </p>
-                                    </div>
-                                    <div
-                                      className="col-2 cursor-pointer"
-                                      onClick={() => handleDownload(item?.url)}
-                                    >
-                                      <img
-                                        className="attach-icon"
-                                        src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zl6zr5sv9a.png"
-                                        alt="download"
-                                      />
-                                    </div>
-                                  </div>
-                                </div>
-                              </>
-                            ) : item?.type === 'docs' ? (
-                              <>
-                                <div className="container mt-2 m-0 p-0">
-                                  <div className="row">
-                                    <div className="col-2">
-                                      <img
-                                        className="attach-icon"
-                                        src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-27xpixz20nc.png"
-                                        alt="image"
-                                      />
-                                    </div>
-                                    <div className="col-8">
-                                      <p className="text-danger font-size-14 m-0">
-                                        {item?.name}
-                                      </p>
-                                    </div>
-                                    <div
-                                      className="col-2 cursor-pointer"
-                                      onClick={() => handleDownload(item?.url)}
-                                    >
-                                      <img
-                                        className="attach-icon"
-                                        src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zl6zr5sv9a.png"
-                                        alt="download"
-                                      />
+                  {Rfq_Quote_Detail?.attachments?.length > 0 && (
+                    <div className="mb-3">
+                      <label className="form-label-custom" htmlFor="name">
+                        <span className="form-label-custom">Attachments</span>
+                      </label>
+                      <div className="mt-2 w-100 w-md-50 w-lg-50 mb-5">
+                        {Rfq_Quote_Detail?.attachments?.map((item: any) => {
+                          return (
+                            <>
+                              {item?.type === 'image' ? (
+                                <>
+                                  <div className="container mt-2 m-0 p-0">
+                                    <div className="row">
+                                      <div className="col-2">
+                                        <img
+                                          className="attach-icon"
+                                          src={item?.url}
+                                          alt="image"
+                                        />
+                                      </div>
+                                      <div className="col-8">
+                                        <p className="text-danger font-size-14 m-0">
+                                          {item?.name}
+                                        </p>
+                                      </div>
+                                      <div
+                                        className="col-2 cursor-pointer"
+                                        onClick={() =>
+                                          handleDownload(item?.url)
+                                        }
+                                      >
+                                        <img
+                                          className="attach-icon"
+                                          src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zl6zr5sv9a.png"
+                                          alt="download"
+                                        />
+                                      </div>
                                     </div>
                                   </div>
-                                </div>
-                              </>
-                            ) : item?.type === 'pdf' ? (
-                              <>
-                                <div className="container mt-2 m-0 p-0">
-                                  <div className="row">
-                                    <div className="col-2">
-                                      <img
-                                        className="attach-icon1"
-                                        src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-82qmhxsqlra.png"
-                                        alt="image"
-                                      />
-                                    </div>
-                                    <div className="col-8">
-                                      <p className="text-danger font-size-14 m-0">
-                                        {item?.name}
-                                      </p>
-                                    </div>
-                                    <div
-                                      className="col-2 cursor-pointer"
-                                      onClick={() => handleDownload(item?.url)}
-                                    >
-                                      <img
-                                        className="attach-icon"
-                                        src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zl6zr5sv9a.png"
-                                        alt="download"
-                                      />
+                                </>
+                              ) : item?.type === 'docs' ? (
+                                <>
+                                  <div className="container mt-2 m-0 p-0">
+                                    <div className="row">
+                                      <div className="col-2">
+                                        <img
+                                          className="attach-icon"
+                                          src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-27xpixz20nc.png"
+                                          alt="image"
+                                        />
+                                      </div>
+                                      <div className="col-8">
+                                        <p className="text-danger font-size-14 m-0">
+                                          {item?.name}
+                                        </p>
+                                      </div>
+                                      <div
+                                        className="col-2 cursor-pointer"
+                                        onClick={() =>
+                                          handleDownload(item?.url)
+                                        }
+                                      >
+                                        <img
+                                          className="attach-icon"
+                                          src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zl6zr5sv9a.png"
+                                          alt="download"
+                                        />
+                                      </div>
                                     </div>
                                   </div>
-                                </div>
-                              </>
-                            ) : (
-                              ''
-                            )}
-                          </>
-                        );
-                      })}
+                                </>
+                              ) : item?.type === 'pdf' ? (
+                                <>
+                                  <div className="container mt-2 m-0 p-0">
+                                    <div className="row">
+                                      <div className="col-2">
+                                        <img
+                                          className="attach-icon1"
+                                          src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-82qmhxsqlra.png"
+                                          alt="image"
+                                        />
+                                      </div>
+                                      <div className="col-8">
+                                        <p className="text-danger font-size-14 m-0">
+                                          {item?.name}
+                                        </p>
+                                      </div>
+                                      <div
+                                        className="col-2 cursor-pointer"
+                                        onClick={() =>
+                                          handleDownload(item?.url)
+                                        }
+                                      >
+                                        <img
+                                          className="attach-icon"
+                                          src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zl6zr5sv9a.png"
+                                          alt="download"
+                                        />
+                                      </div>
+                                    </div>
+                                  </div>
+                                </>
+                              ) : (
+                                ''
+                              )}
+                            </>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
+                  )}
+
                   <div className="d-flex justify-space-between">
                     <label htmlFor="textarea-input" className="form-big-label">
                       Quote Details
@@ -582,8 +643,11 @@ export default function Id({ params }: Props) {
                           />
                           <label
                             htmlFor="textarea-input"
-                            onClick={() =>
-                              router.push(`/product/${QuoteDetail?.productId}`)
+                            onClick={
+                              () =>
+                                (window.location.href = `/product/${QuoteDetail?.productId}`)
+                              // GTI
+                              // routerr.push(`/product/${QuoteDetail?.productId}`)
                             }
                             className="link-text product-link me-5 cursor-pointer position-absolute"
                           >
@@ -830,7 +894,8 @@ export default function Id({ params }: Props) {
                                   disabled
                                 >
                                   <option value={item?.measurementUnit}>
-                                    {item?.measurementUnit?.toUpperCase() || 'N/A'}
+                                    {item?.measurementUnit?.toUpperCase() ||
+                                      'N/A'}
                                   </option>
                                 </select>
                                 <img
@@ -902,6 +967,94 @@ export default function Id({ params }: Props) {
                       </div>
                     ))}
                   </div>
+                  {QuoteDetail?.trackerData?.trackerRequired && (
+                    <div className="mb-3">
+                      <label
+                        htmlFor="textarea-input"
+                        className="form-big-label mb-3"
+                      >
+                        Tracker Requirement
+                      </label>
+
+                      <div className="container p-0 m-0 mt-2">
+                        <div className="row p-0 m-0">
+                          <div className="d-flex align-items-center  pr-6">
+                            {/* <div className="d-flex align-items-center "> */}
+                            <div className="d-flex gap-2 align-items-center">
+                              <span className="form-label-custom ">
+                                No. of pallets
+                              </span>
+                              <input
+                                type="Number"
+                                id="quantity"
+                                disabled
+                                className="form-control custom-input w-25 "
+                                name="length"
+                                value={QuoteDetail?.trackerData?.pallets}
+                                required
+                              />
+                            </div>
+                            <div className="d-flex gap-2  align-items-center">
+                              <span className="form-label-custom ">
+                                Boxes/Pallet
+                              </span>
+                              <input
+                                type="text"
+                                id="quantity"
+                                disabled
+                                className="form-control custom-input w-25"
+                                name="width"
+                                // onChange={handleChange}
+                                value={QuoteDetail?.trackerData?.boxesPerPallet}
+                                required
+                              />
+                            </div>
+                            <div className="d-flex gap-2 align-items-center">
+                              <span className="form-label-custom ">
+                                Tracker/Pallet
+                              </span>
+                              <input
+                                type="text"
+                                id="quantity"
+                                disabled
+                                className="form-control custom-input w-25"
+                                name="height"
+                                // onChange={handleChange}
+                                value={
+                                  QuoteDetail?.trackerData?.trackerPerPallet
+                                }
+                                required
+                              />
+                            </div>
+                            <div className="d-flex gap-2  align-items-center">
+                              <span className="form-label-custom ">
+                                Trackers required
+                              </span>
+                              <input
+                                type="text"
+                                id="quantity"
+                                disabled
+                                className="form-control custom-input w-25 "
+                                name="height"
+                                // onChange={handleChange}
+                                value={
+                                  QuoteDetail?.trackerData?.trackerRequired
+                                }
+                                required
+                              />
+                            </div>
+                            <div>
+                              <span className="form-label-custom ">
+                                Total Cost $=
+                                {QuoteDetail?.trackerData?.trackerCost}
+                              </span>
+                            </div>
+                          </div>
+                          {/* </div> */}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                   <div className="mb-3 mt-3">
                     <label
                       htmlFor="textarea-input"
@@ -932,6 +1085,8 @@ export default function Id({ params }: Props) {
                 router.back();
               }}
               type="reject"
+              quoteType="Open"
+              rfqId={QuoteId}
               rfqType="Invited"
               onClose={() => setOpen(false)}
             />
@@ -983,10 +1138,14 @@ export default function Id({ params }: Props) {
       </Spinner>
       {isComponentVisible && (
         <MovingCard
+          PoIDData={PoIDData}
           OngoingInviteDetail={Rfq_Quote_Detail}
-          show={show}
-          setShow={setShow}
-          onClose={() => setIsComponentVisible(false)}
+          isCardMove={isCardMove}
+          countdown={countdown}
+          showRedirectButton={showRedirectButton}
+          redirectToRFQ={redirectToRFQ}
+          showNFTCard={showNFTCard}
+          setCountdown={setCountdown}
         />
       )}
     </>

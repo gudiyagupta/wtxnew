@@ -1,52 +1,69 @@
 'use client';
 
+import { useState, useRef, useEffect } from 'react';
 import { Formik } from 'formik';
 import { useMutation, useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import PhoneInput from 'react-phone-number-input';
-import validationSchema from '../../../validations/registerValidation';
-import { useState, useRef, useEffect } from 'react';
-import OtpPage from '../../../components/modal/otp';
-import { SIGNUP_USER, SEND_OTP } from '../../../graphql/mutation/auth';
-import countriesList from '../../../data/countries.json';
+import Cookies from 'js-cookie';
 import { auth, provider, appleProvider} from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
 import toast from 'react-hot-toast';
-import ReactSliderVerify from 'react-slider-verify';
+// custom components
+import validationSchema from '../../../validations/registerValidation';
+import socialValidationSchema from '../../../validations/socialSignupValidation'
+import OtpPage from '../../../components/modal/otp';
+import countriesList from '../../../data/countries.json';
+import { clearUserData, handleNameBlur } from 'apps/seller/utils/functions';
+import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
+import useSocialAuth from 'apps/seller/hooks/useSocialAuth';
+import { SIGNUP_USER, SEND_OTP, SOCIAL_SIGNUP_USER } from '../../../graphql/mutation/auth';
 import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
+// css
 import 'react-slider-verify/dist/index.css';
 
 export default function RegisterControl() {
-  const [signupUser] = useMutation(SIGNUP_USER);
-  const [sendOtp] = useMutation(SEND_OTP);
+  // const ref = useRef({} as any);
+  const router = useRouter();
+  const socialData: any = useSocialAuth();
+
   const [accessToken, setAccessToken] = useState("")
+  const [isSocial, setIsSocial] = useState(false);
+  const [fcmCalled, setFCMCalled] = useState(false);
+  const [loading, setLoading] = useState(false)
+  
+  const [showVerification, setShowVerification] = useState(false);
+  const [show, setShow] = useState({
+    old: false,
+    new: false,
+  });
+
+  const [initialValues, setInitialValues] = useState({
+    business_name: '',
+    country: 'US',
+    email: socialData?.email || '',
+    password: '',
+    confirm_password: '',
+    name: socialData?.displayName || '',
+    tc: false,
+    isMobileVerified: true,
+    mobileNumber: socialData?.phoneNumber || undefined,
+  });
+
+  const [signupUser] = useMutation(SIGNUP_USER); /* api - signup */ 
+  const [sendOtp] = useMutation(SEND_OTP); /* api - send otp */
   const {data} = useQuery(VERIFY_SOCIAL_LOGIN, {
     variables: {
       token: accessToken
     },
   });
 
-  const [loading, setLoading] = useState(false)
-  const router = useRouter();
-  const ref = useRef({} as any);
-  const [verifiedEmail, setVerifiedEmail] = useState('');
-  const [showVerification, setShowVerification] = useState(false);
-  const [show, setShow] = useState({
-    old: false,
-    new: false,
-  });
-  const [initialValues, setInitialValues] = useState({
-    business_name: '',
-    country: 'US',
-    email: '',
-    password: '',
-    confirm_password: '',
-    name: '',
-    tc: false,
-    isMobileVerified: true,
-    mobileNumber: undefined,
+  // api - social signup 
+  const [socialSignupUser] = useMutation(SOCIAL_SIGNUP_USER, {
+    errorPolicy: 'all',
   });
 
+  
 const verifySignInWithSocials = async() => {
   try{
     if (!data?.verifySocialLogin?.success){
@@ -69,34 +86,27 @@ const verifySignInWithSocials = async() => {
   }
 }
 
-useEffect(() => {
-  if(data?.verifySocialLogin?.success && accessToken.length){
-    verifySignInWithSocials()
-  }
-}, [data])
+// useEffect(() => {
+//   if(data?.verifySocialLogin?.success && accessToken.length){
+//     verifySignInWithSocials()
+//   }
+// }, [data])
 
-  const validateAuth = () => {
-    const loggedIn = localStorage.getItem("accessToken")
-    return loggedIn;
-  }
+  // const validateAuth = () => {
+  //   const loggedIn = localStorage.getItem("accessToken")
+  //   return loggedIn;
+  // }
 
-  useEffect(() => {
-    if(validateAuth()){
-      router.push("/app/dashboard")
-    }
-  }, [])
+  // useEffect(() => {
+  //   if(validateAuth()){
+  //     router.push("/app/dashboard")
+  //   }
+  // }, [])
 
   const backToSignup = () => {
     setShowVerification(false);
   };
-  // console.log('ii', initialValues);
-
-  const successHandler = () => {
-    // setShowVerification(false);
-    // setInitialValues({ ...initialValues, isMobileVerified: true });
-    router.push('/login');
-  };
-
+  
   const showOtpModal = async(values:any) => {
     const { data } = await sendOtp({
       variables: {
@@ -113,10 +123,49 @@ useEffect(() => {
       setLoading(false);
   }
 
-  const submitForm = async (values: any) => {
-    try {
-      setLoading(true);
-      const { name, email, password, country, mobileNumber, business_name } =
+  // function to handle social signup
+  const handleSocialSignup = async (values: any) => {
+    const body = {
+      fullName: values?.name,
+      email: values?.email,
+      // password: values?.password,
+      businessName: values?.business_name,
+      phone: values?.mobileNumber,
+      country: values?.country,
+      accessToken: values?.socialToken,
+    };
+    const { data } = await socialSignupUser({
+      variables: {
+        input: body,
+      },
+    });
+
+    if (!data?.socialSignUp?.success) {
+      toast.error(data?.socialSignUp?.message);
+      setLoading(false);
+      return;
+    } else if (data?.socialSignUp?.isEmailVerified === true) {
+      localStorage.setItem('userId', data?.socialSignUp?.userId);
+      localStorage.setItem('accessToken', data?.socialSignUp?.accessToken);
+      Cookies.set('accessToken', data?.socialSignUp?.accessToken, {
+        expires: 1,
+        secure: true,
+      });
+      localStorage.setItem('idToken', data?.socialSignUp?.idToken);
+      localStorage.setItem('refreshToken', data?.socialSignUp?.refreshToken);
+      setFCMCalled(true);
+      clearUserData();
+      window.location.href = '/onboarding';
+    } else {
+      // toast.success('Otp sent succesfully!');
+      setLoading(false);
+      // setShowVerification(true);
+      setInitialValues(values);
+    }
+  };
+
+  const handleUserSignup = async (values:any) => {
+    const { name, email, password, country, mobileNumber, business_name } =
         values;
       const body = {
         fullName: name,
@@ -126,30 +175,56 @@ useEffect(() => {
         password,
         country,
       };
-      const { data } = await signupUser({
-        variables: {
-          input: body,
-        },
-      });
+    const { data } = await signupUser({
+      variables: {
+        input: body,
+      },
+    });
 
-      if (!data?.sellerSignup?.success){
-        toast.error(data?.sellerSignup?.message);
-        setLoading(false);
-      }
-      else {
-        // toast.success(data?.sellerSignup?.message);
-        // showOtpModal(values)
-        toast.success("Otp sent succesfully!");
-        setShowVerification(true);
-        setInitialValues(values);
-        setLoading(false);
-      }
+    if (!data?.sellerSignup?.success){
+      toast.error(data?.sellerSignup?.message);
+      setLoading(false);
+    }
+    else {
+      // toast.success(data?.sellerSignup?.message);
+      // showOtpModal(values)
+      toast.success("Otp sent succesfully!");
+      setShowVerification(true);
+      setInitialValues(values);
+      setLoading(false);
+    }
+  }
+
+  const submitForm = async (values: any) => {
+    try {
+      setLoading(true);
+      if(isSocial){
+        handleSocialSignup(values)
+      }else{
+        handleUserSignup(values)
+    }
     } catch (err: any) {
-      console.log('data api error', err);
+      console.log('signup error', err);
       toast.error(err?.message);
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (socialData?.accessToken.length) {
+      setInitialValues((prev) => ({
+        ...prev,
+        email: socialData?.email,
+        mobileNumber: socialData?.phoneNumber,
+        name: socialData?.displayName,
+        socialToken:socialData.accessToken
+      }));
+    }
+  }, [socialData]);
+  
+  useEffect(()=>{
+    clearUserData()
+  },[])
 
   return (
     <div
@@ -160,6 +235,7 @@ useEffect(() => {
         className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"
         style={{ margin: '40px 20px' }}
       >
+        {fcmCalled && <FcmTokenComp />}
         {!showVerification ? (
           <div className="col-lg-11 mx-auto bac">
             <div className="d-flex justify-content-center mb-4 mt-6">
@@ -168,10 +244,9 @@ useEffect(() => {
             <Formik
               initialValues={initialValues}
               enableReinitialize
-              validationSchema={validationSchema}
+              validationSchema={isSocial ? socialValidationSchema : validationSchema}
               onSubmit={(values, { setSubmitting }) => {
                 submitForm(values);
-                // router.push('/onboarding');
               }}
             >
               {({
@@ -229,93 +304,101 @@ useEffect(() => {
                       value={values.email}
                     />
                     {errors.email && touched.email && errors.email && (
-                      <p className="text-danger">{errors?.email}</p>
+                      <p className="text-danger">{errors?.email as string}</p>
                     )}
                   </div>
 
-                  <div className="mb-3">
-                    <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">Login Password</span>
-                      <span className="form-label-required">*</span>
-                    </label>
-                    <div className="input-group flex-nowrap">
-                      <input
-                        type={`${!show?.new ? 'password' : 'text'}`}
-                        id="password"
-                        className="form-control custom-input"
-                        // placeholder="email@example.com"
-                        name="password"
-                        onChange={handleChange}
-                        // onBlur={handleBlur}
-                        value={values.password}
-                      />
-                      <span
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setShow({ ...show, new: !show.new });
-                        }}
-                        className="input-group-text cursor-pointer"
-                        id="addon-wrapping"
-                      >
-                        <i
-                          className={`feather-icon icon-${
-                            !show?.new ? 'eye' : 'eye-off'
-                          } me-2`}
-                        ></i>
-                      </span>
-                    </div>
-                    {errors.password && touched.password && errors.password && (
-                      <p className="text-danger">{errors?.password}</p>
-                    )}
-                  </div>
+                  {!isSocial && (
+                    <>
+                      {/* login password */}
+                      <div className="mb-3">
+                        <label className="form-label-custom" htmlFor="email">
+                          <span className="form-label-custom">
+                            Login Password
+                          </span>
+                          <span className="form-label-required">*</span>
+                        </label>
+                        <div className="input-group flex-nowrap">
+                          <input
+                            type={`${!show?.new ? 'password' : 'text'}`}
+                            id="password"
+                            className="form-control custom-input"
+                            // placeholder="email@example.com"
+                            name="password"
+                            onChange={handleChange}
+                            // onBlur={handleBlur}
+                            value={values.password}
+                          />
+                          <span
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setShow({ ...show, new: !show.new });
+                            }}
+                            className="input-group-text cursor-pointer"
+                            id="addon-wrapping"
+                          >
+                            <i
+                              className={`feather-icon icon-${
+                                !show?.new ? 'eye' : 'eye-off'
+                              } me-2`}
+                            ></i>
+                          </span>
+                        </div>
+                        {errors.password &&
+                          touched.password &&
+                          errors.password && (
+                            <p className="text-danger">{errors?.password}</p>
+                          )}
+                      </div>
+
+                      {/* confirm password */}
+                      <div className="mb-3">
+                        <label className="form-label-custom" htmlFor="email">
+                          <span className="form-label-custom">
+                            Confirm Password
+                          </span>
+                          <span className="form-label-required">*</span>
+                        </label>
+                        <div className="input-group flex-nowrap">
+                          <input
+                            type={`${!show?.old ? 'password' : 'text'}`}
+                            id="confirm_password"
+                            className="form-control custom-input"
+                            // placeholder="email@example.com"
+                            name="confirm_password"
+                            onChange={handleChange}
+                            // onBlur={handleBlur}
+                            value={values.confirm_password}
+                          />
+                          <span
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setShow({ ...show, old: !show.old });
+                            }}
+                            className="input-group-text cursor-pointer"
+                            id="addon-wrapping"
+                          >
+                            <i
+                              className={`feather-icon icon-${
+                                !show?.old ? 'eye' : 'eye-off'
+                              } me-2`}
+                            ></i>
+                          </span>
+                        </div>
+                        {errors.confirm_password &&
+                          touched.confirm_password &&
+                          errors.confirm_password && (
+                            <p className="text-danger">
+                              {errors?.confirm_password}
+                            </p>
+                          )}
+                      </div>
+                    </>
+                  )}
 
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">
-                        Confirm Password
-                      </span>
-                      <span className="form-label-required">*</span>
-                    </label>
-                    <div className="input-group flex-nowrap">
-                      <input
-                        type={`${!show?.old ? 'password' : 'text'}`}
-                        id="confirm_password"
-                        className="form-control custom-input"
-                        // placeholder="email@example.com"
-                        name="confirm_password"
-                        onChange={handleChange}
-                        // onBlur={handleBlur}
-                        value={values.confirm_password}
-                      />
-                      <span
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setShow({ ...show, old: !show.old });
-                        }}
-                        className="input-group-text cursor-pointer"
-                        id="addon-wrapping"
-                      >
-                        <i
-                          className={`feather-icon icon-${
-                            !show?.old ? 'eye' : 'eye-off'
-                          } me-2`}
-                        ></i>
-                      </span>
-                    </div>
-                    {errors.confirm_password &&
-                      touched.confirm_password &&
-                      errors.confirm_password && (
-                        <p className="text-danger">
-                          {errors?.confirm_password}
-                        </p>
-                      )}
-                  </div>
-
-                  <div className="mb-3">
-                    <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">
-                        Business Name
-                      </span>
+                      <span className="form-label-custom">Business Name</span>
                       <span className="form-label-required">*</span>
                     </label>
                     <input
@@ -325,7 +408,7 @@ useEffect(() => {
                       // placeholder="email@example.com"
                       name="business_name"
                       onChange={handleChange}
-                      // onBlur={handleBlur}
+                      onBlur={(e) => handleNameBlur(e, setFieldValue)}
                       value={values.business_name}
                     />
                     {errors.business_name &&
@@ -347,20 +430,20 @@ useEffect(() => {
                       // placeholder="email@example.com"
                       name="name"
                       onChange={handleChange}
-                      // onBlur={handleBlur}
+                      onBlur={(e) => handleNameBlur(e, setFieldValue)}
                       value={values.name}
                     />
                     {errors.name && touched.name && errors.name && (
-                      <p className="text-danger">{errors?.name}</p>
+                      <p className="text-danger">{errors?.name as string}</p>
                     )}
                   </div>
 
                   <div className="mb-4 col-lg-12 d-flex custom-pinput">
-                    <div className='w-100'>
-                    <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">Phone Number</span>
-                      <span className="form-label-required">*</span>
-                    </label>
+                    <div className="w-100">
+                      <label className="form-label-custom" htmlFor="email">
+                        <span className="form-label-custom">Phone Number</span>
+                        <span className="form-label-required">*</span>
+                      </label>
                       <PhoneInput
                         name="mobileNumber"
                         defaultCountry="US"
@@ -370,15 +453,17 @@ useEffect(() => {
                       />
                       {errors.mobileNumber &&
                         touched.mobileNumber &&
-                        errors.mobileNumber &&
-                          <p className="text-danger">{errors?.mobileNumber}</p>
-                        }
+                        errors.mobileNumber && (
+                          <p className="text-danger">
+                            {errors?.mobileNumber as string}
+                          </p>
+                        )}
                       {/* {(values?.mobileNumber?.length >= 8 && values?.mobileNumber?.length <= 13) && !values.isMobileVerified && (
                       <p className="text-danger">Mobile Number not verified!</p>
                     )} */}
                     </div>
                   </div>
-                  {values.email && !(values.isMobileVerified) && (
+                  {values.email && !values.isMobileVerified && (
                     <div className="w-100 mb-4">
                       {/* <ReactSliderVerify
                         ref={ref}
@@ -420,73 +505,90 @@ useEffect(() => {
                       </p>
                     </label>
                   </div>
-                  {(errors.tc && touched.tc && errors.tc) && (
-                      <p className="text-danger">Please agree to the above terms and conditions</p>
-                    )}
+                  {errors.tc && touched.tc && errors.tc && (
+                    <p className="text-danger">
+                      Please agree to the above terms and conditions
+                    </p>
+                  )}
                   <div className="d-grid gap-2">
                     <button
                       type="submit"
                       disabled={loading}
                       className="btn-custom mb-4 mt-6"
                     >
-                      {!loading ? 'Register' : <>
-                      <span className="spinner-border spinner-border-sm loader-btn" role="status" aria-hidden="true"></span>
-                      <span className="sr-only">     Loading...</span>
-                      </> }
+                      {!loading ? (
+                        'Register'
+                      ) : (
+                        <>
+                          <span
+                            className="spinner-border spinner-border-sm loader-btn"
+                            role="status"
+                            aria-hidden="true"
+                          ></span>
+                          <span className="sr-only"> Loading...</span>
+                        </>
+                      )}
                     </button>
                   </div>
-                  <div className="d-flex align-items-center justify-content-center">
-                    <h2 className="fs-5 fw-normal">or</h2>
-                  </div>
-                  <div className="d-lg-flex gap-2">
-                    <button
-                      // disabled={loading}
-                      className="btn-custom1 mb-lg-10 mt-4"
-                      onClick={(e) =>{
-                        try{
-                          e.preventDefault();
-                          signInWithPopup(auth, provider).then((data:any) =>{
-                            setAccessToken(data.user.accessToken)
-                            // console.log("data from firebase", data);
-                            // verifySignInWithSocials(data);
-
-                          }).catch(err => console.log("err", err))
-                        }
-                        catch(err){
-                          console.log("err", err);
-                        }
-                      }}
-                    >
-                      <img
-                        src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-o6hmfy3x2dn.png"
-                        alt="Google"
-                      />
-                      Sign Up with Google
-                    </button>
-                    <button
-                      // disabled={loading}
-                      onClick={(e) => {
-                        try{
-                          e.preventDefault();
-                          signInWithPopup(auth, appleProvider).then((data:any) =>{
-                            setAccessToken(data.user.accessToken)
-                          }).catch(error => {
-                            console.log(error.message);
-                          });
-                      }
-                      catch(err){
-                        console.log("err", err);
-                      }
-                      }}
-                      className="btn-custom1 mb-10 mt-4"
-                    >
-                      <img
-                        src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-qyizah1tymq.png"
-                        alt="Google"
-                      />
-                      Sign Up with Apple
-                    </button>
-                  </div>
+                  {!isSocial && (
+                    <>
+                      <div className="d-flex align-items-center justify-content-center">
+                        <h2 className="fs-5 fw-normal">or</h2>
+                      </div>
+                      <div className="d-lg-flex gap-2">
+                        <button
+                          // disabled={loading}
+                          className="btn-custom1 mb-lg-10 mt-4"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            try {
+                              signInWithPopup(auth, provider)
+                                .then((data: any) => {
+                                  setIsSocial(true);
+                                  setAccessToken(data.user.accessToken);
+                                  // console.log("data from firebase", data);
+                                })
+                                .catch((err) => console.log('err', err));
+                            } catch (err) {
+                              console.log('err', err);
+                            }
+                          }}
+                        >
+                          <img
+                            src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-o6hmfy3x2dn.png"
+                            alt="Google"
+                          />
+                          Sign Up with Google
+                        </button>
+                        <button
+                          // disabled={loading}
+                          onClick={(e) => {
+                            try {
+                              e.preventDefault();
+                              signInWithPopup(auth, appleProvider)
+                                .then((data: any) => {
+                                  setIsSocial(true);
+                                  setAccessToken(data.user.accessToken);
+                                  // console.log("data from firebase", data);
+                                })
+                                .catch((error) => {
+                                  console.log(error.message);
+                                });
+                            } catch (err) {
+                              console.log('err', err);
+                            }
+                          }}
+                          className="btn-custom1 mb-10 mt-4"
+                        >
+                          <img
+                            src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-qyizah1tymq.png"
+                            alt="Google"
+                          />
+                          Sign Up with Apple
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </form>
               )}
             </Formik>
@@ -496,7 +598,6 @@ useEffect(() => {
             title="Validate OTP"
             backButton={backToSignup}
             email={initialValues?.email}
-            successHandler={successHandler}
           />
         )}
       </div>

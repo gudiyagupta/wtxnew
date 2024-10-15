@@ -1,19 +1,34 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { useQuery } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 
-import { GET_PROFILE_INFO } from '../../graphql/queries';
+import {
+  GET_MSG_UNREAD_COUNT,
+  GET_PROFILE_INFO,
+  LOGOUTFCMTOEKN,
+  READ_NOTIFICATION,
+} from '../../graphql/queries';
 import messageIcon from '../../assets/Message.png';
 import notification from '../../assets/notification.png';
 import { GET_NOTIFICATIONS } from '../../graphql/queries/index';
-import { GET_MSG_UNREAD_COUNT } from 'apps/ppd/graphql/queries';
+import moment from 'moment';
+import toast from 'react-hot-toast';
+import SearchProduct from 'apps/buyer/components/search-producet/search-product-variant';
+// import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 
 const SellerController = () => {
   const router = useRouter();
   const [buyerId, setBuyerId] = useState('');
-  const { data: notificationData } = useQuery(GET_NOTIFICATIONS);
+  const [list, setList] = useState<any>([]);
+  const { data: notificationData, refetch: listapi } = useQuery(
+    GET_NOTIFICATIONS,
+    { fetchPolicy: 'network-only' }
+  );
+  const [deleteUserDevice] = useMutation(LOGOUTFCMTOEKN);
+  const [markNotificationAsRead] = useMutation(READ_NOTIFICATION);
+
   const [unreadCount, setUnreadCount] = useState(0);
   const { data, refetch } = useQuery(GET_MSG_UNREAD_COUNT, {
     fetchPolicy: 'network-only',
@@ -22,18 +37,24 @@ const SellerController = () => {
   useEffect(() => {
     const interval = setInterval(() => {
       refetch();
+      // listapi();
     }, 10000);
 
     return () => clearInterval(interval);
-  }, [refetch]);
+  }, [refetch, listapi]);
 
   useEffect(() => {
     if (data && data.unreadCount) {
       setUnreadCount(data.unreadCount.total);
     }
   }, [data]);
-
-  const list = notificationData?.listNotifications?.items;
+  useEffect(() => {
+    if (notificationData && notificationData?.listNotifications) {
+      setList(notificationData?.listNotifications?.notificationList);
+    }
+  }, [notificationData]);
+  // const CountNumber = Number(notificationData?.listNotifications?.unreadCount);
+  const CountNumber = Number(data?.unreadCount?.notificationCount);
   const { data: profileData, loading: profileLoader } = useQuery(
     GET_PROFILE_INFO,
     {
@@ -60,31 +81,95 @@ const SellerController = () => {
   useEffect(() => {
     getBuyerID();
   }, []);
-
   const handleLogout = async () => {
-    localStorage.clear();
-    // await Auth.signOut();
-    window.location.href = '/login';
+    const id = localStorage.getItem('FcmTokenId');
+    const data = await deleteUserDevice({
+      variables: {
+        deleteUserDeviceId: id,
+      },
+    });
+
+    if (data) {
+      // Auth.signOut()
+      window.localStorage.clear();
+      window.location.href = '/login';
+    }
   };
+  const MarkNotificationRead = async (
+    AllRead: any,
+    indexId?: any,
+    read?: boolean,
+    typeId?: any,
+    type?: any
+  ) => {
+    if (read) {
+      type === 'CHAT'
+        ? router.push('app/message')
+        : type === 'RFQ'
+        ? router.push('app/rfq')
+        : type === 'PAYMENT'
+        ? router.push('app/transactions')
+        : type === 'ORDER'
+        ? router.push(`app/orders/track-order/${typeId}`)
+        : type === 'QUOTE'
+        ? router.push('app/rfq')
+        : '';
+      return; // Exit the function to avoid making the API call
+    }
+    console.log('indexedId', indexId);
+    try {
+      const { data } = await markNotificationAsRead({
+        variables: {
+          index: AllRead === 'allread' ? undefined : indexId,
+        },
+      });
+      if (data?.markNotificationAsRead?.success) {
+        type === 'CHAT'
+          ? router.push('app/message')
+          : type === 'RFQ'
+          ? router.push('app/rfq')
+          : type === 'PAYMENT'
+          ? router.push('app/transactions')
+          : type === 'ORDER'
+          ? router.push(`app/orders/track-order/${typeId}`)
+          : type === 'QUOTE'
+          ? router.push('app/rfq')
+          : '';
+      } else {
+        toast.error(data?.markQuoteUnread?.message);
+      }
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+    }
+  };
+
 
   return (
     <div>
+      {/* <FcmTokenComp /> */}
       <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
-        {/* <p className='mt-3'>Welcome, {user?.name}</p> */}
+        
+        <li className='dropdown ms-4 search-size'>
+        <SearchProduct />
+        </li>
         <li className="dropdown ms-4">
           <a
             className="d-flex align-items-center w-auto cursor-pointer"
-            onClick={(e: any) => {
-              e.preventDefault();
-              router.push('/app/notification');
+            href=""
+            role="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            onClick={()=>{
+              listapi()
             }}
           >
             <div className="notification-icon">
               <img src={notification.src} alt="bell" />
               <span className="notification-count">
-                {list?.length > 0 && list?.length < 98
-                  ? list?.length
-                  : list?.length > 99
+                {CountNumber > 0 && CountNumber < 98
+                  ? CountNumber
+                  : CountNumber > 99
                   ? '99+'
                   : 0}
               </span>
@@ -94,80 +179,79 @@ const SellerController = () => {
               Notifications
             </p>
           </a>
-          {/* <div
+          <div
             className="dropdown-menu dropdown-menu-end p-0 nots-menu"
             style={{
               boxShadow: '0px 4px 4px 0px #0000001A',
               height: '410px',
-              width: '562px',
+              width: '590px',
+              overflowY: 'scroll',
             }}
           >
-            <div className="border-top px-1 py-1">
-              <div className="p-2 d-flex align-items-center justify-content-between">
-                <h2 className="header-main-2">Notifications</h2>
-                <div>
-                  <span>
-                    <img
-                      src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-kouc5tc75p.png"
-                      alt="tick"
-                    />
-                  </span>
-                  <span> Mark as all read</span>
+            {list?.length > 0 ? (
+              <div className="border-top px-2 py-1">
+                <div className="p-2 d-flex align-items-center justify-content-between">
+                  <h2 className="header-main-2">Notifications</h2>
+                  <div
+                    onClick={() => MarkNotificationRead('allread')}
+                    className="cursor-pointer "
+                  >
+                    <span>
+                      <img
+                        src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-kouc5tc75p.png"
+                        alt="tick"
+                      />
+                    </span>
+                    <span> Mark as all read</span>
+                  </div>
+                </div>
+                {list?.slice(0, 10)?.map?.((item: any) => (
+                  <div
+                    key={item?.typeId}
+                    className="d-flex justify-content-between cursor-pointer nots-container"
+                  >
+                    <div
+                      className="d-flex w-100"
+                      onClick={() =>
+                        MarkNotificationRead(
+                          'read',
+                          item?.index,
+                          item?.read,
+                          item?.typeId,
+                          item?.type
+                        )
+                      }
+                    >
+                      {item?.read ? (
+                        <span className="read-dot"></span>
+                      ) : (
+                        <span className="message-dot"></span>
+                      )}
+
+                      <h2 className="header-main-1-a">{item?.content}</h2>
+                    </div>
+                    <div className="w-15">
+                      <span>{moment(item?.createdAt)?.format('lll')}</span>
+                    </div>
+                  </div>
+                ))}
+
+                <div
+                  onClick={(e: any) => {
+                    e.preventDefault();
+                    router.push('/app/notification');
+                  }}
+                >
+                  <p className="see-all">See all</p>
                 </div>
               </div>
-              <div className="p-2 d-flex justify-content-between">
-                <span className="message-dot"></span>
-                <h2 className="header-main-1-a">
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                  Elementum tortor, vitae tris....
-                </h2>
-                <div>
-                  <span>11:00 AM</span>
-                </div>
-              </div>
-              <div className="p-2 d-flex justify-content-between">
-                <span className="message-dot"></span>
-                <h2 className="header-main-1-a">
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                  Elementum tortor, vitae tris....
-                </h2>
-                <div>
-                  <span>11:00 AM</span>
-                </div>
-              </div>
-              <div className="p-2 d-flex justify-content-between">
-                <h2 className="header-main-1-b">
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                  Elementum tortor, vitae tris....
-                </h2>
-                <div>
-                  <span>11:00 AM</span>
-                </div>
-              </div>
-              <div className="p-2 d-flex justify-content-between">
-                <h2 className="header-main-1-b">
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                  Elementum tortor, vitae tris....
-                </h2>
-                <div>
-                  <span>11:00 AM</span>
-                </div>
-              </div>
-              <div className="p-2 d-flex justify-content-between">
-                <h2 className="header-main-1-b">
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                  Elementum tortor, vitae tris....
-                </h2>
-                <div>
-                  <span>11:00 AM</span>
-                </div>
-              </div>
-              <div>
-                <p className="see-all">See all</p>
-              </div>
-            </div>
-          </div> */}
+            ) : (
+              <div className="text-center mt-4"> No Notification Found</div>
+            )}
+          </div>
         </li>
+
+        {/* message */}
         <li className="dropdown ms-4">
           <a href="/app/message" className="d-flex align-items-center w-auto">
             <div className="notification-icon">
@@ -184,6 +268,7 @@ const SellerController = () => {
             <p className="m-0 ms-2 text-primary d-none d-sm-block">Messages</p>
           </a>
         </li>
+        {/* profile */}
         <li className="dropdown ms-4">
           <a
             href=""

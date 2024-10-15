@@ -43,7 +43,6 @@ export default function Id(props: Props) {
   const [first, setFirst] = useState(0);
   const [rows, setRows] = useState(10);
   const [isMediumScreen, setIsMediumScreen] = useState<boolean>(false);
-
   const { data, loading } = useQuery(GET_PRODUCT, {
     variables: { getProductId: id },
   });
@@ -267,7 +266,7 @@ export default function Id(props: Props) {
           <div className="row">
             <h5 className="mb-1 mt-3">{product?.name || 'N/A'} </h5>
             <div className="mb-2">
-              <Star rating={product?.rating} maxRating={5} />
+              <Star rating={FinalAverage} maxRating={5} />
             </div>
 
             <div className="col-lg-8 col-md-6 col-sm-12">
@@ -297,13 +296,14 @@ export default function Id(props: Props) {
                 showFullscreenButton={false}
                 showPlayButton={false}
                 items={images}
+                additionalClass='product_image'
               />
             </div>
             <div className="col-lg-4 col-md-6 col-sm-12">
               <div className="ps-lg-10 mt-6 mt-md-0">
                 <div className="card shadow-sm p-4">
                   <small>
-                    Minimum order quantity: {product?.minQuantity || 'N/A'}{' '}
+                    Minimum order quantity: {product?.minQuantity || '0'}{' '}
                     {product?.unitType}
                   </small>
                   {product?.discountedPrice ? (
@@ -332,6 +332,7 @@ export default function Id(props: Props) {
                     count={count}
                     setCount={setCount}
                     ProductID={product?.id}
+                    minQuantity={product?.minQuantity }
                   />
                   <hr className="table my-3" />
                   <table className=" mb-0">
@@ -737,11 +738,11 @@ export default function Id(props: Props) {
               </table>
 
               <h4>About Business</h4>
-              <p>{product?.description || 'N/A'}</p>
+              <p>{product?.seller?.additionalBusinessInformation?.aboutCompany || 'N/A'}</p>
             </div>
           </div>
           {activeTab == 'product-tab' || activeTab == 'seller-tab' ? (
-            <MoreProducts sellerId={id} tab={activeTab} />
+            <MoreProducts sellerId={id} tab={activeTab}  ProductDetail={product}/>
           ) : (
             ''
           )}
@@ -750,13 +751,13 @@ export default function Id(props: Props) {
         <Loading />
       )}
 
-      <Modal size="lg" centered show={show} onHide={handleClose}>
+      <Modal size="sm"  centered show={show} onHide={handleClose}>
         <Modal.Header closeButton>
           <Modal.Title>Review</Modal.Title>
         </Modal.Header>
         <Modal.Body className="mb-3">
           <div className="text-center">
-            <img src={reviewImage} alt="review_img" width={400} />
+            <img src={reviewImage} alt="review_img" width={300} height={290} />
           </div>
         </Modal.Body>
       </Modal>

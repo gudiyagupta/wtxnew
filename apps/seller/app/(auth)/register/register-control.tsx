@@ -2,31 +2,26 @@
 
 import { Authenticator } from '@aws-amplify/ui-react';
 import { Spinner } from '@wtx/shared/ui';
+import { clearUserData } from 'apps/seller/utils/functions';
 import { Auth } from 'aws-amplify';
+import Cookies from 'js-cookie';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 export default function RegisterControl() {
     const router = useRouter()
     const [spinner, showSpinner] = useState<boolean>(true)
-
-    async function checkAuth() {
-        try {
-          let res = await Auth.currentAuthenticatedUser()
-          showSpinner(false);
-        window.location.href = "/"
-        } catch (error) {
-          console.log(error)
-          showSpinner(false);
-        }
-      }
-      
+    
     useEffect(() => {
-       checkAuth()
-        // checkAuth();
-    }, [])
+      Auth.currentAuthenticatedUser().then((user: any) => {
+        Auth.signOut();
+        window.localStorage.clear();
+        clearUserData();
 
-
+        Cookies.remove('authToken');
+      });
+      showSpinner(false);
+    }, []);
     
     const components: any = {
         Header() {

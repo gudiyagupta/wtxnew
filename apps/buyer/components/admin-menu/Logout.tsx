@@ -1,11 +1,15 @@
 "use client"
 
+import { clearUserData } from "apps/buyer/utils/functions"
 import { Auth } from "aws-amplify"
+import Cookies from "js-cookie"
 
 export default function LogoutBtn() {
   return (
     <li className='nav-item cursor-pointer' onClick={()=>{
         Auth.signOut()
+        clearUserData()
+        Cookies.remove('accessToken')
         window.localStorage.clear()
         window.location.href = "/"
     }}>

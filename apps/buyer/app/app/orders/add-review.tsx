@@ -13,8 +13,9 @@ interface AddReviewProps {
   productId: string;
   openModal: any;
   SetOpenModel: any;
+  OrderID:any
 }
-const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel }) => {
+const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel,OrderID }) => {
   const [addReview] = useMutation(ADD_RATING);
   const [rating, setRating] = useState<any>(0);
   const [isLoading, setIsLoading] = useState(false);
@@ -54,14 +55,20 @@ const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel }) => {
     setFieldValue: any
   ) => {
     if (e.target.files && e.target.files[0]) {
+      console.log('files', e.target.files[0]);
       if (e.target.files[0].size > 10485760) {
         toast.error('The file is too large.');
+        return;
+      }
+      if (e.target.files[0].type === "application/pdf"||e.target.files[0].type === "application/msword") {
+        toast.error('File type not supported');
         return;
       }
       if (e.target.files[0].type === 'video/mp4') {
         toast.error('File type not supported');
         return;
       }
+     
       const toastId = toast.loading('Uploading...');
       try {
         setIsLoading(true);
@@ -107,6 +114,7 @@ const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel }) => {
       }),
       productId: productId,
       rating: rating,
+      orderId: OrderID
     };
     try {
       const { data } = await addReview({
@@ -218,8 +226,8 @@ const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel }) => {
                         Attachment
                       </label>
                       <p className="text-danger font-size-14">
-                        Max File Size: 10MB, Types Supported: jpg, jpeg, png,
-                        pdf, docx, doc
+                        Max File Size: 10MB, Types Supported: jpg, jpeg, png.
+                      
                       </p>
                       <label
                         htmlFor={'idx_reg'}
@@ -232,7 +240,7 @@ const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel }) => {
                             type="file"
                             disabled={isLoading}
                             style={{ display: 'none' }}
-                            accept=".png, .jpeg,.pdf, .jpg, .docx, .doc "
+                            accept=".png, .jpeg, .jpg,"
                             onChange={(e) =>
                               handleUploadDocx(e, values, setFieldValue)
                             }

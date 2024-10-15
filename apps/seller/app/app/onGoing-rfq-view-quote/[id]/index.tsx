@@ -3,10 +3,9 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
-import moment from 'moment';
 import { Formik } from 'formik';
 // import article from '../../../../assets/article.png';
 // import galleryBlack from '../../../../assets/galleryBlack.png';
@@ -20,18 +19,15 @@ import {
   GET_ONGOING_RFQ_LIST,
   RFQ_BY_QUOTE_ID,
 } from '../../../../graphql/queries/rfq';
+import { GET_PRODUCTS } from '../../../../graphql/queries/product';
 import {
-  GET_PRODUCTS,
-  GET_PRODUCT_CATEGORY,
-  GET_PRODUCT_DETAILS,
-  GET_PRODUCT_SUB_CATEGORIES,
-} from '../../../../graphql/queries/product';
-import {
+  GET_TOTAL_COST,
   ONGOING_RFQ_SEND_QUOTE_FORM,
   ONGOING_RFQ_UPDATE,
 } from '../../../../graphql/mutation/rfq';
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
 import { formatDate } from 'apps/seller/utils/functions';
+import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
 // import { handleDownload } from '../../../../../seller/utils/functions';
 
 interface RfqProps {
@@ -94,8 +90,12 @@ interface businessAddressProps {
 
 const OngoingRfqSumbitQuote = (props: any) => {
   const { id } = useParams();
+  const ref: any = useRef(null);
   const [sendForm] = useMutation(ONGOING_RFQ_SEND_QUOTE_FORM);
   const [updateForm] = useMutation(ONGOING_RFQ_UPDATE);
+  // get total cost
+  const [getTotalCost] = useMutation(GET_TOTAL_COST);
+
   const [error, setError] = useState('');
   const [showSpinner, setShowSpinner] = useState(false);
   const [rfqStatus, setRfqStatus] = useState('');
@@ -105,6 +105,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
   const [businessAddress, setBusinessAddress] =
     useState<businessAddressProps>();
+  const [trackerDetailsError, setTrackerDetailsError] = useState('');
+  const [bankList, setBankList] = useState([]);
+
   const [formData, setFormData] = useState({
     category: '',
     subCategory: '',
@@ -122,6 +125,11 @@ const OngoingRfqSumbitQuote = (props: any) => {
     additionalNotes: '',
     furtherNegotiationPossible: '',
     minOrderQuantity: '',
+    noOfPallets: '',
+    BoxesPerPallet: '',
+    TrackerPerPallet: '',
+    TrackersRequired: '',
+    trackerCost: ''
   });
 
   // state to handle is update form
@@ -129,15 +137,13 @@ const OngoingRfqSumbitQuote = (props: any) => {
   const [productId, setProductId] = useState('');
   const [selectedProduct, setSelectedProduct] = useState('');
   const [selectedProductId, setSelectedProductId] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState('');
   const [selectedSubCategoryId, setSelectedSubCategoryId] = useState('');
-  const [selectedSubCategory, setSelectedSubCategory] = useState('');
   const [productList, setProductList] = useState<any>();
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   // get product list
-  const { data } = useQuery(GET_PRODUCTS, {
+  const { data, refetch: refetchGetProduct } = useQuery(GET_PRODUCTS, {
     variables: {
       sellerId: currentSeller,
     },
@@ -146,27 +152,25 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
   const productListData = data?.getProductsBySellerId?.data;
 
-  const { data: categoryData } = useQuery(GET_PRODUCT_CATEGORY, {
-    variables: {
-      sellerId: currentSeller,
-      productId: productId,
-    },
-    skip: !currentSeller,
-  });
-
-  const { data: subCategoryData } = useQuery(GET_PRODUCT_SUB_CATEGORIES, {
-    variables: {
-      sellerId: currentSeller,
-      productId: productId,
-    },
-    skip: !currentSeller,
-  });
-
   useEffect(() => {
     if (productListData) {
       setProductList(productListData);
     }
   }, [productListData]);
+
+  // fetch plaid details
+  const { data: bankListData } = useQuery(FETCH_PLAID_DETAILS, {
+    variables: {
+      userType: 'SELLER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+    fetchPolicy: 'network-only',
+  });
+
+  useEffect(() => {
+    if (bankListData?.fetchPlaidDetail?.accounts)
+      setBankList(bankListData?.fetchPlaidDetail?.accounts);
+  }, [bankListData]);
 
   const [packages, setPackages] = useState<Package[]>([
     {
@@ -176,6 +180,28 @@ const OngoingRfqSumbitQuote = (props: any) => {
       numberOfBoxes: '',
     },
   ]);
+
+  // function to call api - get total cost
+  const handleGetTotalCost = async () => {
+    const { data } = await getTotalCost({
+      variables: {
+        input: {
+          pallets: parseFloat(formData?.noOfPallets),
+          boxesPerPallet: parseFloat(formData?.BoxesPerPallet),
+          trackerPerPallet: parseFloat(formData?.TrackerPerPallet),
+          trackerRequired: parseFloat(formData?.TrackersRequired),
+        },
+      },
+    });
+    if (data?.getTotalCost?.success) {
+      setFormData((prev: any) => ({
+        ...prev,
+        trackerCost: data?.getTotalCost?.data?.totalTrackerCost,
+      }));
+    } else {
+      toast.error(data?.getTotalCost?.message);
+    }
+  };
 
   const addPackage = () => {
     const newPackage = {
@@ -227,12 +253,57 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
   const router = useRouter();
 
-  const { data: OnGoingRfqList } = useQuery(GET_ONGOING_RFQ_LIST, {
-    variables: {
-      sellerId: currentSeller,
-    },
-    skip: !currentSeller,
-  });
+  const { data: OnGoingRfqList, refetch: refetchOngoingList } = useQuery(
+    GET_ONGOING_RFQ_LIST,
+    {
+      variables: {
+        sellerId: currentSeller,
+      },
+      skip: !currentSeller,
+    }
+  );
+
+  // api call - get total cost
+  useEffect(() => {
+    setTrackerDetailsError('');
+    if (
+      formData?.noOfPallets &&
+      formData?.BoxesPerPallet &&
+      formData?.TrackerPerPallet &&
+      formData?.TrackersRequired
+    ) {
+      handleGetTotalCost();
+    } else {
+      setFormData((prev: any) => ({
+        ...prev,
+        trackerCost: '',
+      }));
+    }
+  }, [
+    formData?.noOfPallets,
+    formData?.BoxesPerPallet,
+    formData?.TrackerPerPallet,
+    formData?.TrackersRequired,
+  ]);
+
+  // update value of tracker required
+  useEffect(() => {
+    if (isUpdating) {
+      if (formData?.noOfPallets && formData?.TrackerPerPallet) {
+        setFormData((prev: any) => ({
+          ...prev,
+          TrackersRequired:
+            parseInt(formData?.noOfPallets) *
+            parseInt(formData?.TrackerPerPallet),
+        }));
+      } else {
+        setFormData((prev: any) => ({
+          ...prev,
+          TrackersRequired: '',
+        }));
+      }
+    }
+  }, [formData?.noOfPallets, formData?.TrackerPerPallet]);
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -247,6 +318,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
     }
   }, [OnGoingRfqList]);
 
+  // function to set rfqDetails from ongoing list
   const fetchDetails = () => {
     try {
       setShowSpinner(true);
@@ -271,7 +343,49 @@ const OngoingRfqSumbitQuote = (props: any) => {
     }
   };
 
-  const onSubmit = async (e: any, flag: any) => {
+  // function to validate tracker requirements data
+  const validateTrackerData = (values: any) => {
+    if (rfqDetails?.integrityTracker === true) {
+      // if integrityTracker is true -> compulsory
+      if (
+        !values?.noOfPallets ||
+        !values?.BoxesPerPallet ||
+        !values?.TrackerPerPallet ||
+        !values?.TrackersRequired ||
+        !formData?.trackerCost
+      ) {
+        setTrackerDetailsError('Tracker Details are required');
+        return false;
+      }
+    } else if (rfqDetails?.integrityTracker === false) {
+      // if integrityTracker is false -> fields are optional
+      // but if seller still fills any data, all data will be compulsory
+      const filledAny =
+        values?.noOfPallets ||
+        values?.BoxesPerPallet ||
+        values?.TrackerPerPallet ||
+        values?.TrackersRequired ||
+        formData?.trackerCost;
+      const filledAll =
+        values?.noOfPallets &&
+        values?.BoxesPerPallet &&
+        values?.TrackerPerPallet &&
+        values?.TrackersRequired &&
+        formData?.trackerCost;
+
+      if (filledAny && !filledAll) {
+        setTrackerDetailsError(
+          'Tracker Details are optional for this quote but if any tracker detail is provided, all fields must be filled'
+        );
+        return false;
+      }
+    }
+    return true;
+  };
+
+  // function to handle submit ongoing RFQ send quote form
+  const onSubmit = async (values: any, flag: any) => {
+    // check for package data
     for (const pkg of packages) {
       if (
         !pkg.dimension.length ||
@@ -286,6 +400,22 @@ const OngoingRfqSumbitQuote = (props: any) => {
         return;
       }
     }
+
+    // check for tracker data validation
+    const validateTracker = validateTrackerData(values);
+    if (validateTracker === false) {
+      return;
+    }
+
+    // check if bank details available - required to send quote
+    if (bankList?.length === 0) {
+      toast.error('please add bank account before sending any quote !');
+      setTimeout(() => {
+        window.location.href = '/app/profile';
+      }, 1000);
+      return;
+    }
+
     const toastId = toast.loading('Loading...');
 
     try {
@@ -300,7 +430,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
         boxCount: parseFloat(obj.numberOfBoxes),
       }));
       const input: any = {
-        subCategoryId: formData?.subCategory,
+        categoryId: selectedCategoryId,
+        subCategoryId: selectedSubCategoryId,
         productQuotePrice: parseFloat(formData.productQuotePrice),
         productId: formData.product,
         pickUpAddress: {
@@ -315,11 +446,29 @@ const OngoingRfqSumbitQuote = (props: any) => {
         overallPrice: parseFloat(formData.estimatedInvoiceAmount),
         furtherNegotiationPossible:
           formData.furtherNegotiationPossible === 'Yes' ? true : false,
-        categoryId: formData?.category,
         estimateTime: [parseInt(formData.estimatedPreparationTime)],
         additionalNotes: formData.additionalNotes,
         HSNCode: formData?.hsnCode,
       };
+
+      // check if integrityTracker is true or any tracker data is provided
+      const filledAnyTrackerData =
+        values?.noOfPallets ||
+        values?.BoxesPerPallet ||
+        values?.TrackerPerPallet ||
+        values?.TrackersRequired ||
+        formData?.trackerCost;
+
+      if (rfqDetails?.integrityTracker === true || filledAnyTrackerData) {
+        input.trackerData = {
+          pallets: parseFloat(values?.noOfPallets),
+          boxesPerPallet: parseFloat(values?.BoxesPerPallet),
+          trackerPerPallet: parseFloat(values?.TrackerPerPallet),
+          trackerRequired: parseFloat(values?.TrackersRequired),
+          trackerCost: parseFloat(formData?.trackerCost),
+        };
+      }
+
       if (flag === 'update') {
         const { data } = await updateForm({
           variables: {
@@ -366,16 +515,20 @@ const OngoingRfqSumbitQuote = (props: any) => {
     }
   };
 
-  const { data: productInfo, loading: getRfqLoading } = useQuery(
-    RFQ_BY_QUOTE_ID,
-    {
-      variables: {
-        rfqId: id,
-        status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
-      },
-    }
-  );
+  // api - get RFQ by quote ID
+  const {
+    data: productInfo,
+    loading: getRfqLoading,
+    refetch: refetchRfqByQuote,
+  } = useQuery(RFQ_BY_QUOTE_ID, {
+    variables: {
+      rfqId: id,
+      status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
+    },
+    skip: !id || !rfqStatus,
+  });
 
+  // set form data once we get productInfo
   useEffect(() => {
     if (productInfo) {
       fetchProductInfo();
@@ -387,34 +540,22 @@ const OngoingRfqSumbitQuote = (props: any) => {
     if (data?.getProductsBySellerId?.data && productInfo) {
       const productSelected = data?.getProductsBySellerId?.data.filter(
         (item: any) =>
-          item?.id === productInfo.getProductByQuoteID.data.productId
+          item?.id === productInfo?.getProductByQuoteID?.data?.productId
       );
 
       // selected product
       setSelectedProduct(productSelected);
-      setSelectedProductId(productInfo.getProductByQuoteID.data.productId);
+      setSelectedProductId(productInfo?.getProductByQuoteID?.data?.productId);
       setFormData((prev: any) => ({
         ...prev,
-        product: productSelected.id,
+        product: productInfo?.getProductByQuoteID?.data?.productId,
       }));
 
-      // select category
-      const selectCategoryItem = categoryData?.listProductCategories?.data.find(
-        (item: any) =>
-          item.id === productInfo.getProductByQuoteID.data.categoryId
+      // set id of cateogory, sub category
+      setSelectedCategoryId(productInfo?.getProductByQuoteID?.data?.categoryId);
+      setSelectedSubCategoryId(
+        productInfo?.getProductByQuoteID?.data?.subCategoryId
       );
-
-      setSelectedCategory(selectCategoryItem?.name);
-      setSelectedCategoryId(selectCategoryItem?.id);
-
-      // select sub category
-      const matchedSubCategory =
-        subCategoryData?.listProductSubCategories?.data.find(
-          (item: any) =>
-            item.id === productInfo.getProductByQuoteID.data.subCategoryId
-        );
-      setSelectedSubCategory(matchedSubCategory?.name);
-      setSelectedSubCategoryId(matchedSubCategory?.id);
     }
   }, [productInfo, data?.getProductsBySellerId?.data]);
 
@@ -441,6 +582,11 @@ const OngoingRfqSumbitQuote = (props: any) => {
           additionalNotes: res?.additionalNotes,
           furtherNegotiationPossible:
             res?.furtherNegotiationPossible === true ? 'Yes' : 'No',
+          noOfPallets: res?.trackerData?.pallets,
+          BoxesPerPallet: res?.trackerData?.boxesPerPallet,
+          TrackerPerPallet: res?.trackerData?.trackerPerPallet,
+          TrackersRequired: res?.trackerData?.trackerRequired,
+          trackerCost: res?.trackerData?.trackerCost,
         });
         const formattedData = res?.packageDimensions?.map(
           (item: any, index: any) => ({
@@ -469,6 +615,27 @@ const OngoingRfqSumbitQuote = (props: any) => {
     }
   };
 
+  // function to handle update quote on change request
+  const handleIsUpdating = async () => {
+    // scroll & focus on first editable input
+    if (isUpdating === false) {
+      await ref?.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+    }
+    // if click 'Cancel' - refetch data
+    if (isUpdating === true) {
+      refetchOngoingList();
+      refetchGetProduct();
+      refetchRfqByQuote();
+    }
+    setIsUpdating(!isUpdating);
+    setTimeout(() => {
+      ref?.current?.focus();
+    }, 200);
+  };
+
   useEffect(() => {
     if (productListData?.length > 0 && selectedProductId) {
       const index = productListData.findIndex(
@@ -478,28 +645,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
       setSelectedIndex(index !== -1 ? index : 0);
     }
   }, [selectedProductId]);
-
-  const { data: productDetailData, loading: productInfoLoading } = useQuery(
-    GET_PRODUCT_DETAILS,
-    {
-      variables: {
-        sellerId: currentSeller,
-        productId: productId,
-      },
-      skip: !currentSeller || !productId,
-    }
-  );
-
-  useEffect(() => {
-    if (productInfo) {
-      setSelectedCategory(
-        productInfo?.getProductDetailsById?.data?.categoryName
-      );
-      setSelectedSubCategory(
-        productInfo?.getProductDetailsById?.data?.subCategoryName
-      );
-    }
-  }, [productInfo]);
 
   return (
     <section className="">
@@ -523,28 +668,18 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         </h5>
                       </div>
                       {productInfo?.getProductByQuoteID?.data?.changeRequest
-                        ?.length > 0 && (
-                        <button
-                          className="btn btn-submit mb-1"
-                          disabled={loading}
-                          type="submit"
-                          onClick={() => setIsUpdating(!isUpdating)}
-                          // onClick={(e) => onSubmit(e, 'update')}
-                        >
-                          {!loading ? (
-                            'Update Quote'
-                          ) : (
-                            <>
-                              <span
-                                className="spinner-border spinner-border-sm loader-btn"
-                                role="status"
-                                aria-hidden="true"
-                              ></span>
-                              <span className="sr-only">Loading...</span>
-                            </>
-                          )}
-                        </button>
-                      )}
+                        ?.length > 0 &&
+                        productInfo?.getProductByQuoteID?.data
+                          ?.furtherNegotiationPossible && (
+                          <button
+                            className="btn btn-submit mb-1"
+                            disabled={loading}
+                            type="submit"
+                            onClick={handleIsUpdating}
+                          >
+                            {!isUpdating ? 'Update Quote' : 'Cancel'}
+                          </button>
+                        )}
                     </div>
                   </div>
                   <div className="row mb-3">
@@ -561,35 +696,33 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               <p className="tit-2-a">#{rfqDetails?.id}</p>
                             </div>
                           </div>
-                          {rfqStatus !== 'Open' && (
-                            <>
-                              <div className="row">
-                                <div className="col-md-6 col-6">
-                                  <p className="tit-8"> Quotation ID</p>
-                                </div>
-                                <div className="col-md-6 col-6">
-                                  <p className="tit-2-a">
-                                    {rfqDetails?.quoteId
-                                      ? `#${rfqDetails?.quoteId}`
-                                      : 'N/A'}
-                                  </p>
-                                </div>
-                              </div>
-                              <div className="row">
-                                <div className="col-md-6 col-6">
-                                  <p className="tit-8">Quote Sent On</p>
-                                </div>
+                          
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8"> Quotation ID</p>
+                            </div>
+                            <div className="col-md-6 col-6">
+                              <p className="tit-2-a">
+                                {rfqDetails?.quoteId
+                                  ? `#${rfqDetails?.quoteId}`
+                                  : 'N/A'}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="row">
+                            <div className="col-md-6 col-6">
+                              <p className="tit-8">Quote Sent On</p>
+                            </div>
 
-                                <div className="col-md-6 col-6">
-                                  <p className="tit-2-a">
-                                    {rfqDetails?.updatedAt
-                                      ? formatDate(rfqDetails?.updatedAt)
-                                      : 'N/A'}
-                                  </p>
-                                </div>
-                              </div>
-                            </>
-                          )}
+                            <div className="col-md-6 col-6">
+                              <p className="tit-2-a">
+                                {rfqDetails?.updatedAt
+                                  ? formatDate(rfqDetails?.updatedAt)
+                                  : 'N/A'}
+                              </p>
+                            </div>
+                          </div>
+                            
                           <div className="row">
                             <div className="col-md-6 col-6">
                               <p className="tit-8">Product Name</p>
@@ -718,10 +851,10 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                   <p className="tit-2-a">
                                     {rfqDetails?.productUnitPrice &&
                                     rfqDetails?.quantity
-                                      ? `$${
-                                          (rfqDetails?.productUnitPrice *
-                                          rfqDetails?.quantity).toFixed(2)
-                                        }`
+                                      ? `$${(
+                                          rfqDetails?.productUnitPrice *
+                                          rfqDetails?.quantity
+                                        ).toFixed(2)}`
                                       : 'N/A'}
                                   </p>
                                 </div>
@@ -903,9 +1036,10 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                     <p className="tit-2-a">
                                       {' '}
                                       {businessDetails?.createdAt
-                                        ? moment(
-                                            businessDetails?.createdAt
-                                          ).format('YYYY')
+                                        ? formatDate(
+                                            businessDetails?.createdAt,
+                                            'YYYY'
+                                          )
                                         : 'N/A'}
                                     </p>
                                   </div>
@@ -1012,7 +1146,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                           id="category"
                                           className="form-control custom-input"
                                           name="category"
-                                          value={selectedCategory}
+                                          value={formData?.category}
                                           disabled
                                         />
                                         {errors.category &&
@@ -1034,7 +1168,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                           id="subCategory"
                                           className="form-control custom-input"
                                           name="subCategory"
-                                          value={selectedSubCategory}
+                                          value={formData?.subCategory}
                                           // disabled={
                                           //   selectedSubCategory ? true : false
                                           // }
@@ -1056,6 +1190,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                       Product Quote Price ($)
                                     </label>
                                     <input
+                                      ref={ref}
                                       type="number"
                                       id="productQuotePrice"
                                       className="form-control custom-input"
@@ -1068,6 +1203,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                         }));
                                       }}
                                       disabled={!isUpdating}
+                                      onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.productQuotePrice &&
                                       touched.productQuotePrice && (
@@ -1096,6 +1232,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                         }));
                                       }}
                                       disabled={!isUpdating}
+                                      onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.estimatedInvoiceAmount &&
                                       touched.estimatedInvoiceAmount && (
@@ -1126,6 +1263,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                       disabled={!isUpdating}
                                       min={1}
                                       step={1}
+                                      onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.estimatedPreparationTime &&
                                       touched.estimatedPreparationTime && (
@@ -1258,6 +1396,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                         }));
                                       }}
                                       disabled={!isUpdating}
+                                      onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.zipCode && touched.zipCode && (
                                       <p className="text-danger">
@@ -1309,6 +1448,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                     )
                                                   }
                                                   disabled={!isUpdating}
+                                                  onWheel={(e) =>
+                                                    e.currentTarget.blur()
+                                                  }
                                                 />
                                               </div>
                                               <div className="d-flex align-items-center input-group me-1">
@@ -1334,6 +1476,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                     )
                                                   }
                                                   disabled={!isUpdating}
+                                                  onWheel={(e) =>
+                                                    e.currentTarget.blur()
+                                                  }
                                                 />
                                               </div>
                                               <div className="d-flex align-items-center input-group me-1">
@@ -1359,6 +1504,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                     )
                                                   }
                                                   disabled={!isUpdating}
+                                                  onWheel={(e) =>
+                                                    e.currentTarget.blur()
+                                                  }
                                                 />
                                               </div>
                                               <select
@@ -1433,6 +1581,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                     )
                                                   }
                                                   disabled={!isUpdating}
+                                                  onWheel={(e) =>
+                                                    e.currentTarget.blur()
+                                                  }
                                                 />
                                                 <select
                                                   className="input-group-text dropdown_small_screen"
@@ -1501,6 +1652,9 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                   )
                                                 }
                                                 disabled={!isUpdating}
+                                                onWheel={(e) =>
+                                                  e.currentTarget.blur()
+                                                }
                                               />
                                             </div>
                                           </div>
@@ -1533,8 +1687,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                               }
                                               className={
                                                 isUpdating
-                                                  ? 'cursor-pointer'
-                                                  : 'cursor_default'
+                                                  ? 'd-block'
+                                                  : 'd-none'
                                               }
                                             />
                                           </div>
@@ -1543,9 +1697,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                     ))}
                                     <div
                                       className={`col-3 d-flex my-4 tit-11 package_container ${
-                                        !isUpdating
-                                          ? 'cursor_default'
-                                          : 'cursor-pointer'
+                                        !isUpdating ? 'd-none' : 'd-block'
                                       }`}
                                       onClick={
                                         isUpdating
@@ -1566,6 +1718,165 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 </div>
                               </div>
                             </div>
+
+                            {/* Tracker Requirements */}
+                            <div className="d-flex flex-column">
+                              <div>
+                                <h5 className="mt-5">Tracker Requirement</h5>
+                              </div>
+                              <div className="d-flex justify-content-between">
+                                {/* No of Pallets */}
+                                <div className="d-flex align-items-center overflow_break_word me-1">
+                                  <label htmlFor="noOfPallets" className="me-1">
+                                    No of Pallets
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="noOfPallets"
+                                    className="form-control rounded-2 mw_120px"
+                                    placeholder=""
+                                    min={1}
+                                    step={1}
+                                    value={formData?.noOfPallets}
+                                    onKeyDown={(event) => {
+                                      if (
+                                        event.key == '.' ||
+                                        event.key === '-'
+                                      ) {
+                                        event.preventDefault();
+                                      }
+                                    }}
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        noOfPallets: e.target.value,
+                                      }));
+                                    }}
+                                    onWheel={(e) => e.currentTarget.blur()}
+                                    disabled={!isUpdating}
+                                  />
+                                </div>
+                                {/* Boxes/Pallet */}
+                                <div className="d-flex align-items-center overflow_break_word me-1">
+                                  <label
+                                    htmlFor="BoxesPerPallet"
+                                    className="me-1"
+                                  >
+                                    Boxes/Pallet
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="BoxesPerPallet"
+                                    className="form-control rounded-2 mw_120px"
+                                    min={1}
+                                    step={1}
+                                    value={formData?.BoxesPerPallet}
+                                    onKeyDown={(event) => {
+                                      if (
+                                        event.key == '.' ||
+                                        event.key === '-'
+                                      ) {
+                                        event.preventDefault();
+                                      }
+                                    }}
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        BoxesPerPallet: e.target.value,
+                                      }));
+                                    }}
+                                    onWheel={(e) => e.currentTarget.blur()}
+                                    disabled={!isUpdating}
+                                  />
+                                </div>
+                                {/* Tracker/Pallet */}
+                                <div className="d-flex align-items-center overflow_break_word me-1">
+                                  <label
+                                    htmlFor="TrackerPerPallet"
+                                    className="me-1"
+                                  >
+                                    Tracker/Pallet
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="TrackerPerPallet"
+                                    className="form-control rounded-2 mw_120px"
+                                    min={1}
+                                    step={1}
+                                    value={formData?.TrackerPerPallet}
+                                    onKeyDown={(event) => {
+                                      if (
+                                        event.key == '.' ||
+                                        event.key === '-'
+                                      ) {
+                                        event.preventDefault();
+                                      }
+                                    }}
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        TrackerPerPallet: e.target.value,
+                                      }));
+                                    }}
+                                    onWheel={(e) => e.currentTarget.blur()}
+                                    disabled={!isUpdating}
+                                  />
+                                </div>
+                                {/* Trackers Required */}
+                                <div className="d-flex align-items-center overflow_break_word me-1">
+                                  <label
+                                    htmlFor="TrackersRequired"
+                                    className="me-1"
+                                  >
+                                    Trackers Required
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="TrackersRequired"
+                                    className="form-control rounded-2 mw_120px"
+                                    min={1}
+                                    step={1}
+                                    value={formData?.TrackersRequired}
+                                    onKeyDown={(event) => {
+                                      if (
+                                        event.key == '.' ||
+                                        event.key === '-'
+                                      ) {
+                                        event.preventDefault();
+                                      }
+                                    }}
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        TrackersRequired: e.target.value,
+                                      }));
+                                    }}
+                                    onWheel={(e) => e.currentTarget.blur()}
+                                    disabled={!isUpdating}
+                                  />
+                                </div>
+
+                                {/* Total Cost $ ={' '}  */}
+                                <div className="d-flex align-items-center input=group ">
+                                  <div>
+                                    Total Cost $ ={' '}
+                                    {formData?.trackerCost
+                                      ? parseFloat(
+                                          formData?.trackerCost
+                                        ).toFixed(2)
+                                      : '0.00'}
+                                  </div>
+                                </div>
+                              </div>
+
+                              {trackerDetailsError && (
+                                <p className="text-danger">
+                                  {trackerDetailsError}
+                                </p>
+                              )}
+                            </div>
+
+                            {/* notes */}
                             <div className="row">
                               <h5 className="mb-2 mt-4">Additional Notes</h5>
                               <div className="col-md-12">
@@ -1637,7 +1948,11 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                   )}
                               </div>
                             </div>
-                            <div className="row mt-8 mb-15 submit_quote_btn">
+                            <div
+                              className={`row mt-8 mb-15 submit_quote_btn ${
+                                isUpdating ? 'd-block' : 'd-none'
+                              }`}
+                            >
                               <div className="col-12 col-12 p-0">
                                 <button
                                   className="btn btn-submit"

@@ -9,15 +9,14 @@ import CloseIcon from '../../assets/Close.png';
 import searchIcon from '../../assets/searchIcon.png';
 import {
   GoogleMap,
-  useLoadScript,
   Marker,
   Libraries,
-  LoadScript,
   StandaloneSearchBox,
 } from '@react-google-maps/api';
 import { ADD_NEW_FARM } from '../../graphql/mutation/product';
 import addFarmValidation from '../../validations/addFarmValidation';
 import dropdown from '../../assets/dropdown.png';
+import { removeEmptyKeys } from 'apps/seller/utils/functions';
 
 const mapContainerStyle = {
   width: '467px',
@@ -222,22 +221,13 @@ const AddFarm = (props: any) => {
     let stateError = '';
     let cityError = '';
 
-    if (
-      !initialValues.location.country ||
-      /[0-9]/.test(initialValues.location.country)
-    ) {
+    if (!values.location.country || /[0-9]/.test(values.location.country)) {
       countryError = 'Country name cant contain numbers';
     }
-    if (
-      !initialValues.location.state ||
-      /[0-9]/.test(initialValues.location.state)
-    ) {
+    if (!values.location.state || /[0-9]/.test(values.location.state)) {
       stateError = 'State name cant contain numbers';
     }
-    if (
-      !initialValues.location.city ||
-      /[0-9]/.test(initialValues.location.city)
-    ) {
+    if (!values.location.city || /[0-9]/.test(values.location.city)) {
       cityError = 'City name cant contain numbers';
     }
     if (countryError || stateError || cityError) {
@@ -258,18 +248,18 @@ const AddFarm = (props: any) => {
         farmNumber: values.farmNumber.toString(),
         location: {
           ...values.location,
-          zipCode: initialValues.location.zipCode.toString(),
-          longitude: coordinates.lat,
-          latitude: coordinates.lng,
+          zipCode: values.location.zipCode.toString(),
+          longitude: coordinates?.lat || '',
+          latitude: coordinates?.lng || '',
         },
       };
-      if (
-        FarmInput.location.latitude === 80.6337262 &&
-        FarmInput.location.longitude === 7.2905715
-      ) {
-        toast.error('Please choose a location on the map!');
-        return;
-      }
+      // if (
+      //   FarmInput.location.latitude === 80.6337262 &&
+      //   FarmInput.location.longitude === 7.2905715
+      // ) {
+      //   toast.error('Please choose a location on the map!');
+      //   return;
+      // }
 
       const { data } = await addFarm({
         variables: {
@@ -405,34 +395,27 @@ const AddFarm = (props: any) => {
                       <div className="row mb-3">
                         <div className="col-lg-12 p-0">
                           <div>
-                            <LoadScript
-                              googleMapsApiKey="AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4"
-                              libraries={libraries}
+                            {/* search bar of map */}
+                            <StandaloneSearchBox
+                              onLoad={onSearchBoxLoad}
+                              onPlacesChanged={() =>
+                                onPlacesChanged(setFieldValue)
+                              }
                             >
-                              {/* search bar of map */}
-                              <StandaloneSearchBox
-                                onLoad={onSearchBoxLoad}
-                                onPlacesChanged={() =>
-                                  onPlacesChanged(setFieldValue)
-                                }
-                              >
-                                <input
-                                  type="text"
-                                  placeholder="Map Search"
-                                  className="mb-3 form-control"
-                                />
-                              </StandaloneSearchBox>
-                              <GoogleMap
-                                mapContainerStyle={mapContainerStyle}
-                                zoom={10}
-                                center={coordinates || center}
-                                onClick={(e) =>
-                                  handleMapClick(e, setFieldValue)
-                                }
-                              >
-                                <Marker position={coordinates} />
-                              </GoogleMap>
-                            </LoadScript>
+                              <input
+                                type="text"
+                                placeholder="Map Search"
+                                className="mb-3 form-control"
+                              />
+                            </StandaloneSearchBox>
+                            <GoogleMap
+                              mapContainerStyle={mapContainerStyle}
+                              zoom={10}
+                              center={coordinates || center}
+                              onClick={(e) => handleMapClick(e, setFieldValue)}
+                            >
+                              <Marker position={coordinates} />
+                            </GoogleMap>
                           </div>
                         </div>
                       </div>
@@ -449,7 +432,7 @@ const AddFarm = (props: any) => {
                           >
                             <span className="form-label-custom">
                               USDA (FSA) Farm Number{' '}
-                              <span className="text-danger">*</span>
+                              {/* <span className="text-danger">*</span> */}
                             </span>
                           </label>
                           <p className="m-0 p-0 modal_desc">

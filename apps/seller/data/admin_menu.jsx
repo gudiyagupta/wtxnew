@@ -14,6 +14,8 @@ import messagesBlack from "../assets/messagesBlack.png"
 import messagesWhite from "../assets/messagesWhite.png"
 import profileBlack from "../assets/profileBlack.png"
 import profileWhite from "../assets/profileWhite.png"
+import disputeBlack from "../assets/disputeBlack.png"
+import disputeWhite from "../assets/disputeWhite.png"
 
 const data =
 [
@@ -64,6 +66,12 @@ const data =
     iconBlack: profileBlack,
     iconWhite: profileWhite,
     href: "/app/profile"
+  },
+  {
+    name: "Disputes",
+    iconBlack: disputeBlack,
+    iconWhite: disputeWhite,
+    href: "https://solulab5404.zendesk.com/"
   }
 ]
 

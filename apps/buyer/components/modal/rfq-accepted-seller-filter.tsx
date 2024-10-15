@@ -22,6 +22,7 @@ const Filters = (props: any) => {
     SetacceptedSellerFilter,
     SelectacceptedSellerFilter,
     setSelectacceptedsellerfilter,
+    TabType,
   } = props;
   return (
     <div>
@@ -121,7 +122,7 @@ const Filters = (props: any) => {
                   </div>
                   <div className="col-md-6 col-lg-6">
                     <div className="mb-2">
-                      <h2 className="sort-title">Posted On</h2>
+                      <h2 className="sort-title">Accepted On</h2>
                       <div className="d-flex flex-column">
                         <div className="form-check form-check-inline mt-2">
                           <input
@@ -340,65 +341,68 @@ const Filters = (props: any) => {
                   </div>
                 </div>
               </div>
-              <div className="container mb-6 mt-6">
-                <div className="row">
-                  <>
-                    <div className="col-md-6 col-lg-6">
-                      <div className="mb-2">
-                        <h2 className="sort-title">Type</h2>
-                        <div className="d-flex flex-column">
-                          <div className="form-check form-check-inline mt-2">
-                            <input
-                              className="form-check-input"
-                              type="radio"
-                              name="type"
-                              id="inlineRadio1"
-                              checked={
-                                SelectacceptedSellerFilter?.type === 'Open'
-                              }
-                              onChange={() => {
-                                setSelectacceptedsellerfilter({
-                                  ...SelectacceptedSellerFilter,
-                                  type: 'Open',
-                                });
-                              }}
-                            />
-                            <label
-                              className="form-check-label-1"
-                              htmlFor="inlineRadio1"
-                            >
-                              Open RFQ
-                            </label>
-                          </div>
-                          <div className="form-check form-check-inline mt-2">
-                            <input
-                              className="form-check-input"
-                              type="radio"
-                              name="type"
-                              id="inlineRadio1"
-                              checked={
-                                SelectacceptedSellerFilter?.type === 'Invited'
-                              }
-                              onChange={() => {
-                                setSelectacceptedsellerfilter({
-                                  ...SelectacceptedSellerFilter,
-                                  type: 'Invited',
-                                });
-                              }}
-                            />
-                            <label
-                              className="form-check-label-1"
-                              htmlFor="inlineRadio1"
-                            >
-                              Invited RFQ
-                            </label>
+              {TabType === 'Seller' && (
+                <div className="container mb-6 mt-6">
+                  <div className="row">
+                    <>
+                      <div className="col-md-6 col-lg-6">
+                        <div className="mb-2">
+                          <h2 className="sort-title">Type</h2>
+                          <div className="d-flex flex-column">
+                            <div className="form-check form-check-inline mt-2">
+                              <input
+                                className="form-check-input"
+                                type="radio"
+                                name="type"
+                                id="inlineRadio1"
+                                checked={
+                                  SelectacceptedSellerFilter?.type === 'Open'
+                                }
+                                onChange={() => {
+                                  setSelectacceptedsellerfilter({
+                                    ...SelectacceptedSellerFilter,
+                                    type: 'Open',
+                                  });
+                                }}
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="inlineRadio1"
+                              >
+                                Open RFQ
+                              </label>
+                            </div>
+                            <div className="form-check form-check-inline mt-2">
+                              <input
+                                className="form-check-input"
+                                type="radio"
+                                name="type"
+                                id="inlineRadio1"
+                                checked={
+                                  SelectacceptedSellerFilter?.type === 'Invited'
+                                }
+                                onChange={() => {
+                                  setSelectacceptedsellerfilter({
+                                    ...SelectacceptedSellerFilter,
+                                    type: 'Invited',
+                                  });
+                                }}
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="inlineRadio1"
+                              >
+                                Invited RFQ
+                              </label>
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  </>
+                    </>
+                  </div>
                 </div>
-              </div>
+              )}
+
               <div
                 className="w-100 d-flex"
                 style={{ justifyContent: 'space-between' }}
@@ -412,10 +416,28 @@ const Filters = (props: any) => {
                     SetacceptedSellerFilter({
                       sort: 'NEW_TO_OLD',
                       status: 'Accepted',
+                      createdFor:
+      TabType === 'Seller'
+        ? 'Seller'
+        : TabType === 'PPD'
+        ? 'PPD'
+        : TabType === 'TransX'
+        ? 'Transx'
+        : '',
+    type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : '',
                     });
                     setSelectacceptedsellerfilter({
                       sort: 'NEW_TO_OLD',
                       status: 'Accepted',
+                      createdFor:
+      TabType === 'Seller'
+        ? 'Seller'
+        : TabType === 'PPD'
+        ? 'PPD'
+        : TabType === 'TransX'
+        ? 'Transx'
+        : '',
+    type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : '',
                     });
                   }}
                 >

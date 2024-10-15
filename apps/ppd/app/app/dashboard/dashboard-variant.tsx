@@ -6,6 +6,7 @@ import { useQuery } from '@apollo/client';
 
 import RecentIcon from '../../../assets/recentIcon.png';
 import { GET_DASHBOARD_STATS, GET_MSG_UNREAD_COUNT } from '../../../../ppd/graphql/queries';
+import { useSocketHook } from 'apps/ppd/utils/useSocketHook';
 
 const Dashboard = () => {
   const router = useRouter();
@@ -17,7 +18,7 @@ const Dashboard = () => {
 
   // api to get dashboard stats
   const { data: dashboardStatsData } = useQuery(GET_DASHBOARD_STATS);
-
+useSocketHook()
   useEffect(() => {
     if (!validateAuth()) {
       router.push('/login');
@@ -92,18 +93,18 @@ const Dashboard = () => {
               <p className="mb-0 text-dark">Earning</p>
             </div>
           </div>
-          <div className="col-12 col-md-4 col-lg-3 mb-4">
+          {/* <div className="col-12 col-md-4 col-lg-3 mb-4">
             <div className="cardDiv">
               <h2>{dashboardStatsData?.getDashboardData?.data?.vehicles || 0}</h2>
               <p className="mb-0 text-dark">Vehicles</p>
             </div>
-          </div>
-          <div className="col-12 col-md-4 col-lg-3 mb-4">
+          </div> */}
+          {/* <div className="col-12 col-md-4 col-lg-3 mb-4">
             <div className="cardDiv">
               <h2>{dashboardStatsData?.getDashboardData?.data?.drivers || 0}</h2>
               <p className="mb-0 text-dark">Drivers</p>
             </div>
-          </div>
+          </div> */}
           {/* <div className="col-12 col-md-4 col-lg-2 mb-4">
             <div className="cardDiv">
               <h2>

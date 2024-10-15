@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { Button, Modal } from 'react-bootstrap';
 import toast, { Toaster } from 'react-hot-toast';
 import { useParams, useRouter } from 'next/navigation';
+import { Spinner } from '@wtx/shared/ui';
+import Link from 'next/link';
 // custom
 import OrderDataListing from '../../../../data/order_status.json';
 import PickupQr from '../../../../components/modal/pickup-qr';
@@ -14,10 +16,12 @@ import {
   CheckOrderStatus,
 } from '../../../../graphql/queries/order';
 import { useMutation, useQuery } from '@apollo/client';
-import NftCardPreview from '../../../../../seller/app/(todo)/nft-preview/page';
-import { Spinner } from '@wtx/shared/ui';
-import NftSentCard from '../../../../../seller/app/(todo)/nft-sent/page';
 import { formatDate } from 'apps/seller/utils/functions';
+import NftSentCard from 'apps/seller/app/(todo)/nft-sent/page';
+import NftCardPreview from 'apps/seller/app/(todo)/nft-preview/page';
+import OrderDetailModal from '../OrderDetailModal';
+import DetailsModal from 'apps/seller/components/modal/DetailsModal';
+import AlertModal from 'apps/seller/components/modal/AlertModal';
 
 interface buyerProps {
   name: string;
@@ -78,58 +82,53 @@ export default function OrderDetails({ params }: any) {
   const [buyerDetails, setBuyerDetails] = useState<buyerProps>();
   const [generateData, setGenerateData] = useState<any>();
   const [showNft, setShowNft] = useState<boolean>(false);
+  const [isLoadingFirst, setIsLoadingFirst] = useState(true);
   const [deliveryAddress, setDeliveryAddress] = useState<fromDeliveryProps>();
   const [orderDetails, setOrderDetails] = useState<any>();
   const [isLoading, setIsLoading] = useState(true);
   const [show, setShow] = useState(false);
   const [currentSeller, setcurrentSeller] = useState<any>(null);
-  const [shouldPoll, setShouldPoll] = useState(false);
   const [GenerateQRData] = useMutation(GENERATE_RQ_CODE_SELLER);
   const [updateOrderStatus] = useMutation(UPDATE_ORDER_STATUS);
-  // const [orderStatusCheck] = useQuery(CheckOrderStatus);
+  const [isflyDown, setFlyDown] = useState(true);
+  const [isflyUp, setFlyUp] = useState(true);
+  const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false)
+  const [openViewDetailsModal, setOpenViewDetailsModal] = useState(false);
+  const [showAlertModal, setShowAlertModal] = useState(false)
+
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
     if (getToken) {
       setcurrentSeller(getToken);
     }
   }, []);
-  const { data: orderDetailData } = useQuery(GET_ORDER_DETAIL, {
-    variables: {
-      sellerId: currentSeller,
-      orderId: id,
-    },
-  });
-  const { data: checkOrderDatra, refetch } = useQuery(CheckOrderStatus, {
+
+  // get order details by id
+  const { data: orderDetailData, refetch: refetchOrderDetails } = useQuery(
+    GET_ORDER_DETAIL,
+    {
+      variables: {
+        sellerId: currentSeller,
+        orderId: id,
+      },
+    }
+  );
+
+  // api - call every 10s to check updated order status
+  const { data: checkOrderData } = useQuery(CheckOrderStatus, {
+    pollInterval:
+      showQr && orderDetails?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+        ? 5000
+        : 0,
     variables: {
       orderId: id,
       orderStatus: orderDetails?.orderStatus,
     },
-    fetchPolicy: 'network-only', // Ensures it always fetches the latest data
-    skip: !id || !orderDetails?.orderStatus,
+    fetchPolicy: 'network-only',
+    skip: !id || !showQr,
   });
 
-  const OrderStatusCheckInfo = checkOrderDatra?.orderStatusCheck?.data;
-
-  useEffect(() => {
-    let interval: any;
-    if (orderDetails?.orderStatus === 'READY_FOR_PICKUP_SELLER') {
-      setShouldPoll(true);
-      interval = setInterval(() => {
-        refetch();
-      }, 10000); // 10 seconds in milliseconds
-    } else {
-      setShouldPoll(false);
-      if (interval) {
-        clearInterval(interval);
-      }
-    }
-
-    return () => {
-      if (interval) {
-        clearInterval(interval);
-      }
-    };
-  }, [orderDetails, refetch]);
+  const OrderStatusCheckInfo = checkOrderData?.orderStatusCheck?.data;
 
   const OrderData = orderDetailData?.getOrderDetailsById?.data;
   useEffect(() => {
@@ -162,25 +161,53 @@ export default function OrderDetails({ params }: any) {
   const handleClose = () => {
     setShowQr(false);
   };
+
+  // function to handel 'change status to ready for pickup' button
   const UpdateOrderStstus = async () => {
-    setStatusLoading(true);
-    try {
-      const { data } = await updateOrderStatus({
-        variables: {
-          poId: id,
-        },
-      });
-      if (data?.updateOrderStatus?.success) {
-        toast.success(data?.updateOrderStatus?.message);
-        window.location.href = '/app/order';
-      } else {
-        toast.error(data?.updateOrderStatus?.message);
+    if (orderDetails?.integrityTracker === true) {
+      if (
+        orderDetails?.trackerData?.isPayed === false ||
+        orderDetails?.trackerData === null
+      ) {
+        toast.error(
+          'Integrity tracker is required, please add tracker to update the status'
+        );
+        return;
+      } else if (orderDetails?.trackerData?.trackerRequired) {
+        if (orderDetails?.trackerList === null) {
+          toast.error('Trackers are not assigned yet');
+          return;
+        }
+        if (
+          orderDetails?.trackerList?.length !==
+          parseInt(orderDetails?.trackerData?.trackerRequired)
+        ) {
+          toast.error(
+            `Total number of ${orderDetails?.trackerData?.trackerRequired} tracker must be assigned before update status`
+          );
+          return;
+        }
       }
-      setStatusLoading(false);
-    } catch (err: any) {
-      console.log(err);
-      toast.error(err.message);
-      setStatusLoading(false);
+    } else {
+      setStatusLoading(true);
+      try {
+        const { data } = await updateOrderStatus({
+          variables: {
+            poId: id,
+          },
+        });
+        if (data?.updateOrderStatus?.success) {
+          toast.success(data?.updateOrderStatus?.message);
+          window.location.href = '/app/order';
+        } else {
+          toast.error(data?.updateOrderStatus?.message);
+        }
+        setStatusLoading(false);
+      } catch (err: any) {
+        console.log(err);
+        toast.error(err.message);
+        setStatusLoading(false);
+      }
     }
   };
 
@@ -189,6 +216,14 @@ export default function OrderDetails({ params }: any) {
       fetchOrder();
     }
   }, []);
+
+  useEffect(()=>{
+    if(orderDetails && orderDetails?.orderStatus === 'OPEN'){
+      setTimeout(() => {
+        setShowAlertModal(true)
+      }, 1000);
+    }
+  },[orderDetails])
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -231,32 +266,66 @@ export default function OrderDetails({ params }: any) {
     }
   };
 
-  // NOTE : commenting this code until animantion is not done
-  // useEffect(() => {
-  //   if (
-  //     OrderStatusCheckInfo?.isVerified &&
-  //     orderDetails?.orderStatus === 'READY_FOR_PICKUP_SELLER'
-  //   ) {
-  //     setshowNftReceivedCard(true);
-  //   }
-  // }, [OrderStatusCheckInfo,orderDetails]);
+  const handleUpdate =()=>{
+    setshowNftReceivedCard(false)
+    refetchOrderDetails()
+   }
+
+  // function to handle view card preview
+   const handleViewCardClick = () => {
+    if (isLoadingFirst) {
+      const toastId = toast.loading('Loading..');
+      setTimeout(() => {
+        setShowNft(true);
+        toast.dismiss(toastId);
+        setIsLoadingFirst(false);
+      }, 3000);
+    } else {
+      setShowNft(true);
+    }
+  };
+
+  // function to handle view details of tracker
+  const handleViewDetailsClick = () => {
+    setOpenViewDetailsModal(true)
+  }
+  
+  useEffect(() => {
+    if (
+      OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT_PPD' ||
+      OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT'
+    ) {
+      // close QR modal
+      if (showQr) handleClose();
+
+      // show card animation 
+      setFlyDown(false)      
+      setshowNftReceivedCard(true);
+      setFlyUp(true)
+      setTimeout(()=>{
+      setFlyUp(false)
+      setshowNftReceivedCard(false);
+      refetchOrderDetails()
+      },500)
+    }
+  }, [OrderStatusCheckInfo]);
 
   return (
     <>
       <Toaster />
       <div className="text-end py-5">
-        {
-        (orderDetails?.orderStatus === 'IN_TRANSIT' ||
-          orderDetails?.orderStatus === 'IN_TRANSIT_PPD'||
-           orderDetails?.orderStatus === 'PROCESSING'||
-            orderDetails?.orderStatus === 'DELIVERED'||
-             orderDetails?.orderStatus === 'READY_FOR_PICKUP_PPD'
-        )
-        && (
-          <button className="btn btn-outline-secondary sub_button mx-4"
-          onClick={() => {
-            router.push(`/app/order/track-order/${id}`);
-          }}
+        {(orderDetails?.orderStatus === 'IN_TRANSIT' ||
+          orderDetails?.orderStatus === 'IN_TRANSIT_PPD' ||
+          orderDetails?.orderStatus === 'PROCESSING' ||
+          orderDetails?.orderStatus === 'DELIVERED' ||
+          orderDetails?.orderStatus === 'READY_FOR_PICKUP_PPD') && (
+          <button
+            className="btn btn-outline-dark sub_button mx-4"
+            onClick={() => {
+              window.location.href=`/app/order/track-order/${id}`
+              // GTI
+              // routerr.push(`/app/order/track-order/${id}`);
+            }}
           >
             Track your order
           </button>
@@ -277,7 +346,7 @@ export default function OrderDetails({ params }: any) {
               <div className="card-body p-6">
                 <>
                   <div className="d-md-flex justify-content-between">
-                    <div className="d-flex align-items-center mb-2 mb-md-0">
+                    <div className="d-flex mb-2 mb-md-0">
                       <div className="d-block">
                         <h2 className="mb-0">
                           Order ID: {orderDetails?.id ? orderDetails?.id : ''}
@@ -287,68 +356,34 @@ export default function OrderDetails({ params }: any) {
                           Ref. RFQ ID: {OrderData?.sellerPo?.rfqId}
                         </h6>
                       </div>
-                      <span
-                        className={`${
-                          orderStatusData?.data?.find(
-                            (data: any) =>
-                              data?.orderStatus === orderDetails?.orderStatus &&
-                              data?.order_css
-                          )?.order_css
-                        } ms-2 mb-6`}
-                      >
-                        {
-                          orderStatusData?.data?.find(
-                            (data: any) =>
-                              data?.orderStatus === orderDetails?.orderStatus &&
-                              data?.order_css
-                          )?.search_value
-                        }
-                      </span>
+                      <div>
+                        <span
+                          className={`${
+                            orderStatusData?.data?.find(
+                              (data: any) =>
+                                data?.orderStatus ===
+                                  orderDetails?.orderStatus && data?.order_css
+                            )?.order_css
+                          } ms-2 mb-6`}
+                        >
+                          {
+                            orderStatusData?.data?.find(
+                              (data: any) =>
+                                data?.orderStatus ===
+                                  orderDetails?.orderStatus && data?.order_css
+                            )?.search_value
+                          }
+                        </span>
+                      </div>
                     </div>
 
-                    {/* select option */}
-                    <div className="mb-2">
-                      {orderDetails?.orderStatus ===
-                        'READY_FOR_PICKUP_SELLER' && (
-                        <button className="btn btn-secondary pb-2 mx-2"
-                        onClick={() => {
-                          if (orderDetails?.buyerId) {
-                            localStorage.setItem(
-                              'mDetails',
-                              JSON.stringify({
-                                buyerId: orderDetails?.buyerId,
-                                name: orderDetails?.buyer?.fullName,
-                                image: orderDetails?.item?.buyerImage,
-                              })
-                            );
-                            router.push('/app/message');
-                          } else {
-                            toast.error('Buyer ID not found');
-                          }
-                        }}
-                         >
-                          Message for Pickup Seller
-                        </button>
-                      )}
-                      {/* {orderDetails?.orderStatus !== 'OPEN' && (
-                          <Select
-                            placeholder="Change Order Status"
-                            options={
-                              orderStatusData?.filter
-                                ? orderStatusData?.filter
-                                : []
-                            }
-                            defaultValue={{
-                              label: orderDetails?.orderStatus,
-                              value: orderDetails?.orderStatus,
-                            }}
-                            // onChange={(e) => updateOrderStatus(e?.value)}
-                          />
-                        )} */}
+                    {/* order option buttons */}
+                    <div className="d-flex flex-column align-items-end">
+                      {/* Change Status Button */}
                       {orderDetails?.orderStatus === 'OPEN' && (
                         <>
                           <button
-                            className="btn btn-primary rounded me-1"
+                            className="btn btn-primary rounded me-1 mb-2"
                             onClick={UpdateOrderStstus}
                           >
                             {!statusLoading ? (
@@ -366,67 +401,134 @@ export default function OrderDetails({ params }: any) {
                           </button>
                         </>
                       )}
+
+                      {/* Message Button */}
+                      {orderDetails?.orderStatus ===
+                        'READY_FOR_PICKUP_SELLER' && (
+                        <button
+                          className="btn btn-outline-dark sub_button pb-2 mb-2"
+                          onClick={() => {
+                            if (orderDetails?.buyerId) {
+                              localStorage.setItem(
+                                'mDetails',
+                                JSON.stringify({
+                                  buyerId: orderDetails?.buyerId,
+                                  name: orderDetails?.buyer?.fullName,
+                                  image: orderDetails?.item?.buyerImage,
+                                })
+                              );
+                              router.push('/app/message');
+                            } else {
+                              toast.error('Buyer ID not found');
+                            }
+                          }}
+                        >
+                          Message for Pickup Seller
+                        </button>
+                      )}
+
+                      {OrderData?.trackerData && OrderData?.trackerData?.isPayed===true &&
+                      <>
+                      {/* Tracker Order Button */}
+                       <button
+                        className="btn btn-outline-dark sub_button pb-2 mb-2 cursor-default opacity-100"
+                        disabled
+                      >
+                        Tracker Order Placed
+                      </button>
+
+                      {/* View Details  */}
+                      <div
+                        className="link_button view-link cursor-pointer"
+                        onClick={handleViewDetailsClick}
+                        >
+                        View Details
+                      </div>
+                        </>
+                      }
                     </div>
-                    {/* button */}
                   </div>
                   <div className="mt-8">
                     <div className="row">
-                      {/* address */}
+                      {/* Customer Details */}
                       <div className="col-lg-4 col-md-4 col-12">
                         <div className="mb-6">
                           <h6>Customer Details</h6>
                           <p className="mb-1 lh-lg">
-                            {buyerDetails?.fullName || 'N/A'}
+                            {buyerDetails?.fullName && buyerDetails?.fullName}
                             <br />
-                            {buyerDetails?.email}
+                            {buyerDetails?.email && buyerDetails?.email}
                             <br />
-                            {buyerDetails?.phone}
+                            {buyerDetails?.phone && buyerDetails?.phone}
                           </p>
                         </div>
                       </div>
-                      {/* Static data */}
+
+                      {/* Pickup By & From */}
                       <div className="col-lg-4 col-md-4 col-12">
                         <div className="mb-6">
                           <h6>Pickup By & From</h6>
                           <p className="mb-1 lh-lg">
                             {/* need the ba update for these fields */}
-                            PPD -{' '}
-                            <span className="text-dark">
-                              {orderDetails?.ppd?.registeredBusinessName ||
-                                'N/A'}
-                            </span>
-                            <br />
-                            Driver -{' '}
-                            <span className="text-dark">+1 132 412 5234</span>
-                            <br />
+                            {orderDetails?.transportedBy === 'PPD' && (
+                              <>
+                                PPD -{' '}
+                                <span className="text-dark">
+                                  {orderDetails?.ppd?.registeredBusinessName ||
+                                    'N/A'}
+                                </span>
+                                <br />
+                              </>
+                            )}
+                            {/* Driver */}
+                            {orderDetails?.ppd && orderDetails?.driverData && (
+                              <>
+                                Driver -{' '}
+                                <span className="text-dark">
+                                  {orderDetails?.driverData?.phone}
+                                </span>
+                                <br />
+                              </>
+                            )}
+                            {/* logistics */}
+                            {orderDetails?.shipmentDetails && (
+                              <>
+                                Logistics -{' '}
+                                <span className="text-dark">
+                                  {orderDetails?.shipmentDetails?.carrierCode ||
+                                    'N/A'}
+                                </span>
+                                <br />
+                              </>
+                            )}
                             Pick up Address -{' '}
                             <span className="text-dark">
-                              {`${
-                                deliveryAddress?.addressLine1
-                                  ? deliveryAddress?.addressLine1
-                                  : 'N/A'
-                              }
-                               ${
-                                 deliveryAddress?.addressLine2 &&
-                                 deliveryAddress?.addressLine2
-                               }`}
-                              <br />
-                              {`${deliveryAddress?.city},${deliveryAddress?.state}, ${deliveryAddress?.country}`}
-                              <br />
-                              {deliveryAddress?.pincode
-                                ? deliveryAddress?.pincode
-                                : ''}
+                              {orderDetails?.pickupAddress?.addressLine1 &&
+                                orderDetails?.pickupAddress?.addressLine1}
+                              {orderDetails?.pickupAddress?.addressLine2 &&
+                                `, ${orderDetails?.pickupAddress?.addressLine2}`}
+                              {orderDetails?.pickupAddress?.city &&
+                                `, ${orderDetails?.pickupAddress?.city}`}
+                              {orderDetails?.pickupAddress?.state &&
+                                `, ${orderDetails?.pickupAddress?.state}`}
+                              {orderDetails?.pickupAddress?.country &&
+                                `, ${orderDetails?.pickupAddress?.country}`}
+                              {orderDetails?.pickupAddress?.pincode &&
+                                ` - ${orderDetails?.pickupAddress?.pincode}`}
                             </span>
                             <br />
                             Pickup date & time -{' '}
                             <span className="text-dark">
-                              {formatDate(orderDetails?.pickupDate)}
+                              {orderDetails?.pickupDate
+                                ? formatDate(OrderData?.pickupDate)
+                                : 'N/A'}
                             </span>
                             <br />
                           </p>
                         </div>
                       </div>
-                      {/* address */}
+
+                      {/* Order Details */}
                       <div className="col-lg-4 col-md-4 col-12">
                         <div className="mb-6">
                           <h6>Order Details</h6>
@@ -438,15 +540,16 @@ export default function OrderDetails({ params }: any) {
                             <br />
                             Order Date:{' '}
                             <span className="text-dark">
-                              {orderDetails?.createdAt ? formatDate(orderDetails?.createdAt) : 'N/A'}
+                              {orderDetails?.createdAt
+                                ? formatDate(orderDetails?.createdAt)
+                                : 'N/A'}
                             </span>
                             <br />
                             Order Total:{' '}
                             <span className="text-dark">
-                              {
-                                orderDetails?.item?.price * orderDetails?.item?.quantity ? 
-                                `$${(orderDetails?.item?.price * orderDetails?.item?.quantity).toFixed(2)}` : 'N/A'
-                              }
+                              {orderDetails?.total
+                                ? `$${orderDetails.total.toFixed(2)}`
+                                : 'N/A'}
                             </span>
                             <br />
                             Integrity Tracker Required:{' '}
@@ -458,26 +561,102 @@ export default function OrderDetails({ params }: any) {
                       </div>
                     </div>
                   </div>
-                  {/* Static data */}
-                  <div className="col-8 ">
-                    <div className="d-flex card_link">
-                      <div className="d-flex gap-2 align-items-center justify-content-center">
-                        <p>NFT Card - </p>
-                        <p
+
+                  {/* Logistics Label */}
+                  {orderDetails?.shipmentDetails?.labelDownload?.href && (
+                    <div className="  mb-3">
+                      <div className="row">
+                        <div className="d-flex align-items-center">
+                          <h6 className="mb-0">
+                            Logistics Label -{' '}
+                            <span>
+                              <Link
+                                href={
+                                  orderDetails?.shipmentDetails?.labelDownload
+                                    ?.href
+                                }
+                                className="fs-6 link_button"
+                                target="_blank"
+                              >
+                                Click here to view
+                              </Link>
+                            </span>
+                          </h6>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Tracking Link */}
+                  {/* need to check link address once data added from backend */}
+                  {orderDetails?.shipmentDetails?.trackingNumber &&
+                    orderDetails?.shipmentDetails?.trackingLink && (
+                      <div className="  mb-3">
+                        <div className="row">
+                          <div className="d-flex align-items-center">
+                            <h6 className="mb-0">
+                              Tracking Link -{' '}
+                              <span>
+                                <Link
+                                  href={
+                                    orderDetails?.shipmentDetails?.trackingLink
+                                  }
+                                  className="fs-6 link_button"
+                                  target="_blank"
+                                >
+                                  Click here to view
+                                </Link>
+                              </span>
+                            </h6>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                  <div className="row align-items-center">
+                    <div className="card_link col-4">
+                      {/* NFT Card */}
+                      <h6>
+                        NFT Card -{' '}
+                        <span
                           className="link_button view-link mt-1 cursor-pointer"
-                          onClick={() => {
-                            setShowNft(true);
-                          }}
+                          onClick={handleViewCardClick}
                         >
                           View Card
-                        </p>
-                      </div>
-
-                      <h6 className="m-auto">Current Owner - PPD</h6>
+                        </span>
+                      </h6>
                     </div>
+
+                    {/* Current Owner */}
+                    <div className="col-4">
+                      <h6 className="m-auto">
+                        Current Owner -{' '}
+                        {orderDetails?.nftDetails?.nftHolder
+                          ? orderDetails?.nftDetails?.nftHolder === 'PPD_Driver'
+                            ? 'PPD Driver'
+                            : orderDetails?.nftDetails?.nftHolder
+                          : 'N/A'}
+                      </h6>
+                    </div>
+
+                    {/* Tracker Order Button */}
+                    {OrderData?.trackerData && OrderData?.trackerData?.isPayed===true && 
+                    <div className="col-4">
+                      <button
+                        className="btn btn-outline-dark sub_button pb-2 mb-2 "
+                        onClick={() => {
+                          toast.error(
+                            'Please switch to mobile app to assign trackers'
+                          );
+                        }}
+                      >
+                        Assign Trackers
+                      </button>
+                    </div>}
                   </div>
                 </>
               </div>
+
               <div className="row">
                 <div className="col-12">
                   <div className="table-responsive">
@@ -567,10 +746,9 @@ export default function OrderDetails({ params }: any) {
                             Overall Estimated Invoice Amount
                           </td>
                           <td className="fw-medium text-dark pb-2">
-                          {
-                                orderDetails?.item?.price * orderDetails?.item?.quantity ? 
-                                `$${(orderDetails?.item?.price * orderDetails?.item?.quantity).toFixed(2)}` : 'N/A'
-                              }
+                            {orderDetails?.total
+                              ? `$${orderDetails.total.toFixed(2)}`
+                              : 'N/A'}
                           </td>
                         </tr>
                         {/* <tr>
@@ -604,10 +782,9 @@ export default function OrderDetails({ params }: any) {
                           </td>
                           <td className="fw-semi-bold text-dark pb-2">
                             <strong>
-                            {
-                                orderDetails?.item?.price * orderDetails?.item?.quantity ? 
-                                `$${(orderDetails?.item?.price * orderDetails?.item?.quantity).toFixed(2)}` : 'N/A'
-                              }
+                              {orderDetails?.total
+                                ? `$${orderDetails.total.toFixed(2)}`
+                                : 'N/A'}
                             </strong>
                           </td>
                         </tr>
@@ -642,7 +819,15 @@ export default function OrderDetails({ params }: any) {
           </form>
         </Modal>
         {showNft && (
-          <NftCardPreview order={OrderData} onClose={() => setShowNft(false)} />
+          <NftCardPreview
+            order={OrderData}
+            onClose={() => setShowNft(false)}
+            handleQRClick={(e: any) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setShowOrderDetailsModal(true);
+            }}
+          />
         )}
         {showNftReceivedCard && (
           <NftSentCard
@@ -655,8 +840,39 @@ export default function OrderDetails({ params }: any) {
             handleClick={handleClick}
             order={OrderData}
             setshowNftReceivedCard={setshowNftReceivedCard}
+            isfly={isflyDown}
+            isflyUp={isflyUp}
+            handleUpdate={handleUpdate}
           />
         )}
+
+        {/* popup shows on click QR of card preview */}
+        {showOrderDetailsModal && (
+          <OrderDetailModal
+            orderDetails={OrderData}
+            onClose={() => setShowOrderDetailsModal(false)}
+          />
+        )}
+
+        {/* view details of tracker order */}
+        {openViewDetailsModal && (
+          <DetailsModal
+            title="Tracker Order Details"
+            OrderData={OrderData}
+            onClose={() => setOpenViewDetailsModal(false)}
+          />
+        )}
+
+        {/* alert modal for open order */}
+        {showAlertModal &&
+          <AlertModal
+            successHandler={() => { setShowAlertModal(false) }}
+            title="Attention"
+            subtitle={`The Order Status for Order ID ${orderDetails?.id} is "OPEN". Please turn it to "Ready For Pick Up" to enter the supply chain flow.`}
+            note="Note: You need to assign the Trackers before you update the order status if Trackers are required in this order."
+            btnName="I understand"
+          />
+        }
       </Spinner>
     </>
   );

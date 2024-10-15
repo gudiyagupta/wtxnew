@@ -45,12 +45,12 @@ export const ADD_RATING = gql`
   }
 `;
 export const RAISE_RFQ_PPD = gql`
-  mutation RaiseRFQPPD($input: CreatePPDRFQInput!) {
-    raiseRFQPPD(input: $input) {
-      message
-      success
-    }
+mutation RaiseRFQPPD($input: CreatePPDRFQInput!) {
+  raiseRFQPPD(input: $input) {
+    message
+    success
   }
+}
 `;
 
 export const CANCEL_RFQ = gql`
@@ -87,12 +87,18 @@ export const REJECT_QUOTE = gql`
   }
 `;
 export const ACCEPT_RFQ = gql`
-  mutation AcceptRFQ($input: AcceptRFQInput!) {
-    acceptRFQ(input: $input) {
-      message
-      success
+mutation AcceptRFQ($input: AcceptRFQInput!) {
+  acceptRFQ(input: $input) {
+    data {
+       id
+      openRFQ
+      productName
+      sellerPoId
     }
+    message
+    success
   }
+}
 `;
 export const MARK_UNREAD = gql`
   mutation MarkQuoteUnread($input: MarkQuoteunreadInput!) {
@@ -101,6 +107,14 @@ export const MARK_UNREAD = gql`
       success
     }
   }
+`;
+export const MESSAGE_MARK_AS_READ = gql`
+  mutation MarkMessagesAsRead($chatId: String!) {
+  markMessagesAsRead(chatId: $chatId) {
+    message
+    success
+  }
+}
 `;
 export const MARK_READ = gql`
   mutation MarkQuoteRead($input: MarkQuoteReadInput!) {
@@ -279,3 +293,17 @@ export const QR_SCAN_CONFIRM_DELIVERY = gql`
     }
   }
 `;
+
+export const CREATE_PUSH_NOTIFICATION=gql`
+mutation CreateUserDevice($input: CreateUserDeviceInput!) {
+  createUserDevice(input: $input) {
+    data {
+      type
+      token
+      userId
+    }
+    message
+    success
+  }
+}
+`

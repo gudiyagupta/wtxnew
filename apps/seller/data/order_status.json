@@ -45,7 +45,21 @@
       "search_value": "returned",
       "order_css": "badge bg-light-info text-dark"
     },
-
+    {
+      "orderStatus": "PAYMENT_INITIALED",
+      "search_value": "Payment Initiated",
+      "order_css": "badge bg-light-info text-dark"
+    },
+    {
+      "orderStatus": "PAYMENT_INITIATED",
+      "search_value": "Payment Initiated",
+      "order_css": "badge bg-light-info text-dark"
+    },
+    {
+      "orderStatus": "PAYMENT_FAILED",
+      "search_value": "Payment Failed",
+      "order_css": "badge bg-light-info text-dark"
+    },
     {
       "options": [
         "All",
@@ -53,11 +67,13 @@
         "Ready for pickup seller",
         "In transit ppd",
         "In transit",
-        "processing",
+        "Processing",
         "Ready for pickup ppd",
         "Delivered",
         "Returned",
-        "Cancelled"
+        "Cancelled",
+        "Payment initiated",
+        "Payment failed"
       ]
     },
     {
@@ -159,6 +175,14 @@
     {
       "label": "CLOSED",
       "value": "CLOSED"
+    },
+    {
+      "label": "PAYMENT_INITIATED",
+      "value": "PAYMENT_INITIATED"
+    },
+    {
+      "label": "PAYMENT_FAILED",
+      "value": "PAYMENT_FAILED"
     }
   ]
 }

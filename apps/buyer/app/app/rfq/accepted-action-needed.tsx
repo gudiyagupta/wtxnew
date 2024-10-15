@@ -3,36 +3,38 @@ import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 
 import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries';
 import RFQCard from '../../../components/cards/rfq-card-1';
-import PaginatedItems from 'apps/buyer/components/pagination/pagination';
-export const  formatDecimalPrice=(price:any)=> {
+export const formatDecimalPrice = (price: any) => {
   // Check if the number is an integer
   if (Number.isInteger(price)) {
-      return `$ ${price}`;
+    return `$ ${price}`;
   } else {
-      // Format the number to 2 decimal places
-      return `$ ${price?.toFixed(2)}`;
+    // Format the number to 2 decimal places
+    return `$ ${price?.toFixed(2)}`;
   }
-}
+};
 
 const AcceptedActionNeeded = (props: any) => {
   const [SellerAccepredData, setSellerAcceptedData] = useState([]);
-  const router = useRouter();
-  const [itemOffset, setItemOffset] = useState<number>(0);
-  const [itemsPerPage] = useState(5); // Set the number of items per page
   const [SearchLoading, setsearchloading] = useState<boolean>(true);
-  const { acceptedsellerfilter, SellerAccepredsearchParam } = props;
+  const { acceptedsellerfilter, SellerAccepredsearchParam, TabType } = props;
   const currentDate = new Date();
-  const { loading, data: RaisedData } = useQuery(BUYER_GET_RFQ_LIST, {
+  const {
+    loading,
+    data: RaisedData,
+    refetch,
+  } = useQuery(BUYER_GET_RFQ_LIST, {
     variables: {
       input: acceptedsellerfilter,
     },
   });
   const RaisedProduct = RaisedData?.searchRFQ?.items;
+  useEffect(() => {
+    refetch();
+  }, [TabType, acceptedsellerfilter]);
   const getRaisedList = () => {
     setsearchloading(true);
     try {
@@ -41,8 +43,18 @@ const AcceptedActionNeeded = (props: any) => {
           const list = RaisedProduct?.map((item: any) => {
             return {
               title: 'PO ID:',
-              title_value: `# ${item?.sellerPoId}`,
-              subtitle1: item?.quote?.productName || 'N/A',
+              title_value:
+                TabType === 'Seller'
+                  ? `# ${item?.sellerPoId}`
+                  : TabType === 'PPD'
+                  ? `# ${item?.ppdPoId}`
+                  : '',
+              subtitle1:
+                TabType === 'Seller'
+                  ? item?.quote?.productName
+                  : TabType === 'PPD'
+                  ? item?.productName
+                  : '',
               subtitle2: 'Quantity Ordered: ',
               subtitle2_value: `${item?.quantity} ${item?.unit}`,
               items: item?.openRFQ
@@ -83,40 +95,39 @@ const AcceptedActionNeeded = (props: any) => {
                     },
                     {
                       key: 'Overall Estimated Amount: ',
-                      value:
-                      formatDecimalPrice(item?.quote?.overallPrice)
+                      value: formatDecimalPrice(item?.quote?.overallPrice),
                       // `$ ${item?.quote?.overallPrice?.toFixed(2)}`
-                    ,
-                     
                       index: 1,
                     },
                   ],
 
               actions: [
-                !item?.ppdRFQId && {
-                  type: 'outlined',
-                  name: 'Raise RFQ',
-                  handler: () => {
-                    localStorage.setItem(
-                      'raise-rfq-details',
-                      JSON.stringify(item)
-                    );
-                    router.push(`/app/rfq/raise-rfq`);
-                  },
-                },
-                currentDate > new Date(item?.expiryDate) &&
-                  !item?.ppdPoId &&
-                  item?.ppdRFQId && {
-                    type: 'outlined',
-                    name: 'Raise Again',
-                    handler: () => {
-                      localStorage.setItem(
-                        'raise-rfq-details',
-                        JSON.stringify(item)
-                      );
-                      router.push(`/app/rfq/raise-rfq`);
-                    },
-                  },
+                // (!item?.ppdRFQId && !item?.quote?.isLogisticAssign) && {
+                //   type: 'outlined',
+                //   name: 'Raise RFQ',
+                //   handler: () => {
+                //     localStorage.setItem(
+                //       'raise-rfq-details',
+                //       JSON.stringify(item)
+                //     );
+                //     window.location.href=`/app/rfq/raise-rfq`
+                //     // router.push(`/app/rfq/raise-rfq`);
+                //   },
+                // },
+                // currentDate > new Date(item?.expiryDate) &&
+                //   !item?.ppdPoId &&
+                //   item?.ppdRFQId && {
+                //     type: 'outlined',
+                //     name: 'Raise Again',
+                //     handler: () => {
+                //       localStorage.setItem(
+                //         'raise-rfq-details',
+                //         JSON.stringify(item)
+                //       );
+                //       window.location.href=`/app/rfq/raise-rfq`
+                //       // router.push(`/app/rfq/raise-rfq`);
+                //     },
+                //   },
                 // !item?.ppdPoId &&
                 //   item?.ppdRFQId &&
                 // {
@@ -135,18 +146,36 @@ const AcceptedActionNeeded = (props: any) => {
                   name: 'Message',
                   handler: () => {
                     // Handler function for the Message action when item.openRFQ is true
-                    if (item?.quote?.sellerId) {
-                      localStorage.setItem(
-                        'mDetails',
-                        JSON.stringify({
-                          sellerId: item?.quote?.sellerId,
-                          name: item?.quote?.sellerName,
-                          image: item?.quote?.sellerImage?.image,
-                        })
-                      );
-                      router.push('/app/message');
-                    } else {
-                      toast.error('No Seller Exist!');
+                    if (TabType === 'Seller') {
+                      if (item?.quote?.sellerId) {
+                        localStorage.setItem(
+                          'mDetails',
+                          JSON.stringify({
+                            sellerId: item?.quote?.sellerId,
+                            name: item?.quote?.sellerName,
+                            image: item?.quote?.sellerImage?.image,
+                          })
+                        );
+                        window.location.href = '/app/message';
+                        // router.push('/app/message');
+                      } else {
+                        toast.error('No Seller Exist!');
+                      }
+                    } else if (TabType === 'PPD') {
+                      if (item?.quote?.ppdID) {
+                        localStorage.setItem(
+                          'mDetails',
+                          JSON.stringify({
+                            ppdId: item?.quote?.ppdId,
+                            name: item?.quote?.ppdName,
+                            image: item?.quote?.ppdImage?.image,
+                          })
+                        );
+                        window.location.href = '/app/message';
+                        // router.push('/app/message');
+                      } else {
+                        toast.error('No PPD Exist!');
+                      }
                     }
                   },
                 },
@@ -154,9 +183,13 @@ const AcceptedActionNeeded = (props: any) => {
                   type: 'outlined',
                   name: 'View Details',
                   handler: () => {
-                    router.push(
-                      `/app/rfq/view-details/accepted/seller/${item?.sellerPoId}`
-                    );
+                    TabType === 'Seller'
+                      ? (window.location.href = `/app/rfq/view-details/accepted/seller/${item?.sellerPoId}`)
+                      : TabType === 'PPD'
+                      ? (window.location.href = `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`)
+                      : TabType === 'TransX'
+                      ? ''
+                      : '';
                   },
                 },
               ],
@@ -167,19 +200,29 @@ const AcceptedActionNeeded = (props: any) => {
                   type: 'basic',
                 },
                 {
-                  name: 'Seller',
+                  name:
+                    TabType === 'Seller'
+                      ? 'Seller'
+                      : TabType === 'PPD'
+                      ? 'PPD'
+                      : '',
                   type: 'basic',
                 },
                 {
-                  name: 'Seller PO Received',
+                  name:
+                    TabType === 'Seller'
+                      ? 'Seller PO Received'
+                      : TabType === 'PPD'
+                      ? 'PPD PO Received'
+                      : '',
                   type: 'basic',
                 },
-                item?.ppdRFQId
-                  ? ''
-                  : {
-                      name: 'Action Needed',
-                      type: 'basic',
-                    },
+                // item?.ppdRFQId || item?.quote?.isLogisticAssign
+                //   ? ''
+                //   : {
+                //       name: 'Action Needed',
+                //       type: 'basic',
+                //     },
               ],
             };
           });
@@ -192,17 +235,27 @@ const AcceptedActionNeeded = (props: any) => {
             const matchesName = product.productName
               .toLowerCase()
               .includes(searchTerm);
-
             const matchesRFQID = product.sellerPoId
               ?.toLowerCase()
               .includes(searchTerm);
-            return matchesName || matchesRFQID;
+            const matchesPPDID = product.ppdPoId?.toLowerCase().includes(searchTerm);
+            return matchesName || matchesRFQID || matchesPPDID;
           });
           const FilteredData = filtered?.map((item: any) => {
             return {
               title: 'PO ID:',
-              title_value: `# ${item?.sellerPoId}`,
-              subtitle1: item?.quote?.productName || 'N/A',
+              title_value:
+                TabType === 'Seller'
+                  ? `# ${item?.sellerPoId}`
+                  : TabType === 'PPD'
+                  ? `# ${item?.id}`
+                  : '',
+              subtitle1:
+                TabType === 'Seller'
+                  ? item?.quote?.productName
+                  : TabType === 'PPD'
+                  ? item?.productName
+                  : '',
               subtitle2: 'Quantity Ordered: ',
               subtitle2_value: `${item?.quantity} ${item?.unit}`,
               items: item?.openRFQ
@@ -243,40 +296,39 @@ const AcceptedActionNeeded = (props: any) => {
                     },
                     {
                       key: 'Overall Estimated Amount: ',
-                      value:
-                      formatDecimalPrice(item?.quote?.overallPrice)
-                   
-                    ,
-                  
+                      value: formatDecimalPrice(item?.quote?.overallPrice),
+
                       index: 1,
                     },
                   ],
 
               actions: [
-                !item?.ppdRFQId && {
-                  type: 'outlined',
-                  name: 'Raise RFQ',
-                  handler: () => {
-                    localStorage.setItem(
-                      'raise-rfq-details',
-                      JSON.stringify(item)
-                    );
-                    router.push(`/app/rfq/raise-rfq`);
-                  },
-                },
-                currentDate > new Date(item?.expiryDate) &&
-                  !item?.ppdPoId &&
-                  item?.ppdRFQId && {
-                    type: 'outlined',
-                    name: 'Raise Again',
-                    handler: () => {
-                      localStorage.setItem(
-                        'raise-rfq-details',
-                        JSON.stringify(item)
-                      );
-                      router.push(`/app/rfq/raise-rfq`);
-                    },
-                  },
+                // (!item?.ppdRFQId && !item?.quote?.isLogisticAssign) && {
+                //   type: 'outlined',
+                //   name: 'Raise RFQ',
+                //   handler: () => {
+                //     localStorage.setItem(
+                //       'raise-rfq-details',
+                //       JSON.stringify(item)
+                //     );
+                //     window.location.href=`/app/rfq/raise-rfq`
+                //     // router.push(`/app/rfq/raise-rfq`);
+                //   },
+                // },
+                // currentDate > new Date(item?.expiryDate) &&
+                //   !item?.ppdPoId &&
+                //   item?.ppdRFQId && {
+                //     type: 'outlined',
+                //     name: 'Raise Again',
+                //     handler: () => {
+                //       localStorage.setItem(
+                //         'raise-rfq-details',
+                //         JSON.stringify(item)
+                //       );
+                //       window.location.href=`/app/rfq/raise-rfq`
+                //       // router.push(`/app/rfq/raise-rfq`);
+                //     },
+                //   },
                 {
                   type: 'outlined',
                   name: 'Message',
@@ -291,7 +343,8 @@ const AcceptedActionNeeded = (props: any) => {
                           image: item?.quote?.sellerImage?.image,
                         })
                       );
-                      router.push('/app/message');
+                      window.location.href = '/app/message';
+                      // router.push('/app/message');
                     } else {
                       toast.error('No Seller Exist!');
                     }
@@ -301,9 +354,13 @@ const AcceptedActionNeeded = (props: any) => {
                   type: 'outlined',
                   name: 'View Details',
                   handler: () => {
-                    router.push(
-                      `/app/rfq/view-details/accepted/seller/${item?.sellerPoId}`
-                    );
+                    TabType === 'Seller'
+                      ? (window.location.href = `/app/rfq/view-details/accepted/seller/${item?.sellerPoId}`)
+                      : TabType === 'PPD'
+                      ? (window.location.href = `/app/rfq/view-details/accepted/ppd/received/${item?.sellerPoId}`)
+                      : TabType === 'TransX'
+                      ? ''
+                      : '';
                   },
                 },
               ],
@@ -321,12 +378,12 @@ const AcceptedActionNeeded = (props: any) => {
                   name: 'Seller PO Received',
                   type: 'basic',
                 },
-                item?.ppdRFQId
-                  ? ''
-                  : {
-                      name: 'Action Needed',
-                      type: 'basic',
-                    },
+                // item?.ppdRFQId || item?.quote?.isLogisticAssign
+                //   ? ''
+                //   : {
+                //       name: 'Action Needed',
+                //       type: 'basic',
+                //     },
               ],
             };
           });
@@ -346,13 +403,8 @@ const AcceptedActionNeeded = (props: any) => {
       }, 250);
       return () => clearTimeout(timer);
     }
-  }, [SellerAccepredsearchParam, acceptedsellerfilter, RaisedProduct]);
-  const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = SellerAccepredData.slice(
-    indexOfFirstItem,
-    indexOfLastItem
-  );
+  }, [SellerAccepredsearchParam, RaisedProduct]);
+
   return (
     <>
       <Spinner show={loading || SearchLoading}>
@@ -364,7 +416,15 @@ const AcceptedActionNeeded = (props: any) => {
                   data={item}
                   type="open"
                   key={item}
-                  onView={() => router.push('/app/rfq-details/open-rfq')}
+                  onView={() => {
+                    TabType === 'Seller'
+                      ? (window.location.href = '/app/rfq-details/open-rfq')
+                      : TabType === 'PPD'
+                      ? ''
+                      : TabType === 'TransX'
+                      ? ''
+                      : '';
+                  }}
                 />
               ))
             ) : (
@@ -375,12 +435,6 @@ const AcceptedActionNeeded = (props: any) => {
           </div>
         </div>
       </Spinner>
-      {/* <PaginatedItems
-        itemsPerPage={itemsPerPage}
-        items={SellerAccepredData}
-        setItemOffset={setItemOffset}
-      
-      /> */}
     </>
   );
 };

@@ -55,15 +55,16 @@ const AppliedRFQ = (props: any) => {
       title_value: `${item?.poId}`,
       subtitle1: `${item?.productName}`,
       subtitle2: 'Sourcing Quantity: ',
-      subtitle2_value: `${item?.quantity} tons`,
+      subtitle2_value: `${item?.quantity} ${item?.unit}`,
       subtitle3: 'Posted On: ',
-      subtitle3_value: `${moment(item?.createdAt).format('MM/DD/YYYY, HH:MM')}`,
+      subtitle3_value: `${moment(item?.createdAt).format('MM/DD/YYYY, HH:mm')}`,
       subtitle4: 'Seller Name: ',
       subtitle4_value: `${item?.sellerName}`,
       subtitle5: 'Overall Estimated Amount: ',
       subtitle5_value: `$${item?.expectedPrice}`,
       id: item?.id,
-      isLoagistic: `${item?.isLogisticAssign}`,
+      // isLoagistic: item?.isLogisticAssign,
+      // canApplyForLogistic: item?.canApplyForLogistic,
       buyerId:item?.buyerId,
       buyerName:item?.buyerName,
       buyerImage:'',
@@ -101,13 +102,22 @@ const AppliedRFQ = (props: any) => {
                 index={index}
                 key={index}
                 type="applied"
-                onViewQuote={() => router.push('/app/rfq/view-quote')}
+                onViewQuote={() =>{
+                  window.location.href='/app/rfq/view-quote'
+                }}
+                //  router.push('/app/rfq/view-quote')}
                 onViewRaiseRFQ={() =>
-                  router.push(`/app/rfq/raise-rfq/${item?.title_value}`)
+                {
+                  window.location.href=`/app/rfq/raise-rfq/${item?.title_value}`
+                }
+                  // router.push(`/app/rfq/raise-rfq/${item?.title_value}`)
                 }
                 cancel={true}
                 onView={() =>
-                  router.push(`/app/rfq-details/applied-${item?.title_value}`)
+                {
+                  window.location.href=`/app/rfq-details/applied-${item?.title_value}`
+                }
+                  // router.push(`/app/rfq-details/applied-${item?.title_value}`)
                 }
                 options={options}
                 selctedTabIndex={selctedTabIndex}

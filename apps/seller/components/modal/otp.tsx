@@ -5,16 +5,16 @@ import toast from 'react-hot-toast';
 import { VERIFY_OTP, SEND_OTP } from '../../graphql/mutation/auth';
 import { useMutation } from '@apollo/client';
 import OtpInput from 'react-otp-input';
+import Cookies from 'js-cookie';
 
 interface IProps {
     backButton: any
-    successHandler: any
     title: any
     email: string
   }
   
 
-const OtpPage = ({ backButton, successHandler, title, email } : IProps) => {
+const OtpPage = ({ backButton, title, email } : IProps) => {
     const [verifyOtp] = useMutation(VERIFY_OTP);
     const [sendOtp] = useMutation(SEND_OTP);
     const [loading, setLoading] = useState(false)
@@ -55,7 +55,23 @@ const OtpPage = ({ backButton, successHandler, title, email } : IProps) => {
         }
           else {
             toast.success("Otp verified succesfully!");
-            successHandler()
+            localStorage.setItem(
+              'accessToken',
+              data?.signupOtpVerify?.accessToken
+            );
+            Cookies.set('accessToken', data?.signupOtpVerify?.accessToken, {
+              expires: 1,
+              secure: true,
+            });
+            localStorage.setItem('idToken', data?.signupOtpVerify?.idToken);
+            localStorage.setItem(
+              'refreshToken',
+              data?.signupOtpVerify?.refreshToken
+            );
+            localStorage.setItem('userId', data?.signupOtpVerify?.userId);
+            if (data?.signupOtpVerify?.onboardedStatus === false) {
+              window.location.href = "/onboarding"
+            }
           }
         setLoading(false);
       }catch(err:any){

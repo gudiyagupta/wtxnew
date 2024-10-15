@@ -46,9 +46,12 @@ export default function Id({ params }: Props) {
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
   const [isComponentVisible, setIsComponentVisible] = useState(false);
+  const [PoIDData, setPoIdData] = useState('');
   const [isCardMove, setCardMove] = useState(true);
   const [showNFTCard, setShowNFTCard] = useState(false);
   let toastId: any;
+  const [countdown, setCountdown] = useState(0);
+  const [showRedirectButton, setShowRedirectButton] = useState(false);
 
   const RfqId: any = params?.id;
   const [acceptRFQ] = useMutation(ACCEPT_RFQ);
@@ -147,12 +150,23 @@ export default function Id({ params }: Props) {
     setIsComponentVisible(true);
     setTranferLoader(true);
 
+    if (!QuoteDetail?.overallPrice) {
+      toast.error('Quote details not found');
+      setTranferLoader(false);
+      setIsComponentVisible(false);
+      return;
+    }
     try {
       const { data } = await makeTransfer({
         variables: {
           input: {
             accountId: selectedBank?.account_id,
-            amount: parseFloat(QuoteDetail?.overallPrice).toFixed(2).toString(),
+            amount: QuoteDetail?.trackerData?.trackerCost
+              ? (
+                  parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+                  parseFloat(QuoteDetail?.overallPrice)
+                ).toFixed(2)
+              : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
             receipientEmail: 'vani@yopmail.com', // need to change from admin plaid crdential
             receipientId: QuoteDetail?.sellerId
               ? QuoteDetail?.sellerId
@@ -188,7 +202,7 @@ export default function Id({ params }: Props) {
       else openPlaid();
     }
   };
-
+  console.log('OngoingInviteDetail', OngoingInviteDetail);
   // Create accept Rfq  api call
   const acceptRFQHandler = async (paymentId: any) => {
     setLoading(true);
@@ -203,22 +217,51 @@ export default function Id({ params }: Props) {
           },
         },
       });
+      // @ts-ignore
+      if (window.google && window.google.translate) {
+        // Remove the google.translate object
+        // @ts-ignore
+        delete window.google.translate;
+
+        console.log('Google Translate object removed from window.google');
+      }
+      const element = document?.getElementById('google-translate-script');
+      if (element) {
+        console.log('script remove');
+        element.remove();
+      }
       if (data?.acceptRFQ?.success) {
+        setLoading(false);
+
+        setPoIdData(data?.acceptRFQ?.data?.sellerPoId);
+
+        setShowRedirectButton(true);
+
+        setIsComponentVisible(true);
+
         setCardMove(false);
+
         setShowNFTCard(true);
         setTimeout(() => {
-          setShow(true);
-          toast.success(data?.acceptRFQ?.message);
-          setIsComponentVisible(false);
           window.location.href = '/app/rfq';
-          refetchBankList();
-          setAcceptOpen(false);
-        }, 5000);
+        }, 6000);
+        // setCountdown(5);
+
+        toast.success(data?.acceptRFQ?.message);
+
+        // localStorage.setItem(
+        //   'raise-rfq-details',
+        //   JSON.stringify(data?.acceptRFQ?.data)
+        // );
+
+        refetchBankList();
+
+        // setAcceptOpen(false);
       } else {
         toast.error(data?.acceptRFQ?.message);
         setIsComponentVisible(false);
+        setLoading(false);
       }
-      setLoading(false);
     } catch (err: any) {
       console.log(err);
       toast.error(err.message);
@@ -227,6 +270,14 @@ export default function Id({ params }: Props) {
     toast.dismiss(toastId);
     setTranferLoader(false);
   };
+
+  const redirectToRFQ = () => {
+    window.location.href = `/app/rfq`;
+    // GTI
+    // routerr.push(`/app/rfq/raise-rfq`);
+    setShowRedirectButton(false);
+  };
+
   const MarkQuoteUnread = async (QuoteDataId: any) => {
     try {
       const { data } = await markQuoteUnread({
@@ -300,6 +351,41 @@ export default function Id({ params }: Props) {
               >
                 Accept
               </button>
+              {/* <button
+                className="btn-relative me-2 bg-accept mt-2"
+                disabled={transferLoader}
+                onClick={() => {
+                  setIsComponentVisible(true);
+                 setTranferLoader(true);
+                 setTimeout(() => {
+                  setLoading(false);
+      
+                  // setPoIdData(data?.acceptRFQ?.data?.sellerPoId);
+               
+                  setShowRedirectButton(true);
+               
+                  setIsComponentVisible(true);
+                  
+                  setCardMove(false);
+                 
+                  setShowNFTCard(true);
+                
+                  setCountdown(5);
+                 
+                  
+                 
+                 
+               
+                  
+                  refetchBankList();
+                
+                  setAcceptOpen(false);
+                 }, 3000);
+                
+                }}
+              >
+                Click Modal
+              </button> */}
               <button
                 className="btn-relative me-2 bg-reject mt-2"
                 onClick={() => setOpen(true)}
@@ -807,6 +893,95 @@ export default function Id({ params }: Props) {
                       )
                     )}
                   </div>
+                  {QuoteDetail?.trackerData?.trackerRequired && (
+                    <div className="mb-3">
+                      <label
+                        htmlFor="textarea-input"
+                        className="form-big-label mb-3"
+                      >
+                        Tracker Requirement
+                      </label>
+
+                      <div className="container p-0 m-0 mt-2">
+                        <div className="row p-0 m-0">
+                          <div className="d-flex align-items-center  pr-6">
+                            {/* <div className="d-flex align-items-center "> */}
+                            <div className="d-flex gap-2 align-items-center">
+                              <span className="form-label-custom ">
+                                No. of pallets
+                              </span>
+                              <input
+                                type="Number"
+                                id="quantity"
+                                disabled
+                                className="form-control custom-input w-25 "
+                                name="length"
+                                value={QuoteDetail?.trackerData?.pallets}
+                                required
+                              />
+                            </div>
+                            <div className="d-flex gap-2  align-items-center">
+                              <span className="form-label-custom ">
+                                Boxes/Pallet
+                              </span>
+                              <input
+                                type="text"
+                                id="quantity"
+                                disabled
+                                className="form-control custom-input w-25"
+                                name="width"
+                                // onChange={handleChange}
+                                value={QuoteDetail?.trackerData?.boxesPerPallet}
+                                required
+                              />
+                            </div>
+                            <div className="d-flex gap-2 align-items-center">
+                              <span className="form-label-custom ">
+                                Tracker/Pallet
+                              </span>
+                              <input
+                                type="text"
+                                id="quantity"
+                                disabled
+                                className="form-control custom-input w-25"
+                                name="height"
+                                // onChange={handleChange}
+                                value={
+                                  QuoteDetail?.trackerData?.trackerPerPallet
+                                }
+                                required
+                              />
+                            </div>
+                            <div className="d-flex gap-2  align-items-center">
+                              <span className="form-label-custom ">
+                                Trackers required
+                              </span>
+                              <input
+                                type="text"
+                                id="quantity"
+                                disabled
+                                className="form-control custom-input w-25 "
+                                name="height"
+                                // onChange={handleChange}
+                                value={
+                                  QuoteDetail?.trackerData?.trackerRequired
+                                }
+                                required
+                              />
+                            </div>
+                            <div>
+                              <span className="form-label-custom ">
+                                Total Cost $=
+                                {QuoteDetail?.trackerData?.trackerCost}
+                              </span>
+                            </div>
+                          </div>
+                          {/* </div> */}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="mb-3 mt-3">
                     <label
                       htmlFor="textarea-input"
@@ -837,7 +1012,7 @@ export default function Id({ params }: Props) {
                 router.back();
               }}
               type="reject"
-              rfqType="Invited"
+              quoteType="Invited"
               rfqId={RfqId}
               onClose={() => setOpen(false)}
             />
@@ -887,14 +1062,20 @@ export default function Id({ params }: Props) {
             />
           )}
         </div>
+
+        {isComponentVisible && (
+          <MovingCard
+            PoIDData={PoIDData}
+            OngoingInviteDetail={OngoingInviteDetail}
+            isCardMove={isCardMove}
+            countdown={countdown}
+            showRedirectButton={showRedirectButton}
+            redirectToRFQ={redirectToRFQ}
+            showNFTCard={showNFTCard}
+            setCountdown={setCountdown}
+          />
+        )}
       </Spinner>
-      {isComponentVisible && (
-        <MovingCard
-          OngoingInviteDetail={OngoingInviteDetail}
-          isCardMove={isCardMove}
-          showNFTCard={showNFTCard}
-        />
-      )}
     </>
   );
 }

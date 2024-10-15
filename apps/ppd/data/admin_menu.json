@@ -16,19 +16,11 @@
     "href": "/app/transactions"
   },
   {
-    "name": "Vehicles",
-    "href": "/app/vehicles"
-  },
-  {
-    "name": "Drivers",
-    "href": "/app/drivers"
-  },
-  {
     "name": "Messages",
     "href": "/app/message"
   },
   {
     "name": "Disputes",
-    "href": "/app/disputes"
+    "href": "https://solulab5404.zendesk.com/hc/en-us"
   }
 ]

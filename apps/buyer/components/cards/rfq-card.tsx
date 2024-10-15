@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Star from '../star/star';
 
 const RFQCard = (props: any) => {
-  const { data } = props;
+  const { data,supportLogo } = props;
   const router = useRouter();
 
   return (
@@ -25,7 +25,7 @@ const RFQCard = (props: any) => {
               'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
             }
             alt="Grocery Ecommerce Template"
-            className="p-image"
+            className={supportLogo?"purchase-order-img":"p-image"}
           />
         </div>
         <div className="d-flex flex-column prod-detail position-relative h-100 p-image w-100 ms-5">
@@ -134,7 +134,9 @@ const RFQCard = (props: any) => {
                       <b className={`${item.key === 'Product Name: ' ? 'cursor-pointer' : ''}`}
                         onClick={() => {
                           if (item.key === 'Product Name: ') {
-                            router.push(`/product/${data.productId}`)
+                            window.location.href=`/product/${data.productId}`
+                               // GTI
+                            // routerr.push(`/product/${data.productId}`)
                           }
                         }}
                       >

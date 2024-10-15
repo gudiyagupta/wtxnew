@@ -84,7 +84,7 @@ const Orders = () => {
         },
         {
           key: 'Delivery Date',
-          value: moment(item?.deliveryDate).format('MM/DD/YYYY'),
+          value: item?.orderStatus === 'DELIVERED' ? moment(item?.changeLog[item?.changeLog?.length - 1]?.timestamp).format('MM/DD/YYYY') : 'Not delivered yet',
         },
       ],
     };
@@ -101,7 +101,13 @@ const Orders = () => {
                 data={item}
                 key={index}
                 type="orders"
-                onView={() => router.push(`/app/rfq-details/applied-${item?.id}`)}
+                onView={() => 
+                {
+                 window.location.href=`/app/rfq-details/applied-${item?.id}`
+                //  GTI
+                  // routerr.push(`/app/rfq-details/applied-${item?.id}`)}
+                }
+                }
               />
             ))}
           </Spinner>

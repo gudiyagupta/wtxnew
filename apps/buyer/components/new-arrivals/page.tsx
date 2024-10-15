@@ -12,6 +12,7 @@ export default function NewArrivalProducts(props: any) {
     variables: {
       input: {
         sort: { direction: 'desc', field: 'createdAt' },
+        isHomePage:true
       },
     },
   });
@@ -21,7 +22,7 @@ export default function NewArrivalProducts(props: any) {
       {loading ? (
         <Loader />
       ) : (
-        listTopRankings?.searchProducts?.items && (
+        listTopRankings?.searchProducts?.items?.length>0 && (
           <>
             <div className="d-flex mx-3 justify-content-between">
               <h2 className="p-0 mb-5">New Arrivals</h2>

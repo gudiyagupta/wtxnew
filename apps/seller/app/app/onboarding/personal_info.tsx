@@ -1,6 +1,7 @@
 import React from 'react';
 import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
+import { handleNameBlur, positionDropdownValues } from 'apps/seller/utils/functions';
 
 const PersonalInfo = (props: any) => {
   const { handleChange, values, touched, errors, setFieldValue, setPersonal } =
@@ -152,8 +153,9 @@ const PersonalInfo = (props: any) => {
               id="applicant_full_name"
               className="form-control custom-input"
               name="applicant_full_name"
-              onChange={handleChange}
               value={values.applicant_full_name}
+              onChange={handleChange}
+              onBlur={(e) => handleNameBlur(e, setFieldValue)}
             />
             {errors.applicant_full_name &&
               touched.applicant_full_name &&
@@ -176,7 +178,7 @@ const PersonalInfo = (props: any) => {
               name="image"
               style={{ display: 'none' }}
               className="form-control"
-              accept="image/*"
+              accept="image/*,.pdf"
               width={100}
               type="file"
               id="profile12"
@@ -252,6 +254,7 @@ const PersonalInfo = (props: any) => {
               className="form-control custom-input"
               name="applicant_id_document_number"
               onChange={handleChange}
+              maxLength={30}
               value={values.applicant_id_document_number}
             />
             {errors.applicant_id_document_number &&
@@ -275,8 +278,9 @@ const PersonalInfo = (props: any) => {
               value={values.applicant_position}
             >
               <option value="">Select</option>
-              <option value="Manager">Manager</option>
-              <option value="Others">Others</option>
+              {positionDropdownValues.map((item: any) => (
+                <option value={item?.value}>{item?.label}</option>
+              ))}
             </select>
             {errors.applicant_position &&
               touched.applicant_position &&
@@ -317,8 +321,9 @@ const PersonalInfo = (props: any) => {
           id="full_name"
           className="form-control custom-input"
           name="full_name"
-          onChange={handleChange}
           value={values.full_name}
+          onChange={handleChange}
+          onBlur={(e) => handleNameBlur(e, setFieldValue)}
         />
         {errors.full_name && touched.full_name && errors.full_name && (
           <p className="text-danger">{errors?.full_name}</p>
@@ -337,8 +342,9 @@ const PersonalInfo = (props: any) => {
           value={values.position}
         >
           <option value="">Select</option>
-          <option value="CEO/Owner">CEO/Owner</option>
-          <option value="Others">Others</option>
+          {positionDropdownValues.map((item: any) => (
+            <option value={item?.value}>{item?.label}</option>
+          ))}
         </select>
         {errors.position && touched.position && errors.position && (
           <p className="text-danger">{errors?.position}</p>
@@ -378,7 +384,7 @@ const PersonalInfo = (props: any) => {
           name="image"
           style={{ display: 'none' }}
           className="form-control"
-          accept="image/*"
+          accept="image/*,.pdf"
           width={100}
           type="file"
           id="profile1"

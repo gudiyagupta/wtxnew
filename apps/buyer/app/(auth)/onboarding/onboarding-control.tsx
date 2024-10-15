@@ -6,6 +6,7 @@ import {useState, useEffect} from 'react'
 import { Toaster, toast } from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
+import { clearUserData } from 'apps/buyer/utils/functions'
 const searchProductCategories = /* GraphQL */ `query SearchProductCategories(
     $filter: SearchableProductCategoryFilterInput
     $sort: [SearchableProductCategorySortInput]
@@ -425,6 +426,7 @@ const Onboarding = () => {
       async function handleLogout() {
         try {
             await Auth.signOut()
+            clearUserData()
             window.localStorage.clear()
             window.location.href = "/"
         } catch (error) {

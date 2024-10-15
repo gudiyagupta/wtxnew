@@ -1,7 +1,6 @@
 'use client';
 import Link from 'next/link';
 import { AdminMenu } from '../../components/admin-menu/admin-menu';
-import SellerController from './seller-controller';
 import { usePathname } from 'next/navigation';
 // import PublicHeader from '../../components/public-header/public-header';
 export default function RootLayout({
@@ -14,7 +13,7 @@ export default function RootLayout({
     <>
       {/* <PublicHeader /> */}
       <div>
-        <nav className="navbar navbar-expand-lg navbar-glass">
+        {/* <nav className="navbar navbar-expand-lg navbar-glass">
           <div className="container-fluid">
             <div className="d-flex justify-content-between align-items-center w-100">
               <div className="d-flex align-items-center">
@@ -37,10 +36,10 @@ export default function RootLayout({
                   </svg>
                 </a>
               </div>
-              <SellerController />
+              
             </div>
           </div>
-        </nav>
+        </nav> */}
 
         <div className="main-wrapper overflow-x-hidden">
           <nav className="navbar-vertical-nav d-none d-xl-block ">

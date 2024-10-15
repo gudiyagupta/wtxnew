@@ -1,6 +1,7 @@
 'use client';
 
 import { algolia } from '@wtx/helper';
+import { searchChats } from 'apps/buyer/app/(store)/product/[id]/[sellerId]/sellerChat';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -28,10 +29,17 @@ const SearchProduct = () => {
   // }
   const changeHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { value } = e.target;
+    localStorage.setItem('searchValue', value);
     setSearch(value);
     setSearchDrop(true);
   };
-
+  // useEffect(() => {
+  //   if (window !== undefined) {
+  //     const SearchData = localStorage?.getItem('searchValue') || '';
+  //     setSearch(SearchData);
+  //   }
+  // }, []);
+  console.log('search', search);
   const onClickOutsideHandler = useCallback(
     (event: any) => {
       if (searchDrop && !inputRef?.current?.contains(event.target)) {
@@ -43,7 +51,6 @@ const SearchProduct = () => {
   );
 
   const handleGotoProduct = (productId: string) => {
-    router.push(`/product/${productId}`);
     setSearchDrop(false);
     // window.location.href = `/product/${productId}`
   };
@@ -58,7 +65,7 @@ const SearchProduct = () => {
         let searchProductData: any = await algolia
           .initIndex('product')
           .search(search, {
-            hitsPerPage: 10,
+            hitsPerPage: 1000,
             page: 0,
           });
         setProducts(searchProductData?.hits);
@@ -87,14 +94,18 @@ const SearchProduct = () => {
   return (
     <section className="position-relative">
       {/* <form action='#'> */}
-      <div className="search_bar mt-5">
+      <div className="search_bar">
         <input
           className="form-control rounded"
           type="search"
           ref={inputRef}
           onKeyPress={(e: any) => {
             if (e.key === 'Enter') {
-              search.length && router.push(`/search-page/${search}`);
+              if (search.length) {
+                window.location.href = `/search-page/${search}`;
+              }
+               // GTI
+              // search.length && routerr.push(`/search-page/${search}`);
             }
           }}
           onChange={changeHandler}
@@ -103,7 +114,13 @@ const SearchProduct = () => {
         />
         <div
           className="search_icon cursor-pointer"
-          onClick={() => search.length && router.push(`/search-page/${search}`)}
+          onClick={() => {
+            if (search.length) {
+              window.location.href = `/search-page/${search}`;
+            }
+          }}
+          // GTI
+          // search.length && routerr.push(`/search-page/${search}`);
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -122,9 +139,9 @@ const SearchProduct = () => {
           </svg>
         </div>
       </div>
-      {products?.length > 0 && searchDrop && (
+      {/* {products?.length > 0 && searchDrop && (
         <section
-          className="rounded search_dropdown" /* style={{ maxHeight: '150px', overflowY: 'auto', border: '1px solid #ccc', }} */
+          className="rounded search_dropdown" 
         >
           {products?.map((item: any, index: number) => (
             <div
@@ -136,7 +153,7 @@ const SearchProduct = () => {
             </div>
           ))}
         </section>
-      )}
+      )} */}
       {/* </form> */}
     </section>
   );

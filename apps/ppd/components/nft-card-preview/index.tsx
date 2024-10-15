@@ -16,13 +16,31 @@ import './style.css'
 function NftCardPreview(props: any) {
   const router = useRouter();
   const [isFlipped, setIsFlipped] = useState(false);
-  const { order, onClose ,show} = props;
+  const { order, onClose ,show,handleQRClick} = props;
   
   // setTimeout(() => {
   //   onClose();
   // }, 10000);
   return (
-    <Modal show={show} onHide={onClose} contentClassName="bg-transparent" centered>
+    <div className="modal-wrapper">
+      <div
+        className="modal show d-block"
+        style={{
+          background: ' #00000080',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+        id="exampleModalCenter"
+        role="dialog"
+        aria-labelledby="exampleModalCenterTitle"
+        aria-hidden="true"
+        onClick={() => onClose()}
+      >
+        <div
+          className="modal-dialog-centered modal-sm justify-content-center mt-6"
+          role="document"
+        >
           <ReactCardFlip
             isFlipped={isFlipped}
             flipDirection="horizontal"
@@ -65,12 +83,20 @@ function NftCardPreview(props: any) {
                           width={58}
                           alt="qr"
                           style={{ background: '' }}
+                          onClick={handleQRClick}
                         />
                       </div>
                     </div>
                   </div>
                 </div>
                 <div className="sub-inner-nft-card-2">
+                <div className="nft-product-card">
+                <img
+                     src={order?.item?.image}
+                     alt={`product-img-main`}
+                     className="nft-product-image"
+                   />
+                  </div>
                   {order?.item?.extraImage?.map((item:any,index:number)=>
                    <div className="nft-product-card" key={index}>
                    <img
@@ -88,7 +114,11 @@ function NftCardPreview(props: any) {
 
             <div
               className="nft-card cursor-pointer"
-              onClick={() => setIsFlipped(!isFlipped)}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setIsFlipped(!isFlipped);
+              }}
             >
               <div className="inner-nft-card">
                 <div
@@ -96,7 +126,7 @@ function NftCardPreview(props: any) {
                   style={{ height: '100%' }}
                 >
                   <div>
-                    <div>Po Id:{order?.id} </div>
+                    <div>PO ID:{order?.id} </div>
                     <div>
                       Order Date:{' '}
                       {moment(order?.createdAt)
@@ -113,11 +143,13 @@ function NftCardPreview(props: any) {
                     <div className="nft-subtitle"> Delivery Address</div>
                     <div>
                       {' '}
-                      {order?.deliveryAddress?.[0]?.addressLine1?.slice(0, 15)},
-                      {order?.deliveryAddress?.[0]?.addressLine2?.slice(0, 15)},
+                      {order?.deliveryAddress?.[0]?.addressLine1},
+                      {order?.deliveryAddress?.[0]?.addressLine2 || ''}
+                      {order?.deliveryAddress?.[0]?.addressLine2 ? ",":''}
                       {order?.deliveryAddress?.[0]?.country},{' '}
                       {order?.deliveryAddress?.[0]?.state},
-                      {order?.deliveryAddress?.[0]?.city}
+                      {order?.deliveryAddress?.[0]?.city},
+                      {order?.deliveryAddress?.[0]?.pincode}
                     </div>
                   </div>
                   <div className="mt-3">
@@ -130,20 +162,23 @@ function NftCardPreview(props: any) {
                     <div> Type: Wire Transfer</div>
                   </div>
                   <div className="mt-3">
-                    <button className="animate-button">
+                    <button className="animate-button" disabled={order?.orderStatus === "OPEN" || order?.orderStatus === "READY_FOR_PICKUP_SELLER"} onClick={()=>router.push(`/app/track-order?id=${order?.id}`)}>
                       View Live Location
                     </button>
                   </div>
                   <div className="mt-3">
-                    <button className="animate-button" onClick={()=>router.push(`/app/track-order?id=${order?.item?.id}`)}>
+                  {order?.integrityTracker ?  <button className="animate-button" disabled={order?.orderStatus === "OPEN" || order?.orderStatus === "READY_FOR_PICKUP_SELLER"} onClick={()=>router.push(`/app/track-order?id=${order?.id}`)}>
                       View Integrity Tracker record
                     </button>
+                    : null}
                   </div>
                 </div>
               </div>
             </div>
           </ReactCardFlip>
-          </Modal>
+          </div>
+      </div>
+    </div>
   );
 }
 

@@ -1,19 +1,17 @@
 import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
-import DashboardControl from './index';
-
+import MainTabRfq from './maintab';
 export const metadata: Metadata = {
-    title: `RFQ - ${PAGE_TITLE}`,
-    description: '',
+  title: `RFQ - ${PAGE_TITLE}`,
+  description: '',
 };
 
 const Dashboard = () => {
-    return (
-        <>
-            {/* <AdminPageHeader /> */}
-            <DashboardControl />
-        </>
-    )
-}
+  return (
+    <>
+      <MainTabRfq />
+    </>
+  );
+};
 
-export default Dashboard
+export default Dashboard;

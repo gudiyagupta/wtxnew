@@ -74,6 +74,7 @@ const ProductList = () => {
   const { loading: productLoading, data } = useQuery(GET_PRODUCTS, {
     variables: productInput,
     skip: !productInput?.sellerId,
+    fetchPolicy: 'network-only',
   });
 
   const currentSellerData = data;
@@ -120,6 +121,7 @@ const ProductList = () => {
   useEffect(() => {
     if (currentSellerData) {
       const timer = setTimeout(() => {
+        setItemOffset(0)
         fetchListProducts();
       }, 250);
       return () => clearTimeout(timer);
@@ -193,14 +195,18 @@ const ProductList = () => {
                               key={product?.id}
                               className="cursor-pointer"
                               onClick={() =>
-                                router.push(`/app/product/edit/${product?.id}`)
+                                window.location.href=`/app/product/edit/${product?.id}`
+                                // GTI
+                                // routerr.push(`/app/product/edit/${product?.id}`)
                               }
                             >
                               <td
                                 onClick={(e) => {
                                   e.preventDefault();
                                   e.stopPropagation();
-                                  router.push(`/app/product/${product?.id}`);
+                                  window.location.href=`/app/product/${product?.id}`
+                                  // GTI
+                                  // routerr.push(`/app/product/${product?.id}`);
                                 }}
                               >
                                 <img
@@ -223,7 +229,9 @@ const ProductList = () => {
                                 onClick={(e) => {
                                   e.preventDefault();
                                   e.stopPropagation();
-                                  router.push(`/app/product/${product?.id}`);
+                                  window.location.href=`/app/product/${product?.id}`
+                                  // GTI
+                                  // routerr.push(`/app/product/${product?.id}`);
                                 }}
                               >
                                 {product?.productName
@@ -292,6 +300,7 @@ const ProductList = () => {
                     itemsPerPage={itemsPerPage}
                     items={productList}
                     setItemOffset={setItemOffset}
+                    currentPage={itemOffset}
                   />
                 )}
               </div>

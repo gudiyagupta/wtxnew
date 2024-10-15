@@ -1,14 +1,36 @@
 import React from 'react';
 
 const Tabs = (props: any) => {
-  const { options, updateState, selectedTab, selectedTabPO } = props;
+  const { options, updateState, selectedTab, selectedTabPO, type } = props;
 
   return (
     <div>
-      <ul className="nav nav-tabs">
+      <ul
+        className={`nav nav-tabs
+      ${type === 'Main-tab' && 'cusom-nav-tab'}
+    `}
+      >
         {options.map((item: any, index: number) => (
-          <li className="nav-item" key={index}>
-            <a className={`nav-link ${(item?.status || selectedTab === index.toString() || selectedTabPO ===index.toString( )) && 'active'}`} aria-current="page" onClick={() => updateState(index)}>
+          <li className="nav-item " key={index}>
+            <a
+              className={`nav-link 
+              ${
+                type === 'Main-tab'
+                  ? item?.status ||
+                    selectedTab === index.toString() ||
+                    selectedTabPO === index.toString()
+                    ? 'custom-nav-link-active'
+                    : 'custom-nav-link-not-active'
+                  : item?.status ||
+                    selectedTab === index.toString() ||
+                    selectedTabPO === index.toString()
+                  ? 'active'
+                  : ''
+              }
+            `}
+              aria-current="page"
+              onClick={() => updateState(index)}
+            >
               {item?.name}
             </a>
           </li>

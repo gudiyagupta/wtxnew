@@ -2,95 +2,49 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
-import { useMutation, useQuery } from '@apollo/client';
 import { Formik } from 'formik';
 import toast from 'react-hot-toast';
-import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
 
-// Static imports
-import {
-  GET_FARM_DETAILS,
-  GET_PRODUCTS,
-  GET_PRODUCT_CATEGORY,
-  GET_PRODUCT_DETAILS,
-  GET_PRODUCT_SUB_CATEGORIES,
-} from '../../../../graphql/queries/product';
 import backButton from '../../../../assets/Chevron-left.png';
-import article from '../../../../assets/article.png';
-import galleryBlack from '../../../../assets/galleryBlack.png';
-import pdfPic from '../../../../assets/picture_as_pdf.png';
-import download from '../../../../assets/Download.png';
 import trash from '../../../../assets/trash.png';
-import { OPEN_RFQ_SEND_QUOTE_FORM } from '../../../../graphql/mutation/rfq';
-import { GET_OPEN_RFQ_LIST } from '../../../../graphql/queries/rfq';
 import openRfqFormValidation from '../../../../validations/openRfqFormValidation';
-import { formatDate, openImageInNewTab } from 'apps/seller/utils/functions';
-
-interface Product {
-  productName: string;
-  id: string;
-}
-
-interface Dimension {
-  length: string;
-  width: string;
-  height: string;
-  unit: string;
-}
-interface Weight {
-  noOfboxes: string;
-  unit: string;
-}
-
-interface Package {
-  id: number;
-  dimension: Dimension;
-  weight: Weight;
-  numberOfBoxes: string;
-}
-
-interface RfqProps {
-  id: string;
-  productName: string;
-  createdAt: string;
-  quantity: string;
-  unit: string;
-  detailRequirements: string;
-  integrityTracker: boolean;
-}
-interface businessAddressProps {
-  address_line1: string;
-  address_line2: string;
-  city: string;
-  country: string;
-  state: string;
-  postal_code: string;
-}
-
-interface businessProps {
-  fullName: string;
-  name: string;
-  businessName: string;
-  createdAt: string;
-  phone: string;
-  businessType: string;
-}
-
-interface attachmentProps {
-  name: string;
-  item: string;
-  url: string;
-  type: string;
-}
+import {
+  attachmentProps,
+  businessAddressProps,
+  businessProps,
+  Dimension,
+  Package,
+  Product,
+  RfqProps,
+  Weight,
+} from '../interfaces';
+import useOpenRfqQuote from '../useOpenRfqQuote';
+import RFQDetails from '../RFQDetails';
+import AddressComponent from '../AddressComponent';
 
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
-  const [currentSeller, setcurrentSeller] = useState<any>(null);
+  const {
+    currentSeller,
+    setcurrentSeller,
+    openRfqList,
+    sendForm,
+    productListData,
+    productId,
+    setProductId,
+    productDetailData,
+    productDetailDataLoading,
+    categoryData,
+    subCategoryData,
+    _farmData,
+    getTotalCost,
+    bankListData
+  } = useOpenRfqQuote();
+
   const [productList, setProductList] = useState<Product[]>();
   const [rfqDetails, setRfqDetails] = useState<RfqProps>();
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
-  const [productId, setProductId] = useState('');
   const [selectedProduct, setSelectedProduct] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState('');
@@ -98,20 +52,24 @@ const RfqOpenSendQuote = (props: any) => {
   const [selectedSubCategory, setSelectedSubCategory] = useState('');
   const [attachments, setAttachments] = useState<attachmentProps[]>();
 
+  const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
+  const [states, setStates] = useState<any>([]);
+  const [cities, setCities] = useState<any>([]);
+
   const [businessAddress, setBusinessAddress] =
     useState<businessAddressProps>();
   const [error, setError] = useState('');
-
+  const [trackerDetailsError, setTrackerDetailsError] = useState('');
+  const [hsnCode, setHsnCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [showSpinner, setShowSpinner] = useState(false);
   const router = useRouter();
-  const [sendForm] = useMutation(OPEN_RFQ_SEND_QUOTE_FORM);
-
-  const { data: openRfqList } = useQuery(GET_OPEN_RFQ_LIST, {
-    variables: {
-      filter: {},
-    },
-  });
+  const [bankList, setBankList] = useState([]);
+  
+  useEffect(() => {
+    if (bankListData?.fetchPlaidDetail?.accounts)
+      setBankList(bankListData?.fetchPlaidDetail?.accounts);
+  }, [bankListData]);
 
   useEffect(() => {
     if (openRfqList) {
@@ -155,6 +113,11 @@ const RfqOpenSendQuote = (props: any) => {
     zipCode: '',
     additionalNotes: '',
     furtherNegotiationPossible: '',
+    noOfPallets: '',
+    BoxesPerPallet: '',
+    TrackerPerPallet: '',
+    TrackersRequired: '',
+    trackerCost: '',
   });
 
   const [packages, setPackages] = useState<Package[]>([
@@ -165,6 +128,28 @@ const RfqOpenSendQuote = (props: any) => {
       numberOfBoxes: '',
     },
   ]);
+
+  // function to call api - get total cost
+  const handleGetTotalCost = async () => {
+    const { data } = await getTotalCost({
+      variables: {
+        input: {
+          pallets: parseFloat(formData?.noOfPallets),
+          boxesPerPallet: parseFloat(formData?.BoxesPerPallet),
+          trackerPerPallet: parseFloat(formData?.TrackerPerPallet),
+          trackerRequired: parseFloat(formData?.TrackersRequired),
+        },
+      },
+    });
+    if (data?.getTotalCost?.success) {
+      setFormData((prev: any) => ({
+        ...prev,
+        trackerCost: data?.getTotalCost?.data?.totalTrackerCost,
+      }));
+    } else {
+      toast.error(data?.getTotalCost?.message);
+    }
+  };
 
   const addPackage = () => {
     const newPackage = {
@@ -208,10 +193,10 @@ const RfqOpenSendQuote = (props: any) => {
   };
 
   const handleFurtherNegotiationChange = (e: any) => {
-    setFormData({
-      ...formData,
+    setFormData((prev) => ({
+      ...prev,
       furtherNegotiationPossible: e.target.value,
-    });
+    }));
   };
 
   useEffect(() => {
@@ -219,16 +204,202 @@ const RfqOpenSendQuote = (props: any) => {
     if (getToken) {
       setcurrentSeller(getToken);
     }
+    fetchData();
   }, []);
 
-  const { data } = useQuery(GET_PRODUCTS, {
-    variables: {
-      sellerId: currentSeller,
-    },
-    skip: !currentSeller,
-  });
+  const getCities = async (e: string, country: string) => {
+    const raw = {
+      country: country,
+      state: e,
+    };
 
-  const productListData = data?.getProductsBySellerId?.data;
+    const requestOptions: any = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(raw),
+    };
+
+    await fetch(
+      'https://countriesnow.space/api/v0.1/countries/state/cities',
+      requestOptions
+    )
+      .then((response) => response.json())
+      .then((result) => {
+        setCities(result?.data);
+      })
+      .catch((error) => console.log('error', error));
+  };
+
+  useEffect(() => {
+    setTimeout(() => {
+      const autocomplete: any = new google.maps.places.Autocomplete(
+        document.getElementById('addressLine1') as HTMLInputElement
+      );
+      let state: any;
+      let country: any;
+      google.maps.event.addListener(autocomplete, 'place_changed', async () => {
+        console.log('called listener');
+        const place = autocomplete.getPlace();
+        let address: any = place.address_components;
+        let newAdd: any = [];
+        let newAdd1: any = [];
+        let temp: any;
+        const requestOptions = {
+          method: 'GET',
+          redirect: 'follow' as RequestRedirect,
+        };
+
+        try {
+          const response = await fetch(
+            'https://countriesnow.space/api/v0.1/countries/states',
+            requestOptions
+          );
+          const result = await response.json();
+          temp = result?.data;
+          setCountriesAndStates(result?.data);
+        } catch (error) {
+          console.log('error', error);
+        }
+        for (const item of place.address_components) {
+          switch (item.types[0]) {
+            case 'floor': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'neighborhood': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'premise': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'room': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'route': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'street_number': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'subpremise': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+
+            case 'intersection': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'landmark': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_1': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_2': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_3': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_4': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_5': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+
+            case 'country': {
+              country = item?.long_name;
+              setFormData((prev) => ({
+                ...prev,
+                addressLine1:
+                  newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
+                addressLine2: newAdd1.join(' '),
+                country: item.long_name,
+              }));
+              break;
+            }
+            case 'administrative_area_level_1': {
+              state = item?.long_name;
+              setFormData((prev) => ({
+                ...prev,
+                state: item.long_name,
+              }));
+              break;
+            }
+            case 'locality': {
+              setFormData((prev) => ({
+                ...prev,
+                city: item.long_name,
+              }));
+              break;
+            }
+            case 'postal_code': {
+              setFormData((prev) => ({
+                ...prev,
+                zipCode: item.long_name,
+              }));
+              break;
+            }
+            default:
+              break;
+          }
+        }
+        let selectedCountryData: any = await temp.find(
+          (item: any) => item?.name === country
+        );
+
+        setStates(selectedCountryData?.states || []);
+        getCities(state, country);
+      });
+    }, 1000);
+    // autoComplete.addListener("place_changed", handlePlaceSelect)
+  }, []);
+
+  const handleCountryChange = (e: string) => {
+    const selectedCountry = e;
+    const selectedCountryData = countriesAndStates.find(
+      (item: any) => item?.name === selectedCountry
+    );
+    setStates(selectedCountryData?.states || []);
+    setCities([]);
+  };
+
+  const fetchData = async () => {
+    const requestOptions = {
+      method: 'GET',
+      redirect: 'follow' as RequestRedirect,
+    };
+
+    try {
+      const response = await fetch(
+        'https://countriesnow.space/api/v0.1/countries/states',
+        requestOptions
+      );
+      const result = await response.json();
+      setCountriesAndStates(result?.data);
+    } catch (error) {
+      console.log('error', error);
+    }
+  };
 
   useEffect(() => {
     if (productListData) {
@@ -236,7 +407,52 @@ const RfqOpenSendQuote = (props: any) => {
     }
   }, [productListData]);
 
-  const onSubmit = async (e: any) => {
+  // function to validate tracker requirements data
+  const validateTrackerData = (values: any) => {
+    if (rfqDetails?.integrityTracker === true) {
+      // if integrityTracker is true -> compulsory
+      if (
+        !values?.noOfPallets ||
+        !values?.BoxesPerPallet ||
+        !values?.TrackerPerPallet ||
+        !values?.TrackersRequired ||
+        !formData?.trackerCost
+      ) {
+        setTrackerDetailsError('Tracker Details are required');
+        return false;
+      }
+    } else if (rfqDetails?.integrityTracker === false) {
+      // if integrityTracker is false -> fields are optional 
+      // but if seller still fills any data, all data will be compulsory
+      const filledAny =
+        values?.noOfPallets ||
+        values?.BoxesPerPallet ||
+        values?.TrackerPerPallet ||
+        values?.TrackersRequired ||
+        formData?.trackerCost;
+      const filledAll =
+        values?.noOfPallets &&
+        values?.BoxesPerPallet &&
+        values?.TrackerPerPallet &&
+        values?.TrackersRequired &&
+        formData?.trackerCost;
+
+      if (filledAny && !filledAll) {
+        setTrackerDetailsError(
+          'Tracker Details are optional for this quote but if any tracker detail is provided, all fields must be filled'
+        );
+        return false;
+      }
+    }
+    return true;
+  };
+
+  // function to handle submit open RFQ send quote form
+  const onSubmit = async (values: any) => {
+    setTrackerDetailsError('');
+    setError('');
+
+    // check for package data
     for (const pkg of packages) {
       if (
         !pkg.dimension.length ||
@@ -251,6 +467,22 @@ const RfqOpenSendQuote = (props: any) => {
         return;
       }
     }
+
+    // check for tracker data validation
+    const  validateTracker  = validateTrackerData(values)
+    if(validateTracker === false){
+      return
+    }  
+
+    // check if bank details available - required to send quote
+    if(bankList?.length===0){
+      toast.error('please add bank account before sending any quote !');
+      setTimeout(() => {
+        window.location.href = '/app/profile';
+      }, 1000); 
+      return;
+    }
+
     setLoading(true);
     const toastId = toast.loading('Loading...');
     try {
@@ -265,26 +497,46 @@ const RfqOpenSendQuote = (props: any) => {
       }));
 
       const input: any = {
-        subCategoryId: selectedSubCategoryId,
-        productQuotePrice: parseFloat(formData.productQuotePrice),
         productId: productId,
-        overallPrice: parseFloat(formData.estimatedInvoiceAmount),
-        furtherNegotiationPossible:
-          formData.furtherNegotiationPossible === 'Yes' ? true : false,
-        estimateTime: [parseInt(formData.estimatedPreparationTime)],
         categoryId: selectedCategoryId,
-        HSNCode: formData.hsnCode,
-        additionalNotes: formData.additionalNotes,
+        subCategoryId: selectedSubCategoryId,
+        productQuotePrice: parseFloat(values.productQuotePrice),
+        estimateTime: [parseInt(values.estimatedPreparationTime)],
+        HSNCode: values.hsnCode,
+        overallPrice: parseFloat(values.estimatedInvoiceAmount),
         pickUpAddress: {
-          zipCode: formData.zipCode,
-          state: formData.state,
-          country: formData.country,
-          city: formData.city,
-          addressLine2: formData.addressLine2,
-          addressLine1: formData.addressLine1,
+          zipCode: values.zipCode,
+          state: values.state,
+          country: values.country,
+          city: values.city,
+          addressLine2: values.addressLine2,
+          addressLine1: values.addressLine1,
         },
+        additionalNotes: values.additionalNotes,
+        furtherNegotiationPossible:
+          values.furtherNegotiationPossible === 'Yes' ? true : false,
         packageDimensions: newPackageDimensions,
       };
+
+      // check if integrityTracker is true or any tracker data is provided
+      const filledAnyTrackerData =
+        values?.noOfPallets ||
+        values?.BoxesPerPallet ||
+        values?.TrackerPerPallet ||
+        values?.TrackersRequired ||
+        formData?.trackerCost;
+
+      if (rfqDetails?.integrityTracker === true || filledAnyTrackerData) {
+        input.trackerData = {
+          pallets: parseFloat(values?.noOfPallets),
+          boxesPerPallet: parseFloat(values?.BoxesPerPallet),
+          trackerPerPallet: parseFloat(values?.TrackerPerPallet),
+          trackerRequired: parseFloat(values?.TrackersRequired),
+          trackerCost: parseFloat(formData?.trackerCost),
+        };
+      }
+
+      // api calling - send open RFQ quote
       const { data } = await sendForm({
         variables: {
           rfqId: id,
@@ -296,10 +548,10 @@ const RfqOpenSendQuote = (props: any) => {
         toast.error(data?.insertOpenRFQQuote?.message);
       } else {
         toast.success(data?.insertOpenRFQQuote?.message);
+        setTimeout(() => {
+          window.location.href = '/app/rfq';
+        }, 1000);
       }
-      setTimeout(() => {
-        window.location.href = '/app/rfq';
-      }, 1000);
       setLoading(false);
     } catch (err: any) {
       toast.dismiss(toastId);
@@ -314,72 +566,40 @@ const RfqOpenSendQuote = (props: any) => {
     }
   };
 
-  const { data: productDetailData, loading: productInfoLoading } = useQuery(
-    GET_PRODUCT_DETAILS,
-    {
-      variables: {
-        sellerId: currentSeller,
-        productId: productId,
-      },
-      skip: !currentSeller || !productId,
-    }
-  );
-
-  const { data: categoryData } = useQuery(GET_PRODUCT_CATEGORY, {
-    variables: {
-      sellerId: currentSeller,
-      productId: productId,
-    },
-    skip: !currentSeller || !productId,
-  });
-
-  const { data: subCategoryData } = useQuery(GET_PRODUCT_SUB_CATEGORIES, {
-    variables: {
-      sellerId: currentSeller,
-      productId: productId,
-    },
-    skip: !currentSeller || !productId,
-  });
-
-  const { data: farmData } = useQuery(GET_FARM_DETAILS, {
-    variables: {
-      sellerId: currentSeller,
-      productId: productId,
-    },
-    skip: !currentSeller,
-  });
-
   useEffect(() => {
-    if (productDetailData) {
+    if (productDetailData?.getProductDetailsById?.data) {
       fetchProductInfo();
     }
-  }, [productDetailData]);
+  }, [productDetailData?.getProductDetailsById?.data]);
 
   const fetchProductInfo = () => {
     setShowSpinner(true);
     try {
       const res = productDetailData?.getProductDetailsById?.data;
       if (res) {
-        const matchedCategory = categoryData?.listProductCategories?.data.find(
-          (item: any) => item.id === res?.productCategoryId
-        );
-        const matchedSubCategory =
-          subCategoryData?.listProductSubCategories?.data.find(
-            (item: any) => item.id === res?.productSubCategoryId
-          );
-        const matchedFarm = farmData?.getFarmDetails?.data.find(
+        // check farmData & call api for state cities
+        const matchedFarm = _farmData?.getFarmDetails?.data.find(
           (item: any) => item.id === res?.farmId
         );
+
+        if (matchedFarm?.location?.country) {
+          // get states
+          handleCountryChange(matchedFarm?.location?.country);
+          // get cities
+          if (matchedFarm?.location?.state) {
+            getCities(
+              matchedFarm?.location?.state,
+              matchedFarm?.location?.country
+            );
+          }
+        }
+
         setSelectedProduct(res?.id);
-        setSelectedCategory(matchedCategory?.name);
-        setSelectedSubCategory(matchedSubCategory?.name);
-        setSelectedSubCategoryId(matchedSubCategory?.id);
-        setSelectedCategoryId(matchedCategory?.id);
-        setFormData({
-          ...formData,
+        setHsnCode(res?.attributes?.hsnCode);
+
+        setFormData((prev) => ({
+          ...prev,
           product: res?.id,
-          category: res?.productCategoryId,
-          subCategory: res?.productSubCategoryId,
           addressLine1: matchedFarm?.location?.addressLine1,
           addressLine2: matchedFarm?.location?.addressLine2,
           country: matchedFarm?.location?.country,
@@ -387,8 +607,9 @@ const RfqOpenSendQuote = (props: any) => {
           state: matchedFarm?.location?.state,
           zipCode: matchedFarm?.location?.zipCode,
           hsnCode: res?.attributes?.hsnCode,
-        });
+        }));
       }
+
       setShowSpinner(false);
     } catch (error) {
       console.log(error);
@@ -398,6 +619,88 @@ const RfqOpenSendQuote = (props: any) => {
     }
   };
 
+  // update category & subcategory once product details found
+  useEffect(() => {
+    if (productDetailData?.getProductDetailsById?.data) {
+      const productResponse = productDetailData?.getProductDetailsById?.data;
+
+      // update formdata
+      setFormData((prev) => ({
+        ...prev,
+        category: productResponse?.productCategoryId,
+        subCategory: productResponse?.productSubCategoryId,
+      }));
+
+      // update Category States
+      if (categoryData) {
+        const matchedCategory = categoryData?.listProductCategories?.data.find(
+          (item: any) => item.id === productResponse?.productCategoryId
+        );
+
+        setSelectedCategory(matchedCategory?.name);
+        setSelectedCategoryId(matchedCategory?.id);
+      }
+
+      // update Sub-Category States
+      if (subCategoryData) {
+        const matchedSubCategory =
+          subCategoryData?.listProductSubCategories?.data.find(
+            (item: any) => item.id === productResponse?.productSubCategoryId
+          );
+
+        setSelectedSubCategory(matchedSubCategory?.name);
+        setSelectedSubCategoryId(matchedSubCategory?.id);
+      }
+    }
+  }, [
+    subCategoryData,
+    categoryData,
+    productDetailData?.getProductDetailsById?.data,
+  ]);
+
+  // api call - get total cost
+  useEffect(() => {
+    setTrackerDetailsError("");
+    if (
+      formData?.noOfPallets &&
+      formData?.BoxesPerPallet &&
+      formData?.TrackerPerPallet &&
+      formData?.TrackersRequired
+    ) {
+      handleGetTotalCost();
+    }else{
+      setFormData((prev: any) => ({
+        ...prev,
+        trackerCost: "",
+      }));
+    }
+  }, [
+    formData?.noOfPallets,
+    formData?.BoxesPerPallet,
+    formData?.TrackerPerPallet,
+    formData?.TrackersRequired,
+  ]);
+
+  // update value of tracker required
+  useEffect(() => {
+    if (
+      formData?.noOfPallets &&
+      formData?.TrackerPerPallet
+    ) {
+      setFormData((prev: any) => ({
+        ...prev,
+        TrackersRequired:
+          parseInt(formData?.noOfPallets) *
+          parseInt(formData?.TrackerPerPallet),
+      }));
+    }else{
+      setFormData((prev: any) => ({
+        ...prev,
+        TrackersRequired: ''
+      }));
+    }
+  }, [formData?.noOfPallets, formData?.TrackerPerPallet]);
+
   return (
     <section className="">
       <div className="container">
@@ -405,7 +708,7 @@ const RfqOpenSendQuote = (props: any) => {
           <div className="col-12 col-md-12 col-lg-12">
             <div className="card mt-3">
               <div className="card_header">
-                <Spinner show={showSpinner || productInfoLoading}>
+                <Spinner show={showSpinner}>
                   <div className="profile_header">
                     <div className="d-flex align-items-center">
                       <img
@@ -421,222 +724,12 @@ const RfqOpenSendQuote = (props: any) => {
                   </div>
                   <div className="row mb-3">
                     <div className="mt-2">
-                      <h3 className="mb-2 mt-4">RFQ Details</h3>
-
-                      <div className="row">
-                        <div className="col-12 col-md-6 col-lg-5">
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8"> RFQ ID</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {rfqDetails?.id ? `#${rfqDetails?.id}` : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Product Name</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {rfqDetails?.productName
-                                  ? rfqDetails?.productName
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">RFQ Raised Date</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {' '}
-                                {rfqDetails?.createdAt
-                                  ? formatDate(rfqDetails?.createdAt)
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Qty for quote</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-1">
-                                {rfqDetails?.quantity
-                                  ? rfqDetails?.quantity
-                                  : 'N/A'}{' '}
-                                {rfqDetails?.unit}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">
-                                Integrity Tracker Required
-                              </p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-1">
-                                {rfqDetails?.integrityTracker === false
-                                  ? 'No'
-                                  : rfqDetails?.integrityTracker === true
-                                  ? 'Yes'
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="row">
-                        <h5 className="mb-2 mt-4">Additional Notes by Buyer</h5>
-                        <div className="col-md-12">
-                          <p className="tit-2-a">
-                            {rfqDetails?.detailRequirements}
-                          </p>
-                        </div>
-                        {/* attachments */}
-                        {attachments && attachments?.length > 0 ? (
-                          <div className="rfq_attachents">
-                            <p className="tit-7 ms-0">Attachments</p>
-                            {attachments?.map((item, index) => (
-                              <div
-                                key={index}
-                                className="col-lg-3 col-md-4 d-flex mt-2  col-9 cursor-pointer"
-                                onClick={() => openImageInNewTab(item?.url)}
-                              >
-                                <div className="d-flex">
-                                  {item?.type === 'type' ? (
-                                    <img
-                                      src={galleryBlack.src}
-                                      className="rfq_images"
-                                      alt="gallery"
-                                    />
-                                  ) : item?.type === 'pdf' ? (
-                                    <img
-                                      src={pdfPic.src}
-                                      className="rfq_images"
-                                      alt="gallery"
-                                    />
-                                  ) : item?.type === 'article' ? (
-                                    <img
-                                      src={article.src}
-                                      className="rfq_images"
-                                      alt="gallery"
-                                    />
-                                  ) : (
-                                    <img
-                                      src={galleryBlack.src}
-                                      className="rfq_images"
-                                      alt="gallery"
-                                    />
-                                  )}
-                                </div>
-                                <div className="d-flex justify-content-between">
-                                  <p className="mb-0 ms-2 me-8 product_info">
-                                    {item?.name}
-                                  </p>
-                                  <img
-                                    src={download.src}
-                                    className="rfq_images "
-                                    alt="gallery"
-                                  />
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          ''
-                        )}
-                      </div>
-                      <h3 className="mb-2 mt-4">User Details</h3>
-                      <div className="row">
-                        <div className="col-12 col-md-6 col-lg-5">
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Full Name</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {businessDetails?.name
-                                  ? businessDetails?.name
-                                  : businessDetails?.fullName
-                                  ? businessDetails?.fullName
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Business Name</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {businessDetails?.businessName
-                                  ? businessDetails?.businessName
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Joined WorldTradeX</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {businessDetails?.createdAt
-                                  ? moment(businessDetails?.createdAt).format(
-                                      'YYYY'
-                                    )
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="col-12 col-md-6 col-lg-5">
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Business Contact No.</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {businessDetails?.phone
-                                  ? businessDetails?.phone
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Business Type</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {businessDetails?.businessType
-                                  ? businessDetails?.businessType
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                          {/* static data */}
-                          <div className="row">
-                            <div className="col-md-6 col-6">
-                              <p className="tit-8">Avg orders/year</p>
-                            </div>
-                            <div className="col-md-6 col-6">
-                              <p className="tit-2-a">
-                                {rfqDetails?.quantity
-                                  ? rfqDetails?.quantity
-                                  : 'N/A'}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
+                      {/* RFQ details */}
+                      <RFQDetails
+                        rfqDetails={rfqDetails}
+                        attachments={attachments}
+                        businessDetails={businessDetails}
+                      />
                       <Formik
                         initialValues={formData}
                         enableReinitialize
@@ -703,7 +796,8 @@ const RfqOpenSendQuote = (props: any) => {
                                       className="form-control custom-input"
                                       name="category"
                                       value={selectedCategory}
-                                      disabled={selectedCategory ? true : false}
+                                      // disabled={selectedCategory ? true : false}
+                                      disabled
                                     />
                                     {errors.category && touched.category && (
                                       <p className="text-danger">
@@ -723,9 +817,10 @@ const RfqOpenSendQuote = (props: any) => {
                                       className="form-control custom-input"
                                       name="subCategory"
                                       value={selectedSubCategory}
-                                      disabled={
-                                        selectedSubCategory ? true : false
-                                      }
+                                      // disabled={
+                                      //   selectedSubCategory ? true : false
+                                      // }
+                                      disabled
                                     />
                                     {errors.subCategory &&
                                       touched.subCategory && (
@@ -735,6 +830,45 @@ const RfqOpenSendQuote = (props: any) => {
                                       )}
                                   </div>
                                 </div>
+
+                                <div className="row mb-2">
+                                  <div className="col-md-12">
+                                    <label className="tit-2-a">HSN Code</label>
+                                    <input
+                                      type="text"
+                                      id="hsnCode"
+                                      className="form-control custom-input"
+                                      name="hsnCode"
+                                      value={
+                                        hsnCode !== '' ||
+                                        hsnCode !== null ||
+                                        hsnCode !== undefined
+                                          ? formData?.hsnCode
+                                          : hsnCode
+                                      }
+                                      disabled={
+                                        hsnCode !== '' ||
+                                        hsnCode !== null ||
+                                        hsnCode !== undefined
+                                          ? true
+                                          : false
+                                      }
+                                      onChange={(e) => {
+                                        setFormData((prev: any) => ({
+                                          ...prev,
+                                          hsnCode: e.target.value,
+                                        }));
+                                      }}
+                                      onWheel={(e) => e.currentTarget.blur()}
+                                    />
+                                    {errors.hsnCode && touched.hsnCode && (
+                                      <p className="text-danger">
+                                        {errors.hsnCode}
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+
                                 <div className="row mb-2">
                                   <div className="col-md-12">
                                     <label className="tit-2-a">
@@ -752,6 +886,7 @@ const RfqOpenSendQuote = (props: any) => {
                                           productQuotePrice: e.target.value,
                                         }));
                                       }}
+                                      onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.productQuotePrice &&
                                       touched.productQuotePrice && (
@@ -791,6 +926,7 @@ const RfqOpenSendQuote = (props: any) => {
                                           event.preventDefault();
                                         }
                                       }}
+                                      onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.estimatedPreparationTime &&
                                       touched.estimatedPreparationTime && (
@@ -798,34 +934,6 @@ const RfqOpenSendQuote = (props: any) => {
                                           {errors.estimatedPreparationTime}
                                         </p>
                                       )}
-                                  </div>
-                                </div>
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <label className="tit-2-a">HSN Code</label>
-                                    <input
-                                      type={
-                                        formData?.hsnCode ? 'text' : 'number'
-                                      }
-                                      id="hsnCode"
-                                      className="form-control custom-input"
-                                      name="hsnCode"
-                                      value={formData?.hsnCode}
-                                      disabled={
-                                        formData?.hsnCode ? true : false
-                                      }
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          hsnCode: e.target.value,
-                                        }));
-                                      }}
-                                    />
-                                    {errors.hsnCode && touched.hsnCode && (
-                                      <p className="text-danger">
-                                        {errors.hsnCode}
-                                      </p>
-                                    )}
                                   </div>
                                 </div>
 
@@ -848,6 +956,7 @@ const RfqOpenSendQuote = (props: any) => {
                                             e.target.value,
                                         }));
                                       }}
+                                      onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.estimatedInvoiceAmount &&
                                       touched.estimatedInvoiceAmount && (
@@ -859,131 +968,28 @@ const RfqOpenSendQuote = (props: any) => {
                                 </div>
                               </div>
                             </div>
+
+                            {/* Pickup Address */}
                             <h3 className="mb-2 mt-4">Pickup Address</h3>
                             <div className="row">
                               <div className="col-12 col-md-6 col-lg-5 mt-3">
-                                <div className="row mb-2">
-                                  <div className="col-md-12">
-                                    <input
-                                      type="text"
-                                      id="addressLine1"
-                                      placeholder="Address Line 1"
-                                      className="form-control custom-input"
-                                      name="addressLine1"
-                                      value={formData?.addressLine1}
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          addressLine1: e.target.value,
-                                        }));
-                                      }}
-                                    />
-                                    {errors.addressLine1 &&
-                                      touched.addressLine1 && (
-                                        <p className="text-danger">
-                                          {errors.addressLine1}
-                                        </p>
-                                      )}
-                                    <input
-                                      type="text"
-                                      id="addressLine2"
-                                      name="addressLine2"
-                                      placeholder="Address Line 2"
-                                      className="form-control custom-input mt-3"
-                                      value={formData?.addressLine2}
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          addressLine2: e.target.value,
-                                        }));
-                                      }}
-                                    />
-                                    {errors.addressLine2 &&
-                                      touched.addressLine2 && (
-                                        <p className="text-danger">
-                                          {errors.addressLine2}
-                                        </p>
-                                      )}
-                                    <input
-                                      type="text"
-                                      id="country"
-                                      className="form-control custom-input mt-3"
-                                      name="country"
-                                      placeholder="Country"
-                                      value={formData?.country}
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          country: e.target.value,
-                                        }));
-                                      }}
-                                    />
-                                    {errors.country && touched.country && (
-                                      <p className="text-danger">
-                                        {errors.country}
-                                      </p>
-                                    )}
-                                    <input
-                                      type="text"
-                                      id="city"
-                                      name="city"
-                                      placeholder="City"
-                                      className="form-control custom-input mt-3"
-                                      value={formData?.city}
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          city: e.target.value,
-                                        }));
-                                      }}
-                                    />
-                                    {errors.city && touched.city && (
-                                      <p className="text-danger">
-                                        {errors.city}
-                                      </p>
-                                    )}
-                                    <input
-                                      type="text"
-                                      id="state"
-                                      className="form-control custom-input mt-3"
-                                      name="state"
-                                      placeholder="State"
-                                      value={formData?.state}
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          state: e.target.value,
-                                        }));
-                                      }}
-                                    />
-                                    {errors.state && touched.state && (
-                                      <p className="text-danger">
-                                        {errors.state}
-                                      </p>
-                                    )}
-                                    <input
-                                      type="text"
-                                      id="description"
-                                      className="form-control custom-input mt-3"
-                                      name="description"
-                                      placeholder="Zip Code"
-                                      value={formData?.zipCode}
-                                      onChange={(e) => {
-                                        setFormData((prev: any) => ({
-                                          ...prev,
-                                          zipCode: e.target.value,
-                                        }));
-                                      }}
-                                    />
-                                    {errors.zipCode && touched.zipCode && (
-                                      <p className="text-danger">
-                                        {errors.zipCode}
-                                      </p>
-                                    )}
-                                  </div>
-                                </div>
+                                {/* address component */}
+                                <AddressComponent
+                                  values={values}
+                                  errors={errors}
+                                  touched={touched}
+                                  handleChange={handleChange}
+                                  handleCountryChange={handleCountryChange}
+                                  countriesAndStates={countriesAndStates}
+                                  getCities={getCities}
+                                  setFormData={setFormData}
+                                  states={states}
+                                  cities={cities}
+                                />
                               </div>
                             </div>
+
+                            {/* Package dimension/weight */}
                             <div className="row">
                               <div className="col-12 col-md-12 col-lg-12 mt-3">
                                 <div className="row mb-2">
@@ -1012,9 +1018,9 @@ const RfqOpenSendQuote = (props: any) => {
                                                 <input
                                                   type="number"
                                                   id="length"
-                                                  className="form-control "
+                                                  className="form-control rounded-2"
                                                   placeholder="L"
-                                                  min={0}
+                                                  min={1}
                                                   step={1}
                                                   value={
                                                     packageItem.dimension.length
@@ -1034,6 +1040,9 @@ const RfqOpenSendQuote = (props: any) => {
                                                       e.target.value
                                                     )
                                                   }
+                                                  onWheel={(e) =>
+                                                    e.currentTarget.blur()
+                                                  }
                                                 />
                                               </div>
                                               <div className="d-flex align-items-center input-group me-1">
@@ -1046,8 +1055,8 @@ const RfqOpenSendQuote = (props: any) => {
                                                 <input
                                                   type="number"
                                                   id="width"
-                                                  className="form-control"
-                                                  min={0}
+                                                  className="form-control rounded-2"
+                                                  min={1}
                                                   step={1}
                                                   placeholder="W"
                                                   onKeyDown={(event) => {
@@ -1065,6 +1074,9 @@ const RfqOpenSendQuote = (props: any) => {
                                                       e.target.value
                                                     )
                                                   }
+                                                  onWheel={(e) =>
+                                                    e.currentTarget.blur()
+                                                  }
                                                 />
                                               </div>
                                               <div className="d-flex align-items-center input-group me-1">
@@ -1077,9 +1089,9 @@ const RfqOpenSendQuote = (props: any) => {
                                                 <input
                                                   type="number"
                                                   id="height"
-                                                  className="form-control"
+                                                  className="form-control rounded-2"
                                                   placeholder="H"
-                                                  min={0}
+                                                  min={1}
                                                   step={1}
                                                   onKeyDown={(event) => {
                                                     if (
@@ -1095,6 +1107,9 @@ const RfqOpenSendQuote = (props: any) => {
                                                       'height',
                                                       e.target.value
                                                     )
+                                                  }
+                                                  onWheel={(e) =>
+                                                    e.currentTarget.blur()
                                                   }
                                                 />
                                               </div>
@@ -1145,7 +1160,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                 <input
                                                   type="number"
                                                   id="weight"
-                                                  min={0}
+                                                  min={1}
                                                   className="form-control me-2 w-50"
                                                   placeholder=""
                                                   value={
@@ -1166,6 +1181,9 @@ const RfqOpenSendQuote = (props: any) => {
                                                       event.preventDefault();
                                                     }
                                                   }}
+                                                  onWheel={(e) =>
+                                                    e.currentTarget.blur()
+                                                  }
                                                 />
                                                 <select
                                                   className="input-group-text dropdown_small_screen"
@@ -1215,8 +1233,8 @@ const RfqOpenSendQuote = (props: any) => {
                                                 type="number"
                                                 id="boxes"
                                                 className="form-control"
-                                                step="1"
-                                                min="1"
+                                                step={1}
+                                                min={1}
                                                 value={
                                                   packageItem.numberOfBoxes
                                                 }
@@ -1233,6 +1251,9 @@ const RfqOpenSendQuote = (props: any) => {
                                                     index,
                                                     e.target.value
                                                   )
+                                                }
+                                                onWheel={(e) =>
+                                                  e.currentTarget.blur()
                                                 }
                                               />
                                             </div>
@@ -1280,6 +1301,158 @@ const RfqOpenSendQuote = (props: any) => {
                               </div>
                             </div>
 
+                            {/* Tracker Requirements */}
+                            <div className="d-flex flex-column">
+                              <div>
+                                <h5 className="mt-5">Tracker Requirement</h5>
+                              </div>
+                              <div className="d-flex justify-content-between">
+                                {/* No of Pallets */}
+                                <div className="d-flex align-items-center overflow_break_word me-1">
+                                  <label htmlFor="noOfPallets" className="me-1">
+                                    No of Pallets
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="noOfPallets"
+                                    className="form-control rounded-2 mw_120px"
+                                    min={1}
+                                    step={1}
+                                    value={formData?.noOfPallets}
+                                    onKeyDown={(event) => {
+                                      if (
+                                        event.key == '.' ||
+                                        event.key === '-'
+                                      ) {
+                                        event.preventDefault();
+                                      }
+                                    }}
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        noOfPallets: e.target.value,
+                                      }));
+                                    }}
+                                    onWheel={(e) => e.currentTarget.blur()}
+                                  />
+                                </div>
+                                {/* Boxes/Pallet */}
+                                <div className="d-flex align-items-center overflow_break_word me-1">
+                                  <label
+                                    htmlFor="BoxesPerPallet"
+                                    className="me-1"
+                                  >
+                                    Boxes/Pallet
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="BoxesPerPallet"
+                                    className="form-control rounded-2 mw_120px"
+                                    min={1}
+                                    step={1}
+                                    value={formData.BoxesPerPallet}
+                                    onKeyDown={(event) => {
+                                      if (
+                                        event.key == '.' ||
+                                        event.key === '-'
+                                      ) {
+                                        event.preventDefault();
+                                      }
+                                    }}
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        BoxesPerPallet: e.target.value,
+                                      }));
+                                    }}
+                                    onWheel={(e) => e.currentTarget.blur()}
+                                  />
+                                </div>
+                                {/* Tracker/Pallet */}
+                                <div className="d-flex align-items-center overflow_break_word me-1">
+                                  <label
+                                    htmlFor="TrackerPerPallet"
+                                    className="me-1"
+                                  >
+                                    Tracker/Pallet
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="TrackerPerPallet"
+                                    className="form-control rounded-2 mw_120px"
+                                    min={1}
+                                    step={1}
+                                    value={formData.TrackerPerPallet}
+                                    onKeyDown={(event) => {
+                                      if (
+                                        event.key == '.' ||
+                                        event.key === '-'
+                                      ) {
+                                        event.preventDefault();
+                                      }
+                                    }}
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        TrackerPerPallet: e.target.value,
+                                      }));
+                                    }}
+                                    onWheel={(e) => e.currentTarget.blur()}
+                                  />
+                                </div>
+                                {/* Trackers Required */}
+                                <div className="d-flex align-items-center overflow_break_word me-1">
+                                  <label
+                                    htmlFor="TrackerRequired"
+                                    className="me-1"
+                                  >
+                                    Trackers Required
+                                  </label>
+                                  <input
+                                    type="number"
+                                    id="TrackerRequired"
+                                    className="form-control rounded-2 mw_120px"
+                                    min={1}
+                                    step={1}
+                                    value={formData.TrackersRequired}
+                                    onKeyDown={(event) => {
+                                      if (
+                                        event.key == '.' ||
+                                        event.key === '-'
+                                      ) {
+                                        event.preventDefault();
+                                      }
+                                    }}
+                                    onChange={(e) => {
+                                      setFormData((prev: any) => ({
+                                        ...prev,
+                                        TrackersRequired: e.target.value,
+                                      }));
+                                    }}
+                                    onWheel={(e) => e.currentTarget.blur()}
+                                  />
+                                </div>
+
+                                {/* Total Cost $ */}
+                                <div className="d-flex align-items-center input=group ">
+                                  <div>
+                                    Total Cost $ ={' '}
+                                    {formData?.trackerCost
+                                      ? parseFloat(
+                                          formData?.trackerCost
+                                        ).toFixed(2)
+                                      : '0.00'}
+                                  </div>
+                                </div>
+                              </div>
+                              {trackerDetailsError && (
+                                <p className="text-danger">
+                                  {trackerDetailsError}
+                                </p>
+                              )}
+                            </div>
+
+                            {/* Additional Notes */}
                             <div className="row">
                               <h5 className="mb-2 mt-4">Additional Notes</h5>
                               <div className="col-md-12">
@@ -1304,6 +1477,8 @@ const RfqOpenSendQuote = (props: any) => {
                                 </div>
                               </div>
                             </div>
+
+                            {/* Further Negotiation Possible */}
                             <div className="row">
                               <h5 className="mb-2 mt-4">
                                 {' '}
@@ -1349,6 +1524,7 @@ const RfqOpenSendQuote = (props: any) => {
                               </div>
                             </div>
 
+                            {/* Submit Quote */}
                             <div className="row mt-8 mb-15 submit_quote_btn">
                               <div className="col-12 col-12 p-0">
                                 <button

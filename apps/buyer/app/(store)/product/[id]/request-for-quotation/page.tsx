@@ -15,6 +15,8 @@ import datepickerImage from '../../../../../assets/datepicker.png';
 import { GET_PRODUCT } from '../../../../../graphql/queries';
 import { CREATE_INVITED_RFQ } from '../../../../../graphql/mutation/index';
 import Counter from '../../../../../components/cartCounter/cartCounter';
+import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
+import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
 
 const RequestForQuotation = (props: any) => {
   const id = props?.params?.id;
@@ -22,7 +24,20 @@ const RequestForQuotation = (props: any) => {
   const [count, setCount] = useState(totalItems);
   const [createInvitedRFQ] = useMutation(CREATE_INVITED_RFQ);
   const [loading, setLoading] = useState(false);
-
+  const [profileAddress, setrofileAddress] = useState<any>();
+  const [showAddressPopUp, setShowAddressPopup] = useState(false);
+  const [openTracker, setOpenTracker] = useState(false);
+  const getProfile = () => {
+    const profile = window.localStorage.getItem('profile');
+    if (profile) {
+      const parsedData = JSON.parse(profile);
+      setrofileAddress(parsedData?.address);
+    }
+  };
+  useEffect(() => {
+    getProfile();
+    // requestPermission()
+  }, []);
   const { data } = useQuery(GET_PRODUCT, {
     variables: { getProductId: id },
   });
@@ -32,7 +47,7 @@ const RequestForQuotation = (props: any) => {
     details: '',
     date: '',
     specification: '',
-    integrity_tracker: 'No',
+    integrity_tracker: 'Yes',
   };
 
   const product = data ? data.getProduct.data : {};
@@ -59,6 +74,11 @@ const RequestForQuotation = (props: any) => {
   };
 
   const handleRaiseRequest = async (values: any) => {
+    if (profileAddress === undefined || profileAddress === null) {
+      setShowAddressPopup(true);
+      // toast.error('Please add business address in your profile to proceed!');
+      return;
+    }
     if (Number(count) < product?.minQuantity) {
       toast.error('Please add quantity greater than minimum order quantity');
       return;
@@ -112,7 +132,6 @@ const RequestForQuotation = (props: any) => {
         enableReinitialize
         // validationSchema={addDriverValidation}
         onSubmit={(values) => {
-          console.log('values', values);
           handleRaiseRequest(values);
         }}
       >
@@ -202,6 +221,9 @@ const RequestForQuotation = (props: any) => {
                           }}
                           setCount={setCount}
                           ProductID={product?.id}
+                          minQuantity={product?.minQuantity}
+                          unitType={product?.unitType}
+                          readOnly={false}
                         />
                         <h6 className="d-flex ms-5 me-5 rfq-title3">
                           USD{' '}
@@ -245,35 +267,33 @@ const RequestForQuotation = (props: any) => {
                           Make sure you include:
                         </span> */}
                         <p className="form-label-custom me-2">
-                          The Integrity Tracker is a feature that ensures the
-                          security and accuracy of your shipment data. By opting
-                          in, you can:
+                          The Integrity Tracker is a World TradeX temperature
+                          and location sensor that provides real-time data on
+                          your shipment. By enabling this feature, you can:
                         </p>
                         <p className="form-label-custom me-2 m-0">
-                          <b>Monitor Changes</b>: Keep track of any
-                          modifications to your shipment details in real-time.
+                          <b>Real-Time Monitoring</b>: Track temperature and
+                          location changes instantly.
                         </p>
                         <p className="form-label-custom me-2 m-0">
-                          <b>Ensure Accuracy</b>: Verify that your data remains
-                          consistent and unaltered from origin to destination.
+                          <b>Data Accuracy</b>: Ensure your shipment data stays
+                          consistent from origin to destination.
                         </p>
                         <p className="form-label-custom me-2 m-0">
-                          <b>Receive Alerts</b>: Get immediate notifications if
-                          any unexpected changes occur, helping to prevent
-                          potential issues.
+                          <b>Instant Alerts</b>: Receive notifications for any
+                          unexpected changes to prevent potential issues.
                         </p>
                         <p className="form-label-custom me-2 m-0">
-                          <b>Maintain Records</b>: Access detailed logs for
-                          auditing and compliance purposes.
+                          <b>Comprehensive Logs</b>:: Access detailed logs for
+                          auditing and compliance.
                         </p>
                         <p className="form-label-custom me-2 mb-2 mt-2">
-                          Opting in enhances the reliability of your shipment
-                          information, providing peace of mind and safeguarding
-                          your goods.
+                          Opting in strengthens the protection of your shipment,
+                          giving you full visibility into its journey.
                         </p>
                         <p className="form-label-custom me-2">
-                          Note: Opting for integrity tracker may result
-                          in higher quotation amount
+                          <b>Note: </b> Enabling the Integrity Tracker may
+                          increase your quoted cost.
                         </p>
                       </div>
                     </ToolTip>
@@ -292,6 +312,7 @@ const RequestForQuotation = (props: any) => {
                       id="inlineRadio1"
                       onChange={(e) => {
                         setFieldValue('integrity_tracker', 'Yes'); // Set value to 'Yes' when selected
+                        setOpenTracker(false);
                       }}
                     />
                     <label
@@ -311,6 +332,7 @@ const RequestForQuotation = (props: any) => {
                       checked={values.integrity_tracker === 'No'} // Check if the value matches 'No'
                       onChange={(e) => {
                         setFieldValue('integrity_tracker', 'No'); // Set value to 'No' when selected
+                        setOpenTracker(true);
                       }}
                     />
                     <label
@@ -332,12 +354,30 @@ const RequestForQuotation = (props: any) => {
                           type="number"
                           id="pickupDays"
                           name="pickupDays"
-                          min={0}
-                          required
+                          // min={0}
+                          // required
                           className="form-control"
                           placeholder=""
+                          // value={values.pickupDays}
+                          // onChange={handleChange}
                           value={values.pickupDays}
-                          onChange={handleChange}
+                          // min={0}
+                          // max={999}
+                          step={1}
+                          onChange={(e) => {
+                            if (e?.target?.value?.length <= 3) {
+                              setFieldValue(
+                                'pickupDays',
+                                Number(e.target.value)
+                              );
+                            }
+                          }}
+                          onKeyDown={(event) => {
+                            if (event.key == '.' || event.key === '-') {
+                              event.preventDefault();
+                            }
+                          }}
+                          onWheel={(e) => e.currentTarget.blur()}
                         />
                         {/* <span className="text-danger">
                   {errors && errors?.quantity}
@@ -407,6 +447,16 @@ const RequestForQuotation = (props: any) => {
                   </button>
                 </div>
               </form>
+              {openTracker && (
+                <IntegrityTracker
+                  onClose={() => setOpenTracker(false)}
+                  setFieldValue={setFieldValue}
+                  setOpenTracker={setOpenTracker}
+                />
+              )}
+              {showAddressPopUp && (
+                <AddressModal onClose={() => setShowAddressPopup(false)} />
+              )}
             </div>
           </>
         )}

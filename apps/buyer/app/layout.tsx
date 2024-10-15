@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-sync-scripts */
 'use client';
 
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Amplify } from 'aws-amplify';
 import awsExports from 'src/aws-exports';
@@ -15,18 +16,17 @@ import { createClient } from 'graphql-ws';
 import Footer from '../components/footer/footer';
 import Header from '../components/header/header';
 import Menu from '../components/menu/menu-variant';
-import store from '../store';
-
 import {
   ApolloClient,
   InMemoryCache,
   ApolloProvider,
   HttpLink,
   ApolloLink,
-  split,
 } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
 import { onError } from '@apollo/client/link/error';
+import { PersistGate } from 'redux-persist/integration/react';
+import { store, persistor } from './(store)/store';
 
 // Function to handle logout
 const logout = () => {
@@ -83,7 +83,7 @@ const httpLink = new HttpLink({
 });
 
 const plaidLink = new HttpLink({
-  uri: 'https://dev-plaid-api.worldtradex.com/graphql',
+  uri:process.env.NEXT_PUBLIC_PLAID_URL,
 });
 
 const link = ApolloLink.split(
@@ -131,6 +131,26 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
+
+  useEffect(() => {
+    // Check if window is defined (ensuring this code runs only in the browser)
+    if (typeof window !== 'undefined') {
+      // Set initial width
+      setWidth(window.innerWidth);
+
+      // Define the resize handler
+      function handleResize() {
+        setWidth(window.innerWidth);
+      }
+
+      // Add event listener
+      window.addEventListener('resize', handleResize);
+
+      // Clean up the event listener on component unmount
+      return () => window.removeEventListener('resize', handleResize);
+    }
+  }, []); 
   return (
     <html lang="en">
       <head>
@@ -176,6 +196,8 @@ export default function RootLayout({
           integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
           crossOrigin="anonymous"
         ></script>
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+        <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4&v=3.exp@sensor=false&libraries=places"></script>
         <script
           src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.3/umd/popper.min.js"
           integrity="sha384-vFJXuSJphROIrBnz7yo7oB41mKfc8JzQZiCq4NCceLEaO4IHwicKwpJf9c9IpFgh"
@@ -184,13 +206,39 @@ export default function RootLayout({
       </head>
       <body>
         <Provider store={store}>
-          <ApolloProvider client={client}>
-            <Header />
-            {!pathname.includes('/app') && <Menu />}
-            <main>{children}</main>
-            <Toaster containerStyle={{ zIndex: 9999999999 }} />
-            {!pathname.includes('/app') && <Footer />}
-          </ApolloProvider>
+          <PersistGate
+            persistor={persistor}
+            loading={
+              <div
+                className="d-flex justify-content-center align-items-lg-center"
+                style={{ height: '30rem' }}
+              >
+                <div className="spinner-border primary" role="status"></div>
+              </div>
+            }
+          >
+            <ApolloProvider client={client}>
+              {width < 800 ? (
+                <div className="mobile-warning">
+                  For the best experience with World Trade X, we recommend using
+                  the web view.
+                </div>
+              ) : (
+                <>
+                  <Header />
+                  {!pathname.includes('/app') &&
+                    !pathname.includes('/onboarding') && <Menu />}
+                  <main
+                    className={`${pathname.includes('/app') ? 'mt-15' : ''}`}
+                  >
+                    {children}
+                  </main>
+                  <Toaster containerStyle={{ zIndex: 9999999999 }} />
+                  {!pathname.includes('/app') && <Footer />}
+                </>
+              )}
+            </ApolloProvider>
+          </PersistGate>
         </Provider>
       </body>
     </html>

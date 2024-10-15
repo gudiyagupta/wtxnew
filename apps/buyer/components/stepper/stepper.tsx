@@ -5,7 +5,7 @@ import moment from 'moment';
 import './stepper.css';
 
 export default function Stepper(props: any) {
-  const { currentStep, numberOfSteps, data,Detail } = props;
+  const { currentStep, numberOfSteps, data, Detail } = props;
   const activeColor = (index: number) =>
     currentStep >= index ? 'bar-green' : 'bar-yellow';
   const isPpdFinalStep = (index: number) => index === numberOfSteps - 1;
@@ -62,8 +62,13 @@ export default function Stepper(props: any) {
                   />
                   <div className="stepper-label">
                     {_.name} <br></br>
-                    {index < data.length &&
-                          moment(data[index]?.timestamp).format('MM/DD/YY HH mm')}
+                    {index < data.length && (
+                      <div>
+                        {moment(data[index]?.timestamp).format(
+                          'MM/DD/YY HH mm'
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
                 {isPpdFinalStep(index) ? null : (
@@ -84,9 +89,13 @@ export default function Stepper(props: any) {
                   />
                   <div className="stepper-label">
                     {_.name} <br></br>
-                    {index < data.length &&
-                          
-                      moment(data[index]?.timestamp).format('MM/DD/YY HH mm')}
+                    {index < data.length && (
+                      <div>
+                        {moment(data[index]?.timestamp).format(
+                          'MM/DD/YY HH mm'
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
                 {isFinalStep(index) ? null : (

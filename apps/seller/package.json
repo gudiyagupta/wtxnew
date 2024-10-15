@@ -2,7 +2,8 @@
   "name": "seller",
   "version": "0.0.1",
   "scripts": {
-    "start": "next start"
+    "start": "npx nx serve seller",
+    "build": "npx nx build seller --production"
   },
   "dependencies": {
     "@aws-amplify/api": "5.4.5",

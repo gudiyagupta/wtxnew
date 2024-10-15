@@ -37,24 +37,35 @@ export const FORGOT_PASSWORD = gql`
 `
 
 export const VERIFY_OTP = gql`
-  mutation signupOtpVerify($input: OtpVerifyInputs!) {
-    signupOtpVerify(input: $input) {
-      success
-      message
-    }
+mutation SignupOtpVerify($input: OtpVerifyInputs!) {
+  signupOtpVerify(input: $input) {
+    success
+    message
+    errors
+    accessToken
+    idToken
+    refreshToken
+    onboardedStatus
+    userType
+    userId
+    isEmailVerified
+    email
   }
+}
 `
 
 export const LOGIN_USER = gql`
   mutation buyerSignin($input: SigninInputs!) {
     buyerSignin(input: $input) {
       accessToken
-      refreshToken
-      idToken
-      success
-      message
-      onboardedStatus
-      userId
+    email
+    idToken
+    isEmailVerified
+    message
+    onboardedStatus
+    refreshToken
+    success
+    userId
     }
   }
 `
@@ -76,3 +87,40 @@ export const CONFIRM_NEW_PASSWORD = gql`
     }
   }
 `
+
+// social login
+export const SOCIAL_SIGNIN_USER = gql`
+  mutation SocialLogin($input: socialLoginInputs!) {
+    socialLogin(input: $input) {
+      userId
+      accessToken
+      refreshToken
+      idToken
+      success
+      message
+      onboardedStatus
+      isEmailVerified
+      email
+      userType
+    }
+  }
+`;
+
+// social signup
+export const SOCIAL_SIGNUP_USER = gql`
+  mutation SocialSignUp($input: SocialSignupInputs) {
+    socialSignUp(input: $input) {
+      accessToken
+      refreshToken
+      idToken
+      success
+      message
+      onboardedStatus
+      userId
+      isEmailVerified
+      email
+      businessName
+      userType
+    }
+  }
+`;

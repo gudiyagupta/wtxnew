@@ -19,6 +19,7 @@ const Orders = () => {
     type: string;
     id: string;
     image: string;
+    isFilterType:boolean;
     items: {
       key: string;
       value: string;
@@ -54,6 +55,7 @@ const Orders = () => {
       subtitle2: 'Quantity Ordered: ',
       subtitle2_value: `${item?.item?.quantity} ${item?.item?.unit}`,
       type: item?.orderStatus === 'DELIVERED' ? 'Delivered' : 'Assigned',
+      isFilterType: item?.orderStatus === 'DELIVERED' ? false : true,
       id: item?.id,
       image:
         item?.item?.image === ''
@@ -95,7 +97,7 @@ const Orders = () => {
     <div>
       {newArray?.length > 0 ? (
         <>
-          {newArray?.map((item: any, index: number) => (
+          {newArray?.sort((a:any,b:any)=> b.isFilterType  - a.isFilterType)?.map((item: any, index: number) => (
             <RFQCard
               data={item}
               type="orders"

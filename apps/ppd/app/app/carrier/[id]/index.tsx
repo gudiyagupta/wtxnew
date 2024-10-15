@@ -4,24 +4,22 @@ import { useParams, useRouter } from 'next/navigation';
 import Accordion from 'react-bootstrap/Accordion';
 import { Spinner } from '@wtx/shared/ui';
 import toast from 'react-hot-toast';
+import { useDispatch, useSelector } from 'react-redux';
+import { SET_PPD_CARRIER_DATA } from 'apps/ppd/app/(store)/constant';
 
 const Carrier = () => {
   const router = useRouter();
+  const dispatch=useDispatch()
   const [isLoading, setLoading] = useState<boolean>(false);
   const [ShipmentDetailData, setShipmentDetailData] = useState<any>([]);
   const [carrierList, setCarrierList] = useState<any>([]);
   const { id } = useParams();
-
+  const PPdShipmentData=useSelector((state:any)=>state?.PpdShipmentData)
+  const logisticId=useSelector((state:any)=>state?.logisticOrderId)
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const shipmentDetails =
-        window?.localStorage?.getItem('ppdshipmentDetails');
-      const extractedShipmentData = shipmentDetails
-        ? JSON.parse(shipmentDetails)
-        : null;
-      setShipmentDetailData(extractedShipmentData);
-      carrierData(extractedShipmentData);
-    }
+
+      setShipmentDetailData(PPdShipmentData);
+      carrierData(PPdShipmentData);
   }, []);
 
   const carrierData = async (orderData: any) => {
@@ -76,7 +74,7 @@ const Carrier = () => {
         requestOptions
       );
       const result = await response.json();
-      if (result) {
+      if (!result?.Error) {
         if (
           result?.rates?.length === 0 ||
           result?.rates?.[0]?.rate_id === null
@@ -84,14 +82,13 @@ const Carrier = () => {
           return toast.error('Rate is not available for this carrier.');
         }
         const FInalResult = [result, { order_id: id }];
-        console.log('finalresult', FInalResult);
         setLoading(false);
-        window?.localStorage?.setItem(
-          'ppdcarriedData',
-          JSON.stringify(FInalResult)
-        );
+        dispatch({type:SET_PPD_CARRIER_DATA,payload:FInalResult})
         toast.success('Shipment Created Successfully!');
         window.location.href = `/app/verify-details/${id}`;
+      }else{
+        toast.error(result?.Error?.errors[0]?.message);
+
       }
     } catch (error) {
       console.log('error', error);
@@ -100,6 +97,8 @@ const Carrier = () => {
   const handleNavigate = (selectedCarrier: any) => {
     CreateShipment(ShipmentDetailData, selectedCarrier);
   };
+  const carries = carrierList?.length > 0 ? carrierList?.map((item:any)=> item?.filter((item:any) => item.rates > 0)?.map((items:any)=>items)) : [];
+
   return (
     <Spinner show={isLoading}>
       <div className="container">
@@ -107,7 +106,7 @@ const Carrier = () => {
           <div className="d-flex justify-content-between align-items-center mb-5">
             <div
               className="d-flex align-items-center cursor-pointer back-arrow-container mb-1 mt-1"
-              onClick={() => router.back()}
+              onClick={() => router.push(`/app/rfq/raise-rfq/${logisticId}`)}
             >
               <i
                 className="fa fa-angle-left back-arrow"
@@ -123,7 +122,7 @@ const Carrier = () => {
             <h5 className="text-center flex-grow-1 mb-0">Select Carrier</h5>
           </div>
           
-          {carrierList?.length > 0 ? carrierList?.map((item: any, index: any) => {
+          {carries?.length > 0 ? carries?.map((item: any, index: any) => {
             return (
               item?.length > 0 && (
                 <>
@@ -138,9 +137,9 @@ const Carrier = () => {
                             item?.length > 6 ? 'row accordian-scroll' : 'row'
                           }
                         >
-                          {item?.map((Citem: any, i: any) => {
+                          
+                          {item?.filter((item:any) => item.rates > 0)?.map((Citem: any, i: any) => {
                             return (
-                              Citem?.rates > 0 && (
                                 <>
                                   <div
                                     key={i}
@@ -174,7 +173,6 @@ const Carrier = () => {
                                     </div>
                                   </div>
                                 </>
-                              )
                             );
                           })}
                         </div>

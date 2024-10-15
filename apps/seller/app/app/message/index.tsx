@@ -6,7 +6,7 @@ import { Storage } from 'aws-amplify';
 import moment from 'moment';
 import { useRouter } from 'next/navigation';
 
-import './index.css'
+import './index.css';
 
 // Static imports
 import searchIcon from '../../../assets/searchIcon.png';
@@ -17,7 +17,6 @@ import backIcon from '../../../assets/Chevron-left.png';
 // import { Mention } from 'primereact/mention';
 import RFDMessageModal from '../../../components/modal/rfd-message';
 import OrderMessageModal from '../../../components/modal/order-message';
-import dropdown from '../../../assets/dropdown.png';
 import {
   GET_CHATS,
   GET_MESSAGES,
@@ -37,14 +36,10 @@ import {
 //   CREATE_MESSAGE_SUBSCRIPTION,
 //   CREATE_CHAT_SUBSCRIPTION,
 // } from '../../../graphql/subscription/index';
-import {
-  ThisNextWeekDate,
-  ThisPrevMonth,
-  ThisPrev6Month,
-  ThisPrevYear,
-} from '../../../components/number-converter/utils';
 import Lightbox from 'yet-another-react-lightbox';
 import Zoom from 'yet-another-react-lightbox/plugins/zoom';
+import { formatDate } from 'apps/seller/utils/functions';
+// css
 import 'yet-another-react-lightbox/styles.css';
 
 const Message = () => {
@@ -121,6 +116,8 @@ const Message = () => {
     if (selectedUser?.id) {
       intervalRef.current = setInterval(() => {
         refetchMessages();
+        // mark as read api call
+        markAsReadHandler();
       }, 10000); // 10 seconds
 
       return () => clearInterval(intervalRef.current);
@@ -331,7 +328,7 @@ const Message = () => {
   });
 
   // Function to format date
-  const formatDate = (date: any) => {
+  const formatChatDate = (date: any) => {
     const today = moment().format('YYYY-MM-DD');
     const yesterday = moment().subtract(1, 'day').format('YYYY-MM-DD');
     if (date === today) {
@@ -735,9 +732,9 @@ const Message = () => {
                               </div>
                               <div className="d-flex flex-column justify-space-between align-items-end">
                                 <small className="align-self-baseline">
-                                  {user?.updatedAt
-                                    ? moment(user?.updatedAt).format('h:mm A')
-                                    : ''}
+                                {user?.lastMessage?.createdAt
+                                    ? formatDate(user?.lastMessage?.createdAt, "hh:mm A")
+                                      : ''}
                                 </small>
                                 {/* Need Atttention */}
 
@@ -966,7 +963,7 @@ const Message = () => {
                         >
                           <div className="mt-0">
                             <div className="pt-2 ms-1 chat-container">
-                              {searchMessage?.length > 0 && (
+                              {/* {searchMessage?.length > 0 && (
                                 <div
                                   className=""
                                   style={{ marginTop: '0px !important' }}
@@ -1086,7 +1083,7 @@ const Message = () => {
                                     Mentioned PO
                                   </button>
                                 </div>
-                              )}
+                              )} */}
                               <div
                                 className={`${
                                   searchMessage?.length
@@ -1100,7 +1097,7 @@ const Message = () => {
                                       <small
                                         className={`d-block pt-1 me-1 text-center text-dark mt-1`}
                                       >
-                                        {formatDate(date)}
+                                        {formatChatDate(date)}
                                       </small>
                                       {commonMessages[date]?.map(
                                         (message: any) => (
@@ -1237,9 +1234,10 @@ const Message = () => {
                                                                 //   'Seller' &&
                                                                 item?.rfqId
                                                               ) {
-                                                                router.push(
-                                                                  `/app/accepted-rfq-view-quote/${item?.rfqId}`
-                                                                );
+                                                                window.location.href=    `/app/accepted-rfq-view-quote/${item?.rfqId}`
+                                                                // router.push(
+                                                                //   `/app/accepted-rfq-view-quote/${item?.rfqId}`
+                                                                // );
                                                               } else {
                                                                 toast.error(
                                                                   'RFQ ID not available'
@@ -1264,16 +1262,18 @@ const Message = () => {
                                                                 item?.status ===
                                                                 'Ongoing_Discussion'
                                                               ) {
-                                                                router.push(
-                                                                  `/app/onGoing-rfq-view-quote/${item?.id}`
-                                                                );
+                                                                window.location.href=   `/app/onGoing-rfq-view-quote/${item?.id}`
+                                                                // router.push(
+                                                                //   `/app/onGoing-rfq-view-quote/${item?.id}`
+                                                                // );
                                                               } else if (
                                                                 item?.status ===
                                                                 'Accepted'
                                                               ) {
-                                                                router.push(
-                                                                  `/app/accepted-rfq-view-quote/${item?.id}`
-                                                                );
+                                                                window.location.href=  `/app/accepted-rfq-view-quote/${item?.id}`
+                                                                // router.push(
+                                                                //   `/app/accepted-rfq-view-quote/${item?.id}`
+                                                                // );
                                                               } else {
                                                                 toast.error(
                                                                   'Status not available'
@@ -1318,9 +1318,10 @@ const Message = () => {
                                                                 //   'Seller' &&
                                                                 item?.rfqId
                                                               ) {
-                                                                router.push(
-                                                                  `/app/accepted-rfq-view-quote/${item?.rfqId}`
-                                                                );
+                                                                window.location.href=  `/app/accepted-rfq-view-quote/${item?.rfqId}`
+                                                                // router.push(
+                                                                //   `/app/accepted-rfq-view-quote/${item?.rfqId}`
+                                                                // );
                                                               } else {
                                                                 toast.error(
                                                                   'RFQ ID not available'
@@ -1345,16 +1346,18 @@ const Message = () => {
                                                                 item?.status ===
                                                                 'Ongoing_Discussion'
                                                               ) {
-                                                                router.push(
-                                                                  `/app/onGoing-rfq-view-quote/${item?.id}`
-                                                                );
+                                                                window.location.href=   `/app/onGoing-rfq-view-quote/${item?.id}`
+                                                                // router.push(
+                                                                //   `/app/onGoing-rfq-view-quote/${item?.id}`
+                                                                // );
                                                               } else if (
                                                                 item?.status ===
                                                                 'Accepted'
                                                               ) {
-                                                                router.push(
-                                                                  `/app/accepted-rfq-view-quote/${item?.id}`
-                                                                );
+                                                                window.location.href=   `/app/accepted-rfq-view-quote/${item?.id}`
+                                                                // router.push(
+                                                                //   `/app/accepted-rfq-view-quote/${item?.id}`
+                                                                // );
                                                               } else {
                                                                 toast.error(
                                                                   'Status not available'

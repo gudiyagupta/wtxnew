@@ -1,7 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
-import { useMutation, useQuery } from '@apollo/client';
+import { useQuery } from '@apollo/client';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
@@ -11,14 +11,11 @@ import { GET_ONGOING_OPEN_RFQ_QUOTE } from '../../../../../../../graphql/queries
 import OngoingDetailFilter from '../../../../../../../components/modal/ongoing-view-detail-filter';
 import { TableHeader } from '../../../../../../../components/table-header/TableHeader';
 import ViewDetailsCard from '../../../../../../../components/cards/rfq-card';
-import PaginatedItems from 'apps/buyer/components/pagination/pagination';
-import { MARK_READ, MARK_UNREAD } from 'apps/buyer/graphql/mutation';
 import { formatDecimalPrice } from '../../../../accepted-action-needed';
 type Props = {
   params: { id: string };
 };
 export default function Id({ params }: Props) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [openlistData, setOpenListData] = useState([]);
   const [OpenSearch, SetopenSearch] = useState<string>('');
@@ -34,8 +31,6 @@ export default function Id({ params }: Props) {
     });
   const [OngoingDetailCustomSelected, setOngoingDetailCustomSelected] =
     useState(false);
-    const [itemOffset, setItemOffset] = useState<number>(0);
-    const [itemsPerPage] = useState(5); // Set the number of items per page
   const RfqId: any = params?.id;
   const { loading, data: QueteData } = useQuery(GET_ONGOING_OPEN_RFQ_QUOTE, {
     variables: {
@@ -53,11 +48,11 @@ export default function Id({ params }: Props) {
             (item1: any) => item1?.quoteStatus !== 'Rejected'
           )?.map((item: any) => {
             return {
-              successText:  item?.quoteUpdated
-              ? 'Quote Updated'
-              : item?.newQuote
-              ? 'New Quote Received'
-              : '',
+              successText: item?.quoteUpdated
+                ? 'Quote Updated'
+                : item?.newQuote
+                ? 'New Quote Received'
+                : '',
               image: item?.productImage,
               productId: item?.productId,
               title: 'Quote ID: ',
@@ -89,7 +84,7 @@ export default function Id({ params }: Props) {
                 },
                 {
                   key: 'Overall Estimated Amount: ',
-                  value:formatDecimalPrice(item?.overallPrice )||'N/A',
+                  value: formatDecimalPrice(item?.overallPrice) || 'N/A',
                   index: 2,
                 },
               ],
@@ -108,7 +103,9 @@ export default function Id({ params }: Props) {
                           image: item?.sellerImage?.image,
                         })
                       );
-                      router.push('/app/message');
+                      window.location.href = '/app/message';
+                      // GTI
+                      // routerr.push('/app/message');
                     } else {
                       toast.error('No Seller Exist!');
                     }
@@ -118,9 +115,7 @@ export default function Id({ params }: Props) {
                   type: 'outlined',
                   name: 'View Quote',
                   handler: () => {
-                    router.push(
-                      `/app/rfq/view-details/ongoing/quote/${RfqId}/${item?.id}`
-                    );
+                    window.location.href = `/app/rfq/view-details/ongoing/quote/${RfqId}/${item?.id}`;
                   },
                 },
               ],
@@ -175,7 +170,7 @@ export default function Id({ params }: Props) {
                 },
                 {
                   key: 'Overall Estimated Amount: ',
-                  value: formatDecimalPrice(item?.overallPrice )||'N/A',
+                  value: formatDecimalPrice(item?.overallPrice) || 'N/A',
                   index: 2,
                 },
               ],
@@ -194,7 +189,9 @@ export default function Id({ params }: Props) {
                           image: item?.sellerImage?.image,
                         })
                       );
-                      router.push('/app/message');
+                      window.location.href = '/app/message';
+                      // GTI
+                      // routerr.push('/app/message');
                     } else {
                       toast.error('No Seller Exist!');
                     }
@@ -204,9 +201,7 @@ export default function Id({ params }: Props) {
                   type: 'outlined',
                   name: 'View Quote',
                   handler: () => {
-                    router.push(
-                      `/app/rfq/view-details/ongoing/quote/${RfqId}/${item?.id}`
-                    );
+                    window.location.href = `/app/rfq/view-details/ongoing/quote/${RfqId}/${item?.id}`;
                   },
                 },
               ],
@@ -234,9 +229,6 @@ export default function Id({ params }: Props) {
       return () => clearTimeout(timer);
     }
   }, [OpenSearch, OngoingDetailsFilter, OnGoing_Rfq_Detail]);
-  const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = openlistData.slice(indexOfFirstItem, indexOfLastItem);
   return (
     <>
       <Spinner show={loading || SearchLoading}>
@@ -262,7 +254,11 @@ export default function Id({ params }: Props) {
             <div className="d-flex justify-content-between detail-top-box2 ms-2">
               <div
                 className="d-flex align-items-center cursor-pointer back-arrow-container mt-2"
-                onClick={() => router.back()}
+                onClick={() => {
+                  window.location.href = '/app/rfq';
+                  // GTI
+                  // routerr.push('/app/rfq')
+                }}
               >
                 <i
                   className="fa fa-angle-left back-arrow"
@@ -284,7 +280,11 @@ export default function Id({ params }: Props) {
                     data={item}
                     type="open"
                     key={item}
-                    onView={() => router.push('/app/rfq-details/open-rfq')}
+                    onView={() => {
+                      window.location.href = '/app/rfq-details/open-rfq';
+                      // GTI
+                      // routerr.push('/app/rfq-details/open-rfq')}
+                    }}
                   />
                 </>
               ))
@@ -307,12 +307,6 @@ export default function Id({ params }: Props) {
           onClose={() => setOpen(false)}
         />
       )}
-          {/* <br />
-      <PaginatedItems
-        itemsPerPage={itemsPerPage}
-        items={openlistData}
-        setItemOffset={setItemOffset}
-      /> */}
     </>
   );
 }

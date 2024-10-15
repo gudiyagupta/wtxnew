@@ -1,6 +1,6 @@
 /* eslint-disable react/no-unescaped-entities */
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import Link from 'next/link';
 import { TOP_RANKING_PRODUCT_BY_SUB_CATEGORY } from '../../../../../graphql/queries';
@@ -13,13 +13,36 @@ import NoDataFound from '../../../../../components/no-data-found';
 export default function TopRanking(props: any) {
   const id = props?.params?.id;
   const router = useRouter();
+  const [subcategorySearch, setSubcategorySearch] = useState('');
+  const [listData, setListData] = useState<any>([]);
   const { data, loading } = useQuery(TOP_RANKING_PRODUCT_BY_SUB_CATEGORY, {
     variables: {
       subCategoryId: id,
     },
   });
+  useEffect(() => {
+    if (data) {
+      if (subcategorySearch === '') {
+        setListData(data?.topRankingProductsBySubCategory?.data?.products);
+      } else {
+        const filteredData =
+          data?.topRankingProductsBySubCategory?.data?.products?.filter(
+            (product: any) => {
+              const searchTerm = subcategorySearch.toLowerCase();
 
-  const listTopRankings = data?.topRankingProductsBySubCategory?.data;
+              const matchesName = product.name
+                .toLowerCase()
+                .includes(searchTerm);
+
+              return matchesName;
+            }
+          );
+        setListData(filteredData);
+      }
+    }
+  }, [subcategorySearch, data]);
+
+  // const listTopRankings = data?.topRankingProductsBySubCategory?.data;
 
   return (
     <>
@@ -54,6 +77,8 @@ export default function TopRanking(props: any) {
                     type="search"
                     placeholder="Search"
                     aria-label="Search"
+                    value={subcategorySearch}
+                    onChange={(e) => setSubcategorySearch(e.target.value)}
                     // onChange={handleOnChange}
                   />
                 </form>
@@ -66,9 +91,9 @@ export default function TopRanking(props: any) {
         <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
           {loading ? (
             <Loader />
-          ) : listTopRankings ? (
+          ) : listData?.length > 0 ? (
             <div className="row p-0">
-              {listTopRankings?.products?.map((item: any) => {
+              {listData?.map((item: any) => {
                 return (
                   <ProductCard1
                     category={true}
@@ -79,7 +104,9 @@ export default function TopRanking(props: any) {
                 );
               })}
             </div>
-          ) : <NoDataFound />}
+          ) : (
+            <NoDataFound />
+          )}
         </div>
       </div>
     </>

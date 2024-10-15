@@ -4,17 +4,19 @@ import { GraphQLQuery } from '@aws-amplify/api';
 import { API, Auth } from 'aws-amplify';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import Cookies from 'js-cookie';
+
 import messageIcon from '../../../ppd/assets/message-icon.svg';
 import notificationIcon from '../../../ppd/assets/message-icon.svg';
-
 import Message from './message';
 import { useRouter } from 'next/navigation';
 import {
   GET_MSG_UNREAD_COUNT,
   GET_NOTIFICATIONS,
 } from 'apps/ppd/graphql/queries';
-import { useQuery } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import moment from 'moment';
+import { MARK_AS_READ_MUTATION } from 'apps/ppd/graphql/mutation/query';
 
 const SellerController = () => {
   const [seller, setSeller] = useState<any>({});
@@ -25,10 +27,11 @@ const SellerController = () => {
   const { data: unreadCount } = useQuery(GET_MSG_UNREAD_COUNT, {
     pollInterval: 10000,
   });
-  const { data, loading } = useQuery(GET_NOTIFICATIONS, {
-    pollInterval: 10000,
-  });
-  const list = data?.listNotifications?.items;
+
+  const [markAsReadNotification] = useMutation(MARK_AS_READ_MUTATION);
+  const { data, loading, refetch: listApi } = useQuery(GET_NOTIFICATIONS, {});
+  const list = data?.listNotifications?.notificationList;
+
   // useEffect(() => {
   //     try {
   //         if (typeof window !== 'undefined' && window.localStorage) {
@@ -46,21 +49,21 @@ const SellerController = () => {
   //     }
   // }, [])
 
-  async function getUserInfo() {
-    try {
-      let user: any = await Auth.currentAuthenticatedUser();
-      const currentUser = await API.graphql<GraphQLQuery<any>>({
-        query: customGetUser,
-        variables: {
-          id: user?.attributes?.sub,
-        },
-      });
-      setUser(currentUser?.data?.getUser);
-    } catch (error) {
-      console.log(error);
-      window.location.href = '/';
-    }
-  }
+  // async function getUserInfo() {
+  //   try {
+  //     let user: any = await Auth.currentAuthenticatedUser();
+  //     const currentUser = await API.graphql<GraphQLQuery<any>>({
+  //       query: customGetUser,
+  //       variables: {
+  //         id: user?.attributes?.sub,
+  //       },
+  //     });
+  //     setUser(currentUser?.data?.getUser);
+  //   } catch (error) {
+  //     console.log(error);
+  //     window.location.href = '/';
+  //   }
+  // }
 
   const handleGetPresentSeller = async (data: any) => {
     try {
@@ -82,22 +85,101 @@ const SellerController = () => {
   };
 
   const handleNavigate = () => {
-    router.push('/app/notifications');
+    window.location.href = '/app/notifications';
+    // router.push('/app/notifications');
   };
   const handleProfile = () => {
     router.push('/app/profile');
   };
 
+  const handleNotificationRedirection = (data: any) => {
+    switch (data?.type) {
+      case 'CHAT':
+        return router.push('app/message');
+      case 'RFQ':
+        return router.push('app/rfq');
+      case 'PAYMENT':
+        return router.push('app/transactions');
+      case 'ORDER':
+        return router.push(`/app/order-history/${data?.typeId}`);
+
+      default:
+        break;
+    }
+  };
+  const handleMarkAsRead = async (data: any, index: string) => {
+    try {
+      const { data: newData } = await markAsReadNotification({
+        variables: {
+          index: index || '',
+        },
+      });
+      if (newData?.markNotificationAsRead?.success) {
+        refetch();
+        handleNotificationRedirection(data);
+      }
+    } catch (err) {
+      console.log('Error', err);
+    }
+  };
+  const googleTranslateElementInit = () => {
+    Cookies.set('googtrans', '/en/en');
+    // @ts-ignore
+    new window.google.translate.TranslateElement(
+      {
+        // pageLanguage: "en",
+        autoDisplay: false,
+      },
+      'google_translate_element'
+    );
+  };
+
+  useEffect(() => {
+    var addScript = document?.createElement('script');
+
+    addScript.setAttribute(
+      'src',
+      '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
+    );
+    document?.body?.appendChild(addScript);
+
+    // @ts-ignore
+    window.googleTranslateElementInit = googleTranslateElementInit;
+
+    // hide default Google Translate widget after 2 seconds
+    const hideTranslateWidget = setTimeout(() => {
+      const skipTranslateDiv =
+        document?.getElementsByClassName('skiptranslate')?.[0];
+      if (skipTranslateDiv) {
+        // @ts-ignore
+        skipTranslateDiv.childNodes[0].style.visibility = 'hidden';
+      }
+    }, 2000);
+
+    // clear timeout on unmount
+    return () => clearTimeout(hideTranslateWidget);
+  }, []);
+const NotificationCount=unreadCount?.unreadCount?.notificationCount 
+console.log("NotificationCount",NotificationCount)
   return (
     <div>
       <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
         {/* <p className='mt-3'>Welcome, {user?.name}</p> */}
+        {/* google translate */}
+        <li>
+          <div id="google_translate_element"></div>{' '}
+        </li>
+
         <li className="dropdown ms-4">
           <a
             href=""
             role="button"
             data-bs-toggle="dropdown"
             aria-expanded="false"
+            className="position-relative"
+            onClick={() => {
+              listApi();
+            }}
           >
             <img
               src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-7nt53eowbn5.png"
@@ -105,6 +187,9 @@ const SellerController = () => {
               height={24}
               width={24}
             />
+            <div className="msg-count">
+              {NotificationCount || 0}
+            </div>
           </a>
           <Link
             href="/app/message"
@@ -116,6 +201,7 @@ const SellerController = () => {
               src={messageIcon.src}
               alt="message"
               height={24}
+              
             />
             <div className="msg-count">
               {unreadCount?.unreadCount?.total || 0}
@@ -125,12 +211,12 @@ const SellerController = () => {
             className="dropdown-menu dropdown-menu-end p-0 nots-menu"
             style={{
               boxShadow: '0px 4px 4px 0px #0000001A',
-              maxHeight: '410px',
+              maxHeight: 'auto',
               height: 'auto',
               width: '562px',
             }}
           >
-            <div className="border-top px-1 py-1">
+            <div className="border-top px-1 py-1 notification-wrapper-scroll">
               <div className="p-2 d-flex align-items-center justify-content-between">
                 <h2 className="header-main-2">Notifications</h2>
                 {list?.length && (
@@ -141,25 +227,43 @@ const SellerController = () => {
                         alt="tick"
                       />
                     </span>
-                    <span> Mark as all read</span>
+                    <span
+                      className="cursor-pointer"
+                      onClick={() => handleMarkAsRead(null, '')}
+                    >
+                      {' '}
+                      Mark all as read
+                    </span>
                   </div>
                 )}
               </div>
-              {list?.length ? (
-                list?.map((item: any,idx:number) => (
-                  <div className="p-2 d-flex justify-content-between" key={idx}>
-                    <span className="message-dot"></span>
-                    <h2 className="header-main-1-a">{item?.content}</h2>
-                    <div>
-                      <span>{moment(item?.createdAt)?.format('lll')}</span>
+              <div className="notification-wrapper">
+                {list?.length ? (
+                  list?.slice(0, 5)?.map((item: any, idx: number) => (
+                    <div
+                      className="p-2 d-flex justify-content-between align-items-center cursor-pointer"
+                      key={idx}
+                      onClick={() => handleMarkAsRead(item, item?.index)}
+                    >
+                      <div className="d-flex align-items-center w-370">
+                        {!item?.read && <div className="message-dot"></div>}
+                        <div className="header-main-1-a">{item?.content}</div>
+                      </div>
+                      <div>
+                        <span>
+                          {moment(item?.createdAt)?.format('MMM DD YYYY,HH:mm')}
+                        </span>
+                      </div>
                     </div>
+                  ))
+                ) : (
+                  <div className="text-center mb-3">
+                    Notification not found!
                   </div>
-                ))
-              ) : (
-                <div className="text-center mb-3">Notification not found!</div>
-              )}
+                )}
+              </div>
 
-              {list?.length > 4 ? (
+              {list?.length > 5 ? (
                 <div>
                   <p className="see-all" onClick={handleNavigate}>
                     See all
@@ -171,7 +275,7 @@ const SellerController = () => {
         </li>
         <li className="dropdown ms-4">
           <a
-            href=""
+            href="#"
             role="button"
             data-bs-toggle="dropdown"
             aria-expanded="false"

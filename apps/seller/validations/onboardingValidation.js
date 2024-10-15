@@ -14,7 +14,8 @@ import {
 
 const registerValidationSchema = yup.object({
 
-  farm_number: yup.string().required("Farm Number is required"),
+  farm_number: yup.string(),
+  // .required("Farm Number is required"),
   business_name: yup.string().required("Buisness Name is required"),
   country: yup.string().required(COUNTRY_REQUIRED),
   address_line: yup.string().required(ADDRESS_REQUIRED),
@@ -49,7 +50,10 @@ const registerValidationSchema = yup.object({
   position: yup.string().required("Position is required"),
   email_address: yup.string().matches(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/, EMAIL_VALID).required(EMAIL_REQUIRED),
   id_document:yup.array().min(1, "Please upload at least 1 ID Document").required("ID Document is required"),
-  id_document_number: yup.string().required("ID Document Number is required"),
+  id_document_number: yup
+  .string()
+  .matches(/^[a-zA-Z0-9]*$/, "Only alphanumeric characters are allowed")
+  .max(30, "Maximum 30 characters are allowed").required("ID Document Number is required"),
   applicant_full_name: yup.string(),
   applicant_position: yup.string(),
   applicant_email_address: yup.string().matches(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/, EMAIL_VALID),

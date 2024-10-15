@@ -17,9 +17,9 @@ const RFQ = () => {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [vehicleData, setVehicleData] = useState({
-    sort: null,
+    sort: 'NEW_TO_OLD',
     vehicleType: null,
-    vehicleStatus: null,
+    vehicleStatus: ["FREE",'ASSIGNED'],
   });
   const [modalState, setModalState] = useState({
     open: false,
@@ -84,21 +84,34 @@ const RFQ = () => {
   });
   const [discontinueVehicle] = useMutation(DISCONTINUE_VEHICLE_MUTATION, {
     errorPolicy: 'all',
-    onCompleted: () => {
-      setModalState({
-        open: false,
-        title: '',
-        msg: '',
-        type: '',
-        id:'',
-        status:'',
-      })
-      refetch()
-      toast.success('Updated vehicle status succesfully');
+    onCompleted: (data) => {
+      if(data?.discontinueVehicleById?.success){
+        setModalState({
+          open: false,
+          title: '',
+          msg: '',
+          type: '',
+          id:'',
+          status:'',
+        })
+        refetch()
+        toast.success('Updated vehicle status succesfully');
+      }else{
+        setModalState({
+          open: false,
+          title: '',
+          msg: '',
+          type: '',
+          id:'',
+          status:'',
+        })
+        toast.error(data?.discontinueVehicleById?.message);
+
+      }
+    
     },
   });
 
-  const [disContinueOpen, setDisContinueOpen] = useState(false);
   const handleDiscontinue=()=>{
     discontinueVehicle({variables:{input:{id:modalState.id,status: modalState.status === 'InActive' ? 'Active' : 'InActive'}}})
   }

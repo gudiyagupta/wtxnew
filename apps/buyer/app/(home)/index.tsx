@@ -8,6 +8,7 @@ import TopRanking from '../../components/top-ranking-new/page';
 import NewArrivalProducts from '../../components/new-arrivals/page';
 import SearchProduct from '../../components/search-producet/search-product-variant';
 import ViewBrowsingHistory from '../../components/browsing-history/page';
+import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 // import { getToken } from 'firebase/messaging';
 // import { messaging } from 'apps/buyer/firebase';
 
@@ -49,6 +50,7 @@ export default function Home() {
     getProfile();
     // requestPermission()
   }, []);
+  useSocketHook()
   return (
     <>
       <div className="position-relative">
@@ -207,7 +209,10 @@ export default function Home() {
               <div className="w-100 d-flex justify-content-center search-container1">
                 <div className="w-100 w-lg-50">
                   <h3 className="p-0 mb-5 text-center">Search for a product</h3>
+                  <div className='mt-5'>
+
                   <SearchProduct />
+                  </div>
                 </div>
               </div>
             </div>

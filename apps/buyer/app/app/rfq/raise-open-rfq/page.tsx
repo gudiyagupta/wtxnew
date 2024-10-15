@@ -3,23 +3,46 @@
 import { useMutation } from '@apollo/client';
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
-import 'react-datepicker/dist/react-datepicker.css';
+import ReactDatePicker from 'react-datepicker';
 
 // Static imports
 import ToolTip from '../../../../components/tooltip/variant';
 import { RAISE_OPEN_RFQ } from '../../../../graphql/queries';
 import SucessModal from '../../../../components/modal/success-modal';
 import dropdown from '../../../../assets/dropdown.png';
+import datepickerImage from '../../../../assets/datepicker.png';
+
+// css
+import 'react-datepicker/dist/react-datepicker.css';
+import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
+import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
+
 const ViewRaisedDetails = () => {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [files, setFiles] = useState<any>([]);
   const [open, setOpen] = useState(false);
+  const [openTracker, setOpenTracker] = useState(false);
+  const [showAddressPopUp, setShowAddressPopup] = useState(false);
   const [createOpenRFQ] = useMutation(RAISE_OPEN_RFQ);
   const [loading, setLoading] = useState(false);
+  const [profileAddress,setrofileAddress]=useState<any>()
+  
+  const getProfile = () => {
+    const profile = window.localStorage.getItem('profile');
+    if (profile) {
+      const parsedData = JSON.parse(profile);
+      setrofileAddress(parsedData?.address);
+    }
+  };
+  useEffect(() => {
+    getProfile();
+    // requestPermission()
+  }, []);
+  console.log("profileAddress",profileAddress)
   const handleUploadDocx = async (
     e: React.ChangeEvent<HTMLInputElement>,
     values: any,
@@ -70,6 +93,11 @@ const ViewRaisedDetails = () => {
   };
   const handleRaiseRequest = async (values: any) => {
     try {
+      if(profileAddress===undefined|| profileAddress===null){
+        setShowAddressPopup(true);
+        // toast.error('Please add business address in your profile to proceed!');
+        return;
+      }
       setLoading(true);
       const { data } = await createOpenRFQ({
         variables: {
@@ -80,6 +108,7 @@ const ViewRaisedDetails = () => {
             detailRequirements: values.detailRequirements,
             integrityTracker: values?.integrityTracker === 'Yes' ? true : false,
             attachments: files,
+            expiryDate: values.expiryDate,
           },
         },
       });
@@ -114,11 +143,12 @@ const ViewRaisedDetails = () => {
         <Formik
           initialValues={{
             detailRequirements: '',
-            integrityTracker: 'No',
+            integrityTracker: 'Yes',
             productName: '',
             quantity: '',
             attachments: [],
-            unit: '',
+            unit: 'tons',
+            expiryDate: '',
           }}
           enableReinitialize
           onSubmit={(values) => {
@@ -167,14 +197,32 @@ const ViewRaisedDetails = () => {
                         </label>
                         <div className="d-flex">
                           <input
-                            type="number"
                             id="quantity"
                             className="form-control custom-input w-50 me-2"
                             name="quantity"
                             placeholder="Please Enter"
-                            onChange={handleChange}
+                            type="number"
                             value={values.quantity}
+                            min="1"
+                            max="9999999999"
+                            step="1"
                             required
+                            onChange={(e) => {
+                              const inputValue = e.target.value;
+                              // Check if the input is not negative
+                              if (
+                                inputValue === '' ||
+                                (parseInt(inputValue) >= 1 &&
+                                  parseInt(inputValue) <= 9999999999)
+                              ) {
+                                setFieldValue('quantity', inputValue);
+                              }
+                            }}
+                            onKeyDown={(event) => {
+                              if (event.key == '.' || event.key === '-') {
+                                event.preventDefault();
+                              }
+                            }}
                           />
                           <div className="custom-select-dropdown w-50">
                             <select
@@ -184,7 +232,6 @@ const ViewRaisedDetails = () => {
                               value={values.unit}
                               required
                             >
-                              <option value="">Units</option>
                               <option value="tons">tons</option>
                               <option value="kilograms">kilograms</option>
                               <option value="meters">meters</option>
@@ -257,6 +304,7 @@ const ViewRaisedDetails = () => {
                             id="inlineRadio1"
                             onChange={(e) => {
                               setFieldValue('integrityTracker', 'Yes');
+                              setOpenTracker(false);
                             }}
                           />
                           <label
@@ -276,6 +324,7 @@ const ViewRaisedDetails = () => {
                             checked={values.integrityTracker === 'No'}
                             onChange={(e) => {
                               setFieldValue('integrityTracker', 'No');
+                              setOpenTracker(true);
                             }}
                           />
                           <label
@@ -312,7 +361,7 @@ const ViewRaisedDetails = () => {
                       htmlFor="textarea-input"
                       className="form-label-custom"
                     >
-                      Attachement
+                      Attachments
                     </label>
                     <p className="text-danger font-size-14">
                       Max File Size: 10MB, Types Supported: jpg, jpeg, png, pdf,
@@ -324,7 +373,7 @@ const ViewRaisedDetails = () => {
                       className="bg-white d-block w-100"
                     ></label>
                     <div>
-                      <div className="d-flex gap-2 cursor-pointer flex-wrap">
+                      <div className="d-flex flex-column gap-2 cursor-pointer flex-wrap">
                         <input
                           id={'idx_reg'}
                           type="file"
@@ -355,7 +404,7 @@ const ViewRaisedDetails = () => {
                           <label
                             htmlFor={'idx_reg'}
                             style={{ cursor: 'pointer' }}
-                            className="bg-white d-block w-100"
+                            className="bg-white d-block"
                           >
                             <p className="upload-text ms-2">Upload</p>
                           </label>
@@ -384,6 +433,8 @@ const ViewRaisedDetails = () => {
                                       values?.attachments?.filter(
                                         (item: any, ind: any) => ind !== i
                                       );
+
+                                    setFiles(updatedMedias);
                                     setFieldValue('attachments', updatedMedias);
                                   }}
                                 ></i>
@@ -412,6 +463,7 @@ const ViewRaisedDetails = () => {
                                       values?.attachments?.filter(
                                         (item: any, ind: any) => ind !== i
                                       );
+                                    setFiles(updatedMedias);
                                     setFieldValue('attachments', updatedMedias);
                                   }}
                                 ></i>
@@ -427,6 +479,44 @@ const ViewRaisedDetails = () => {
                         )}
                     </div>
                   </div>
+
+                  <div className="mb-3 add-vehicle">
+                    <label className="form-label" htmlFor="email">
+                      <span className="form-small-label">RFQ Expiry Date</span>
+                    </label>
+                    <div className="w-50">
+                      <label className="w-100">
+                        <ReactDatePicker
+                          showIcon
+                          required
+                          showTimeSelect
+                          timeFormat="HH:mm:ss"
+                          timeIntervals={15}
+                          minDate={new Date()}
+                          autoComplete="off"
+                          // minDate=}
+                          name="expiryDate"
+                          dateFormat="dd/MM/YYYY HH:mm:ss"
+                          icon={
+                            <img
+                              src={datepickerImage.src}
+                              alt="datepicker"
+                              className="cursor-pointer"
+                            />
+                          }
+                          selected={
+                            values.expiryDate
+                              ? new Date(values.expiryDate)
+                              : null
+                          } // Set selected prop to value in Formik's state
+                          onChange={(e) => {
+                            setFieldValue('expiryDate', e); // Update Formik's state with selected date
+                          }}
+                        />
+                      </label>
+                    </div>
+                  </div>
+
                   <div className=" mt-5">
                     <button
                       className="btn-filled w-100 w-sm-20"
@@ -449,6 +539,13 @@ const ViewRaisedDetails = () => {
                   </div>
                 </div>
               </form>
+              {openTracker && (
+                <IntegrityTracker onClose={() => setOpenTracker(false)} 
+                setFieldValue={setFieldValue} setOpenTracker={setOpenTracker} />
+              )}
+               {showAddressPopUp && (
+                <AddressModal onClose={() => setShowAddressPopup(false)} />
+              )}
             </>
           )}
         </Formik>

@@ -17,9 +17,16 @@ const OrderMessageModal = (props: any) => {
   }, [props?.data]);
 
   const searchRfq = () => {
-    const updatedList = poList?.filter((item: any) =>
-      item?.productName?.toLowerCase().includes(search.toLowerCase())
-    );
+    const updatedList = poList?.filter((product: any) => {
+      const searchTerm = search.toLowerCase();
+
+      const matchesName = product.productName
+        .toLowerCase()
+        .includes(searchTerm);
+
+      const matchesRFQID = product.id?.toLowerCase().includes(searchTerm);
+      return matchesName || matchesRFQID;
+    });
     setSearchList(updatedList);
   };
 
@@ -91,20 +98,16 @@ const OrderMessageModal = (props: any) => {
                     </div>
                     <div className="d-flex flex-column prod-detail1 position-relative h-100">
                       <p className="mb-2">
-                        <span
-                          className={`tit-1 ${
-                            item.title ? 'visible' : 'invisible'
-                          }`}
-                        >
-                          {item.title ? item.title : 'RFQ ID: '}
+                        <span className="visible">
+                          {item.title ? item.title : 'PO ID: '}
                         </span>
                         <span
                           className={`tit-2 ${
-                            item.title ? 'visible' : 'invisible'
+                            item.id ? 'visible' : 'invisible'
                           }`}
                         >
                           {' '}
-                          {item.title_value ? item.title_value : '#xxxxxx'}
+                          {item.id ? item.id : '#xxxxxx'}
                         </span>
                       </p>
                       <p className="tit-3 mb-0">

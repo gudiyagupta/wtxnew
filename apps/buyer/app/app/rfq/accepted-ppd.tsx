@@ -62,7 +62,8 @@ const AcceptedPPD = (props: any) => {
             image: ppdData?.getPPDRFQDetails?.data?.quote?.ppdImage?.image,
           })
         );
-        router.push('/app/message');
+        window.location.href='/app/message'
+        // router.push('/app/message');
       } else {
         // toast.error('No Seller Exist!');
       }
@@ -150,20 +151,23 @@ const AcceptedPPD = (props: any) => {
                     : null,
                   {
                     type: 'outlined',
-                    name: 'View Details',
+                    name:  item?.ppdRFQId && !item?.ppdPoId ?"View Quotes from PPD providers":'View Details',
                     handler: () => {
                       item?.ppdRFQId && !item?.ppdPoId
-                        ? router.push(
-                            `/app/rfq/view-details/accepted/ppd/raised/${item?.ppdRFQId}`
-                          )
+                        ?window.location.href= `/app/rfq/view-details/accepted/ppd/raised/${item?.ppdRFQId}`
+                        // router.push(
+                        //     `/app/rfq/view-details/accepted/ppd/raised/${item?.ppdRFQId}`
+                        //   )
                         : item?.ppdRFQId && item?.ppdPoId
-                        ? router.push(
-                            `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
-                          )
+                        ? window.location.href=  `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                        // router.push(
+                        //     `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                        //   )
                         : item?.ppdPoId
-                        ? router.push(
-                            `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
-                          )
+                        ? window.location.href=     `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                        // router.push(
+                        //     `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                        //   )
                         : '';
                     },
                   },
@@ -214,7 +218,11 @@ const AcceptedPPD = (props: any) => {
             ?.map((item: any) => {
               if (item?.ppdRFQId || item?.ppdPoId) {
                 return {
-                  successText: item?.updateType,
+                  successText: item?.quote?.quoteUpdated
+                  ? 'Quote Updated'
+                  : item?.quote?.newQuote
+                  ? 'New Quote Received'
+                  : '',
                   title: 'PO ID:',
                   title_value: `# ${item?.sellerPoId}`,
                   subtitle1: item?.quote?.productName || 'N/A',
@@ -284,17 +292,20 @@ const AcceptedPPD = (props: any) => {
                       name: 'View Details',
                       handler: () => {
                         item?.ppdRFQId && !item?.ppdPoId
-                          ? router.push(
-                              `/app/rfq/view-details/accepted/ppd/raised/${item?.ppdRFQId}`
-                            )
+                          ? window.location.href=  `/app/rfq/view-details/accepted/ppd/raised/${item?.ppdRFQId}`
+                          // router.push(
+                          //     `/app/rfq/view-details/accepted/ppd/raised/${item?.ppdRFQId}`
+                          //   )
                           : item?.ppdRFQId && item?.ppdPoId
-                          ? router.push(
-                              `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
-                            )
+                          ? window.location.href=     `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                          //  router.push(
+                          //     `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                          //   )
                           : item?.ppdPoId
-                          ? router.push(
-                              `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
-                            )
+                          ? window.location.href=   `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                          // router.push(
+                          //     `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`
+                          //   )
                           : '';
                       },
                     },
@@ -380,7 +391,10 @@ const AcceptedPPD = (props: any) => {
                   data={item}
                   type="open"
                   key={item}
-                  onView={() => router.push('/app/rfq-details/open-rfq')}
+                  onView={() => {
+                    window.location.href='/app/rfq-details/open-rfq'
+                  }}
+                    // router.push('/app/rfq-details/open-rfq')}
                 />
               ))
             ) : (
