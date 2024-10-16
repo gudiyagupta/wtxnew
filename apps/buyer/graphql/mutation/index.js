@@ -100,6 +100,14 @@ mutation AcceptRFQ($input: AcceptRFQInput!) {
   }
 }
 `;
+export const CONNECT_PO = gql`
+mutation ConnectToPPDOrder($input: ConnectToPPDOrderInput!) {
+  connectToPPDOrder(input: $input) {
+    success
+    message
+  }
+}
+`;
 export const MARK_UNREAD = gql`
   mutation MarkQuoteUnread($input: MarkQuoteunreadInput!) {
     markQuoteUnread(input: $input) {

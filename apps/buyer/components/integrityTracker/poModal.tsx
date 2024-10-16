@@ -1,8 +1,41 @@
-import React from 'react';
+import React, { useState } from 'react';
 import CloseIcon from '../../assets/Close.png';
+import { CONNECT_PO } from 'apps/buyer/graphql/mutation';
+import { useMutation } from '@apollo/client';
+import toast from 'react-hot-toast';
 
 const PoModal = (props: any) => {
-  const { onClose } = props;
+  const { onClose, productName, productIndex, SellerPoId, OrderList } = props;
+  const [showSelect, setShowSelect] = useState<boolean>(false);
+  const [PoValue, setPoValue] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(false);
+  const [connectToPPDOrder] = useMutation(CONNECT_PO);
+  const AddPoData = async () => {
+    setLoading(true);
+    try {
+      const { data } = await connectToPPDOrder({
+        variables: {
+          input: {
+            ppdPoId: SellerPoId,
+            sellerPoId: PoValue,
+            productIdIndex: productIndex,
+          },
+        },
+      });
+      if (data?.connectToPPDOrder?.success) {
+        setLoading(false);
+
+        toast.success(data?.connectToPPDOrder?.message);
+      } else {
+        toast.error(data?.connectToPPDOrder?.message);
+        setLoading(false);
+      }
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+      setLoading(false);
+    }
+  };
   return (
     <div>
       <div
@@ -32,7 +65,10 @@ const PoModal = (props: any) => {
                 src={CloseIcon?.src}
                 alt="close"
                 className="cursor-pointer"
-                onClick={props.onClose}
+                onClick={() => {
+                  onClose();
+                  setShowSelect(false);
+                }}
               />
             </div>
 
@@ -47,7 +83,14 @@ const PoModal = (props: any) => {
                   <h2 className="table-title1 p-0">Want to procure this ?</h2>
                 </div>
                 <div>
-                  <button style={{ marginLeft: '16px' }}>Create New PO</button>
+                  <button
+                    style={{ marginLeft: '16px' }}
+                    onClick={() => {
+                      window.location.href = `/search-page/${productName}`;
+                    }}
+                  >
+                    Create New PO
+                  </button>
                 </div>
               </div>
               <div className="d-flex align-content-center gap-4 mt-4">
@@ -55,9 +98,29 @@ const PoModal = (props: any) => {
                   <h2 className="table-title1 p-0">Have confirmed the PO ?</h2>
                 </div>
                 <div>
-                  <button style={{ marginLeft: '10px' }}>
-                    Connect Existing
-                  </button>
+                  {showSelect && OrderList?.length > 0 ? (
+                    <select
+                      className="input-group-text"
+                      id="PoValue"
+                      value={PoValue}
+                      onChange={(e) => setPoValue(e.target.value)}
+                    >
+                      {OrderList?.map((option: any, index: any) => (
+                        <option key={index} value={option.id}>
+                          Sub Po # {option.id}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <button
+                      style={{ marginLeft: '10px' }}
+                      onClick={() => {
+                        setShowSelect(true);
+                      }}
+                    >
+                      Connect Existing
+                    </button>
+                  )}
                 </div>
               </div>
               <div
@@ -65,12 +128,27 @@ const PoModal = (props: any) => {
                 style={{ justifyContent: 'center' }}
               >
                 <button
-                  className="btn-internal-5 mb-2 w-25"
+                  className="btn-filled w-100 w-sm-20"
+                  disabled={loading}
                   onClick={() => {
+                    AddPoData();
                     onClose();
+
+                    setShowSelect(false);
                   }}
                 >
-                  Save
+                  {!loading ? (
+                    '   Save'
+                  ) : (
+                    <>
+                      <span
+                        className="spinner-border spinner-border-sm loader-btn"
+                        role="status"
+                        aria-hidden="true"
+                      ></span>
+                      <span className="sr-only"> Loading...</span>
+                    </>
+                  )}
                 </button>
               </div>
             </div>
