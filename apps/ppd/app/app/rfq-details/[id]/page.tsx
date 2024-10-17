@@ -1551,7 +1551,7 @@ const RFQDetails = (props: any) => {
                             <div className="col-8">
                               <p className="tit-7">
                                 {
-                                  acceptedData?.viewOrderHistory?.data?.sellerPo
+                                  acceptedData?.viewOrderHistory?.data?.ppdPo
                                     ?.poId
                                 }
                               </p>
@@ -1566,7 +1566,7 @@ const RFQDetails = (props: any) => {
                             <div className="col-8">
                               <p className="tit-7">
                                 {moment(
-                                  acceptedData?.viewOrderHistory?.data?.sellerPo
+                                  acceptedData?.viewOrderHistory?.data?.ppdPo
                                     ?.date
                                 ).format('MM/DD/YYYY')}
                               </p>
@@ -1581,7 +1581,7 @@ const RFQDetails = (props: any) => {
                             <div className="col-8">
                               <p className="tit-7">
                                 {
-                                  acceptedData?.viewOrderHistory?.data?.sellerPo
+                                  acceptedData?.viewOrderHistory?.data?.ppdPo
                                     ?.rfqId
                                 }
                               </p>
@@ -1744,21 +1744,14 @@ const RFQDetails = (props: any) => {
                 </div>
                 <div className="container max-width-none mt-10">
                   <div className="row">
-                    <div className="col-xl-2-3 p-0 m-0">
+                    <div className="col-4 p-0 m-0">
                       <div className="">
-                        <h2 className="table-title1 p-0">Sr. No</h2>
+                        <h2 className="table-title1 p-0">Sr.No</h2>
                         <p className="tit-8 m-0">01</p>
                       </div>
                     </div>
-                    {/* <div className="col-xl-2-3 p-0 m-0">
-                      <div className="">
-                        <h2 className="table-title1 p-0">Product ID</h2>
-                        <p className="tit-8 m-0">
-                          {acceptedData?.viewOrderHistory?.data?.item?.id}{' '}
-                        </p>
-                      </div>
-                    </div> */}
-                    <div className="col-xl-2-3 p-0 m-0">
+                   
+                    <div className="col-4 p-0 m-0">
                       <div className="">
                         <h2 className="table-title1 p-0">Product Name</h2>
                         <p className="tit-8 m-0">
@@ -1766,15 +1759,8 @@ const RFQDetails = (props: any) => {
                         </p>
                       </div>
                     </div>
-                    <div className="col-xl-2-3 p-0 m-0">
-                      <div className="">
-                        <h2 className="table-title1 p-0">HSN Code</h2>
-                        <p className="tit-8 m-0">
-                          {acceptedData?.viewOrderHistory?.data?.item?.HSNCode}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="col-xl-2-3 p-0 m-0">
+                    
+                    <div className="col-4 p-0 m-0">
                       <div className="">
                         <h2 className="table-title1 p-0">QTY</h2>
                         <p className="tit-8 m-0">
@@ -1785,8 +1771,82 @@ const RFQDetails = (props: any) => {
                     </div>
                   </div>
                 </div>
+                <div className="row">
+                  <div className="col-12 col-md-12 col-lg-12 ">
+                    <div className="row">
+                      <div className="">
+                        <h5 className="mt-5">Raw Material Requirements</h5>
+                          {acceptedData?.viewOrderHistory?.data?.additionalRequiredProduct?.map((packageItem:any, index:number) => (
+                          <>
+                            <div className="row align-items-center mb-3  position-relative">
+                              <div className="col-md-10 ">
+                                <div className="d-flex gap-5 mt-3">
+                                  <div className="d-flex align-items-center input-group me-1">
+                                    <label htmlFor="name " className="me-4">
+                                      Raw Material {index + 1}
+                                    </label>
+                                    <input
+                                      type="text"
+                                      id="name"
+                                      className="form-control "
+                                      placeholder="Raw material"
+                                      disabled={!edit}
+                                      value={packageItem.name}
+                                     
+                                    />
+                                  </div>
+                                  <div className="d-flex align-items-center input-group me-1">
+                                    <label htmlFor="quantity" className="me-2">
+                                      Quantity
+                                    </label>
+                                    <input
+                                      type="text"
+                                      id="quantity"
+                                      className="form-control"
+                                      disabled={!edit}
+                                      value={packageItem.quantity}
+                                      placeholder="Quantity"
+                                      
+                                    />
+                                  </div>
+
+                                  <select
+                                    className="input-group-text dropdown_small_screen"
+                                    id="unit"
+                                    disabled={!edit}
+                                    value={packageItem.unit}
+                                   
+                                  >
+                                    <option value="">Select</option>
+                                    <option value="tons">tons</option>
+                                    <option value="kilograms">kilograms</option>
+                                    <option value="meters">meters</option>
+                                    <option value="units">units</option>
+                                    <option value="litres">Litres</option>
+                                  </select>
+                                </div>
+                              </div>
+
+                            
+
+                              <div className="col-md-1 mt-1 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                              
+                            
+                              </div>
+                            </div>
+                          </>
+                        ))}
+                       
+                      </div>
+                    </div>
+                  </div>
+                </div>
 
                 {/* add delievery details */}
+                {
+                  acceptedData?.viewOrderHistory?.data
+                  ?.deliveryAddress?.[0] === null &&
+                
                 <div className="container mt-12">
                   <div className="row justify-content-center ps-5 pe-5">
                     <div className="col-md-12 col-xs-12">
@@ -1795,7 +1855,7 @@ const RFQDetails = (props: any) => {
                           <h5>Delivery address:-</h5>
                         </div>
                         {acceptedData?.viewOrderHistory?.data
-                          ?.deliveryAddress[0] === null ? (
+                          ?.deliveryAddress?.[0] === null ? (
                           ''
                         ) : (
                           <div className="col-md-8">
@@ -1803,22 +1863,22 @@ const RFQDetails = (props: any) => {
                               <p>Address details 1</p>
                               <p>
                                 {acceptedData?.viewOrderHistory?.data
-                                  ?.deliveryAddress[0]?.addressLine1 || 'N/A'}
+                                  ?.deliveryAddress?.[0]?.addressLine1 || 'N/A'}
                                 ,{' '}
                                 {acceptedData?.viewOrderHistory?.data
-                                  ?.deliveryAddress[0]?.addressLine2 || 'N/A'}
+                                  ?.deliveryAddress?.[0]?.addressLine2 || 'N/A'}
                                 ,{' '}
                                 {acceptedData?.viewOrderHistory?.data
-                                  ?.deliveryAddress[0]?.country || 'Country'}
+                                  ?.deliveryAddress?.[0]?.country || 'Country'}
                                 ,{' '}
                                 {acceptedData?.viewOrderHistory?.data
-                                  ?.deliveryAddress[0]?.state || 'State'}
+                                  ?.deliveryAddress?.[0]?.state || 'State'}
                                 ,
                                 {acceptedData?.viewOrderHistory?.data
-                                  ?.deliveryAddress[0]?.city || 'City'}
+                                  ?.deliveryAddress?.[0]?.city || 'City'}
                                 ,{' '}
                                 {acceptedData?.viewOrderHistory?.data
-                                  ?.deliveryAddress[0]?.pincode || 'Zipcode'}
+                                  ?.deliveryAddress?.[0]?.pincode || 'Zipcode'}
                               </p>
                             </div>
                           </div>
@@ -1827,6 +1887,7 @@ const RFQDetails = (props: any) => {
                     </div>
                   </div>
                 </div>
+}
 
                 <div className="container max-width-none mt-7">
                   <div className="row">

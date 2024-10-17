@@ -172,6 +172,18 @@ export const VIEW_RFQ_ORDER_HISTORY = gql`
 query ViewOrderHistory($viewOrderHistoryId: String!) {
   viewOrderHistory(id: $viewOrderHistoryId) {
     data {
+    additionalRequiredProduct {
+        productId
+        name
+        HSNCode
+        image
+        price
+        unit
+        quantity
+        sellerPoId
+        seller
+        orderStatus
+      }
       id
       item {
         HSNCode

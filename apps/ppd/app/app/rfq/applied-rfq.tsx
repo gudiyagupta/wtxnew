@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AcceptedRFQCard from '../../../components/cards/accepted-rfq-card';
 import moment from 'moment';
+import { AnyARecord } from 'dns';
 
 const AppliedRFQ = (props: any) => {
   const router = useRouter();
@@ -50,7 +51,7 @@ const AppliedRFQ = (props: any) => {
   }, [options]);
 
   apiData?.forEach((item: any, index: number) => {
-    const newItem = {
+    const newItem :any= {
       title: 'PO ID:',
       title_value: `${item?.poId}`,
       subtitle1: `${item?.productName}`,
@@ -58,8 +59,8 @@ const AppliedRFQ = (props: any) => {
       subtitle2_value: `${item?.quantity} ${item?.unit}`,
       subtitle3: 'Posted On: ',
       subtitle3_value: `${moment(item?.createdAt).format('MM/DD/YYYY, HH:mm')}`,
-      subtitle4: 'Seller Name: ',
-      subtitle4_value: `${item?.sellerName}`,
+      // subtitle4: 'Seller Name: ',
+      // subtitle4_value: `${item?.sellerName}`,
       subtitle5: 'Overall Estimated Amount: ',
       subtitle5_value: `$${item?.expectedPrice}`,
       id: item?.id,
