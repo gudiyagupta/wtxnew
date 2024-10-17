@@ -359,7 +359,7 @@ const Filters = (props: any) => {
         : TabType === 'TransX'
         ? 'Transx'
         : '',
-    type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : '',
+        type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : undefined,
                     });
                     setSelectCancelledFilter({
                       sort: 'NEW_TO_OLD',
@@ -372,7 +372,7 @@ const Filters = (props: any) => {
                         : TabType === 'TransX'
                         ? 'Transx'
                         : '',
-                    type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : '',
+                        type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : undefined,
                     });
                   }}
                 >

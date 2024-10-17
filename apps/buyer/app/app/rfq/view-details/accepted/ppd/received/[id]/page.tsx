@@ -2,9 +2,12 @@
 
 import { useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
-import { ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL } from 'apps/buyer/graphql/queries';
+import {
+  ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL,
+  GET_ORDERS,
+} from 'apps/buyer/graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 
@@ -19,10 +22,27 @@ type Props = {
 export default function Id({ params }: Props) {
   const router = useRouter();
   const [showPoPopUp, setShowPoPopup] = useState(false);
+  const [productIndex, setProductIndex] = useState<string>('');
+  const [productName, setProductName] = useState<string>('');
+  const [orderFIlter, SetOrderFilter] = useState<any>({
+    asc: false,
+    orderStatus: 'OPEN',
+  });
   const poId: any = params.id;
   const { loading, data } = useQuery(ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL, {
     variables: { poId: poId },
   });
+  useEffect(() => {
+    const userid = window.localStorage.getItem('userId') || '';
+    SetOrderFilter({ ...orderFIlter, buyerId: userid });
+  }, []);
+  const { data: OrderList } = useQuery(GET_ORDERS, {
+    variables: {
+      input: orderFIlter,
+    },
+  });
+  console.log('OrderList', OrderList);
+  const getData = data?.searchOrders?.items;
   const Accepted_Ppd_Po_Detail = data?.getPoById?.data;
   return (
     <Spinner show={loading}>
@@ -253,6 +273,8 @@ export default function Id({ params }: Props) {
                               key={item?.name}
                               onClick={() => {
                                 setShowPoPopup(true);
+                                setProductIndex(index);
+                                setProductName(item?.name)
                               }}
                               style={{ marginLeft: '10px' }}
                             >
@@ -659,7 +681,15 @@ export default function Id({ params }: Props) {
             </div>
           </div>
         </div>
-        {showPoPopUp && <PoModal onClose={() => setShowPoPopup(false)} />}
+        {showPoPopUp && (
+          <PoModal
+            onClose={() => setShowPoPopup(false)}
+            productIndex={productIndex?.toString()}
+            productName={productName}
+            SellerPoId={Accepted_Ppd_Po_Detail?.ppdPo?.poId}
+            OrderList={OrderList?.searchOrders?.items}
+          />
+        )}
       </div>
     </Spinner>
   );
