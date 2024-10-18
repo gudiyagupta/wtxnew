@@ -199,24 +199,24 @@ const AcceptedActionNeeded = (props: any) => {
                   name: item?.openRFQ ? 'Open RFQ' : 'Invited RFQ',
                   type: 'basic',
                 },
-                {
-                  name:
-                    TabType === 'Seller'
-                      ? 'Seller'
-                      : TabType === 'PPD'
-                      ? 'PPD'
-                      : '',
-                  type: 'basic',
-                },
-                {
-                  name:
-                    TabType === 'Seller'
-                      ? 'Seller PO Received'
-                      : TabType === 'PPD'
-                      ? 'PPD PO Received'
-                      : '',
-                  type: 'basic',
-                },
+                // {
+                //   name:
+                //     TabType === 'Seller'
+                //       ? 'Seller'
+                //       : TabType === 'PPD'
+                //       ? 'PPD'
+                //       : '',
+                //   type: 'basic',
+                // },
+                // {
+                //   name:
+                //     TabType === 'Seller'
+                //       ? 'Seller PO Received'
+                //       : TabType === 'PPD'
+                //       ? 'PPD PO Received'
+                //       : '',
+                //   type: 'basic',
+                // },
                 // item?.ppdRFQId || item?.quote?.isLogisticAssign
                 //   ? ''
                 //   : {
@@ -231,14 +231,19 @@ const AcceptedActionNeeded = (props: any) => {
         } else {
           const filtered = RaisedProduct?.filter((product: any) => {
             const searchTerm = SellerAccepredsearchParam.toLowerCase();
-
-            const matchesName = product.productName
-              .toLowerCase()
-              .includes(searchTerm);
+            console.log('prodcut', product);
+            const matchesName =
+              TabType === 'Seller'
+                ? product?.quote?.productName.toLowerCase().includes(searchTerm)
+                : TabType === 'PPD'
+                ? product?.productName.toLowerCase().includes(searchTerm)
+                : '';
             const matchesRFQID = product.sellerPoId
               ?.toLowerCase()
               .includes(searchTerm);
-            const matchesPPDID = product.ppdPoId?.toLowerCase().includes(searchTerm);
+            const matchesPPDID = product.ppdPoId
+              ?.toLowerCase()
+              .includes(searchTerm);
             return matchesName || matchesRFQID || matchesPPDID;
           });
           const FilteredData = filtered?.map((item: any) => {
@@ -370,14 +375,14 @@ const AcceptedActionNeeded = (props: any) => {
                   name: item?.openRFQ ? 'Open RFQ' : 'Invited RFQ',
                   type: 'basic',
                 },
-                {
-                  name: 'Seller',
-                  type: 'basic',
-                },
-                {
-                  name: 'Seller PO Received',
-                  type: 'basic',
-                },
+                // {
+                //   name: 'Seller',
+                //   type: 'basic',
+                // },
+                // {
+                //   name: 'Seller PO Received',
+                //   type: 'basic',
+                // },
                 // item?.ppdRFQId || item?.quote?.isLogisticAssign
                 //   ? ''
                 //   : {

@@ -171,7 +171,14 @@ const RaisedRFQ = (props: any) => {
                   type: 'basic',
                 },
                 {
-                  name: 'Seller',
+                  name:
+                    TabType === 'Seller'
+                      ? 'Seller'
+                      : TabType === 'PPD'
+                      ? 'PPD'
+                      : TabType === 'TransX'
+                      ? 'TransX'
+                      : '',
                   type: 'basic',
                 },
                 {
@@ -337,7 +344,14 @@ const RaisedRFQ = (props: any) => {
                   type: 'basic',
                 },
                 {
-                  name: 'Seller',
+                  name:
+                    TabType === 'Seller'
+                      ? 'Seller'
+                      : TabType === 'PPD'
+                      ? 'PPD'
+                      : TabType === 'TransX'
+                      ? 'TransX'
+                      : '',
                   type: 'basic',
                 },
                 {

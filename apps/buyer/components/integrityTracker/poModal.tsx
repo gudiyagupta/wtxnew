@@ -24,8 +24,10 @@ const PoModal = (props: any) => {
       });
       if (data?.connectToPPDOrder?.success) {
         setLoading(false);
-
         toast.success(data?.connectToPPDOrder?.message);
+        setTimeout(() => {
+          window.location.reload();
+        }, 3000);
       } else {
         toast.error(data?.connectToPPDOrder?.message);
         setLoading(false);

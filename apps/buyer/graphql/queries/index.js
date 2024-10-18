@@ -994,32 +994,36 @@ query getBuyer($getBuyerId: String!) {
 }`;
 
 export const GET_ORDERS = gql`
-  query SearchOrders($input: OrdersListInput!) {
-    searchOrders(input: $input) {
-      success
-      message
-      items {
-        id
-        item {
-          name
-        }
-        seller {
-          businessName
-          email
-          phone
-        }
-        sellerPo {
-          rfqId
-          quoteId
-          date
-          poId
-        }
-        transportedBy
-        total
-        createdAt
-        orderStatus
+query SearchOrders($input: OrdersListInput!) {
+  searchOrders(input: $input) {
+    items {
+      item {
+        name
       }
+      id
+      seller {
+        businessName
+        email
+        phone
+      }
+      sellerPo {
+        rfqId
+        quoteId
+        date
+        poId
+      }
+      transportedBy
+      total
+      createdAt
+      orderStatus
+      ppd {
+        businessName
+        email
+        phone
+      }
+      poType
     }
+  }
   }
 `;
 
@@ -1602,6 +1606,8 @@ export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
         additionalRequiredProduct {
         productId
         name
+         seller
+        orderStatus
         HSNCode
         image
         price
@@ -1766,7 +1772,7 @@ export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
           image
         }
         furtherNegotiationPossible
-        additionalRequiredProduct {
+       additionalRequiredProduct {
           productId
           name
           HSNCode
@@ -1774,6 +1780,9 @@ export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
           price
           unit
           quantity
+          sellerPoId
+          seller
+          orderStatus
         }
       }
     }

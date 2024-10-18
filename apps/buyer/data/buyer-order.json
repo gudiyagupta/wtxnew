@@ -18,6 +18,21 @@
       {
         "tableColumn": [
           { 
+            "name": "Order Type",
+            "key": "orderType",
+            "status": true
+          },
+          { 
+            "name": "Order Raised To",
+            "key": "orderRaised",
+            "status": true
+          },
+          { 
+            "name": "Business Name",
+            "key": "businessName",
+            "status": true
+          },
+          { 
             "name": "PO ID",
             "key": "PoId",
             "status": true
@@ -25,11 +40,6 @@
           { 
             "name": "Product Name",
             "key": "productName",
-            "status": true
-          },
-          { 
-            "name": "Seller Name",
-            "key": "sellerName",
             "status": true
           },
           { 
