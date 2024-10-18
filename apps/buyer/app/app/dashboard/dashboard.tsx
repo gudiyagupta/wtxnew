@@ -13,6 +13,7 @@ const Dashboard = () => {
   const router = useRouter();
   const [orders, setOrders] = useState<any[]>([]);
   const [buyerId, setBuyerId] = useState('');
+  const [userId, setUserId] = useState('');
   const [orderFIlter, SetOrderFilter] = useState<any>({
     asc: false,
   });
@@ -29,6 +30,7 @@ const Dashboard = () => {
     // Fetch userid
     const userid = window.localStorage.getItem('userId') || '';
     SetOrderFilter({ ...orderFIlter, buyerId: userid });
+    setUserId(userid)
   }, []);
 
   const { data: dashboardData, loading: dashboardLoader } =
@@ -50,6 +52,7 @@ const Dashboard = () => {
     variables: {
       input: orderFIlter
     },
+    skip: !userId, // Skip query execution until userId is set
   });
   const getDataOrder = data?.searchOrders?.items;
   useEffect(() => {
