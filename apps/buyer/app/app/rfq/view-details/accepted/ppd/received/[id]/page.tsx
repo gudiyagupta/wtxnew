@@ -269,17 +269,26 @@ export default function Id({ params }: Props) {
                             </h2>
                           </div>
                           <div>
-                            <button
-                              key={item?.name}
-                              onClick={() => {
-                                setShowPoPopup(true);
-                                setProductIndex(index);
-                                setProductName(item?.name)
-                              }}
-                              style={{ marginLeft: '10px' }}
-                            >
-                              Connect
-                            </button>
+                            {item?.sellerPoId === null ? (
+                              <button
+                                key={item?.name}
+                                onClick={() => {
+                                  setShowPoPopup(true);
+                                  setProductIndex(index);
+                                  setProductName(item?.name);
+                                }}
+                                style={{ marginLeft: '10px' }}
+                              >
+                                Connect
+                              </button>
+                            ) : item?.sellerPoId ? (
+                              <p className="table-title1 p-0">
+                                - Sub Po # {item?.sellerPoId} , Seller-{' '}
+                                {item?.seller} , Status - {item?.orderStatus}
+                              </p>
+                            ) : (
+                              ''
+                            )}
                           </div>
                         </div>
                       </div>
@@ -357,7 +366,7 @@ export default function Id({ params }: Props) {
                   </div>
                 </div>
               </div>
-              <div className="col-lg-4">
+              {/* <div className="col-lg-4">
                 <div className="mt-n-15">
                   <h2 className="table-title1 p-0">Pickup Details</h2>
                 </div>
@@ -418,7 +427,7 @@ export default function Id({ params }: Props) {
                     </div>
                   </div>
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
           <div className="mb-3">

@@ -6,13 +6,16 @@ import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 
-import { GET_PROFILE_INFO, GET_DASHBOARD_DATA } from '../../../graphql/queries';
+import { GET_PROFILE_INFO, GET_DASHBOARD_DATA, GET_ORDERS } from '../../../graphql/queries';
 import productListData from '../../../data/buyer-order.json';
 
 const Dashboard = () => {
   const router = useRouter();
   const [orders, setOrders] = useState<any[]>([]);
   const [buyerId, setBuyerId] = useState('');
+  const [orderFIlter, SetOrderFilter] = useState<any>({
+    asc: false,
+  });
   const { data: profileData, loading: profileLoader } = useQuery(
     GET_PROFILE_INFO,
     {
@@ -22,6 +25,11 @@ const Dashboard = () => {
       skip: !buyerId,
     }
   );
+  useEffect(() => {
+    // Fetch userid
+    const userid = window.localStorage.getItem('userId') || '';
+    SetOrderFilter({ ...orderFIlter, buyerId: userid });
+  }, []);
 
   const { data: dashboardData, loading: dashboardLoader } =
     useQuery(GET_DASHBOARD_DATA);
@@ -38,7 +46,12 @@ const Dashboard = () => {
   useEffect(() => {
     getBuyerID();
   }, []);
-
+  const { data } = useQuery(GET_ORDERS, {
+    variables: {
+      input: orderFIlter
+    },
+  });
+  const getDataOrder = data?.searchOrders?.items;
   useEffect(() => {
     if (getData?.orders) {
       setOrders(getData?.orders);
@@ -165,14 +178,27 @@ const Dashboard = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {orders?.length !== 0 ? (
-                      orders?.slice(0, 5)?.map((product: any) => {
+                    {getDataOrder?.length !== 0 ? (
+                      getDataOrder?.slice(0, 5)?.map((product: any) => {
                         return (
                           <tr
                             key={product?.id}
                             /* onClick={() => router.push(`/app/product/${product?.id}`)} */ className="cursor-pointer"
                           >
-                            <td>{product?.sellerPo?.poId || 'N/A'}</td>
+                            <td>
+                              {product?.poType == 'Seller'
+                                ? 'sub PO'
+                                : 'Main PO'}
+                            </td>
+                            <td>{product?.poType}</td>
+                            <td>
+                              {product?.poType === 'Seller'
+                                ? product?.seller?.businessName
+                                : product?.poType === 'Ppd'
+                                ? product?.ppd?.businessName
+                                : 'N/A'}
+                            </td>
+                            <td>{product?.id || 'N/A'}</td>
                             <td className="text-truncate">
                               {product?.item?.name || 'N/A'}
                             </td>

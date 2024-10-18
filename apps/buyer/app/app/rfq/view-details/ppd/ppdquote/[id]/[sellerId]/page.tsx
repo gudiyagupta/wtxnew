@@ -14,7 +14,7 @@ import {
   GET_LINK_TOKEN,
   FETCH_BANK_LIST,
 } from '../../../../../../../../graphql/queries';
-import dropdown from "../../../../../../../../assets/dropdown.png"
+import dropdown from '../../../../../../../../assets/dropdown.png';
 import ConfirmationModal from '../../../../../../../../components/modal/confirmation-modal';
 import CancelOpenRfq from '../../../../../../../../components/modal/cancel-rfq-modal';
 import Request from '../../../../../../../../components/modal/change-request-modal';
@@ -380,7 +380,6 @@ export default function Id({ params }: Props) {
                         </div>
                       </div>
                     </div>
-                   
                   </div>
                 </div>
               </div>
@@ -388,7 +387,8 @@ export default function Id({ params }: Props) {
           </div>
           <Formik
             initialValues={{
-              overall_invoice_amount:formatDecimalPrice(QuoteDetail?.overallPrice  )||'N/A', 
+              overall_invoice_amount:
+                formatDecimalPrice(QuoteDetail?.overallPrice) || 'N/A',
 
               details: QuoteDetail?.additionalNotes || 'N/A',
             }}
@@ -415,106 +415,109 @@ export default function Id({ params }: Props) {
                         'N/A'}
                     </p>
                   </div> */}
-                     <div className=" mt-5">
-                <div className="row align-items-center">
-                  <div className="col-md-12 col-xs-12">
-                    <div className="d-flex justify-content-between align-items-center mb-0 fw-bold text-dark">
-                      Packaging Requirements and additional notes
-                      <button
-                        className="btn-order-history viewFullScreen-btn-1 btn-sm fs-6 text-end mt-2 mb-4"
-                        onClick={() => setFullscreenopen(true)}
-                        disabled={
-                          Rfq_Ppd_Quote_Detail?.additionalNotes
-                            ?.length < 300
-                        }
-                      >
-                        View on Full Screen
-                      </button>
-                    </div>
-                    <div className="note-parse-html">
-                      {(Rfq_Ppd_Quote_Detail?.additionalNotes&&
-                        parse(Rfq_Ppd_Quote_Detail?.additionalNotes)) ||
-                        'N/A'}
-                    </div>
-                  </div>
-                  {/* <div className="col-md-3 col-xs-12 text-md-end text-sm-unset">
+                  <div className=" mt-5">
+                    <div className="row align-items-center">
+                      <div className="col-md-12 col-xs-12">
+                        <div className="d-flex justify-content-between align-items-center mb-0 fw-bold text-dark">
+                          Packaging Requirements and additional notes
+                          <button
+                            className="btn-order-history viewFullScreen-btn-1 btn-sm fs-6 text-end mt-2 mb-4"
+                            onClick={() => setFullscreenopen(true)}
+                            disabled={
+                              Rfq_Ppd_Quote_Detail?.additionalNotes?.length <
+                              300
+                            }
+                          >
+                            View on Full Screen
+                          </button>
+                        </div>
+                        <div className="note-parse-html">
+                          {(Rfq_Ppd_Quote_Detail?.additionalNotes &&
+                            parse(Rfq_Ppd_Quote_Detail?.additionalNotes)) ||
+                            'N/A'}
+                        </div>
+                      </div>
+                      {/* <div className="col-md-3 col-xs-12 text-md-end text-sm-unset">
                    
                   </div> */}
-                </div>
-                <div className="d-flex flex-row gap-4 cursor-pointer flex-wrap mt-7">
-                {Rfq_Ppd_Quote_Detail?.attachments?.map(
-                  (media: any, i: any) => (
-                    <div key={i} className="mb-6">
-                      {media?.type === 'image' ? (
-                        <div className="position-relative ">
-                          <a href={media?.url} target="_blank">
-                            <img
-                              alt="docx"
-                              src={media?.url}
-                              height={100}
-                              width={100}
-                              style={{
-                                cursor: 'pointer',
-                                objectFit: 'cover',
-                                borderRadius: 7,
-                              }}
-                            />
-                          </a>
-                        </div>
-                      ) : media?.type === 'video' ? (
-                        <div className="h-100  image-container1 d-flex rfq-details2">
-                          <div className="d-block">
-                            <a
-                              href={media?.url}
-                              target="_blank"
-                              className="d-flex gap-2 mx-2 position-relative rounded-2 text-dark  overflow-auto "
-                              key={i}
-                            >
-                              <video
-                                autoPlay
-                                muted
-                                loop
-                                className="d-block object-fit-contain w-auto company_profile_images"
-                                height={100}
-                                style={{
-                                  cursor: 'pointer',
-                                  borderRadius: 7,
-                                }}
-                              >
-                                <source src={media?.url} type="video/mp4" />
-                              </video>
-                            </a>
+                    </div>
+                    <div className="d-flex flex-row gap-4 cursor-pointer flex-wrap mt-7">
+                      {Rfq_Ppd_Quote_Detail?.attachments?.map(
+                        (media: any, i: any) => (
+                          <div key={i} className="mb-6">
+                            {media?.type === 'image' ? (
+                              <div className="position-relative ">
+                                <a href={media?.url} target="_blank">
+                                  <img
+                                    alt="docx"
+                                    src={media?.url}
+                                    height={100}
+                                    width={100}
+                                    style={{
+                                      cursor: 'pointer',
+                                      objectFit: 'cover',
+                                      borderRadius: 7,
+                                    }}
+                                  />
+                                </a>
+                              </div>
+                            ) : media?.type === 'video' ? (
+                              <div className="h-100  image-container1 d-flex rfq-details2">
+                                <div className="d-block">
+                                  <a
+                                    href={media?.url}
+                                    target="_blank"
+                                    className="d-flex gap-2 mx-2 position-relative rounded-2 text-dark  overflow-auto "
+                                    key={i}
+                                  >
+                                    <video
+                                      autoPlay
+                                      muted
+                                      loop
+                                      className="d-block object-fit-contain w-auto company_profile_images"
+                                      height={100}
+                                      style={{
+                                        cursor: 'pointer',
+                                        borderRadius: 7,
+                                      }}
+                                    >
+                                      <source
+                                        src={media?.url}
+                                        type="video/mp4"
+                                      />
+                                    </video>
+                                  </a>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="position-relative ">
+                                <a href={media?.url} target="_blank">
+                                  <img
+                                    alt="docx"
+                                    src={
+                                      'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                                    }
+                                    height={100}
+                                    width={100}
+                                    style={{
+                                      cursor: 'pointer',
+                                      objectFit: 'contain',
+                                      borderRadius: 7,
+                                    }}
+                                  />
+                                </a>
+                              </div>
+                            )}
                           </div>
-                        </div>
-                      ) : (
-                        <div className="position-relative ">
-                          <a href={media?.url} target="_blank">
-                            <img
-                              alt="docx"
-                              src={
-                                'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                              }
-                              height={100}
-                              width={100}
-                              style={{
-                                cursor: 'pointer',
-                                objectFit: 'contain',
-                                borderRadius: 7,
-                              }}
-                            />
-                          </a>
-                        </div>
+                        )
                       )}
                     </div>
-                  )
-                )}
-              </div>
-                {/* <div className="row">
+                    {/* <div className="row">
                   <div className="col-12">
                     <p>{Rfq_Ppd_Quote_Detail?.quote?.additionalNotes}</p>
                   </div>
                 </div> */}
-              </div>
+                  </div>
                   <div className="container max-width-none">
                     <div className="row">
                       <div className="col-lg-5">
@@ -748,7 +751,8 @@ export default function Id({ params }: Props) {
                                     disabled
                                   >
                                     <option value={item.measurementUnit}>
-                                      {item.measurementUnit?.toUpperCase() || 'N/A'}
+                                      {item.measurementUnit?.toUpperCase() ||
+                                        'N/A'}
                                     </option>
                                   </select>
                                   <img
@@ -782,6 +786,74 @@ export default function Id({ params }: Props) {
                         </div>
                       )
                     )}
+                  </div>
+                  <div className="row">
+                    <div className="col-12 col-md-12 col-lg-12 ">
+                      <div className="row">
+                        <div className="">
+                          <h5 className="mt-5">Raw Material Requirements</h5>
+                          {QuoteDetail?.additionalRequiredProduct?.map(
+                            (packageItem: any, index: number) => (
+                              <>
+                                <div className="row align-items-center mb-3  position-relative">
+                                  <div className="col-md-10 ">
+                                    <div className="d-flex gap-5 mt-3">
+                                      <div className="d-flex align-items-center input-group me-1">
+                                        <label htmlFor="name " className="me-4">
+                                          Raw Material {index + 1}
+                                        </label>
+                                        <input
+                                          type="text"
+                                          id="name"
+                                          className="form-control "
+                                          placeholder="Raw material"
+                                          disabled
+                                          value={packageItem.name}
+                                        />
+                                      </div>
+                                      <div className="d-flex align-items-center input-group me-1">
+                                        <label
+                                          htmlFor="quantity"
+                                          className="me-2"
+                                        >
+                                          Quantity
+                                        </label>
+                                        <input
+                                          type="text"
+                                          id="quantity"
+                                          className="form-control"
+                                          disabled
+                                          value={packageItem.quantity}
+                                          placeholder="Quantity"
+                                        />
+                                      </div>
+
+                                      <select
+                                        className="input-group-text dropdown_small_screen"
+                                        id="unit"
+                                        disabled
+                                        value={packageItem.unit}
+                                      >
+                                        <option value="">Select</option>
+                                        <option value="tons">tons</option>
+                                        <option value="kilograms">
+                                          kilograms
+                                        </option>
+                                        <option value="meters">meters</option>
+                                        <option value="units">units</option>
+                                        <option value="litres">Litres</option>
+                                      </select>
+                                    </div>
+                                  </div>
+
+                                  <div className="col-md-1 mt-1 d-none d-md-flex align-items-start justify-content-start p-0 m-0"></div>
+                                </div>
+                              </>
+                            )
+                          )}
+                        </div>
+                      </div>
+                    </div>
                   </div>
                   <label htmlFor="textarea-input" className="form-big-label">
                     Quote Details
@@ -866,7 +938,7 @@ export default function Id({ params }: Props) {
               }}
               type="reject"
               rfqType="Invited"
-                quoteType="ppd"
+              quoteType="ppd"
               rfqId={QuoteId}
               onClose={() => setOpen(false)}
               onOpen={() => {
@@ -885,13 +957,13 @@ export default function Id({ params }: Props) {
               onClose={() => setRequestOpen(false)}
             />
           )}
-           {Fullscreenopen && (
-        <ViewFullScreen
-          onClose={() => setFullscreenopen(false)}
-          content={Rfq_Ppd_Quote_Detail?.additionalNotes}
-          isParse
-        />
-      )}
+          {Fullscreenopen && (
+            <ViewFullScreen
+              onClose={() => setFullscreenopen(false)}
+              content={Rfq_Ppd_Quote_Detail?.additionalNotes}
+              isParse
+            />
+          )}
           {acceptOpen && (
             <ConfirmationModal
               title="Accept Confirmation"

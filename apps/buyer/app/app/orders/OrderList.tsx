@@ -92,8 +92,8 @@ const OrderList = () => {
     switch (value) {
       case 'PAYMENT_INITIATED':
         return { name: 'Payment Initiated', class: 'status_open' };
-        case 'PAYMENT_FAILED':
-          return { name: 'Payment Failed', class: 'status_open' };
+      case 'PAYMENT_FAILED':
+        return { name: 'Payment Failed', class: 'status_open' };
       case 'OPEN':
         return { name: 'Open', class: 'status_open' };
       case 'READY_FOR_PICKUP_SELLER':
@@ -179,7 +179,20 @@ const OrderList = () => {
                             key={product?.id}
                             /* onClick={() => routerr.push(`/app/product/${product?.id}`)} */ className="cursor-pointer"
                           >
-                            <td>{product?.sellerPo?.poId || 'N/A'}</td>
+                            <td>
+                              {product?.poType == 'Seller'
+                                ? 'sub PO'
+                                : 'Main PO'}
+                            </td>
+                            <td>{product?.poType}</td>
+                            <td>
+                              {product?.poType === 'Seller'
+                                ? product?.seller?.businessName
+                                : product?.poType === 'Ppd'
+                                ? product?.ppd?.businessName
+                                : 'N/A'}
+                            </td>
+                            <td>{product?.id || 'N/A'}</td>
                             <td className="text-truncate">
                               {product?.item?.name || 'N/A'}
                             </td>
@@ -193,7 +206,7 @@ const OrderList = () => {
                             <td
                               className="link_button view-link"
                               onClick={() => {
-                                window.location.href=`/app/orders/${product?.id}`
+                                window.location.href = `/app/orders/${product?.id}`;
                                 // GTI
                                 // routerr.push(`/app/orders/${product?.id}`);
                               }}
