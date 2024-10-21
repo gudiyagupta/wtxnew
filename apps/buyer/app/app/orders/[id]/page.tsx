@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Spinner } from '@wtx/shared/ui';
 import Link from 'next/link';
 import moment from 'moment';
@@ -35,15 +35,17 @@ export default function Id({ params }: Props) {
   const [isLoadingFirst, setIsLoadingFirst] = useState(true);
 
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
-
+  const searchParams = useSearchParams();
   const router = useRouter();
-  const orderId: any = Number(params.id);
+  const orderId: any = params.id;
+  const PoType = searchParams.get('PoType');
   let toastId: any;
   const { data, loading } = useQuery(GET_ORDER_DETAILS, {
     variables: {
       getOrderId: orderId.toString(),
     },
   });
+  console.log('PoType', PoType);
   const order = data?.getOrder?.data;
   console.log('order', order);
 
@@ -176,7 +178,11 @@ export default function Id({ params }: Props) {
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
-                            {order?.seller?.businessName || 'N/A'}
+                            {PoType === 'Seller'
+                              ? order?.seller?.businessName || 'N/A'
+                              : PoType === 'Ppd'
+                              ? order?.ppd?.businessName
+                              : ''}
                           </p>
                         </div>
                       </div>
@@ -188,7 +194,12 @@ export default function Id({ params }: Props) {
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
-                            {order?.seller?.email || 'N/A'}
+                          {PoType === 'Seller'
+                              ? order?.seller?.email || 'N/A'
+                              : PoType === 'Ppd'
+                              ? order?.ppd?.email
+                              : ''}
+                        
                           </p>
                         </div>
                       </div>
@@ -200,7 +211,12 @@ export default function Id({ params }: Props) {
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
-                            {order?.seller?.phone || 'N/A'}
+                          {PoType === 'Seller'
+                              ? order?.seller?.phone || 'N/A'
+                              : PoType === 'Ppd'
+                              ? order?.ppd?.phone
+                              : ''}
+                        
                           </p>
                         </div>
                       </div>
@@ -233,7 +249,12 @@ export default function Id({ params }: Props) {
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
-                            {order?.sellerPo?.poId || 'N/A'}
+                          {PoType === 'Seller'
+                              ? order?.seller?.poId || 'N/A'
+                              : PoType === 'Ppd'
+                              ? order?.ppd?.poId
+                              : ''}
+                       
                           </p>
                         </div>
                       </div>

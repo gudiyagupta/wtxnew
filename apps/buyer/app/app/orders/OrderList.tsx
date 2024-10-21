@@ -196,7 +196,7 @@ const OrderList = () => {
                             <td className="text-truncate">
                               {product?.item?.name || 'N/A'}
                             </td>
-                            <td>{product?.seller?.businessName || 'N/A'}</td>
+                            {/* <td>{product?.seller?.businessName || 'N/A'}</td> */}
                             <td>{product?.transportedBy || 'Action Needed'}</td>
                             <td> {formatDecimalPrice(product?.total)}</td>
                             <td>{moment(product?.createdAt).format('lll')}</td>
@@ -206,7 +206,8 @@ const OrderList = () => {
                             <td
                               className="link_button view-link"
                               onClick={() => {
-                                window.location.href = `/app/orders/${product?.id}`;
+
+                                window.location.href = `/app/orders/${product?.id}?PoType=${product?.poType}`;
                                 // GTI
                                 // routerr.push(`/app/orders/${product?.id}`);
                               }}

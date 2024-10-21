@@ -213,7 +213,9 @@ const Dashboard = () => {
                             <td
                               className="link_button view-link"
                               onClick={() => {
-                                router.push(`/app/orders/${product?.id}`);
+                                window.location.href = `/app/orders/${product?.id}?PoType=${product?.poType}`;
+                                // GTI
+                             
                               }}
                             >
                               View
