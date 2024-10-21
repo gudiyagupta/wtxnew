@@ -1057,7 +1057,6 @@ export const GET_ORDER_DETAILS = gql`
           timestamp
           orderStatus
         }
-        rfqType
         item {
           id
           name

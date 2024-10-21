@@ -3,13 +3,25 @@ import CloseIcon from '../../assets/Close.png';
 import { CONNECT_PO } from 'apps/buyer/graphql/mutation';
 import { useMutation } from '@apollo/client';
 import toast from 'react-hot-toast';
+import Select from 'react-select';
 
 const PoModal = (props: any) => {
   const { onClose, productName, productIndex, SellerPoId, OrderList } = props;
   const [showSelect, setShowSelect] = useState<boolean>(false);
   const [PoValue, setPoValue] = useState<string>('');
+  const [PoId,setPoid]=useState("")
   const [loading, setLoading] = useState<boolean>(false);
   const [connectToPPDOrder] = useMutation(CONNECT_PO);
+
+  const handleChange = (selectedOption: any) => {
+    setPoValue(selectedOption);
+    setPoid(selectedOption?.value)
+  };
+
+  const options = OrderList?.map((option: any) => ({
+    value: option.id,
+    label: `Sub Po #${option.id}`
+  }));
   const AddPoData = async () => {
     setLoading(true);
     try {
@@ -17,7 +29,7 @@ const PoModal = (props: any) => {
         variables: {
           input: {
             ppdPoId: SellerPoId,
-            sellerPoId: PoValue,
+            sellerPoId: PoId,
             productIdIndex: productIndex,
           },
         },
@@ -37,6 +49,29 @@ const PoModal = (props: any) => {
       toast.error(err.message);
       setLoading(false);
     }
+  };
+  const customStyles = {
+    control: (base: any) => ({
+      ...base,
+      backgroundColor: '#f0f0f0', // Background color for the select box
+      borderRadius: '5px',
+      padding: '5px',
+      height:"25px",
+      width:"150px",
+    }),
+    option: (base: any, state: any) => ({
+      ...base,
+      backgroundColor: state.isSelected ? '#007bff' : '#fff',
+      color: state.isSelected ? '#fff' : '#000',
+      '&:hover': {
+        backgroundColor: '#007bff',
+        color: '#fff',
+      },
+    }),
+    menu: (base: any) => ({
+      ...base,
+      zIndex: 999,
+    }),
   };
   return (
     <div>
@@ -99,20 +134,15 @@ const PoModal = (props: any) => {
                 <div>
                   <h2 className="table-title1 p-0">Have confirmed the PO ?</h2>
                 </div>
-                <div>
+                <div className='ml-5'>
                   {showSelect && OrderList?.length > 0 ? (
-                    <select
-                      className="input-group-text"
-                      id="PoValue"
+                    <Select
                       value={PoValue}
-                      onChange={(e) => setPoValue(e.target.value)}
-                    >
-                      {OrderList?.map((option: any, index: any) => (
-                        <option key={index} value={option.id}>
-                          Sub Po # {option.id}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={handleChange}
+                      options={options}
+                      styles={customStyles} // Apply custom styles here
+                   
+                    />
                   ) : (
                     <button
                       style={{ marginLeft: '10px' }}
