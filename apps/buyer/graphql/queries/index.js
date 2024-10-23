@@ -1790,6 +1790,72 @@ export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
   }
 }
 `;
+export const GET_RFQ_TRANSX_DETAIL = gql`
+query GetTransxRFQDetails($input: GetPPDRFQDetailsInput!) {
+  getTransxRFQDetails(input: $input) {
+    data {
+      productName
+      expiryDate
+      estimateTime
+      integrityTracker
+      ppdPoId
+      exceptedAmount
+      deliveryData {
+        deliveryAddress {
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+        }
+        PackageDimesions {
+          boxCount
+          height
+          length
+          weight
+          width
+          measurementUnit
+          unit
+        }
+      }
+      transportedBy
+      overallPrice
+      additionalNotes
+      attachments {
+        url
+        name
+        type
+      }
+      expectedPrice
+      ppdPOId
+      quote {
+        estimateTime
+        overallPrice
+        additionalNotes
+        ppdName
+        ppdId
+        ppdImage {
+          image
+        }
+        furtherNegotiationPossible
+        additionalRequiredProduct {
+          productId
+          name
+          HSNCode
+          image
+          price
+          unit
+          quantity
+          sellerPoId
+          seller
+          orderStatus
+        }
+      }
+    }
+  }
+}
+`
 export const RAISE_OPEN_RFQ = gql`
   mutation CreateOpenRFQ($input: CreateOpenRFQInput!) {
     createOpenRFQ(input: $input) {

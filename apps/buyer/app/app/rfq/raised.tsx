@@ -46,7 +46,7 @@ const RaisedRFQ = (props: any) => {
               subtitle2_value: `${item?.quantity} ${item?.unit}`,
               items: item?.openRFQ
                 ? [
-                    {
+                    TabType !== 'TransX' && {
                       key: 'Sourcing Quantity: ',
                       value: `${item?.quantity} ${item?.unit}`,
                       index: 0,
@@ -118,7 +118,7 @@ const RaisedRFQ = (props: any) => {
                           : TabType === 'PPD'
                           ? (window.location.href = `/app/rfq/raise-rfq-ppd?id=${item?.id}`)
                           : TabType === 'TransX'
-                          ? ''
+                          ? (window.location.href = `/app/rfq/raise-rfq-transx?id=${item?.id}`)
                           : '';
                       },
                     },
@@ -215,14 +215,13 @@ const RaisedRFQ = (props: any) => {
               title_value: `# ${item?.id}`,
               subtitle1: item?.productName,
               subtitle2: 'Quantity Ordered: ',
-              subtitle2_value: `${item?.quantity} ${item?.unit}`,
               items: item?.openRFQ
                 ? [
-                    {
-                      key: 'Sourcing Quantity: ',
-                      value: `${item?.quantity} ${item?.unit}`,
-                      index: 0,
-                    },
+                  TabType !== 'TransX' && {
+                    key: 'Sourcing Quantity: ',
+                    value: `${item?.quantity} ${item?.unit}`,
+                    index: 0,
+                  },
                     {
                       key: 'Posted on: ',
                       value: moment(item?.createdAt)
@@ -289,9 +288,9 @@ const RaisedRFQ = (props: any) => {
                         TabType === 'Seller'
                           ? (window.location.href = `/app/rfq/view-details/raised/open/${item?.id}`)
                           : TabType === 'PPD'
-                          ? ''
+                          ?  (window.location.href = `/app/rfq/raise-rfq-ppd?id=${item?.id}`)
                           : TabType === 'TransX'
-                          ? ''
+                          ?  (window.location.href = `/app/rfq/raise-rfq-transx?id=${item?.id}`)
                           : '';
                       },
                     },
@@ -396,6 +395,7 @@ const RaisedRFQ = (props: any) => {
                 data={item}
                 type="open"
                 key={item}
+                TabType={TabType}
                 onView={() => {
                   TabType === 'Seller'
                     ? (window.location.href = '/app/rfq-details/open-rfq')
@@ -431,7 +431,13 @@ const RaisedRFQ = (props: any) => {
           <CancelOpenRfq
             rfqId={rfqType?.id}
             refetch={refetch}
-            rfqType={TabType === 'Seller' ? rfqType?.type : 'Ppd'}
+            rfqType={
+              TabType === 'Seller'
+                ? rfqType?.type
+                : TabType === 'PPD'
+                ? 'Ppd'
+                : 'Open'
+            }
             onClose={() => setCancelOpen(false)}
             onOpen={() => {
               setOpen(true);
