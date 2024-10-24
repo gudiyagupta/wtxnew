@@ -148,6 +148,14 @@ export const ACCEPT_PPD_RFQ = gql`
     }
   }
 `;
+export const ACCEPT_TRANSX_RFQ=gql`
+mutation AcceptTransxRFQ($input: AcceptTransxRFQInput!) {
+  acceptTransxRFQ(input: $input) {
+    success
+    message
+  }
+}
+`
 
 export const CREATE_CHAT = gql`
   mutation CreateChat($input: CreateChatInput!) {
