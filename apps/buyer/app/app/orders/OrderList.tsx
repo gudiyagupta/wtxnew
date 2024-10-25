@@ -181,7 +181,7 @@ const OrderList = () => {
                           >
                             <td>
                               {product?.poType == 'Seller'
-                                ? 'sub PO'
+                                ? 'Sub PO'
                                 : 'Main PO'}
                             </td>
                             <td>{product?.poType}</td>

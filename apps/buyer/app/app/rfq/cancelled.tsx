@@ -53,6 +53,7 @@ const CancelledRFQ = (props: any) => {
               subtitle2_value: `${item?.quantity} ${item?.unit}`,
               items: item?.openRFQ
                 ? [
+                  TabType !== 'TransX' &&
                     {
                       key: 'Sourcing Quantity: ',
                       value: `${item?.quantity} ${item?.unit}`,
@@ -150,6 +151,7 @@ const CancelledRFQ = (props: any) => {
               subtitle2_value: `${item?.quantity} ${item?.unit}`,
               items: item?.openRFQ
                 ? [
+                  TabType !== 'TransX' &&
                     {
                       key: 'Sourcing Quantity: ',
                       value: `${item?.quantity} ${item?.unit}`,

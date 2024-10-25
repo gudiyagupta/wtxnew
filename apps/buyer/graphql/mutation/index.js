@@ -52,6 +52,14 @@ mutation RaiseRFQPPD($input: CreatePPDRFQInput!) {
   }
 }
 `;
+export const RAISE_RFQ_TRANSX = gql`
+ mutation CreateTransxRFQ($input: CreateTransxRFQInput!) {
+  createTransxRFQ(input: $input) {
+    success
+    message
+  }
+}
+`;
 
 export const CANCEL_RFQ = gql`
   mutation CancelRFQ($input: CancelRFQInput!) {
@@ -140,6 +148,14 @@ export const ACCEPT_PPD_RFQ = gql`
     }
   }
 `;
+export const ACCEPT_TRANSX_RFQ=gql`
+mutation AcceptTransxRFQ($input: AcceptTransxRFQInput!) {
+  acceptTransxRFQ(input: $input) {
+    success
+    message
+  }
+}
+`
 
 export const CREATE_CHAT = gql`
   mutation CreateChat($input: CreateChatInput!) {

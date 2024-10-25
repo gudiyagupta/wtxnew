@@ -1,6 +1,7 @@
 'use client';
 import { useQuery } from '@apollo/client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
+import { useState } from 'react';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
 import toast from 'react-hot-toast';
@@ -52,7 +53,7 @@ const OngoingRFQ = (props: any) => {
               subtitle2_value: `${item?.quantity} ${item?.unit}`,
               items: item?.openRFQ
                 ? [
-                    {
+                  TabType !== 'TransX' &&  {
                       key: 'Sourcing Quantity: ',
                       value: `${item?.quantity} ${item?.unit}`,
                       index: 0,
@@ -136,7 +137,7 @@ const OngoingRFQ = (props: any) => {
                       : TabType === 'PPD'
                       ? (window.location.href = `/app/rfq/view-details/ppd/quotes/${item?.id}`)
                       : TabType === 'TransX'
-                      ? ''
+                      ? (window.location.href = `/app/rfq/view-details/transx/quotes/${item?.id}`)
                       : '';
                   },
                 },
@@ -182,7 +183,7 @@ const OngoingRFQ = (props: any) => {
               subtitle2_value: `${item?.quantity} ${item?.unit}`,
               items: item?.openRFQ
                 ? [
-                    {
+                  TabType !== 'TransX' &&    {
                       key: 'Sourcing Quantity: ',
                       value: `${item?.quantity} ${item?.unit}`,
                       index: 0,
@@ -269,7 +270,7 @@ const OngoingRFQ = (props: any) => {
                       : TabType === 'PPD'
                       ? (window.location.href = `/app/rfq/view-details/ppd/ongoing/${item?.id}`)
                       : TabType === 'TransX'
-                      ? ''
+                      ?  (window.location.href = `/app/rfq/view-details/transx/quotes/${item?.id}`)
                       : '';
                   },
                 },

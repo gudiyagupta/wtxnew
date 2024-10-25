@@ -240,7 +240,7 @@ const RfqTabData = (props: any) => {
                     ? (window.location.href = '/app/rfq/raise-open-rfq')
                     : TabType === 'PPD'
                     ? (window.location.href = '/app/rfq/raise-rfq-ppd')
-                    : '';
+                    : (window.location.href = '/app/rfq/raise-rfq-transx');
                 }
               }}
               className="btn-filled width-160px ms-1"
