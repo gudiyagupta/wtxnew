@@ -10,10 +10,10 @@ import toast from 'react-hot-toast';
 import parse from 'html-react-parser';
 
 import {
-  GET_RFQ_PPD_QUOTE_DETAIL,
   GET_LINK_TOKEN,
   FETCH_BANK_LIST,
   GET_RFQ_TRANSX_DETAIL,
+  GET_TRANSX_QUOTE_DETAIL,
 } from '../../../../../../../../graphql/queries';
 import dropdown from '../../../../../../../../assets/dropdown.png';
 import ConfirmationModal from '../../../../../../../../components/modal/confirmation-modal';
@@ -32,6 +32,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import ViewFullScreen from 'apps/buyer/components/view-full-screen';
 import { COUNTRIES_STATES_API } from 'apps/buyer/utils/constant';
+import SubOrderDetails from 'apps/buyer/components/suborderDetail/page';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -69,8 +70,17 @@ export default function Id({ params }: Props) {
       },
     },
   });
+  const { data: transxQuoteDetail } = useQuery(GET_TRANSX_QUOTE_DETAIL, {
+    variables: {
+      input: {
+        id: RfqId,
+      },
+    },
+  });
   const Rfq_Ppd_Quote_Detail = data?.getTransxRFQDetails?.data;
   const QuoteDetail = data?.getTransxRFQDetails?.data?.quote;
+  const TransXQuoteDetailData = transxQuoteDetail?.QuotationDetails?.data;
+  console.log('transxQuoteDetail', TransXQuoteDetailData);
 
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
     context: { clientName: 'plaid' }, // Set the endpoint context
@@ -213,13 +223,9 @@ export default function Id({ params }: Props) {
             amount: parseFloat(QuoteDetail?.overallPrice).toFixed(2).toString(),
             // Todo : Harcoded for now - Remove after confirmation with Vipin
             receipientEmail: 'vani@yopmail.com',
-            receipientId: QuoteDetail?.sellerId
-              ? QuoteDetail?.sellerId
-              : QuoteDetail?.ppdId,
-            receipientName: QuoteDetail?.sellerId
-              ? QuoteDetail?.sellerName
-              : QuoteDetail?.ppdName,
-            receipientType: QuoteDetail?.sellerId ? 'SELLER' : 'PPD',
+            receipientId: TransXQuoteDetailData?.TransxInfo?.id,
+            receipientName: TransXQuoteDetailData?.TransxInfo?.fullName,
+            receipientType: 'TRANSX',
           },
           userType: 'BUYER',
         },
@@ -255,9 +261,7 @@ export default function Id({ params }: Props) {
     try {
       const { data } = await acceptTransxRFQ({
         variables: {
-          quoteId: RfqId,
-          rfqId: QuoteId,
-          paymentId: paymentId,
+          input: { quoteId: RfqId, rfqId: QuoteId, paymentId: paymentId },
         },
       });
       if (data?.acceptTransxRFQ?.success) {
@@ -689,6 +693,29 @@ export default function Id({ params }: Props) {
                     </div>
                   )}
 
+                  <label
+                    htmlFor="textarea-input"
+                    className="form-big-label mt-5"
+                  >
+                    Sub Order Details
+                  </label>
+                  {TransXQuoteDetailData?.subOrdersData?.map(
+                    (item: any, index: number) => {
+                      return (
+                        <>
+                          <SubOrderDetails
+                            subOrderId={item?.id}
+                            productName={item?.item?.name}
+                            pickUpAddress={item?.pickupAddress}
+                            deliveryAddress={item?.deliveryAddress?.[0]}
+                            packagingDetails={item?.packageDimensions}
+                            estimatedDeliveryTime={item?.estimateTime}
+                            overallEstimatedPrice={item?.estimateTime}
+                          />
+                        </>
+                      );
+                    }
+                  )}
                   <label htmlFor="textarea-input" className="form-big-label">
                     Quote Details
                   </label>

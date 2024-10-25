@@ -6,6 +6,7 @@ import React, { useState, useEffect } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 import trash from '../../../../assets/trash.png';
+import * as yup from 'yup';
 import DatePicker from 'react-datepicker';
 import { useMutation, useQuery } from '@apollo/client';
 
@@ -111,6 +112,7 @@ const RaiseRFQ = () => {
     updatedPackages[index].numberOfBoxes = value;
     setPackages(updatedPackages);
   };
+
   const [initialValues, setInitialValues] = useState({
     expectedPrice: '',
     attachments: files,
@@ -151,6 +153,24 @@ const RaiseRFQ = () => {
       setEdit(true);
     }
   }, [Rfq_Ppd_Quote_Detail, Id]);
+  const rfqValidation = yup.object({
+    productName: yup
+      .string()
+      .trim()
+      .required('Product Name is a required field'),
+    quantity: yup.string().trim().required('Quantity is a required field'),
+    unit: yup.string().trim().required('Unit is a required field'),
+    expectedPrice: yup
+      .string()
+      .trim()
+      .required('Expected Price  is a required field'),
+    estimateTime: yup
+      .string()
+      .trim()
+      .required('Expected Time  is a required field'),
+    expiryDate: yup.string().trim().required('Expiry Date is a required field'),
+  });
+
   // Create Raise Rfq PPD api call
   const handleSubmit = async (values: any) => {
     setLoading(true);
@@ -267,6 +287,7 @@ const RaiseRFQ = () => {
         </div>
         <Formik
           initialValues={initialValues}
+          validationSchema={rfqValidation}
           enableReinitialize
           onSubmit={(values) => {
             console.log('values', values);
@@ -310,6 +331,11 @@ const RaiseRFQ = () => {
                           value={values.productName}
                           disabled={edit}
                         />
+                        {errors.productName &&
+                          touched.productName &&
+                          errors.productName && (
+                            <p className="text-danger">{errors?.productName}</p>
+                          )}
                       </div>
                       <div className="mb-3">
                         <label className="form-label-custom" htmlFor="name">
@@ -318,64 +344,80 @@ const RaiseRFQ = () => {
                           </span>
                           <span className="form-label-required">*</span>
                         </label>
-                        <div className="d-flex">
-                          <input
-                            id="quantity"
-                            className="form-control custom-input w-50 me-2"
-                            name="quantity"
-                            placeholder="Please Enter"
-                            type="number"
-                            value={values.quantity}
-                            min="1"
-                            max="9999999999"
-                            step="1"
-                            onChange={(e) => {
-                              const inputValue = e.target.value;
-                              // Check if the input is not negative
-                              if (
-                                inputValue === '' ||
-                                (parseInt(inputValue) >= 1 &&
-                                  parseInt(inputValue) <= 9999999999)
-                              ) {
-                                setFieldValue('quantity', inputValue);
-
-                                setInitialValues((prev: any) => ({
-                                  ...prev,
-                                  quantity: inputValue,
-                                }));
-                              }
-                            }}
-                            onKeyDown={(event) => {
-                              if (event.key == '.' || event.key === '-') {
-                                event.preventDefault();
-                              }
-                            }}
-                            disabled={edit}
-                          />
-                          <div className="custom-select-dropdown w-50">
-                            <select
-                              className="form-control"
-                              name="unit"
+                        <div className="row">
+                          <div className="col-6">
+                            <input
+                              id="quantity"
+                              className="form-control custom-input  me-2"
+                              name="quantity"
+                              placeholder="Please Enter"
+                              type="number"
+                              value={values.quantity}
+                              min="1"
+                              max="9999999999"
+                              step="1"
                               onChange={(e) => {
-                                setInitialValues((prev: any) => ({
-                                  ...prev,
-                                  unit: e.target.value,
-                                }));
+                                const inputValue = e.target.value;
+                                // Check if the input is not negative
+                                if (
+                                  inputValue === '' ||
+                                  (parseInt(inputValue) >= 1 &&
+                                    parseInt(inputValue) <= 9999999999)
+                                ) {
+                                  setFieldValue('quantity', inputValue);
+
+                                  setInitialValues((prev: any) => ({
+                                    ...prev,
+                                    quantity: inputValue,
+                                  }));
+                                }
                               }}
-                              value={values.unit}
+                              onKeyDown={(event) => {
+                                if (event.key == '.' || event.key === '-') {
+                                  event.preventDefault();
+                                }
+                              }}
                               disabled={edit}
-                            >
-                              <option value="tons">tons</option>
-                              <option value="kilograms">kilograms</option>
-                              <option value="meters">meters</option>
-                              <option value="units">units</option>
-                              <option value="litres">Litres</option>
-                            </select>
-                            <img
-                              src={dropdown.src}
-                              className="dropdown-icon"
-                              alt="dropdown"
                             />
+
+                            {errors.quantity &&
+                              touched.quantity &&
+                              errors.quantity && (
+                                <p className="text-danger">
+                                  {errors?.quantity}
+                                </p>
+                              )}
+                          </div>
+                          <div className="col-6">
+                            <div className="custom-select-dropdown ">
+                              <select
+                                className="form-control"
+                                name="unit"
+                                onChange={(e) => {
+                                  setInitialValues((prev: any) => ({
+                                    ...prev,
+                                    unit: e.target.value,
+                                  }));
+                                }}
+                                value={values.unit}
+                                disabled={edit}
+                              >
+                                <option value="tons">tons</option>
+                                <option value="kilograms">kilograms</option>
+                                <option value="meters">meters</option>
+                                <option value="units">units</option>
+                                <option value="litres">Litres</option>
+                              </select>
+                              <img
+                                src={dropdown.src}
+                                className="dropdown-icon"
+                                style={{ top: '36%' }}
+                                alt="dropdown"
+                              />
+                              {errors.unit && touched.unit && errors.unit && (
+                                <p className="text-danger">{errors?.unit}</p>
+                              )}
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -777,7 +819,7 @@ const RaiseRFQ = () => {
                           <span className="form-label-custom">
                             Expected Price ($)
                           </span>
-                          {/* <span className="form-label-required">*</span> */}
+                          <span className="form-label-required">*</span>
                         </label>
                         <input
                           type="number"
@@ -815,14 +857,21 @@ const RaiseRFQ = () => {
                               }));
                             }
                           }}
-                          required
                         />
+                        {errors.expectedPrice &&
+                          touched.expectedPrice &&
+                          errors.expectedPrice && (
+                            <p className="text-danger">
+                              {errors?.expectedPrice}
+                            </p>
+                          )}
                       </div>
                       <div className="mb-3">
                         <label className="form-label-custom" htmlFor="name">
                           <span className="form-label-custom">
                             Expected Delivery Time (Days)
                           </span>
+                          <span className="form-label-required">*</span>
                         </label>
                         <input
                           type="number"
@@ -849,20 +898,26 @@ const RaiseRFQ = () => {
                             }
                           }}
                           onWheel={(e) => e.currentTarget.blur()}
-                          required
                         />
+                        {errors.estimateTime &&
+                          touched.estimateTime &&
+                          errors.estimateTime && (
+                            <p className="text-danger">
+                              {errors?.estimateTime}
+                            </p>
+                          )}
                       </div>
                       <div className="mb-3 add-vehicle">
                         <label className="form-label" htmlFor="email">
                           <span className="form-label-custom">
                             RFQ Expiry Date
                           </span>
+                          <span className="form-label-required">*</span>
                         </label>
                         <div className="w-100">
                           <label className="w-100">
                             <DatePicker
                               showIcon
-                              required
                               showTimeSelect
                               timeIntervals={15}
                               disabled={edit}
@@ -889,6 +944,13 @@ const RaiseRFQ = () => {
                                 setFieldValue('expiryDate', date); // Update Formik's state with selected date
                               }}
                             />
+                            {errors.expiryDate &&
+                              touched.expiryDate &&
+                              errors.expiryDate && (
+                                <p className="text-danger">
+                                  {errors?.expiryDate}
+                                </p>
+                              )}
                           </label>
                         </div>
                       </div>
