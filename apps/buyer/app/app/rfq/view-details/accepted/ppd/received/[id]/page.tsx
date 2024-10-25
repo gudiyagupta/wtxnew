@@ -27,6 +27,7 @@ export default function Id({ params }: Props) {
   const [orderFIlter, SetOrderFilter] = useState<any>({
     asc: false,
     orderStatus: 'OPEN',
+    poType: 'Seller',
   });
   const poId: any = params.id;
   const { loading, data } = useQuery(ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL, {
@@ -85,7 +86,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          # {Accepted_Ppd_Po_Detail?.ppdPo?.poId}
+                          # {Accepted_Ppd_Po_Detail?.id}
                         </p>
                       </div>
                     </div>

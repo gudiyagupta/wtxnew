@@ -1259,6 +1259,7 @@ export const BUYER_GET_RFQ_LIST = gql`
   query Items($input: SearchRFQInput!) {
     searchRFQ(input: $input) {
       items {
+          poId
         updateType
         unit
         status
@@ -1594,6 +1595,115 @@ export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
   query GetPoById($poId: String!) {
     getPoById(poId: $poId) {
       data {
+      transxNotes
+      transx {
+        id
+        fullName
+        address {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
+        phone
+        email
+      }
+      additionalDetails {
+        paymentId
+        packageDimensions {
+          unit
+          boxCount
+          length
+          width
+          weight
+          measurementUnit
+          height
+        }
+        sellerNotes
+        currentLocationStatus
+        buyerId
+        pickupDate
+        poType
+        changeLog {
+          orderStatus
+          message
+          userId
+          timestamp
+        }
+        subTotal
+        sellerId
+        notes
+        id
+        integrityTracker
+        rfqType
+        orderStatus
+        total
+        createdAt
+        item {
+          extraImage {
+            name
+            id
+            type
+            url
+          }
+          image
+          unit
+          quantity
+          price
+          name
+          id
+          farmId
+          HSNCode
+        }
+        updatedAt
+        taxTotal
+        deliveryAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
+        paymentMethod
+        pickupAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
+        estimatePrice
+        estimateTime
+      }
+      deliveryData {
+        PackageDimensions {
+          unit
+          boxCount
+          length
+          width
+          weight
+          measurementUnit
+          height
+        }
+        deliveryAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
+      }
+      ppdNotes
+      notes
         id
         poType
          ppdAttachments {
@@ -1851,6 +1961,102 @@ query GetTransxRFQDetails($input: GetPPDRFQDetailsInput!) {
           seller
           orderStatus
         }
+      }
+    }
+  }
+}
+`
+export const GET_TRANSX_QUOTE_DETAIL=gql`
+query QuotationDetails($input: GetOuotedetailsByIdInput!) {
+  QuotationDetails(input: $input) {
+    success
+    message
+    data {
+     TransxInfo {
+        id
+        fullName
+        address {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
+        phone
+        email
+      }
+      subOrdersData {
+        paymentId
+        packageDimensions {
+          unit
+          boxCount
+          length
+          width
+          weight
+          measurementUnit
+          height
+        }
+        sellerNotes
+        currentLocationStatus
+        buyerId
+        pickupDate
+        poType
+        changeLog {
+          orderStatus
+          message
+          userId
+          timestamp
+        }
+        subTotal
+        sellerId
+        notes
+        id
+        integrityTracker
+        rfqType
+        orderStatus
+        total
+        createdAt
+        item {
+          extraImage {
+            name
+            id
+            type
+            url
+          }
+          image
+          unit
+          quantity
+          price
+          name
+          id
+          farmId
+          HSNCode
+        }
+        updatedAt
+        taxTotal
+        deliveryAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
+        paymentMethod
+        pickupAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
+        estimatePrice
+        estimateTime
       }
     }
   }

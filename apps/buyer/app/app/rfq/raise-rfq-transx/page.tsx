@@ -378,7 +378,7 @@ const RaiseRFQ = () => {
     exceptedAmount: yup
       .string()
       .trim()
-      .required('Expected Proice  is a required field'),
+      .required('Expected Price  is a required field'),
     estimateTime: yup
       .string()
       .trim()

@@ -48,18 +48,22 @@ const AcceptedActionNeeded = (props: any) => {
                   ? `# ${item?.sellerPoId}`
                   : TabType === 'PPD'
                   ? `# ${item?.ppdPoId}`
+                  : TabType === 'TransX'
+                  ? `# ${item?.poId}`
                   : '',
               subtitle1:
                 TabType === 'Seller'
                   ? item?.quote?.productName
                   : TabType === 'PPD'
                   ? item?.productName
+                  : TabType === 'TransX'
+                  ? `# ${item?.productName}`
                   : '',
               subtitle2: 'Quantity Ordered: ',
               subtitle2_value: `${item?.quantity} ${item?.unit}`,
               items: item?.openRFQ
                 ? [
-                    {
+                    TabType !== 'TransX' && {
                       key: 'Sourcing Quantity: ',
                       value: `${item?.quantity} ${item?.unit}`,
                       index: 0,
@@ -188,7 +192,7 @@ const AcceptedActionNeeded = (props: any) => {
                       : TabType === 'PPD'
                       ? (window.location.href = `/app/rfq/view-details/accepted/ppd/received/${item?.ppdPoId}`)
                       : TabType === 'TransX'
-                      ? ''
+                      ? (window.location.href = `/app/rfq/view-details/accepted/transx/${item?.poId}`)
                       : '';
                   },
                 },
@@ -237,10 +241,15 @@ const AcceptedActionNeeded = (props: any) => {
                 ? product?.quote?.productName.toLowerCase().includes(searchTerm)
                 : TabType === 'PPD'
                 ? product?.productName.toLowerCase().includes(searchTerm)
+                : TabType === 'TransX'
+                ? product?.productName.toLowerCase().includes(searchTerm)
                 : '';
-            const matchesRFQID = product.sellerPoId
-              ?.toLowerCase()
-              .includes(searchTerm);
+            const matchesRFQID =
+              TabType === 'Seller'
+                ? product.sellerPoId?.toLowerCase().includes(searchTerm)
+                : TabType === 'TransX'
+                ? product.poId?.toLowerCase().includes(searchTerm)
+                : '';
             const matchesPPDID = product.ppdPoId
               ?.toLowerCase()
               .includes(searchTerm);
@@ -253,19 +262,23 @@ const AcceptedActionNeeded = (props: any) => {
                 TabType === 'Seller'
                   ? `# ${item?.sellerPoId}`
                   : TabType === 'PPD'
-                  ? `# ${item?.id}`
+                  ? `# ${item?.ppdPoId}`
+                  : TabType === 'TransX'
+                  ? `# ${item?.poId}`
                   : '',
               subtitle1:
                 TabType === 'Seller'
                   ? item?.quote?.productName
                   : TabType === 'PPD'
                   ? item?.productName
+                  : TabType === 'TransX'
+                  ? `# ${item?.productName}`
                   : '',
               subtitle2: 'Quantity Ordered: ',
               subtitle2_value: `${item?.quantity} ${item?.unit}`,
               items: item?.openRFQ
                 ? [
-                    {
+                    TabType !== 'TransX' && {
                       key: 'Sourcing Quantity: ',
                       value: `${item?.quantity} ${item?.unit}`,
                       index: 0,
@@ -364,7 +377,7 @@ const AcceptedActionNeeded = (props: any) => {
                       : TabType === 'PPD'
                       ? (window.location.href = `/app/rfq/view-details/accepted/ppd/received/${item?.sellerPoId}`)
                       : TabType === 'TransX'
-                      ? ''
+                      ? (window.location.href = `/app/rfq/view-details/accepted/transx/${item?.poId}`)
                       : '';
                   },
                 },
