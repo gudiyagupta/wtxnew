@@ -13,7 +13,7 @@ function Header() {
   const checkLoginStatus = () => {
     if (typeof window !== 'undefined') {
       const token = window.localStorage.getItem('accessToken');
-      console.log('Token from localStorage:', token); // Debugging log
+   
       setLoggedIn(token);
     }
   };

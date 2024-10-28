@@ -1566,6 +1566,7 @@ export const GET_ONGOING_OPEN_RFQ_QUOTE = gql`
       message
       items {
         id
+        transxName
         sellerName
         productId
         productImage
@@ -1596,9 +1597,15 @@ export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
     getPoById(poId: $poId) {
       data {
       transxNotes
+       transxPo {
+        rfqId
+        quoteId
+        ppdPOId
+        transxOrderId
+      }
       transx {
         id
-        fullName
+        businessName
         address {
           addressLine1
           country
