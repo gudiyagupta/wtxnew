@@ -152,14 +152,21 @@ export default function Id({ params }: Props) {
   };
   useEffect(() => {
     if (Rfq_Ppd_Quote_Detail?.productName) {
-      const selectedState =
-        Rfq_Ppd_Quote_Detail?.deliveryData[0]?.deliveryAddress?.state;
-      const selectedCountry =
-        Rfq_Ppd_Quote_Detail?.deliveryData[0]?.deliveryAddress?.country;
-
-      if (selectedState && selectedCountry) {
-        getCities(selectedState, selectedCountry); // Fetch cities after state & country are set
-      }
+      Rfq_Ppd_Quote_Detail?.deliveryData?.forEach((item: any) => {
+        if (item?.deliveryAddress?.country) {
+          const selectedCountryData: any = countries?.find(
+            (country) => country.name === item?.deliveryAddress?.country
+          );
+          setSelectedStates(
+            selectedCountryData ? selectedCountryData.states : []
+          );
+          getCities(
+            item?.deliveryAddress?.state,
+            item?.deliveryAddress?.country
+          );
+        }
+      });
+      
     }
   }, [Rfq_Ppd_Quote_Detail]);
   useEffect(() => {

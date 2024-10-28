@@ -61,12 +61,16 @@ const OrderList = () => {
             const matchesName = product.item?.name
               .toLowerCase()
               .includes(searchTerm);
-            const matchesSellerName = product.seller?.businessName
-              .toLowerCase()
-              .includes(searchTerm);
-            const matchesPOID = product.sellerPo?.poId
-              ?.toLowerCase()
-              .includes(searchTerm);
+            const matchesSellerName =
+              product?.poType === 'Seller'
+                ? product?.seller?.businessName
+                    .toLowerCase()
+                    .includes(searchTerm)
+                : product?.poType === 'Ppd'
+                ? product?.ppd?.businessName.toLowerCase().includes(searchTerm)
+                : '';
+
+            const matchesPOID = product.id?.toLowerCase().includes(searchTerm);
             return matchesName || matchesSellerName || matchesPOID;
           });
 
@@ -206,7 +210,6 @@ const OrderList = () => {
                             <td
                               className="link_button view-link"
                               onClick={() => {
-
                                 window.location.href = `/app/orders/${product?.id}?PoType=${product?.poType}`;
                                 // GTI
                                 // routerr.push(`/app/orders/${product?.id}`);

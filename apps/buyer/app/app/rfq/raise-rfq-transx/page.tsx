@@ -133,7 +133,6 @@ const RaiseRFQ = () => {
       try {
         const response = await fetch(COUNTRIES_STATES_API);
         const data = await response.json();
-        console.log('data.data', data.data);
         setCountries(data.data);
       } catch (error) {
         console.error('Error fetching countries:', error);
@@ -195,7 +194,7 @@ const RaiseRFQ = () => {
 
   const handleCountryChange = (index: number, value: string | null) => {
     const updatedData = [...deliveryData];
-    const selectedCountryData = countries.find(
+    const selectedCountryData = countries?.find(
       (country) => country.name === value
     );
 
@@ -352,14 +351,20 @@ const RaiseRFQ = () => {
         })
       );
       setDeliveryData(formattedData);
-      const selectedState =
-        TransX_rfq_detail?.deliveryData[0]?.deliveryAddress?.state;
-      const selectedCountry =
-        TransX_rfq_detail?.deliveryData[0]?.deliveryAddress?.country;
-
-      if (selectedState && selectedCountry) {
-        getCities(selectedState, selectedCountry); // Fetch cities after state & country are set
-      }
+      TransX_rfq_detail?.deliveryData?.forEach((item: any) => {
+        if (item?.deliveryAddress?.country) {
+          const selectedCountryData: any = countries?.find(
+            (country) => country.name === item?.deliveryAddress?.country
+          );
+          setSelectedStates(
+            selectedCountryData ? selectedCountryData.states : []
+          );
+          getCities(
+            item?.deliveryAddress?.state,
+            item?.deliveryAddress?.country
+          );
+        }
+      });
 
       setNotes(TransX_rfq_detail?.additionalNotes);
       setEdit(true);
@@ -410,7 +415,6 @@ const RaiseRFQ = () => {
       deliveryData: deliveryData,
       integrityTracker: values?.integrityTracker === 'Yes' ? true : false,
     };
-    console.log('body', body);
     try {
       const { data } = await createTransxRFQ({
         variables: {
@@ -478,7 +482,6 @@ const RaiseRFQ = () => {
       }
     }
   };
-  console.log('country', countries);
   console.log('state', selectedStates);
   console.log('selectedCities', selectedCities);
   return (

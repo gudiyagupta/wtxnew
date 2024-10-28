@@ -95,14 +95,21 @@ export default function Id({ params }: Props) {
   const Accepted_Ppd_Po_Detail = data?.getPoById?.data;
   useEffect(() => {
     if (Accepted_Ppd_Po_Detail) {
-      const selectedState =
-      Accepted_Ppd_Po_Detail?.deliveryData[0]?.deliveryAddress?.state;
-      const selectedCountry =
-      Accepted_Ppd_Po_Detail?.deliveryData[0]?.deliveryAddress?.country;
-
-      if (selectedState && selectedCountry) {
-        getCities(selectedState, selectedCountry); // Fetch cities after state & country are set
-      }
+      Accepted_Ppd_Po_Detail?.deliveryData?.forEach((item: any) => {
+        if (item?.deliveryAddress?.country) {
+          const selectedCountryData: any = countries?.find(
+            (country) => country.name === item?.deliveryAddress?.country
+          );
+          setSelectedStates(
+            selectedCountryData ? selectedCountryData.states : []
+          );
+          getCities(
+            item?.deliveryAddress?.state,
+            item?.deliveryAddress?.country
+          );
+        }
+      });
+     
     }
   }, [Accepted_Ppd_Po_Detail]);
   return (
@@ -171,7 +178,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          # {Accepted_Ppd_Po_Detail?.ppdPo?.rfqId}
+                          # {Accepted_Ppd_Po_Detail?.transxPo?.rfqId}
                         </p>
                       </div>
                     </div>
@@ -183,7 +190,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          # {Accepted_Ppd_Po_Detail?.ppdPo?.quoteId}
+                          # {Accepted_Ppd_Po_Detail?.transxPo?.quoteId}
                         </p>
                       </div>
                     </div>
@@ -195,7 +202,7 @@ export default function Id({ params }: Props) {
                   <h2 className="table-title1 p-0">To</h2>
                   <p className="tit-7 m-0">
                     {' '}
-                    {Accepted_Ppd_Po_Detail?.transx?.fullName || 'N/A'}
+                    {Accepted_Ppd_Po_Detail?.transx?.businessName || 'N/A'}
                   </p>
                   {` ${
                     Accepted_Ppd_Po_Detail?.transx?.address?.addressLine1 ?? ''
@@ -285,7 +292,7 @@ export default function Id({ params }: Props) {
               </div>
             </div>
           </div>
-          <div className="container max-width-none mt-7">
+          {/* <div className="container max-width-none mt-7">
             <div className="row">
               <div className="col-4 p-0 m-0">
                 <div className="">
@@ -302,7 +309,7 @@ export default function Id({ params }: Props) {
                 </div>
               </div>
             </div>
-          </div>
+          </div> */}
           {Accepted_Ppd_Po_Detail?.additionalRequiredProduct?.length > 0 && (
             <h4 className="mt-4">Raw Material Required</h4>
           )}
