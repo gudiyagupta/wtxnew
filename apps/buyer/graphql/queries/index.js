@@ -1690,7 +1690,7 @@ export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
         estimateTime
       }
       deliveryData {
-        PackageDimensions {
+        PackageDimesions {
           unit
           boxCount
           length
