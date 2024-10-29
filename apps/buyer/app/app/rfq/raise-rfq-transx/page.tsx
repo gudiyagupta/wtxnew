@@ -212,12 +212,12 @@ const RaiseRFQ = () => {
     updatedData[index].deliveryAddress.city = null; // Reset city when state changes
     setDeliveryData(updatedData);
 
-    if (value && updatedData[index].deliveryAddress.country) {
+    if (value && updatedData[index]?.deliveryAddress?.country) {
       getCities(value, updatedData[index].deliveryAddress.country); // Fetch cities based on selected state
     }
   };
 
-  const getCities = async (state: string, country: string) => {
+  const getCities = async (state: string, country: any) => {
     const raw = {
       country: country,
       state: state,
