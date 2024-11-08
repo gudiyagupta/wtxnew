@@ -65,3 +65,5 @@ amplifytools.xcconfig
 #amplify-do-not-edit-end
 
 .env
+.env.development
+.env.staging
