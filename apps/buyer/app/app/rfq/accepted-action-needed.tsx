@@ -166,7 +166,7 @@ const AcceptedActionNeeded = (props: any) => {
                         toast.error('No Seller Exist!');
                       }
                     } else if (TabType === 'PPD') {
-                      if (item?.quote?.ppdID) {
+                      if (item?.quote?.ppdId) {
                         localStorage.setItem(
                           'mDetails',
                           JSON.stringify({
@@ -179,6 +179,20 @@ const AcceptedActionNeeded = (props: any) => {
                         // router.push('/app/message');
                       } else {
                         toast.error('No PPD Exist!');
+                      }
+                    }else if (TabType === 'TransX') {
+                      if (item?.quote?.transxId) {
+                        localStorage.setItem(
+                          'mDetails',
+                          JSON.stringify({
+                            transxId: item?.quote?.transxId,
+                            name: item?.quote?.transxName,
+                            image: item?.quote?.transxImage?.image,
+                          })
+                        );
+                        window.location.href = '/app/message';
+                      } else {
+                        toast.error('No TransX ID Exist!');
                       }
                     }
                   },

@@ -72,7 +72,6 @@ const Message = () => {
     mentionedPo: false,
     mentionedRfq: false,
   });
-  console.log('mainChatList', mainChatList);
   // Mutations / Queries and Subscriptions
   const [createMessage] = useMutation(CREATE_MESSAGE);
   const [createChat] = useMutation(CREATE_CHAT);
@@ -114,7 +113,6 @@ const Message = () => {
     return () => clearInterval(interval);
   }, [refetch]);
 
-  console.log('selectedUser', selectedUser);
   const { data: poData, loading: poLoader } = useQuery(MENTION_PO, {
     variables: {
       chatId: selectedUser?.id,
@@ -186,7 +184,6 @@ const Message = () => {
   // Updating chatlist with new chats
   useEffect(() => {
     const cList: any = data?.searchChats?.items || null;
-
     if (cList) {
       const mDetails = window.localStorage.getItem('mDetails');
       // If trying to chat with new user for the first time
@@ -198,14 +195,17 @@ const Message = () => {
         const newUser = cList.find((item: any) =>
           parsedDetails?.sellerId
             ? item.sellerId === parsedDetails?.sellerId
-            : item.ppdId === parsedDetails?.ppdId
+            : item.ppdId
+            ? item.ppdId === parsedDetails?.ppdId
+            : item.transxId === parsedDetails?.transxId
         );
         {
           /* Need Atttention */
         }
         if (
           (parsedDetails?.sellerId && !newUser?.sellerId) ||
-          (parsedDetails?.ppdId && !newUser?.ppdId)
+          (parsedDetails?.ppdId && !newUser?.ppdId) ||
+          (parsedDetails?.transxId && !newUser?.transxId)
         ) {
           {
             /* Need Atttention */
@@ -214,6 +214,7 @@ const Message = () => {
             id: '',
             sellerId: parsedDetails?.sellerId ? parsedDetails?.sellerId : null, // Need attention
             ppdId: parsedDetails?.ppdId ? parsedDetails?.ppdId : null, // Need attentio
+            transxId: parsedDetails?.transxId ? parsedDetails?.transxId : null, // Need attentio
             updatedAt: '',
             chatMessageId: '',
             receiverUser: {
@@ -230,6 +231,7 @@ const Message = () => {
               buyer: 0,
               seller: 0,
               ppd: 0,
+              transx: 0
             },
           };
           setChatList([newUserFormattedData, ...cList]);
@@ -350,6 +352,7 @@ const Message = () => {
           chatId: selectedUser?.id,
           muteSeller: selectedUser?.sellerId ? mute : false,
           mutePpd: selectedUser?.ppdId ? mute : false,
+          muteTransx: selectedUser?.transxId ? mute : false,
         },
       });
       if (!data?.muteChat?.success) {
@@ -407,6 +410,7 @@ const Message = () => {
             // Need attention
             ...(selectedUser?.ppdId && { ppdId: selectedUser?.ppdId }),
             ...(selectedUser?.sellerId && { sellerId: selectedUser?.sellerId }),
+            ...(selectedUser?.transxId && { transxId: selectedUser?.transxId }),
           },
         },
       });
@@ -599,11 +603,11 @@ const Message = () => {
           `/app/rfq/view-details/ongoing/quote/${item?.id}/${QuoteIdData?.[0]?.quoteId}`
         );
       else {
-        window.location.href=`/app/rfq/view-details/ongoing/open/${item?.id}`
+        window.location.href = `/app/rfq/view-details/ongoing/open/${item?.id}`;
         // router.push(`/app/rfq/view-details/ongoing/open/${item?.id}`);
       }
     } else {
-      window.location.href=`/app/rfq/view-details/accepted/ppd/raised/${item?.id}`
+      window.location.href = `/app/rfq/view-details/accepted/ppd/raised/${item?.id}`;
       // router.push(`/app/rfq/view-details/accepted/ppd/raised/${item?.id}`);
     }
   };
@@ -640,12 +644,17 @@ const Message = () => {
                           />
                         </form>
                         <ul className="custom-list-group">
-                        {[...mainChatList] // Spread operator to create a shallow copy
-    .sort((a: any, b: any) => {
-      const dateA = new Date(a.lastMessage?.createdAt || 0).getTime();
-      const dateB = new Date(b.lastMessage?.createdAt || 0).getTime();
-      return dateB - dateA; // Sort in descending order
-    }).map((user: any, index: number) => (
+                          {[...mainChatList] // Spread operator to create a shallow copy
+                            .sort((a: any, b: any) => {
+                              const dateA = new Date(
+                                a.lastMessage?.createdAt || 0
+                              ).getTime();
+                              const dateB = new Date(
+                                b.lastMessage?.createdAt || 0
+                              ).getTime();
+                              return dateB - dateA; // Sort in descending order
+                            })
+                            .map((user: any, index: number) => (
                               <li
                                 key={user.id}
                                 className={`list-group-item d-flex align-items-center ${
@@ -698,12 +707,18 @@ const Message = () => {
                                 <div className="d-flex flex-column justify-space-between align-items-end">
                                   <small className="align-self-baseline">
                                     {user?.lastMessage?.createdAt
-                                    ? formatDate(user?.lastMessage?.createdAt, "hh:mm A")
+                                      ? formatDate(
+                                          user?.lastMessage?.createdAt,
+                                          'hh:mm A'
+                                        )
                                       : ''}
                                   </small>
                                   {/* Need Atttention */}
                                   {(user?.ppdId && !user?.muted?.ppd) ||
-                                    (user?.sellerId && !user?.muted?.seller && (
+                                    (user?.sellerId && !user?.muted?.seller)||
+                                    (user?.transxId && !user?.muted?.transx)
+                                    
+                                    && (
                                       <small
                                         className={`message-count ${
                                           // Need attention - unreadCount.[userType]
@@ -715,7 +730,7 @@ const Message = () => {
                                         {/* Need attention - unreadCount.[userType] */}
                                         {user?.unreadCount?.buyer}
                                       </small>
-                                    ))}
+                                    )}
                                 </div>
                               </li>
                             ))}
@@ -856,7 +871,9 @@ const Message = () => {
                                           muteUnMuteChatHandler(
                                             selectedUser?.ppdId
                                               ? !selectedUser?.muted?.ppd
-                                              : !selectedUser?.muted?.seller
+                                              : selectedUser?.sellerId
+                                              ? !selectedUser?.muted?.seller
+                                              : !selectedUser?.muted?.transx
                                           );
                                         }}
                                       >
@@ -865,7 +882,9 @@ const Message = () => {
                                           {(selectedUser?.ppdId &&
                                             selectedUser?.muted?.ppd) ||
                                           (selectedUser?.sellerId &&
-                                            selectedUser?.muted?.seller)
+                                            selectedUser?.muted?.seller) ||
+                                          (selectedUser?.transxId &&
+                                            selectedUser?.muted?.transx)
                                             ? 'Unmute User'
                                             : 'Mute User'}
                                         </p>
@@ -1291,12 +1310,12 @@ const Message = () => {
                                                               item?.type ===
                                                               'Seller'
                                                             ) {
-                                                              window.location.href= `/app/rfq/view-details/accepted/seller/${item?.id}`
+                                                              window.location.href = `/app/rfq/view-details/accepted/seller/${item?.id}`;
                                                               // router.push(
                                                               //   `/app/rfq/view-details/accepted/seller/${item?.id}`
                                                               // );
                                                             } else {
-                                                              window.location.href=    `/app/rfq/view-details/accepted/ppd/received/${item?.id}`
+                                                              window.location.href = `/app/rfq/view-details/accepted/ppd/received/${item?.id}`;
                                                               // router.push(
                                                               //   `/app/rfq/view-details/accepted/ppd/received/${item?.id}`
                                                               // );
@@ -1349,12 +1368,12 @@ const Message = () => {
                                                               item?.type ===
                                                               'Seller'
                                                             ) {
-                                                              window.location.href=  `/app/rfq/view-details/accepted/seller/${item?.id}`
+                                                              window.location.href = `/app/rfq/view-details/accepted/seller/${item?.id}`;
                                                               // router.push(
                                                               //   `/app/rfq/view-details/accepted/seller/${item?.id}`
                                                               // );
                                                             } else {
-                                                              window.location.href=   `/app/rfq/view-details/accepted/ppd/received/${item?.id}`
+                                                              window.location.href = `/app/rfq/view-details/accepted/ppd/received/${item?.id}`;
                                                               // router.push(
                                                               //   `/app/rfq/view-details/accepted/ppd/received/${item?.id}`
                                                               // );
