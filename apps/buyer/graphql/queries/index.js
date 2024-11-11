@@ -1920,6 +1920,7 @@ export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
       }
     }
   }
+}
 `;
 export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
   query GetPPDRFQDetails($input: GetPPDRFQDetailsInput!) {
