@@ -1033,99 +1033,35 @@ export const GET_ORDERS = gql`
 
 export const GET_ORDER_DETAILS = gql`
   query Data($getOrderId: String!) {
-    getOrder(id: $getOrderId) {
-      data {
+  getOrder(id: $getOrderId) {
+    data {
+      id
+      createdAt
+      notes
+      currency
+      total
+      subTotal
+      taxTotal
+      deliveryTotal
+      item {
         id
-        pickupDate
-        createdAt
-        notes
-        currency
-        total
-        subTotal
-        taxTotal
-        deliveryTotal
-        integrityTracker
-        trackerData {
-          pallets
-          boxesPerPallet
-          trackerPerPallet
-          trackerRequired
-          trackerCost
-          isPayed
-          trackerOrderStatus
-          trackingLink
-        }
-        changeLog {
-          userId
-          message
-          timestamp
-          orderStatus
-        }
-        item {
-          id
+        name
+        HSNCode
+        image
+        extraImage {
+          url
           name
-          HSNCode
-          image
-          price
-          unit
-          quantity
-          extraImage {
-            url
-            name
-            type
-          }
+          type
         }
-        buyer {
-          fullName
-          email
-          phone
-          address {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
-        }
-        seller {
-          businessName
-          email
-          phone
-          address {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
-        }
-        ppd {
-          businessName
-          email
-          phone
-          address {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
-        }
-        transportedBy
-        orderStatus
-        pickupAddress {
+        price
+        unit
+        quantity
+      }
+      buyer {
+        fullName
+        email
+        phone
+        address {
           usda
           addressLine1
           addressLine2
@@ -1135,10 +1071,13 @@ export const GET_ORDER_DETAILS = gql`
           zipCode
           longitude
           latitude
-          phone
-          pickupDate
         }
-        deliveryAddress {
+      }
+      seller {
+        businessName
+        email
+        phone
+        address {
           usda
           addressLine1
           addressLine2
@@ -1148,19 +1087,146 @@ export const GET_ORDER_DETAILS = gql`
           zipCode
           longitude
           latitude
-          phone
         }
-        sellerPo {
-          rfqId
-          quoteId
-          date
-          poId
+      }
+      transx {
+        businessName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
         }
-        shipmentDetails {
-          carrierCode
-          carrierId
-          paymentId
-          shipmentId
+      }
+      ppd {
+        businessName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+      }
+      transportedBy
+      orderStatus
+      pickupAddress {
+        pickupDate
+        addressLine1
+        addressLine2
+        city
+        country
+        latitude
+        longitude
+        postalCode
+        state
+        phone
+        pincode
+        assignedDriverId
+        assignedDriverName
+        assignedVehicleNumber
+        assignedVehicleType
+        assignedVehicleId
+        assignedHubId
+        assignedSubHubId
+        assignedHubName
+        assignedSubHubName
+      }
+      deliveryAddress {
+        pickupDate
+        addressLine1
+        addressLine2
+        city
+        country
+        latitude
+        longitude
+        postalCode
+        state
+        phone
+        pincode
+        assignedDriverId
+        assignedDriverName
+        assignedVehicleNumber
+        assignedVehicleType
+        assignedVehicleId
+        assignedHubId
+        assignedSubHubId
+        assignedHubName
+        assignedSubHubName
+      }
+      sellerPo {
+        rfqId
+        quoteId
+        date
+        poId
+      }
+      ppdPo {
+        rfqId
+        quoteId
+        date
+        poId
+      }
+      transxPo {
+        rfqId
+        quoteId
+        date
+        poId
+      }
+      currentLocationStatus
+      nftCardId
+      nftDetails {
+        nftHolder
+        tokenId
+        nftHash
+      }
+      integrityTracker
+      pickupDate
+      shipmentDetails {
+        carrierCode
+        carrierId
+        rateId
+        paymentId
+        shipmentId
+        trackingNumber
+        trackingLink
+        chargeEvent
+        displayScheme
+        insuranceCost {
+          amount
+          currency
+        }
+        shipmentCost {
+          amount
+          currency
+        }
+        isInternational
+        isReturnLabel
+        labelDownload {
+          href
+          pdf
+          png
+          zpl
+        }
+        labelFormat
+        labelId
+        labelLayout
+        packages {
+          packageCode
+          packageId
+          sequence
           trackingNumber
           trackingLink
           chargeEvent
@@ -1196,65 +1262,69 @@ export const GET_ORDER_DETAILS = gql`
           }
           paymentStatus
         }
-        isReviewAdded
-        ppdPo {
-          rfqId
-          quoteId
-          date
-          poId
+        paymentStatus
+      }
+      isReviewAdded
+      reviewAt
+      farmData {
+        farmNumber
+        farmName
+        location {
+          latitude
+          longitude
+          zipCode
+          state
+          country
+          city
+          addressLine2
+          addressLine1
         }
-        currentLocationStatus
-        nftCardId
-        nftDetails {
-          nftHolder
-        }
-        packageDimensions {
-          boxCount
-          height
-          length
-          weight
-          width
-          measurementUnit
-          unit
-        }
-        farmData {
-          farmNumber
-          farmName
-          location {
-            latitude
-            longitude
-            zipCode
-            state
-            country
-            city
-            addressLine2
-            addressLine1
-          }
-        }
-        productData {
-          productName
-          attributes {
-            brand
-            cultivationType
-            expiryDate
-            manufacturerDate
-            packing
-            placeOfOrigin
-            productType
-            shelfLife
-            sku
-            storageTypeId
-            variety
-            hsnCode
-            value
-            customAttributes
-          }
-        }
-        categoryName
-        subcategoryName
+      }
+      productData {
+        productName
+      }
+      trackerData {
+        pallets
+        boxesPerPallet
+        trackerPerPallet
+        trackerRequired
+        trackerCost
+        isPayed
+        trackerOrderStatus
+        trackingLink
+      }
+      transxOrderId
+      transXOrderType
+      transxNotes
+      subOrders {
+        id
+        transxId
+        poType
+        transxOrderId
+        transXOrderType
+        hubName
+        modeOfTransport
+        createdAt
+        orderStatus
+        total
+      }
+      categoryName
+      subcategoryName
+      additionalRequiredProduct {
+        productId
+        name
+        HSNCode
+        image
+        price
+        unit
+        quantity
+        sellerPoId
+        seller
+        orderStatus
       }
     }
   }
+}
 `;
 
 // aman
@@ -1607,25 +1677,23 @@ export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
   query GetPoById($poId: String!) {
     getPoById(poId: $poId) {
       data {
-        transxNotes
-        transxPo {
-          rfqId
-          quoteId
-          ppdPOId
-          transxOrderId
-        }
-        transx {
-          id
-          businessName
-          address {
-            addressLine1
-            country
-            zipCode
-            addressLine2
-            state
-            city
-            phone
-          }
+      transxNotes
+       transxPo {
+        rfqId
+        quoteId
+        ppdPOId
+        transXOrderId
+      }
+      transx {
+        id
+        businessName
+        address {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
           phone
           email
         }
