@@ -73,6 +73,13 @@ query GetOrderHistory($search: String, $filter: OrderFilter, $sort: SortingKey) 
         ppdPo {
           poId
         }
+           buyer {
+        email
+        firstName
+        lastName
+        fullName
+        phone
+      }
         seller {
           businessName
           email
