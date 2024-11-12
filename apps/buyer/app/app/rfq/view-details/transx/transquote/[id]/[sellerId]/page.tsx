@@ -717,7 +717,7 @@ export default function Id({ params }: Props) {
                             deliveryAddress={item?.deliveryAddress?.[0]}
                             packagingDetails={item?.packageDimensions}
                             estimatedDeliveryTime={item?.estimateTime}
-                            overallEstimatedPrice={item?.estimateTime}
+                            overallEstimatedPrice={item?.estimatePrice}
                           />
                         </>
                       );
