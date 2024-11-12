@@ -1,106 +1,4 @@
 {
-    "data": [
-      {
-        "po_id": "#12323",
-        "product_name": "Fresh Onions",
-        "seller_name": "Rush Farms",
-        "deliver_by": "ABC Logistics",
-        "price": "$1000",
-        "createdAt": "04-11-2024 13:00",
-        "status": "Open",
-        "type": "logistics"
-      },
-      {
-        "po_id": "#42232",
-        "product_name": "Dragon Fruits",
-        "seller_name": "Amber Farms",
-        "deliver_by": "XYZ Logistics",
-        "price": "$1000",
-        "createdAt": "03-12-2024 17:00",
-        "status": "Ready for Pickup (PPD)",
-        "type": "logistics"
-      },
-      {
-        "po_id": "#12323",
-        "product_name": "Fresh Onions",
-        "seller_name": "Rush Farms",
-        "deliver_by": "XYZ Logistics",
-        "price": "$1000",
-        "createdAt": "04-11-2024 13:00",
-        "status": "In Transit (PPD)",
-        "type": "logistics"
-      },
-      {
-        "po_id": "#42232",
-        "product_name": "Dragon Fruits",
-        "seller_name": "Amber Farms",
-        "deliver_by": "Self",
-        "price": "$1000",
-        "createdAt": "03-12-2024 17:00",
-        "status": "Processing",
-        "type": "self"
-      },
-      {
-        "po_id": "#12323",
-        "product_name": "Fresh Onions",
-        "seller_name": "Rush Farms",
-        "deliver_by": "XYZ Logistics",
-        "price": "$1000",
-        "createdAt": "04-11-2024 13:00",
-        "status": "Ready for Pickup (Logistics)",
-        "type": "logistics"
-      },
-      {
-        "po_id": "#42232",
-        "product_name": "Dragon Fruits",
-        "seller_name": "Amber Farms",
-        "deliver_by": "XYZ Logistics",
-        "price": "$1000",
-        "createdAt": "03-12-2024 17:00",
-        "status": "Processing",
-        "type": "logistics"
-      },
-      {
-        "po_id": "#12323",
-        "product_name": "Fresh Onions",
-        "seller_name": "Rush Farms",
-        "deliver_by": "XYZ Logistics",
-        "price": "$1000",
-        "createdAt": "04-11-2024 13:00",
-        "status": "In Transit (Logistics)",
-        "type": "logistics"
-      },
-      {
-        "po_id": "#42232",
-        "product_name": "Dragon Fruits",
-        "seller_name": "Amber Farms",
-        "deliver_by": "Self",
-        "price": "$1000",
-        "createdAt": "03-12-2024 17:00",
-        "status": "In Transit (PPD)",
-        "type": "self"
-      },
-      {
-        "po_id": "#12323",
-        "product_name": "Fresh Onions",
-        "seller_name": "Rush Farms",
-        "deliver_by": "XYZ Logistics",
-        "price": "$1000",
-        "createdAt": "04-11-2024 13:00",
-        "status": "Delivered (Logistics)",
-        "type": "logistics"
-      },
-      {
-        "po_id": "#42232",
-        "product_name": "Dragon Fruits",
-        "seller_name": "Amber Farms",
-        "deliver_by": "Self",
-        "price": "$1000",
-        "createdAt": "03-12-2024 17:00",
-        "status": "Delivered (PPD)",
-        "type": "self"
-      }
-    ],
     "tableColumn": [
       {
         "name": "PO ID",
@@ -113,8 +11,8 @@
         "status": true
       },
       {
-        "name": "Seller Name",
-        "key": "sellername",
+        "name": "Buyer Name",
+        "key": "buyername",
         "status": true
       },
       {

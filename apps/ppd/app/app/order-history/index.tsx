@@ -178,7 +178,7 @@ function OrderHistory(props: any) {
                         >
                           {truncateText(order?.item?.name, 2)}
                         </td>
-                        <td>{order?.seller?.businessName}</td>
+                        <td>{order?.buyer?.fullName}</td>
                         <td>
                           {order.shipmentDetails !== null ? 'Logistics' : 'PPD'}
                         </td>

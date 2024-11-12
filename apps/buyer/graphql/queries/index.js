@@ -1228,39 +1228,6 @@ export const GET_ORDER_DETAILS = gql`
           packageId
           sequence
           trackingNumber
-          trackingLink
-          chargeEvent
-          displayScheme
-          insuranceCost {
-            amount
-            currency
-          }
-          shipmentCost {
-            amount
-            currency
-          }
-          isInternational
-          isReturnLabel
-          labelDownload {
-            href
-            pdf
-            png
-            zpl
-          }
-          labelFormat
-          labelId
-          labelLayout
-          packages {
-            packageCode
-            packageId
-            sequence
-            trackingNumber
-            weight {
-              unit
-              value
-            }
-          }
-          paymentStatus
         }
         paymentStatus
       }
@@ -1674,18 +1641,167 @@ export const GET_ONGOING_OPEN_RFQ_QUOTE = gql`query GetQuotesRFQ($input: GetQuot
 }
 `;
 export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
-  query GetPoById($poId: String!) {
-    getPoById(poId: $poId) {
-      data {
-      transxNotes
-       transxPo {
+  query Data($poId: String!) {
+  getPoById(poId: $poId) {
+    data {
+      id
+      poType
+      item {
+        id
+        name
+        HSNCode
+        image
+        extraImage {
+          url
+          name
+          type
+        }
+        price
+        unit
+        quantity
+      }
+      buyer {
+        fullName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+      }
+      seller {
+        businessName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+      }
+      ppd {
+        businessName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+      }
+      pickupAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+        phone
+        pickupDate
+      }
+      deliveryAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+        phone
+      }
+      sellerPo {
         rfqId
         quoteId
-        ppdPOId
-        transXOrderId
+        date
+        poId
       }
+      ppdPo {
+        rfqId
+        quoteId
+        date
+        poId
+      }
+      total
+      paymentMethod
+      integrityTracker
+      packageDimensions {
+        boxCount
+        height
+        length
+        weight
+        width
+        measurementUnit
+        unit
+      }
+      notes
+      pickupDate
+      ppdAttachments {
+        url
+        name
+        type
+      }
+      sellerNotes
+      ppdNotes
+      additionalRequiredProduct {
+        productId
+        name
+        HSNCode
+        image
+        price
+        unit
+        quantity
+        sellerPoId
+        seller
+        orderStatus
+      }
+      deliveryData {
+        PackageDimesions {
+          unit
+          boxCount
+          length
+          width
+          weight
+          measurementUnit
+          height
+        }
+        deliveryAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
+      }
+      transXOrderType
       transx {
         id
+        fullName
         businessName
         address {
           addressLine1
@@ -1695,228 +1811,136 @@ export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
           state
           city
           phone
-          email
         }
-        additionalDetails {
-          paymentId
-          packageDimensions {
-            unit
-            boxCount
-            length
-            width
-            weight
-            measurementUnit
-            height
-          }
-          sellerNotes
-          currentLocationStatus
-          buyerId
-          pickupDate
-          poType
-          changeLog {
-            orderStatus
-            message
-            userId
-            timestamp
-          }
-          subTotal
-          sellerId
-          notes
-          id
-          integrityTracker
-          rfqType
-          orderStatus
-          total
-          createdAt
-          item {
-            extraImage {
-              name
-              id
-              type
-              url
-            }
-            image
-            unit
-            quantity
-            price
-            name
-            id
-            farmId
-            HSNCode
-          }
-          updatedAt
-          taxTotal
-          deliveryAddress {
-            addressLine1
-            country
-            zipCode
-            addressLine2
-            state
-            city
-            phone
-          }
-          paymentMethod
-          pickupAddress {
-            addressLine1
-            country
-            zipCode
-            addressLine2
-            state
-            city
-            phone
-          }
-          estimatePrice
-          estimateTime
-        }
-        deliveryData {
-          PackageDimesions {
-            unit
-            boxCount
-            length
-            width
-            weight
-            measurementUnit
-            height
-          }
-          deliveryAddress {
-            addressLine1
-            country
-            zipCode
-            addressLine2
-            state
-            city
-            phone
-          }
-        }
-        ppdNotes
-        notes
-        id
-        poType
-        ppdAttachments {
-          name
-          type
-          url
-        }
-        rfqType
-        additionalRequiredProduct {
-          productId
-          name
-          seller
-          orderStatus
-          HSNCode
-          image
-          price
+        phone
+        email
+      }
+      transxPo {
+        rfqId
+        quoteId
+        ppdPOId
+        transXOrderId
+      }
+      transxNotes
+      additionalDetails {
+        paymentId
+        packageDimensions {
           unit
-          quantity
-          sellerPoId
-        }
-        item {
-          id
-          name
-          HSNCode
-          price
-          unit
-          quantity
+          boxCount
+          length
+          width
+          weight
+          measurementUnit
+          height
         }
         buyer {
           fullName
-          email
-          phone
           address {
-            usda
             addressLine1
-            addressLine2
-            city
-            state
             country
             zipCode
-            longitude
-            latitude
+            addressLine2
+            state
+            city
+            phone
           }
+          phone
+          email
         }
+        sellerNotes
+        currentLocationStatus
+        buyerId
+        pickupDate
+        poType
+        changeLog {
+          orderStatus
+          message
+          userId
+          timestamp
+        }
+        subTotal
+        sellerId
+        notes
+        id
+        integrityTracker
+        rfqType
         seller {
           businessName
-          email
-          phone
           address {
-            usda
             addressLine1
-            addressLine2
-            city
-            state
             country
             zipCode
-            longitude
-            latitude
-          }
-        }
-        ppd {
-          businessName
-          email
-          phone
-          address {
-            usda
-            addressLine1
             addressLine2
-            city
             state
-            country
-            zipCode
-            longitude
-            latitude
+            city
+            phone
           }
-        }
-        pickupAddress {
-          usda
-          addressLine1
-          addressLine2
-          city
-          state
-          country
-          zipCode
-          longitude
-          latitude
           phone
-          pickupDate
+          email
         }
-        deliveryAddress {
-          usda
-          addressLine1
-          addressLine2
-          city
-          state
-          country
-          zipCode
-          longitude
-          latitude
-          phone
-        }
-        sellerPo {
-          rfqId
-          quoteId
-          date
-          poId
-        }
-        ppdPo {
-          rfqId
-          quoteId
-          date
-          poId
+        orderStatus
+        trackerData {
+          boxesPerPallet
+          pallets
+          trackerCost
+          trackerOrderStatus
+          trackerRequired
+          trackerPerPallet
+          isPayed
         }
         total
-        paymentMethod
-        integrityTracker
-        packageDimensions {
-          boxCount
-          height
-          length
-          weight
-          width
-          measurementUnit
+        createdAt
+        item {
+          extraImage {
+            name
+            id
+            type
+            url
+          }
+          image
           unit
+          quantity
+          price
+          name
+          id
+          farmId
+          HSNCode
         }
-        notes
-        pickupDate
+        sellerPo {
+          date
+          poId
+          quoteId
+          rfqId
+        }
+        nftDetails {
+          nftHash
+          tokenId
+          holderId
+          nftHolder
+        }
+        updatedAt
+        taxTotal
+        deliveryAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
+        paymentMethod
+        pickupAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
+        estimatePrice
+        estimateTime
       }
     }
   }

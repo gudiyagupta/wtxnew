@@ -31,6 +31,7 @@ export default function Id({ params }: Props) {
   >([]);
   const [selectedStates, setSelectedStates] = useState([]);
   const [selectedCities, setSelectedCities] = useState([]);
+  const [UserId,setUserId]=useState("")
   const [orderFIlter, SetOrderFilter] = useState<any>({
     asc: false,
     orderStatus: 'OPEN',
@@ -43,11 +44,13 @@ export default function Id({ params }: Props) {
   useEffect(() => {
     const userid = window.localStorage.getItem('userId') || '';
     SetOrderFilter({ ...orderFIlter, buyerId: userid });
+    setUserId(userid)
   }, []);
   const { data: OrderList } = useQuery(GET_ORDERS, {
     variables: {
       input: orderFIlter,
     },
+    skip:!UserId
   });
   useEffect(() => {
     // Fetch countries and their states from an API
@@ -371,7 +374,7 @@ export default function Id({ params }: Props) {
                     deliveryAddress={item?.deliveryAddress?.[0]}
                     packagingDetails={item?.packageDimensions}
                     estimatedDeliveryTime={item?.estimateTime}
-                    overallEstimatedPrice={item?.estimateTime}
+                    overallEstimatedPrice={item?.estimatePrice}
                   />
                 </>
               );
