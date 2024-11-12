@@ -2,7 +2,7 @@
 import dynamic from 'next/dynamic';
 import { Formik } from 'formik';
 import { useRouter, useSearchParams } from 'next/navigation';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 import trash from '../../../../assets/trash.png';
@@ -64,6 +64,7 @@ const RaiseRFQ = () => {
     poType: 'Ppd',
   });
   const [edit, setEdit] = useState<boolean>(false);
+  const inputRef = useRef<any>(null);
   const [countries, setCountries] = useState<
     { name: string; states: string[] }[]
   >([]);
@@ -124,7 +125,7 @@ const RaiseRFQ = () => {
     estimateTime: '',
     expiryDate: '',
     productName: '',
-    integrityTracker: 'Yes',
+    integrity_tracker: 'Yes',
     transportedBy: '',
   });
   useEffect(() => {
@@ -326,7 +327,7 @@ const RaiseRFQ = () => {
         exceptedAmount: TransX_rfq_detail?.exceptedAmount || '',
         transportedBy: TransX_rfq_detail?.transportedBy || '',
         ppdPoId: TransX_rfq_detail?.ppdPoId || '',
-        integrityTracker: TransX_rfq_detail?.integrityTracker ? 'Yes' : 'No',
+        integrity_tracker: TransX_rfq_detail?.integrityTracker ? 'Yes' : 'No',
       }));
       const formattedData = TransX_rfq_detail?.deliveryData?.map(
         (item: any, index: number) => ({
@@ -413,7 +414,7 @@ const RaiseRFQ = () => {
       transportedBy: transportedBy,
       ppdPoId: ppdPoId,
       deliveryData: deliveryData,
-      integrityTracker: values?.integrityTracker === 'Yes' ? true : false,
+      integrityTracker: values?.integrity_tracker === 'Yes' ? true : false,
     };
     try {
       const { data } = await createTransxRFQ({
@@ -538,11 +539,13 @@ const RaiseRFQ = () => {
                           className="form-control custom-input"
                           name="productName"
                           onChange={(e) => {
+                            setFieldValue("productName",e.target.value)
                             setInitialValues((prev: any) => ({
                               ...prev,
                               productName: e.target.value,
                             }));
                           }}
+                            
                           value={values.productName}
                           disabled={edit}
                         />
@@ -1337,13 +1340,13 @@ const RaiseRFQ = () => {
                             <input
                               className="form-check-input"
                               type="radio"
-                              name="integrityTracker"
+                              name="integrity_tracker"
                               value="Yes"
                               disabled={edit}
-                              checked={values.integrityTracker === 'Yes'}
+                              checked={values.integrity_tracker === 'Yes'}
                               id="inlineRadio1"
                               onChange={(e) => {
-                                setFieldValue('integrityTracker', 'Yes');
+                                setFieldValue('integrity_tracker', 'Yes');
                                 setOpenTracker(false);
                               }}
                             />
@@ -1358,13 +1361,13 @@ const RaiseRFQ = () => {
                             <input
                               className="form-check-input"
                               type="radio"
-                              name="integrityTracker"
+                              name="integrity_tracker"
                               value="No"
                               disabled={edit}
                               id="inlineRadio2"
-                              checked={values.integrityTracker === 'No'}
+                              checked={values.integrity_tracker === 'No'}
                               onChange={(e) => {
-                                setFieldValue('integrityTracker', 'No');
+                                setFieldValue('integrity_tracker', 'No');
                                 setOpenTracker(true);
                               }}
                             />
@@ -1407,6 +1410,7 @@ const RaiseRFQ = () => {
                   onClose={() => setOpenTracker(false)}
                   setFieldValue={setFieldValue}
                   setOpenTracker={setOpenTracker}
+                 
                 />
               )}
             </>
