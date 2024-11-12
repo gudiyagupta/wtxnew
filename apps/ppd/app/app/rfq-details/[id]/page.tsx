@@ -500,9 +500,9 @@ const RFQDetails = (props: any) => {
                   }}
                   src={
                     data?.getRfqViewDetail?.data?.productImage ||
-                    'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+                    "https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
                   }
-                  className="p-image1"
+                  className="purchase-order-img"
                   alt="product"
                 />
               </div>
@@ -1025,9 +1025,9 @@ const RFQDetails = (props: any) => {
                   }}
                   src={
                     data?.getRfqViewDetail?.data?.productImage ||
-                    'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+                       "https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
                   }
-                  className="p-image1"
+                  className="purchase-order-img"
                   alt="product"
                 />
               </div>
@@ -1144,7 +1144,7 @@ const RFQDetails = (props: any) => {
                         </div>
                         <div className="col-8">
                           <p className="titles-7 text-end">
-                            {data?.getRfqViewDetail?.data?.quantity}
+                            {data?.getRfqViewDetail?.data?.quantity} {data?.getRfqViewDetail?.data?.unit}
                           </p>
                         </div>
                       </div>
