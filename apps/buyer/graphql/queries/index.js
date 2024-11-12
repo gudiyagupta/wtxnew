@@ -1646,7 +1646,6 @@ export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
     data {
       id
       poType
-      rfqType
       item {
         id
         name
