@@ -355,24 +355,24 @@ const page = (props: any) => {
         <div className=" mt-4">
           <div className="row">
             <div className="col-md-4 col-xs-12">
-              <h5>Seller Details</h5>
+              <h5>Buyer Details</h5>
               <p className="mb-1">
                 <span style={{ width: 150, display: 'inline-block' }}>
                   Seller Name:
                 </span>
-                {apiData?.seller?.businessName}
+                {apiData?.buyer?.fullName}
               </p>
               <p className="mb-1">
                 <span style={{ width: 150, display: 'inline-block' }}>
                   Email ID:
                 </span>
-                {apiData?.seller?.email}
+                {apiData?.buyer?.email}
               </p>
               <p>
                 <span style={{ width: 150, display: 'inline-block' }}>
                   Phone Number:
                 </span>
-                {apiData?.seller?.phone}
+                {apiData?.buyer?.phone}
               </p>
             </div>
             <div className="col-md-4 col-xs-12">
