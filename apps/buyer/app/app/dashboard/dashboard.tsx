@@ -6,7 +6,11 @@ import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 
-import { GET_PROFILE_INFO, GET_DASHBOARD_DATA, GET_ORDERS } from '../../../graphql/queries';
+import {
+  GET_PROFILE_INFO,
+  GET_DASHBOARD_DATA,
+  GET_ORDERS,
+} from '../../../graphql/queries';
 import productListData from '../../../data/buyer-order.json';
 
 const Dashboard = () => {
@@ -26,35 +30,36 @@ const Dashboard = () => {
       skip: !buyerId,
     }
   );
-  useEffect(() => {
-    // Fetch userid
-    const userid = window.localStorage.getItem('userId') || '';
-    SetOrderFilter({ ...orderFIlter, buyerId: userid });
-    setUserId(userid)
-  }, []);
 
   const { data: dashboardData, loading: dashboardLoader } =
     useQuery(GET_DASHBOARD_DATA);
 
-  const getData = dashboardData?.getDashboard?.data;
+  // const getBuyerID = () => {
+  //   const userID = window.localStorage.getItem('userId') || '';
+  //   setBuyerId(userID);
+  // };
 
-  const buyerData = profileData?.getBuyer?.data;
-
-  const getBuyerID = () => {
-    const userID = window.localStorage.getItem('userId') || '';
-    setBuyerId(userID);
-  };
-
-  useEffect(() => {
-    getBuyerID();
-  }, []);
+  // useEffect(() => {
+  //   getBuyerID();
+  // }, []);
   const { data } = useQuery(GET_ORDERS, {
     variables: {
-      input: orderFIlter
+      input: orderFIlter,
     },
     skip: !userId, // Skip query execution until userId is set
   });
+  useEffect(() => {
+    // Fetch userid
+    const userid = window.localStorage.getItem('userId') || '';
+    setBuyerId(userid);
+    SetOrderFilter({ ...orderFIlter, buyerId: userid });
+    setUserId(userid);
+  }, []);
+
   const getDataOrder = data?.searchOrders?.items;
+  const getData = dashboardData?.getDashboard?.data;
+
+  const buyerData = profileData?.getBuyer?.data;
   useEffect(() => {
     if (getData?.orders) {
       setOrders(getData?.orders);
@@ -94,9 +99,10 @@ const Dashboard = () => {
                 />
                 <div className="d-flex flex-column">
                   <h4 className="h5 ms-3 font-size-22">
-                    {`${buyerData?.fullName?.slice(0, 20)}${
-                      buyerData?.fullName.length > 20 ? '...' : ''
-                    }`}
+                    {buyerData?.fullName &&
+                      `${buyerData?.fullName?.slice(0, 20)}${
+                        buyerData?.fullName.length > 20 ? '...' : ''
+                      }`}
                   </h4>
                   <button
                     type="submit"
@@ -190,7 +196,7 @@ const Dashboard = () => {
                           >
                             <td>
                               {product?.poType == 'Seller'
-                                ? 'sub PO'
+                                ? 'Sub PO'
                                 : 'Main PO'}
                             </td>
                             <td>{product?.poType}</td>
@@ -215,7 +221,6 @@ const Dashboard = () => {
                               onClick={() => {
                                 window.location.href = `/app/orders/${product?.id}?PoType=${product?.poType}`;
                                 // GTI
-                             
                               }}
                             >
                               View

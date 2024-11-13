@@ -194,11 +194,17 @@ const OrderList = () => {
                                 ? product?.seller?.businessName
                                 : product?.poType === 'Ppd'
                                 ? product?.ppd?.businessName
+                                : product?.poType === 'Transx'
+                                ? product?.transx?.businessName
                                 : 'N/A'}
                             </td>
                             <td>{product?.id || 'N/A'}</td>
                             <td className="text-truncate">
-                              {product?.item?.name || 'N/A'}
+                              {
+                                product?.transXOrderType=="Transx_Delivery" || product?.transXOrderType=="Transx_Main"? product?.productName:
+                                product?.item?.name 
+                              }
+                              {/* {product?.item?.name || 'N/A'} */}
                             </td>
                             {/* <td>{product?.seller?.businessName || 'N/A'}</td> */}
                             <td>{product?.transportedBy || 'Action Needed'}</td>

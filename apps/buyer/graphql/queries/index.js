@@ -1020,6 +1020,24 @@ export const GET_ORDERS = gql`
         total
         createdAt
         orderStatus
+         transx {
+        businessName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+      }
+      productName
+      transXOrderType
         ppd {
           businessName
           email

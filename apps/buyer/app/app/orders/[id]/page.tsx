@@ -289,6 +289,22 @@ export default function Id({ params }: Props) {
                         </div>
                       </div>
                     </div>
+                    {
+                      order?.transXOrderType&&
+                    
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Transx order Type</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">
+                           {order?.transXOrderType}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+}
                   </div>
                 </div>
                 <div className="col-lg-4">
@@ -358,7 +374,7 @@ export default function Id({ params }: Props) {
             </div>
           </div>
           <div className="mt-4 ms-3">
-            {PoType === 'Transx' && (
+            {PoType === 'Transx' &&   order?.transXOrderType==="Transx_Main" && (
               <div className="table-responsive mt-4">
                 <h5>Sub Orders</h5>
                 <table className="table table-striped table-hover table-bordered">
