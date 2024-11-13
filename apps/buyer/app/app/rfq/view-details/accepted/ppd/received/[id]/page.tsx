@@ -85,9 +85,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">PO ID</p>
                       </div>
                       <div className="col-8">
-                        <p className="tit-7">
-                          # {Accepted_Ppd_Po_Detail?.id}
-                        </p>
+                        <p className="tit-7"># {Accepted_Ppd_Po_Detail?.id}</p>
                       </div>
                     </div>
                   </div>
@@ -282,7 +280,30 @@ export default function Id({ params }: Props) {
                               >
                                 Connect
                               </button>
-                            ) : item?.sellerPoId ? (
+                            ) : item?.sellerPoId &&
+                              item?.orderStatus === 'OPEN' ? (
+                              <>
+                              <div className='d-flex align-items-center gap-3 justify-content-center'>
+                              <p className="table-title1 p-0">
+                                  - Sub Po # {item?.sellerPoId} , Seller-{' '}
+                                  {item?.seller} , Status - {item?.orderStatus}
+                                </p>
+                                <button
+                                  key={item?.name}
+                                  onClick={() => {
+                                    setShowPoPopup(true);
+                                    setProductIndex(index);
+                                    setProductName(item?.name);
+                                  }}
+                                  style={{ marginLeft: '10px',marginBottom:"10px" }}
+                                >
+                                Update Po
+                                </button>
+                              </div>
+                             
+                              </>
+                            ) : item?.sellerPoId &&
+                              item?.orderStatus !== 'OPEN' ? (
                               <p className="table-title1 p-0">
                                 - Sub Po # {item?.sellerPoId} , Seller-{' '}
                                 {item?.seller} , Status - {item?.orderStatus}
