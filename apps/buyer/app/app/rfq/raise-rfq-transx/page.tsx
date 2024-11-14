@@ -96,6 +96,7 @@ const RaiseRFQ = () => {
     skip: !UserId,
   });
   const OrderListData = OrderList?.searchOrders?.items;
+  console.log("OrderListData",OrderListData)
   const [deliveryData, setDeliveryData] = useState<DeliveryData[]>([
     {
       deliveryAddress: {
@@ -526,37 +527,9 @@ const RaiseRFQ = () => {
                 <div className="container m-0 p-0">
                   <div className="row">
                     <div className="col-12 col-lg-8 col-xl-6">
-                      <div className="mb-3">
-                        <label className="form-label-custom" htmlFor="name">
-                          <span className="form-label-custom">
-                            Product Name
-                          </span>
-                          <span className="form-label-required">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          id="productName"
-                          className="form-control custom-input"
-                          name="productName"
-                          onChange={(e) => {
-                            setFieldValue("productName",e.target.value)
-                            setInitialValues((prev: any) => ({
-                              ...prev,
-                              productName: e.target.value,
-                            }));
-                          }}
-                            
-                          value={values.productName}
-                          disabled={edit}
-                        />
-                        {errors.productName &&
-                          touched.productName &&
-                          errors.productName && (
-                            <p className="text-danger">{errors?.productName}</p>
-                          )}
-                      </div>
+                   
                       <div className="row">
-                        <div className="col-6">
+                        <div className="col-12">
                           <label className="form-label-custom" htmlFor="name">
                             <span className="form-label-custom">Select Po</span>
                             <span className="form-label-required">*</span>
@@ -566,10 +539,16 @@ const RaiseRFQ = () => {
                             className="form-control"
                             name="ppdPoId"
                             value={values.ppdPoId}
-                            onChange={(e) => {
+            
+                            onChange={(e:any) => {
+                              const selectedId = e.target.value;
+
+                              const selectedOrder = OrderListData?.find((order: any) => order?.id === selectedId);
+                          
                               setInitialValues((prev: any) => ({
                                 ...prev,
-                                ppdPoId: e.target.value,
+                                ppdPoId: selectedId,
+                                productName: selectedOrder ? selectedOrder?.item?.name : ""  // Update productName if order is found
                               }));
                             }}
                             disabled={edit}
@@ -593,8 +572,37 @@ const RaiseRFQ = () => {
                               <p className="text-danger">{errors?.ppdPoId}</p>
                             )}
                         </div>
+                        <div className="col-6 mt-2">
+                        <label className="form-label-custom" htmlFor="name">
+                          <span className="form-label-custom">
+                            Product Name
+                          </span>
+                          <span className="form-label-required">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          id="productName"
+                          className="form-control custom-input"
+                          name="productName"
+                          // onChange={(e) => {
+                          //   setFieldValue("productName",e.target.value)
+                          //   setInitialValues((prev: any) => ({
+                          //     ...prev,
+                          //     productName: e.target.value,
+                          //   }));
+                          // }}
+                            
+                          value={values.productName}
+                          disabled
+                        />
+                        {errors.productName &&
+                          touched.productName &&
+                          errors.productName && (
+                            <p className="text-danger">{errors?.productName}</p>
+                          )}
+                      </div>
 
-                        <div className="col-6">
+                        <div className="col-6 mt-2">
                           <label className="form-label-custom" htmlFor="name">
                             <span className="form-label-custom">
                               Transportation

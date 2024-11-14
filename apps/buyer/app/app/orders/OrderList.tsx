@@ -200,14 +200,18 @@ const OrderList = () => {
                             </td>
                             <td>{product?.id || 'N/A'}</td>
                             <td className="text-truncate">
-                              {
-                                product?.transXOrderType=="Transx_Delivery" || product?.transXOrderType=="Transx_Main"? product?.productName:
-                                product?.item?.name 
-                              }
+                              {product?.transXOrderType == 'Transx_Delivery' ||
+                              product?.transXOrderType == 'Transx_Main'
+                                ? product?.productName
+                                : product?.item?.name}
                               {/* {product?.item?.name || 'N/A'} */}
                             </td>
                             {/* <td>{product?.seller?.businessName || 'N/A'}</td> */}
-                            <td>{product?.transportedBy || 'Action Needed'}</td>
+                            <td>
+                              {product?.transXOrderType === null
+                                ? 'Action Needed'
+                                : product?.transportedBy}
+                            </td>
                             <td> {formatDecimalPrice(product?.total)}</td>
                             <td>{moment(product?.createdAt).format('lll')}</td>
                             <td>
