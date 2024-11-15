@@ -16,11 +16,6 @@
         "status": true
       },
       {
-        "name": "Delivery By",
-        "key": "delivery",
-        "status": true
-      },
-      {
         "name": "Total Amount",
         "key": "total",
         "status": true
