@@ -229,7 +229,7 @@ export default function Id({ params }: Props) {
             <div className="row">
               <div className="col-4 p-0 m-0">
                 <div className="">
-                  <h2 className="table-title1 p-0">Sr.No</h2>
+                  <h2 className="table-title1 p-0">Sr No</h2>
                   <p className="tit-8 m-0">01</p>
                 </div>
               </div>
