@@ -120,7 +120,7 @@ const RaiseRFQ = () => {
     expiryDate: '',
     productName: '',
     quantity: '',
-    unit: '',
+    unit: 'tons',
   });
   useEffect(() => {
     if (Id && Rfq_Ppd_Quote_Detail?.productName) {

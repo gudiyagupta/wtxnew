@@ -2,7 +2,7 @@
 import dynamic from 'next/dynamic';
 import { Formik } from 'formik';
 import { useRouter, useSearchParams } from 'next/navigation';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 import trash from '../../../../assets/trash.png';
@@ -64,6 +64,7 @@ const RaiseRFQ = () => {
     poType: 'Ppd',
   });
   const [edit, setEdit] = useState<boolean>(false);
+  const inputRef = useRef<any>(null);
   const [countries, setCountries] = useState<
     { name: string; states: string[] }[]
   >([]);
@@ -95,6 +96,7 @@ const RaiseRFQ = () => {
     skip: !UserId,
   });
   const OrderListData = OrderList?.searchOrders?.items;
+  console.log("OrderListData",OrderListData)
   const [deliveryData, setDeliveryData] = useState<DeliveryData[]>([
     {
       deliveryAddress: {
@@ -124,7 +126,7 @@ const RaiseRFQ = () => {
     estimateTime: '',
     expiryDate: '',
     productName: '',
-    integrityTracker: 'Yes',
+    integrity_tracker: 'Yes',
     transportedBy: '',
   });
   useEffect(() => {
@@ -326,7 +328,7 @@ const RaiseRFQ = () => {
         exceptedAmount: TransX_rfq_detail?.exceptedAmount || '',
         transportedBy: TransX_rfq_detail?.transportedBy || '',
         ppdPoId: TransX_rfq_detail?.ppdPoId || '',
-        integrityTracker: TransX_rfq_detail?.integrityTracker ? 'Yes' : 'No',
+        integrity_tracker: TransX_rfq_detail?.integrityTracker ? 'Yes' : 'No',
       }));
       const formattedData = TransX_rfq_detail?.deliveryData?.map(
         (item: any, index: number) => ({
@@ -413,7 +415,7 @@ const RaiseRFQ = () => {
       transportedBy: transportedBy,
       ppdPoId: ppdPoId,
       deliveryData: deliveryData,
-      integrityTracker: values?.integrityTracker === 'Yes' ? true : false,
+      integrityTracker:  false,
     };
     try {
       const { data } = await createTransxRFQ({
@@ -525,35 +527,9 @@ const RaiseRFQ = () => {
                 <div className="container m-0 p-0">
                   <div className="row">
                     <div className="col-12 col-lg-8 col-xl-6">
-                      <div className="mb-3">
-                        <label className="form-label-custom" htmlFor="name">
-                          <span className="form-label-custom">
-                            Product Name
-                          </span>
-                          <span className="form-label-required">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          id="productName"
-                          className="form-control custom-input"
-                          name="productName"
-                          onChange={(e) => {
-                            setInitialValues((prev: any) => ({
-                              ...prev,
-                              productName: e.target.value,
-                            }));
-                          }}
-                          value={values.productName}
-                          disabled={edit}
-                        />
-                        {errors.productName &&
-                          touched.productName &&
-                          errors.productName && (
-                            <p className="text-danger">{errors?.productName}</p>
-                          )}
-                      </div>
+                   
                       <div className="row">
-                        <div className="col-6">
+                        <div className="col-12">
                           <label className="form-label-custom" htmlFor="name">
                             <span className="form-label-custom">Select Po</span>
                             <span className="form-label-required">*</span>
@@ -563,10 +539,16 @@ const RaiseRFQ = () => {
                             className="form-control"
                             name="ppdPoId"
                             value={values.ppdPoId}
-                            onChange={(e) => {
+            
+                            onChange={(e:any) => {
+                              const selectedId = e.target.value;
+
+                              const selectedOrder = OrderListData?.find((order: any) => order?.id === selectedId);
+                          
                               setInitialValues((prev: any) => ({
                                 ...prev,
-                                ppdPoId: e.target.value,
+                                ppdPoId: selectedId,
+                                productName: selectedOrder ? selectedOrder?.item?.name : ""  // Update productName if order is found
                               }));
                             }}
                             disabled={edit}
@@ -590,8 +572,37 @@ const RaiseRFQ = () => {
                               <p className="text-danger">{errors?.ppdPoId}</p>
                             )}
                         </div>
+                        <div className="col-6 mt-2">
+                        <label className="form-label-custom" htmlFor="name">
+                          <span className="form-label-custom">
+                            Product Name
+                          </span>
+                          <span className="form-label-required">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          id="productName"
+                          className="form-control custom-input"
+                          name="productName"
+                          // onChange={(e) => {
+                          //   setFieldValue("productName",e.target.value)
+                          //   setInitialValues((prev: any) => ({
+                          //     ...prev,
+                          //     productName: e.target.value,
+                          //   }));
+                          // }}
+                            
+                          value={values.productName}
+                          disabled
+                        />
+                        {errors.productName &&
+                          touched.productName &&
+                          errors.productName && (
+                            <p className="text-danger">{errors?.productName}</p>
+                          )}
+                      </div>
 
-                        <div className="col-6">
+                        <div className="col-6 mt-2">
                           <label className="form-label-custom" htmlFor="name">
                             <span className="form-label-custom">
                               Transportation
@@ -1285,7 +1296,7 @@ const RaiseRFQ = () => {
                               )}
                           </label>
                         </div>
-                        <label
+                        {/* <label
                           className="form-label-custom mt-1"
                           htmlFor="name"
                         >
@@ -1293,57 +1304,21 @@ const RaiseRFQ = () => {
                             <span className="form-big-label me-2">
                               Integrity Tracker required?
                             </span>
-                            {/* <ToolTip text="aaa">
-                              <div>
-                                <p className="form-label-custom me-2">
-                                  The Integrity Tracker is a feature that
-                                  ensures the security and accuracy of your
-                                  shipment data. By opting in, you can:
-                                </p>
-                                <p className="form-label-custom me-2 m-0">
-                                  <b>Monitor Changes</b>: Keep track of any
-                                  modifications to your shipment details in
-                                  real-time.
-                                </p>
-                                <p className="form-label-custom me-2 m-0">
-                                  <b>Ensure Accuracy</b>: Verify that your data
-                                  remains consistent and unaltered from origin
-                                  to destination.
-                                </p>
-                                <p className="form-label-custom me-2 m-0">
-                                  <b>Receive Alerts</b>: Get immediate
-                                  notifications if any unexpected changes occur,
-                                  helping to prevent potential issues.
-                                </p>
-                                <p className="form-label-custom me-2 m-0">
-                                  <b>Maintain Records</b>: Access detailed logs
-                                  for auditing and compliance purposes.
-                                </p>
-                                <p className="form-label-custom me-2 mb-2 mt-2">
-                                  Opting in enhances the reliability of your
-                                  shipment information, providing peace of mind
-                                  and safeguarding your goods.
-                                </p>
-                                <p className="form-label-custom me-2">
-                                  Note: Opting for integrity tracker may result
-                                  in higher quotation amount
-                                </p>
-                              </div>
-                            </ToolTip> */}
+                           
                           </div>
-                        </label>
-                        <div className="mb-3">
+                        </label> */}
+                        {/* <div className="mb-3">
                           <div className="form-check form-check-inline mt-2">
                             <input
                               className="form-check-input"
                               type="radio"
-                              name="integrityTracker"
+                              name="integrity_tracker"
                               value="Yes"
                               disabled={edit}
-                              checked={values.integrityTracker === 'Yes'}
+                              checked={values.integrity_tracker === 'Yes'}
                               id="inlineRadio1"
                               onChange={(e) => {
-                                setFieldValue('integrityTracker', 'Yes');
+                                setFieldValue('integrity_tracker', 'Yes');
                                 setOpenTracker(false);
                               }}
                             />
@@ -1358,13 +1333,13 @@ const RaiseRFQ = () => {
                             <input
                               className="form-check-input"
                               type="radio"
-                              name="integrityTracker"
+                              name="integrity_tracker"
                               value="No"
                               disabled={edit}
                               id="inlineRadio2"
-                              checked={values.integrityTracker === 'No'}
+                              checked={values.integrity_tracker === 'No'}
                               onChange={(e) => {
-                                setFieldValue('integrityTracker', 'No');
+                                setFieldValue('integrity_tracker', 'No');
                                 setOpenTracker(true);
                               }}
                             />
@@ -1375,7 +1350,7 @@ const RaiseRFQ = () => {
                               No
                             </label>
                           </div>
-                        </div>
+                        </div> */}
                       </div>
 
                       <div className="mt-5">
@@ -1407,6 +1382,7 @@ const RaiseRFQ = () => {
                   onClose={() => setOpenTracker(false)}
                   setFieldValue={setFieldValue}
                   setOpenTracker={setOpenTracker}
+                 
                 />
               )}
             </>

@@ -9,12 +9,14 @@ import { toast } from 'react-hot-toast';
 
 // Static imports
 import { GET_ORDER_DETAILS } from '../../../../graphql/queries';
+import newsubOrderData from '../../../../data/sub_order_history.json';
 import AddReview from '../add-review';
 import QRCodeModal from '../../../../components/modal/qr-code-modal';
 import { formatDecimalPrice } from '../../rfq/accepted-action-needed';
 import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import NftReceivedCard from 'apps/buyer/app/(todo)/nft-received/page';
 import OrderDetailModal from '../OrderDetailModal';
+import viewIcon from '../../../../assets/eyeIcon.png';
 
 type Props = {
   params: { id: string };
@@ -157,7 +159,7 @@ export default function Id({ params }: Props) {
           </div>
           <div className="p-2">
             <div className="d-flex align-items-center mb-2 mb-md-0 mt-2">
-              <div className="id-title">PO ID: {order?.sellerPo?.poId}</div>
+              <div className="id-title">PO ID: {order?.id}</div>
 
               <span className={`badge ms-2 ${getOrderStatus()?.class}`}>
                 {getOrderStatus()?.name}
@@ -169,7 +171,13 @@ export default function Id({ params }: Props) {
                 <div className="col-lg-4">
                   <div className="w-100">
                     <h2 className="table-title1 mt-n-15 mt-5 p-0">
-                      Seller Details
+                      {PoType === 'Seller'
+                        ? 'Seller Details'
+                        : PoType === 'Ppd'
+                        ? 'Ppd Details'
+                        : PoType === 'Transx'
+                        ? 'Transx Details'
+                        : ''}
                     </h2>
                     <div className="d-flex align-items-center info-item1">
                       <div className="row w-100">
@@ -182,6 +190,8 @@ export default function Id({ params }: Props) {
                               ? order?.seller?.businessName || 'N/A'
                               : PoType === 'Ppd'
                               ? order?.ppd?.businessName
+                              : PoType === 'Transx'
+                              ? order?.transx?.businessName
                               : ''}
                           </p>
                         </div>
@@ -194,12 +204,13 @@ export default function Id({ params }: Props) {
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
-                          {PoType === 'Seller'
+                            {PoType === 'Seller'
                               ? order?.seller?.email || 'N/A'
                               : PoType === 'Ppd'
                               ? order?.ppd?.email
+                              : PoType === 'Transx'
+                              ? order?.transx?.email
                               : ''}
-                        
                           </p>
                         </div>
                       </div>
@@ -211,12 +222,13 @@ export default function Id({ params }: Props) {
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
-                          {PoType === 'Seller'
+                            {PoType === 'Seller'
                               ? order?.seller?.phone || 'N/A'
                               : PoType === 'Ppd'
                               ? order?.ppd?.phone
+                              : PoType === 'Transx'
+                              ? order?.transx?.phone
                               : ''}
-                        
                           </p>
                         </div>
                       </div>
@@ -248,14 +260,7 @@ export default function Id({ params }: Props) {
                           <p className="tit-8">PO ID</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7">
-                          {PoType === 'Seller'
-                              ? order?.seller?.poId || 'N/A'
-                              : PoType === 'Ppd'
-                              ? order?.ppd?.poId
-                              : ''}
-                       
-                          </p>
+                          <p className="tit-7">{order?.id}</p>
                         </div>
                       </div>
                     </div>
@@ -284,6 +289,22 @@ export default function Id({ params }: Props) {
                         </div>
                       </div>
                     </div>
+                    {
+                      order?.transXOrderType&&
+                    
+                    <div className="d-flex align-items-center info-item1">
+                      <div className="row w-100">
+                        <div className="col-4">
+                          <p className="tit-8">Transx order Type</p>
+                        </div>
+                        <div className="col-8">
+                          <p className="tit-7">
+                           {order?.transXOrderType}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+}
                   </div>
                 </div>
                 <div className="col-lg-4">
@@ -353,6 +374,87 @@ export default function Id({ params }: Props) {
             </div>
           </div>
           <div className="mt-4 ms-3">
+            {PoType === 'Transx' &&   order?.transXOrderType==="Transx_Main" && (
+              <div className="table-responsive mt-4">
+                <h5>Sub Orders</h5>
+                <table className="table table-striped table-hover table-bordered">
+                  <thead>
+                    <tr>
+                      {newsubOrderData?.tableColumn?.map(
+                        (column: any, index: number) => (
+                          <th
+                            className={`${index == 0 ? 'pe-13' : ''}`}
+                            key={column?.index}
+                          >
+                            {column?.name}
+                          </th>
+                        )
+                      )}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {order?.subOrders?.length > 0 ? (
+                      <>
+                        {order?.subOrders?.map((item: any, index: any) => {
+                          return (
+                            <>
+                              <tr key={index} className="tables-font-size">
+                                <td className="cursor-pointer">
+                                  {item?.id || 'N/A'}
+                                </td>
+                                <td>{item?.poType || 'N/A'}</td>
+                                <td>{item?.hubName || 'N/A'}</td>
+                                <td>${item?.total || 'N/A'}</td>
+                                <td>
+                                  {moment(item?.createdAt).format(
+                                    'MM/DD/YYYY, HH:mm'
+                                  ) || 'N/A'}
+                                </td>
+                                <td>{item?.orderStatus || 'N/A'}</td>{' '}
+                                {/* Status */}
+                                <td>
+                                  <div
+                                    onClick={() =>
+                                      (window.location.href = `/app/orders/${order?.id}?PoType=${item?.poType}`)
+                                    }
+                                  >
+                                    <img
+                                      src={viewIcon?.src}
+                                      className="cursor-pointer"
+                                      alt="view_order"
+                                      height={24}
+                                      width={24}
+                                    />
+                                  </div>
+                                </td>
+                              </tr>
+                            </>
+                          );
+                        })}
+                      </>
+                    ) : (
+                      <tr>
+                        <td colSpan={11}>No order found</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {PoType === 'Transx' && (
+              <div className="d-flex align-items-center gap-10 mt-5">
+                <p className="purchase-title">Transx Purchase Order</p>
+                <p>
+                  {' '}
+                  <Link
+                    href={`/app/rfq/view-details/accepted/transx/${order?.id}`}
+                    className="view-link"
+                  >
+                    Click here to View
+                  </Link>
+                </p>
+              </div>
+            )}
             {order?.sellerPo && (
               <div className="d-flex align-items-center gap-9">
                 <p className="purchase-title">Seller Purchase Order</p>
@@ -437,6 +539,7 @@ export default function Id({ params }: Props) {
         {showNft && (
           <NftCardPreview
             order={order}
+            PoType={PoType}
             onClose={() => setShowNft(false)}
             handleQRClick={(e: any) => {
               e.preventDefault();

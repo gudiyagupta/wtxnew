@@ -94,20 +94,20 @@ export default function Id({ params }: Props) {
                   name: 'Message',
                   handler: () => {
                     // Handler function for the Message action when item.openRFQ is true
-                    if (item?.sellerId) {
+                    if (item?.transxId) {
                       localStorage.setItem(
                         'mDetails',
                         JSON.stringify({
-                          sellerId: item?.sellerId,
-                          name: item?.sellerName,
-                          image: item?.sellerImage?.image,
+                          transxId: item?.transxId,
+                          name: item?.transxName,
+                          image: item?.transxImage?.image,
                         })
                       );
                       window.location.href = '/app/message';
                       // GTI
                       // routerr.push('/app/message');
                     } else {
-                      toast.error('No Seller Exist!');
+                      toast.error('No Transx ID Exist!');
                     }
                   },
                 },

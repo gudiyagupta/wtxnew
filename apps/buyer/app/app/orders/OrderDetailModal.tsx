@@ -47,7 +47,7 @@ const OrderDetailModal = (props: any) => {
                   {
                     orderDetails?.productData?.attributes && (
                       <>
-                        {Object.entries(
+                        {Object?.entries(
                           orderDetails?.productData?.attributes
                         ).map(
                           ([key, value]: [string, any | null]) =>
@@ -87,23 +87,23 @@ const OrderDetailModal = (props: any) => {
                   {/* package dimensions */}
                   {OrderValueCard(
                     'Box Count',
-                    orderDetails.packageDimensions[0].boxCount
+                    orderDetails?.packageDimensions?.[0].boxCount
                   )}
                   {OrderValueCard(
                     'Width',
-                    `${orderDetails.packageDimensions[0].width} ${orderDetails.packageDimensions[0].measurementUnit}`
+                    `${orderDetails?.packageDimensions?.[0]?.width} ${orderDetails?.packageDimensions?.[0]?.measurementUnit}`
                   )}
                   {OrderValueCard(
                     'Height',
-                    `${orderDetails.packageDimensions[0].height} ${orderDetails.packageDimensions[0].measurementUnit}`
+                    `${orderDetails?.packageDimensions?.[0]?.height} ${orderDetails?.packageDimensions?.[0]?.measurementUnit}`
                   )}
                   {OrderValueCard(
                     'Length',
-                    `${orderDetails.packageDimensions[0].length} ${orderDetails.packageDimensions[0].measurementUnit}`
+                    `${orderDetails?.packageDimensions?.[0]?.length} ${orderDetails?.packageDimensions?.[0]?.measurementUnit}`
                   )}
                   {OrderValueCard(
                     'Weight',
-                    `${orderDetails.packageDimensions[0].weight} ${orderDetails.packageDimensions[0].unit}`
+                    `${orderDetails?.packageDimensions?.[0]?.weight} ${orderDetails?.packageDimensions?.[0]?.unit}`
                   )}
                 </div>
 

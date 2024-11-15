@@ -11,7 +11,7 @@ import QR from '../../../assets/qr.png';
 const NftCardPreview = (props: any) => {
   const router = useRouter();
   const [isFlipped, setIsFlipped] = useState(false);
-  const { order, onClose, handleQRClick } = props;
+  const { order, onClose, handleQRClick ,PoType} = props;
 
   return (
     <div className="modal-wrapper">
@@ -57,7 +57,7 @@ const NftCardPreview = (props: any) => {
                     style={{ background: '' }}
                   />
                   <p className="nft-title">{order?.item?.name}</p>
-                  <p className="nft-subtitle"># {order?.sellerPo?.poId}</p>
+                  <p className="nft-subtitle"># {order?.id}</p>
                   <div className="container mt-2">
                     <div className="row">
                       <div className="col-8">
@@ -65,7 +65,13 @@ const NftCardPreview = (props: any) => {
                           Quantity: {order?.item?.quantity} {order?.item?.unit}
                         </p>
                         <p className="nft-subtitle">
-                          Sold By:{order?.seller?.businessName}
+                          Sold By: {PoType === 'Seller'
+                              ? order?.seller?.businessName || 'N/A'
+                              : PoType === 'Ppd'
+                              ? order?.ppd?.businessName:
+                                PoType==="Transx"?
+                                 order?.transx?.businessName
+                              : ''}
                         </p>
                       </div>
                       <div className="col-4">
@@ -122,7 +128,7 @@ const NftCardPreview = (props: any) => {
                   style={{ height: '100%' }}
                 >
                   <div>
-                    <div>PO ID:{order?.sellerPo?.poId} </div>
+                    <div>PO ID:{order?.id} </div>
                     <div>
                       Order Date:{' '}
                       {moment(order?.createdAt)

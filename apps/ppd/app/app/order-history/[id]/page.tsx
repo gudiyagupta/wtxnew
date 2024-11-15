@@ -73,39 +73,39 @@ const page = (props: any) => {
     errorPolicy: 'all',
   });
 
-  const {
-    data: vehicleData,
-    loading: vehicleLoading,
-    error: vehicleError,
-    refetch: vehicleRefetch,
-  } = useQuery(GET_BUYER_VEHICLE_LIST, {
-    variables: {
-      filter: {
-        vehicleStatus: 'FREE',
-      },
-    },
-    errorPolicy: 'all',
-  });
+  // const {
+  //   data: vehicleData,
+  //   loading: vehicleLoading,
+  //   error: vehicleError,
+  //   refetch: vehicleRefetch,
+  // } = useQuery(GET_BUYER_VEHICLE_LIST, {
+  //   variables: {
+  //     filter: {
+  //       vehicleStatus: 'FREE',
+  //     },
+  //   },
+  //   errorPolicy: 'all',
+  // });
 
   // OPEN : GET ALL DRIVER API
 
-  const [
-    getDriverList,
-    {
-      data: openDriverData,
-      loading: openDriverLoading,
-      error: openDriverError,
-    },
-  ] = useLazyQuery(GET_DRIVER_LIST, {
-    variables: {
-      filter: {
-        vehicleType: assignedVehicleType === '' ? null : [assignedVehicleType],
-        vehicleStatus: ['FREE'],
-        driverStatus: 'Active',
-      },
-    },
-    errorPolicy: 'all',
-  });
+  // const [
+  //   getDriverList,
+  //   {
+  //     data: openDriverData,
+  //     loading: openDriverLoading,
+  //     error: openDriverError,
+  //   },
+  // ] = useLazyQuery(GET_DRIVER_LIST, {
+  //   variables: {
+  //     filter: {
+  //       vehicleType: assignedVehicleType === '' ? null : [assignedVehicleType],
+  //       vehicleStatus: ['FREE'],
+  //       driverStatus: 'Active',
+  //     },
+  //   },
+  //   errorPolicy: 'all',
+  // });
 
   const [
     assignVehicleForOrder,
@@ -238,20 +238,20 @@ const page = (props: any) => {
   const handleChangeStatus = () => {
     chnageOrderStatus({ variables: { poId: apiData?.sellerPo?.poId } });
   };
-  useEffect(() => {
-    if (vehicleData?.getAllVehiclesList?.data && assignedVehicleType) {
-      let filtered = [];
-      for (let i = 0; i < vehicleData?.getAllVehiclesList?.data?.length; i++) {
-        if (
-          vehicleData?.getAllVehiclesList?.data[i]?.vehicleType ===
-          assignedVehicleType
-        ) {
-          filtered = [...filtered, vehicleData?.getAllVehiclesList?.data[i]];
-        }
-      }
-      setFilteredVehicle(filtered);
-    }
-  }, [assignedVehicleType]);
+  // useEffect(() => {
+  //   if (vehicleData?.getAllVehiclesList?.data && assignedVehicleType) {
+  //     let filtered = [];
+  //     for (let i = 0; i < vehicleData?.getAllVehiclesList?.data?.length; i++) {
+  //       if (
+  //         vehicleData?.getAllVehiclesList?.data[i]?.vehicleType ===
+  //         assignedVehicleType
+  //       ) {
+  //         filtered = [...filtered, vehicleData?.getAllVehiclesList?.data[i]];
+  //       }
+  //     }
+  //     setFilteredVehicle(filtered);
+  //   }
+  // }, [assignedVehicleType]);
 
   // useEffect(() => {
   //   if (
@@ -274,11 +274,11 @@ const page = (props: any) => {
     refetch();
     vehicleRefetch();
   };
-  useEffect(() => {
-    if (openDriverData !== '') {
-      getDriverList();
-    }
-  }, [openDriverData]);
+  // useEffect(() => {
+  //   if (openDriverData !== '') {
+  //     getDriverList();
+  //   }
+  // }, [openDriverData]);
 
   return (
     <Spinner show={loading}>
@@ -355,24 +355,24 @@ const page = (props: any) => {
         <div className=" mt-4">
           <div className="row">
             <div className="col-md-4 col-xs-12">
-              <h5>Seller Details</h5>
+              <h5>Buyer Details</h5>
               <p className="mb-1">
                 <span style={{ width: 150, display: 'inline-block' }}>
                   Seller Name:
                 </span>
-                {apiData?.seller?.businessName}
+                {apiData?.buyer?.fullName}
               </p>
               <p className="mb-1">
                 <span style={{ width: 150, display: 'inline-block' }}>
                   Email ID:
                 </span>
-                {apiData?.seller?.email}
+                {apiData?.buyer?.email}
               </p>
               <p>
                 <span style={{ width: 150, display: 'inline-block' }}>
                   Phone Number:
                 </span>
-                {apiData?.seller?.phone}
+                {apiData?.buyer?.phone}
               </p>
             </div>
             <div className="col-md-4 col-xs-12">
