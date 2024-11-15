@@ -282,7 +282,6 @@ export default function RegisterControl() {
                       value={values.country}
                       required
                     >
-                      <option value="">Select</option>
                       {countriesList?.map((country: any) => (
                         <option key={country.code} value={country.code}>
                           {country.name}
@@ -345,7 +344,7 @@ export default function RegisterControl() {
                           >
                             <i
                               className={`feather-icon icon-${
-                                !show?.new ? 'eye' : 'eye-off'
+                                !show?.new ? 'eye-off' : 'eye'
                               } me-2`}
                             ></i>
                           </span>
@@ -386,7 +385,7 @@ export default function RegisterControl() {
                           >
                             <i
                               className={`feather-icon icon-${
-                                !show?.old ? 'eye' : 'eye-off'
+                                !show?.old ? 'eye-off' : 'eye'
                               } me-2`}
                             ></i>
                           </span>
