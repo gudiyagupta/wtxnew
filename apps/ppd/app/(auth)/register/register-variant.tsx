@@ -378,7 +378,7 @@ console.log("socialData",socialData);
                           >
                             <i
                               className={`feather-icon icon-${
-                                !show?.new ? 'eye' : 'eye-off'
+                                !show?.new ? 'eye-off' : 'eye'
                               } me-2`}
                             ></i>
                           </span>
@@ -418,7 +418,7 @@ console.log("socialData",socialData);
                           >
                             <i
                               className={`feather-icon icon-${
-                                !show?.old ? 'eye' : 'eye-off'
+                                !show?.old ? 'eye-off' : 'eye'
                               } me-2`}
                             ></i>
                           </span>
