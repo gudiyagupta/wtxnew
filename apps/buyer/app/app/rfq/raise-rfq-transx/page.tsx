@@ -415,7 +415,7 @@ const RaiseRFQ = () => {
       transportedBy: transportedBy,
       ppdPoId: ppdPoId,
       deliveryData: deliveryData,
-      integrityTracker: values?.integrity_tracker === 'Yes' ? true : false,
+      integrityTracker:  false,
     };
     try {
       const { data } = await createTransxRFQ({
@@ -1296,7 +1296,7 @@ const RaiseRFQ = () => {
                               )}
                           </label>
                         </div>
-                        <label
+                        {/* <label
                           className="form-label-custom mt-1"
                           htmlFor="name"
                         >
@@ -1304,46 +1304,10 @@ const RaiseRFQ = () => {
                             <span className="form-big-label me-2">
                               Integrity Tracker required?
                             </span>
-                            {/* <ToolTip text="aaa">
-                              <div>
-                                <p className="form-label-custom me-2">
-                                  The Integrity Tracker is a feature that
-                                  ensures the security and accuracy of your
-                                  shipment data. By opting in, you can:
-                                </p>
-                                <p className="form-label-custom me-2 m-0">
-                                  <b>Monitor Changes</b>: Keep track of any
-                                  modifications to your shipment details in
-                                  real-time.
-                                </p>
-                                <p className="form-label-custom me-2 m-0">
-                                  <b>Ensure Accuracy</b>: Verify that your data
-                                  remains consistent and unaltered from origin
-                                  to destination.
-                                </p>
-                                <p className="form-label-custom me-2 m-0">
-                                  <b>Receive Alerts</b>: Get immediate
-                                  notifications if any unexpected changes occur,
-                                  helping to prevent potential issues.
-                                </p>
-                                <p className="form-label-custom me-2 m-0">
-                                  <b>Maintain Records</b>: Access detailed logs
-                                  for auditing and compliance purposes.
-                                </p>
-                                <p className="form-label-custom me-2 mb-2 mt-2">
-                                  Opting in enhances the reliability of your
-                                  shipment information, providing peace of mind
-                                  and safeguarding your goods.
-                                </p>
-                                <p className="form-label-custom me-2">
-                                  Note: Opting for integrity tracker may result
-                                  in higher quotation amount
-                                </p>
-                              </div>
-                            </ToolTip> */}
+                           
                           </div>
-                        </label>
-                        <div className="mb-3">
+                        </label> */}
+                        {/* <div className="mb-3">
                           <div className="form-check form-check-inline mt-2">
                             <input
                               className="form-check-input"
@@ -1386,7 +1350,7 @@ const RaiseRFQ = () => {
                               No
                             </label>
                           </div>
-                        </div>
+                        </div> */}
                       </div>
 
                       <div className="mt-5">

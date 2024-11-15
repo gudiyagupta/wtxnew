@@ -211,7 +211,7 @@ const [showVerification, setShowVerification] = useState(false);
                             e.preventDefault()
                             setShow({...show, new:!show.new})
                             }} className="input-group-text cursor-pointer" id="addon-wrapping">
-                        <i className={`feather-icon icon-${!show?.new ? 'eye' : 'eye-off'} me-2`}></i>
+                        <i className={`feather-icon icon-${!show?.new ? 'eye-off' : 'eye'} me-2`}></i>
                         </span>
                      </div>
                     {errors.password && touched.password && errors.password && (

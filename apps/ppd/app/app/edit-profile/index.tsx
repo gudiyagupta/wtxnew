@@ -377,7 +377,7 @@ const EditProfileControl = () => {
                             >
                               <i
                                 className={`feather-icon icon-${
-                                  !show?.old ? 'eye' : 'eye-off'
+                                  !show?.old ? 'eye-off' : 'eye'
                                 } me-2 eyeICon`}
                               ></i>
                             </span>
