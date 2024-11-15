@@ -341,7 +341,7 @@ export default function Id({ params }: Props) {
                     {Accepted_Seller_Detail?.pickupAddress?.addressLine2 ||
                       'N/A'}
                     ,{Accepted_Seller_Detail?.pickupAddress?.city || 'N/A'},
-                    {Accepted_Seller_Detail?.pickupAddress.country || 'N/A'},
+                    {Accepted_Seller_Detail?.pickupAddress?.country || 'N/A'},
                     {Accepted_Seller_Detail?.pickupAddress?.zipCode || 'N/A'}
                   </p>
                   <div className="d-flex align-items-center info-item1">

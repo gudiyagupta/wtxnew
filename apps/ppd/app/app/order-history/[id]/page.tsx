@@ -450,7 +450,8 @@ const page = (props: any) => {
                 Seller Purchase Order:{' '}
                 <span>
                   <Link
-                    href={`/app/rfq/view-details/accepted/seller/${apiData?.id}`}
+                      href={`/app/rfq-details/applied-${apiData?.id}`}
+                    // href={`/app/rfq/view-details/accepted/seller/${apiData?.id}`}
                     className="fs-6 order-history-link"
                   >
                     Click here to view
