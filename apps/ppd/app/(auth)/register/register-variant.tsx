@@ -311,7 +311,6 @@ console.log("socialData",socialData);
                         value={values.country}
                         required
                       >
-                        <option value="">Select</option>
                         {countryList?.map((country: any) => (
                           <option key={country.iso2} value={country.iso2}>
                             {country.name}

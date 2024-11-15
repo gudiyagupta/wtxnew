@@ -276,7 +276,6 @@ const verifySignInWithSocials = async() => {
                       value={values.country}
                       required
                     >
-                      <option value="">Select</option>
                       {countriesList?.map((country) => (
                         <option key={country.code} value={country.code}>
                           {country.name}
