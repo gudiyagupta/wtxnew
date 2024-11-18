@@ -764,6 +764,7 @@ const ViewRaiseRFQ = () => {
                                 className="form-control "
                                 placeholder="L"
                                 min={1}
+                                step={1}
                                 value={packageItem.dimension.length}
                                 onChange={(e) =>
                                   handleDimensionChange(
@@ -784,6 +785,7 @@ const ViewRaiseRFQ = () => {
                                 className="form-control"
                                 placeholder="W"
                                 min={1}
+                                step={1}
                                 onChange={(e) =>
                                   handleDimensionChange(
                                     index,
@@ -803,6 +805,7 @@ const ViewRaiseRFQ = () => {
                                 className="form-control"
                                 placeholder="H"
                                 min={1}
+                                step={1}
                                 onChange={(e) =>
                                   handleDimensionChange(
                                     index,
@@ -841,6 +844,7 @@ const ViewRaiseRFQ = () => {
                                 className="form-control me-2 w-50"
                                 placeholder=""
                                 min={1}
+                                step={1}
                                 value={packageItem.weight.noOfboxes}
                                 onChange={(e) =>
                                   handleWeightChange(
@@ -878,6 +882,7 @@ const ViewRaiseRFQ = () => {
                               type="number"
                               id="boxes"
                               min={1}
+                              step={1}
                               className="form-control"
                               value={packageItem.numberOfBoxes}
                               onChange={(e) =>

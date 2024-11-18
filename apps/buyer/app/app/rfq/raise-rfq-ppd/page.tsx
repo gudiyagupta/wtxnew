@@ -639,6 +639,7 @@ const RaiseRFQ = () => {
                                       className="form-control "
                                       placeholder="L"
                                       min={1}
+                                      step={1}
                                       disabled={edit}
                                       value={packageItem.dimension.length}
                                       onChange={(e) =>
@@ -681,6 +682,7 @@ const RaiseRFQ = () => {
                                       className="form-control"
                                       placeholder="H"
                                       min={1}
+                                      step={1}
                                       disabled={edit}
                                       value={packageItem.dimension.height}
                                       onChange={(e) =>
@@ -725,6 +727,7 @@ const RaiseRFQ = () => {
                                       id="weight"
                                       disabled={edit}
                                       min={1}
+                                      step={1}
                                       className="form-control me-2 w-50"
                                       placeholder=""
                                       value={packageItem.weight.noOfboxes}
@@ -766,6 +769,7 @@ const RaiseRFQ = () => {
                                     id="boxes"
                                     className="form-control"
                                     min={1}
+                                    step={1}
                                     disabled={edit}
                                     value={packageItem.numberOfBoxes}
                                     onChange={(e) =>
