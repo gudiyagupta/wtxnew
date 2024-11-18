@@ -939,7 +939,6 @@ export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
         rfqId
         total
       }
-      rfqType
       seller {
         address {
           addressLine1

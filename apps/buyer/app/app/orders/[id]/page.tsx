@@ -415,7 +415,7 @@ export default function Id({ params }: Props) {
                                 <td>
                                   <div
                                     onClick={() =>
-                                      (window.location.href = `/app/orders/${order?.id}?PoType=${item?.poType}`)
+                                      (window.location.href = `/app/orders/${item?.id}?PoType=${item?.poType}`)
                                     }
                                   >
                                     <img

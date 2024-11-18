@@ -323,6 +323,7 @@ const RaiseRFQ = () => {
                           className="form-control custom-input"
                           name="productName"
                           onChange={(e) => {
+                            setFieldValue("productName",e.target.value)
                             setInitialValues((prev: any) => ({
                               ...prev,
                               productName: e.target.value,
