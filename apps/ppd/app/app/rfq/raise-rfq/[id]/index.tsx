@@ -619,6 +619,7 @@ const ViewRaiseRFQ = (props: any) => {
                                   id="length"
                                   className="form-control "
                                   placeholder="L"
+                                  min={1}
                                   value={packageItem.dimension.length}
                                   onChange={(e) =>
                                     handleDimensionChange(
@@ -639,6 +640,7 @@ const ViewRaiseRFQ = (props: any) => {
                                   id="width"
                                   className="form-control"
                                   placeholder="W"
+                                  min={1}
                                   onChange={(e) =>
                                     handleDimensionChange(
                                       index,
@@ -658,6 +660,7 @@ const ViewRaiseRFQ = (props: any) => {
                                   id="height"
                                   className="form-control"
                                   placeholder="H"
+                                  min={1}
                                   onChange={(e) =>
                                     handleDimensionChange(
                                       index,
@@ -696,6 +699,7 @@ const ViewRaiseRFQ = (props: any) => {
                                   id="weight"
                                   className="form-control me-2 w-50"
                                   placeholder=""
+                                  min={1}
                                   value={packageItem.weight.noOfboxes}
                                   onChange={(e) =>
                                     handleWeightChange(
@@ -734,6 +738,7 @@ const ViewRaiseRFQ = (props: any) => {
                                 type="number"
                                 id="boxes"
                                 className="form-control"
+                                min={1}
                                 value={packageItem.numberOfBoxes}
                                 onChange={(e) =>
                                   handleNumberOfBoxesChange(
