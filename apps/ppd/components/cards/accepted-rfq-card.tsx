@@ -40,7 +40,7 @@ const AcceptedRFQCard = (props: any) => {
         selctedTabIndex === '0' ? 'row rfq-container pb-1' : 'row pb-3'
       }`}
     >
-      {(options[0]?.status || selctedTabIndex === '0') && (
+      {(options?.[0]?.status || selctedTabIndex === '0') && (
         <>
           <div
             className={`col-sm-12 col-md-12 ${
@@ -151,7 +151,7 @@ const AcceptedRFQCard = (props: any) => {
         </>
       )}
 
-      {(options[1]?.status || selctedTabIndex === '1') && <div></div>}
+      {(options?.[1]?.status || selctedTabIndex === '1') && <div></div>}
     </div>
   );
 };

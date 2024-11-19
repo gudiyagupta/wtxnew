@@ -297,13 +297,14 @@ console.log("socialData",socialData);
                 /* and other goodies */
               }) => (
                 <form onSubmit={handleSubmit}>
-                  <div className="mb-3">
+                  <div className="mb-3 position-relative">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Country</span>
                       <span className="form-label-required">*</span>
                     </label>
                     <div className="custom-select-dropdown">
                       <select
+                        id="country_dropdown"
                         className="form-control"
                         name="country"
                         onChange={handleChange}
