@@ -144,7 +144,7 @@ export default function Id({ params }: Props) {
                   }, ${Accepted_Ppd_Po_Detail?.ppd?.address?.city ?? ''}, ${
                     Accepted_Ppd_Po_Detail?.ppd?.address?.state ?? ''
                   }, ${Accepted_Ppd_Po_Detail?.ppd?.address?.zipCode ?? ''}, ${
-                    Accepted_Ppd_Po_Detail?.ppd?.address.country ?? ''
+                    Accepted_Ppd_Po_Detail?.ppd?.address?.country ?? ''
                   }`}
                 </div>
                 <div className="w-100">

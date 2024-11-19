@@ -47,9 +47,7 @@ export default function Id({ params }: Props) {
       getOrderId: orderId.toString(),
     },
   });
-  console.log('PoType', PoType);
   const order = data?.getOrder?.data;
-  console.log('order', order);
 
   const getOrderStatus = () => {
     switch (order?.orderStatus) {
@@ -483,6 +481,30 @@ export default function Id({ params }: Props) {
                 </p>
               </div>
             )}
+          {order?.shipmentDetails?.labelDownload?.href && (
+          <div className="  mb-3">
+            <div className="row">
+              <div className="d-flex align-items-center">
+                <h5 className="mb-0">
+                  Logistics Label:{' '}
+                  <span>
+                    <Link
+                      href={
+                        order?.shipmentDetails?.labelDownload?.href
+                          ? order?.shipmentDetails?.labelDownload?.href
+                          : ''
+                      }
+                      className="fs-6 order-history-link"
+                      target="_black"
+                    >
+                      Click here to view
+                    </Link>
+                  </span>
+                </h5>
+              </div>
+            </div>
+          </div>
+        )}
             {order?.shipmentDetails?.trackingNumber && (
               <div className="  mb-3">
                 <div className="row">
