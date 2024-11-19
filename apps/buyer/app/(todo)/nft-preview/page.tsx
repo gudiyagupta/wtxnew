@@ -144,6 +144,9 @@ const NftCardPreview = (props: any) => {
                         .toString()}{' '}
                     </div>
                   </div>
+                  {
+                    order?.deliveryAddress?.[0]?.addressLine1 &&
+                  
                   <div className="mt-3">
                     <div className="nft-subtitle"> Delivery Address</div>
                     <div>
@@ -156,10 +159,14 @@ const NftCardPreview = (props: any) => {
                       }`}{' '}
                     </div>
                   </div>
+}
                   <div className="mt-3">
                     <div className="nft-subtitle"> Order Details</div>
                     <div>Product Name: {order?.item?.name} </div>
+                    {order?.item?.id &&
+
                     <div>Product Id: {order?.item?.id} </div>
+}
                   </div>
                   <div className="mt-3">
                     <div className="nft-subtitle"> Payment Details</div>
