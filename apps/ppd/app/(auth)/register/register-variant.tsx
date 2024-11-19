@@ -317,11 +317,11 @@ console.log("socialData",socialData);
                           </option>
                         ))}
                       </select>
-                      <img
+                      {/* <img
                         src={dropdown.src}
                         className="dropdown-icon"
                         alt="dropdown"
-                      />
+                      /> */}
                     </div>
 
                     {errors.country && touched.country && errors.country && (
