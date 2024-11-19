@@ -1360,6 +1360,13 @@
   /* border: 2px solid black !important; */
   box-shadow: none !important;
 }
+.form-control {
+  -webkit-appearance: auto !important;
+  appearance: auto !important;
+}
+#country_dropdown{
+  padding: 13px 8px;
+}
 
 .btn:focus {
   box-shadow: none;
