@@ -590,6 +590,7 @@ export default function Id({ params }: Props) {
           <OrderDetailModal
             orderDetails={order}
             onClose={() => setShowOrderDetailsModal(false)}
+            // PoType={PoType}
           />
         )}
       </div>
