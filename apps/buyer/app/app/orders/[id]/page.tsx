@@ -484,7 +484,7 @@ export default function Id({ params }: Props) {
           {order?.shipmentDetails?.labelDownload?.href && (
           <div className="  mb-3">
             <div className="row">
-              <div className="d-flex align-items-center">
+              <div className="d-flex align-items-center ">
                 <h5 className="mb-0">
                   Logistics Label:{' '}
                   <span>
