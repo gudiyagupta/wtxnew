@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Spinner } from '@wtx/shared/ui';

@@ -977,6 +977,8 @@ const RaiseRFQ = () => {
                                         id="length"
                                         className="form-control "
                                         placeholder="L"
+                                        min={1}
+                                        step={1}
                                         disabled={edit}
                                         value={
                                           data.PackageDimesions.length || ''
@@ -999,6 +1001,8 @@ const RaiseRFQ = () => {
                                         id="width"
                                         className="form-control"
                                         placeholder="W"
+                                        min={1}
+                                        step={1}
                                         disabled={edit}
                                         value={
                                           data.PackageDimesions.width || ''
@@ -1021,6 +1025,8 @@ const RaiseRFQ = () => {
                                         id="height"
                                         className="form-control"
                                         placeholder="H"
+                                        min={1}
+                                        step={1}
                                         disabled={edit}
                                         value={
                                           data.PackageDimesions.height || ''
@@ -1074,6 +1080,8 @@ const RaiseRFQ = () => {
                                         disabled={edit}
                                         className="form-control me-2 w-50"
                                         placeholder=""
+                                        min={1}
+                                        step={1}
                                         value={
                                           data.PackageDimesions.weight || ''
                                         }
@@ -1114,6 +1122,8 @@ const RaiseRFQ = () => {
                                       id="boxes"
                                       className="form-control"
                                       disabled={edit}
+                                      min={1}
+                                      step={1}
                                       value={
                                         data.PackageDimesions.boxCount || ''
                                       }

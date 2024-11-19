@@ -403,10 +403,10 @@ const RaiseRFQ = () => {
                                 value={values.unit}
                                 disabled={edit}
                               >
-                                <option value="tons">tons</option>
-                                <option value="kilograms">kilograms</option>
-                                <option value="meters">meters</option>
-                                <option value="units">units</option>
+                                <option value="tons">Tons</option>
+                                <option value="kilograms">Kilograms</option>
+                                <option value="meters">Meters</option>
+                                <option value="units">Units</option>
                                 <option value="litres">Litres</option>
                               </select>
                               <img
@@ -638,6 +638,8 @@ const RaiseRFQ = () => {
                                       id="length"
                                       className="form-control "
                                       placeholder="L"
+                                      min={1}
+                                      step={1}
                                       disabled={edit}
                                       value={packageItem.dimension.length}
                                       onChange={(e) =>
@@ -658,6 +660,7 @@ const RaiseRFQ = () => {
                                       id="width"
                                       className="form-control"
                                       placeholder="W"
+                                      min={1}
                                       disabled={edit}
                                       value={packageItem.dimension.width}
                                       onChange={(e) =>
@@ -678,6 +681,8 @@ const RaiseRFQ = () => {
                                       id="height"
                                       className="form-control"
                                       placeholder="H"
+                                      min={1}
+                                      step={1}
                                       disabled={edit}
                                       value={packageItem.dimension.height}
                                       onChange={(e) =>
@@ -721,6 +726,8 @@ const RaiseRFQ = () => {
                                       type="number"
                                       id="weight"
                                       disabled={edit}
+                                      min={1}
+                                      step={1}
                                       className="form-control me-2 w-50"
                                       placeholder=""
                                       value={packageItem.weight.noOfboxes}
@@ -761,6 +768,8 @@ const RaiseRFQ = () => {
                                     type="number"
                                     id="boxes"
                                     className="form-control"
+                                    min={1}
+                                    step={1}
                                     disabled={edit}
                                     value={packageItem.numberOfBoxes}
                                     onChange={(e) =>
