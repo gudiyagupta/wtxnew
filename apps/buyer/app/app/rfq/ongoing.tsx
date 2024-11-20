@@ -126,6 +126,16 @@ const OngoingRFQ = (props: any) => {
                       },
                     }
                   : null, // If item.openRFQ is false, include null for the first action
+                  TabType === 'TransX' &&  {
+                    type: 'outlined',
+                    name: 'View All Shipment Price',
+                    handler: () => {
+                     
+                     
+                         (window.location.href = `/app/price_comparison`)
+                       
+                    },
+                  },
                 {
                   type: 'outlined',
                   name: 'View Details',
@@ -141,6 +151,7 @@ const OngoingRFQ = (props: any) => {
                       : '';
                   },
                 },
+
               ],
               labels: [
                 {

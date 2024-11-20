@@ -113,6 +113,9 @@ const UserProfile = () => {
       skip: !currentSeller,
     }
   );
+  useEffect(() => {
+    console.log('Current Seller:', currentSeller);
+  }, [currentSeller]);
 
   // api - update bank details
   const [updateBankDetails] = useMutation(UPDATE_BANK_DETAILS);
@@ -406,7 +409,7 @@ const UserProfile = () => {
                                         <div
                                           className="h-100  image-container1 d-flex rfq-details2 cursor-pointer"
                                           key={index}
-                                          onClick={() => handleShow(item.url)}
+                                          onClick={() => handleShow(item?.url)}
                                         >
                                           <div className="d-block">
                                             <img
@@ -816,7 +819,7 @@ const UserProfile = () => {
                   <div className="row py-5 px-5 mb-7">
                     <div className="col-md-12">
                       <div className="row">
-                        {/* farm details */}
+                    
                         <div className="col-lg-6 col-md-8">
                           <div className="d-flex justify-content-between">
                             <h4>Farms Details</h4>
@@ -863,13 +866,7 @@ const UserProfile = () => {
                                         </p>
                                       </div>
                                     </div>
-                                    {/* <div onClick={() => deleteFarm(item?.id)}>
-                                      <img
-                                        src={trash.src}
-                                        alt="trash"
-                                        className="ms-2"
-                                      />
-                                    </div> */}
+                                   
                                   </div>
                                 </>
                               );
@@ -881,7 +878,7 @@ const UserProfile = () => {
                           )}
                         </div>
 
-                        {/* bank details */}
+                     
                         <div className="col-lg-5 col-md-8 bank_info">
                           <div className="d-flex justify-content-between">
                             <h4>Bank Details</h4>
@@ -977,10 +974,11 @@ const UserProfile = () => {
           />
         )}
       </section>
-
+    {
+      reviewImage!==undefined||reviewImage!==null &&
+    
       <Modal size="lg" centered show={show} onHide={handleClose}>
         <Modal.Header closeButton>
-          {/* <Modal.Title>Review</Modal.Title> */}
         </Modal.Header>
         <Modal.Body className="mb-3">
           <div className="text-center">
@@ -988,6 +986,7 @@ const UserProfile = () => {
           </div>
         </Modal.Body>
       </Modal>
+}
     </Spinner>
   );
 };

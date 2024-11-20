@@ -77,11 +77,11 @@ export default function Id({ params }: Props) {
                     .toString(),
                   index: 1,
                 },
-                {
-                  key: 'Product Rating: ',
-                  value: item?.productRating || 0,
-                  index: 2,
-                },
+                // {
+                //   key: 'Product Rating: ',
+                //   value: item?.productRating || 0,
+                //   index: 2,
+                // },
                 {
                   key: 'Overall Estimated Amount: ',
                   value: formatDecimalPrice(item?.overallPrice) || 'N/A',
@@ -163,11 +163,11 @@ export default function Id({ params }: Props) {
                     .toString(),
                   index: 1,
                 },
-                {
-                  key: 'Product Rating: ',
-                  value: item?.productRating || 0,
-                  index: 2,
-                },
+                // {
+                //   key: 'Product Rating: ',
+                //   value: item?.productRating || 0,
+                //   index: 2,
+                // },
                 {
                   key: 'Overall Estimated Amount: ',
                   value: formatDecimalPrice(item?.overallPrice) || 'N/A',
@@ -280,6 +280,7 @@ export default function Id({ params }: Props) {
                     data={item}
                     type="open"
                     key={item}
+                    supportLogo={true}
                     onView={() => {
                       window.location.href = '/app/rfq-details/open-rfq';
                       // GTI

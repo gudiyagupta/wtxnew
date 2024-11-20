@@ -1,0 +1,255 @@
+.shipment-form-container {
+  background-color: white;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-top: 24px;
+  width: 100%;
+  max-width: 100%;
+  padding-left: 30px;
+  padding-right: 30px;
+}
+
+.shipment-form-title {
+  font-size: 24.5px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.fuel-surcharge-group {
+    display: flex;
+    align-items: center; /* Aligns items vertically in the center */
+    gap: 15px; /* Adds space between the input and checkbox */
+  }
+  
+.shipment-form-grid {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.shipment-form-left,
+.shipment-form-right {
+  width: 48%;
+}
+
+.shipment-form-subtitle {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.shipment-form-label {
+  font-size: 18px;
+  font-weight: 500;
+  margin-bottom: 10px;
+  color: #333;
+}
+.shipment-form-small-text {
+  font-size: 14px;
+  color: #555;
+}
+
+.shipment-form-input-group {
+  display: flex;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.shipment-form-input,
+.shipment-form-select {
+  border: 1px solid #ccc;
+  padding: 8px;
+  border-radius: 5px;
+  width: 112px;
+}
+
+.shipment-form-checkbox {
+  display: block;
+  font-size: 14px;
+  color: #555;
+  margin-bottom: 10px;
+}
+
+.shipment-form-checkbox input {
+  margin-right: 5px;
+}
+
+.shipment-form-section {
+  margin-bottom: 20px;
+}
+
+.shipment-form-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.shipment-form-cancel-button,
+.shipment-form-confirm-button {
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.shipment-form-cancel-button {
+  border: 1px solid #f1f1f1;
+  background-color: #f1f1f1;
+}
+
+.shipment-form-cancel-button:hover {
+  background-color: #e0e0e0;
+}
+
+.shipment-form-confirm-button {
+  border: 1px solid #f1f1f1;
+  background-color: #f1f1f1;
+}
+
+.shipment-form-confirm-button:hover {
+  background-color: #e0e0e0;
+}
+
+.shipment-form-min-max-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.shipment-form-min-max-input {
+  width: 100%;
+  padding: 10px;
+}
+
+.tabs-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.25rem;
+}
+
+.add-new-button-container {
+  margin-left: auto;
+  margin-right: 1rem;
+}
+
+
+.add-new-button {
+  background-color: #f5f5f5;
+  color: black;
+  font-weight: 400;
+  padding: 8px 16px;
+  border-radius: 0.375rem;
+  border: 1px solid #f5f5f5;
+  cursor: pointer;
+
+}
+
+
+
+
+.add-new-button:hover {
+  background-color: #d1d5db;
+}
+
+.add-new-button:focus {
+  outline: 2px solid #f5f5f5;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px#f5f5f5 (0, 123, 255, 0.25);
+}
+
+.shipment-form-checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.shipment-form-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.text-danger {
+  color: #ff4d4f; 
+  font-size: 0.875em; 
+  margin-top: 4px; 
+  margin-left: 4px; 
+  display: block; 
+}
+
+.input-container {
+  position: relative;
+  flex-direction: column;
+}
+
+.shipment-form-input-container {
+  display: flex;
+  flex-direction: column; 
+  margin-bottom: 10px; 
+}
+
+.priority-option {
+  display: flex;
+  align-items: center;
+  gap: 45px; 
+}
+.priority-option-second {
+  display: flex;
+  align-items: center;
+  gap: 22px; 
+}
+.priority-option-first {
+  display: flex;
+  align-items: center;
+  gap: 50px; 
+}
+.side-input {
+  width: 135px; 
+  padding: 8px; 
+  border: 1px solid #ccc; 
+  border-radius: 4px; 
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s ease; 
+}
+.priority-option-fuel {
+  display: flex;
+  align-items: center;
+  gap: 10px; 
+}
+
+.side-input-fuel {
+  width: 110px; 
+  padding: 8px; 
+  border: 1px solid #ccc;
+  border-radius: 4px; 
+  font-size: 14px; 
+  outline: none;
+  transition: border-color 0.2s ease; 
+}
+
+.shipment-form-input-1 {
+  border: 1px solid #ccc;
+  padding: 8px;
+  border-radius: 5px;
+  width: 465px;
+
+}
+
+.shipment-form-input-2 {
+  border: 1px solid #ccc;
+  padding: 8px;
+  border-radius: 5px;
+  width: 350px;
+  }
+
+.shipment-form-input-3 {
+  border: 1px solid #ccc;
+  padding: 8px;
+  border-radius: 5px;
+  width: 160px;
+ 
+}
