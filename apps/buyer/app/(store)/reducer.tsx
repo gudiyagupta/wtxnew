@@ -2,12 +2,14 @@ import {
   SET_BUYER_SHIPMENT_DATA,
   SET_CARRIER_DATA,
   SET_PAYMENT_ID,
+  SET_SELECTED_TAB_INDEX, 
 } from './constant';
 
 interface State {
   BuyerShipmentData: any[];
   CarrierData: any[];
   PaymentId: any;
+  selectedTabIndex: any
 }
 
 interface Action {
@@ -19,6 +21,8 @@ const initialState: State = {
   BuyerShipmentData: [],
   CarrierData: [],
   PaymentId: null,
+  selectedTabIndex: '0', 
+
 };
 
 const rootReducer = (state: State = initialState, action: Action): State => {
@@ -39,6 +43,11 @@ const rootReducer = (state: State = initialState, action: Action): State => {
         ...state,
         PaymentId: action.payload,
       };
+      case SET_SELECTED_TAB_INDEX: 
+      return {
+        ...state,
+        selectedTabIndex: action.payload
+      }
 
     default:
       return state;

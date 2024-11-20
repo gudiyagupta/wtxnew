@@ -22,7 +22,7 @@ const RFQCard = (props: any) => {
             }}
             src={
               data?.image ||
-              'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+              "https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
             }
             alt="Grocery Ecommerce Template"
             className={supportLogo?"purchase-order-img":"p-image"}
