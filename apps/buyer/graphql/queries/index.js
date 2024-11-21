@@ -1910,6 +1910,15 @@ query GetPoById($poId: String!) {
         }
         updatedAt
         taxTotal
+         deliveryAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
         paymentMethod
         pickupAddress {
           addressLine1
