@@ -9,7 +9,6 @@ import trash from '../../../../assets/trash.png';
 import DatePicker from 'react-datepicker';
 import { useMutation, useQuery } from '@apollo/client';
 import * as yup from 'yup';
-import './index.css';
 
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';

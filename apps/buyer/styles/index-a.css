@@ -87,6 +87,9 @@
     border-right: 1px solid #889397;
     padding-right: 2px;
 } */
+.custom-input {
+  width: 500px; /* Adjust the width as needed */
+}
 
 .main-banner-title {
   font-size: 40px;
