@@ -1540,3 +1540,7 @@ body {
   margin-bottom: 7px!important;
 }
 /* maintain p  */
+
+.custom-input-1 {
+  width: 500px !important 
+}

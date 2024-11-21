@@ -582,7 +582,7 @@ const RaiseRFQ = () => {
                         <input
                           type="text"
                           id="productName"
-                          className="form-control custom-input"
+                          className="form-control custom-input-1"
                           name="productName"
                           // onChange={(e) => {
                           //   setFieldValue("productName",e.target.value)
@@ -848,7 +848,7 @@ const RaiseRFQ = () => {
                               <div className="mb-3 ">
                                 <input
                                   type="text"
-                                  className="form-control custom-input"
+                                  className="form-control custom-input-1"
                                   // style={{ width: '300px' }}
                                   disabled={edit}
                                   id={`addressLine1-${index}`} // Unique ID for each input field
@@ -869,7 +869,7 @@ const RaiseRFQ = () => {
                               <div className="mb-3 custom-select-dropdown">
                                 <input
                                   type="text"
-                                  className="form-control custom-input"
+                                  className="form-control custom-input-1"
                                   disabled={edit}
                                   placeholder="Address Line 2"
                                   value={
@@ -886,7 +886,7 @@ const RaiseRFQ = () => {
                               </div>
                               <div className="mb-3 custom-select-dropdown">
                                 <select
-                                  className="form-control custom-input"
+                                  className="form-control custom-input-1"
                                   disabled={edit}
                                   value={data.deliveryAddress.country || ''}
                                   onChange={(e) =>
@@ -905,7 +905,7 @@ const RaiseRFQ = () => {
                               {/* State Dropdown */}
                               <div className="mb-3 custom-select-dropdown">
                                 <select
-                                  className="form-control custom-input"
+                                  className="form-control custom-input-1"
                                   disabled={edit}
                                   value={data.deliveryAddress.state || ''}
                                   onChange={(e) =>
@@ -924,7 +924,7 @@ const RaiseRFQ = () => {
                               {/* City Dropdown */}
                               <div className="mb-3">
                                 <select
-                                  className="form-control custom-input"
+                                  className="form-control custom-input-1"
                                   disabled={edit}
                                   value={data.deliveryAddress.city || ''}
                                   onChange={(e) =>
@@ -948,7 +948,7 @@ const RaiseRFQ = () => {
                               <div className="mb-3">
                                 <input
                                   type="text"
-                                  className="form-control custom-input"
+                                  className="form-control custom-input-1"
                                   disabled={edit}
                                   placeholder="Zip Code"
                                   value={data.deliveryAddress.zipCode || ''}
@@ -1180,7 +1180,7 @@ const RaiseRFQ = () => {
                         <input
                           type="number"
                           id="expected_price"
-                          className="form-control custom-input"
+                          className="form-control custom-input-1"
                           name="exceptedAmount"
                           disabled={edit}
                           // onChange={handleChange}
@@ -1231,7 +1231,7 @@ const RaiseRFQ = () => {
                         <input
                           type="number"
                           id="expected_delivery_time"
-                          className="form-control custom-input"
+                          className="form-control custom-input-1"
                           name="estimateTime"
                           value={values.estimateTime}
                           disabled={edit}
