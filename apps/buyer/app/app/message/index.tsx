@@ -199,10 +199,38 @@ const Message = () => {
             ? item.ppdId === parsedDetails?.ppdId
             : item.transxId === parsedDetails?.transxId
         );
-        {
-          /* Need Atttention */
+       
+      
+        if (newUser) {
+          const existingUserFormattedData = {
+            id: '',
+            sellerId: parsedDetails?.sellerId ? parsedDetails?.sellerId : null, // Need attention
+            ppdId: parsedDetails?.ppdId ? parsedDetails?.ppdId : null, // Need attentio
+            transxId: parsedDetails?.transxId ? parsedDetails?.transxId : null, // Need attentio
+            updatedAt: '',
+            chatMessageId: '',
+            receiverUser: {
+              image: parsedDetails?.image,
+              fullName: parsedDetails?.name,
+            },
+            muted: {
+              buyer: false,
+              seller: false,
+              ppd: false,
+            },
+            lastMessage: {},
+            unreadCount: {
+              buyer: 0,
+              seller: 0,
+              ppd: 0,
+              transx: 0
+            },
+          };
+       
+          setChatList([existingUserFormattedData, ...cList]);
+          setSelectedUser(existingUserFormattedData);
         }
-        if (
+       else if (
           (parsedDetails?.sellerId && !newUser?.sellerId) ||
           (parsedDetails?.ppdId && !newUser?.ppdId) ||
           (parsedDetails?.transxId && !newUser?.transxId)
@@ -234,6 +262,7 @@ const Message = () => {
               transx: 0
             },
           };
+       
           setChatList([newUserFormattedData, ...cList]);
           setSelectedUser(newUserFormattedData);
           setMessageId(parsedDetails);
