@@ -21,7 +21,6 @@ import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
 import { GET_DRIVER_DETAILS, GET_VEHICLE_LIST } from 'apps/ppd/graphql/queries';
 import editDriverValidation from 'apps/ppd/validations/editDriverValidation';
 import addDriverValidation from '../../../validations/addDriverValidation';
-import dropdown from '../../../assets/dropdown.png';
 import datepickerImage from '../../../assets/datepicker.png';
 
 import 'react-datepicker/dist/react-datepicker.css';
@@ -772,11 +771,6 @@ const AddNewDriverControl = (props: any) => {
                               </option>
                             ))}
                           </select>
-                          <img
-                            src={dropdown.src}
-                            className="dropdown-icon"
-                            alt="dropdown"
-                          />
                         </>
                       )}
                     </div>
@@ -822,11 +816,6 @@ const AddNewDriverControl = (props: any) => {
                               </option>
                             ))}
                           </select>
-                          <img
-                            src={dropdown.src}
-                            className="dropdown-icon"
-                            alt="dropdown"
-                          />
                         </>
                       )}
                     </div>
@@ -868,11 +857,6 @@ const AddNewDriverControl = (props: any) => {
                               </option>
                             ))}
                           </select>
-                          <img
-                            src={dropdown.src}
-                            className="dropdown-icon"
-                            alt="dropdown"
-                          />
                         </>
                       )}
                     </div>

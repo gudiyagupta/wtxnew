@@ -3,13 +3,11 @@
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
-import { toast } from 'react-hot-toast';
 
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
 import Reject from '../../../../components/modal/reject-modal';
 import Request from '../../../../components/modal/change-request-modal';
-import dropdown from '../../../../assets/dropdown.png';
 
 const ViewQuotes = (props: any) => {
   const router = useRouter();
@@ -533,11 +531,6 @@ const ViewQuotes = (props: any) => {
                             >
                               <option value="KG">KG</option>
                             </select>
-                            <img
-                              src={dropdown.src}
-                              className="dropdown-icon"
-                              alt="dropdown"
-                            />
                           </div>
                         </div>
                       </div>
@@ -570,11 +563,6 @@ const ViewQuotes = (props: any) => {
                             >
                               <option value="CM">CM</option>
                             </select>
-                            <img
-                              src={dropdown.src}
-                              className="dropdown-icon"
-                              alt="dropdown"
-                            />
                           </div>
                         </div>
                       </div>

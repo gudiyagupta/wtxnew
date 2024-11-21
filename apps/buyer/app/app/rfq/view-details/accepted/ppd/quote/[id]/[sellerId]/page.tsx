@@ -14,7 +14,6 @@ import {
   GET_LINK_TOKEN,
   FETCH_BANK_LIST,
 } from '../../../../../../../../../graphql/queries';
-import dropdown from '../../../../../../../../../assets/dropdown.png';
 import ConfirmationModal from '../../../../../../../../../components/modal/confirmation-modal';
 import CancelOpenRfq from '../../../../../../../../../components/modal/cancel-rfq-modal';
 import Request from '../../../../../../../../../components/modal/change-request-modal';
@@ -728,11 +727,6 @@ export default function Id({ params }: Props) {
                                       {item.unit?.toUpperCase() || 'N/A'}
                                     </option>
                                   </select>
-                                  <img
-                                    src={dropdown.src}
-                                    className="dropdown-icon"
-                                    alt="dropdown"
-                                  />
                                 </div>
                               </div>
                             </div>
@@ -767,11 +761,6 @@ export default function Id({ params }: Props) {
                                       {item.measurementUnit?.toUpperCase() || 'N/A'}
                                     </option>
                                   </select>
-                                  <img
-                                    src={dropdown.src}
-                                    className="dropdown-icon"
-                                    alt="dropdown"
-                                  />
                                 </div>
                               </div>
                             </div>

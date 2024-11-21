@@ -3,11 +3,11 @@ import React, { useEffect, useState } from 'react';
 
 import { Formik } from 'formik';
 
-import { Spinner, TableHeader } from '@wtx/shared/ui';
+import { Spinner } from '@wtx/shared/ui';
 import { useRouter } from 'next/navigation';
 import validationSchema from '../../../validations/editProfileValidationSchema';
 import { useMutation, useQuery } from '@apollo/client';
-import { SIGNUP_USER, SEND_OTP } from '../../../graphql/mutation/auth';
+import { SIGNUP_USER } from '../../../graphql/mutation/auth';
 import toast from 'react-hot-toast';
 import countriesList from '../../../data/countries.json';
 // Static imports
@@ -16,7 +16,6 @@ import PhoneInput from 'react-phone-number-input';
 import ForgotPassword from '../../../components/modal/forgot-password';
 import NewPhoneNumber from '../../../components/modal/new-phone-number';
 import SecondStep from './secondStep';
-import dropdown from '../../../assets/dropdown.png';
 import { GET_USER_DATA } from '../../../../ppd/graphql/queries/index';
 // import OtpPage from 'apps/ppd/components/modal/otp';
 
@@ -24,7 +23,6 @@ const EditProfileControl = () => {
   const router = useRouter();
   const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
   const [page, setPage] = useState(1);
-  const [next, setNext] = useState(false);
   const [signupUser] = useMutation(SIGNUP_USER, {
     errorPolicy: 'all',
   });
@@ -261,11 +259,6 @@ const EditProfileControl = () => {
                                 </option>
                               ))}
                             </select>
-                            <img
-                              src={dropdown.src}
-                              className="dropdown-icon"
-                              alt="dropdown"
-                            />
                           </div>
                           {errors.country &&
                             touched.country &&

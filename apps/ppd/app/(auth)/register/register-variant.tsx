@@ -15,11 +15,9 @@ import {
 } from '../../../graphql/mutation/auth';
 import toast from 'react-hot-toast';
 import { auth, provider, appleProvider } from '../../../firebase';
-import { signInWithPopup, signOut } from 'firebase/auth';
-import ReactSliderVerify from 'react-slider-verify';
+import { signInWithPopup } from 'firebase/auth';
 import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import 'react-slider-verify/dist/index.css';
-import dropdown from '../../../assets/dropdown.png';
 import Cookies from 'js-cookie';
 import useSocialAuth from 'apps/ppd/hooks/useSocialAuth';
 import SocialValidationSchema from 'apps/ppd/validations/socialSignupValidator';
@@ -318,11 +316,6 @@ console.log("socialData",socialData);
                           </option>
                         ))}
                       </select>
-                      {/* <img
-                        src={dropdown.src}
-                        className="dropdown-icon"
-                        alt="dropdown"
-                      /> */}
                     </div>
 
                     {errors.country && touched.country && errors.country && (

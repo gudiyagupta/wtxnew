@@ -4,7 +4,6 @@ import { useQuery, useMutation } from '@apollo/client';
 import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
-import dropdown from '../../../../assets/dropdown.png';
 import Filters from '../../../../components/modal/plaid-payment';
 import toast from 'react-hot-toast';
 import { usePlaidLink } from 'react-plaid-link';
@@ -408,11 +407,6 @@ const VerifyShipmentDetails = (props: any) => {
                                 <option value="centimeter">CM</option>
                                 <option value="inch">INCH</option>
                               </select>
-                              <img
-                                src={dropdown.src}
-                                className="dropdown-icon"
-                                alt="dropdown"
-                              />
                             </div>
                           </div>
                         </div>
@@ -445,12 +439,6 @@ const VerifyShipmentDetails = (props: any) => {
                                 <option value="gram">GRAM</option>
                                 <option value="kilogram">KG</option>
                               </select>
-
-                              <img
-                                src={dropdown.src}
-                                className="dropdown-icon"
-                                alt="dropdown"
-                              />
                             </div>
                           </div>
                         </div>

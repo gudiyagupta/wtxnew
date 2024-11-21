@@ -1,7 +1,7 @@
 'use client';
 import dynamic from 'next/dynamic';
 import { Formik } from 'formik';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
@@ -14,7 +14,6 @@ import { useMutation, useQuery } from '@apollo/client';
 import 'react-datepicker/dist/react-datepicker.css';
 import ToolTip from '../../../../components/tooltip';
 import datepickerImage from '../../../../assets/datepicker.png';
-import dropdown from '../../../../assets/dropdown.png';
 import { RAISE_RFQ_PPD } from '../../../../graphql/mutation';
 import { GET_RFQ_PPD_QUOTE_DETAIL } from 'apps/buyer/graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
@@ -409,12 +408,6 @@ const RaiseRFQ = () => {
                                 <option value="units">Units</option>
                                 <option value="litres">Litres</option>
                               </select>
-                              <img
-                                src={dropdown.src}
-                                className="dropdown-icon"
-                                style={{ top: '36%' }}
-                                alt="dropdown"
-                              />
                               {errors.unit && touched.unit && errors.unit && (
                                 <p className="text-danger">{errors?.unit}</p>
                               )}

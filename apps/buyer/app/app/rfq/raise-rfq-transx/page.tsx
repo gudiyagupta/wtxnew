@@ -14,7 +14,6 @@ import * as yup from 'yup';
 import 'react-datepicker/dist/react-datepicker.css';
 import ToolTip from '../../../../components/tooltip';
 import datepickerImage from '../../../../assets/datepicker.png';
-import dropdown from '../../../../assets/dropdown.png';
 import { RAISE_RFQ_TRANSX } from '../../../../graphql/mutation';
 import { GET_ORDERS, GET_RFQ_TRANSX_DETAIL } from 'apps/buyer/graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
@@ -560,12 +559,6 @@ const RaiseRFQ = () => {
                               </option>
                             ))}
                           </select>
-
-                          {/* <img
-                            src={dropdown.src}
-                            className="dropdown-icon"
-                            alt="dropdown"
-                          /> */}
                           {errors.ppdPoId &&
                             touched.ppdPoId &&
                             errors.ppdPoId && (
@@ -628,11 +621,6 @@ const RaiseRFQ = () => {
                             <option value="Road">Road</option>
                             <option value="Rail">Rail</option>
                           </select>
-                          {/* <img
-                            src={dropdown.src}
-                            className="dropdown-icon"
-                            alt="dropdown"
-                          /> */}
                           {errors.transportedBy &&
                             touched.transportedBy &&
                             errors.transportedBy && (

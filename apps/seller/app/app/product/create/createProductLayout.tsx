@@ -13,7 +13,6 @@ import {
   GET_STORAGE_DETAILS,
 } from '../../../../graphql/queries/product';
 import { useMutation, useQuery } from '@apollo/client';
-import dropdown from '../../../../assets/dropdown.png';
 import { Formik, Form } from 'formik';
 import createProductValidation from '../../../../validations/createProductValidation';
 import {
@@ -1163,11 +1162,6 @@ const CreateProductLayout = () => {
                                       </option>
                                     ))}
                                   </select>
-                                  <img
-                                    src={dropdown.src}
-                                    className="dropdown-icon"
-                                    alt="dropdown"
-                                  />
                                 </div>
                                 {errors.unitType && touched.unitType && (
                                   <p className="text-danger">

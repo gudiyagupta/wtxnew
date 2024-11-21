@@ -12,7 +12,6 @@ import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 
 import { convertAmountToWords } from 'apps/buyer/components/number-converter/page';
-import dropdown from '../../../../../../../../assets/dropdown.png';
 import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import parse from 'html-react-parser';
 import PoModal from 'apps/buyer/components/integrityTracker/poModal';
@@ -513,11 +512,6 @@ export default function Id({ params }: Props) {
                             {item.measurementUnit || 'N/A'}
                           </option>
                         </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
                       </div>
                     </div>
                   </div>
@@ -550,11 +544,6 @@ export default function Id({ params }: Props) {
                             {item.unit || 'N/A'}
                           </option>
                         </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
                       </div>
                     </div>
                   </div>

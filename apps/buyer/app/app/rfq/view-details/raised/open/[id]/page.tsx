@@ -8,7 +8,6 @@ import React, { useState } from 'react';
 import { toast } from 'react-hot-toast';
 import 'react-datepicker/dist/react-datepicker.css';
 
-import dropdown from '../../../../../../../assets/dropdown.png';
 import ConfirmationModal from '../../../../../../../components/modal/confirmation-modal';
 import { GET_RAISED_RFQ_DETAIL } from 'apps/buyer/graphql/queries';
 import CancelOpenRfq from 'apps/buyer/components/modal/cancel-rfq-modal';
@@ -116,11 +115,6 @@ export default function Id({ params }: Props) {
                                 {RaisedOpenDetail?.unit || 'N/A'}
                               </option>
                             </select>
-                            <img
-                              src={dropdown.src}
-                              className="dropdown-icon"
-                              alt="dropdown"
-                            />
                           </div>
                         </div>
                       </div>

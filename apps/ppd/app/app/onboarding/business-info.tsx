@@ -7,7 +7,6 @@ import { ErrorMessage } from 'formik';
 import Select from 'react-select';
 import makeAnimated from 'react-select/animated';
 import countriesList from '../../../data/countries.json';
-import dropdown from '../../../assets/dropdown.png';
 
 
 const BusinessInfo = (props: any) => {
@@ -423,7 +422,6 @@ const BusinessInfo = (props: any) => {
               </option>
             ))}
           </select>
-          <img src={dropdown.src} className="dropdown-icon" alt="dropdown" />
         </div>
 
         {errors.country && touched.country && errors.country && (
@@ -454,7 +452,6 @@ const BusinessInfo = (props: any) => {
               </option>
             ))}
           </select>
-          <img src={dropdown.src} className="dropdown-icon" alt="dropdown" />
         </div>
         {errors.state && touched.state && errors.state && (
           <p className="text-danger">{errors?.state}</p>
@@ -479,7 +476,6 @@ const BusinessInfo = (props: any) => {
               </option>
             ))}
           </select>
-          <img src={dropdown.src} className="dropdown-icon" alt="dropdown" />
         </div>
         {errors.city && touched.city && errors.city && (
           <p className="text-danger">{errors?.city}</p>

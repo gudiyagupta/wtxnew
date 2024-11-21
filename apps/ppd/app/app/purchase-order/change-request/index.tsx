@@ -7,9 +7,7 @@ import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import DatePicker from 'react-datepicker';
 import moment from 'moment';
-// import datePicker from '../../../assets/datePicker.png';
 import datePickerImage from '../../../../assets/datepicker.png';
-import dropdown from '../../../../assets/dropdown.png';
 
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
@@ -208,11 +206,6 @@ const ChangeRequestControl = (props: any) => {
                               <option value="V1">1</option>
                               <option value="V2">2</option>
                             </select>
-                            <img
-                              src={dropdown.src}
-                              className="dropdown-icon"
-                              alt="dropdown"
-                            />
                           </div>
                           {errors.quantity_type &&
                             touched.quantity_type &&
@@ -240,11 +233,6 @@ const ChangeRequestControl = (props: any) => {
                           <option value="V1">1</option>
                           <option value="V2">2</option>
                         </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
                       </div>
                       {errors.payment_terms &&
                         touched.payment_terms &&
@@ -292,11 +280,6 @@ const ChangeRequestControl = (props: any) => {
                           <option value="V1">1</option>
                           <option value="V2">2</option>
                         </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
                       </div>
 
                       {errors.payment_method &&
