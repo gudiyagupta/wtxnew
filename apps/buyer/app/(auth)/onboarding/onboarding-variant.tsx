@@ -13,7 +13,6 @@ import {
   LIST_PRODUCT_CATEGORIES,
 } from '../../../graphql/queries';
 import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
-import dropdown from '../../../assets/dropdown.png';
 import { COUNTRIES_STATES_API } from 'apps/buyer/utils/constant';
 interface CountryState {
   name: string;
@@ -545,11 +544,6 @@ export default function RegisterControl() {
                             )
                           )}
                         </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
                         {touched.address?.country &&
                           errors.address?.country && (
                             <p className="text-danger">
@@ -594,11 +588,6 @@ export default function RegisterControl() {
                               )
                             )}
                         </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
                         {touched.address?.state && errors.address?.state && (
                           <p className="text-danger"> {errors.address.state}</p>
                         )}
@@ -628,11 +617,6 @@ export default function RegisterControl() {
                             </option>
                           ))}
                         </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
                         {touched.address?.city && errors.address?.city && (
                           <p className="text-danger"> {errors.address.city}</p>
                         )}

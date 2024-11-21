@@ -3,7 +3,6 @@
 import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
-import dropdown from '../../../../../assets/dropdown.png';
 import trash from '../../../../../assets/trash.png';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
@@ -629,11 +628,6 @@ const ViewRaiseRFQ = () => {
                       </option>
                     ))}
                   </select>
-                  <img
-                    src={dropdown.src}
-                    className="dropdown-icon"
-                    alt="dropdown"
-                  />
                 </div>
 
                 {formik.touched.country &&
@@ -660,11 +654,6 @@ const ViewRaiseRFQ = () => {
                       </option>
                     ))}
                   </select>
-                  <img
-                    src={dropdown.src}
-                    className="dropdown-icon"
-                    alt="dropdown"
-                  />
                 </div>
 
                 {formik.touched.state &&
@@ -690,11 +679,6 @@ const ViewRaiseRFQ = () => {
                       </option>
                     ))}
                   </select>
-                  <img
-                    src={dropdown.src}
-                    className="dropdown-icon"
-                    alt="dropdown"
-                  />
                 </div>
 
                 {formik.touched.city &&
@@ -981,11 +965,6 @@ const ViewRaiseRFQ = () => {
                     )
                   )}
                 </select>
-                <img
-                  src={dropdown.src}
-                  className="dropdown-icon"
-                  alt="dropdown"
-                />
               </div>
             </div>
             <div className="col-md-4">
@@ -1011,11 +990,6 @@ const ViewRaiseRFQ = () => {
                     </option>
                   ))}
                 </select>
-                <img
-                  src={dropdown.src}
-                  className="dropdown-icon"
-                  alt="dropdown"
-                />
               </div>
             </div>
           </div>
@@ -1037,11 +1011,6 @@ const ViewRaiseRFQ = () => {
                     </option>
                   ))}
                 </select>
-                <img
-                  src={dropdown.src}
-                  className="dropdown-icon"
-                  alt="dropdown"
-                />
               </div>
             </div>
 

@@ -1020,11 +1020,6 @@ const Message = () => {
                                         Older than a Year
                                       </option>
                                     </select>
-                                    <img
-                                      src={dropdown.src}
-                                      className="dropdown-icon"
-                                      alt="dropdown"
-                                    />
                                   </div>
                                   <button
                                     onClick={() => {

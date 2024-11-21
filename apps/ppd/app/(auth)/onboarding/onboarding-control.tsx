@@ -12,9 +12,6 @@ import PlacesAutocomplete, {
   geocodeByPlaceId,
 } from 'react-places-autocomplete';
 import awsExports from 'src/aws-exports';
-import dropdown from "../../../assets/dropdown.png"
-import { useQuery } from '@apollo/client';
-import { GET_USER_DATA } from 'apps/ppd/graphql/queries';
 import { isValidImageFileUploaded } from 'apps/ppd/utils';
 
 const Onboarding = () => {
@@ -482,11 +479,6 @@ const Onboarding = () => {
                               </option>
                             ))}
                           </select>
-                          <img
-                            src={dropdown.src}
-                            className="dropdown-icon"
-                            alt="dropdown"
-                          />
                         </div>
                       </div>
                       <div className="form-group text-dark mb-3">
@@ -510,11 +502,6 @@ const Onboarding = () => {
                             </option>
                           ))}
                         </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
                         </div>
                        
                       </div>
@@ -972,11 +959,6 @@ const Onboarding = () => {
                               </option>
                             ))}
                           </select>
-                          <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
                           </div>
                           <div>
                             <input

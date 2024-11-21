@@ -3,14 +3,12 @@
 import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
-import dropdown from '../../../../../assets/dropdown.png';
 import trash from '../../../../../assets/trash.png';
 import { useQuery } from '@apollo/client';
 import { VIEW_RFQ_ORDER_HISTORY } from '../../../../../graphql/queries/index';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { Spinner } from '@wtx/shared/ui';
-import moment from 'moment';
 import { SET_LOGISTIC_ID, SET_PPD_DELIVERY_ADDRESS, SET_PPD_SHIPMENT_DATA } from 'apps/ppd/app/(store)/constant';
 import { useDispatch } from 'react-redux';
 interface Dimension {
@@ -484,11 +482,6 @@ const ViewRaiseRFQ = (props: any) => {
                         </option>
                       ))}
                     </select>
-                    <img
-                      src={dropdown.src}
-                      className="dropdown-icon"
-                      alt="dropdown"
-                    />
                   </div>
 
                   {formik.touched.country &&
@@ -515,11 +508,6 @@ const ViewRaiseRFQ = (props: any) => {
                         </option>
                       ))}
                     </select>
-                    <img
-                      src={dropdown.src}
-                      className="dropdown-icon"
-                      alt="dropdown"
-                    />
                   </div>
 
                   {formik.touched.state &&
@@ -545,11 +533,6 @@ const ViewRaiseRFQ = (props: any) => {
                         </option>
                       ))}
                     </select>
-                    <img
-                      src={dropdown.src}
-                      className="dropdown-icon"
-                      alt="dropdown"
-                    />
                   </div>
 
                   {formik.touched.city &&

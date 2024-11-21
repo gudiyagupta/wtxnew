@@ -9,7 +9,6 @@ import { toast } from 'react-hot-toast';
 import 'react-datepicker/dist/react-datepicker.css';
 import countriesList from '../../../../data/countries.json';
 import addressMasterValidation from '../../../../validations/addressMaster';
-import dropdown from '../../../../assets/dropdown.png';
 
 const AddressMaster = (props: any) => {
   const [checked, setChecked] = useState(false);
@@ -111,11 +110,6 @@ const AddressMaster = (props: any) => {
                             </option>
                           ))}
                         </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
                       </div>
 
                       {errors.country && touched.country && errors.country && (
@@ -275,11 +269,6 @@ const AddressMaster = (props: any) => {
                             </option>
                           ))}
                         </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
                       </div>
 
                       {errors.country1 &&

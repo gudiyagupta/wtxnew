@@ -12,7 +12,6 @@ import ReactDatePicker from 'react-datepicker';
 import ToolTip from '../../../../components/tooltip/variant';
 import { RAISE_OPEN_RFQ } from '../../../../graphql/queries';
 import SucessModal from '../../../../components/modal/success-modal';
-import dropdown from '../../../../assets/dropdown.png';
 import datepickerImage from '../../../../assets/datepicker.png';
 
 // css
@@ -237,11 +236,6 @@ const ViewRaisedDetails = () => {
                               <option value="meters">meters</option>
                               <option value="units">units</option>
                             </select>
-                            <img
-                              src={dropdown.src}
-                              className="dropdown-icon"
-                              alt="dropdown"
-                            />
                           </div>
                         </div>
                       </div>

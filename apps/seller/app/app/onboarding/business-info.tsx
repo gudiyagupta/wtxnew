@@ -2,8 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 
-import dropdown from '../../../assets/dropdown.png';
-
 const BusinessInfo = (props: any) => {
   const { handleChange, values, touched, errors, setFieldValue, handleBlur } =
     props;
@@ -393,7 +391,6 @@ const BusinessInfo = (props: any) => {
               </option>
             ))}
           </select>
-          <img src={dropdown.src} className="dropdown-icon" alt="dropdown" />
         </div>
 
         {errors.country && touched.country && errors.country && (
@@ -425,7 +422,6 @@ const BusinessInfo = (props: any) => {
               </option>
             ))}
           </select>
-          <img src={dropdown.src} className="dropdown-icon" alt="dropdown" />
         </div>
         {errors.state && touched.state && errors.state && (
           <p className="text-danger">{errors?.state}</p>
@@ -452,7 +448,6 @@ const BusinessInfo = (props: any) => {
               </option>
             ))}
           </select>
-          <img src={dropdown.src} className="dropdown-icon" alt="dropdown" />
         </div>
         {errors.city && touched.city && errors.city && (
           <p className="text-danger">{errors?.city}</p>

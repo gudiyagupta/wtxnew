@@ -1,9 +1,7 @@
 import React from 'react';
-import toast from 'react-hot-toast';
 
 // Static imports
 import CloseIcon from '../../assets/Close.png';
-import dropdown from '../../assets/dropdown.png';
 
 const CancelPoOrder = (props: any) => {
   return (
@@ -55,11 +53,6 @@ const CancelPoOrder = (props: any) => {
                       <option value="C2">Position 1</option>
                       <option value="C3">Position 2</option>
                     </select>
-                    <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
                     </div>
                     
                   </div>

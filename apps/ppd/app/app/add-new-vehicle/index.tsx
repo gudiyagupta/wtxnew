@@ -13,7 +13,6 @@ import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
 import 'react-datepicker/dist/react-datepicker.css';
 
 // Static imports
-import dropdown from '../../../assets/dropdown.png';
 import addVehicleValidation from '../../../validations/addVehicelValidation';
 import { GET_VEHICLE_DETAILS_BY_ID } from 'apps/ppd/graphql/queries';
 import { isValidImageFileUploaded } from 'apps/ppd/utils';
@@ -266,11 +265,6 @@ const AddNewVehicle = (props: any) => {
                             </option>
                           ))}
                         </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
                       </div>
 
                       {errors.type && touched.type && errors.type && (

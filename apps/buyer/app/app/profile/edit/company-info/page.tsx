@@ -15,7 +15,6 @@ import {
   LIST_PRODUCT_CATEGORIES,
 } from '../../../../../graphql/queries';
 import countriesList from '../../../../../data/countries.json';
-import dropdown from '../../../../../assets/dropdown.png';
 
 export default function RegisterControl() {
   // List out of all categories api call
@@ -698,11 +697,6 @@ export default function RegisterControl() {
                               )
                             )}
                           </select>
-                          <img
-                            src={dropdown.src}
-                            className="dropdown-icon"
-                            alt="dropdown"
-                          />
                         </div>
                         <div className="mb-3 custom-select-dropdown">
                           <select
@@ -753,11 +747,6 @@ export default function RegisterControl() {
                                 </option>
                               ))}
                           </select>
-                          <img
-                            src={dropdown.src}
-                            className="dropdown-icon"
-                            alt="dropdown"
-                          />
                         </div>
                         <div className="mb-3 custom-select-dropdown">
                           <select
@@ -784,11 +773,6 @@ export default function RegisterControl() {
                               </option>
                             ))}
                           </select>
-                          <img
-                            src={dropdown.src}
-                            className="dropdown-icon"
-                            alt="dropdown"
-                          />
                         </div>
                         <div className="mb-3">
                           <input

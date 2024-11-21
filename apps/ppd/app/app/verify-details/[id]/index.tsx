@@ -7,8 +7,6 @@ import toast from 'react-hot-toast';
 import { usePlaidLink } from 'react-plaid-link';
 
 import { Spinner } from '@wtx/shared/ui';
-import { validateDate } from 'apps/ppd/utils';
-import dropdown from '../../../../assets/dropdown.png';
 import Filters from '../../../../components/modal/plaid-payment';
 import BankListModal from '../../../../components/modal/select-bank';
 import { GET_LINK_TOKEN, FETCH_BANK_LIST } from '../../../../graphql/queries';
@@ -426,11 +424,6 @@ const VerifyShipmentDetails = (props: any) => {
                                   <option value="centimeter">CM</option>
                                   <option value="inch">INCH</option>
                                 </select>
-                                <img
-                                  src={dropdown.src}
-                                  className="dropdown-icon"
-                                  alt="dropdown"
-                                />
                               </div>
                             </div>
                           </div>
@@ -463,12 +456,6 @@ const VerifyShipmentDetails = (props: any) => {
                                   <option value="gram">GRAM</option>
                                   <option value="kilogram">KG</option>
                                 </select>
-
-                                <img
-                                  src={dropdown.src}
-                                  className="dropdown-icon"
-                                  alt="dropdown"
-                                />
                               </div>
                             </div>
                           </div>

@@ -7,9 +7,6 @@ import {
   //   useFormikContext,
 } from 'formik';
 
-import { Location } from './interfaces';
-import dropdown from '../../../assets/dropdown.png';
-
 interface AddressComponentProps {
   values: FormikValues;
   errors: FormikErrors<FormikValues>;
@@ -126,11 +123,6 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                     </option>
                   ))}
                 </select>
-                <img
-                  src={dropdown.src}
-                  className="dropdown-icon"
-                  alt="dropdown"
-                />
               </div>
             </div>
           </div>
@@ -170,11 +162,6 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                     </option>
                   ))}
                 </select>
-                <img
-                  src={dropdown.src}
-                  className="dropdown-icon"
-                  alt="dropdown"
-                />
               </div>
             </div>
           </div>
@@ -212,11 +199,6 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
                     </option>
                   ))}
                 </select>
-                <img
-                  src={dropdown.src}
-                  className="dropdown-icon"
-                  alt="dropdown"
-                />
               </div>
             </div>
           </div>
