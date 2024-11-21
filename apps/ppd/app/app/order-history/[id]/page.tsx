@@ -198,12 +198,12 @@ const page = (props: any) => {
     });
   };
 
-  const generateQrCodeHandler = async () => {
+  const generateQrCodeHandler = async (SubPoId: any) => {
     setIsloading(true);
     try {
       const { data } = await generateQRDataPPD({
         variables: {
-          poId: id,
+          poId: SubPoId,
         },
       });
       if (data?.generateQRDataPPD?.success) {
@@ -334,7 +334,7 @@ const page = (props: any) => {
                   <button
                     className="btn-filled width-140px ms-1"
                     onClick={() => {
-                      window.location.href=`/app/track-order?id=${apiData?.id}`
+                      window.location.href = `/app/track-order?id=${apiData?.id}`;
                       // GTI
                       // routerr.push(`/app/track-order?id=${apiData?.id}`);
                     }}
@@ -358,7 +358,7 @@ const page = (props: any) => {
               <h5>Buyer Details</h5>
               <p className="mb-1">
                 <span style={{ width: 150, display: 'inline-block' }}>
-                  Seller Name:
+                  Buyer Name:
                 </span>
                 {apiData?.buyer?.fullName}
               </p>
@@ -433,17 +433,106 @@ const page = (props: any) => {
             <tbody>
               <tr>
                 {/* <td>{apiData?.item?.id}</td> */}
-                <td>{apiData?.item?.name}</td>
-                <td>${apiData?.item?.price}</td>
+                <td>{apiData?.item?.name||'N/A'}</td>
+                <td>${apiData?.item?.price||'N/A'}</td>
                 <td>
-                  {apiData?.item?.quantity} {apiData?.item?.unit}
+                  {apiData?.item?.quantity || 'N/A'} {apiData?.item?.unit}
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
+        <div className="table-responsive mt-4">
+          <h5>Delivery Orders</h5>
+          <table className="table table-striped table-hover table-bordered">
+            <thead>
+              <tr>
+                <th scope="col">Id</th>
+                <th scope="col">Order Status</th>
+                <th scope="col">Delivery Address</th>
+                <th scope="col"> Qr Code  </th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {apiData?.subDeliveryOrders?.length > 0 ? (
+                <>
+                  {apiData?.subDeliveryOrders?.map((item: any, index: any) => {
+                    return (
+                      <>
+                        <tr key={index} className="tables-font-size">
+                          <td className="cursor-pointer">
+                            {item?.id || 'N/A'}
+                          </td>
+                          <td>{item?.orderStatus || 'N/A'}</td> {/* Status */}
+                          <td>
+                            {' '}
+                            {` ${
+                              item?.deliveryAddress?.[0]?.addressLine1 ?? ''
+                            } ${
+                              item?.deliveryAddress?.[0]?.addressLine2 ?? ''
+                            }, ${item?.deliveryAddress?.[0]?.city ?? ''}, ${
+                              item?.deliveryAddress?.[0]?.state ?? ''
+                            }, ${item?.deliveryAddress?.[0]?.zipCode ?? ''}, ${
+                              item?.deliveryAddress?.[0]?.country ?? ''
+                            }`}
+                          </td>
+                          <td>
+                            {item?.orderStatus === 'READY_FOR_PICKUP_PPD' ? (
+                              <button
+                                className="btn-filled width-140px ms-1 "
+                                disabled={isloading}
+                                onClick={() => generateQrCodeHandler(item?.id)}
+                              >
+                                {!isloading ? (
+                                  'Show QR for pickup'
+                                ) : (
+                                  <>
+                                    <span
+                                      className="spinner-border spinner-border-sm loader-btn"
+                                      role="status"
+                                      aria-hidden="true"
+                                    ></span>
+                                    <span className="sr-only"> Loading...</span>
+                                  </>
+                                )}
+                              </button>
+                            ) : (
+                              'Action Needed'
+                            )}
+                          </td>
+                          <td>
+                            {(item?.orderStatus === 'IN_TRANSIT' ||
+                              item?.orderStatus === 'PROCESSING' ||
+                              item?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
+                              item?.orderStatus === 'DELIVERED' ||
+                              item?.orderStatus === 'IN_TRANSIT_PPD') ?(
+                              <button
+                                className="btn-filled width-160px ms-1 p-2"
+                                onClick={() => {
+                                  window.location.href = `/app/track-order?id=${item?.id}`;
+                                }}
+                              >
+                                Track Order
+                              </button>
+                              )
+                            :'Action Needed'}
+                          </td>
+                        </tr>
+                      </>
+                    );
+                  })}
+                </>
+              ) : (
+                <tr>
+                  <td colSpan={11}>No order found</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
 
-        <div className="  mb-3 mt-3">
+        {/* <div className="  mb-3 mt-3">
           <div className="row">
             <div className="d-flex align-items-center">
               <h5 className="mb-0">
@@ -460,7 +549,7 @@ const page = (props: any) => {
               </h5>
             </div>
           </div>
-        </div>
+        </div> */}
         <div className="  mb-3">
           <div className="row">
             <div className="d-flex align-items-center">
@@ -662,7 +751,7 @@ const page = (props: any) => {
                     ))}
                 </select>
               </div> */}
-              {/* <div className="col-md-3 col-xs-12 mt-3">
+        {/* <div className="col-md-3 col-xs-12 mt-3">
                 <select
                   className="form-select form-select-sm cm-custom-select h-40"
                   aria-label="Disabled select example"
@@ -691,8 +780,8 @@ const page = (props: any) => {
                 </select>
               </div> */}
 
-              <div className="col-md-3 col-xs-12 mt-3">
-                {/* <select
+        <div className="col-md-3 col-xs-12 mt-3">
+          {/* <select
                   className="form-select form-select-sm cm-custom-select h-40"
                   aria-label="Disabled select example"
                   disabled={
@@ -722,8 +811,8 @@ const page = (props: any) => {
                       )
                     )}
                 </select> */}
-              </div>
-              {/* {apiData?.orderStatus !== 'DELIVERED' && (
+        </div>
+        {/* {apiData?.orderStatus !== 'DELIVERED' && (
                 <div className="col-md-3 col-xs-12 mt-3">
                   <button
                     className="btn-filled width-140px ms-1 status-box ps-3 pe-3"
@@ -733,7 +822,7 @@ const page = (props: any) => {
                   </button>
                 </div>
               )} */}
-            {/* </div>
+        {/* </div>
           </div>
         ) : (
           (apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
@@ -744,7 +833,7 @@ const page = (props: any) => {
             <div className="mt-5">No vehicle available to assign</div>
           )
         )}  */}
-        {SHOW_QR_BTN.includes(apiData?.orderStatus) && (
+        {/* {SHOW_QR_BTN.includes(apiData?.orderStatus) && (
           <div className="mt-5">
             <button
               className="btn btn-secondary pb-2"
@@ -794,7 +883,7 @@ const page = (props: any) => {
               Use NFC from driver
             </button>
           </div>
-        )}
+        )} */}
       </div>
 
       {showNft && (
@@ -813,8 +902,9 @@ const page = (props: any) => {
       {/* popup shows on click QR of card preview */}
       {showOrderDetailsModal && (
         <OrderDetailModal
-          orderDetails={apiData}
-          onClose={() => setShowOrderDetailsModal(false)}
+        orderDetails={apiData}
+        onClose={() => setShowOrderDetailsModal(false)}
+       
         />
       )}
 

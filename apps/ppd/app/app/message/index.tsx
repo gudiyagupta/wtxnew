@@ -182,10 +182,9 @@ const Message = () => {
             ? item.buyerId === parsedDetails?.buyerId
             : item.ppdId === parsedDetails?.ppdId
         );
-        {
-          /* Need Atttention */
-        }
-        if (
+     
+        
+         if (
           (parsedDetails?.buyerId && !newUser?.buyerId) ||
           (parsedDetails?.ppdId && !newUser?.ppdId)
         ) {

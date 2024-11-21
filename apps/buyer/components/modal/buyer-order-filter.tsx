@@ -372,7 +372,7 @@ const Filters = (props: any) => {
                               PPD
                             </label>
                           </div>
-                          <div className="form-check form-check-inline mt-2">
+                          {/* <div className="form-check form-check-inline mt-2">
                             <input
                               className="form-check-input"
                               type="radio"
@@ -394,7 +394,7 @@ const Filters = (props: any) => {
                             >
                               Logistics
                             </label>
-                          </div>
+                          </div> */}
                         </div>
                       </div>
                     </div>

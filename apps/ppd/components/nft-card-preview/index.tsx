@@ -73,7 +73,7 @@ function NftCardPreview(props: any) {
                           Quantity: {order?.item?.quantity} {order?.item?.unit}
                         </p>
                         <p className="nft-subtitle">
-                          Sold By:{order?.seller?.businessName}
+                          Sold By:{order?.ppd?.businessName}
                         </p>
                       </div>
                       <div className="col-4">
@@ -139,7 +139,7 @@ function NftCardPreview(props: any) {
                         .format('MM/DD/YYYY, HH:mm')
                         .toString()} </div>
                   </div>
-                  <div className="mt-3">
+                  {/* <div className="mt-3">
                     <div className="nft-subtitle"> Delivery Address</div>
                     <div>
                       {' '}
@@ -151,11 +151,11 @@ function NftCardPreview(props: any) {
                       {order?.deliveryAddress?.[0]?.city},
                       {order?.deliveryAddress?.[0]?.pincode}
                     </div>
-                  </div>
+                  </div> */}
                   <div className="mt-3">
                     <div className="nft-subtitle"> Order Details</div>
                     <div>Product Name: {order?.item?.name} </div>
-                    <div>Product Id: {order?.item?.id} </div>
+                    {/* <div>Product Id: {order?.item?.id} </div> */}
                   </div>
                   <div className="mt-3">
                     <div className="nft-subtitle"> Payment Details</div>

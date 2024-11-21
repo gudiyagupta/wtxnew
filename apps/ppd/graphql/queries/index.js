@@ -463,6 +463,22 @@ export const VIEW_ORDER_HISTORY = gql`
 query ViewOrderHistory($viewOrderHistoryId: String!) {
   viewOrderHistory(id: $viewOrderHistoryId) {
     data {
+      subDeliveryOrders {
+        id
+        orderStatus
+        deliveryAddress {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+          phone
+        }
+      }
       id
       assignedDriverId
       assignedVehicleId

@@ -180,7 +180,16 @@ export default function Id({ params }: Props) {
                     <div className="d-flex align-items-center info-item1">
                       <div className="row w-100">
                         <div className="col-4">
-                          <p className="tit-8">Seller Name</p>
+                          <p className="tit-8">
+                          {PoType === 'Seller'
+                              ? "Seller Name"
+                              : PoType === 'Ppd'
+                              ?  "Ppd Name"
+                              : PoType === 'Transx'
+                              ? "Transx Name"
+                              : ''}
+                            
+                           </p>
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
@@ -361,8 +370,8 @@ export default function Id({ params }: Props) {
                 </thead>
                 <tbody>
                   <tr className="cursor-pointer">
-                    <td>{order?.item?.name}</td>
-                    <td>${order?.item?.price}</td>
+                    <td>{order?.item?.name ||'N/A'}</td>
+                    <td>${order?.item?.price|| 'N/A'}</td>
                     <td>
                       {order?.item?.quantity} {order?.item?.unit}
                     </td>
