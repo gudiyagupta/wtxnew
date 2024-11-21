@@ -105,8 +105,8 @@ const OngoingRFQ = (props: any) => {
                   ],
 
               actions: [
-                !item.openRFQ
-                  ? {
+              
+                TabType === 'Seller' && {
                       type: 'outlined',
                       name: 'Message',
                       handler: () => {
@@ -124,8 +124,8 @@ const OngoingRFQ = (props: any) => {
                           toast.error('No Seller Exist!');
                         }
                       },
-                    }
-                  : null, // If item.openRFQ is false, include null for the first action
+                    },
+                  //  If item.openRFQ is false, include null for the first action
                   TabType === 'TransX' &&  {
                     type: 'outlined',
                     name: 'View All Shipment Price',
