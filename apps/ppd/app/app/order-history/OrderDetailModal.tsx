@@ -35,18 +35,16 @@ const OrderDetailModal = (props: any) => {
                 {/* Product Details */}
                 <div className="py-1">
                   <div className="nft-subtitle text-black">Product Details</div>
+                  {OrderValueCard('Product Name', orderDetails?.item?.name)}
+
                   {OrderValueCard(
-                    'Product Name',
-                    orderDetails?.item?.name || ''
+                    'Quantity',
+                    `${orderDetails?.item?.quantity} ${orderDetails?.item?.unit}`
                   )}
-                  {OrderValueCard('Product Id', orderDetails?.item?.id)}
-                  {OrderValueCard('Category', orderDetails?.categoryName)}
-                  {OrderValueCard('Subcategory', orderDetails?.subcategoryName)}
-                  {/* attributes */}
 
                   {orderDetails?.productData?.attributes && (
                     <>
-                      {Object.entries(
+                      {Object?.entries(
                         orderDetails?.productData?.attributes
                       ).map(
                         ([key, value]: [string, any | null]) =>
@@ -77,31 +75,55 @@ const OrderDetailModal = (props: any) => {
                       ? `$${orderDetails.total.toFixed(2)}`
                       : 'N/A'
                   )}
-                  {OrderValueCard(
-                    'Integrity Tracker Required',
-                    orderDetails?.integrityTracker === 'true' ? 'Yes' : 'No'
-                  )}
 
                   {/* package dimensions */}
-                  {OrderValueCard(
-                    'Box Count',
-                    orderDetails.packageDimensions[0].boxCount
+
+                  <>
+                    {OrderValueCard(
+                      'Box Count',
+                      orderDetails?.packageDimensions?.[0].boxCount
+                    )}
+                    {OrderValueCard(
+                      'Width',
+                      `${orderDetails?.packageDimensions?.[0]?.width} ${orderDetails?.packageDimensions?.[0]?.measurementUnit}`
+                    )}
+                    {OrderValueCard(
+                      'Height',
+                      `${orderDetails?.packageDimensions?.[0]?.height} ${orderDetails?.packageDimensions?.[0]?.measurementUnit}`
+                    )}
+                    {OrderValueCard(
+                      'Length',
+                      `${orderDetails?.packageDimensions?.[0]?.length} ${orderDetails?.packageDimensions?.[0]?.measurementUnit}`
+                    )}
+                    {OrderValueCard(
+                      'Weight',
+                      `${orderDetails?.packageDimensions?.[0]?.weight} ${orderDetails?.packageDimensions?.[0]?.unit}`
+                    )}
+                  </>
+                </div>
+                {/* additonal product */}
+                <div className="py-1">
+                  {orderDetails?.additionalRequiredProduct?.length > 0 && (
+                    <div className="nft-subtitle text-black">
+                      Raw Material Required
+                    </div>
                   )}
-                  {OrderValueCard(
-                    'Width',
-                    `${orderDetails.packageDimensions[0].width} ${orderDetails.packageDimensions[0].measurementUnit}`
-                  )}
-                  {OrderValueCard(
-                    'Height',
-                    `${orderDetails.packageDimensions[0].height} ${orderDetails.packageDimensions[0].measurementUnit}`
-                  )}
-                  {OrderValueCard(
-                    'Length',
-                    `${orderDetails.packageDimensions[0].length} ${orderDetails.packageDimensions[0].measurementUnit}`
-                  )}
-                  {OrderValueCard(
-                    'Weight',
-                    `${orderDetails.packageDimensions[0].weight} ${orderDetails.packageDimensions[0].unit}`
+
+                  {orderDetails?.additionalRequiredProduct?.length > 0 && (
+                    <>
+                      {orderDetails?.additionalRequiredProduct?.map(
+                        (item: any) => {
+                          return (
+                            <>
+                              {OrderValueCard(
+                                item?.name,
+                                `${item?.quantity} ${item?.unit}`
+                              )}
+                            </>
+                          );
+                        }
+                      )}
+                    </>
                   )}
                 </div>
 
@@ -111,39 +133,6 @@ const OrderDetailModal = (props: any) => {
                   {OrderValueCard('Name', orderDetails?.buyer?.fullName)}
                   {OrderValueCard('Email', orderDetails?.buyer?.email)}
                   {OrderValueCard('Phone', orderDetails?.buyer?.phone)}
-                </div>
-
-                {/* Seller Details */}
-                <div className="py-1">
-                  <div className="nft-subtitle text-black">Seller Details</div>
-                  {OrderValueCard('Name', orderDetails?.seller?.businessName)}
-                  {OrderValueCard('Email', orderDetails?.seller?.email)}
-                  {OrderValueCard('Phone', orderDetails?.seller?.phone)}
-                </div>
-
-                {/* Farm Details */}
-                <div className="py-1">
-                  <div className="nft-subtitle text-black">Farm Details</div>
-                  {OrderValueCard('Name', orderDetails?.farmData?.farmName)}
-                  {OrderValueCard(
-                    'Address',
-                    orderDetails?.farmData?.location?.addressLine1 && (
-                      <>
-                        {orderDetails?.farmData?.location?.addressLine1 &&
-                          orderDetails?.farmData?.location?.addressLine1}
-                        {orderDetails?.farmData?.location?.addressLine2 &&
-                          `, ${orderDetails?.farmData?.location?.addressLine2}`}
-                        {orderDetails?.farmData?.location?.city &&
-                          `, ${orderDetails?.farmData?.location?.city}`}
-                        {orderDetails?.farmData?.location?.state &&
-                          `, ${orderDetails?.farmData?.location?.state}`}
-                        {orderDetails?.farmData?.location?.country &&
-                          `, ${orderDetails?.farmData?.location?.country}`}
-                        {orderDetails?.farmData?.location?.zipCode &&
-                          ` - ${orderDetails?.farmData?.location?.zipCode}`}
-                      </>
-                    )
-                  )}
                 </div>
               </div>
             </div>

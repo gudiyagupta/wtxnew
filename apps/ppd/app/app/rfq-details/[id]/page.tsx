@@ -1989,7 +1989,7 @@ const RFQDetails = (props: any) => {
                         </div>
                       </div>
                     </div>
-                    <div className="col-lg-4 mt-5">
+                    {/* <div className="col-lg-4 mt-5">
                       <div className="mt-n-15">
                         <h2 className="table-title1 p-0">Pickup Details</h2>
                       </div>
@@ -2060,7 +2060,7 @@ const RFQDetails = (props: any) => {
                           </div>
                         </>
                       )}
-                    </div>
+                    </div> */}
                   </div>
                 </div>
                 <div className="container max-width-none">
