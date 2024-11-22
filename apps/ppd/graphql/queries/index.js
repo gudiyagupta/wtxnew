@@ -1415,3 +1415,12 @@ query OrderStatusCheck($orderId: String!, $orderStatus: OrderStatus!) {
   }
 }
 `
+// query - switch to seller profile 
+export const SWITCH_TO_SELLER_ACTION = gql`
+mutation SwitchToSellerProfile {
+  switchToSellerProfile {
+    success
+    message
+    generateAuthToken
+  }
+}`

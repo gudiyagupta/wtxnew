@@ -1367,7 +1367,13 @@
 #country_dropdown{
   padding: 13px 8px;
 }
-
+#profile_btn{
+  width: max-content !important;
+  height: fit-content;
+}
+#profile_btn:disabled{
+  opacity: 50%;
+}
 .btn:focus {
   box-shadow: none;
 }
