@@ -15,12 +15,12 @@ const SwitchToPPD = () => {
   const [fcmCalled, setFCMCalled] = useState(false);
   const [generateAuthTokenAction] = useMutation(GENERATE_AUTHTOKEN_ACTION);
 
-  // handle switch ppd to seller
+  // handle switch seller to ppd
   useEffect(() => {
     const fetchAuthToken = async () => {
       if (token) {
         try {
-          // call api - authenticate ppd token for seller
+          // call api - authenticate seller token for ppd
           const { data: response } = await generateAuthTokenAction({
             variables: {
               input: {
