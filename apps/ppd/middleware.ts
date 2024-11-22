@@ -1,6 +1,6 @@
 import { NextResponse, NextRequest } from 'next/server';
 
-const guestroutes = ['/login','/register','/','/user-selection'];
+const guestroutes = ['/login','/register','/','/user-selection', '/switch-to-ppd/:token'];
 
 const hybridroutes = ['/onboarding'];
 
@@ -55,6 +55,7 @@ export const config = {
     '/login',
     '/register',
     '/sso',
+    '/switch-to-ppd/:token',
     '/onboarding',
     '/update-password',
     '/user-selection',
