@@ -7,7 +7,8 @@ import toast from 'react-hot-toast';
 import verifiedTag from '../../../assets/verifiedTag.png';
 import Modal from 'react-bootstrap/Modal';
 import { usePlaidLink } from 'react-plaid-link';
-
+import Cookies from 'js-cookie';
+// custom
 import AddSellerFarm from '../../../components/modal/addProfileLocation';
 import ForgotPassword from '../../../components/modal/change-password';
 import {
@@ -23,6 +24,8 @@ import {
   FETCH_PLAID_DETAILS,
   GET_LINK_TOKEN,
 } from 'apps/seller/graphql/queries/plaid';
+import { SWITCH_TO_PPD_ACTION } from 'apps/seller/graphql/mutation';
+import { LOGOUTFCMTOEKN } from 'apps/seller/graphql/queries';
 
 const UserProfile = () => {
   const router = useRouter();
@@ -38,6 +41,11 @@ const UserProfile = () => {
     accountNumber: '',
     bankName: '',
   });
+
+  // api
+  const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
+  const [switchToPPDAction, { loading: switchToSellerLoading }] =
+    useMutation(SWITCH_TO_PPD_ACTION);
 
   // store plaid creds
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDS, {
@@ -267,6 +275,52 @@ const UserProfile = () => {
   };
   const { open: openPlaid, ready } = usePlaidLink(config);
 
+  // function to handle switch seller to PPD profile
+  const handleSwitchToPPD = async () => {
+    const switchToSellerToast = toast.loading('switching to PPD profile...');
+
+    // api call - switch to PPD
+    const { data: response } = await switchToPPDAction();
+
+    // handle response
+    if (response?.switchToPPDProfile?.success === true) {
+      // if generateAuthToken available
+      if (response?.switchToPPDProfile?.generateAuthToken) {
+        const generateAuthToken =
+          response?.switchToPPDProfile?.generateAuthToken;
+
+        // delete fcm token
+        const id = localStorage.getItem('FcmTokenId');
+
+        await deleteFCMToken({
+          variables: {
+            deleteUserDeviceId: id,
+          },
+        });
+
+        // clear cookies & localstorage
+        window.localStorage.clear();
+        Cookies.remove('accessToken');
+        Cookies.remove('googtrans');
+
+        toast.success('Redirecting to PPD', {
+          id: switchToSellerToast,
+        });
+
+        // redirect to seller panel
+        setTimeout(() => {
+          window.location.href = `${process.env.NEXT_PUBLIC_BASE_URL_PPD}/switch-to-ppd/${generateAuthToken}`;
+        }, 2000);
+      } else {
+        toast.error('authtoken not available');
+      }
+    } else {
+      toast.error(response?.switchToPPDProfile?.message, {
+        id: switchToSellerToast,
+      });
+    }
+  };
+
   useEffect(() => {
     if (linkTokenData?.getLinkToken?.token)
       setFetchToken(linkTokenData?.getLinkToken?.token);
@@ -292,15 +346,23 @@ const UserProfile = () => {
                           <h6 className="header-title mb-0">Seller Details</h6>
                         </div>
                         <div className="mb-2">
-                          <div className="d-flex align-items-center">
+                          <div className="d-flex align-items-center gap-3">
+                            {SellerDetail?.generatedFromPPD === true && (
+                              <button
+                                className="btn-internal-1 pb-1"
+                                onClick={handleSwitchToPPD}
+                              >
+                                Switch To PPD
+                              </button>
+                             )} 
                             <button
-                              className="btn-internal-1  pb-1"
+                              className="btn-internal-1 pb-1"
                               onClick={() => setOpenChangePassword(true)}
                             >
                               Update Password
                             </button>
                             <button
-                              className="btn-add cursor-pointer"
+                              className="btn-add cursor-pointer ms-0"
                               type="button"
                               onClick={() => {
                                 router.push('/app/edit-profile');
@@ -819,7 +881,6 @@ const UserProfile = () => {
                   <div className="row py-5 px-5 mb-7">
                     <div className="col-md-12">
                       <div className="row">
-                    
                         <div className="col-lg-6 col-md-8">
                           <div className="d-flex justify-content-between">
                             <h4>Farms Details</h4>
@@ -866,7 +927,6 @@ const UserProfile = () => {
                                         </p>
                                       </div>
                                     </div>
-                                   
                                   </div>
                                 </>
                               );
@@ -878,7 +938,6 @@ const UserProfile = () => {
                           )}
                         </div>
 
-                     
                         <div className="col-lg-5 col-md-8 bank_info">
                           <div className="d-flex justify-content-between">
                             <h4>Bank Details</h4>
@@ -974,19 +1033,17 @@ const UserProfile = () => {
           />
         )}
       </section>
-    {
-      reviewImage!==undefined||reviewImage!==null &&
-    
-      <Modal size="lg" centered show={show} onHide={handleClose}>
-        <Modal.Header closeButton>
-        </Modal.Header>
-        <Modal.Body className="mb-3">
-          <div className="text-center">
-            <img src={reviewImage} alt="review_img" width={400} />
-          </div>
-        </Modal.Body>
-      </Modal>
-}
+      {reviewImage !== undefined ||
+        (reviewImage !== null && (
+          <Modal size="lg" centered show={show} onHide={handleClose}>
+            <Modal.Header closeButton></Modal.Header>
+            <Modal.Body className="mb-3">
+              <div className="text-center">
+                <img src={reviewImage} alt="review_img" width={400} />
+              </div>
+            </Modal.Body>
+          </Modal>
+        ))}
     </Spinner>
   );
 };
