@@ -127,3 +127,23 @@ export const SOCIAL_SIGNIN_USER = gql`
     }
   }
 `;
+
+// api to authenticate switch to seller from ppd
+export const GENERATE_AUTHTOKEN_ACTION = gql`
+  mutation GenerateAuthToken($input: generateAuthTokenInput!) {
+    generateAuthToken(input: $input) {
+      accessToken
+      refreshToken
+      idToken
+      success
+      message
+      onboardedStatus
+      userId
+      isEmailVerified
+      email
+      userName
+      businessName
+      userType
+    }
+  }
+`;
