@@ -44,7 +44,7 @@ const UserProfile = () => {
 
   // api
   const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
-  const [switchToPPDAction, { loading: switchToSellerLoading }] =
+  const [switchToPPDAction, { loading: switchToPpdLoading }] =
     useMutation(SWITCH_TO_PPD_ACTION);
 
   // store plaid creds
@@ -349,12 +349,27 @@ const UserProfile = () => {
                           <div className="d-flex align-items-center gap-3">
                             {SellerDetail?.generatedFromPPD === true && (
                               <button
+                                id="profile_btn"
                                 className="btn-internal-1 pb-1"
                                 onClick={handleSwitchToPPD}
+                                disabled={switchToPpdLoading}
                               >
+                                {switchToPpdLoading ? (
+                                  <>
+                                    <span
+                                      className="spinner-border spinner-border-sm loader-btn"
+                                      role="status"
+                                      aria-hidden="true"
+                                    >
+                                      {' '}
+                                    </span>
+                                  </>
+                                ) : (
+                                  ''
+                                )}{' '}
                                 Switch To PPD
                               </button>
-                             )} 
+                            )}
                             <button
                               className="btn-internal-1 pb-1"
                               onClick={() => setOpenChangePassword(true)}
