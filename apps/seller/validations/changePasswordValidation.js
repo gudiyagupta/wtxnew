@@ -13,7 +13,7 @@ const changePasswordValidationSchema = yup.object({
   newPassword: yup
     .string()
     .matches(
-      /^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
+      /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+[\]{};':"\\|,.<>/?`~])[A-Za-z\d!@#$%^&*()_+[\]{};':"\\|,.<>/?`~]{8,}$/,
       PASSWORD_VALIDATION
     )
     .max(30, 'Must be of maximum 30 letters')

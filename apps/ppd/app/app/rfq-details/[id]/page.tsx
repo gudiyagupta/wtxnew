@@ -1400,6 +1400,9 @@ const RFQDetails = (props: any) => {
                   <div className="row">
                     <div className="col-md-5 col-xs-12">
                       <div className="mb-3 mt-4">
+                      <h6 className="fw-bold">
+                          Estimated Price ($)
+                        </h6>
                         <input
                           ref={ref}
                           type="text"

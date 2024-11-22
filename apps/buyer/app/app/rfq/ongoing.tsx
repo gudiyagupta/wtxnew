@@ -45,6 +45,7 @@ const OngoingRFQ = (props: any) => {
                 ? 'Quote Updated'
                 : item?.quote?.newQuote
                 ? 'New Quote Received'
+                
                 : '',
 
               title_value: `# ${item?.id}`,
