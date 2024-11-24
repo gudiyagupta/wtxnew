@@ -182,103 +182,159 @@ const Message = () => {
   }, [selectedUser, messageData]);
 
   // Updating chatlist with new chats
+  // useEffect(() => {
+  //   const cList: any = data?.searchChats?.items || null;
+  //   if (cList) {
+  //     const mDetails = window.localStorage.getItem('mDetails');
+  //     // If trying to chat with new user for the first time
+  //     if (mDetails) {
+  //       const parsedDetails = JSON.parse(mDetails);
+  //       {
+  //         /* Need Atttention */
+  //       }
+  //       const newUser = cList.find((item: any) =>
+  //         parsedDetails?.sellerId
+  //           ? item.sellerId === parsedDetails?.sellerId
+  //           : item.ppdId
+  //           ? item.ppdId === parsedDetails?.ppdId
+  //           : item.transxId === parsedDetails?.transxId
+  //       );
+  //      if (
+  //         (parsedDetails?.sellerId && !newUser?.sellerId) ||
+  //         (parsedDetails?.ppdId && !newUser?.ppdId) ||
+  //         (parsedDetails?.transxId && !newUser?.transxId)
+  //       ) {
+  //         {
+  //           /* Need Atttention */
+  //         }
+  //         const newUserFormattedData = {
+  //           id: '',
+  //           sellerId: parsedDetails?.sellerId ? parsedDetails?.sellerId : null, // Need attention
+  //           ppdId: parsedDetails?.ppdId ? parsedDetails?.ppdId : null, // Need attentio
+  //           transxId: parsedDetails?.transxId ? parsedDetails?.transxId : null, // Need attentio
+  //           updatedAt: '',
+  //           chatMessageId: '',
+  //           receiverUser: {
+  //             image: parsedDetails?.image,
+  //             fullName: parsedDetails?.name,
+  //           },
+  //           muted: {
+  //             buyer: false,
+  //             seller: false,
+  //             ppd: false,
+  //           },
+  //           lastMessage: {},
+  //           unreadCount: {
+  //             buyer: 0,
+  //             seller: 0,
+  //             ppd: 0,
+  //             transx: 0
+  //           },
+  //         };
+
+  //         setChatList([newUserFormattedData, ...cList]);
+  //         setSelectedUser(newUserFormattedData);
+  //         setMessageId(parsedDetails);
+  //         localStorage.removeItem('mDetails');
+  //       } else {
+  //         setChatList(cList);
+  //         setSelectedUser(cList[activeChatIndex]);
+  //       }
+  //     } else {
+  //       localStorage.removeItem('mDetails');
+  //       setChatList(cList?.length ? cList : []);
+  //       setSelectedUser(cList?.length ? cList[activeChatIndex] : {});
+  //     }
+  //   }
+  // }, [data]);
+
   useEffect(() => {
-    const cList: any = data?.searchChats?.items || null;
-    if (cList) {
-      const mDetails = window.localStorage.getItem('mDetails');
-      // If trying to chat with new user for the first time
-      if (mDetails) {
-        const parsedDetails = JSON.parse(mDetails);
-        {
-          /* Need Atttention */
-        }
-        const newUser = cList.find((item: any) =>
-          parsedDetails?.sellerId
-            ? item.sellerId === parsedDetails?.sellerId
-            : item.ppdId
-            ? item.ppdId === parsedDetails?.ppdId
-            : item.transxId === parsedDetails?.transxId
-        );
-       
-      
-        if (newUser) {
-          const existingUserFormattedData = {
-            id: '',
-            sellerId: parsedDetails?.sellerId ? parsedDetails?.sellerId : null, // Need attention
-            ppdId: parsedDetails?.ppdId ? parsedDetails?.ppdId : null, // Need attentio
-            transxId: parsedDetails?.transxId ? parsedDetails?.transxId : null, // Need attentio
-            updatedAt: '',
-            chatMessageId: '',
-            receiverUser: {
-              image: parsedDetails?.image,
-              fullName: parsedDetails?.name,
-            },
-            muted: {
-              buyer: false,
-              seller: false,
-              ppd: false,
-            },
-            lastMessage: {},
-            unreadCount: {
-              buyer: 0,
-              seller: 0,
-              ppd: 0,
-              transx: 0
-            },
-          };
-       
-          setChatList([existingUserFormattedData, ...cList]);
-          setSelectedUser(existingUserFormattedData);
-        }
-       else if (
-          (parsedDetails?.sellerId && !newUser?.sellerId) ||
-          (parsedDetails?.ppdId && !newUser?.ppdId) ||
-          (parsedDetails?.transxId && !newUser?.transxId)
-        ) {
-          {
-            /* Need Atttention */
-          }
-          const newUserFormattedData = {
-            id: '',
-            sellerId: parsedDetails?.sellerId ? parsedDetails?.sellerId : null, // Need attention
-            ppdId: parsedDetails?.ppdId ? parsedDetails?.ppdId : null, // Need attentio
-            transxId: parsedDetails?.transxId ? parsedDetails?.transxId : null, // Need attentio
-            updatedAt: '',
-            chatMessageId: '',
-            receiverUser: {
-              image: parsedDetails?.image,
-              fullName: parsedDetails?.name,
-            },
-            muted: {
-              buyer: false,
-              seller: false,
-              ppd: false,
-            },
-            lastMessage: {},
-            unreadCount: {
-              buyer: 0,
-              seller: 0,
-              ppd: 0,
-              transx: 0
-            },
-          };
-       
-          setChatList([newUserFormattedData, ...cList]);
-          setSelectedUser(newUserFormattedData);
-          setMessageId(parsedDetails);
-          localStorage.removeItem('mDetails');
-        } else {
-          setChatList(cList);
-          setSelectedUser(cList[activeChatIndex]);
-        }
+    const cList: any = data?.searchChats?.items || [];
+    if (!cList) return;
+  
+    const mDetails = window.localStorage.getItem('mDetails');
+    console.log("mDetails:", mDetails);
+  
+    if (mDetails) {
+      const parsedDetails = JSON.parse(mDetails);
+  
+      // Identify the type of user (buyer, seller, ppd, transx)
+      const newUser = cList?.find((item: any) => 
+        parsedDetails?.buyerId
+          ? item.buyerId === parsedDetails.buyerId
+          : parsedDetails?.sellerId
+          ? item.sellerId === parsedDetails.sellerId
+          : parsedDetails?.ppdId
+          ? item.ppdId === parsedDetails.ppdId
+          : parsedDetails?.transxId
+          ? item.transxId === parsedDetails.transxId
+          : false
+      );
+  
+      if (
+        (parsedDetails?.buyerId && !newUser?.buyerId) ||
+        (parsedDetails?.sellerId && !newUser?.sellerId) ||
+        (parsedDetails?.ppdId && !newUser?.ppdId) ||
+        (parsedDetails?.transxId && !newUser?.transxId)
+      ) {
+        // Create a new user object if they don't exist in the current list
+        const newUserFormattedData = {
+          id: '',
+          buyerId: parsedDetails?.buyerId || null,
+          sellerId: parsedDetails?.sellerId || null,
+          ppdId: parsedDetails?.ppdId || null,
+          transxId: parsedDetails?.transxId || null,
+          updatedAt: '',
+          chatMessageId: '',
+          receiverUser: {
+            image: parsedDetails?.image,
+            fullName: parsedDetails?.name,
+          },
+          muted: {
+            buyer: false,
+            seller: false,
+            ppd: false,
+            transx: false,
+          },
+          lastMessage: {},
+          unreadCount: {
+            buyer: 0,
+            seller: 0,
+            ppd: 0,
+            transx: 0,
+          },
+        };
+  
+        setChatList([newUserFormattedData, ...cList]);
+        setSelectedUser(newUserFormattedData);
+        setMessageId(parsedDetails);
+        // localStorage.removeItem('mDetails');
       } else {
-        localStorage.removeItem('mDetails');
-        setChatList(cList?.length ? cList : []);
-        setSelectedUser(cList?.length ? cList[activeChatIndex] : {});
+        // Select the existing user from the list
+        const matchedUserIndex = cList.findIndex((item: any) =>
+          parsedDetails?.buyerId
+            ? item.buyerId === parsedDetails.buyerId
+            : parsedDetails?.sellerId
+            ? item.sellerId === parsedDetails.sellerId
+            : parsedDetails?.ppdId
+            ? item.ppdId === parsedDetails.ppdId
+            : parsedDetails?.transxId
+            ? item.transxId === parsedDetails.transxId
+            : false
+        );
+  
+        setChatList(cList);
+        setSelectedUser(cList[matchedUserIndex >= 0 ? matchedUserIndex : activeChatIndex]);
       }
     }
+     else {
+      // No `mDetails` present, just initialize with the existing list
+      localStorage.removeItem('mDetails');
+      setChatList(cList.length ? cList : []);
+      setSelectedUser(cList.length ? cList[activeChatIndex] : {});
+    }
   }, [data]);
-
+  
   // Function to normalize the date to remove time components
   function normalizeDate(date: any) {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -744,10 +800,8 @@ const Message = () => {
                                   </small>
                                   {/* Need Atttention */}
                                   {(user?.ppdId && !user?.muted?.ppd) ||
-                                    (user?.sellerId && !user?.muted?.seller)||
-                                    (user?.transxId && !user?.muted?.transx)
-                                    
-                                    && (
+                                    (user?.sellerId && !user?.muted?.seller) ||
+                                    (user?.transxId && !user?.muted?.transx && (
                                       <small
                                         className={`message-count ${
                                           // Need attention - unreadCount.[userType]
@@ -759,7 +813,7 @@ const Message = () => {
                                         {/* Need attention - unreadCount.[userType] */}
                                         {user?.unreadCount?.buyer}
                                       </small>
-                                    )}
+                                    ))}
                                 </div>
                               </li>
                             ))}
