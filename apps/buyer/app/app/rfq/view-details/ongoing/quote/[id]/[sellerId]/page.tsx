@@ -775,6 +775,18 @@ export default function Id({ params }: Props) {
                             id="name"
                             disabled
                             className="form-control custom-input"
+                            name="address_line"
+                            onChange={handleChange}
+                            value={values.address_line}
+                            required
+                          />
+                        </div>
+                        <div className="mb-3">
+                          <input
+                            type="text"
+                            id="name"
+                            disabled
+                            className="form-control custom-input"
                             name="country"
                             onChange={handleChange}
                             value={values.country}
@@ -793,18 +805,7 @@ export default function Id({ params }: Props) {
                             required
                           />
                         </div>
-                        <div className="mb-3">
-                          <input
-                            type="text"
-                            id="name"
-                            disabled
-                            className="form-control custom-input"
-                            name="address_line"
-                            onChange={handleChange}
-                            value={values.address_line}
-                            required
-                          />
-                        </div>
+                    
                         <div className="mb-3">
                           <input
                             type="text"

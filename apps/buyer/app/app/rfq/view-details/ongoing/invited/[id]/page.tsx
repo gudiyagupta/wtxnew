@@ -575,10 +575,10 @@ export default function Id({ params }: Props) {
               estimated_preparation_time:
                 QuoteDetail?.estimateTime?.[0] || 'N/A',
               street: QuoteDetail?.pickUpAddress?.addressLine1 || 'N/A',
+              address_line: QuoteDetail?.pickUpAddress?.addressLine2 || 'N/A',
               country: QuoteDetail?.pickUpAddress?.country || 'N/A',
               country_label: QuoteDetail?.pickUpAddress?.state || 'N/A',
               city: QuoteDetail?.pickUpAddress?.city || 'N/A',
-              address_line: QuoteDetail?.pickUpAddress?.addressLine2 || 'N/A',
               zipcode: QuoteDetail?.pickUpAddress?.zipCode || 'N/A',
               details: QuoteDetail?.additionalNotes || 'N/A',
             }}
@@ -686,6 +686,18 @@ export default function Id({ params }: Props) {
                             id="name"
                             disabled
                             className="form-control custom-input"
+                            name="address_line"
+                            onChange={handleChange}
+                            value={values?.address_line}
+                            required
+                          />
+                        </div>
+                        <div className="mb-3">
+                          <input
+                            type="text"
+                            id="name"
+                            disabled
+                            className="form-control custom-input"
                             name="country"
                             onChange={handleChange}
                             value={values?.country}
@@ -704,18 +716,7 @@ export default function Id({ params }: Props) {
                             required
                           />
                         </div>
-                        <div className="mb-3">
-                          <input
-                            type="text"
-                            id="name"
-                            disabled
-                            className="form-control custom-input"
-                            name="address_line"
-                            onChange={handleChange}
-                            value={values?.address_line}
-                            required
-                          />
-                        </div>
+                      
                         <div className="mb-3">
                           <input
                             type="text"
