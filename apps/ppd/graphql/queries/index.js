@@ -482,6 +482,18 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
       id
       assignedDriverId
       assignedVehicleId
+       additionalRequiredProduct {
+        productId
+        name
+        HSNCode
+        image
+        price
+        unit
+        quantity
+        sellerPoId
+        seller
+        orderStatus
+      }
       buyer {
         address {
           addressLine1

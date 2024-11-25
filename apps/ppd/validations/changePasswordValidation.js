@@ -10,12 +10,12 @@ import {
 const changePassValidationSchema = yup.object({
 oldPassword: yup
     .string()
-    .matches(/^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/, PASSWORD_VALIDATION)
+    .matches(/^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+[\]{};':"\\|,.<>/?`~])[A-Za-z\d!@#$%^&*()_+[\]{};':"\\|,.<>/?`~]{8,}$/, PASSWORD_VALIDATION)
     .max(30, 'Must be of maximum 30 letters')
     .required(PASSWORD_REQUIRED),
 newPassword: yup
     .string()
-    .matches(/^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/, PASSWORD_VALIDATION)
+    .matches(/^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+[\]{};':"\\|,.<>/?`~])[A-Za-z\d!@#$%^&*()_+[\]{};':"\\|,.<>/?`~]{8,}$/, PASSWORD_VALIDATION)
     .max(30, 'Must be of maximum 30 letters')
     .required(PASSWORD_REQUIRED),
   confirm_password: yup

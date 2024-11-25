@@ -129,7 +129,7 @@ function OrderHistory(props: any) {
                 orderStatusData?.data[orderStatusData?.data?.length - 2]
                   .options || []
               }
-              searchPlaceholder="Search"
+              searchPlaceholder="Search By Name,Id"
               onChange={(e: any) => {
                 setSearchParam(e.target.value);
               }}
