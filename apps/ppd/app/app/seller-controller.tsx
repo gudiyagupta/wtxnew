@@ -115,7 +115,7 @@ const SellerController = () => {
         },
       });
       if (newData?.markNotificationAsRead?.success) {
-        refetch();
+        listApi();
         handleNotificationRedirection(data);
       }
     } catch (err) {

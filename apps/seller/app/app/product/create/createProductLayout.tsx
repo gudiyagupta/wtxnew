@@ -86,6 +86,7 @@ const CreateProductLayout = () => {
     quantity: '',
     attribute: '',
     value: '',
+    hsnCode:''
   });
 
   const [formData, setFormData] = useState({
@@ -429,6 +430,9 @@ const CreateProductLayout = () => {
     const attributeProduct = attributes.find(
       (attr) => attr.label === 'customAttributes'
     );
+    const hsnCode = attributes.find(
+      (attr) => attr.label === 'hsnCode'
+    );
     const productValue = attributes.find((attr) => attr.label === 'value');
     const keywordsData = createKeywordObject(keywords);
     let manufacturerDateError = '';
@@ -438,6 +442,7 @@ const CreateProductLayout = () => {
     let quantityError = '';
     let attributeError = '';
     let valueError = '';
+    let hsnError="";
 
     if (!manufacturedDate || !manufacturedDate.value.trim()) {
       manufacturerDateError = 'Manufacturer Date is required';
@@ -452,6 +457,9 @@ const CreateProductLayout = () => {
     }
     if (!expiryDate || !expiryDate.value.trim()) {
       expiryDateError = 'Expiry Date is required';
+    }
+    if (!hsnCode || !hsnCode.value.trim()) {
+      hsnError = 'HsnCode is required';
     }
     if (!keywordsData || keywordsData.length === 0) {
       productKeywordsError = 'Product Keywords are required';
@@ -476,7 +484,8 @@ const CreateProductLayout = () => {
       quantityError ||
       discountedPriceError ||
       attributeError ||
-      valueError
+      valueError||
+      hsnError
     ) {
       setError({
         ...error,
@@ -487,6 +496,8 @@ const CreateProductLayout = () => {
         quantity: quantityError,
         attribute: attributeError,
         value: valueError,
+        hsnCode:hsnError
+
       });
       return;
     }
@@ -1535,7 +1546,7 @@ const CreateProductLayout = () => {
                                       {item?.name === 'Shelf Life'
                                         ? '(days)'
                                         : ' '}{' '}
-                                      {item?.type === 'date' && (
+                                      {item?.type === 'date'|| item?.label==="hsnCode" && (
                                         <span className="text-danger">*</span>
                                       )}{' '}
                                     </label>
@@ -1698,6 +1709,7 @@ const CreateProductLayout = () => {
                                       </>
                                     ) : (
                                       <>
+                                       
                                         <input
                                           placeholder={item.placeholder}
                                           className="form-control"
@@ -1732,6 +1744,12 @@ const CreateProductLayout = () => {
                                             }
                                           }}
                                         />
+                                       
+                                         { item?.label==="hsnCode" && error.hsnCode && (
+                                              <p className="text-danger">
+                                                {error.hsnCode}
+                                              </p>
+                                            )}
                                       </>
                                     )}
                                   </div>
