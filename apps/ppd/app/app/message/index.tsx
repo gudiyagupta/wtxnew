@@ -166,71 +166,133 @@ const Message = () => {
   }, [selectedUser, messageData]);
 
   // Updating chatlist with new chats
-  useEffect(() => {
-    const cList: any = data?.searchChats?.items || null;
-
-    if (cList) {
-      const mDetails = window.localStorage.getItem('mDetails');
-      // If trying to chat with new user for the first time
-      if (mDetails) {
-        const parsedDetails = JSON.parse(mDetails);
-        {
-          /* Need Atttention */
-        }
-        const newUser = cList.find((item: any) =>
-          parsedDetails?.buyerId
-            ? item.buyerId === parsedDetails?.buyerId
-            : item.ppdId === parsedDetails?.ppdId
-        );
+  // useEffect(() => {
+  //   const cList: any = data?.searchChats?.items || null;
+  //   console.log("cList",cList)
+  //   if (cList) {
+  //     const mDetails = window.localStorage.getItem('mDetails');
+  //     // If trying to chat with new user for the first time
+  //     if (mDetails) {
+  //       const parsedDetails = JSON.parse(mDetails);
+  //       {
+  //         /* Need Atttention */
+  //       }
+  //       const newUser = cList.find((item: any) =>
+  //         parsedDetails?.buyerId
+  //           ? item.buyerId === parsedDetails?.buyerId
+  //           : item.ppdId === parsedDetails?.ppdId
+  //       );
      
         
-         if (
-          (parsedDetails?.buyerId && !newUser?.buyerId) ||
-          (parsedDetails?.ppdId && !newUser?.ppdId)
-        ) {
-          {
-            /* Need Atttention */
-          }
-          const newUserFormattedData = {
-            id: '',
-            buyerId: parsedDetails?.buyerId ? parsedDetails?.buyerId : null, // Need attention
-            ppdId: parsedDetails?.ppdId ? parsedDetails?.ppdId : null, // Need attentio
-            updatedAt: '',
-            chatMessageId: '',
-            receiverUser: {
-              image: parsedDetails?.image,
-              fullName: parsedDetails?.name,
-            },
-            muted: {
-              buyer: false,
-              seller: false,
-              ppd: false,
-            },
-            lastMessage: {},
-            unreadCount: {
-              buyer: 0,
-              seller: 0,
-              ppd: 0,
-            },
-          };
-          setChatList([newUserFormattedData, ...cList]);
+  //        if (
+  //         (parsedDetails?.buyerId && !newUser?.buyerId) ||
+  //         (parsedDetails?.ppdId && !newUser?.ppdId)
+  //       ) {
+  //         {
+  //           /* Need Atttention */
+  //         }
+  //         const newUserFormattedData = {
+  //           id: '',
+  //           buyerId: parsedDetails?.buyerId ? parsedDetails?.buyerId : null, // Need attention
+  //           ppdId: parsedDetails?.ppdId ? parsedDetails?.ppdId : null, // Need attentio
+  //           updatedAt: '',
+  //           chatMessageId: '',
+  //           receiverUser: {
+  //             image: parsedDetails?.image,
+  //             fullName: parsedDetails?.name,
+  //           },
+  //           muted: {
+  //             buyer: false,
+  //             seller: false,
+  //             ppd: false,
+  //           },
+  //           lastMessage: {},
+  //           unreadCount: {
+  //             buyer: 0,
+  //             seller: 0,
+  //             ppd: 0,
+  //           },
+  //         };
+  //         setChatList([newUserFormattedData, ...cList]);
           
-          setSelectedUser(newUserFormattedData);
-          setMessageId(parsedDetails);
-          localStorage.removeItem('mDetails');
-        } else {
-          setChatList(cList);
+  //         setSelectedUser(newUserFormattedData);
+  //         setMessageId(parsedDetails);
+  //         localStorage.removeItem('mDetails');
+  //       } else {
+  //         setChatList(cList);
 
-          setSelectedUser(cList[activeChatIndex]);
-        }
-      } else {
-        localStorage.removeItem('mDetails');
-        setChatList(cList?.length ? cList : []);
-        setSelectedUser(cList?.length ? cList[activeChatIndex] : {});
-      }
+  //         setSelectedUser(cList[activeChatIndex]);
+  //       }
+  //     } else {
+  //       localStorage.removeItem('mDetails');
+  //       setChatList(cList?.length ? cList : []);
+  //       setSelectedUser(cList?.length ? cList[activeChatIndex] : {});
+  //     }
+  //   }
+  // }, [data]);
+  useEffect(() => {
+    const cList: any = data?.searchChats?.items || [];
+    if (!cList) return;
+  
+    const mDetails = window.localStorage.getItem("mDetails");
+  
+    if (!mDetails) {
+      setChatList(cList?.length ? cList : []);
+      setSelectedUser(cList?.length ? cList[activeChatIndex] : {});
+      return;
+    }
+  
+    const parsedDetails = JSON.parse(mDetails);
+  
+    const newUser = cList.find((item: any) =>
+      parsedDetails?.buyerId
+        ? item.buyerId === parsedDetails?.buyerId
+        : item.ppdId === parsedDetails?.ppdId
+    );
+  
+    if (
+      (parsedDetails?.buyerId && !newUser?.buyerId) ||
+      (parsedDetails?.ppdId && !newUser?.ppdId)
+    ) {
+      const newUserFormattedData = {
+        id: "",
+        buyerId: parsedDetails?.buyerId || null,
+        ppdId: parsedDetails?.ppdId || null,
+        updatedAt: "",
+        chatMessageId: "",
+        receiverUser: {
+          image: parsedDetails?.image,
+          fullName: parsedDetails?.name,
+        },
+        muted: {
+          buyer: false,
+          seller: false,
+          ppd: false,
+        },
+        lastMessage: {},
+        unreadCount: {
+          buyer: 0,
+          seller: 0,
+          ppd: 0,
+        },
+      };
+  
+      setChatList([newUserFormattedData, ...cList]);
+      setSelectedUser(newUserFormattedData);
+      setMessageId(parsedDetails);
+      localStorage.removeItem("mDetails");
+    } else {
+      const matchedUserIndex = cList.findIndex((item: any) =>
+        parsedDetails?.buyerId
+          ? item.buyerId === parsedDetails?.buyerId
+          : item.ppdId === parsedDetails?.ppdId
+      );
+  
+      setChatList(cList);
+      setSelectedUser(cList[matchedUserIndex >= 0 ? matchedUserIndex : activeChatIndex]);
     }
   }, [data]);
-
+  
   // Function to normalize the date to remove time components
   function normalizeDate(date: any) {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate());

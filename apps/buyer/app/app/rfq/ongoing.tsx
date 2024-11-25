@@ -45,6 +45,7 @@ const OngoingRFQ = (props: any) => {
                 ? 'Quote Updated'
                 : item?.quote?.newQuote
                 ? 'New Quote Received'
+                
                 : '',
 
               title_value: `# ${item?.id}`,
@@ -126,16 +127,16 @@ const OngoingRFQ = (props: any) => {
                       },
                     },
                   //  If item.openRFQ is false, include null for the first action
-                  TabType === 'TransX' &&  {
-                    type: 'outlined',
-                    name: 'View All Shipment Price',
-                    handler: () => {
+                  // TabType === 'TransX' &&  {
+                  //   type: 'outlined',
+                  //   name: 'View All Shipment Price',
+                  //   handler: () => {
                      
                      
-                         (window.location.href = `/app/price_comparison`)
+                  //        (window.location.href = `/app/price_comparison`)
                        
-                    },
-                  },
+                  //   },
+                  // },
                 {
                   type: 'outlined',
                   name: 'View Details',

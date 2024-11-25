@@ -91,6 +91,16 @@ export default function Id({ params }: Props) {
               actions: [
                 {
                   type: 'outlined',
+                  name: 'View All Shipment Price',
+                  handler: () => {
+                   
+                   
+                       (window.location.href = `/app/price_comparison`)
+                     
+                  },
+                },
+                {
+                  type: 'outlined',
                   name: 'Message',
                   handler: () => {
                     // Handler function for the Message action when item.openRFQ is true
@@ -175,6 +185,16 @@ export default function Id({ params }: Props) {
                 },
               ],
               actions: [
+                {
+                  type: 'outlined',
+                  name: 'View All Shipment Price',
+                  handler: () => {
+                   
+                   
+                       (window.location.href = `/app/price_comparison`)
+                     
+                  },
+                },
                 {
                   type: 'outlined',
                   name: 'Message',

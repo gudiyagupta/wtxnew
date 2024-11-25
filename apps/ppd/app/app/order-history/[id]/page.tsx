@@ -433,8 +433,8 @@ const page = (props: any) => {
             <tbody>
               <tr>
                 {/* <td>{apiData?.item?.id}</td> */}
-                <td>{apiData?.item?.name||'N/A'}</td>
-                <td>${apiData?.item?.price||'N/A'}</td>
+                <td>{apiData?.item?.name || 'N/A'}</td>
+                <td>${apiData?.item?.price || 'N/A'}</td>
                 <td>
                   {apiData?.item?.quantity || 'N/A'} {apiData?.item?.unit}
                 </td>
@@ -450,7 +450,7 @@ const page = (props: any) => {
                 <th scope="col">Id</th>
                 <th scope="col">Order Status</th>
                 <th scope="col">Delivery Address</th>
-                <th scope="col"> Qr Code  </th>
+                <th scope="col"> Qr Code </th>
                 <th scope="col">Action</th>
               </tr>
             </thead>
@@ -502,11 +502,11 @@ const page = (props: any) => {
                             )}
                           </td>
                           <td>
-                            {(item?.orderStatus === 'IN_TRANSIT' ||
-                              item?.orderStatus === 'PROCESSING' ||
-                              item?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
-                              item?.orderStatus === 'DELIVERED' ||
-                              item?.orderStatus === 'IN_TRANSIT_PPD') ?(
+                            {item?.orderStatus === 'IN_TRANSIT' ||
+                            item?.orderStatus === 'PROCESSING' ||
+                            item?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
+                            item?.orderStatus === 'DELIVERED' ||
+                            item?.orderStatus === 'IN_TRANSIT_PPD' ? (
                               <button
                                 className="btn-filled width-160px ms-1 p-2"
                                 onClick={() => {
@@ -515,8 +515,9 @@ const page = (props: any) => {
                               >
                                 Track Order
                               </button>
-                              )
-                            :'Action Needed'}
+                            ) : (
+                              'Action Needed'
+                            )}
                           </td>
                         </tr>
                       </>
@@ -857,9 +858,9 @@ const page = (props: any) => {
               Use NFC to pickup
             </button>
           </div>
-        )}
+        )} */}
 
-        {SHOW_SCAN_QR_BTN.includes(apiData?.orderStatus) && (
+        {/* {SHOW_SCAN_QR_BTN.includes(apiData?.orderStatus) && (
           <div className="mt-5">
             <button
               className="btn btn-secondary pb-2"
@@ -883,7 +884,31 @@ const page = (props: any) => {
               Use NFC from driver
             </button>
           </div>
-        )} */}
+        )}  */}
+        {apiData?.additionalRequiredProduct?.some(
+          (item) => item?.orderStatus === 'IN_TRANSIT_PPD'
+        ) && (
+          <div className="mt-5">
+            <button
+              className="btn btn-secondary pb-2"
+              disabled={isloading}
+              onClick={() => setOpenQRModal(true)}
+            >
+              {!isloading ? (
+                'Scan QR from driver'
+              ) : (
+                <>
+                  <span
+                    className="spinner-border spinner-border-sm loader-btn"
+                    role="status"
+                    aria-hidden="true"
+                  ></span>
+                  <span className="sr-only">Loading...</span>
+                </>
+              )}
+            </button>
+          </div>
+        )}
       </div>
 
       {showNft && (
@@ -902,9 +927,8 @@ const page = (props: any) => {
       {/* popup shows on click QR of card preview */}
       {showOrderDetailsModal && (
         <OrderDetailModal
-        orderDetails={apiData}
-        onClose={() => setShowOrderDetailsModal(false)}
-       
+          orderDetails={apiData}
+          onClose={() => setShowOrderDetailsModal(false)}
         />
       )}
 

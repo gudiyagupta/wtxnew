@@ -11,7 +11,7 @@ const RFQCard = (props: any) => {
   return (
     <div className="row rfq-container">
       <div
-        className={`col-sm-12 col-md-12 col-lg-8 col-xl-8 right-grid1 d-flex`}
+        className={`col-sm-12 col-md-12 col-lg-8 col-xl-7 right-grid1 d-flex`}
       >
         <div className="h-100 p-0">
           <img
@@ -174,7 +174,7 @@ const RFQCard = (props: any) => {
       </div>
       {/* Desktop View */}
       <div
-        className={`d-none d-lg-block col-md-12 col-lg-4 col-xl-4 d-flex flex-column justify-space-between position-relative right-grid1 p-0`}
+        className={`d-none d-lg-block col-md-12 col-lg-4 col-xl-5 d-flex flex-column justify-space-between position-relative right-grid1 p-0`}
       >
         <div className="h-50 d-flex justify-content-end">
           {data.actions?.map((item: any) => {
