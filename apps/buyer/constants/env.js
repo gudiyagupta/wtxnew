@@ -7,6 +7,8 @@ export const BUYER_URL = process.env.NEXT_PUBLIC_BASE_URL_BUYER
 export const ADMIN_URL = process.env.NX_BASE_URL_ADMIN
 export const LOGISTICS_URL = process.env.NEXT_PUBLIC_BASE_URL_LOGISTICS
 export const PPD_URL = process.env.NEXT_PUBLIC_BASE_URL_PPD
+export const TRANSX_URL = process.env.NEXT_PUBLIC_BASE_URL_TRANSX
+
 export const FIREBASE_API_KEY = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
 export const FIREBASE_AUTH_DOMAIN =
   process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN;
