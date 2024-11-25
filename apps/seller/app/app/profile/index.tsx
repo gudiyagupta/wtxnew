@@ -26,6 +26,7 @@ import {
 } from 'apps/seller/graphql/queries/plaid';
 import { SWITCH_TO_PPD_ACTION } from 'apps/seller/graphql/mutation';
 import { LOGOUTFCMTOEKN } from 'apps/seller/graphql/queries';
+import { PPD_URL } from 'apps/seller/constants/env';
 
 const UserProfile = () => {
   const router = useRouter();
@@ -309,7 +310,7 @@ const UserProfile = () => {
 
         // redirect to seller panel
         setTimeout(() => {
-          window.location.href = `${process.env.NEXT_PUBLIC_BASE_URL_PPD}/switch-to-ppd/${generateAuthToken}`;
+          window.location.href = `${PPD_URL}/switch-to-ppd/${generateAuthToken}`;
         }, 2000);
       } else {
         toast.error('authtoken not available');

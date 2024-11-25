@@ -22,22 +22,19 @@ export default function RegisterControl() {
     clearUserData()
   }, [])
 
-  // console.log("aaa", process.env.NEXT_PUBLIC_BASE_URL_SELLER);
-  
-
   const navigateToRegister = () => {
     switch(selected){
       case 'Buyer':
         router.push('/register')
         break;
       case 'Seller':
-        window.location.href = SELLER_URL || ""
+        window.location.href = `${SELLER_URL}/register` || ""
         break;
       case 'PPD':
-        window.location.href = PPD_URL || ""
+        window.location.href = `${PPD_URL}/register` || ""
         break;
       case 'Log':
-        window.location.href = LOGISTICS_URL || ""
+        window.location.href = `${LOGISTICS_URL}/register` || ""
         break;
       default:
         break;

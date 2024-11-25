@@ -20,20 +20,16 @@ export default function RegisterControl() {
     }
   }, [])
 
-
-  // console.log("aaa", process.env.NEXT_PUBLIC_BASE_URL_SELLER);
-  
-
   const navigateToRegister = () => {
     switch(selected){
       case 'Buyer':
-        window.location.href = BUYER_URL || ""
+        window.location.href = `${BUYER_URL}/register` || ""
         break;
       case 'Seller':
-        window.location.href = SELLER_URL || ""
+        window.location.href = `${SELLER_URL}/register` || ""
         break;
       case 'PPD':
-        window.location.href = PPD_URL || ""
+        window.location.href = `${PPD_URL}/register` || ""
         break;
       case 'Log':
         router.push('/register')
