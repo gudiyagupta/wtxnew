@@ -10,6 +10,7 @@ import Cookies from 'js-cookie';
 import Tabs from '../../../components/tabs';
 import Files from './files';
 import BankDetails from './bankdetails';
+import { SELLER_URL } from 'apps/ppd/constants/env';
 // api
 import {
   GET_USER_DATA,
@@ -100,7 +101,7 @@ const ProfileControl = () => {
 
         // redirect to seller panel
         setTimeout(() => {
-          window.location.href = `${process.env.NEXT_PUBLIC_BASE_URL_SELLER}/switch-to-seller/${generateAuthToken}`;
+          window.location.href = `${SELLER_URL}/switch-to-seller/${generateAuthToken}`;
         }, 2000);
       } else {
         toast.error('authtoken not available');
