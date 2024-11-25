@@ -618,7 +618,7 @@ const page = (props: any) => {
           </div>
         )}
 
-        {apiData?.orderStatus === 'DELIVERED' && (
+        {/* {apiData?.orderStatus === 'DELIVERED' && (
           <div className="  mt-5">
             <h5 className="mb-2">Buyer Delivery Details:</h5>
             <div className="row align-items-center">
@@ -635,18 +635,18 @@ const page = (props: any) => {
               </div>
             </div>
           </div>
-        )}
-        {(apiData?.orderStatus === 'DELIVERED' ||
+        )} */}
+        {/* {(apiData?.orderStatus === 'DELIVERED' ||
           apiData?.orderStatus === 'IN_TRANSIT_PPD' ||
           apiData?.orderStatus === 'IN_TRANSIT' ||
           apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
           apiData?.orderStatus === 'PROCESSING' ||
           apiData?.orderStatus === 'READY_FOR_PICKUP_PPD') &&
-          (apiData?.deliveryAddress[0]?.assignedDriverName ||
+          (apiData?.deliveryAddress?.[0]?.assignedDriverName ||
             apiData?.pickupAddress?.assignedDriverName) && (
             <div className="mt-5">
               <div className="row">
-                {apiData?.deliveryAddress[0]?.assignedDriverName && (
+                {apiData?.deliveryAddress?.[0]?.assignedDriverName && (
                   <div className="col-6">
                     <h5 className="mb-2">
                       Assigned Vehicle and Driver Details (Pick Up):
@@ -656,7 +656,7 @@ const page = (props: any) => {
                         Driver Name :
                       </div>
                       <div className="col-md-3 col-xs-3 mt-3">
-                        {apiData?.deliveryAddress[0]?.assignedDriverName}
+                        {apiData?.deliveryAddress?.[0]?.assignedDriverName}
                       </div>
                     </div>
                     <div className="row align-items-center">
@@ -664,7 +664,7 @@ const page = (props: any) => {
                         Vehicle Number:
                       </div>
                       <div className="col-md-3 col-xs-3 mt-3">
-                        {apiData?.deliveryAddress[0]?.assignedVehicleNumber}
+                        {apiData?.deliveryAddress?.[0]?.assignedVehicleNumber}
                       </div>
                     </div>
                     <div className="row align-items-center">
@@ -672,7 +672,7 @@ const page = (props: any) => {
                         Vehicle Type:
                       </div>
                       <div className="col-md-3 col-xs-3 mt-3">
-                        {apiData?.deliveryAddress[0]?.assignedVehicleType}
+                        {apiData?.deliveryAddress?.[0]?.assignedVehicleType}
                       </div>
                     </div>
                   </div>
@@ -711,7 +711,7 @@ const page = (props: any) => {
                   )}
               </div>
             </div>
-          )}
+          )} */}
         {/* {(apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
           (apiData?.orderStatus === 'PROCESSING' &&
             !apiData?.shipmentDetails) ||
