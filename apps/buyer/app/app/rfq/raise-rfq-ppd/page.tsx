@@ -624,13 +624,13 @@ const RaiseRFQ = () => {
                                 <div className="d-flex ">
                                   <div className="d-flex align-items-center input-group me-1">
                                     <label htmlFor="length" className="me-2">
-                                      L
+                                      Length
                                     </label>
                                     <input
                                       type="number"
                                       id="length"
                                       className="form-control "
-                                      placeholder="L"
+                                      placeholder="Length"
                                       min={1}
                                       step={1}
                                       disabled={edit}
@@ -646,13 +646,13 @@ const RaiseRFQ = () => {
                                   </div>
                                   <div className="d-flex align-items-center input-group me-1">
                                     <label htmlFor="width" className="me-2">
-                                      W
+                                    Width
                                     </label>
                                     <input
                                       type="number"
                                       id="width"
                                       className="form-control"
-                                      placeholder="W"
+                                      placeholder="Width"
                                       min={1}
                                       disabled={edit}
                                       value={packageItem.dimension.width}
@@ -667,13 +667,13 @@ const RaiseRFQ = () => {
                                   </div>
                                   <div className="d-flex align-items-center input-group me-1">
                                     <label htmlFor="height" className="me-2">
-                                      H
+                                      Height
                                     </label>
                                     <input
                                       type="number"
                                       id="height"
                                       className="form-control"
-                                      placeholder="H"
+                                      placeholder="Height"
                                       min={1}
                                       step={1}
                                       disabled={edit}
