@@ -851,7 +851,7 @@ export default function Id({ params }: Props) {
                               {/* <span className="form-label-required">*</span> */}
                             </label>
                             <div className="d-flex align-items-center">
-                              <span className="form-label-custom me-2">L</span>
+                              <span className="form-label-custom me-2">Length</span>
                               <input
                                 type="text"
                                 id="quantity"
@@ -862,7 +862,7 @@ export default function Id({ params }: Props) {
                                 value={item?.length || 'N/A'}
                                 required
                               />
-                              <span className="form-label-custom me-2">W</span>
+                              <span className="form-label-custom me-2">Width</span>
                               <input
                                 type="text"
                                 id="quantity"
@@ -873,7 +873,7 @@ export default function Id({ params }: Props) {
                                 value={item?.width || 'N/A'}
                                 required
                               />
-                              <span className="form-label-custom me-2">H</span>
+                              <span className="form-label-custom me-2">Height</span>
                               <input
                                 type="text"
                                 id="quantity"

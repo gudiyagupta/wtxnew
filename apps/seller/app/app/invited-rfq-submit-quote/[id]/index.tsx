@@ -1119,13 +1119,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                   htmlFor="length"
                                                   className="me-2"
                                                 >
-                                                  L
+                                                  Length
                                                 </label>
                                                 <input
                                                   type="number"
                                                   id="length"
                                                   className="form-control rounded-2"
-                                                  placeholder="L"
+                                                  placeholder="Length"
                                                   value={
                                                     packageItem.dimension.length
                                                   }
@@ -1156,13 +1156,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                   htmlFor="width"
                                                   className="me-2"
                                                 >
-                                                  W
+                                                  Width
                                                 </label>
                                                 <input
                                                   type="number"
                                                   id="width"
                                                   className="form-control rounded-2"
-                                                  placeholder="W"
+                                                  placeholder="Width"
                                                   min={1}
                                                   step={1}
                                                   onKeyDown={(event) => {
@@ -1190,13 +1190,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                   htmlFor="height"
                                                   className="me-2"
                                                 >
-                                                  H
+                                                  Height
                                                 </label>
                                                 <input
                                                   type="number"
                                                   id="height"
                                                   className="form-control rounded-2"
-                                                  placeholder="H"
+                                                  placeholder="Height"
                                                   min={1}
                                                   step={1}
                                                   onKeyDown={(event) => {
