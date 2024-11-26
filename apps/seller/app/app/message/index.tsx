@@ -14,6 +14,7 @@ import moreIcon from '../../../assets/moreIcon.png';
 import sendIcon from '../../../assets/sendIcon.png';
 import mentionIcon from '../../../assets/Mention.png';
 import backIcon from '../../../assets/Chevron-left.png';
+import attachFile from '../../../assets/fileAttach.png';
 // import { Mention } from 'primereact/mention';
 import RFDMessageModal from '../../../components/modal/rfd-message';
 import OrderMessageModal from '../../../components/modal/order-message';
@@ -1627,7 +1628,7 @@ const Message = () => {
                                   <img
                                     className="micIcon cursor-pointer"
                                     src={
-                                      'https://static-00.iconduck.com/assets.00/mail-attachment-icon-555x1024-zv1qenpa.png'
+                                      attachFile.src
                                     }
                                     alt="attachement"
                                   />
