@@ -91,11 +91,20 @@ function NftCardPreview(props: any) {
                 </div>
                 <div className="sub-inner-nft-card-2">
                 <div className="nft-product-card">
-                <img
-                     src={order?.item?.image}
-                     alt={`product-img-main`}
-                     className="nft-product-image"
-                   />
+                  {
+                    order?.item?.image?
+                    <img
+                         src={order?.item?.image}
+                         alt={`product-img-main`}
+                         className="nft-product-image"
+                       />:
+
+                       <img
+                       src={order?.ppd?.images?.[0]?.url}
+                       alt={`product-img-main`}
+                       className="nft-product-image"
+                     />
+                  }
                   </div>
                   {order?.item?.extraImage?.map((item:any,index:number)=>
                    <div className="nft-product-card" key={index}>
