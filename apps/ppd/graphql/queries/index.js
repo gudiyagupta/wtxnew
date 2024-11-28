@@ -616,6 +616,13 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
         phone
         registeredBusinessName
         businessName
+        images {
+          url
+          name
+          type
+          id
+          desc
+        }
       }
       ppdId
       ppdPo {

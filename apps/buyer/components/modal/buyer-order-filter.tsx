@@ -345,7 +345,7 @@ const Filters = (props: any) => {
                   }}
                 >
                   <>
-                    <div className="col-md-6 col-lg-6">
+                    {/* <div className="col-md-6 col-lg-6">
                       <div className="mb-2">
                         <h2 className="sort-title">Transported By</h2>
                         <div className="d-flex flex-column">
@@ -372,7 +372,7 @@ const Filters = (props: any) => {
                               PPD
                             </label>
                           </div>
-                          {/* <div className="form-check form-check-inline mt-2">
+                          <div className="form-check form-check-inline mt-2">
                             <input
                               className="form-check-input"
                               type="radio"
@@ -394,10 +394,10 @@ const Filters = (props: any) => {
                             >
                               Logistics
                             </label>
-                          </div> */}
+                          </div>
                         </div>
                       </div>
-                    </div>
+                    </div> */}
                     <div className="col-md-6 col-lg-6">
                       <div className="mb-2">
                         <h2 className="sort-title">Status</h2>

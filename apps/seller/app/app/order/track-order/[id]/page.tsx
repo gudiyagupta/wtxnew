@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { GoogleMap, useLoadScript, Marker } from '@react-google-maps/api';
+import { GoogleMap, useLoadScript, Marker, Polyline } from '@react-google-maps/api';
 import { Line } from 'react-chartjs-2';
 import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
@@ -547,6 +547,19 @@ const combinedRecords = uniqueRecords.map((tempRecord) => {
                             }}
                           />
                         ))}
+                           {TrackOrderDetail?.liveLocation?.length > 1 && (
+                      <Polyline
+                        path={TrackOrderDetail?.liveLocation?.map((loc: any) => ({
+                          lat: +loc.lat,
+                          lng: +loc.lan
+                        }))}
+                        options={{
+                          strokeColor: '#87CEEB', // Sky blue (asmani) color
+                          strokeOpacity: 1.0, // Fully opaque
+                          strokeWeight: 6 // Thickness of the line
+                        }}
+                      />
+                    )}
                   </GoogleMap>
                 </div>
               </div>
@@ -643,7 +656,7 @@ const combinedRecords = uniqueRecords.map((tempRecord) => {
                               <tr key={idx} className="cursor-pointer">
                                 <td>
                                   {moment(product?.timeStamp)?.format(
-                                    'MM/DD/YY HH mm'
+                                'MM/DD/YY HH mm ss'
                                   )}
                                 </td>
                                 <td>{product?.temp}</td>

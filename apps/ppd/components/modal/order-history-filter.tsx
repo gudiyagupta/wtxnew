@@ -307,7 +307,7 @@ const Filters = (props: any) => {
                             </div>
                           </div>
 
-                          <div className="mb-4">
+                          {/* <div className="mb-4">
                             <h2 className="sort-title">Transported By</h2>
                             <div className="d-flex flex-column">
                               <div className="form-check form-check-inline mt-2">
@@ -338,7 +338,7 @@ const Filters = (props: any) => {
                                 className="text-danger"
                               />
                             </div>
-                          </div>
+                          </div> */}
 
                           <div className="mb-4">
                             <h2 className="sort-title">Status</h2>

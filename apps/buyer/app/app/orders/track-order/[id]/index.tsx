@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { GoogleMap, useLoadScript, Marker } from '@react-google-maps/api';
+import { GoogleMap, useLoadScript, Marker, Polyline } from '@react-google-maps/api';
 import rightVerified from '../../../../../assets/rightVerified.png';
 import infoIcon from '../../../../../assets/info-temp-icon.png';
 // import React from "react";
@@ -593,6 +593,19 @@ const TrackOrder = () => {
                             }}
                           />
                         ))}
+                           {TrackOrderDetail?.liveLocation?.length > 1 && (
+                      <Polyline
+                        path={TrackOrderDetail?.liveLocation?.map((loc: any) => ({
+                          lat: +loc.lat,
+                          lng: +loc.lan
+                        }))}
+                        options={{
+                          strokeColor: '#87CEEB', // Sky blue (asmani) color
+                          strokeOpacity: 1.0, // Fully opaque
+                          strokeWeight: 6 // Thickness of the line
+                        }}
+                      />
+                    )}
                   </GoogleMap>
                 </div>
               </div>
@@ -737,7 +750,7 @@ const TrackOrder = () => {
                               <tr key={idx} className="cursor-pointer">
                                 <td>
                                   {moment(product?.timeStamp)?.format(
-                                    'MM/DD/YY HH mm'
+                                       'MM/DD/YY HH mm ss'
                                   )}
                                 </td>
                                 <td>{product?.temp}</td>

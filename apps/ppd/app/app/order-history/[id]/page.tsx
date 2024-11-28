@@ -236,7 +236,7 @@ const page = (props: any) => {
   };
 
   const handleChangeStatus = () => {
-    chnageOrderStatus({ variables: { poId: apiData?.sellerPo?.poId } });
+    chnageOrderStatus({ variables: { poId: apiData?.id } });
   };
   // useEffect(() => {
   //   if (vehicleData?.getAllVehiclesList?.data && assignedVehicleType) {
@@ -324,7 +324,7 @@ const page = (props: any) => {
                   >
                     Change Status
                   </button>
-                )}
+                 )} 
 
                 {(apiData?.orderStatus === 'IN_TRANSIT' ||
                   apiData?.orderStatus === 'PROCESSING' ||
