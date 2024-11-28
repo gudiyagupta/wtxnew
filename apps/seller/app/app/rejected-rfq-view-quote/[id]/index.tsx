@@ -610,13 +610,13 @@ const RejectedRfqViewQuote = (props: any) => {
                                             htmlFor="length"
                                             className="me-2"
                                           >
-                                            L
+                                            Length
                                           </label>
                                           <input
                                             type="text"
                                             id="length"
                                             className="form-control "
-                                            placeholder="L"
+                                            placeholder="Length"
                                             disabled
                                             value={packageItem.dimension.length}
                                           />
@@ -626,13 +626,13 @@ const RejectedRfqViewQuote = (props: any) => {
                                             htmlFor="width"
                                             className="me-2"
                                           >
-                                            W
+                                            Width
                                           </label>
                                           <input
                                             type="text"
                                             id="width"
                                             className="form-control"
-                                            placeholder=""
+                                            placeholder="Width"
                                             disabled
                                             value={packageItem.dimension.width}
                                           />
@@ -642,13 +642,13 @@ const RejectedRfqViewQuote = (props: any) => {
                                             htmlFor="height"
                                             className="me-2"
                                           >
-                                            H
+                                            Height
                                           </label>
                                           <input
                                             type="text"
                                             id="height"
                                             className="form-control"
-                                            placeholder="H"
+                                            placeholder="Height"
                                             disabled
                                             value={packageItem.dimension.height}
                                           />

@@ -875,7 +875,7 @@ export default function Id({ params }: Props) {
                                             htmlFor="length"
                                             className="me-2"
                                           >
-                                            L
+                                            Length
                                           </label>
                                           <input
                                             type="number"
@@ -893,7 +893,7 @@ export default function Id({ params }: Props) {
                                             htmlFor="width"
                                             className="me-2"
                                           >
-                                            W
+                                            Width
                                           </label>
                                           <input
                                             type="number"
@@ -911,7 +911,7 @@ export default function Id({ params }: Props) {
                                             htmlFor="height"
                                             className="me-2"
                                           >
-                                            H
+                                            Height
                                           </label>
                                           <input
                                             type="number"

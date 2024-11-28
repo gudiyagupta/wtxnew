@@ -475,39 +475,39 @@ export default function Id({ params }: Props) {
                               <div className="d-flex ">
                                 <div className="d-flex align-items-center input-group me-1">
                                   <label htmlFor="length" className="me-2">
-                                    L
+                                    Length
                                   </label>
                                   <input
                                     type="number"
                                     id="length"
                                     className="form-control "
-                                    placeholder="L"
+                                    placeholder="Length"
                                     disabled
                                     value={data?.PackageDimesions?.length || ''}
                                   />
                                 </div>
                                 <div className="d-flex align-items-center input-group me-1">
                                   <label htmlFor="width" className="me-2">
-                                    W
+                                    Width
                                   </label>
                                   <input
                                     type="number"
                                     id="width"
                                     className="form-control"
-                                    placeholder="W"
+                                    placeholder="Width"
                                     disabled
                                     value={data?.PackageDimesions?.width || ''}
                                   />
                                 </div>
                                 <div className="d-flex align-items-center input-group me-1">
                                   <label htmlFor="height" className="me-2">
-                                    H
+                                    Height
                                   </label>
                                   <input
                                     type="number"
                                     id="height"
                                     className="form-control"
-                                    placeholder="H"
+                                    placeholder="Height"
                                     disabled
                                     value={data?.PackageDimesions?.height || ''}
                                   />

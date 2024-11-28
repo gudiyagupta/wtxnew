@@ -859,7 +859,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                                   htmlFor="length"
                                                   className="me-2"
                                                 >
-                                                  L
+                                                  Length
                                                 </label>
                                                 <input
                                                   type="text"
@@ -877,7 +877,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                                   htmlFor="width"
                                                   className="me-2"
                                                 >
-                                                  W
+                                                  Width
                                                 </label>
                                                 <input
                                                   type="text"
@@ -895,7 +895,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                                   htmlFor="height"
                                                   className="me-2"
                                                 >
-                                                  H
+                                                  Height
                                                 </label>
                                                 <input
                                                   type="text"

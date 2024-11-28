@@ -507,6 +507,7 @@ const Message = () => {
         // toast.success(data?.createChat?.message);
         // refetch();
         return data?.createChat.data.id;
+
       }
     } catch (err: any) {
       console.log(err.message);
@@ -514,11 +515,12 @@ const Message = () => {
     }
   };
 
+
   // Create message api call
   const sendMessageHandler = async () => {
     try {
-      let chatId = messageId ? '' : selectedUser?.id;
-      if (messageId) {
+      let chatId = selectedUser?.id;
+      if (!chatId) {
         chatId = await createChatHandler();
       }
       console.log('chatCreated', chatId);
@@ -547,6 +549,7 @@ const Message = () => {
         if (!data?.createMessage?.success) {
           toast.error(data?.createMessage?.message);
         } else {
+          toast.success('Message sent successfully');
           // setMessageList([...messageList, data?.createMessage?.data]);
           refetchMessages({
             variables: {

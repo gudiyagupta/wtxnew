@@ -368,7 +368,7 @@ const VerifyShipmentDetails = (props: any) => {
                             </span>
                           </label>
                           <div className="d-flex align-items-center">
-                            <span className="form-label-custom me-2">L</span>
+                            <span className="form-label-custom me-2">Length</span>
                             <input
                               type="text"
                               id="quantity"
@@ -377,7 +377,7 @@ const VerifyShipmentDetails = (props: any) => {
                               value={item?.length}
                               disabled
                             />
-                            <span className="form-label-custom me-2">W</span>
+                            <span className="form-label-custom me-2">Width</span>
                             <input
                               type="text"
                               id="quantity"
@@ -387,7 +387,7 @@ const VerifyShipmentDetails = (props: any) => {
                               required
                               disabled
                             />
-                            <span className="form-label-custom me-2">H</span>
+                            <span className="form-label-custom me-2">Height</span>
                             <input
                               type="text"
                               id="quantity"

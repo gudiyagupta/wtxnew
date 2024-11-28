@@ -667,7 +667,7 @@ export default function Id({ params }: Props) {
                               </label>
                               <div className="d-flex align-items-center">
                                 <span className="form-label-custom me-2">
-                                  L
+                                  Length
                                 </span>
                                 <input
                                   type="text"
@@ -679,7 +679,7 @@ export default function Id({ params }: Props) {
                                   required
                                 />
                                 <span className="form-label-custom me-2">
-                                  W
+                                  Width
                                 </span>
                                 <input
                                   type="text"
@@ -691,7 +691,7 @@ export default function Id({ params }: Props) {
                                   required
                                 />
                                 <span className="form-label-custom me-2">
-                                  H
+                                  Height
                                 </span>
                                 <input
                                   type="text"
