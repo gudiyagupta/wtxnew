@@ -1292,6 +1292,22 @@ query GetOrder($getOrderId: String!) {
       transxOrderId
       transXOrderType
       transxNotes
+        subDeliveryOrders {
+        id
+        orderStatus
+        deliveryAddress {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+          phone
+        }
+      }
       subOrders {
         id
         transxId
