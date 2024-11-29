@@ -125,6 +125,7 @@ export default function Id({ params }: Props) {
                   {(order?.orderStatus === 'IN_TRANSIT' ||
                     order?.orderStatus === 'IN_TRANSIT_PPD' ||
                     order?.orderStatus === 'PROCESSING' ||
+                       order?.orderStatus === 'READY_FOR_PICKUP_SELLER'||
                     order?.orderStatus === 'DELIVERED' ||
                     order?.orderStatus === 'READY_FOR_PICKUP_PPD') &&
                     order?.subDeliveryOrders === null && (
