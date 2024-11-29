@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { useQuery } from '@apollo/client';
+import { useLazyQuery, useQuery } from '@apollo/client';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Spinner } from '@wtx/shared/ui';
 import Link from 'next/link';
@@ -8,7 +8,7 @@ import moment from 'moment';
 import { toast } from 'react-hot-toast';
 
 // Static imports
-import { GET_ORDER_DETAILS } from '../../../../graphql/queries';
+import { GENERATE_LABEL, GET_ORDER_DETAILS } from '../../../../graphql/queries';
 import newsubOrderData from '../../../../data/sub_order_history.json';
 import AddReview from '../add-review';
 import QRCodeModal from '../../../../components/modal/qr-code-modal';
@@ -47,6 +47,8 @@ export default function Id({ params }: Props) {
       getOrderId: orderId.toString(),
     },
   });
+  const [GenerateLabel, { data: labelData, error }] =
+    useLazyQuery(GENERATE_LABEL);
   const order = data?.getOrder?.data;
 
   const getOrderStatus = () => {
@@ -76,6 +78,13 @@ export default function Id({ params }: Props) {
       default:
         return;
     }
+  };
+  const handleGenerateLabel = () => {
+    GenerateLabel({
+      variables: {
+        poId: orderId.toString(),
+      },
+    });
   };
   const handleClick = () => {
     if (!flipped) {
@@ -412,9 +421,11 @@ export default function Id({ params }: Props) {
                             return (
                               <>
                                 <tr key={index} className="tables-font-size">
-                                  <td className="cursor-pointer" 
-                                  onClick={() =>
-                                    (window.location.href = `/app/orders/${item?.id}?PoType=Seller`)}
+                                  <td
+                                    className="cursor-pointer"
+                                    onClick={() =>
+                                      (window.location.href = `/app/orders/${item?.id}?PoType=Seller`)
+                                    }
                                   >
                                     {item?.id || 'N/A'}
                                   </td>
@@ -482,9 +493,12 @@ export default function Id({ params }: Props) {
                               return (
                                 <>
                                   <tr key={index} className="tables-font-size">
-                                    <td className="cursor-pointer" onClick={() =>
-                                          (window.location.href = `/app/orders/${item?.sellerPoId}?PoType=Seller`)
-                                        }>
+                                    <td
+                                      className="cursor-pointer"
+                                      onClick={() =>
+                                        (window.location.href = `/app/orders/${item?.sellerPoId}?PoType=Seller`)
+                                      }
+                                    >
                                       {item?.sellerPoId || 'N/A'}
                                     </td>
                                     <td>{item?.name || 'N/A'}</td>
@@ -548,10 +562,12 @@ export default function Id({ params }: Props) {
                           return (
                             <>
                               <tr key={index} className="tables-font-size">
-                                <td className="cursor-pointer"
+                                <td
+                                  className="cursor-pointer"
                                   onClick={() =>
                                     (window.location.href = `/app/orders/${item?.id}?PoType=Transx`)
-                                  }>
+                                  }
+                                >
                                   {item?.id || 'N/A'}
                                 </td>
                                 <td>{item?.orderStatus || 'N/A'}</td>{' '}
@@ -608,20 +624,20 @@ export default function Id({ params }: Props) {
                                   )}
                                 </td>
                                 <td>
-                                      <div
-                                        onClick={() =>
-                                          (window.location.href = `/app/orders/${item?.id}?PoType=Transx`)
-                                        }
-                                      >
-                                        <img
-                                          src={viewIcon?.src}
-                                          className="cursor-pointer"
-                                          alt="view_order"
-                                          height={24}
-                                          width={24}
-                                        />
-                                      </div>
-                                    </td>
+                                  <div
+                                    onClick={() =>
+                                      (window.location.href = `/app/orders/${item?.id}?PoType=Transx`)
+                                    }
+                                  >
+                                    <img
+                                      src={viewIcon?.src}
+                                      className="cursor-pointer"
+                                      alt="view_order"
+                                      height={24}
+                                      width={24}
+                                    />
+                                  </div>
+                                </td>
                               </tr>
                             </>
                           );
@@ -637,31 +653,54 @@ export default function Id({ params }: Props) {
               </table>
             </div>
           )}
-          {order?.shipmentDetails?.labelDownload?.href && (
-            <div className="  mb-3">
-              <div className="row">
-                <div className="d-flex align-items-center ">
-                  <h5 className="mb-0">
-                    Logistics Label:{' '}
-                    <span>
-                      <Link
-                        href={
-                          order?.shipmentDetails?.labelDownload?.href
-                            ? order?.shipmentDetails?.labelDownload?.href
-                            : ''
-                        }
-                        className="fs-6 order-history-link"
-                        target="_black"
-                      >
-                        Click here to view
-                      </Link>
-                    </span>
-                  </h5>
-                </div>
-              </div>
-            </div>
+          {order?.shipmentDetails !== null && (
+            <>
+              {order?.shipmentDetails?.labelDownload?.pdf ? (
+                <>
+                  <div className="  mb-3">
+                    <div className="row">
+                      <div className="d-flex align-items-center ">
+                        <h5 className="mb-0">
+                          Logistics Label:{' '}
+                          <span>
+                            <Link
+                              href={
+                                order?.shipmentDetails?.labelDownload?.pdf
+                                  ? order?.shipmentDetails?.labelDownload?.pdf
+                                  : ''
+                              }
+                              className="fs-6 order-history-link"
+                              target="_black"
+                            >
+                              Click here to view
+                            </Link>
+                          </span>
+                        </h5>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="  mb-3">
+                    <div className="row">
+                      <div className="d-flex align-items-center ">
+                        <h5 className="mb-0">
+                          Logistics Label:{' '}
+                          <span onClick={handleGenerateLabel}>
+                            <a className="fs-6 order-history-link ml-5 cursor-pointer">
+                              Generate Label
+                            </a>
+                          </span>
+                        </h5>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
+            </>
           )}
-          {order?.shipmentDetails?.trackingNumber && (
+          {/* {order?.shipmentDetails?.trackingNumber && (
             <div className="  mb-3">
               <div className="row">
                 <div className="d-flex align-items-center">
@@ -680,9 +719,9 @@ export default function Id({ params }: Props) {
                 </div>
               </div>
             </div>
-          )}
+          )} */}
           {PoType === 'Transx' && (
-            <div className="d-flex align-items-center gap-10 mt-5">
+            <div className="d-flex align-items-center gap-10 mt-2">
               <p className="purchase-title">Transx Purchase Order</p>
               <p>
                 {' '}

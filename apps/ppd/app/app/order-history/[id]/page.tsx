@@ -21,6 +21,7 @@ import NftCardPreview from 'apps/ppd/components/nft-card-preview';
 import PickupQr from 'apps/ppd/components/modal/pickup-qr';
 import NftReceivedCard from 'apps/ppd/components/nft-received/page';
 import {
+  // GENERATE_LABEL,
   GET_BUYER_VEHICLE_LIST,
   GET_DRIVER_LIST,
   VIEW_ORDER_HISTORY,
@@ -73,6 +74,8 @@ const page = (props: any) => {
     },
     errorPolicy: 'all',
   });
+  // const [GenerateLabel, { data: labelData, error }] =
+  // useLazyQuery(GENERATE_LABEL);
 
   // const {
   //   data: vehicleData,
@@ -135,7 +138,13 @@ const page = (props: any) => {
       window.location.href = '/app/order-history';
     },
   });
-
+  const handleGenerateLabel = () => {
+    GenerateLabel({
+      variables: {
+        poId: id,
+      },
+    });
+  };
   const [chnageOrderStatus] = useMutation(CHANGE_ORDER_STATUS, {
     errorPolicy: 'all',
     onCompleted: (data) => {
@@ -592,31 +601,40 @@ const page = (props: any) => {
             </div>
           </div>
         </div>
-        {apiData?.shipmentDetails?.labelDownload?.href && (
-          <div className="  mb-3">
-            <div className="row">
-              <div className="d-flex align-items-center">
-                <h5 className="mb-0">
-                  Logistics Label:{' '}
-                  <span>
-                    <Link
-                      href={
-                        apiData?.shipmentDetails?.labelDownload?.href
-                          ? apiData?.shipmentDetails?.labelDownload?.href
-                          : ''
-                      }
-                      className="fs-6 order-history-link"
-                      target="_black"
-                    >
-                      Click here to view
-                    </Link>
-                  </span>
-                </h5>
-              </div>
-            </div>
-          </div>
-        )}
-
+    
+        {apiData?.shipmentDetails !== null && (
+            <>
+              {apiData?.shipmentDetails?.labelDownload?.pdf && (
+                <>
+                  <div className="  mb-3">
+                    <div className="row">
+                      <div className="d-flex align-items-center ">
+                        <h5 className="mb-0">
+                          Logistics Label:{' '}
+                          <span>
+                            <Link
+                              href={
+                                apiData?.shipmentDetails?.labelDownload?.pdf
+                                  ? apiData?.shipmentDetails?.labelDownload?.pdf
+                                  : ''
+                              }
+                              className="fs-6 order-history-link"
+                              target="_black"
+                            >
+                              Click here to view
+                            </Link>
+                          </span>
+                        </h5>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              ) 
+               
+              }
+            </>
+          )}
+{/* 
         {apiData?.shipmentDetails?.trackingNumber && (
           <div className="  mb-3">
             <div className="row">
@@ -640,7 +658,7 @@ const page = (props: any) => {
               </div>
             </div>
           </div>
-        )}
+        )} */}
 
         {/* {apiData?.orderStatus === 'DELIVERED' && (
           <div className="  mt-5">

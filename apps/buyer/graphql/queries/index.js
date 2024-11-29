@@ -1324,6 +1324,15 @@ query GetOrder($getOrderId: String!) {
   }
 }`;
 
+export const GENERATE_LABEL=gql`
+query GenerateLabel($poId: String!) {
+  generateLabel(poId: $poId) {
+    message
+    success
+    labelUrl
+  }
+}
+`
 // aman
 
 export const BUYER_GET_RFQ_LIST = gql`
