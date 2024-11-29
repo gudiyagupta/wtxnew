@@ -133,7 +133,6 @@ export default function Id({ params }: Props) {
                   {(order?.orderStatus === 'IN_TRANSIT' ||
                     order?.orderStatus === 'IN_TRANSIT_PPD' ||
                     order?.orderStatus === 'PROCESSING' ||
-                    order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
                     order?.orderStatus === 'DELIVERED' ||
                     order?.orderStatus === 'READY_FOR_PICKUP_PPD') &&
                     order?.subDeliveryOrders === null && (
@@ -413,7 +412,10 @@ export default function Id({ params }: Props) {
                             return (
                               <>
                                 <tr key={index} className="tables-font-size">
-                                  <td className="cursor-pointer">
+                                  <td className="cursor-pointer" 
+                                  onClick={() =>
+                                    (window.location.href = `/app/orders/${item?.id}?PoType=Seller`)}
+                                  >
                                     {item?.id || 'N/A'}
                                   </td>
                                   <td>{item?.poType || 'N/A'}</td>
@@ -480,7 +482,9 @@ export default function Id({ params }: Props) {
                               return (
                                 <>
                                   <tr key={index} className="tables-font-size">
-                                    <td className="cursor-pointer">
+                                    <td className="cursor-pointer" onClick={() =>
+                                          (window.location.href = `/app/orders/${item?.sellerPoId}?PoType=Seller`)
+                                        }>
                                       {item?.sellerPoId || 'N/A'}
                                     </td>
                                     <td>{item?.name || 'N/A'}</td>
@@ -532,6 +536,7 @@ export default function Id({ params }: Props) {
                     <th scope="col">Order Status</th>
                     <th scope="col">Delivery Address</th>
                     <th scope="col"> Qr Scan </th>
+                    <th scope="col">Track Order</th>
                     <th scope="col">Action</th>
                   </tr>
                 </thead>
@@ -543,7 +548,10 @@ export default function Id({ params }: Props) {
                           return (
                             <>
                               <tr key={index} className="tables-font-size">
-                                <td className="cursor-pointer">
+                                <td className="cursor-pointer"
+                                  onClick={() =>
+                                    (window.location.href = `/app/orders/${item?.id}?PoType=Transx`)
+                                  }>
                                   {item?.id || 'N/A'}
                                 </td>
                                 <td>{item?.orderStatus || 'N/A'}</td>{' '}
@@ -599,6 +607,21 @@ export default function Id({ params }: Props) {
                                     'Action Needed'
                                   )}
                                 </td>
+                                <td>
+                                      <div
+                                        onClick={() =>
+                                          (window.location.href = `/app/orders/${item?.id}?PoType=Transx`)
+                                        }
+                                      >
+                                        <img
+                                          src={viewIcon?.src}
+                                          className="cursor-pointer"
+                                          alt="view_order"
+                                          height={24}
+                                          width={24}
+                                        />
+                                      </div>
+                                    </td>
                               </tr>
                             </>
                           );
