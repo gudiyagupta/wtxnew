@@ -451,7 +451,7 @@ export default function Id({ params }: Props) {
               </div> */}
             </div>
           </div>
-          <div className="mb-3">
+          <div className="mb-3 mt-4">
             <label htmlFor="textarea-input" className="form-big-label mb-3">
               Pickup Package Dimension/Weight
             </label>
