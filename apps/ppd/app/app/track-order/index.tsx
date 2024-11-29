@@ -465,9 +465,13 @@ const TrackOrder = () => {
           </div>
 
           <div className="graph-map-card">
+
             <div className="row">
               <div className="col-5">
                 <div className="ps-3 mt-4 mb-4">
+                  {
+                    TrackOrderDetail?.transXOrderType!=="Transx_Delivery" &&
+                  
                   <div className="row">
                     <div className="col-6">
                       <Select
@@ -512,6 +516,7 @@ const TrackOrder = () => {
                       </div>
                     </div>
                   </div>
+}
 
                   <h3 className="purchase-title f-16 mt-1">
                     Real Time Location
@@ -523,11 +528,11 @@ const TrackOrder = () => {
                       lat:
                         +TrackOrderDetail?.liveLocation?.[
                           TrackOrderDetail?.liveLocation?.length - 1
-                        ]?.lat || 72.2905715, // default latitude
+                        ]?.lat || TrackOrderDetail?.farmLocation?.lat, // default latitude
                       lng:
                         +TrackOrderDetail?.liveLocation?.[
                           TrackOrderDetail?.liveLocation?.length - 1
-                        ]?.lan || 80.6337262, // default longitude
+                        ]?.lan || TrackOrderDetail?.farmLocation?.lan, // default longitude
                     }}
                   >
                     {TrackOrderDetail?.liveLocation?.length &&
@@ -563,6 +568,9 @@ const TrackOrder = () => {
                   </GoogleMap>
                 </div>
               </div>
+              {
+                TrackOrderDetail?.transXOrderType!=="Transx_Delivery"&&
+              
               <div className="col-7">
                 <div className="d-flex justify-content-between">
                   <div className="ps-3 mt-4 mb-4">
@@ -614,6 +622,7 @@ const TrackOrder = () => {
                   </>
                 )}
               </div>
+}
             </div>
           </div>
           {TrackOrderDetail?.integrityTracker && (

@@ -523,11 +523,11 @@ const combinedRecords = uniqueRecords.map((tempRecord) => {
                       lat:
                         +TrackOrderDetail?.liveLocation?.[
                           TrackOrderDetail?.liveLocation?.length - 1
-                        ]?.lat || 72.2905715, // default latitude
+                        ]?.lat || TrackOrderDetail?.farmLocation?.lat, // default latitude
                       lng:
                         +TrackOrderDetail?.liveLocation?.[
                           TrackOrderDetail?.liveLocation?.length - 1
-                        ]?.lan || 80.6337262, // default longitude
+                        ]?.lan || TrackOrderDetail?.farmLocation?.lan, // default longitude
                     }}
                   >
                     {TrackOrderDetail?.liveLocation?.length &&
