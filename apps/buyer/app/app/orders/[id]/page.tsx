@@ -114,10 +114,18 @@ export default function Id({ params }: Props) {
             </div>
 
             <div className="d-flex align-items-center mt-3 gap-3">
-              {order?.orderStatus === 'DELIVERED' && !order?.isReviewAdded && (
-                <div className="mt-4" onClick={() => SetOpenModel(true)}>
-                  <p className="view-link cursor-pointer"> Review Product</p>
-                </div>
+              {PoType === 'Seller' && (
+                <>
+                  {order?.orderStatus === 'DELIVERED' &&
+                    !order?.isReviewAdded && (
+                      <div className="mt-4" onClick={() => SetOpenModel(true)}>
+                        <p className="view-link cursor-pointer">
+                          {' '}
+                          Review Product
+                        </p>
+                      </div>
+                    )}
+                </>
               )}
               <div className="d-flex align-items-center">
                 <div>
@@ -125,7 +133,7 @@ export default function Id({ params }: Props) {
                   {(order?.orderStatus === 'IN_TRANSIT' ||
                     order?.orderStatus === 'IN_TRANSIT_PPD' ||
                     order?.orderStatus === 'PROCESSING' ||
-                       order?.orderStatus === 'READY_FOR_PICKUP_SELLER'||
+                    order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
                     order?.orderStatus === 'DELIVERED' ||
                     order?.orderStatus === 'READY_FOR_PICKUP_PPD') &&
                     order?.subDeliveryOrders === null && (
@@ -449,54 +457,59 @@ export default function Id({ params }: Props) {
               )}
           </div>
           <div className="mt-4 ms-3">
-            {PoType === 'Ppd' && order?.additionalRequiredProduct?.length>0 && order?.subDeliveryOrders===null && (
+            {PoType === 'Ppd' &&
+              order?.additionalRequiredProduct?.length > 0 &&
+              order?.subDeliveryOrders === null && (
                 <div className="table-responsive mt-4">
                   <h5>Sub Orders</h5>
                   <table className="table table-striped table-hover table-bordered">
                     <thead>
                       <tr>
-                       <th>Id</th>
-                       <th>Product Name</th>
-                       <th>Quantity</th>
-                       <th>orderStatus</th>
-                       <th>Action</th>
-
+                        <th>Id</th>
+                        <th>Product Name</th>
+                        <th>Quantity</th>
+                        <th>orderStatus</th>
+                        <th>Action</th>
                       </tr>
                     </thead>
                     <tbody>
                       {order?.additionalRequiredProduct?.length > 0 ? (
                         <>
-                          {order?.additionalRequiredProduct?.map((item: any, index: any) => {
-                            return (
-                              <>
-                                <tr key={index} className="tables-font-size">
-                                  <td className="cursor-pointer">
-                                    {item?.sellerPoId || 'N/A'}
-                                  </td>
-                                  <td>{item?.name || 'N/A'}</td>
-                                  <td>{item?.quantity} {item?.unit}</td>
-                                  <td>{item?.orderStatus || 'N/A'}</td>
-                                 
-                                  {/* Status */}
-                                  <td>
-                                    <div
-                                      onClick={() =>
-                                        (window.location.href = `/app/orders/${item?.sellerPoId}?PoType=Seller`)
-                                      }
-                                    >
-                                      <img
-                                        src={viewIcon?.src}
-                                        className="cursor-pointer"
-                                        alt="view_order"
-                                        height={24}
-                                        width={24}
-                                      />
-                                    </div>
-                                  </td>
-                                </tr>
-                              </>
-                            );
-                          })}
+                          {order?.additionalRequiredProduct?.map(
+                            (item: any, index: any) => {
+                              return (
+                                <>
+                                  <tr key={index} className="tables-font-size">
+                                    <td className="cursor-pointer">
+                                      {item?.sellerPoId || 'N/A'}
+                                    </td>
+                                    <td>{item?.name || 'N/A'}</td>
+                                    <td>
+                                      {item?.quantity} {item?.unit}
+                                    </td>
+                                    <td>{item?.orderStatus || 'N/A'}</td>
+
+                                    {/* Status */}
+                                    <td>
+                                      <div
+                                        onClick={() =>
+                                          (window.location.href = `/app/orders/${item?.sellerPoId}?PoType=Seller`)
+                                        }
+                                      >
+                                        <img
+                                          src={viewIcon?.src}
+                                          className="cursor-pointer"
+                                          alt="view_order"
+                                          height={24}
+                                          width={24}
+                                        />
+                                      </div>
+                                    </td>
+                                  </tr>
+                                </>
+                              );
+                            }
+                          )}
                         </>
                       ) : (
                         <tr>
