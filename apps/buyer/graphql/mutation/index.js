@@ -145,6 +145,7 @@ export const ACCEPT_PPD_RFQ = gql`
     acceptRFQPPD(quoteId: $quoteId, paymentId: $paymentId) {
       message
       success
+      id
     }
   }
 `;
