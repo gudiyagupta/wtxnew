@@ -813,10 +813,10 @@ const RFQDetails = (props: any) => {
                                     }
                                   >
                                     <option value="">Select</option>
-                                    <option value="tons">tons</option>
-                                    <option value="kilograms">kilograms</option>
-                                    <option value="meters">meters</option>
-                                    <option value="units">units</option>
+                                    <option value="tons">Tons</option>
+                                    <option value="kilograms">Kilograms</option>
+                                    <option value="meters">Meters</option>
+                                    <option value="units">Units</option>
                                     <option value="litres">Litres</option>
                                   </select>
                                 </div>
@@ -1350,10 +1350,10 @@ const RFQDetails = (props: any) => {
                                     }
                                   >
                                     <option value="">Select</option>
-                                    <option value="tons">tons</option>
-                                    <option value="kilograms">kilograms</option>
-                                    <option value="meters">meters</option>
-                                    <option value="units">units</option>
+                                    <option value="tons">Tons</option>
+                                    <option value="kilograms">Kilograms</option>
+                                    <option value="meters">Meters</option>
+                                    <option value="units">Units</option>
                                     <option value="litres">Litres</option>
                                   </select>
                                 </div>

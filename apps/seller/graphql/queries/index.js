@@ -46,6 +46,15 @@ query MentionRFQ($chatId: String!) {
   }
 }
 `
+// export const GENERATE_LABEL=gql`
+// query GenerateLabel($poId: String!) {
+//   generateLabel(poId: $poId) {
+//     message
+//     success
+//     labelUrl
+//   }
+// }
+// `
 export const GET_CHATS=gql`
 query LastMessage {
   searchChats {

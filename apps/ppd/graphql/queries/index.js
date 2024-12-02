@@ -1434,6 +1434,15 @@ query OrderStatusCheck($orderId: String!, $orderStatus: OrderStatus!) {
   }
 }
 `
+// export const GENERATE_LABEL=gql`
+// query GenerateLabel($poId: String!) {
+//   generateLabel(poId: $poId) {
+//     message
+//     success
+//     labelUrl
+//   }
+// }
+// `
 // query - switch to seller profile 
 export const SWITCH_TO_SELLER_ACTION = gql`
 mutation SwitchToSellerProfile {

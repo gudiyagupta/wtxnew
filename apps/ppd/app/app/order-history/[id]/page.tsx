@@ -21,12 +21,14 @@ import NftCardPreview from 'apps/ppd/components/nft-card-preview';
 import PickupQr from 'apps/ppd/components/modal/pickup-qr';
 import NftReceivedCard from 'apps/ppd/components/nft-received/page';
 import {
+  // GENERATE_LABEL,
   GET_BUYER_VEHICLE_LIST,
   GET_DRIVER_LIST,
   VIEW_ORDER_HISTORY,
 } from '../../../../graphql/queries/index';
 import QRCodeModal from '../../../../components/modal/qr-code-modal';
 import OrderDetailModal from '../OrderDetailModal';
+import viewIcon from '../../../../assets/eyeIcon.png';
 
 const ASSIGN_DRIVER_STATUS = [
   'READY_FOR_PICKUP_SELLER',
@@ -72,6 +74,8 @@ const page = (props: any) => {
     },
     errorPolicy: 'all',
   });
+  // const [GenerateLabel, { data: labelData, error }] =
+  // useLazyQuery(GENERATE_LABEL);
 
   // const {
   //   data: vehicleData,
@@ -134,7 +138,13 @@ const page = (props: any) => {
       window.location.href = '/app/order-history';
     },
   });
-
+  const handleGenerateLabel = () => {
+    GenerateLabel({
+      variables: {
+        poId: id,
+      },
+    });
+  };
   const [chnageOrderStatus] = useMutation(CHANGE_ORDER_STATUS, {
     errorPolicy: 'all',
     onCompleted: (data) => {
@@ -330,7 +340,8 @@ const page = (props: any) => {
                   apiData?.orderStatus === 'PROCESSING' ||
                   apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
                   apiData?.orderStatus === 'DELIVERED' ||
-                  apiData?.orderStatus === 'IN_TRANSIT_PPD') && (
+                  apiData?.orderStatus === 'IN_TRANSIT_PPD') &&
+                  apiData?.subDeliveryOrders===null &&  (
                   <button
                     className="btn-filled width-140px ms-1"
                     onClick={() => {
@@ -442,6 +453,9 @@ const page = (props: any) => {
             </tbody>
           </table>
         </div>
+        {
+          apiData?.subDeliveryOrders?.length > 0 &&
+        
         <div className="table-responsive mt-4">
           <h5>Delivery Orders</h5>
           <table className="table table-striped table-hover table-bordered">
@@ -451,6 +465,7 @@ const page = (props: any) => {
                 <th scope="col">Order Status</th>
                 <th scope="col">Delivery Address</th>
                 <th scope="col"> Qr Code </th>
+                <th scope="col">Track Order</th>
                 <th scope="col">Action</th>
               </tr>
             </thead>
@@ -461,7 +476,9 @@ const page = (props: any) => {
                     return (
                       <>
                         <tr key={index} className="tables-font-size">
-                          <td className="cursor-pointer">
+                          <td className="cursor-pointer"  onClick={() =>
+                                          (window.location.href = `/app/order-history/${item?.id}`)
+                                        }>
                             {item?.id || 'N/A'}
                           </td>
                           <td>{item?.orderStatus || 'N/A'}</td> {/* Status */}
@@ -519,6 +536,21 @@ const page = (props: any) => {
                               'Action Needed'
                             )}
                           </td>
+                          <td>
+                                      <div
+                                        onClick={() =>
+                                          (window.location.href = `/app/order-history/${item?.id}`)
+                                        }
+                                      >
+                                        <img
+                                          src={viewIcon?.src}
+                                          className="cursor-pointer"
+                                          alt="view_order"
+                                          height={24}
+                                          width={24}
+                                        />
+                                      </div>
+                                    </td>
                         </tr>
                       </>
                     );
@@ -532,6 +564,7 @@ const page = (props: any) => {
             </tbody>
           </table>
         </div>
+}
 
         {/* <div className="  mb-3 mt-3">
           <div className="row">
@@ -568,31 +601,40 @@ const page = (props: any) => {
             </div>
           </div>
         </div>
-        {apiData?.shipmentDetails?.labelDownload?.href && (
-          <div className="  mb-3">
-            <div className="row">
-              <div className="d-flex align-items-center">
-                <h5 className="mb-0">
-                  Logistics Label:{' '}
-                  <span>
-                    <Link
-                      href={
-                        apiData?.shipmentDetails?.labelDownload?.href
-                          ? apiData?.shipmentDetails?.labelDownload?.href
-                          : ''
-                      }
-                      className="fs-6 order-history-link"
-                      target="_black"
-                    >
-                      Click here to view
-                    </Link>
-                  </span>
-                </h5>
-              </div>
-            </div>
-          </div>
-        )}
-
+    
+        {apiData?.shipmentDetails !== null && (
+            <>
+              {apiData?.shipmentDetails?.labelDownload?.pdf && (
+                <>
+                  <div className="  mb-3">
+                    <div className="row">
+                      <div className="d-flex align-items-center ">
+                        <h5 className="mb-0">
+                          Logistics Label:{' '}
+                          <span>
+                            <Link
+                              href={
+                                apiData?.shipmentDetails?.labelDownload?.pdf
+                                  ? apiData?.shipmentDetails?.labelDownload?.pdf
+                                  : ''
+                              }
+                              className="fs-6 order-history-link"
+                              target="_black"
+                            >
+                              Click here to view
+                            </Link>
+                          </span>
+                        </h5>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              ) 
+               
+              }
+            </>
+          )}
+{/* 
         {apiData?.shipmentDetails?.trackingNumber && (
           <div className="  mb-3">
             <div className="row">
@@ -616,7 +658,7 @@ const page = (props: any) => {
               </div>
             </div>
           </div>
-        )}
+        )} */}
 
         {/* {apiData?.orderStatus === 'DELIVERED' && (
           <div className="  mt-5">
