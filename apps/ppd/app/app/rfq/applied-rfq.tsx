@@ -1,12 +1,10 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+
+import { formatDate } from 'apps/ppd/utils';
 import AcceptedRFQCard from '../../../components/cards/accepted-rfq-card';
-import moment from 'moment';
-import { AnyARecord } from 'dns';
 
 const AppliedRFQ = (props: any) => {
-  const router = useRouter();
   const apiData = props?.data?.getRfqList?.list;
 
   const newArray: {
@@ -35,15 +33,6 @@ const AppliedRFQ = (props: any) => {
     // },
   ]);
 
-  const updateOptions = (index: number) => {
-    const updatedStatus = options.map((opt: any, index1: number) => {
-      if (index === index1) return { ...opt, status: true };
-      else return { ...opt, status: false };
-    });
-    window.localStorage.setItem('AppliedRFQTabIndex', index.toString());
-    setOptions(updatedStatus);
-  };
-
   useEffect(() => {
     const getTabIndex =
       window.localStorage.getItem('AppliedRFQTabIndex') || '0';
@@ -58,7 +47,7 @@ const AppliedRFQ = (props: any) => {
       subtitle2: 'Sourcing Quantity: ',
       subtitle2_value: `${item?.quantity} ${item?.unit}`,
       subtitle3: 'Posted On: ',
-      subtitle3_value: `${moment(item?.createdAt).format('MM/DD/YYYY, HH:mm')}`,
+      subtitle3_value: `${formatDate(item?.createdAt)}`,
       // subtitle4: 'Seller Name: ',
       // subtitle4_value: `${item?.sellerName}`,
       subtitle5: 'Overall Estimated Amount: ',
@@ -76,24 +65,6 @@ const AppliedRFQ = (props: any) => {
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        <div>
-          <ul className="nav nav-tabs applied-tab">
-            {options.map((item: any, index: number) => (
-              <li className="nav-item" key={index}>
-                <a
-                  className={`nav-link ${
-                    (item?.status || selctedTabIndex === index.toString()) &&
-                    'active'
-                  }`}
-                  aria-current="page"
-                  onClick={() => updateOptions(index)}
-                >
-                  {item?.name}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
 
         {newArray?.length > 0 ? (
           <>
@@ -106,21 +77,17 @@ const AppliedRFQ = (props: any) => {
                 onViewQuote={() =>{
                   window.location.href='/app/rfq/view-quote'
                 }}
-                //  router.push('/app/rfq/view-quote')}
                 onViewRaiseRFQ={() =>
                 {
                   window.location.href=`/app/rfq/raise-rfq/${item?.title_value}`
                 }
-                  // router.push(`/app/rfq/raise-rfq/${item?.title_value}`)
                 }
                 cancel={true}
                 onView={() =>
                 {
                   window.location.href=`/app/rfq-details/applied-${item?.title_value}`
                 }
-                  // router.push(`/app/rfq-details/applied-${item?.title_value}`)
                 }
-                options={options}
                 selctedTabIndex={selctedTabIndex}
               />
             ))}

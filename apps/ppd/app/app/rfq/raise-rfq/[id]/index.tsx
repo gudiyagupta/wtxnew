@@ -3,14 +3,12 @@
 import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
-import dropdown from '../../../../../assets/dropdown.png';
 import trash from '../../../../../assets/trash.png';
 import { useQuery } from '@apollo/client';
 import { VIEW_RFQ_ORDER_HISTORY } from '../../../../../graphql/queries/index';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { Spinner } from '@wtx/shared/ui';
-import moment from 'moment';
 import { SET_LOGISTIC_ID, SET_PPD_DELIVERY_ADDRESS, SET_PPD_SHIPMENT_DATA } from 'apps/ppd/app/(store)/constant';
 import { useDispatch } from 'react-redux';
 interface Dimension {
@@ -484,11 +482,6 @@ const ViewRaiseRFQ = (props: any) => {
                         </option>
                       ))}
                     </select>
-                    <img
-                      src={dropdown.src}
-                      className="dropdown-icon"
-                      alt="dropdown"
-                    />
                   </div>
 
                   {formik.touched.country &&
@@ -515,11 +508,6 @@ const ViewRaiseRFQ = (props: any) => {
                         </option>
                       ))}
                     </select>
-                    <img
-                      src={dropdown.src}
-                      className="dropdown-icon"
-                      alt="dropdown"
-                    />
                   </div>
 
                   {formik.touched.state &&
@@ -545,11 +533,6 @@ const ViewRaiseRFQ = (props: any) => {
                         </option>
                       ))}
                     </select>
-                    <img
-                      src={dropdown.src}
-                      className="dropdown-icon"
-                      alt="dropdown"
-                    />
                   </div>
 
                   {formik.touched.city &&
@@ -612,13 +595,14 @@ const ViewRaiseRFQ = (props: any) => {
                             <div className="d-flex ">
                               <div className="d-flex align-items-center input-group me-1">
                                 <label htmlFor="length" className="me-2">
-                                  L
+                                  Length
                                 </label>
                                 <input
                                   type="number"
                                   id="length"
                                   className="form-control "
-                                  placeholder="L"
+                                  placeholder="Length"
+                                  min={1}
                                   value={packageItem.dimension.length}
                                   onChange={(e) =>
                                     handleDimensionChange(
@@ -632,13 +616,14 @@ const ViewRaiseRFQ = (props: any) => {
                               </div>
                               <div className="d-flex align-items-center input-group me-1">
                                 <label htmlFor="width" className="me-2">
-                                  W
+                                  Width
                                 </label>
                                 <input
                                   type="number"
                                   id="width"
                                   className="form-control"
-                                  placeholder="W"
+                                  placeholder="Width"
+                                  min={1}
                                   onChange={(e) =>
                                     handleDimensionChange(
                                       index,
@@ -651,13 +636,14 @@ const ViewRaiseRFQ = (props: any) => {
                               </div>
                               <div className="d-flex align-items-center input-group me-1">
                                 <label htmlFor="height" className="me-2">
-                                  H
+                                  Height
                                 </label>
                                 <input
                                   type="number"
                                   id="height"
                                   className="form-control"
-                                  placeholder="H"
+                                  placeholder="Height"
+                                  min={1}
                                   onChange={(e) =>
                                     handleDimensionChange(
                                       index,
@@ -696,6 +682,7 @@ const ViewRaiseRFQ = (props: any) => {
                                   id="weight"
                                   className="form-control me-2 w-50"
                                   placeholder=""
+                                  min={1}
                                   value={packageItem.weight.noOfboxes}
                                   onChange={(e) =>
                                     handleWeightChange(
@@ -734,6 +721,7 @@ const ViewRaiseRFQ = (props: any) => {
                                 type="number"
                                 id="boxes"
                                 className="form-control"
+                                min={1}
                                 value={packageItem.numberOfBoxes}
                                 onChange={(e) =>
                                   handleNumberOfBoxesChange(

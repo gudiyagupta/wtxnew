@@ -717,7 +717,7 @@ export default function Id({ params }: Props) {
                             deliveryAddress={item?.deliveryAddress?.[0]}
                             packagingDetails={item?.packageDimensions}
                             estimatedDeliveryTime={item?.estimateTime}
-                            overallEstimatedPrice={item?.estimateTime}
+                            overallEstimatedPrice={item?.estimatePrice}
                           />
                         </>
                       );
@@ -745,6 +745,28 @@ export default function Id({ params }: Props) {
                         </div>
                       </div>
                     </div>
+                    {
+                      QuoteDetail?.estimateTime &&
+                    
+                    <div className="row">
+                      <div className="col-lg-5">
+                        <div className="w-100">
+                          <div className="d-flex align-items-center info-item1">
+                            <div className="row w-100 mt-1">
+                              <div className="col-4">
+                                <p className="tit-8">Overall Estimated Delivery (Days)</p>
+                              </div>
+                              <div className="col-8">
+                                <p className="tit-7">
+                                  $ {QuoteDetail?.estimateTime || 'N/A'}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+}
                   </div>
                   <div className="row">
                     <div className="col-12 col-md-12 col-lg-12 mt-3">
@@ -853,7 +875,7 @@ export default function Id({ params }: Props) {
                                             htmlFor="length"
                                             className="me-2"
                                           >
-                                            L
+                                            Length
                                           </label>
                                           <input
                                             type="number"
@@ -871,7 +893,7 @@ export default function Id({ params }: Props) {
                                             htmlFor="width"
                                             className="me-2"
                                           >
-                                            W
+                                            Width
                                           </label>
                                           <input
                                             type="number"
@@ -889,7 +911,7 @@ export default function Id({ params }: Props) {
                                             htmlFor="height"
                                             className="me-2"
                                           >
-                                            H
+                                            Height
                                           </label>
                                           <input
                                             type="number"

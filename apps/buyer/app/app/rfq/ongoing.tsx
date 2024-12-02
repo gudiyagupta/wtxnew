@@ -45,6 +45,7 @@ const OngoingRFQ = (props: any) => {
                 ? 'Quote Updated'
                 : item?.quote?.newQuote
                 ? 'New Quote Received'
+                
                 : '',
 
               title_value: `# ${item?.id}`,
@@ -105,8 +106,8 @@ const OngoingRFQ = (props: any) => {
                   ],
 
               actions: [
-                !item.openRFQ
-                  ? {
+              
+                TabType === 'Seller' && {
                       type: 'outlined',
                       name: 'Message',
                       handler: () => {
@@ -124,8 +125,18 @@ const OngoingRFQ = (props: any) => {
                           toast.error('No Seller Exist!');
                         }
                       },
-                    }
-                  : null, // If item.openRFQ is false, include null for the first action
+                    },
+                  //  If item.openRFQ is false, include null for the first action
+                  // TabType === 'TransX' &&  {
+                  //   type: 'outlined',
+                  //   name: 'View All Shipment Price',
+                  //   handler: () => {
+                     
+                     
+                  //        (window.location.href = `/app/price_comparison`)
+                       
+                  //   },
+                  // },
                 {
                   type: 'outlined',
                   name: 'View Details',
@@ -141,6 +152,7 @@ const OngoingRFQ = (props: any) => {
                       : '';
                   },
                 },
+
               ],
               labels: [
                 {

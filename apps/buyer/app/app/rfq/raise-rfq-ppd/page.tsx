@@ -1,7 +1,7 @@
 'use client';
 import dynamic from 'next/dynamic';
 import { Formik } from 'formik';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
@@ -14,7 +14,6 @@ import { useMutation, useQuery } from '@apollo/client';
 import 'react-datepicker/dist/react-datepicker.css';
 import ToolTip from '../../../../components/tooltip';
 import datepickerImage from '../../../../assets/datepicker.png';
-import dropdown from '../../../../assets/dropdown.png';
 import { RAISE_RFQ_PPD } from '../../../../graphql/mutation';
 import { GET_RFQ_PPD_QUOTE_DETAIL } from 'apps/buyer/graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
@@ -120,7 +119,7 @@ const RaiseRFQ = () => {
     expiryDate: '',
     productName: '',
     quantity: '',
-    unit: '',
+    unit: 'tons',
   });
   useEffect(() => {
     if (Id && Rfq_Ppd_Quote_Detail?.productName) {
@@ -323,6 +322,7 @@ const RaiseRFQ = () => {
                           className="form-control custom-input"
                           name="productName"
                           onChange={(e) => {
+                            setFieldValue("productName",e.target.value)
                             setInitialValues((prev: any) => ({
                               ...prev,
                               productName: e.target.value,
@@ -402,18 +402,12 @@ const RaiseRFQ = () => {
                                 value={values.unit}
                                 disabled={edit}
                               >
-                                <option value="tons">tons</option>
-                                <option value="kilograms">kilograms</option>
-                                <option value="meters">meters</option>
-                                <option value="units">units</option>
+                                <option value="tons">Tons</option>
+                                <option value="kilograms">Kilograms</option>
+                                <option value="meters">Meters</option>
+                                <option value="units">Units</option>
                                 <option value="litres">Litres</option>
                               </select>
-                              <img
-                                src={dropdown.src}
-                                className="dropdown-icon"
-                                style={{ top: '36%' }}
-                                alt="dropdown"
-                              />
                               {errors.unit && touched.unit && errors.unit && (
                                 <p className="text-danger">{errors?.unit}</p>
                               )}
@@ -630,13 +624,15 @@ const RaiseRFQ = () => {
                                 <div className="d-flex ">
                                   <div className="d-flex align-items-center input-group me-1">
                                     <label htmlFor="length" className="me-2">
-                                      L
+                                      Length
                                     </label>
                                     <input
                                       type="number"
                                       id="length"
                                       className="form-control "
-                                      placeholder="L"
+                                      placeholder="Length"
+                                      min={1}
+                                      step={1}
                                       disabled={edit}
                                       value={packageItem.dimension.length}
                                       onChange={(e) =>
@@ -650,13 +646,14 @@ const RaiseRFQ = () => {
                                   </div>
                                   <div className="d-flex align-items-center input-group me-1">
                                     <label htmlFor="width" className="me-2">
-                                      W
+                                    Width
                                     </label>
                                     <input
                                       type="number"
                                       id="width"
                                       className="form-control"
-                                      placeholder="W"
+                                      placeholder="Width"
+                                      min={1}
                                       disabled={edit}
                                       value={packageItem.dimension.width}
                                       onChange={(e) =>
@@ -670,13 +667,15 @@ const RaiseRFQ = () => {
                                   </div>
                                   <div className="d-flex align-items-center input-group me-1">
                                     <label htmlFor="height" className="me-2">
-                                      H
+                                      Height
                                     </label>
                                     <input
                                       type="number"
                                       id="height"
                                       className="form-control"
-                                      placeholder="H"
+                                      placeholder="Height"
+                                      min={1}
+                                      step={1}
                                       disabled={edit}
                                       value={packageItem.dimension.height}
                                       onChange={(e) =>
@@ -720,6 +719,8 @@ const RaiseRFQ = () => {
                                       type="number"
                                       id="weight"
                                       disabled={edit}
+                                      min={1}
+                                      step={1}
                                       className="form-control me-2 w-50"
                                       placeholder=""
                                       value={packageItem.weight.noOfboxes}
@@ -760,6 +761,8 @@ const RaiseRFQ = () => {
                                     type="number"
                                     id="boxes"
                                     className="form-control"
+                                    min={1}
+                                    step={1}
                                     disabled={edit}
                                     value={packageItem.numberOfBoxes}
                                     onChange={(e) =>

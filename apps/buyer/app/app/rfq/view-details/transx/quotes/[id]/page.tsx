@@ -77,11 +77,11 @@ export default function Id({ params }: Props) {
                     .toString(),
                   index: 1,
                 },
-                {
-                  key: 'Product Rating: ',
-                  value: item?.productRating || 0,
-                  index: 2,
-                },
+                // {
+                //   key: 'Product Rating: ',
+                //   value: item?.productRating || 0,
+                //   index: 2,
+                // },
                 {
                   key: 'Overall Estimated Amount: ',
                   value: formatDecimalPrice(item?.overallPrice) || 'N/A',
@@ -91,23 +91,33 @@ export default function Id({ params }: Props) {
               actions: [
                 {
                   type: 'outlined',
+                  name: 'View All Shipment Price',
+                  handler: () => {
+                   
+                   
+                       (window.location.href = `/app/price_comparison`)
+                     
+                  },
+                },
+                {
+                  type: 'outlined',
                   name: 'Message',
                   handler: () => {
                     // Handler function for the Message action when item.openRFQ is true
-                    if (item?.sellerId) {
+                    if (item?.transxId) {
                       localStorage.setItem(
                         'mDetails',
                         JSON.stringify({
-                          sellerId: item?.sellerId,
-                          name: item?.sellerName,
-                          image: item?.sellerImage?.image,
+                          transxId: item?.transxId,
+                          name: item?.transxName,
+                          image: item?.transxImage?.image,
                         })
                       );
                       window.location.href = '/app/message';
                       // GTI
                       // routerr.push('/app/message');
                     } else {
-                      toast.error('No Seller Exist!');
+                      toast.error('No Transx ID Exist!');
                     }
                   },
                 },
@@ -163,11 +173,11 @@ export default function Id({ params }: Props) {
                     .toString(),
                   index: 1,
                 },
-                {
-                  key: 'Product Rating: ',
-                  value: item?.productRating || 0,
-                  index: 2,
-                },
+                // {
+                //   key: 'Product Rating: ',
+                //   value: item?.productRating || 0,
+                //   index: 2,
+                // },
                 {
                   key: 'Overall Estimated Amount: ',
                   value: formatDecimalPrice(item?.overallPrice) || 'N/A',
@@ -175,6 +185,16 @@ export default function Id({ params }: Props) {
                 },
               ],
               actions: [
+                {
+                  type: 'outlined',
+                  name: 'View All Shipment Price',
+                  handler: () => {
+                   
+                   
+                       (window.location.href = `/app/price_comparison`)
+                     
+                  },
+                },
                 {
                   type: 'outlined',
                   name: 'Message',
@@ -280,6 +300,7 @@ export default function Id({ params }: Props) {
                     data={item}
                     type="open"
                     key={item}
+                    supportLogo={true}
                     onView={() => {
                       window.location.href = '/app/rfq-details/open-rfq';
                       // GTI

@@ -6,7 +6,6 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import toast from 'react-hot-toast';
 
 import CloseIcon from '../../assets/Close.png';
-import searchIcon from '../../assets/searchIcon.png';
 import {
   GoogleMap,
   Marker,
@@ -15,8 +14,6 @@ import {
 } from '@react-google-maps/api';
 import { ADD_NEW_FARM } from '../../graphql/mutation/product';
 import addFarmValidation from '../../validations/addFarmValidation';
-import dropdown from '../../assets/dropdown.png';
-import { removeEmptyKeys } from 'apps/seller/utils/functions';
 
 const mapContainerStyle = {
   width: '467px',
@@ -549,11 +546,6 @@ const AddFarm = (props: any) => {
                                 </option>
                               ))}
                             </select>
-                            <img
-                              src={dropdown.src}
-                              className="dropdown-icon"
-                              alt="dropdown"
-                            />
                           </div>
                         </div>
                       </div>
@@ -597,11 +589,6 @@ const AddFarm = (props: any) => {
                                   </option>
                                 ))}
                             </select>
-                            <img
-                              src={dropdown.src}
-                              className="dropdown-icon"
-                              alt="dropdown"
-                            />
                           </div>
                         </div>
                       </div>
@@ -633,11 +620,6 @@ const AddFarm = (props: any) => {
                                 </option>
                               ))}
                             </select>
-                            <img
-                              src={dropdown.src}
-                              className="dropdown-icon"
-                              alt="dropdown"
-                            />
                           </div>
                         </div>
                       </div>

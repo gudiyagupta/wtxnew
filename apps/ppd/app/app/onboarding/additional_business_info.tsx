@@ -321,6 +321,7 @@ const AdditionalBusinessInfo = (props: any) => {
           id="profile"
           onChange={(e) => handleChangeProfile(e)}
         />
+        
         <label
           htmlFor="profile"
           style={{
@@ -356,6 +357,11 @@ const AdditionalBusinessInfo = (props: any) => {
             />
           </div>
         )}
+          {errors.company_logo &&
+          touched.company_logo &&
+          errors.company_logo && (
+            <p className="text-danger">{errors?.company_logo}</p>
+          )}
       </div>
       <div className="form-group d-flex flex-wrap gap-2 mb-3">
         <label className="form-label-custom w-100" htmlFor="name">

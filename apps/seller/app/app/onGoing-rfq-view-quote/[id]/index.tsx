@@ -1430,13 +1430,13 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                   htmlFor="length"
                                                   className="me-2"
                                                 >
-                                                  L
+                                                  Length
                                                 </label>
                                                 <input
                                                   type="text"
                                                   id="length"
                                                   className="form-control "
-                                                  placeholder="L"
+                                                  placeholder="Length"
                                                   value={
                                                     packageItem.dimension.length
                                                   }
@@ -1458,13 +1458,13 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                   htmlFor="width"
                                                   className="me-2"
                                                 >
-                                                  W
+                                                  Width
                                                 </label>
                                                 <input
                                                   type="text"
                                                   id="width"
                                                   className="form-control"
-                                                  placeholder="W"
+                                                  placeholder="Width"
                                                   value={
                                                     packageItem.dimension.width
                                                   }
@@ -1486,13 +1486,13 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                                   htmlFor="height"
                                                   className="me-2"
                                                 >
-                                                  H
+                                                  Height
                                                 </label>
                                                 <input
                                                   type="text"
                                                   id="height"
                                                   className="form-control"
-                                                  placeholder="H"
+                                                  placeholder="Height"
                                                   value={
                                                     packageItem.dimension.height
                                                   }

@@ -15,11 +15,9 @@ import {
 } from '../../../graphql/mutation/auth';
 import toast from 'react-hot-toast';
 import { auth, provider, appleProvider } from '../../../firebase';
-import { signInWithPopup, signOut } from 'firebase/auth';
-import ReactSliderVerify from 'react-slider-verify';
+import { signInWithPopup } from 'firebase/auth';
 import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import 'react-slider-verify/dist/index.css';
-import dropdown from '../../../assets/dropdown.png';
 import Cookies from 'js-cookie';
 import useSocialAuth from 'apps/ppd/hooks/useSocialAuth';
 import SocialValidationSchema from 'apps/ppd/validations/socialSignupValidator';
@@ -297,13 +295,14 @@ console.log("socialData",socialData);
                 /* and other goodies */
               }) => (
                 <form onSubmit={handleSubmit}>
-                  <div className="mb-3">
+                  <div className="mb-3 position-relative">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Country</span>
                       <span className="form-label-required">*</span>
                     </label>
                     <div className="custom-select-dropdown">
                       <select
+                        id="country_dropdown"
                         className="form-control"
                         name="country"
                         onChange={handleChange}
@@ -311,18 +310,12 @@ console.log("socialData",socialData);
                         value={values.country}
                         required
                       >
-                        <option value="">Select</option>
                         {countryList?.map((country: any) => (
                           <option key={country.iso2} value={country.iso2}>
                             {country.name}
                           </option>
                         ))}
                       </select>
-                      <img
-                        src={dropdown.src}
-                        className="dropdown-icon"
-                        alt="dropdown"
-                      />
                     </div>
 
                     {errors.country && touched.country && errors.country && (
@@ -379,7 +372,7 @@ console.log("socialData",socialData);
                           >
                             <i
                               className={`feather-icon icon-${
-                                !show?.new ? 'eye' : 'eye-off'
+                                !show?.new ? 'eye-off' : 'eye'
                               } me-2`}
                             ></i>
                           </span>
@@ -419,7 +412,7 @@ console.log("socialData",socialData);
                           >
                             <i
                               className={`feather-icon icon-${
-                                !show?.old ? 'eye' : 'eye-off'
+                                !show?.old ? 'eye-off' : 'eye'
                               } me-2`}
                             ></i>
                           </span>

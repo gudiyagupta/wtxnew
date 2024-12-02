@@ -1013,13 +1013,13 @@ const RfqOpenSendQuote = (props: any) => {
                                                   htmlFor="length"
                                                   className="me-2"
                                                 >
-                                                  L
+                                                  Length
                                                 </label>
                                                 <input
                                                   type="number"
                                                   id="length"
                                                   className="form-control rounded-2"
-                                                  placeholder="L"
+                                                  placeholder="Length"
                                                   min={1}
                                                   step={1}
                                                   value={
@@ -1050,7 +1050,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                   htmlFor="width"
                                                   className="me-2"
                                                 >
-                                                  W
+                                                  Width
                                                 </label>
                                                 <input
                                                   type="number"
@@ -1058,7 +1058,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                   className="form-control rounded-2"
                                                   min={1}
                                                   step={1}
-                                                  placeholder="W"
+                                                  placeholder="Width"
                                                   onKeyDown={(event) => {
                                                     if (
                                                       event.key == '.' ||
@@ -1084,13 +1084,13 @@ const RfqOpenSendQuote = (props: any) => {
                                                   htmlFor="height"
                                                   className="me-2"
                                                 >
-                                                  H
+                                                  Height
                                                 </label>
                                                 <input
                                                   type="number"
                                                   id="height"
                                                   className="form-control rounded-2"
-                                                  placeholder="H"
+                                                  placeholder="Height"
                                                   min={1}
                                                   step={1}
                                                   onKeyDown={(event) => {

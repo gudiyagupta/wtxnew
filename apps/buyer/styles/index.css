@@ -44,7 +44,13 @@
   border: 2px solid black !important;
   box-shadow: none !important;
 }
-
+.form-control {
+  -webkit-appearance: auto !important;
+  appearance: auto !important;
+}
+#country_dropdown{
+  padding: 13px 8px;
+}
 .btn:focus {
   box-shadow: none;
 }
@@ -1306,9 +1312,9 @@ td {
 
 } */
 
-.ql-editor p{
+/* .ql-editor p{
   height:200px!important;
-}
+} */
 
 /* google translate css */
 #google_translate_element span {
@@ -1532,4 +1538,9 @@ body {
   text-align: center!important;
   margin-top: 7px!important;
   margin-bottom: 7px!important;
+}
+/* maintain p  */
+
+.custom-input-1 {
+  width: 500px !important 
 }

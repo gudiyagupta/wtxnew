@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation';
 
 import RFQCard from '../../../components/cards/rfq-card';
 import ViewCancelReason from '../../../components/modal/view-cancel-reason';
-import moment from 'moment';
+import { WTX_LOGO_URL } from 'apps/ppd/utils/constants';
+import { formatDate } from 'apps/ppd/utils';
 
 const CancelledRFQ = (props: any) => {
   const apiData = props?.data?.getRfqList?.list;
@@ -29,7 +30,7 @@ const CancelledRFQ = (props: any) => {
       subtitle1: `${item?.productName}`,
       subtitle2: 'RFQ Posted By:',
       subtitle2_value: `${item?.buyerName}`,
-      image:`${item?.productImage}`,
+      image: item?.productImage || WTX_LOGO_URL,
       isShowBtn:false,
       items:[
         {
@@ -44,7 +45,7 @@ const CancelledRFQ = (props: any) => {
       features:[
         {
           key: 'Cancelled On',
-          value: `${moment(item?.updatedAt).format('MM/DD/YYYY, HH:mm')}`,
+          value: formatDate(item?.updatedAt),
         },
       ],
     };

@@ -3,7 +3,6 @@ import React, { useState } from 'react';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 import countriesList from '../../../data/countries.json';
-import dropdown from '../../../assets/dropdown.png';
 
 const EditBusinessInfo = (props: any) => {
   const { handleChange, values, touched, errors, setFieldValue } = props;
@@ -158,8 +157,7 @@ const EditBusinessInfo = (props: any) => {
                 {country.name}
               </option>
             ))}
-          </select>
-          <img src={dropdown.src} className="dropdown-icon" alt="dropdown" />
+          </select>          
         </div>
 
         {errors.country && touched.country && errors.country && (

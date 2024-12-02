@@ -16,31 +16,31 @@ const AcceptedRFQCard = (props: any) => {
 
   const router = useRouter();
 
-  const handleNavMessage = (item:any) => {
-    console.log("item",item);
-    
-    if(item?.buyerId){
-      localStorage.setItem('mDetails', JSON.stringify({
-        buyerId: item?.buyerId,
-        name: item?.buyerName,
-        image: item?.buyerImage || ''
-      }));
+  const handleNavMessage = (item: any) => {
+    console.log('item', item);
+
+    if (item?.buyerId) {
+      localStorage.setItem(
+        'mDetails',
+        JSON.stringify({
+          buyerId: item?.buyerId,
+          name: item?.buyerName,
+          image: item?.buyerImage || '',
+        })
+      );
       router.push('/app/message');
-    }
-    else{
-      toast.error("No Buyer Exist!")
+    } else {
+      toast.error('No Buyer Exist!');
     }
   };
 
   return (
     <div
       className={`${
-        selctedTabIndex === '0'
-          ? 'row rfq-container pb-1 apply-rfq-no-border'
-          : 'row pb-3'
+        selctedTabIndex === '0' ? 'row rfq-container pb-1' : 'row pb-3'
       }`}
     >
-      {(options[0]?.status || selctedTabIndex === '0') && (
+      {(options?.[0]?.status || selctedTabIndex === '0') && (
         <>
           <div
             className={`col-sm-12 col-md-12 ${
@@ -66,7 +66,6 @@ const AcceptedRFQCard = (props: any) => {
                     {data?.title_value ? data?.title_value : '#xxxxxx'}
                   </span>
                 </p>
-
 
                 {data?.isLoagistic === true ? (
                   <div className="ms-3">
@@ -118,20 +117,24 @@ const AcceptedRFQCard = (props: any) => {
               type === 'cancel' ? 'col-lg-4' : 'col-lg-7'
             } d-flex flex-column justify-space-between position-relative right-grid1 p-0`}
           >
-            {type === 'applied'  && (
+            {type === 'applied' && (
               <div className="d-flex justify-content-end mt-sm-4">
-              {(!data?.isLoagistic || data?.isLoagistic === null) && (data?.canApplyForLogistic || data?.canApplyForLogistic === null) && <button
-                  className="btn-internal-1"
-                  style={{ marginRight: '10px' }}
-                  onClick={onViewRaiseRFQ}
-                  // disabled={index == 2 ? true : false}
-                >
-                  Apply for Logistics
-                </button>}
+                {(!data?.isLoagistic || data?.isLoagistic === null) &&
+                  (data?.canApplyForLogistic ||
+                    data?.canApplyForLogistic === null) && (
+                    <button
+                      className="btn-internal-1"
+                      style={{ marginRight: '10px' }}
+                      onClick={onViewRaiseRFQ}
+                      // disabled={index == 2 ? true : false}
+                    >
+                      Apply for Logistics
+                    </button>
+                  )}
                 <button
                   className="btn-internal-1"
                   style={{ marginRight: '10px' }}
-                  onClick={()=>handleNavMessage(data)}
+                  onClick={() => handleNavMessage(data)}
                 >
                   Message
                 </button>
@@ -148,7 +151,7 @@ const AcceptedRFQCard = (props: any) => {
         </>
       )}
 
-      {(options[1]?.status || selctedTabIndex === '1') && <div></div>}
+      {(options?.[1]?.status || selctedTabIndex === '1') && <div></div>}
     </div>
   );
 };

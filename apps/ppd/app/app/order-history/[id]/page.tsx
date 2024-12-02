@@ -21,12 +21,14 @@ import NftCardPreview from 'apps/ppd/components/nft-card-preview';
 import PickupQr from 'apps/ppd/components/modal/pickup-qr';
 import NftReceivedCard from 'apps/ppd/components/nft-received/page';
 import {
+  // GENERATE_LABEL,
   GET_BUYER_VEHICLE_LIST,
   GET_DRIVER_LIST,
   VIEW_ORDER_HISTORY,
 } from '../../../../graphql/queries/index';
 import QRCodeModal from '../../../../components/modal/qr-code-modal';
 import OrderDetailModal from '../OrderDetailModal';
+import viewIcon from '../../../../assets/eyeIcon.png';
 
 const ASSIGN_DRIVER_STATUS = [
   'READY_FOR_PICKUP_SELLER',
@@ -72,40 +74,42 @@ const page = (props: any) => {
     },
     errorPolicy: 'all',
   });
+  // const [GenerateLabel, { data: labelData, error }] =
+  // useLazyQuery(GENERATE_LABEL);
 
-  const {
-    data: vehicleData,
-    loading: vehicleLoading,
-    error: vehicleError,
-    refetch: vehicleRefetch,
-  } = useQuery(GET_BUYER_VEHICLE_LIST, {
-    variables: {
-      filter: {
-        vehicleStatus: 'FREE',
-      },
-    },
-    errorPolicy: 'all',
-  });
+  // const {
+  //   data: vehicleData,
+  //   loading: vehicleLoading,
+  //   error: vehicleError,
+  //   refetch: vehicleRefetch,
+  // } = useQuery(GET_BUYER_VEHICLE_LIST, {
+  //   variables: {
+  //     filter: {
+  //       vehicleStatus: 'FREE',
+  //     },
+  //   },
+  //   errorPolicy: 'all',
+  // });
 
   // OPEN : GET ALL DRIVER API
 
-  const [
-    getDriverList,
-    {
-      data: openDriverData,
-      loading: openDriverLoading,
-      error: openDriverError,
-    },
-  ] = useLazyQuery(GET_DRIVER_LIST, {
-    variables: {
-      filter: {
-        vehicleType: assignedVehicleType === '' ? null : [assignedVehicleType],
-        vehicleStatus: ['FREE'],
-        driverStatus: 'Active',
-      },
-    },
-    errorPolicy: 'all',
-  });
+  // const [
+  //   getDriverList,
+  //   {
+  //     data: openDriverData,
+  //     loading: openDriverLoading,
+  //     error: openDriverError,
+  //   },
+  // ] = useLazyQuery(GET_DRIVER_LIST, {
+  //   variables: {
+  //     filter: {
+  //       vehicleType: assignedVehicleType === '' ? null : [assignedVehicleType],
+  //       vehicleStatus: ['FREE'],
+  //       driverStatus: 'Active',
+  //     },
+  //   },
+  //   errorPolicy: 'all',
+  // });
 
   const [
     assignVehicleForOrder,
@@ -134,7 +138,13 @@ const page = (props: any) => {
       window.location.href = '/app/order-history';
     },
   });
-
+  const handleGenerateLabel = () => {
+    GenerateLabel({
+      variables: {
+        poId: id,
+      },
+    });
+  };
   const [chnageOrderStatus] = useMutation(CHANGE_ORDER_STATUS, {
     errorPolicy: 'all',
     onCompleted: (data) => {
@@ -198,12 +208,12 @@ const page = (props: any) => {
     });
   };
 
-  const generateQrCodeHandler = async () => {
+  const generateQrCodeHandler = async (SubPoId: any) => {
     setIsloading(true);
     try {
       const { data } = await generateQRDataPPD({
         variables: {
-          poId: id,
+          poId: SubPoId,
         },
       });
       if (data?.generateQRDataPPD?.success) {
@@ -236,22 +246,22 @@ const page = (props: any) => {
   };
 
   const handleChangeStatus = () => {
-    chnageOrderStatus({ variables: { poId: apiData?.sellerPo?.poId } });
+    chnageOrderStatus({ variables: { poId: apiData?.id } });
   };
-  useEffect(() => {
-    if (vehicleData?.getAllVehiclesList?.data && assignedVehicleType) {
-      let filtered = [];
-      for (let i = 0; i < vehicleData?.getAllVehiclesList?.data?.length; i++) {
-        if (
-          vehicleData?.getAllVehiclesList?.data[i]?.vehicleType ===
-          assignedVehicleType
-        ) {
-          filtered = [...filtered, vehicleData?.getAllVehiclesList?.data[i]];
-        }
-      }
-      setFilteredVehicle(filtered);
-    }
-  }, [assignedVehicleType]);
+  // useEffect(() => {
+  //   if (vehicleData?.getAllVehiclesList?.data && assignedVehicleType) {
+  //     let filtered = [];
+  //     for (let i = 0; i < vehicleData?.getAllVehiclesList?.data?.length; i++) {
+  //       if (
+  //         vehicleData?.getAllVehiclesList?.data[i]?.vehicleType ===
+  //         assignedVehicleType
+  //       ) {
+  //         filtered = [...filtered, vehicleData?.getAllVehiclesList?.data[i]];
+  //       }
+  //     }
+  //     setFilteredVehicle(filtered);
+  //   }
+  // }, [assignedVehicleType]);
 
   // useEffect(() => {
   //   if (
@@ -274,11 +284,11 @@ const page = (props: any) => {
     refetch();
     vehicleRefetch();
   };
-  useEffect(() => {
-    if (openDriverData !== '') {
-      getDriverList();
-    }
-  }, [openDriverData]);
+  // useEffect(() => {
+  //   if (openDriverData !== '') {
+  //     getDriverList();
+  //   }
+  // }, [openDriverData]);
 
   return (
     <Spinner show={loading}>
@@ -324,17 +334,18 @@ const page = (props: any) => {
                   >
                     Change Status
                   </button>
-                )}
+                 )} 
 
                 {(apiData?.orderStatus === 'IN_TRANSIT' ||
                   apiData?.orderStatus === 'PROCESSING' ||
                   apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
                   apiData?.orderStatus === 'DELIVERED' ||
-                  apiData?.orderStatus === 'IN_TRANSIT_PPD') && (
+                  apiData?.orderStatus === 'IN_TRANSIT_PPD') &&
+                  apiData?.subDeliveryOrders===null &&  (
                   <button
                     className="btn-filled width-140px ms-1"
                     onClick={() => {
-                      window.location.href=`/app/track-order?id=${apiData?.id}`
+                      window.location.href = `/app/track-order?id=${apiData?.id}`;
                       // GTI
                       // routerr.push(`/app/track-order?id=${apiData?.id}`);
                     }}
@@ -355,24 +366,24 @@ const page = (props: any) => {
         <div className=" mt-4">
           <div className="row">
             <div className="col-md-4 col-xs-12">
-              <h5>Seller Details</h5>
+              <h5>Buyer Details</h5>
               <p className="mb-1">
                 <span style={{ width: 150, display: 'inline-block' }}>
-                  Seller Name:
+                  Buyer Name:
                 </span>
-                {apiData?.seller?.businessName}
+                {apiData?.buyer?.fullName}
               </p>
               <p className="mb-1">
                 <span style={{ width: 150, display: 'inline-block' }}>
                   Email ID:
                 </span>
-                {apiData?.seller?.email}
+                {apiData?.buyer?.email}
               </p>
               <p>
                 <span style={{ width: 150, display: 'inline-block' }}>
                   Phone Number:
                 </span>
-                {apiData?.seller?.phone}
+                {apiData?.buyer?.phone}
               </p>
             </div>
             <div className="col-md-4 col-xs-12">
@@ -433,24 +444,137 @@ const page = (props: any) => {
             <tbody>
               <tr>
                 {/* <td>{apiData?.item?.id}</td> */}
-                <td>{apiData?.item?.name}</td>
-                <td>${apiData?.item?.price}</td>
+                <td>{apiData?.item?.name || 'N/A'}</td>
+                <td>${apiData?.item?.price || 'N/A'}</td>
                 <td>
-                  {apiData?.item?.quantity} {apiData?.item?.unit}
+                  {apiData?.item?.quantity || 'N/A'} {apiData?.item?.unit}
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
+        {
+          apiData?.subDeliveryOrders?.length > 0 &&
+        
+        <div className="table-responsive mt-4">
+          <h5>Delivery Orders</h5>
+          <table className="table table-striped table-hover table-bordered">
+            <thead>
+              <tr>
+                <th scope="col">Id</th>
+                <th scope="col">Order Status</th>
+                <th scope="col">Delivery Address</th>
+                <th scope="col"> Qr Code </th>
+                <th scope="col">Track Order</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {apiData?.subDeliveryOrders?.length > 0 ? (
+                <>
+                  {apiData?.subDeliveryOrders?.map((item: any, index: any) => {
+                    return (
+                      <>
+                        <tr key={index} className="tables-font-size">
+                          <td className="cursor-pointer"  onClick={() =>
+                                          (window.location.href = `/app/order-history/${item?.id}`)
+                                        }>
+                            {item?.id || 'N/A'}
+                          </td>
+                          <td>{item?.orderStatus || 'N/A'}</td> {/* Status */}
+                          <td>
+                            {' '}
+                            {` ${
+                              item?.deliveryAddress?.[0]?.addressLine1 ?? ''
+                            } ${
+                              item?.deliveryAddress?.[0]?.addressLine2 ?? ''
+                            }, ${item?.deliveryAddress?.[0]?.city ?? ''}, ${
+                              item?.deliveryAddress?.[0]?.state ?? ''
+                            }, ${item?.deliveryAddress?.[0]?.zipCode ?? ''}, ${
+                              item?.deliveryAddress?.[0]?.country ?? ''
+                            }`}
+                          </td>
+                          <td>
+                            {item?.orderStatus === 'READY_FOR_PICKUP_PPD' ? (
+                              <button
+                                className="btn-filled width-140px ms-1 "
+                                disabled={isloading}
+                                onClick={() => generateQrCodeHandler(item?.id)}
+                              >
+                                {!isloading ? (
+                                  'Show QR for pickup'
+                                ) : (
+                                  <>
+                                    <span
+                                      className="spinner-border spinner-border-sm loader-btn"
+                                      role="status"
+                                      aria-hidden="true"
+                                    ></span>
+                                    <span className="sr-only"> Loading...</span>
+                                  </>
+                                )}
+                              </button>
+                            ) : (
+                              'Action Needed'
+                            )}
+                          </td>
+                          <td>
+                            {item?.orderStatus === 'IN_TRANSIT' ||
+                            item?.orderStatus === 'PROCESSING' ||
+                            item?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
+                            item?.orderStatus === 'DELIVERED' ||
+                            item?.orderStatus === 'IN_TRANSIT_PPD' ? (
+                              <button
+                                className="btn-filled width-160px ms-1 p-2"
+                                onClick={() => {
+                                  window.location.href = `/app/track-order?id=${item?.id}`;
+                                }}
+                              >
+                                Track Order
+                              </button>
+                            ) : (
+                              'Action Needed'
+                            )}
+                          </td>
+                          <td>
+                                      <div
+                                        onClick={() =>
+                                          (window.location.href = `/app/order-history/${item?.id}`)
+                                        }
+                                      >
+                                        <img
+                                          src={viewIcon?.src}
+                                          className="cursor-pointer"
+                                          alt="view_order"
+                                          height={24}
+                                          width={24}
+                                        />
+                                      </div>
+                                    </td>
+                        </tr>
+                      </>
+                    );
+                  })}
+                </>
+              ) : (
+                <tr>
+                  <td colSpan={11}>No order found</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+}
 
-        <div className="  mb-3 mt-3">
+        {/* <div className="  mb-3 mt-3">
           <div className="row">
             <div className="d-flex align-items-center">
               <h5 className="mb-0">
                 Seller Purchase Order:{' '}
                 <span>
                   <Link
-                    href={`/app/rfq/view-details/accepted/seller/${apiData?.id}`}
+                      href={`/app/rfq-details/applied-${apiData?.id}`}
+                    // href={`/app/rfq/view-details/accepted/seller/${apiData?.id}`}
                     className="fs-6 order-history-link"
                   >
                     Click here to view
@@ -459,7 +583,7 @@ const page = (props: any) => {
               </h5>
             </div>
           </div>
-        </div>
+        </div> */}
         <div className="  mb-3">
           <div className="row">
             <div className="d-flex align-items-center">
@@ -477,31 +601,40 @@ const page = (props: any) => {
             </div>
           </div>
         </div>
-        {apiData?.shipmentDetails?.labelDownload?.href && (
-          <div className="  mb-3">
-            <div className="row">
-              <div className="d-flex align-items-center">
-                <h5 className="mb-0">
-                  Logistics Label:{' '}
-                  <span>
-                    <Link
-                      href={
-                        apiData?.shipmentDetails?.labelDownload?.href
-                          ? apiData?.shipmentDetails?.labelDownload?.href
-                          : ''
-                      }
-                      className="fs-6 order-history-link"
-                      target="_black"
-                    >
-                      Click here to view
-                    </Link>
-                  </span>
-                </h5>
-              </div>
-            </div>
-          </div>
-        )}
-
+    
+        {apiData?.shipmentDetails !== null && (
+            <>
+              {apiData?.shipmentDetails?.labelDownload?.pdf && (
+                <>
+                  <div className="  mb-3">
+                    <div className="row">
+                      <div className="d-flex align-items-center ">
+                        <h5 className="mb-0">
+                          Logistics Label:{' '}
+                          <span>
+                            <Link
+                              href={
+                                apiData?.shipmentDetails?.labelDownload?.pdf
+                                  ? apiData?.shipmentDetails?.labelDownload?.pdf
+                                  : ''
+                              }
+                              className="fs-6 order-history-link"
+                              target="_black"
+                            >
+                              Click here to view
+                            </Link>
+                          </span>
+                        </h5>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              ) 
+               
+              }
+            </>
+          )}
+{/* 
         {apiData?.shipmentDetails?.trackingNumber && (
           <div className="  mb-3">
             <div className="row">
@@ -525,9 +658,9 @@ const page = (props: any) => {
               </div>
             </div>
           </div>
-        )}
+        )} */}
 
-        {apiData?.orderStatus === 'DELIVERED' && (
+        {/* {apiData?.orderStatus === 'DELIVERED' && (
           <div className="  mt-5">
             <h5 className="mb-2">Buyer Delivery Details:</h5>
             <div className="row align-items-center">
@@ -544,18 +677,18 @@ const page = (props: any) => {
               </div>
             </div>
           </div>
-        )}
-        {(apiData?.orderStatus === 'DELIVERED' ||
+        )} */}
+        {/* {(apiData?.orderStatus === 'DELIVERED' ||
           apiData?.orderStatus === 'IN_TRANSIT_PPD' ||
           apiData?.orderStatus === 'IN_TRANSIT' ||
           apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
           apiData?.orderStatus === 'PROCESSING' ||
           apiData?.orderStatus === 'READY_FOR_PICKUP_PPD') &&
-          (apiData?.deliveryAddress[0]?.assignedDriverName ||
+          (apiData?.deliveryAddress?.[0]?.assignedDriverName ||
             apiData?.pickupAddress?.assignedDriverName) && (
             <div className="mt-5">
               <div className="row">
-                {apiData?.deliveryAddress[0]?.assignedDriverName && (
+                {apiData?.deliveryAddress?.[0]?.assignedDriverName && (
                   <div className="col-6">
                     <h5 className="mb-2">
                       Assigned Vehicle and Driver Details (Pick Up):
@@ -565,7 +698,7 @@ const page = (props: any) => {
                         Driver Name :
                       </div>
                       <div className="col-md-3 col-xs-3 mt-3">
-                        {apiData?.deliveryAddress[0]?.assignedDriverName}
+                        {apiData?.deliveryAddress?.[0]?.assignedDriverName}
                       </div>
                     </div>
                     <div className="row align-items-center">
@@ -573,7 +706,7 @@ const page = (props: any) => {
                         Vehicle Number:
                       </div>
                       <div className="col-md-3 col-xs-3 mt-3">
-                        {apiData?.deliveryAddress[0]?.assignedVehicleNumber}
+                        {apiData?.deliveryAddress?.[0]?.assignedVehicleNumber}
                       </div>
                     </div>
                     <div className="row align-items-center">
@@ -581,7 +714,7 @@ const page = (props: any) => {
                         Vehicle Type:
                       </div>
                       <div className="col-md-3 col-xs-3 mt-3">
-                        {apiData?.deliveryAddress[0]?.assignedVehicleType}
+                        {apiData?.deliveryAddress?.[0]?.assignedVehicleType}
                       </div>
                     </div>
                   </div>
@@ -620,7 +753,7 @@ const page = (props: any) => {
                   )}
               </div>
             </div>
-          )}
+          )} */}
         {/* {(apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
           (apiData?.orderStatus === 'PROCESSING' &&
             !apiData?.shipmentDetails) ||
@@ -661,7 +794,7 @@ const page = (props: any) => {
                     ))}
                 </select>
               </div> */}
-              {/* <div className="col-md-3 col-xs-12 mt-3">
+        {/* <div className="col-md-3 col-xs-12 mt-3">
                 <select
                   className="form-select form-select-sm cm-custom-select h-40"
                   aria-label="Disabled select example"
@@ -690,8 +823,8 @@ const page = (props: any) => {
                 </select>
               </div> */}
 
-              <div className="col-md-3 col-xs-12 mt-3">
-                {/* <select
+        <div className="col-md-3 col-xs-12 mt-3">
+          {/* <select
                   className="form-select form-select-sm cm-custom-select h-40"
                   aria-label="Disabled select example"
                   disabled={
@@ -721,8 +854,8 @@ const page = (props: any) => {
                       )
                     )}
                 </select> */}
-              </div>
-              {/* {apiData?.orderStatus !== 'DELIVERED' && (
+        </div>
+        {/* {apiData?.orderStatus !== 'DELIVERED' && (
                 <div className="col-md-3 col-xs-12 mt-3">
                   <button
                     className="btn-filled width-140px ms-1 status-box ps-3 pe-3"
@@ -732,7 +865,7 @@ const page = (props: any) => {
                   </button>
                 </div>
               )} */}
-            {/* </div>
+        {/* </div>
           </div>
         ) : (
           (apiData?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
@@ -743,7 +876,7 @@ const page = (props: any) => {
             <div className="mt-5">No vehicle available to assign</div>
           )
         )}  */}
-        {SHOW_QR_BTN.includes(apiData?.orderStatus) && (
+        {/* {SHOW_QR_BTN.includes(apiData?.orderStatus) && (
           <div className="mt-5">
             <button
               className="btn btn-secondary pb-2"
@@ -767,9 +900,9 @@ const page = (props: any) => {
               Use NFC to pickup
             </button>
           </div>
-        )}
+        )} */}
 
-        {SHOW_SCAN_QR_BTN.includes(apiData?.orderStatus) && (
+        {/* {SHOW_SCAN_QR_BTN.includes(apiData?.orderStatus) && (
           <div className="mt-5">
             <button
               className="btn btn-secondary pb-2"
@@ -791,6 +924,30 @@ const page = (props: any) => {
             </button>
             <button className="btn btn-secondary pb-2 mx-2">
               Use NFC from driver
+            </button>
+          </div>
+        )}  */}
+        {apiData?.additionalRequiredProduct?.some(
+          (item) => item?.orderStatus === 'IN_TRANSIT_PPD'
+        ) && (
+          <div className="mt-5">
+            <button
+              className="btn btn-secondary pb-2"
+              disabled={isloading}
+              onClick={() => setOpenQRModal(true)}
+            >
+              {!isloading ? (
+                'Scan QR from driver'
+              ) : (
+                <>
+                  <span
+                    className="spinner-border spinner-border-sm loader-btn"
+                    role="status"
+                    aria-hidden="true"
+                  ></span>
+                  <span className="sr-only">Loading...</span>
+                </>
+              )}
             </button>
           </div>
         )}

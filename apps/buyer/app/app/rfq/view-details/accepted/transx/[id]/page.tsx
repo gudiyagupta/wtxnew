@@ -31,6 +31,7 @@ export default function Id({ params }: Props) {
   >([]);
   const [selectedStates, setSelectedStates] = useState([]);
   const [selectedCities, setSelectedCities] = useState([]);
+  const [UserId,setUserId]=useState("")
   const [orderFIlter, SetOrderFilter] = useState<any>({
     asc: false,
     orderStatus: 'OPEN',
@@ -43,11 +44,13 @@ export default function Id({ params }: Props) {
   useEffect(() => {
     const userid = window.localStorage.getItem('userId') || '';
     SetOrderFilter({ ...orderFIlter, buyerId: userid });
+    setUserId(userid)
   }, []);
   const { data: OrderList } = useQuery(GET_ORDERS, {
     variables: {
       input: orderFIlter,
     },
+    skip:!UserId
   });
   useEffect(() => {
     // Fetch countries and their states from an API
@@ -371,7 +374,7 @@ export default function Id({ params }: Props) {
                     deliveryAddress={item?.deliveryAddress?.[0]}
                     packagingDetails={item?.packageDimensions}
                     estimatedDeliveryTime={item?.estimateTime}
-                    overallEstimatedPrice={item?.estimateTime}
+                    overallEstimatedPrice={item?.estimatePrice}
                   />
                 </>
               );
@@ -472,39 +475,39 @@ export default function Id({ params }: Props) {
                               <div className="d-flex ">
                                 <div className="d-flex align-items-center input-group me-1">
                                   <label htmlFor="length" className="me-2">
-                                    L
+                                    Length
                                   </label>
                                   <input
                                     type="number"
                                     id="length"
                                     className="form-control "
-                                    placeholder="L"
+                                    placeholder="Length"
                                     disabled
                                     value={data?.PackageDimesions?.length || ''}
                                   />
                                 </div>
                                 <div className="d-flex align-items-center input-group me-1">
                                   <label htmlFor="width" className="me-2">
-                                    W
+                                    Width
                                   </label>
                                   <input
                                     type="number"
                                     id="width"
                                     className="form-control"
-                                    placeholder="W"
+                                    placeholder="Width"
                                     disabled
                                     value={data?.PackageDimesions?.width || ''}
                                   />
                                 </div>
                                 <div className="d-flex align-items-center input-group me-1">
                                   <label htmlFor="height" className="me-2">
-                                    H
+                                    Height
                                   </label>
                                   <input
                                     type="number"
                                     id="height"
                                     className="form-control"
-                                    placeholder="H"
+                                    placeholder="Height"
                                     disabled
                                     value={data?.PackageDimesions?.height || ''}
                                   />

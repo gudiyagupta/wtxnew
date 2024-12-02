@@ -129,7 +129,7 @@ function OrderHistory(props: any) {
                 orderStatusData?.data[orderStatusData?.data?.length - 2]
                   .options || []
               }
-              searchPlaceholder="Search"
+              searchPlaceholder="Search By Name,Id"
               onChange={(e: any) => {
                 setSearchParam(e.target.value);
               }}
@@ -178,10 +178,10 @@ function OrderHistory(props: any) {
                         >
                           {truncateText(order?.item?.name, 2)}
                         </td>
-                        <td>{order?.seller?.businessName}</td>
-                        <td>
+                        <td>{order?.buyer?.fullName}</td>
+                        {/* <td>
                           {order.shipmentDetails !== null ? 'Logistics' : 'PPD'}
-                        </td>
+                        </td> */}
                         <td>${order?.total}</td>
                         <td>
                           {moment(order?.createdAt).format('MM/DD/YYYY, HH:mm')}

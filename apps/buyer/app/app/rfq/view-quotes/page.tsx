@@ -3,13 +3,11 @@
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
-import { toast } from 'react-hot-toast';
 
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
 import Reject from '../../../../components/modal/reject-modal';
 import Request from '../../../../components/modal/change-request-modal';
-import dropdown from '../../../../assets/dropdown.png';
 
 const ViewQuotes = (props: any) => {
   const router = useRouter();
@@ -489,7 +487,7 @@ const ViewQuotes = (props: any) => {
                           {/* <span className="form-label-required">*</span> */}
                         </label>
                         <div className="d-flex align-items-center">
-                          <span className="form-label-custom me-2">L</span>
+                          <span className="form-label-custom me-2">Length</span>
                           <input
                             type="text"
                             id="quantity"
@@ -500,7 +498,7 @@ const ViewQuotes = (props: any) => {
                             value={values.length}
                             required
                           />
-                          <span className="form-label-custom me-2">W</span>
+                          <span className="form-label-custom me-2">Width</span>
                           <input
                             type="text"
                             id="quantity"
@@ -511,7 +509,7 @@ const ViewQuotes = (props: any) => {
                             value={values.width}
                             required
                           />
-                          <span className="form-label-custom me-2">H</span>
+                          <span className="form-label-custom me-2">Height</span>
                           <input
                             type="text"
                             id="quantity"
@@ -533,11 +531,6 @@ const ViewQuotes = (props: any) => {
                             >
                               <option value="KG">KG</option>
                             </select>
-                            <img
-                              src={dropdown.src}
-                              className="dropdown-icon"
-                              alt="dropdown"
-                            />
                           </div>
                         </div>
                       </div>
@@ -570,11 +563,6 @@ const ViewQuotes = (props: any) => {
                             >
                               <option value="CM">CM</option>
                             </select>
-                            <img
-                              src={dropdown.src}
-                              className="dropdown-icon"
-                              alt="dropdown"
-                            />
                           </div>
                         </div>
                       </div>

@@ -12,7 +12,6 @@ import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 
 import { convertAmountToWords } from 'apps/buyer/components/number-converter/page';
-import dropdown from '../../../../../../../../assets/dropdown.png';
 import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import parse from 'html-react-parser';
 import PoModal from 'apps/buyer/components/integrityTracker/poModal';
@@ -123,9 +122,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">PO ID</p>
                       </div>
                       <div className="col-8">
-                        <p className="tit-7">
-                          # {Accepted_Ppd_Po_Detail?.id}
-                        </p>
+                        <p className="tit-7"># {Accepted_Ppd_Po_Detail?.id}</p>
                       </div>
                     </div>
                   </div>
@@ -184,7 +181,7 @@ export default function Id({ params }: Props) {
                   }, ${Accepted_Ppd_Po_Detail?.ppd?.address?.city ?? ''}, ${
                     Accepted_Ppd_Po_Detail?.ppd?.address?.state ?? ''
                   }, ${Accepted_Ppd_Po_Detail?.ppd?.address?.zipCode ?? ''}, ${
-                    Accepted_Ppd_Po_Detail?.ppd?.address.country ?? ''
+                    Accepted_Ppd_Po_Detail?.ppd?.address?.country ?? ''
                   }`}
                 </div>
                 <div className="w-100">
@@ -269,7 +266,7 @@ export default function Id({ params }: Props) {
             <div className="row">
               <div className="col-4 p-0 m-0">
                 <div className="">
-                  <h2 className="table-title1 p-0">Sr.No</h2>
+                  <h2 className="table-title1 p-0">Sr No</h2>
                   <p className="tit-8 m-0">01</p>
                 </div>
               </div>
@@ -320,7 +317,30 @@ export default function Id({ params }: Props) {
                               >
                                 Connect
                               </button>
-                            ) : item?.sellerPoId ? (
+                            ) : item?.sellerPoId &&
+                              item?.orderStatus === 'OPEN' ? (
+                              <>
+                              <div className='d-flex align-items-center gap-3 justify-content-center'>
+                              <p className="table-title1 p-0">
+                                  - Sub Po # {item?.sellerPoId} , Seller-{' '}
+                                  {item?.seller} , Status - {item?.orderStatus}
+                                </p>
+                                <button
+                                  key={item?.name}
+                                  onClick={() => {
+                                    setShowPoPopup(true);
+                                    setProductIndex(index);
+                                    setProductName(item?.name);
+                                  }}
+                                  style={{ marginLeft: '10px',marginBottom:"10px" }}
+                                >
+                                Update Po
+                                </button>
+                              </div>
+                             
+                              </>
+                            ) : item?.sellerPoId &&
+                              item?.orderStatus !== 'OPEN' ? (
                               <p className="table-title1 p-0">
                                 - Sub Po # {item?.sellerPoId} , Seller-{' '}
                                 {item?.seller} , Status - {item?.orderStatus}
@@ -469,7 +489,7 @@ export default function Id({ params }: Props) {
               </div> */}
             </div>
           </div>
-          <div className="mb-3">
+          <div className="mb-3 mt-4">
             <label htmlFor="textarea-input" className="form-big-label mb-3">
               Pickup Package Dimension/Weight
             </label>
@@ -484,7 +504,7 @@ export default function Id({ params }: Props) {
                       {/* <span className="form-label-required">*</span> */}
                     </label>
                     <div className="d-flex align-items-center">
-                      <span className="form-label-custom me-2">L</span>
+                      <span className="form-label-custom me-2">Lenght</span>
                       <input
                         type="text"
                         id="quantity"
@@ -495,7 +515,7 @@ export default function Id({ params }: Props) {
                         value={item.length}
                         required
                       />
-                      <span className="form-label-custom me-2">W</span>
+                      <span className="form-label-custom me-2">Width</span>
                       <input
                         type="text"
                         id="quantity"
@@ -506,7 +526,7 @@ export default function Id({ params }: Props) {
                         value={item.width}
                         required
                       />
-                      <span className="form-label-custom me-2">H</span>
+                      <span className="form-label-custom me-2">Height</span>
                       <input
                         type="text"
                         id="quantity"
@@ -530,11 +550,6 @@ export default function Id({ params }: Props) {
                             {item.measurementUnit || 'N/A'}
                           </option>
                         </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
                       </div>
                     </div>
                   </div>
@@ -567,11 +582,6 @@ export default function Id({ params }: Props) {
                             {item.unit || 'N/A'}
                           </option>
                         </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
                       </div>
                     </div>
                   </div>

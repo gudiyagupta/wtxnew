@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { GoogleMap, useLoadScript, Marker } from '@react-google-maps/api';
+import { GoogleMap, useLoadScript, Marker, Polyline } from '@react-google-maps/api';
 // import React from "react";
 import Chart from 'chart.js/auto';
 import { Line } from 'react-chartjs-2';
@@ -465,9 +465,13 @@ const TrackOrder = () => {
           </div>
 
           <div className="graph-map-card">
+
             <div className="row">
               <div className="col-5">
                 <div className="ps-3 mt-4 mb-4">
+                  {
+                    TrackOrderDetail?.transXOrderType!=="Transx_Delivery" &&
+                  
                   <div className="row">
                     <div className="col-6">
                       <Select
@@ -512,6 +516,7 @@ const TrackOrder = () => {
                       </div>
                     </div>
                   </div>
+}
 
                   <h3 className="purchase-title f-16 mt-1">
                     Real Time Location
@@ -523,11 +528,11 @@ const TrackOrder = () => {
                       lat:
                         +TrackOrderDetail?.liveLocation?.[
                           TrackOrderDetail?.liveLocation?.length - 1
-                        ]?.lat || 72.2905715, // default latitude
+                        ]?.lat || TrackOrderDetail?.farmLocation?.lat, // default latitude
                       lng:
                         +TrackOrderDetail?.liveLocation?.[
                           TrackOrderDetail?.liveLocation?.length - 1
-                        ]?.lan || 80.6337262, // default longitude
+                        ]?.lan || TrackOrderDetail?.farmLocation?.lan, // default longitude
                     }}
                   >
                     {TrackOrderDetail?.liveLocation?.length &&
@@ -547,9 +552,25 @@ const TrackOrder = () => {
                             }}
                           />
                         ))}
+                           {TrackOrderDetail?.liveLocation?.length > 1 && (
+                      <Polyline
+                        path={TrackOrderDetail?.liveLocation?.map((loc: any) => ({
+                          lat: +loc.lat,
+                          lng: +loc.lan
+                        }))}
+                        options={{
+                          strokeColor: '#87CEEB', // Sky blue (asmani) color
+                          strokeOpacity: 1.0, // Fully opaque
+                          strokeWeight: 6 // Thickness of the line
+                        }}
+                      />
+                    )}
                   </GoogleMap>
                 </div>
               </div>
+              {
+                TrackOrderDetail?.transXOrderType!=="Transx_Delivery"&&
+              
               <div className="col-7">
                 <div className="d-flex justify-content-between">
                   <div className="ps-3 mt-4 mb-4">
@@ -601,6 +622,7 @@ const TrackOrder = () => {
                   </>
                 )}
               </div>
+}
             </div>
           </div>
           {TrackOrderDetail?.integrityTracker && (
@@ -643,7 +665,7 @@ const TrackOrder = () => {
                               <tr key={idx} className="cursor-pointer">
                                 <td>
                                   {moment(product?.timeStamp)?.format(
-                                    'MM/DD/YY HH mm'
+                                    'MM/DD/YY HH mm ss'
                                   )}
                                 </td>
                                 <td>{product?.temp}</td>

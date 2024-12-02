@@ -15,13 +15,14 @@ import {
   UPDATE_ORDER_STATUS,
   CheckOrderStatus,
 } from '../../../../graphql/queries/order';
-import { useMutation, useQuery } from '@apollo/client';
+import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
 import { formatDate } from 'apps/seller/utils/functions';
 import NftSentCard from 'apps/seller/app/(todo)/nft-sent/page';
 import NftCardPreview from 'apps/seller/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../OrderDetailModal';
 import DetailsModal from 'apps/seller/components/modal/DetailsModal';
 import AlertModal from 'apps/seller/components/modal/AlertModal';
+// import { GENERATE_LABEL } from 'apps/seller/graphql/queries';
 
 interface buyerProps {
   name: string;
@@ -95,6 +96,9 @@ export default function OrderDetails({ params }: any) {
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false)
   const [openViewDetailsModal, setOpenViewDetailsModal] = useState(false);
   const [showAlertModal, setShowAlertModal] = useState(false)
+  // const [GenerateLabel, { data: labelData, error }] =
+  // useLazyQuery(GENERATE_LABEL);
+
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -309,7 +313,13 @@ export default function OrderDetails({ params }: any) {
       },500)
     }
   }, [OrderStatusCheckInfo]);
-
+  // const handleGenerateLabel = () => {
+  //   GenerateLabel({
+  //     variables: {
+  //       poId: id,
+  //     },
+  //   });
+  // };
   return (
     <>
       <Toaster />
@@ -563,33 +573,43 @@ export default function OrderDetails({ params }: any) {
                   </div>
 
                   {/* Logistics Label */}
-                  {orderDetails?.shipmentDetails?.labelDownload?.href && (
-                    <div className="  mb-3">
-                      <div className="row">
-                        <div className="d-flex align-items-center">
-                          <h6 className="mb-0">
-                            Logistics Label -{' '}
-                            <span>
-                              <Link
-                                href={
-                                  orderDetails?.shipmentDetails?.labelDownload
-                                    ?.href
-                                }
-                                className="fs-6 link_button"
-                                target="_blank"
-                              >
-                                Click here to view
-                              </Link>
-                            </span>
-                          </h6>
-                        </div>
+                   
+             {orderDetails?.shipmentDetails !== null && (
+            <>
+              {orderDetails?.shipmentDetails?.labelDownload?.pdf && (
+                <>
+                  <div className="  mb-3">
+                    <div className="row">
+                      <div className="d-flex align-items-center ">
+                        <h5 className="mb-0">
+                          Logistics Label:{' '}
+                          <span>
+                            <Link
+                              href={
+                                orderDetails?.shipmentDetails?.labelDownload?.pdf
+                                  ? orderDetails?.shipmentDetails?.labelDownload?.pdf
+                                  : ''
+                              }
+                              className="fs-6 order-history-link"
+                              target="_black"
+                            >
+                              Click here to view
+                            </Link>
+                          </span>
+                        </h5>
                       </div>
                     </div>
-                  )}
-
+                  </div>
+                </>
+              ) 
+               
+              }
+            </>
+          )}
+{/* 
                   {/* Tracking Link */}
                   {/* need to check link address once data added from backend */}
-                  {orderDetails?.shipmentDetails?.trackingNumber &&
+                  {/* {orderDetails?.shipmentDetails?.trackingNumber &&
                     orderDetails?.shipmentDetails?.trackingLink && (
                       <div className="  mb-3">
                         <div className="row">
@@ -611,8 +631,8 @@ export default function OrderDetails({ params }: any) {
                           </div>
                         </div>
                       </div>
-                    )}
-
+                    )} */}
+                
                   <div className="row align-items-center">
                     <div className="card_link col-4">
                       {/* NFT Card */}

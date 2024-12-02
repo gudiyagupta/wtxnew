@@ -16,7 +16,6 @@ import { ADD_NEW_FARM } from '../../graphql/mutation/product';
 import { useMutation } from '@apollo/client';
 import { Formik, Form } from 'formik';
 import addFarmValidation from '../../validations/addFarmValidation';
-import dropdown from '../../assets/dropdown.png';
 
 const mapContainerStyle = {
   width: '467px',
@@ -548,11 +547,6 @@ const AddFarm = (props: any) => {
                                 </option>
                               ))}
                             </select>
-                            <img
-                              src={dropdown.src}
-                              className="dropdown-icon"
-                              alt="dropdown"
-                            />
                           </div>
                         </div>
                       </div>
@@ -596,11 +590,6 @@ const AddFarm = (props: any) => {
                                   </option>
                                 ))}
                             </select>
-                            <img
-                              src={dropdown.src}
-                              className="dropdown-icon"
-                              alt="dropdown"
-                            />
                           </div>
                         </div>
                       </div>
@@ -632,11 +621,6 @@ const AddFarm = (props: any) => {
                                 </option>
                               ))}
                             </select>
-                            <img
-                              src={dropdown.src}
-                              className="dropdown-icon"
-                              alt="dropdown"
-                            />
                           </div>
                         </div>
                       </div>

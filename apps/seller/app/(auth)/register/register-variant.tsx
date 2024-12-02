@@ -263,12 +263,13 @@ const verifySignInWithSocials = async() => {
                 /* and other goodies */
               }) => (
                 <form onSubmit={handleSubmit}>
-                  <div className="mb-3">
+                  <div className="mb-3 position-relative">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Country</span>
                       <span className="form-label-required">*</span>
                     </label>
                     <select
+                      id="country_dropdown"
                       className="form-control"
                       name="country"
                       onChange={handleChange}
@@ -276,7 +277,6 @@ const verifySignInWithSocials = async() => {
                       value={values.country}
                       required
                     >
-                      <option value="">Select</option>
                       {countriesList?.map((country) => (
                         <option key={country.code} value={country.code}>
                           {country.name}
@@ -339,7 +339,7 @@ const verifySignInWithSocials = async() => {
                           >
                             <i
                               className={`feather-icon icon-${
-                                !show?.new ? 'eye' : 'eye-off'
+                                !show?.new ? 'eye-off' : 'eye'
                               } me-2`}
                             ></i>
                           </span>
@@ -380,7 +380,7 @@ const verifySignInWithSocials = async() => {
                           >
                             <i
                               className={`feather-icon icon-${
-                                !show?.old ? 'eye' : 'eye-off'
+                                !show?.old ? 'eye-off' : 'eye'
                               } me-2`}
                             ></i>
                           </span>

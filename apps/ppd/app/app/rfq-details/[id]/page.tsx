@@ -500,9 +500,9 @@ const RFQDetails = (props: any) => {
                   }}
                   src={
                     data?.getRfqViewDetail?.data?.productImage ||
-                    'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+                    "https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
                   }
-                  className="p-image1"
+                  className="purchase-order-img"
                   alt="product"
                 />
               </div>
@@ -813,10 +813,10 @@ const RFQDetails = (props: any) => {
                                     }
                                   >
                                     <option value="">Select</option>
-                                    <option value="tons">tons</option>
-                                    <option value="kilograms">kilograms</option>
-                                    <option value="meters">meters</option>
-                                    <option value="units">units</option>
+                                    <option value="tons">Tons</option>
+                                    <option value="kilograms">Kilograms</option>
+                                    <option value="meters">Meters</option>
+                                    <option value="units">Units</option>
                                     <option value="litres">Litres</option>
                                   </select>
                                 </div>
@@ -1025,9 +1025,9 @@ const RFQDetails = (props: any) => {
                   }}
                   src={
                     data?.getRfqViewDetail?.data?.productImage ||
-                    'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+                       "https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
                   }
-                  className="p-image1"
+                  className="purchase-order-img"
                   alt="product"
                 />
               </div>
@@ -1144,7 +1144,7 @@ const RFQDetails = (props: any) => {
                         </div>
                         <div className="col-8">
                           <p className="titles-7 text-end">
-                            {data?.getRfqViewDetail?.data?.quantity}
+                            {data?.getRfqViewDetail?.data?.quantity} {data?.getRfqViewDetail?.data?.unit}
                           </p>
                         </div>
                       </div>
@@ -1350,10 +1350,10 @@ const RFQDetails = (props: any) => {
                                     }
                                   >
                                     <option value="">Select</option>
-                                    <option value="tons">tons</option>
-                                    <option value="kilograms">kilograms</option>
-                                    <option value="meters">meters</option>
-                                    <option value="units">units</option>
+                                    <option value="tons">Tons</option>
+                                    <option value="kilograms">Kilograms</option>
+                                    <option value="meters">Meters</option>
+                                    <option value="units">Units</option>
                                     <option value="litres">Litres</option>
                                   </select>
                                 </div>
@@ -1400,6 +1400,9 @@ const RFQDetails = (props: any) => {
                   <div className="row">
                     <div className="col-md-5 col-xs-12">
                       <div className="mb-3 mt-4">
+                      <h6 className="fw-bold">
+                          Estimated Price ($)
+                        </h6>
                         <input
                           ref={ref}
                           type="text"
@@ -1771,7 +1774,7 @@ const RFQDetails = (props: any) => {
                     </div>
                   </div>
                 </div>
-                <div className="row">
+                {/* <div className="row">
                   <div className="col-12 col-md-12 col-lg-12 ">
                     <div className="row">
                       <div className="">
@@ -1840,7 +1843,43 @@ const RFQDetails = (props: any) => {
                       </div>
                     </div>
                   </div>
-                </div>
+                </div> */}
+                <h4 className="mt-4">Raw Material Required & Linked Po</h4>
+          {acceptedData?.viewOrderHistory?.data?.additionalRequiredProduct?.length > 0 &&
+           acceptedData?.viewOrderHistory?.data?.additionalRequiredProduct?.map(
+              (item: any, index: any) => {
+                return (
+                  <>
+                    <div className="container max-width-none mt-7 mr-5">
+                      <div className="row">
+                        <div className="d-flex align-content-center gap-4">
+                          <div>
+                            <h2 className="table-title1 p-0">
+                              {item?.name || 'N/A'} {item?.quantity}{' '}
+                              {item?.unit}
+                            </h2>
+                          </div>
+                          <div>
+                            { item?.sellerPoId ? (
+                              <p className="table-title1 p-0">
+                                - Sub Po # {item?.sellerPoId} , Seller-{' '}
+                                {item?.seller} , Status - {item?.orderStatus}
+                              </p>
+                            )
+                            :
+                            <p className="table-title1 p-0">
+                               
+                            - Sub Po Not assign
+                              </p>
+              }
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                );
+              }
+            )}
 
                 {/* add delievery details */}
                 {
@@ -1953,7 +1992,7 @@ const RFQDetails = (props: any) => {
                         </div>
                       </div>
                     </div>
-                    <div className="col-lg-4 mt-5">
+                    {/* <div className="col-lg-4 mt-5">
                       <div className="mt-n-15">
                         <h2 className="table-title1 p-0">Pickup Details</h2>
                       </div>
@@ -2024,7 +2063,7 @@ const RFQDetails = (props: any) => {
                           </div>
                         </>
                       )}
-                    </div>
+                    </div> */}
                   </div>
                 </div>
                 <div className="container max-width-none">

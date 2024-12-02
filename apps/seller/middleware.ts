@@ -1,6 +1,6 @@
 import { NextResponse, NextRequest } from 'next/server';
 
-const guestroutes = ['/login','/register','/','/user-selection'];
+const guestroutes = ['/login','/register','/','/user-selection','/switch-to-seller/:token'];
 
 
 export function middleware(request: NextRequest) {
@@ -50,6 +50,7 @@ export const config = {
     '/login',
     '/register',
     '/user-selection',
+    '/switch-to-seller/:token',
     '/onboarding',
     '/app/dashboard',
     '/app/product',
