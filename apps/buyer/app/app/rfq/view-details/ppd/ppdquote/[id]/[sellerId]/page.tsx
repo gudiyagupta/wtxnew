@@ -202,7 +202,12 @@ export default function Id({ params }: Props) {
       });
       if (data?.acceptRFQPPD?.success) {
         toast.success(data?.acceptRFQPPD?.message);
-        window.location.href = '/app/rfq';
+        // redirect to ppd accepted rfq details 
+        if(data?.acceptRFQPPD?.id){
+          window.location.href = `/app/rfq/view-details/accepted/ppd/received/${data?.acceptRFQPPD?.id}`
+        }else{
+          window.location.href = '/app/rfq';
+        }
         setAcceptOpen(false);
       } else {
         toast.error(data?.acceptRFQPPD?.message);

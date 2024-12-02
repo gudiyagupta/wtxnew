@@ -16,11 +16,16 @@ import dropdown from '../../../../../../../../assets/dropdown.png';
 import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import parse from 'html-react-parser';
 import PoModal from 'apps/buyer/components/integrityTracker/poModal';
+import AlertModal from 'apps/buyer/components/modal/AlertModal';
+
 type Props = {
   params: { id: string };
 };
 export default function Id({ params }: Props) {
   const router = useRouter();
+  const [showLinkSubPOAlertModal, setShowLinkSubPOAlertModal] = useState(false);
+  const [showRaiseTransXRFQAlertModal, setShowRaiseTransXRFQAlertModal] =
+    useState(false);
   const [showPoPopUp, setShowPoPopup] = useState(false);
   const [productIndex, setProductIndex] = useState<string>('');
   const [productName, setProductName] = useState<string>('');
@@ -42,9 +47,42 @@ export default function Id({ params }: Props) {
       input: orderFIlter,
     },
   });
-  console.log('OrderList', OrderList);
-  const getData = data?.searchOrders?.items;
+
   const Accepted_Ppd_Po_Detail = data?.getPoById?.data;
+
+  // show alert modal based on sub PO order status
+  useEffect(() => {
+    if (
+      Accepted_Ppd_Po_Detail &&
+      Accepted_Ppd_Po_Detail?.additionalRequiredProduct?.length > 0
+    ) {
+      {
+        const subPOStatusHasNull =
+          Accepted_Ppd_Po_Detail?.additionalRequiredProduct?.some(
+            (item: any) => item?.orderStatus === null
+          );
+
+        if (subPOStatusHasNull) {
+          setShowLinkSubPOAlertModal(subPOStatusHasNull);
+        } else {
+          const subOrderStatusNotNull =
+            Accepted_Ppd_Po_Detail?.additionalRequiredProduct?.every(
+              (item: any) =>
+                item?.orderStatus === 'OPEN' ||
+                item?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+            );
+          if (
+            subOrderStatusNotNull === true &&
+            (Accepted_Ppd_Po_Detail?.transxPo === null ||
+              Accepted_Ppd_Po_Detail?.transxPo?.rfqId === null)
+          ) {
+            setShowRaiseTransXRFQAlertModal(true);
+          }
+        }
+      }
+    }
+  }, [Accepted_Ppd_Po_Detail]);
+
   return (
     <Spinner show={loading}>
       <div className="table-tabs rounded rf-det-container position-relative mt-2">
@@ -698,6 +736,37 @@ export default function Id({ params }: Props) {
             productName={productName}
             SellerPoId={Accepted_Ppd_Po_Detail?.ppdPo?.poId}
             OrderList={OrderList?.searchOrders?.items}
+          />
+        )}
+
+        {/* alert modal for link sub POs - renders when any of the sub POs is not linked */}
+        {showLinkSubPOAlertModal && (
+          <AlertModal
+            successHandler={() => {
+              setShowLinkSubPOAlertModal(false);
+            }}
+            title="Link Sub POs"
+            subtitle="Your PPD PO is confirmed!"
+            note="You need to link Sub POs for all the raw materials to proceed further. To link Sub POs, click on the Update PO option and raise an RFQ to the seller for each individual raw material by selecting Create New PO. Once the Seller's PO is confirmed you can link it using the Connect Existing option available."
+            btnName="Got It"
+          />
+        )}
+
+        {/* alert modal for raise TransX RFQ - renders when all sub POs are linked & TransX RFQ is not raised yet */}
+        {showRaiseTransXRFQAlertModal && (
+          <AlertModal
+            successHandler={() => {
+              setShowRaiseTransXRFQAlertModal(false);
+              setTimeout(() => {
+                window.location.href = `/app/rfq/raise-rfq-transx`
+              }, 1000)
+            }}
+            title="Raise TransX RFQ"
+            note="Once all Sub POs for the raw materials are linked, please raise an RFQ to TransX to obtain competitive pricing for logistics and confirm the order."
+            btnName="Raise RFQ to TransX"
+            handleClose={() => {
+              setShowRaiseTransXRFQAlertModal(false);
+            }}
           />
         )}
       </div>
