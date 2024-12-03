@@ -600,9 +600,11 @@ export default function Id({ params }: Props) {
                                         Scan QR to confirm delivery
                                       </button>
                                     </div>
-                                  ) : (
+                                  ):item?.orderStatus === 'DELIVERED'||
+                                    item?.orderStatus === 'PROCESSING'?
+                                    'Not required':
                                     'Action Needed'
-                                  )}
+                                   }
                                 </td>
                                 <td>
                                   {item?.orderStatus === 'IN_TRANSIT' ||

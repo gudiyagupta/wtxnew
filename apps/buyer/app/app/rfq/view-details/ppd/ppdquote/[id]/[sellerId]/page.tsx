@@ -650,7 +650,7 @@ export default function Id({ params }: Props) {
                     }
                   )}
 
-                  <div className="mb-5">
+                  <div className="mb-5 mt-5">
                     <label
                       htmlFor="textarea-input"
                       className="form-big-label mb-3"
@@ -707,19 +707,21 @@ export default function Id({ params }: Props) {
                                   value={item.height || 'N/A'}
                                   required
                                 />
-                                <div className="custom-select-dropdown w-50">
+                                  <div className="custom-select-dropdown w-100">
                                   <select
                                     className="form-control"
-                                    name="unit"
-                                    value={item.unit || 'N/A'}
+                                    name="weight_unit"
+                                    value={item.measurementUnit}
                                     required
                                     disabled
                                   >
-                                    <option value={item.unit}>
-                                      {item.unit?.toUpperCase() || 'N/A'}
+                                    <option value={item.measurementUnit}>
+                                      {item.measurementUnit?.toUpperCase() ||
+                                        'N/A'}
                                     </option>
                                   </select>
                                 </div>
+                               
                               </div>
                             </div>
                             <div className="col-12 col-sm-3 p-0 m-0 mt-2 mt-sm-0">
@@ -741,17 +743,16 @@ export default function Id({ params }: Props) {
                                   value={item.weight || 'N/A'}
                                   required
                                 />
-                                <div className="custom-select-dropdown w-50">
+                               <div className="custom-select-dropdown w-100">
                                   <select
                                     className="form-control"
-                                    name="weight_unit"
-                                    value={item.measurementUnit}
+                                    name="unit"
+                                    value={item.unit || 'N/A'}
                                     required
                                     disabled
                                   >
-                                    <option value={item.measurementUnit}>
-                                      {item.measurementUnit?.toUpperCase() ||
-                                        'N/A'}
+                                    <option value={item.unit}>
+                                      {item.unit?.toUpperCase() || 'N/A'}
                                     </option>
                                   </select>
                                 </div>
