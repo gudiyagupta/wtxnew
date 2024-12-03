@@ -23,7 +23,7 @@ const InvitedRFQ = (props: any) => {
   apiData?.forEach((item: any, index: number) => {
     const newItem = {
       title: 'RFQ ID:',
-      image: `${item.productImage ?? ''}`,
+      image: `${item?.attachments?.[0]?.url ?? ''}`,
       title_value: `${item.id}`,
       subtitle1: `${item.productName}`,
       subtitle2: 'RFQ Posted By: ',

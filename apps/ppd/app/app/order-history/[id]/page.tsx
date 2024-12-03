@@ -334,25 +334,25 @@ const page = (props: any) => {
                   >
                     Change Status
                   </button>
-                 )} 
+                )}
 
                 {(apiData?.orderStatus === 'IN_TRANSIT' ||
                   apiData?.orderStatus === 'PROCESSING' ||
                   apiData?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
                   apiData?.orderStatus === 'DELIVERED' ||
                   apiData?.orderStatus === 'IN_TRANSIT_PPD') &&
-                  apiData?.subDeliveryOrders===null &&  (
-                  <button
-                    className="btn-filled width-140px ms-1"
-                    onClick={() => {
-                      window.location.href = `/app/track-order?id=${apiData?.id}`;
-                      // GTI
-                      // routerr.push(`/app/track-order?id=${apiData?.id}`);
-                    }}
-                  >
-                    Track Order
-                  </button>
-                )}
+                  apiData?.subDeliveryOrders === null && (
+                    <button
+                      className="btn-filled width-140px ms-1"
+                      onClick={() => {
+                        window.location.href = `/app/track-order?id=${apiData?.id}`;
+                        // GTI
+                        // routerr.push(`/app/track-order?id=${apiData?.id}`);
+                      }}
+                    >
+                      Track Order
+                    </button>
+                  )}
               </div>
 
               {/* {apiData?.orderStatus === 'IN_TRANSIT' && (
@@ -453,118 +453,135 @@ const page = (props: any) => {
             </tbody>
           </table>
         </div>
-        {
-          apiData?.subDeliveryOrders?.length > 0 &&
-        
-        <div className="table-responsive mt-4">
-          <h5>Delivery Orders</h5>
-          <table className="table table-striped table-hover table-bordered">
-            <thead>
-              <tr>
-                <th scope="col">Id</th>
-                <th scope="col">Order Status</th>
-                <th scope="col">Delivery Address</th>
-                <th scope="col"> Qr Code </th>
-                <th scope="col">Track Order</th>
-                <th scope="col">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {apiData?.subDeliveryOrders?.length > 0 ? (
-                <>
-                  {apiData?.subDeliveryOrders?.map((item: any, index: any) => {
-                    return (
-                      <>
-                        <tr key={index} className="tables-font-size">
-                          <td className="cursor-pointer"  onClick={() =>
-                                          (window.location.href = `/app/order-history/${item?.id}`)
-                                        }>
-                            {item?.id || 'N/A'}
-                          </td>
-                          <td>{item?.orderStatus || 'N/A'}</td> {/* Status */}
-                          <td>
-                            {' '}
-                            {` ${
-                              item?.deliveryAddress?.[0]?.addressLine1 ?? ''
-                            } ${
-                              item?.deliveryAddress?.[0]?.addressLine2 ?? ''
-                            }, ${item?.deliveryAddress?.[0]?.city ?? ''}, ${
-                              item?.deliveryAddress?.[0]?.state ?? ''
-                            }, ${item?.deliveryAddress?.[0]?.zipCode ?? ''}, ${
-                              item?.deliveryAddress?.[0]?.country ?? ''
-                            }`}
-                          </td>
-                          <td>
-                            {item?.orderStatus === 'READY_FOR_PICKUP_PPD' ? (
-                              <button
-                                className="btn-filled width-140px ms-1 "
-                                disabled={isloading}
-                                onClick={() => generateQrCodeHandler(item?.id)}
-                              >
-                                {!isloading ? (
-                                  'Show QR for pickup'
-                                ) : (
-                                  <>
-                                    <span
-                                      className="spinner-border spinner-border-sm loader-btn"
-                                      role="status"
-                                      aria-hidden="true"
-                                    ></span>
-                                    <span className="sr-only"> Loading...</span>
-                                  </>
-                                )}
-                              </button>
-                            ) : (
-                              'Action Needed'
-                            )}
-                          </td>
-                          <td>
-                            {item?.orderStatus === 'IN_TRANSIT' ||
-                            item?.orderStatus === 'PROCESSING' ||
-                            item?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
-                            item?.orderStatus === 'DELIVERED' ||
-                            item?.orderStatus === 'IN_TRANSIT_PPD' ? (
-                              <button
-                                className="btn-filled width-160px ms-1 p-2"
-                                onClick={() => {
-                                  window.location.href = `/app/track-order?id=${item?.id}`;
-                                }}
-                              >
-                                Track Order
-                              </button>
-                            ) : (
-                              'Action Needed'
-                            )}
-                          </td>
-                          <td>
-                                      <div
-                                        onClick={() =>
-                                          (window.location.href = `/app/order-history/${item?.id}`)
-                                        }
-                                      >
-                                        <img
-                                          src={viewIcon?.src}
-                                          className="cursor-pointer"
-                                          alt="view_order"
-                                          height={24}
-                                          width={24}
-                                        />
-                                      </div>
-                                    </td>
-                        </tr>
-                      </>
-                    );
-                  })}
-                </>
-              ) : (
+        {apiData?.subDeliveryOrders?.length > 0 && (
+          <div className="table-responsive mt-4">
+            <h5>Delivery Orders</h5>
+            <table className="table table-striped table-hover table-bordered">
+              <thead>
                 <tr>
-                  <td colSpan={11}>No order found</td>
+                  <th scope="col">Id</th>
+                  <th scope="col">Order Status</th>
+                  <th scope="col">Delivery Address</th>
+                  <th scope="col"> Qr Code </th>
+                  <th scope="col">Track Order</th>
+                  <th scope="col">Action</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-}
+              </thead>
+              <tbody>
+                {apiData?.subDeliveryOrders?.length > 0 ? (
+                  <>
+                    {apiData?.subDeliveryOrders?.map(
+                      (item: any, index: any) => {
+                        return (
+                          <>
+                            <tr key={index} className="tables-font-size">
+                              <td
+                                className="cursor-pointer"
+                                onClick={() =>
+                                  (window.location.href = `/app/order-history/${item?.id}`)
+                                }
+                              >
+                                {item?.id || 'N/A'}
+                              </td>
+                              <td>{item?.orderStatus || 'N/A'}</td>{' '}
+                              {/* Status */}
+                              <td>
+                                {' '}
+                                {` ${
+                                  item?.deliveryAddress?.[0]?.addressLine1 ?? ''
+                                } ${
+                                  item?.deliveryAddress?.[0]?.addressLine2 ?? ''
+                                }, ${item?.deliveryAddress?.[0]?.city ?? ''}, ${
+                                  item?.deliveryAddress?.[0]?.state ?? ''
+                                }, ${
+                                  item?.deliveryAddress?.[0]?.zipCode ?? ''
+                                }, ${
+                                  item?.deliveryAddress?.[0]?.country ?? ''
+                                }`}
+                              </td>
+                              <td>
+                                {item?.orderStatus ===
+                                'READY_FOR_PICKUP_PPD' ? (
+                                  <button
+                                    className="btn-filled width-140px ms-1 "
+                                    disabled={isloading}
+                                    onClick={() =>
+                                      generateQrCodeHandler(item?.id)
+                                    }
+                                  >
+                                    {!isloading ? (
+                                      'Show QR for pickup'
+                                    ) : (
+                                      <>
+                                        <span
+                                          className="spinner-border spinner-border-sm loader-btn"
+                                          role="status"
+                                          aria-hidden="true"
+                                        ></span>
+                                        <span className="sr-only">
+                                          {' '}
+                                          Loading...
+                                        </span>
+                                      </>
+                                    )}
+                                  </button>
+                                ) : item?.orderStatus === 'DELIVERED' ||
+                                  item?.orderStatus === 'IN_TRANSIT' ||
+                                  item?.orderStatus === 'PROCESSING' ||
+                                  item?.orderStatus === 'IN_TRANSIT_PPD' ? (
+                                  'Not required'
+                                ) : (
+                                  'Action Needed'
+                                )}
+                              </td>
+                              <td>
+                                {item?.orderStatus === 'IN_TRANSIT' ||
+                                item?.orderStatus === 'PROCESSING' ||
+                                item?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
+                                item?.orderStatus === 'DELIVERED' ||
+                                item?.orderStatus === 'IN_TRANSIT_PPD' ? (
+                                  <button
+                                    className="btn-filled width-160px ms-1 p-2"
+                                    onClick={() => {
+                                      window.location.href = `/app/track-order?id=${item?.id}`;
+                                    }}
+                                  >
+                                    Track Order
+                                  </button>
+                                ) : (
+                                  'Action Needed'
+                                )}
+                              </td>
+                              <td>
+                                <div
+                                  onClick={() =>
+                                    (window.location.href = `/app/order-history/${item?.id}`)
+                                  }
+                                >
+                                  <img
+                                    src={viewIcon?.src}
+                                    className="cursor-pointer"
+                                    alt="view_order"
+                                    height={24}
+                                    width={24}
+                                  />
+                                </div>
+                              </td>
+                            </tr>
+                          </>
+                        );
+                      }
+                    )}
+                  </>
+                ) : (
+                  <tr>
+                    <td colSpan={11}>No order found</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
 
         {/* <div className="  mb-3 mt-3">
           <div className="row">
@@ -601,40 +618,38 @@ const page = (props: any) => {
             </div>
           </div>
         </div>
-    
+
         {apiData?.shipmentDetails !== null && (
-            <>
-              {apiData?.shipmentDetails?.labelDownload?.pdf && (
-                <>
-                  <div className="  mb-3">
-                    <div className="row">
-                      <div className="d-flex align-items-center ">
-                        <h5 className="mb-0">
-                          Logistics Label:{' '}
-                          <span>
-                            <Link
-                              href={
-                                apiData?.shipmentDetails?.labelDownload?.pdf
-                                  ? apiData?.shipmentDetails?.labelDownload?.pdf
-                                  : ''
-                              }
-                              className="fs-6 order-history-link"
-                              target="_black"
-                            >
-                              Click here to view
-                            </Link>
-                          </span>
-                        </h5>
-                      </div>
+          <>
+            {apiData?.shipmentDetails?.labelDownload?.pdf && (
+              <>
+                <div className="  mb-3">
+                  <div className="row">
+                    <div className="d-flex align-items-center ">
+                      <h5 className="mb-0">
+                        Logistics Label:{' '}
+                        <span>
+                          <Link
+                            href={
+                              apiData?.shipmentDetails?.labelDownload?.pdf
+                                ? apiData?.shipmentDetails?.labelDownload?.pdf
+                                : ''
+                            }
+                            className="fs-6 order-history-link"
+                            target="_black"
+                          >
+                            Click here to view
+                          </Link>
+                        </span>
+                      </h5>
                     </div>
                   </div>
-                </>
-              ) 
-               
-              }
-            </>
-          )}
-{/* 
+                </div>
+              </>
+            )}
+          </>
+        )}
+        {/* 
         {apiData?.shipmentDetails?.trackingNumber && (
           <div className="  mb-3">
             <div className="row">
