@@ -1,9 +1,9 @@
-import * as yup from "yup";
+import * as yup from 'yup';
 
 import {
   NAME_REQUIRED,
   BUSINESS_TYPE_REQUIRED,
-} from "../constants/error_constants";
+} from '../constants/error_constants';
 
 const registerValidationSchema = yup.object({
   name: yup
@@ -27,4 +27,3 @@ const registerValidationSchema = yup.object({
 
 
 export default registerValidationSchema;
-
