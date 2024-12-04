@@ -1005,11 +1005,7 @@ export const GET_ORDERS = gql`
           name
         }
         id
-        seller {
-          businessName
-          email
-          phone
-        }
+      
         sellerPo {
           rfqId
           quoteId
@@ -1039,10 +1035,37 @@ export const GET_ORDERS = gql`
       productName
       transXOrderType
         ppd {
-          businessName
-          email
-          phone
+        businessName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
         }
+      }
+      seller {
+        businessName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+      }
         poType
       }
     }
@@ -2065,6 +2088,26 @@ export const GET_RFQ_TRANSX_DETAIL = gql`
         integrityTracker
         ppdPoId
         exceptedAmount
+         deliveryAddress {
+        addressLine1
+        country
+        zipCode
+        addressLine2
+        state
+        city
+        phone
+      }
+       pickupAddress {
+        addressLine1
+        country
+        zipCode
+        addressLine2
+        state
+        city
+        phone
+      }
+      isBST
+      bstPOId
         deliveryData {
           deliveryAddress {
             addressLine1
