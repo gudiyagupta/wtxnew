@@ -19,6 +19,9 @@ import { GET_ORDERS, GET_RFQ_TRANSX_DETAIL } from 'apps/buyer/graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
 import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
 import { COUNTRIES_STATES_API } from 'apps/buyer/utils/constant';
+import ViewRaiseRFQ from '../raise-rfq-shipment/[id]';
+import SellerShipmentDetail from 'apps/buyer/components/sellerShip/SellerShipDetail';
+import { se } from 'suneditor/src/lang';
 
 const DynamicBundledEditor = dynamic(
   () => import('../../../../components/text-editor/variant'),
@@ -56,11 +59,17 @@ const RaiseRFQ = () => {
   const [isLoading, setIsLoading] = useState<any>(false);
   const [files, setFiles] = useState<any>([]);
   const [UserId, SetUserId] = useState('');
+  const [poSelectionType, setPoSelectionType] = useState('Seller');
   const [openTracker, setOpenTracker] = useState(false);
+  const [SellerStatus, setSellerStatus] = useState('');
   const [orderFIlter, SetOrderFilter] = useState<any>({
     asc: false,
     orderStatus: 'OPEN',
     poType: 'Ppd',
+  });
+  const [SellerOrderFIlter, SetSellerOrderFilter] = useState<any>({
+    asc: false,
+    searchForSellerOrders: true,
   });
   const [edit, setEdit] = useState<boolean>(false);
   const inputRef = useRef<any>(null);
@@ -86,16 +95,16 @@ const RaiseRFQ = () => {
   useEffect(() => {
     const userid = window.localStorage.getItem('userId') || '';
     SetOrderFilter({ ...orderFIlter, buyerId: userid });
+    SetSellerOrderFilter({ ...SellerOrderFIlter, buyerId: userid });
     SetUserId(userid);
   }, []);
   const { data: OrderList } = useQuery(GET_ORDERS, {
     variables: {
-      input: orderFIlter,
+      input: poSelectionType === 'Seller' ? SellerOrderFIlter : orderFIlter,
     },
     skip: !UserId,
   });
   const OrderListData = OrderList?.searchOrders?.items;
-  console.log("OrderListData",OrderListData)
   const [deliveryData, setDeliveryData] = useState<DeliveryData[]>([
     {
       deliveryAddress: {
@@ -120,13 +129,27 @@ const RaiseRFQ = () => {
 
   const [initialValues, setInitialValues] = useState({
     exceptedAmount: '',
-    ppdPoId: '',
+    PoId: '',
     attachments: files,
     estimateTime: '',
     expiryDate: '',
     productName: '',
     integrity_tracker: 'Yes',
     transportedBy: '',
+    addressLine1: '',
+    addressLine2: '',
+    country: '',
+    state: '',
+    zipCode: '',
+    city: '',
+    deliveryAddress: {
+      addressLine1: '',
+      addressLine2: '',
+      country: '',
+      state: '',
+      zipCode: '',
+      city: '',
+    },
   });
   useEffect(() => {
     // Fetch countries and their states from an API
@@ -326,9 +349,25 @@ const RaiseRFQ = () => {
         attachments: TransX_rfq_detail?.attachments || [],
         exceptedAmount: TransX_rfq_detail?.exceptedAmount || '',
         transportedBy: TransX_rfq_detail?.transportedBy || '',
-        ppdPoId: TransX_rfq_detail?.ppdPoId || '',
+        PoId: TransX_rfq_detail?.ppdPoId || '',
         integrity_tracker: TransX_rfq_detail?.integrityTracker ? 'Yes' : 'No',
+        addressLine1: TransX_rfq_detail?.pickupAddress?.addressLine1,
+        addressLine2: TransX_rfq_detail?.pickupAddress?.addressLine2,
+        country: TransX_rfq_detail?.pickupAddress?.country,
+        state: TransX_rfq_detail?.pickupAddress?.state,
+        zipCode: TransX_rfq_detail?.pickupAddress?.zipCode,
+        city:TransX_rfq_detail?.pickupAddress?.city,
+        deliveryAddress: {
+          addressLine1: TransX_rfq_detail?.deliveryAddress?.addressLine1,
+          addressLine2: TransX_rfq_detail?.deliveryAddress?.addressLine2,
+          country: TransX_rfq_detail?.deliveryAddress?.country,
+          state: TransX_rfq_detail?.deliveryAddress?.state,
+          zipCode: TransX_rfq_detail?.deliveryAddress?.zipCode,
+          city:TransX_rfq_detail?.deliveryAddress?.city,
+        },
+
       }));
+      setPoSelectionType(TransX_rfq_detail?.isBST ? 'Seller' : 'Ppd');
       const formattedData = TransX_rfq_detail?.deliveryData?.map(
         (item: any, index: number) => ({
           id: index + 1,
@@ -376,7 +415,7 @@ const RaiseRFQ = () => {
       .string()
       .trim()
       .required('Product Name is a required field'),
-    ppdPoId: yup.string().trim().required('PPd Id is a required field'),
+    PoId: yup.string().trim().required('Po Id is a required field'),
     transportedBy: yup
       .string()
       .trim()
@@ -391,7 +430,6 @@ const RaiseRFQ = () => {
       .required('Expected Time  is a required field'),
     expiryDate: yup.string().trim().required('Expiry Date is a required field'),
   });
-
   // Create Raise Rfq PPD api call
   const handleSubmit = async (values: any) => {
     setLoading(true);
@@ -400,11 +438,25 @@ const RaiseRFQ = () => {
       estimateTime,
       exceptedAmount,
       transportedBy,
-      ppdPoId,
+      PoId,
       productName,
+      addressLine1,
+      addressLine2,
+      country,
+      state,
+      zipCode,
+      city,
+      deliveryAddress,
     } = values;
-
-    const body = {
+    const pickUpDta = {
+      addressLine1: addressLine1,
+      addressLine2: addressLine2,
+      city: city,
+      state: state,
+      country: country,
+      zipCode: zipCode,
+    };
+    const Ppdbody = {
       additionalNotes: Notes,
       attachments: files,
       estimateTime: estimateTime,
@@ -412,14 +464,27 @@ const RaiseRFQ = () => {
       expiryDate: expiryDate,
       productName: productName,
       transportedBy: transportedBy,
-      ppdPoId: ppdPoId,
+      ppdPoId: PoId,
       deliveryData: deliveryData,
-      integrityTracker:  false,
+      integrityTracker: false,
+    };
+    const Sellerbody = {
+      additionalNotes: Notes,
+      attachments: files,
+      estimateTime: estimateTime,
+      exceptedAmount: exceptedAmount,
+      expiryDate: expiryDate,
+      productName: productName,
+      transportedBy: transportedBy,
+      ppdPoId: PoId,
+      deliveryAddress: deliveryAddress,
+      pickupAddress: pickUpDta,
+      integrityTracker: false,
     };
     try {
       const { data } = await createTransxRFQ({
         variables: {
-          input: body,
+          input: poSelectionType === 'Seller' ? Sellerbody : Ppdbody,
         },
       });
       if (data?.createTransxRFQ?.success) {
@@ -449,7 +514,6 @@ const RaiseRFQ = () => {
         toast.error('File type not supported');
         return;
       }
-      console.log('e.target.files', e.target.files[0]);
       const toastId = toast.loading('Uploading...');
       try {
         setIsLoading(true);
@@ -483,8 +547,6 @@ const RaiseRFQ = () => {
       }
     }
   };
-  console.log('state', selectedStates);
-  console.log('selectedCities', selectedCities);
   return (
     <Spinner show={detailsLoader}>
       <div className="table-tabs rounded rf-det-container position-relative mt-2">
@@ -506,7 +568,6 @@ const RaiseRFQ = () => {
           enableReinitialize
           validationSchema={rfqValidation}
           onSubmit={(values) => {
-            console.log('values', values);
             handleSubmit(values);
             // routerr.push('/app/rfq');
           }}
@@ -517,6 +578,7 @@ const RaiseRFQ = () => {
             errors,
             touched,
             handleChange,
+            handleBlur,
             handleSubmit,
             setFieldValue,
           }: /* and other goodies */
@@ -526,29 +588,115 @@ const RaiseRFQ = () => {
                 <div className="container m-0 p-0">
                   <div className="row">
                     <div className="col-12 col-lg-8 col-xl-6">
-                   
                       <div className="row">
+                        <label className="form-label-custom" htmlFor="name">
+                          <span className="form-label-custom">
+                            Raise Transx Request for Direct Transx Delivery
+                            (Without processing)
+                          </span>
+                        </label>
+                        <div className="mb-3">
+                          <div className="form-check form-check-inline mt-2">
+                            <input
+                              className="form-check-input"
+                              type="radio"
+                              value={poSelectionType}
+                              checked={poSelectionType === 'Seller'}
+                              id="inlineRadio1"
+                              onChange={(e) => {
+                                setPoSelectionType('Seller');
+                                setInitialValues((prev: any) => ({
+                                  ...prev,
+                                  PoId: '',
+                                  productName: '', // Update productName if order is found
+                                }));
+                                setSellerStatus('');
+                              }}
+                            />
+                            <label
+                              className="form-check-label-1"
+                              htmlFor="inlineRadio1"
+                            >
+                              Yes
+                            </label>
+                          </div>
+                          <div className="form-check form-check-inline mt-2">
+                            <input
+                              className="form-check-input"
+                              type="radio"
+                              value={poSelectionType}
+                              checked={poSelectionType === 'Ppd'}
+                              id="inlineRadio1"
+                              onChange={(e) => {
+                                setPoSelectionType('Ppd');
+                                setInitialValues((prev: any) => ({
+                                  ...prev,
+                                  PoId: '',
+                                  productName: '', // Update productName if order is found
+                                }));
+                                setSellerStatus('');
+                              }}
+                            />
+                            <label
+                              className="form-check-label-1"
+                              htmlFor="inlineRadio1"
+                            >
+                              No
+                            </label>
+                          </div>
+                        </div>
                         <div className="col-12">
                           <label className="form-label-custom" htmlFor="name">
                             <span className="form-label-custom">Select Po</span>
                             <span className="form-label-required">*</span>
                           </label>
-
+                          {poSelectionType === 'Ppd' ? <></> : <></>}
                           <select
                             className="form-control"
-                            name="ppdPoId"
-                            value={values.ppdPoId}
-            
-                            onChange={(e:any) => {
+                            name="PoId"
+                            value={values.PoId}
+                            onChange={(e: any) => {
                               const selectedId = e.target.value;
 
-                              const selectedOrder = OrderListData?.find((order: any) => order?.id === selectedId);
-                          
+                              const selectedOrder = OrderListData?.find(
+                                (order: any) => order?.id === selectedId
+                              );
+
                               setInitialValues((prev: any) => ({
                                 ...prev,
-                                ppdPoId: selectedId,
-                                productName: selectedOrder ? selectedOrder?.item?.name : ""  // Update productName if order is found
+                                PoId: selectedId,
+                                productName:
+                                  selectedOrder?.orderStatus !== 'DELIVERED'
+                                    ? selectedOrder?.item?.name
+                                    : selectedOrder?.productName,
+                                addressLine1:
+                                  selectedOrder?.orderStatus !== 'DELIVERED'
+                                    ? selectedOrder?.seller?.address
+                                        ?.addressLine1
+                                    : '',
+                                addressLine2:
+                                  selectedOrder?.orderStatus !== 'DELIVERED'
+                                    ? selectedOrder?.seller?.address
+                                        ?.addressLine2
+                                    : '',
+                                country:
+                                  selectedOrder?.orderStatus !== 'DELIVERED'
+                                    ? selectedOrder?.seller?.address?.country
+                                    : '',
+                                city:
+                                  selectedOrder?.orderStatus !== 'DELIVERED'
+                                    ? selectedOrder?.seller?.address?.city
+                                    : '',
+                                state:
+                                  selectedOrder?.orderStatus !== 'DELIVERED'
+                                    ? selectedOrder?.seller?.address?.state
+                                    : '',
+                                zipCode:
+                                  selectedOrder?.orderStatus !== 'DELIVERED'
+                                    ? selectedOrder?.seller?.address?.zipCode
+                                    : '',
                               }));
+                              setSellerStatus(selectedOrder?.orderStatus);
                             }}
                             disabled={edit}
                           >
@@ -559,41 +707,33 @@ const RaiseRFQ = () => {
                               </option>
                             ))}
                           </select>
-                          {errors.ppdPoId &&
-                            touched.ppdPoId &&
-                            errors.ppdPoId && (
-                              <p className="text-danger">{errors?.ppdPoId}</p>
-                            )}
+                          {errors.PoId && touched.PoId && errors.PoId && (
+                            <p className="text-danger">{errors?.PoId}</p>
+                          )}
                         </div>
                         <div className="col-6 mt-2">
-                        <label className="form-label-custom" htmlFor="name">
-                          <span className="form-label-custom">
-                            Product Name
-                          </span>
-                          <span className="form-label-required">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          id="productName"
-                          className="form-control"
-                          name="productName"
-                          // onChange={(e) => {
-                          //   setFieldValue("productName",e.target.value)
-                          //   setInitialValues((prev: any) => ({
-                          //     ...prev,
-                          //     productName: e.target.value,
-                          //   }));
-                          // }}
-                            
-                          value={values.productName}
-                          disabled
-                        />
-                        {errors.productName &&
-                          touched.productName &&
-                          errors.productName && (
-                            <p className="text-danger">{errors?.productName}</p>
-                          )}
-                      </div>
+                          <label className="form-label-custom" htmlFor="name">
+                            <span className="form-label-custom">
+                              Product Name
+                            </span>
+                            <span className="form-label-required">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            id="productName"
+                            className="form-control"
+                            name="productName"
+                            value={values.productName}
+                            disabled
+                          />
+                          {errors.productName &&
+                            touched.productName &&
+                            errors.productName && (
+                              <p className="text-danger">
+                                {errors?.productName}
+                              </p>
+                            )}
+                        </div>
 
                         <div className="col-6 mt-2">
                           <label className="form-label-custom" htmlFor="name">
@@ -629,6 +769,23 @@ const RaiseRFQ = () => {
                               </p>
                             )}
                         </div>
+                        {poSelectionType === 'Seller' && SellerStatus && (
+                          <div className="col-6 mt-2">
+                            <label className="form-label-custom" htmlFor="name">
+                              <span className="form-label-custom">
+                                Order Status
+                              </span>
+                            </label>
+                            <input
+                              type="text"
+                              id="productName"
+                              className="form-control"
+                              name="productName"
+                              value={SellerStatus}
+                              disabled
+                            />
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -824,337 +981,363 @@ const RaiseRFQ = () => {
                     </div>
                   </div>
                 </div>
-                <div className="row">
-                  <div className="col-12 col-md-12 col-lg-12 mt-3">
-                    <div className="row mb-2">
-                      <div className="">
-                        <h5 className="mt-5">Delivery Data</h5>
-                        <div>
-                          {deliveryData?.map((data, index) => (
-                            <div key={index}>
-                              {/* Delivery Address Inputs */}
-                              <div className="mb-3 ">
-                                <input
-                                  type="text"
-                                  className="form-control custom-input-1"
-                                  // style={{ width: '300px' }}
-                                  disabled={edit}
-                                  id={`addressLine1-${index}`} // Unique ID for each input field
-                                  placeholder="Address Line 1"
-                                  value={
-                                    data.deliveryAddress.addressLine1 || ''
-                                  }
-                                  onChange={(e) =>
-                                    handleAddressChange(
-                                      index,
-                                      'addressLine1',
-                                      e.target.value
-                                    )
-                                  }
-                                  onFocus={() => initializeAutocomplete(index)} // Initialize autocomplete on focus
-                                />
-                              </div>
-                              <div className="mb-3 custom-select-dropdown">
-                                <input
-                                  type="text"
-                                  className="form-control custom-input-1"
-                                  disabled={edit}
-                                  placeholder="Address Line 2"
-                                  value={
-                                    data.deliveryAddress.addressLine2 || ''
-                                  }
-                                  onChange={(e) =>
-                                    handleAddressChange(
-                                      index,
-                                      'addressLine2',
-                                      e.target.value
-                                    )
-                                  }
-                                />
-                              </div>
-                              <div className="mb-3 custom-select-dropdown">
-                                <select
-                                  className="form-control custom-input-1"
-                                  disabled={edit}
-                                  value={data.deliveryAddress.country || ''}
-                                  onChange={(e) =>
-                                    handleCountryChange(index, e.target.value)
-                                  }
-                                >
-                                  <option value="">Select Country</option>
-                                  {countries?.map((country, idx) => (
-                                    <option key={idx} value={country.name}>
-                                      {country.name}
-                                    </option>
-                                  ))}
-                                </select>
-                              </div>
-
-                              {/* State Dropdown */}
-                              <div className="mb-3 custom-select-dropdown">
-                                <select
-                                  className="form-control custom-input-1"
-                                  disabled={edit}
-                                  value={data.deliveryAddress.state || ''}
-                                  onChange={(e) =>
-                                    handleStateChange(index, e.target.value)
-                                  }
-                                >
-                                  <option value="">Select State</option>
-                                  {selectedStates?.map((state: any, idx) => (
-                                    <option key={idx} value={state?.name}>
-                                      {state?.name}
-                                    </option>
-                                  ))}
-                                </select>
-                              </div>
-
-                              {/* City Dropdown */}
-                              <div className="mb-3">
-                                <select
-                                  className="form-control custom-input-1"
-                                  disabled={edit}
-                                  value={data.deliveryAddress.city || ''}
-                                  onChange={(e) =>
-                                    handleAddressChange(
-                                      index,
-                                      'city',
-                                      e.target.value
-                                    )
-                                  }
-                                >
-                                  <option value="">Select City</option>
-                                  {selectedCities?.map((city: any, idx) => (
-                                    <option key={idx} value={city}>
-                                      {city}
-                                    </option>
-                                  ))}
-                                </select>
-                              </div>
-
-                              {/* Zip Code Input */}
-                              <div className="mb-3">
-                                <input
-                                  type="text"
-                                  className="form-control custom-input-1"
-                                  disabled={edit}
-                                  placeholder="Zip Code"
-                                  value={data.deliveryAddress.zipCode || ''}
-                                  onChange={(e) =>
-                                    handleAddressChange(
-                                      index,
-                                      'zipCode',
-                                      e.target.value
-                                    )
-                                  }
-                                />
-                              </div>
-                              {/* Package Dimensions Inputs */}
-
-                              <div className="row align-items-center mb-3 dimensions_section position-relative">
-                                <div className="col-md-6">
-                                  <label htmlFor="dimension" className="py-2">
-                                    Dimension (L x W x H Per Box)
-                                  </label>
-                                  <div className="d-flex ">
-                                    <div className="d-flex align-items-center input-group me-1">
-                                      <label htmlFor="length" className="me-2">
-                                        Length
-                                      </label>
-                                      <input
-                                        type="number"
-                                        id="length"
-                                        className="form-control "
-                                        placeholder="Length"
-                                        min={1}
-                                        step={1}
-                                        disabled={edit}
-                                        value={
-                                          data.PackageDimesions.length || ''
-                                        }
-                                        onChange={(e) =>
-                                          handleDimensionChange(
-                                            index,
-                                            'length',
-                                            parseFloat(e.target.value)
-                                          )
-                                        }
-                                      />
-                                    </div>
-                                    <div className="d-flex align-items-center input-group me-1">
-                                      <label htmlFor="width" className="me-2">
-                                        Width
-                                      </label>
-                                      <input
-                                        type="number"
-                                        id="width"
-                                        className="form-control"
-                                        placeholder="Width"
-                                        min={1}
-                                        step={1}
-                                        disabled={edit}
-                                        value={
-                                          data.PackageDimesions.width || ''
-                                        }
-                                        onChange={(e) =>
-                                          handleDimensionChange(
-                                            index,
-                                            'width',
-                                            parseFloat(e.target.value)
-                                          )
-                                        }
-                                      />
-                                    </div>
-                                    <div className="d-flex align-items-center input-group me-1">
-                                      <label htmlFor="height" className="me-2">
-                                        Height
-                                      </label>
-                                      <input
-                                        type="number"
-                                        id="height"
-                                        className="form-control"
-                                        placeholder="Height"
-                                        min={1}
-                                        step={1}
-                                        disabled={edit}
-                                        value={
-                                          data.PackageDimesions.height || ''
-                                        }
-                                        onChange={(e) =>
-                                          handleDimensionChange(
-                                            index,
-                                            'height',
-                                            parseFloat(e.target.value)
-                                          )
-                                        }
-                                      />
-                                    </div>
-                                    <select
-                                      className="input-group-text dropdown_small_screen"
-                                      id="measurementUnit"
-                                      value={
-                                        data.PackageDimesions.measurementUnit ||
-                                        ''
-                                      }
-                                      onChange={(e) =>
-                                        handleDimensionChange(
-                                          index,
-                                          'measurementUnit',
-                                          e.target.value
-                                        )
-                                      }
-                                      disabled={edit}
-                                    >
-                                      <option value="">Select</option>
-                                      <option value="centimeter">CM</option>
-                                      <option value="inch">INCH</option>
-                                    </select>
-                                  </div>
+                {poSelectionType === 'Seller' && (
+                  <SellerShipmentDetail
+                    values={values}
+                    errors={errors}
+                    touched={touched}
+                    handleChange={handleChange}
+                    setFieldValue={setFieldValue}
+                    handleBlur={handleBlur}
+                    setInitialValues={setInitialValues}
+                    SellerStatus={SellerStatus}
+                    initialValue={initialValues}
+                    ID={Id}
+                  />
+                )}
+                {poSelectionType === 'Ppd' && (
+                  <div className="row">
+                    <div className="col-12 col-md-12 col-lg-12 mt-3">
+                      <div className="row mb-2">
+                        <div className="">
+                          <h5 className="mt-5">Delivery Data</h5>
+                          <div>
+                            {deliveryData?.map((data, index) => (
+                              <div key={index}>
+                                {/* Delivery Address Inputs */}
+                                <div className="mb-3 ">
+                                  <input
+                                    type="text"
+                                    className="form-control custom-input-1"
+                                    // style={{ width: '300px' }}
+                                    disabled={edit}
+                                    id={`addressLine1-${index}`} // Unique ID for each input field
+                                    placeholder="Address Line 1"
+                                    value={
+                                      data.deliveryAddress.addressLine1 || ''
+                                    }
+                                    onChange={(e) =>
+                                      handleAddressChange(
+                                        index,
+                                        'addressLine1',
+                                        e.target.value
+                                      )
+                                    }
+                                    onFocus={() =>
+                                      initializeAutocomplete(index)
+                                    } // Initialize autocomplete on focus
+                                  />
                                 </div>
-                                <div className="col-md-5 d-flex justify-items-evenly">
-                                  <div className="col-lg-6 mb-md-0 mb-2 d-flex flex-column justify-content-between  text-start me-2">
-                                    <label
-                                      htmlFor="weight-div"
-                                      className="py-2"
-                                    >
-                                      Weight (Per Box)
+                                <div className="mb-3 custom-select-dropdown">
+                                  <input
+                                    type="text"
+                                    className="form-control custom-input-1"
+                                    disabled={edit}
+                                    placeholder="Address Line 2"
+                                    value={
+                                      data.deliveryAddress.addressLine2 || ''
+                                    }
+                                    onChange={(e) =>
+                                      handleAddressChange(
+                                        index,
+                                        'addressLine2',
+                                        e.target.value
+                                      )
+                                    }
+                                  />
+                                </div>
+                                <div className="mb-3 custom-select-dropdown">
+                                  <select
+                                    className="form-control custom-input-1"
+                                    disabled={edit}
+                                    value={data.deliveryAddress.country || ''}
+                                    onChange={(e) =>
+                                      handleCountryChange(index, e.target.value)
+                                    }
+                                  >
+                                    <option value="">Select Country</option>
+                                    {countries?.map((country, idx) => (
+                                      <option key={idx} value={country.name}>
+                                        {country.name}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
+
+                                {/* State Dropdown */}
+                                <div className="mb-3 custom-select-dropdown">
+                                  <select
+                                    className="form-control custom-input-1"
+                                    disabled={edit}
+                                    value={data.deliveryAddress.state || ''}
+                                    onChange={(e) =>
+                                      handleStateChange(index, e.target.value)
+                                    }
+                                  >
+                                    <option value="">Select State</option>
+                                    {selectedStates?.map((state: any, idx) => (
+                                      <option key={idx} value={state?.name}>
+                                        {state?.name}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
+
+                                {/* City Dropdown */}
+                                <div className="mb-3">
+                                  <select
+                                    className="form-control custom-input-1"
+                                    disabled={edit}
+                                    value={data.deliveryAddress.city || ''}
+                                    onChange={(e) =>
+                                      handleAddressChange(
+                                        index,
+                                        'city',
+                                        e.target.value
+                                      )
+                                    }
+                                  >
+                                    <option value="">Select City</option>
+                                    {selectedCities?.map((city: any, idx) => (
+                                      <option key={idx} value={city}>
+                                        {city}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
+
+                                {/* Zip Code Input */}
+                                <div className="mb-3">
+                                  <input
+                                    type="text"
+                                    className="form-control custom-input-1"
+                                    disabled={edit}
+                                    placeholder="Zip Code"
+                                    value={data.deliveryAddress.zipCode || ''}
+                                    onChange={(e) =>
+                                      handleAddressChange(
+                                        index,
+                                        'zipCode',
+                                        e.target.value
+                                      )
+                                    }
+                                  />
+                                </div>
+                                {/* Package Dimensions Inputs */}
+
+                                <div className="row align-items-center mb-3 dimensions_section position-relative">
+                                  <div className="col-md-6">
+                                    <label htmlFor="dimension" className="py-2">
+                                      Dimension (L x W x H Per Box)
                                     </label>
-                                    <div
-                                      id="weight-div"
-                                      className="d-flex flex-row"
-                                    >
-                                      <input
-                                        type="number"
-                                        id="weight"
-                                        disabled={edit}
-                                        className="form-control me-2 w-50"
-                                        placeholder=""
-                                        min={1}
-                                        step={1}
-                                        value={
-                                          data.PackageDimesions.weight || ''
-                                        }
-                                        onChange={(e) =>
-                                          handleDimensionChange(
-                                            index,
-                                            'weight',
-                                            parseFloat(e.target.value)
-                                          )
-                                        }
-                                      />
+                                    <div className="d-flex ">
+                                      <div className="d-flex align-items-center input-group me-1">
+                                        <label
+                                          htmlFor="length"
+                                          className="me-2"
+                                        >
+                                          Length
+                                        </label>
+                                        <input
+                                          type="number"
+                                          id="length"
+                                          className="form-control "
+                                          placeholder="Length"
+                                          min={1}
+                                          step={1}
+                                          disabled={edit}
+                                          value={
+                                            data.PackageDimesions.length || ''
+                                          }
+                                          onChange={(e) =>
+                                            handleDimensionChange(
+                                              index,
+                                              'length',
+                                              parseFloat(e.target.value)
+                                            )
+                                          }
+                                        />
+                                      </div>
+                                      <div className="d-flex align-items-center input-group me-1">
+                                        <label htmlFor="width" className="me-2">
+                                          Width
+                                        </label>
+                                        <input
+                                          type="number"
+                                          id="width"
+                                          className="form-control"
+                                          placeholder="Width"
+                                          min={1}
+                                          step={1}
+                                          disabled={edit}
+                                          value={
+                                            data.PackageDimesions.width || ''
+                                          }
+                                          onChange={(e) =>
+                                            handleDimensionChange(
+                                              index,
+                                              'width',
+                                              parseFloat(e.target.value)
+                                            )
+                                          }
+                                        />
+                                      </div>
+                                      <div className="d-flex align-items-center input-group me-1">
+                                        <label
+                                          htmlFor="height"
+                                          className="me-2"
+                                        >
+                                          Height
+                                        </label>
+                                        <input
+                                          type="number"
+                                          id="height"
+                                          className="form-control"
+                                          placeholder="Height"
+                                          min={1}
+                                          step={1}
+                                          disabled={edit}
+                                          value={
+                                            data.PackageDimesions.height || ''
+                                          }
+                                          onChange={(e) =>
+                                            handleDimensionChange(
+                                              index,
+                                              'height',
+                                              parseFloat(e.target.value)
+                                            )
+                                          }
+                                        />
+                                      </div>
                                       <select
                                         className="input-group-text dropdown_small_screen"
-                                        id="unit"
-                                        value={data.PackageDimesions.unit || ''}
+                                        id="measurementUnit"
+                                        value={
+                                          data.PackageDimesions
+                                            .measurementUnit || ''
+                                        }
                                         onChange={(e) =>
                                           handleDimensionChange(
                                             index,
-                                            'unit',
+                                            'measurementUnit',
                                             e.target.value
                                           )
                                         }
+                                        disabled={edit}
                                       >
                                         <option value="">Select</option>
-                                        <option value="ounce">OUNCE</option>
-                                        <option value="pound">POUND</option>
-                                        <option value="gram">GRAM</option>
-                                        <option value="kilogram">KG</option>
+                                        <option value="centimeter">CM</option>
+                                        <option value="inch">INCH</option>
                                       </select>
                                     </div>
                                   </div>
-                                  <div className="col-lg-6">
-                                    <label htmlFor="boxes" className="py-2">
-                                      # No. of Boxes
-                                    </label>
-                                    <input
-                                      type="number"
-                                      id="boxes"
-                                      className="form-control"
-                                      disabled={edit}
-                                      min={1}
-                                      step={1}
-                                      value={
-                                        data.PackageDimesions.boxCount || ''
-                                      }
-                                      onChange={(e) =>
-                                        handleDimensionChange(
-                                          index,
-                                          'boxCount',
-                                          parseFloat(e.target.value)
-                                        )
-                                      }
-                                    />
-                                  </div>
-                                  {!edit && (
-                                    <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
-                                      <img
-                                        src={trash.src}
-                                        alt="del icon"
-                                        onClick={() =>
-                                          removeDeliveryData(index)
+                                  <div className="col-md-5 d-flex justify-items-evenly">
+                                    <div className="col-lg-6 mb-md-0 mb-2 d-flex flex-column justify-content-between  text-start me-2">
+                                      <label
+                                        htmlFor="weight-div"
+                                        className="py-2"
+                                      >
+                                        Weight (Per Box)
+                                      </label>
+                                      <div
+                                        id="weight-div"
+                                        className="d-flex flex-row"
+                                      >
+                                        <input
+                                          type="number"
+                                          id="weight"
+                                          disabled={edit}
+                                          className="form-control me-2 w-50"
+                                          placeholder=""
+                                          min={1}
+                                          step={1}
+                                          value={
+                                            data.PackageDimesions.weight || ''
+                                          }
+                                          onChange={(e) =>
+                                            handleDimensionChange(
+                                              index,
+                                              'weight',
+                                              parseFloat(e.target.value)
+                                            )
+                                          }
+                                        />
+                                        <select
+                                          className="input-group-text dropdown_small_screen"
+                                          id="unit"
+                                          value={
+                                            data.PackageDimesions.unit || ''
+                                          }
+                                          onChange={(e) =>
+                                            handleDimensionChange(
+                                              index,
+                                              'unit',
+                                              e.target.value
+                                            )
+                                          }
+                                        >
+                                          <option value="">Select</option>
+                                          <option value="ounce">OUNCE</option>
+                                          <option value="pound">POUND</option>
+                                          <option value="gram">GRAM</option>
+                                          <option value="kilogram">KG</option>
+                                        </select>
+                                      </div>
+                                    </div>
+                                    <div className="col-lg-6">
+                                      <label htmlFor="boxes" className="py-2">
+                                        # No. of Boxes
+                                      </label>
+                                      <input
+                                        type="number"
+                                        id="boxes"
+                                        className="form-control"
+                                        disabled={edit}
+                                        min={1}
+                                        step={1}
+                                        value={
+                                          data.PackageDimesions.boxCount || ''
                                         }
-                                        className="cursor-pointer mt-3 ml-7"
+                                        onChange={(e) =>
+                                          handleDimensionChange(
+                                            index,
+                                            'boxCount',
+                                            parseFloat(e.target.value)
+                                          )
+                                        }
                                       />
                                     </div>
-                                  )}
+                                    {!edit && (
+                                      <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                                        <img
+                                          src={trash.src}
+                                          alt="del icon"
+                                          onClick={() =>
+                                            removeDeliveryData(index)
+                                          }
+                                          className="cursor-pointer mt-3 ml-7"
+                                        />
+                                      </div>
+                                    )}
+                                  </div>
                                 </div>
                               </div>
-                            </div>
-                          ))}
-                          {!edit && (
-                            <div
-                              className="col-3 d-flex jus my-4 tit-11 cursor-pointer package_container"
-                              onClick={addDeliveryData}
-                            >
-                              <i className="bi bi-plus mx-2 add_package_icon"></i>
-                              <p className="mb-0 mt-1"> Add Delivery Data</p>
-                            </div>
-                          )}
+                            ))}
+                            {!edit && (
+                              <div
+                                className="col-3 d-flex jus my-4 tit-11 cursor-pointer package_container"
+                                onClick={addDeliveryData}
+                              >
+                                <i className="bi bi-plus mx-2 add_package_icon"></i>
+                                <p className="mb-0 mt-1"> Add Delivery Data</p>
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
+                )}
                 <div className="container m-0 p-0 mt-2">
                   <div className="row">
                     <div className="col-12 col-lg-8 col-xl-5">
@@ -1282,7 +1465,7 @@ const RaiseRFQ = () => {
                                   : null
                               } // Set selected prop to value in Formik's state
                               onChange={(date) => {
-                                console.log('aa', date);
+                             
                                 setFieldValue('expiryDate', date); // Update Formik's state with selected date
                               }}
                             />
@@ -1381,7 +1564,6 @@ const RaiseRFQ = () => {
                   onClose={() => setOpenTracker(false)}
                   setFieldValue={setFieldValue}
                   setOpenTracker={setOpenTracker}
-                 
                 />
               )}
             </>
