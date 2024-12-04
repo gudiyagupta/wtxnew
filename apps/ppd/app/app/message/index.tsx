@@ -13,6 +13,7 @@ import moreIcon from '../../../assets/moreIcon.png';
 import sendIcon from '../../../assets/sendIcon.png';
 import mentionIcon from '../../../assets/Mention.png';
 import backIcon from '../../../assets/Chevron-left.png';
+import attachFile from '../../../assets/fileAttach.png';
 // import { Mention } from 'primereact/mention';
 import RFDMessageModal from '../../../components/modal/rfd-message';
 import OrderMessageModal from '../../../components/modal/order-message';
@@ -166,72 +167,133 @@ const Message = () => {
   }, [selectedUser, messageData]);
 
   // Updating chatlist with new chats
-  useEffect(() => {
-    const cList: any = data?.searchChats?.items || null;
-
-    if (cList) {
-      const mDetails = window.localStorage.getItem('mDetails');
-      // If trying to chat with new user for the first time
-      if (mDetails) {
-        const parsedDetails = JSON.parse(mDetails);
-        {
-          /* Need Atttention */
-        }
-        const newUser = cList.find((item: any) =>
-          parsedDetails?.buyerId
-            ? item.buyerId === parsedDetails?.buyerId
-            : item.ppdId === parsedDetails?.ppdId
-        );
-        {
-          /* Need Atttention */
-        }
-        if (
-          (parsedDetails?.buyerId && !newUser?.buyerId) ||
-          (parsedDetails?.ppdId && !newUser?.ppdId)
-        ) {
-          {
-            /* Need Atttention */
-          }
-          const newUserFormattedData = {
-            id: '',
-            buyerId: parsedDetails?.buyerId ? parsedDetails?.buyerId : null, // Need attention
-            ppdId: parsedDetails?.ppdId ? parsedDetails?.ppdId : null, // Need attentio
-            updatedAt: '',
-            chatMessageId: '',
-            receiverUser: {
-              image: parsedDetails?.image,
-              fullName: parsedDetails?.name,
-            },
-            muted: {
-              buyer: false,
-              seller: false,
-              ppd: false,
-            },
-            lastMessage: {},
-            unreadCount: {
-              buyer: 0,
-              seller: 0,
-              ppd: 0,
-            },
-          };
-          setChatList([newUserFormattedData, ...cList]);
+  // useEffect(() => {
+  //   const cList: any = data?.searchChats?.items || null;
+  //   console.log("cList",cList)
+  //   if (cList) {
+  //     const mDetails = window.localStorage.getItem('mDetails');
+  //     // If trying to chat with new user for the first time
+  //     if (mDetails) {
+  //       const parsedDetails = JSON.parse(mDetails);
+  //       {
+  //         /* Need Atttention */
+  //       }
+  //       const newUser = cList.find((item: any) =>
+  //         parsedDetails?.buyerId
+  //           ? item.buyerId === parsedDetails?.buyerId
+  //           : item.ppdId === parsedDetails?.ppdId
+  //       );
+     
+        
+  //        if (
+  //         (parsedDetails?.buyerId && !newUser?.buyerId) ||
+  //         (parsedDetails?.ppdId && !newUser?.ppdId)
+  //       ) {
+  //         {
+  //           /* Need Atttention */
+  //         }
+  //         const newUserFormattedData = {
+  //           id: '',
+  //           buyerId: parsedDetails?.buyerId ? parsedDetails?.buyerId : null, // Need attention
+  //           ppdId: parsedDetails?.ppdId ? parsedDetails?.ppdId : null, // Need attentio
+  //           updatedAt: '',
+  //           chatMessageId: '',
+  //           receiverUser: {
+  //             image: parsedDetails?.image,
+  //             fullName: parsedDetails?.name,
+  //           },
+  //           muted: {
+  //             buyer: false,
+  //             seller: false,
+  //             ppd: false,
+  //           },
+  //           lastMessage: {},
+  //           unreadCount: {
+  //             buyer: 0,
+  //             seller: 0,
+  //             ppd: 0,
+  //           },
+  //         };
+  //         setChatList([newUserFormattedData, ...cList]);
           
-          setSelectedUser(newUserFormattedData);
-          setMessageId(parsedDetails);
-          localStorage.removeItem('mDetails');
-        } else {
-          setChatList(cList);
+  //         setSelectedUser(newUserFormattedData);
+  //         setMessageId(parsedDetails);
+  //         localStorage.removeItem('mDetails');
+  //       } else {
+  //         setChatList(cList);
 
-          setSelectedUser(cList[activeChatIndex]);
-        }
-      } else {
-        localStorage.removeItem('mDetails');
-        setChatList(cList?.length ? cList : []);
-        setSelectedUser(cList?.length ? cList[activeChatIndex] : {});
-      }
+  //         setSelectedUser(cList[activeChatIndex]);
+  //       }
+  //     } else {
+  //       localStorage.removeItem('mDetails');
+  //       setChatList(cList?.length ? cList : []);
+  //       setSelectedUser(cList?.length ? cList[activeChatIndex] : {});
+  //     }
+  //   }
+  // }, [data]);
+  useEffect(() => {
+    const cList: any = data?.searchChats?.items || [];
+    if (!cList) return;
+  
+    const mDetails = window.localStorage.getItem("mDetails");
+  
+    if (!mDetails) {
+      setChatList(cList?.length ? cList : []);
+      setSelectedUser(cList?.length ? cList[activeChatIndex] : {});
+      return;
+    }
+  
+    const parsedDetails = JSON.parse(mDetails);
+  
+    const newUser = cList.find((item: any) =>
+      parsedDetails?.buyerId
+        ? item.buyerId === parsedDetails?.buyerId
+        : item.ppdId === parsedDetails?.ppdId
+    );
+  
+    if (
+      (parsedDetails?.buyerId && !newUser?.buyerId) ||
+      (parsedDetails?.ppdId && !newUser?.ppdId)
+    ) {
+      const newUserFormattedData = {
+        id: "",
+        buyerId: parsedDetails?.buyerId || null,
+        ppdId: parsedDetails?.ppdId || null,
+        updatedAt: "",
+        chatMessageId: "",
+        receiverUser: {
+          image: parsedDetails?.image,
+          fullName: parsedDetails?.name,
+        },
+        muted: {
+          buyer: false,
+          seller: false,
+          ppd: false,
+        },
+        lastMessage: {},
+        unreadCount: {
+          buyer: 0,
+          seller: 0,
+          ppd: 0,
+        },
+      };
+  
+      setChatList([newUserFormattedData, ...cList]);
+      setSelectedUser(newUserFormattedData);
+      setMessageId(parsedDetails);
+      localStorage.removeItem("mDetails");
+    } else {
+      const matchedUserIndex = cList.findIndex((item: any) =>
+        parsedDetails?.buyerId
+          ? item.buyerId === parsedDetails?.buyerId
+          : item.ppdId === parsedDetails?.ppdId
+      );
+  
+      setChatList(cList);
+      setSelectedUser(cList[matchedUserIndex >= 0 ? matchedUserIndex : activeChatIndex]);
     }
   }, [data]);
-
+  
   // Function to normalize the date to remove time components
   function normalizeDate(date: any) {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -933,11 +995,6 @@ const Message = () => {
                                         Custom Date
                                       </option>
                                     </select>
-                                    <img
-                                      src={dropdown.src}
-                                      className="dropdown-icon"
-                                      alt="dropdown"
-                                    />
                                   </div>
                                   {customSelected && (
                                     <>
@@ -1637,7 +1694,7 @@ const Message = () => {
                                   <img
                                     className="micIcon cursor-pointer"
                                     src={
-                                      'https://static-00.iconduck.com/assets.00/mail-attachment-icon-555x1024-zv1qenpa.png'
+                                      attachFile.src
                                     }
                                     alt="attachement"
                                   />

@@ -18,7 +18,7 @@ const TextEditor = ({ defaultContent, setFieldValue,setNotes}:any) => {
       ['code-block'],
       ['clean'],
     ],
-  };
+}
 
   const quillFormats = [
     'header',

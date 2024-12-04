@@ -6,13 +6,21 @@ import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 
-import { GET_PROFILE_INFO, GET_DASHBOARD_DATA } from '../../../graphql/queries';
+import {
+  GET_PROFILE_INFO,
+  GET_DASHBOARD_DATA,
+  GET_ORDERS,
+} from '../../../graphql/queries';
 import productListData from '../../../data/buyer-order.json';
 
 const Dashboard = () => {
   const router = useRouter();
   const [orders, setOrders] = useState<any[]>([]);
   const [buyerId, setBuyerId] = useState('');
+  const [userId, setUserId] = useState('');
+  const [orderFIlter, SetOrderFilter] = useState<any>({
+    asc: false,
+  });
   const { data: profileData, loading: profileLoader } = useQuery(
     GET_PROFILE_INFO,
     {
@@ -26,19 +34,32 @@ const Dashboard = () => {
   const { data: dashboardData, loading: dashboardLoader } =
     useQuery(GET_DASHBOARD_DATA);
 
+  // const getBuyerID = () => {
+  //   const userID = window.localStorage.getItem('userId') || '';
+  //   setBuyerId(userID);
+  // };
+
+  // useEffect(() => {
+  //   getBuyerID();
+  // }, []);
+  const { data } = useQuery(GET_ORDERS, {
+    variables: {
+      input: orderFIlter,
+    },
+    skip: !userId, // Skip query execution until userId is set
+  });
+  useEffect(() => {
+    // Fetch userid
+    const userid = window.localStorage.getItem('userId') || '';
+    setBuyerId(userid);
+    SetOrderFilter({ ...orderFIlter, buyerId: userid });
+    setUserId(userid);
+  }, []);
+
+  const getDataOrder = data?.searchOrders?.items;
   const getData = dashboardData?.getDashboard?.data;
 
   const buyerData = profileData?.getBuyer?.data;
-
-  const getBuyerID = () => {
-    const userID = window.localStorage.getItem('userId') || '';
-    setBuyerId(userID);
-  };
-
-  useEffect(() => {
-    getBuyerID();
-  }, []);
-
   useEffect(() => {
     if (getData?.orders) {
       setOrders(getData?.orders);
@@ -78,9 +99,10 @@ const Dashboard = () => {
                 />
                 <div className="d-flex flex-column">
                   <h4 className="h5 ms-3 font-size-22">
-                    {`${buyerData?.fullName?.slice(0, 20)}${
-                      buyerData?.fullName.length > 20 ? '...' : ''
-                    }`}
+                    {buyerData?.fullName &&
+                      `${buyerData?.fullName?.slice(0, 20)}${
+                        buyerData?.fullName.length > 20 ? '...' : ''
+                      }`}
                   </h4>
                   <button
                     type="submit"
@@ -165,26 +187,51 @@ const Dashboard = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {orders?.length !== 0 ? (
-                      orders?.slice(0, 5)?.map((product: any) => {
+                    {getDataOrder?.length !== 0 ? (
+                      getDataOrder?.slice(0, 5)?.map((product: any) => {
                         return (
                           <tr
                             key={product?.id}
                             /* onClick={() => router.push(`/app/product/${product?.id}`)} */ className="cursor-pointer"
                           >
-                            <td>{product?.sellerPo?.poId || 'N/A'}</td>
-                            <td className="text-truncate">
-                              {product?.item?.name || 'N/A'}
+                          <td>
+                              {product?.poType == 'Seller'
+                                ? 'Sub PO'
+                                : 'Main PO'}
                             </td>
-                            <td>{product?.seller?.businessName || 'N/A'}</td>
-                            <td>{product?.transportedBy || 'Action Needed'}</td>
+                            <td>{product?.poType}</td>
+                            <td>
+                              {product?.poType === 'Seller'
+                                ? product?.seller?.businessName
+                                : product?.poType === 'Ppd'
+                                ? product?.ppd?.businessName
+                                : product?.poType === 'Transx'
+                                ? product?.transx?.businessName
+                                : 'N/A'}
+                            </td>
+                            <td>{product?.id || 'N/A'}</td>
+                            <td className="text-truncate">
+                              {product?.transXOrderType == 'Transx_Delivery' ||
+                              product?.transXOrderType == 'Transx_Main'
+                                ? product?.productName
+                                : product?.item?.name}
+                              {/* {product?.item?.name || 'N/A'} */}
+                            </td>
+                            {/* <td>{product?.seller?.businessName || 'N/A'}</td> */}
+                            <td>
+                              {product?.transXOrderType === null
+                                ? 'Action Needed'
+                                : product?.transportedBy}
+                            </td>
+                           
                             <td>{`$ ${product?.total}`}</td>
                             <td>{moment(product?.createdAt).format('lll')}</td>
                             <td>{product?.orderStatus || 'N/A'}</td>
                             <td
                               className="link_button view-link"
                               onClick={() => {
-                                router.push(`/app/orders/${product?.id}`);
+                                window.location.href = `/app/orders/${product?.id}?PoType=${product?.poType}`;
+                                // GTI
                               }}
                             >
                               View

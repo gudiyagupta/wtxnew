@@ -85,6 +85,7 @@ query GetSellerDetailsById($sellerId: ID!) {
       accountHolderName
       accountNumber
       routingNumber
+      generatedFromPPD
     }
     message
     success

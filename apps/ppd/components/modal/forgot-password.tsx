@@ -123,7 +123,7 @@ const ForgotPassword = (props: any) => {
                           >
                             <i
                               className={`feather-icon icon-${
-                                !show?.old ? 'eye' : 'eye-off'
+                                !show?.old ? 'eyeoff' : 'eye'
                               } me-2 eyeIcon`}
                             ></i>
                           </span>
@@ -162,7 +162,7 @@ const ForgotPassword = (props: any) => {
                           >
                             <i
                               className={`feather-icon icon-${
-                                !show?.new ? 'eye' : 'eye-off'
+                                !show?.new ? 'eye-off' : 'eye'
                               } me-2 eyeIcon`}
                             ></i>
                           </span>
@@ -202,7 +202,7 @@ const ForgotPassword = (props: any) => {
                           >
                             <i
                               className={`feather-icon icon-${
-                                !show?.cNew ? 'eye' : 'eye-off'
+                                !show?.cNew ? 'eye-off' : 'eye'
                               } me-2 eyeIcon`}
                             ></i>
                           </span>

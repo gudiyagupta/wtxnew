@@ -1,7 +1,7 @@
 'use-client';
 import io, { Socket } from 'socket.io-client';
 // MAin Dev URl
-const baseURL = 'https://dev-socket.worldtradex.com';
+const baseURL = process?.env?.NEXT_PUBLIC_SOCKET_URL;
 // Ng rock URL
 // const baseURL = 'https://e3a5-150-129-206-7.ngrok-free.app';
 let socket: Socket | undefined = undefined;

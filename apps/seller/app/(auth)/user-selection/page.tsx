@@ -3,7 +3,12 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import { LOGISTICS_URL, BUYER_URL, PPD_URL } from '../../../constants/env';
+import {
+  LOGISTICS_URL,
+  BUYER_URL,
+  PPD_URL,
+  TRANSX_URL,
+} from '../../../constants/env';
 import { clearUserData } from 'apps/seller/utils/functions';
 
 export default function RegisterControl() {
@@ -19,24 +24,25 @@ export default function RegisterControl() {
     if (validateAuth()) {
       router.push('/app/dashboard');
     }
-    clearUserData()
+    clearUserData();
   }, []);
-
-  // console.log("aaa", process.env.NEXT_PUBLIC_BASE_URL_SELLER);
 
   const navigateToRegister = () => {
     switch (selected) {
       case 'Buyer':
-        window.location.href = BUYER_URL || '';
+        window.location.href = `${BUYER_URL}/register` || '';
         break;
       case 'Seller':
         router.push('/register');
         break;
       case 'PPD':
-        window.location.href = PPD_URL || '';
+        window.location.href = `${PPD_URL}/register` || '';
+        break;
+      case 'TRANSX':
+        window.location.href = `${TRANSX_URL}/register` || '';
         break;
       // case 'Log':
-      //   window.location.href = LOGISTICS_URL || ""
+      //   window.location.href = `${LOGISTICS_URL}/register` || ""
       //   break;
       default:
         break;
@@ -67,8 +73,7 @@ export default function RegisterControl() {
             >
               <img
                 src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-0h5d1aa3zl2m.png"
-                width="500"
-                alt=""
+                alt="buyer-img"
                 className="img-reg"
               />
               <p className="reg-title">Buyer</p>
@@ -84,12 +89,13 @@ export default function RegisterControl() {
             >
               <img
                 src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-zbewh2yk9zd.png"
-                width="500"
-                alt=""
+                alt="seller-img"
                 className="img-reg"
               />
               <p className="reg-title">Seller</p>
             </div>
+          </div>
+          <div className="d-flex justify-content-center gap-2 mb-2">
             {/* ppd */}
             <div
               className={`reg-container ${
@@ -101,22 +107,43 @@ export default function RegisterControl() {
             >
               <img
                 src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-bsmq4yxhfbr.png"
-                width="500"
-                alt=""
+                alt="ppd-img"
                 className="img-reg"
               />
-              <p className="reg-title">
-                Packers, Processors & Distributors
-              </p>
+              <p className="reg-title">Packers, Processors & Distributors</p>
+            </div>
+            {/* TransX */}
+            <div
+              className={`reg-container ${
+                selected === 'TRANSX' && 'reg-selected'
+              }`}
+              onClick={() => {
+                setSelected('TRANSX');
+              }}
+            >
+              <img
+                src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/assets/transx.png"
+                alt="transx-img"
+                className="img-reg"
+              />
+              <p className="reg-title">TransX</p>
             </div>
           </div>
           <div className="d-flex justify-content-center gap-2 mb-5"></div>
-          {/* <div className={`reg-container ${selected === "Log" && 'reg-selected'}`} onClick={() => {
-                  setSelected("Log")
-                }}>
-                  <img src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-7v5jf0t8o2g.png" width="500" alt="" className="img-reg" />
-                  <p className='reg-title'>Logistics</p>
-                </div> */}
+          {/* <div
+            className={`reg-container ${selected === 'Log' && 'reg-selected'}`}
+            onClick={() => {
+              setSelected('Log');
+            }}
+          >
+            <img
+              src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-7v5jf0t8o2g.png"
+              width="500"
+              alt=""
+              className="img-reg"
+            />
+            <p className="reg-title">Logistics</p>
+          </div> */}
           <div className="d-flex justify-content-center align-items-center mb-10">
             <button
               disabled={selected.length === 0}

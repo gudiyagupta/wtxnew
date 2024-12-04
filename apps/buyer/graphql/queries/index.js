@@ -11,47 +11,20 @@ export const VERIFY_SOCIAL_LOGIN = gql`
   }
 `;
 export const GET_MSG_UNREAD_COUNT = gql`
-query UnreadCount {
-  unreadCount {
-   message
-    notificationCount
-    success
-    total
-  }
-}
-`
-
-export const SEARCH_PRODUCTS = gql`
- query SearchProducts($input: SearchProductsInput!) {
-  searchProducts(input: $input) {
-    items {
-      id
-      name
-      image
-      unitPrice
-      discountedPrice
-      minQuantity
-      unitType
-      createdAt
-      rating
-      averageRating
+  query UnreadCount {
+    unreadCount {
+      message
+      notificationCount
+      success
+      total
     }
-    lastKey
-    message
-    success
   }
-}
 `;
 
-export const TopRankings = gql`
- query TopRankingProducts($categoryId: String, $isCallFromHome: Boolean) {
-  topRankingProducts(categoryId: $categoryId, isCallFromHome: $isCallFromHome) {
-    success
-    message
-    items {
-      subcategoryName
-      subcategoryId
-      products {
+export const SEARCH_PRODUCTS = gql`
+  query SearchProducts($input: SearchProductsInput!) {
+    searchProducts(input: $input) {
+      items {
         id
         name
         image
@@ -63,9 +36,39 @@ export const TopRankings = gql`
         rating
         averageRating
       }
+      lastKey
+      message
+      success
     }
   }
-}
+`;
+
+export const TopRankings = gql`
+  query TopRankingProducts($categoryId: String, $isCallFromHome: Boolean) {
+    topRankingProducts(
+      categoryId: $categoryId
+      isCallFromHome: $isCallFromHome
+    ) {
+      success
+      message
+      items {
+        subcategoryName
+        subcategoryId
+        products {
+          id
+          name
+          image
+          unitPrice
+          discountedPrice
+          minQuantity
+          unitType
+          createdAt
+          rating
+          averageRating
+        }
+      }
+    }
+  }
 `;
 
 // AKSHAY QUERIES STARTS HERE
@@ -867,32 +870,106 @@ export const GET_PRODUCT = gql`
 `;
 
 export const GET_SELLER_DETAILS = gql`
-query Data($farmId: String!) {
-  getFarmSeller(farmId: $farmId) {
-    data {
-      id
-      description
-      farmName
-      sellerId
-      location {
-        usda
-        addressLine1
-        addressLine2
-        city
-        state
-        country
-        zipCode
-        longitude
-        latitude
+  query Data($farmId: String!) {
+    getFarmSeller(farmId: $farmId) {
+      data {
+        id
+        description
+        farmName
+        sellerId
+        location {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+        contactInfo {
+          phone
+          email
+        }
+        seller {
+          id
+          active
+          verified
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+          bank {
+            bankName
+            accountNumber
+            routingNumber
+            accountName
+          }
+          image
+          images {
+            url
+            name
+            type
+          }
+          farms {
+            id
+            description
+            farmName
+            sellerId
+            location {
+              usda
+              addressLine1
+              addressLine2
+              city
+              state
+              country
+              zipCode
+              longitude
+              latitude
+            }
+            contactInfo {
+              phone
+              email
+            }
+          }
+          registrationInformation {
+            businessName
+            street
+            city
+            state
+            country
+            zipcode
+          }
+          additionalBusinessInformation {
+            businessPhone
+            aboutCompany
+            businessEmailId
+            companyWebsite
+          }
+        }
       }
-      contactInfo {
+    }
+  }
+`;
+
+export const GET_PROFILE_INFO = gql`
+  query getBuyer($getBuyerId: String!) {
+    getBuyer(id: $getBuyerId) {
+      data {
+        fullName
         phone
         email
-      }
-      seller {
-        id
-        active
-        verified
+        country
+        image
+        businessName
         address {
           usda
           addressLine1
@@ -904,105 +981,30 @@ query Data($farmId: String!) {
           longitude
           latitude
         }
-        bank {
-          bankName
-          accountNumber
-          routingNumber
-          accountName
-        }
-        image
-        images {
-          url
-          name
-          type
-        }
-        farms {
-          id
-          description
-          farmName
-          sellerId
-          location {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
-          contactInfo {
-            phone
-            email
-          }
-        }
-        registrationInformation {
-          businessName
-          street
-          city
-          state
-          country
-          zipcode
-        }
-        additionalBusinessInformation {
-          businessPhone
-          aboutCompany
-          businessEmailId
-          companyWebsite
-        }
+        businessDescription
+        businessType
+        otherBusinessType
+        categories
+        categoryIds
+        mainMarket
+        active
+        verified
+        deleted
+        createdAt
+        updatedAt
       }
     }
   }
-}
 `;
-
-export const GET_PROFILE_INFO = gql`
-query getBuyer($getBuyerId: String!) {
-  getBuyer(id: $getBuyerId) {
-    data {
-      fullName
-      phone
-      email
-      country
-      image
-      businessName
-      address {
-        usda
-        addressLine1
-        addressLine2
-        city
-        state
-        country
-        zipCode
-        longitude
-        latitude
-      }
-      businessDescription
-      businessType
-      otherBusinessType
-      categories
-      categoryIds
-      mainMarket
-      active
-      verified
-      deleted
-      createdAt
-      updatedAt
-    }
-  }
-}`;
 
 export const GET_ORDERS = gql`
   query SearchOrders($input: OrdersListInput!) {
     searchOrders(input: $input) {
-      success
-      message
       items {
-        id
         item {
           name
         }
+        id
         seller {
           businessName
           email
@@ -1018,107 +1020,75 @@ export const GET_ORDERS = gql`
         total
         createdAt
         orderStatus
+         transx {
+        businessName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+      }
+      productName
+      transXOrderType
+        ppd {
+          businessName
+          email
+          phone
+        }
+        poType
       }
     }
   }
 `;
 
 export const GET_ORDER_DETAILS = gql`
-  query Data($getOrderId: String!) {
-    getOrder(id: $getOrderId) {
-      data {
-        id
-        pickupDate
-        createdAt
-        notes
-        currency
-        total
-        subTotal
-        taxTotal
-        deliveryTotal
-        integrityTracker
-        trackerData {
-        pallets
-        boxesPerPallet
-        trackerPerPallet
-        trackerRequired
-        trackerCost
-        isPayed
-        trackerOrderStatus
-        trackingLink
-      }
-        changeLog {
-          userId
-          message
-          timestamp
-          orderStatus
-        }
-        rfqType
-        item {
-          id
-          name
-          HSNCode
-          image
-          price
-          unit
-          quantity
-          extraImage {
-            url
-            name
-            type
-          }
-        }
-        buyer {
-          fullName
-          email
-          phone
-          address {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
-        }
-        seller {
-          businessName
-          email
-          phone
-          address {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
-        }
-        ppd {
-          businessName
-          email
-          phone
-          address {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
-        }
-        transportedBy
+query GetOrder($getOrderId: String!) {
+  getOrder(id: $getOrderId) {
+    success
+    message
+    data {
+      id
+      createdAt
+      notes
+      currency
+      total
+      subTotal
+      taxTotal
+      deliveryTotal
+      changeLog {
+        userId
+        message
+        timestamp
         orderStatus
-        pickupAddress {
+      }
+      rfqType
+      item {
+        id
+        name
+        HSNCode
+        image
+        extraImage {
+          url
+          name
+          type
+        }
+        price
+        unit
+        quantity
+      }
+      buyer {
+        fullName
+        email
+        phone
+        address {
           usda
           addressLine1
           addressLine2
@@ -1128,44 +1098,116 @@ export const GET_ORDER_DETAILS = gql`
           zipCode
           longitude
           latitude
-          phone
-          pickupDate
         }
-        deliveryAddress {
-          usda
-          addressLine1
-          addressLine2
-          city
-          state
-          country
-          zipCode
-          longitude
-          latitude
-          phone
-        }
-        sellerPo {
-          rfqId
-          quoteId
-          date
-          poId
-        }
-           shipmentDetails {
-        carrierCode
-        carrierId
-        paymentId
-        shipmentId
+      }
+      seller {
+        businessName
+        email
+        phone
+      }
+      transx {
+        businessName
+        email
+        phone
+      }
+      ppd {
+        businessName
+        email
+        phone
+      }
+      transportedBy
+      orderStatus
+      pickupAddress {
+        pickupDate
+        addressLine1
+        addressLine2
+        city
+        country
+        latitude
+        longitude
+        postalCode
+        state
+        phone
+        pincode
+        assignedDriverId
+        assignedDriverName
+        assignedVehicleNumber
+        assignedVehicleType
+        assignedVehicleId
+        assignedHubId
+        assignedSubHubId
+        assignedHubName
+        assignedSubHubName
+      }
+      deliveryAddress {
+        pickupDate
+        addressLine1
+        addressLine2
+        city
+        country
+        latitude
+        longitude
+        postalCode
+        state
+        phone
+        pincode
+        assignedDriverId
+        assignedDriverName
+        assignedVehicleNumber
+        assignedVehicleType
+        assignedVehicleId
+        assignedHubId
+        assignedSubHubId
+        assignedHubName
+        assignedSubHubName
+      }
+      sellerPo {
+        rfqId
+        quoteId
+        date
+        poId
+        transxOrderId
+      }
+      ppdPo {
+        rfqId
+        quoteId
+        date
+        poId
+        transxOrderId
+      }
+      transxPo {
+        rfqId
+        quoteId
+        date
+        poId
+        transxOrderId
+      }
+      currentLocationStatus
+      nftCardId
+      nftDetails {
+        nftHolder
+        tokenId
+        nftHash
+      }
+      packageDimensions {
+        boxCount
+        height
+        length
+        weight
+        width
+        measurementUnit
+        unit
+      }
+      integrityTracker
+      pickupDate
+      shipmentDetails {
         trackingNumber
         trackingLink
-        chargeEvent
-        displayScheme
         insuranceCost {
           amount
           currency
         }
-        shipmentCost {
-          amount
-          currency
-        }
+        shipmentCost
         isInternational
         isReturnLabel
         labelDownload {
@@ -1187,75 +1229,117 @@ export const GET_ORDER_DETAILS = gql`
             value
           }
         }
-        paymentStatus
       }
       isReviewAdded
-        ppdPo {
-          rfqId
-          quoteId
-          date
-          poId
+      reviewAt
+      farmData {
+        farmNumber
+        farmName
+        location {
+          latitude
+          longitude
+          zipCode
+          state
+          country
+          city
+          addressLine2
+          addressLine1
         }
-        currentLocationStatus
-        nftCardId
-        nftDetails {
-          nftHolder
+      }
+      productData {
+        productName
+        attributes {
+          brand
+          cultivationType
+          expiryDate
+          manufacturerDate
+          packing
+          placeOfOrigin
+          productType
+          shelfLife
+          sku
+          storageTypeId
+          variety
+          hsnCode
+          value
+          customAttributes
         }
-        packageDimensions {
-          boxCount
-          height
-          length
-          weight
-          width
-          measurementUnit
-          unit
+      }
+      categoryName
+      subcategoryName
+      trackerData {
+        pallets
+        boxesPerPallet
+        trackerPerPallet
+        trackerRequired
+        trackerCost
+        isPayed
+        trackerOrderStatus
+        trackingLink
+      }
+      additionalRequiredProduct {
+        productId
+        name
+        HSNCode
+        image
+        price
+        unit
+        quantity
+        sellerPoId
+        seller
+        orderStatus
+      }
+      transxOrderId
+      transXOrderType
+      transxNotes
+        subDeliveryOrders {
+        id
+        orderStatus
+        deliveryAddress {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+          phone
         }
-        farmData {
-          farmNumber
-          farmName
-          location {
-            latitude
-            longitude
-            zipCode
-            state
-            country
-            city
-            addressLine2
-            addressLine1
-          }
-        }
-        productData {
-          productName
-          attributes {
-            brand
-            cultivationType
-            expiryDate
-            manufacturerDate
-            packing
-            placeOfOrigin
-            productType
-            shelfLife
-            sku
-            storageTypeId
-            variety
-            hsnCode
-            value
-            customAttributes
-          }
-        }
-        categoryName
-        subcategoryName
+      }
+      subOrders {
+        id
+        transxId
+        poType
+        transxOrderId
+        transXOrderType
+        hubName
+        modeOfTransport
+        createdAt
+        orderStatus
+        total
       }
     }
   }
-`;
+}`;
 
+export const GENERATE_LABEL=gql`
+query GenerateLabel($poId: String!) {
+  generateLabel(poId: $poId) {
+    message
+    success
+    labelUrl
+  }
+}
+`
 // aman
 
 export const BUYER_GET_RFQ_LIST = gql`
   query Items($input: SearchRFQInput!) {
     searchRFQ(input: $input) {
       items {
+        poId
         updateType
         unit
         status
@@ -1266,6 +1350,11 @@ export const BUYER_GET_RFQ_LIST = gql`
         quote {
           id
           productId
+          transxId
+          transxName
+          transxImage {
+            image
+          }
           productName
           productQuotePrice
           isLogisticAssign
@@ -1335,31 +1424,31 @@ export const BUYER_GET_RFQ_LIST = gql`
 `;
 export const SEARCH_PRODUCT_LIST_DATA = gql`
   query Items($input: ListProductInput!) {
-  listProducts(input: $input) {
-    items {
-      id
-      name
-      image
-      unitPrice
-      discountedPrice
-      minQuantity
-      unitType
-      createdAt
-      rating
-      images {
-        url
+    listProducts(input: $input) {
+      items {
+        id
         name
-        type
+        image
+        unitPrice
+        discountedPrice
+        minQuantity
+        unitType
+        createdAt
+        rating
+        images {
+          url
+          name
+          type
+        }
+        sellerName
+        sellerId
+        country
       }
-      sellerName
-      sellerId
-      country
+      lastKey
+      message
+      success
     }
-    lastKey
-    message
-    success
   }
-}
 `;
 export const GET_RAISED_RFQ_DETAIL = gql`
   query GetRFQDetails($input: GetRFQDetailsInput!) {
@@ -1453,11 +1542,11 @@ export const GET_ONGOING_RFQ_DETAIL = gql`
   query Data($input: GetRFQDetailsInput!) {
     getRFQDetails(input: $input) {
       data {
-       productExtraImage {
-        name
-        type
-        url
-      }
+        productExtraImage {
+          name
+          type
+          url
+        }
         HSNCode
         additionalNotes
         attachments {
@@ -1490,15 +1579,15 @@ export const GET_ONGOING_RFQ_DETAIL = gql`
             name
           }
           trackerData {
-          pallets
-          boxesPerPallet
-          trackerPerPallet
-          trackerRequired
-          trackerCost
-          isPayed
-          trackerOrderStatus
-          trackingLink
-        }
+            pallets
+            boxesPerPallet
+            trackerPerPallet
+            trackerRequired
+            trackerCost
+            isPayed
+            trackerOrderStatus
+            trackingLink
+          }
           subCategory {
             name
           }
@@ -1555,174 +1644,368 @@ export const GET_ONGOING_RFQ_DETAIL = gql`
     }
   }
 `;
-export const GET_ONGOING_OPEN_RFQ_QUOTE = gql`
-  query GetQuotesRFQ($input: GetQuotesRFQInput!) {
-    getQuotesRFQ(input: $input) {
-      success
-      message
-      items {
-        id
-        sellerName
-        productId
-        productImage
-        productName
-        productRating
-        overallPrice
-        createdAt
-        sellerVerified
-        newQuote
-        quoteUpdated
-        quoteStatus
-        sellerId
-        ppdName
-        ppdImage {
-          image
-        }
-        ppdId
-        sellerImage {
-          image
-        }
-        sellerName
+export const GET_ONGOING_OPEN_RFQ_QUOTE = gql`query GetQuotesRFQ($input: GetQuotesRFQInput!) {
+  getQuotesRFQ(input: $input) {
+    items {
+      id
+      sellerName
+      sellerId
+      sellerImage {
+        image
+      }
+      ppdName
+      ppdId
+      ppdImage {
+        image
+      }
+      productId
+      productImage
+      productName
+      productRating
+      overallPrice
+      createdAt
+      sellerVerified
+      newQuote
+      quoteUpdated
+      quoteStatus
+      transxName
+      transxId
+      transxImage {
+        image
       }
     }
+    success
+    message
   }
+}
 `;
 export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
-  query GetPoById($poId: String!) {
-    getPoById(poId: $poId) {
-      data {
+query GetPoById($poId: String!) {
+  getPoById(poId: $poId) {
+    success
+    message
+    data {
+      id
+      poType
+      rfqType
+      item {
         id
-        poType
-         ppdAttachments {
+        name
+        HSNCode
+        image
+        extraImage {
+          url
+          name
+          type
+        }
+        price
+        unit
+        quantity
+      }
+      buyer {
+        fullName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+      }
+      seller {
+        businessName
+        email
+        phone
+      }
+      ppd {
+        businessName
+        email
+        phone
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+      }
+      pickupAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+        phone
+        pickupDate
+      }
+      deliveryAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+        phone
+      }
+      sellerPo {
+        rfqId
+        quoteId
+        date
+        poId
+        transxOrderId
+      }
+      ppdPo {
+        rfqId
+        quoteId
+        date
+        poId
+        transxOrderId
+      }
+      total
+      paymentMethod
+      integrityTracker
+      packageDimensions {
+        boxCount
+        height
+        length
+        weight
+        width
+        measurementUnit
+        unit
+      }
+      notes
+      pickupDate
+      ppdAttachments {
+        url
         name
         type
-        url
       }
-        rfqType
-        item {
-          id
-          name
-          HSNCode
-          price
+      sellerNotes
+      ppdNotes
+      additionalRequiredProduct {
+        productId
+        name
+        HSNCode
+        image
+        price
+        unit
+        quantity
+        sellerPoId
+        seller
+        orderStatus
+      }
+      deliveryData {
+        PackageDimesions {
           unit
-          quantity
+          boxCount
+          length
+          width
+          weight
+          measurementUnit
+          height
+        }
+        deliveryAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
+      }
+      transXOrderType
+      transx {
+        id
+        fullName
+        businessName
+        address {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
+        phone
+        email
+      }
+      transxPo {
+        rfqId
+        quoteId
+        ppdPOId
+        transXOrderId
+      }
+      transxNotes
+      additionalDetails {
+        paymentId
+        packageDimensions {
+          unit
+          boxCount
+          length
+          width
+          weight
+          measurementUnit
+          height
         }
         buyer {
           fullName
-          email
           phone
-          address {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
+          email
         }
+        sellerNotes
+        currentLocationStatus
+        buyerId
+        pickupDate
+        poType
+        changeLog {
+          orderStatus
+          message
+          userId
+          timestamp
+        }
+        subTotal
+        sellerId
+        notes
+        id
+        integrityTracker
+        rfqType
         seller {
           businessName
+          phone
           email
-          phone
-          address {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
         }
-        ppd {
-          businessName
-          email
-          phone
-          address {
-            usda
-            addressLine1
-            addressLine2
-            city
-            state
-            country
-            zipCode
-            longitude
-            latitude
-          }
-        }
-        pickupAddress {
-          usda
-          addressLine1
-          addressLine2
-          city
-          state
-          country
-          zipCode
-          longitude
-          latitude
-          phone
-          pickupDate
-        }
-        deliveryAddress {
-          usda
-          addressLine1
-          addressLine2
-          city
-          state
-          country
-          zipCode
-          longitude
-          latitude
-          phone
-        }
-        sellerPo {
-          rfqId
-          quoteId
-          date
-          poId
-        }
-        ppdPo {
-          rfqId
-          quoteId
-          date
-          poId
+        orderStatus
+        trackerData {
+          boxesPerPallet
+          pallets
+          trackerCost
+          trackerOrderStatus
+          trackerRequired
+          trackerPerPallet
+          isPayed
         }
         total
-        paymentMethod
-        integrityTracker
-        packageDimensions {
-          boxCount
-          height
-          length
-          weight
-          width
-          measurementUnit
+        createdAt
+        item {
+          extraImage {
+            name
+            id
+            type
+            url
+          }
+          image
           unit
+          quantity
+          price
+          name
+          id
+          farmId
+          HSNCode
         }
-        notes
-        pickupDate
+        sellerPo {
+          date
+          poId
+          quoteId
+          rfqId
+        }
+        nftDetails {
+          nftHash
+          tokenId
+          holderId
+          nftHolder
+        }
+        updatedAt
+        taxTotal
+         deliveryAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
+        paymentMethod
+        pickupAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
+        estimatePrice
+        estimateTime
+      }
+      shipmentDetails {
+        trackingNumber
+        trackingLink
+        insuranceCost {
+          amount
+          currency
+        }
+        isInternational
+        isReturnLabel
+        labelDownload {
+          href
+          pdf
+          png
+          zpl
+        }
+        labelFormat
+        labelId
+        labelLayout
+        packages {
+          packageCode
+          packageId
+          sequence
+          trackingNumber
+          weight {
+            unit
+            value
+          }
+        }
       }
     }
   }
+}
 `;
 export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
-  query Data($input: GetPPDRFQDetailsInput!) {
+  query GetPPDRFQDetails($input: GetPPDRFQDetailsInput!) {
     getPPDRFQDetails(input: $input) {
       data {
         productName
         createdAt
+        unit
+        quantity
+        expiryDate
         overallPrice
         additionalNotes
-         attachments {
-        name
-        type
-        url
-      }
+        attachments {
+          url
+          name
+          type
+        }
         expectedPrice
         estimateTime
         deliveryAddress {
@@ -1753,6 +2036,182 @@ export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
             image
           }
           furtherNegotiationPossible
+          additionalRequiredProduct {
+            productId
+            name
+            HSNCode
+            image
+            price
+            unit
+            quantity
+            sellerPoId
+            seller
+            orderStatus
+          }
+        }
+      }
+      success
+      message
+    }
+  }
+`;
+export const GET_RFQ_TRANSX_DETAIL = gql`
+  query GetTransxRFQDetails($input: GetPPDRFQDetailsInput!) {
+    getTransxRFQDetails(input: $input) {
+      data {
+        productName
+        expiryDate
+        estimateTime
+        integrityTracker
+        ppdPoId
+        exceptedAmount
+        deliveryData {
+          deliveryAddress {
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+          }
+          PackageDimesions {
+            boxCount
+            height
+            length
+            weight
+            width
+            measurementUnit
+            unit
+          }
+        }
+        transportedBy
+        overallPrice
+        additionalNotes
+        attachments {
+          url
+          name
+          type
+        }
+        expectedPrice
+        ppdPOId
+        quote {
+          estimateTime
+          overallPrice
+          additionalNotes
+          ppdName
+          ppdId
+          ppdImage {
+            image
+          }
+          furtherNegotiationPossible
+          additionalRequiredProduct {
+            productId
+            name
+            HSNCode
+            image
+            price
+            unit
+            quantity
+            sellerPoId
+            seller
+            orderStatus
+          }
+        }
+      }
+    }
+  }
+`;
+export const GET_TRANSX_QUOTE_DETAIL = gql`
+  query QuotationDetails($input: GetOuotedetailsByIdInput!) {
+    QuotationDetails(input: $input) {
+      success
+      message
+      data {
+        TransxInfo {
+          id
+          fullName
+          address {
+            addressLine1
+            country
+            zipCode
+            addressLine2
+            state
+            city
+            phone
+          }
+          phone
+          email
+        }
+        subOrdersData {
+          paymentId
+          packageDimensions {
+            unit
+            boxCount
+            length
+            width
+            weight
+            measurementUnit
+            height
+          }
+          sellerNotes
+          currentLocationStatus
+          buyerId
+          pickupDate
+          poType
+          changeLog {
+            orderStatus
+            message
+            userId
+            timestamp
+          }
+          subTotal
+          sellerId
+          notes
+          id
+          integrityTracker
+          rfqType
+          orderStatus
+          total
+          createdAt
+          item {
+            extraImage {
+              name
+              id
+              type
+              url
+            }
+            image
+            unit
+            quantity
+            price
+            name
+            id
+            farmId
+            HSNCode
+          }
+          updatedAt
+          taxTotal
+          deliveryAddress {
+            addressLine1
+            country
+            zipCode
+            addressLine2
+            state
+            city
+            phone
+          }
+          paymentMethod
+          pickupAddress {
+            addressLine1
+            country
+            zipCode
+            addressLine2
+            state
+            city
+            phone
+          }
+          estimatePrice
+          estimateTime
         }
       }
     }
@@ -1770,23 +2229,41 @@ export const RAISE_OPEN_RFQ = gql`
 export const GET_CHATS = gql`
   query SearchChats {
     searchChats {
+      success
+      message
       items {
         id
         sellerId
         ppdId
+        transxId
         updatedAt
         chatMessageId
-        receiverUser {
-          image
-          fullName
-        }
         muted {
           buyer
           seller
           ppd
+          transx
+        }
+        unreadCount {
+          buyer
+          seller
+          ppd
+          transx
+        }
+        receiverUser {
+          fullName
+          image
         }
         lastMessage {
           id
+          content {
+            productQuantity
+            productImage
+            text
+            productId
+            productName
+            type
+          }
           media {
             url
             name
@@ -1796,27 +2273,21 @@ export const GET_CHATS = gql`
             buyer
             seller
             ppd
+            transx
           }
           createdAt
+          updatedAt
           sender
-          content {
-            productQuantity
-            productImage
-            text
-            productId
-            productName
+          mentionedRFQs {
+            id
             type
           }
-          updatedAt
-        }
-        unreadCount {
-          buyer
-          seller
-          ppd
+          mentionedPOs {
+            id
+            type
+          }
         }
       }
-      message
-      success
       total
     }
   }
@@ -1846,15 +2317,16 @@ export const GET_MESSAGES = gql`
           buyer
           seller
           ppd
+          transx
         }
         createdAt
         updatedAt
         sender
-        mentionedPOs {
+        mentionedRFQs {
           id
           type
         }
-        mentionedRFQs {
+        mentionedPOs {
           id
           type
         }
@@ -1872,8 +2344,9 @@ export const MENTION_PO = gql`
         productName
         quantity
         unit
-        poType
         rfqType
+        poType
+        quoteId
       }
       message
       success
@@ -1987,31 +2460,31 @@ export const GET_TRANSACTIONS = gql`
   }
 `;
 export const GET_NOTIFICATIONS = gql`
- query ListNotifications {
-  listNotifications {
-    message
-    notificationList {
-      app
-      content
-      createdAt
-      title
-      type
-      typeId
-      read
-      index
+  query ListNotifications {
+    listNotifications {
+      message
+      notificationList {
+        app
+        content
+        createdAt
+        title
+        type
+        typeId
+        read
+        index
+      }
+      success
+      unreadCount
     }
-    success
-    unreadCount
   }
-}
 `;
 export const READ_NOTIFICATION = gql`
-mutation MarkNotificationAsRead($index: String) {
-  markNotificationAsRead(index: $index) {
-    message
-    success
+  mutation MarkNotificationAsRead($index: String) {
+    markNotificationAsRead(index: $index) {
+      message
+      success
+    }
   }
-}
 `;
 export const GET_UNREAD_COUNT = gql`
   query UnreadCount {
@@ -2021,15 +2494,15 @@ export const GET_UNREAD_COUNT = gql`
       total
     }
   }
-`
+`;
 export const LOGOUTFCMTOEKN = gql`
-mutation DeleteUserDevice($deleteUserDeviceId: String!) {
-  deleteUserDevice(id: $deleteUserDeviceId) {
-    message
-    success
+  mutation DeleteUserDevice($deleteUserDeviceId: String!) {
+    deleteUserDevice(id: $deleteUserDeviceId) {
+      message
+      success
+    }
   }
-}
-`
+`;
 // ship engine
 export const VIEW_RFQ_ORDER_HISTORY = gql`
   query ViewOrderHistory($viewOrderHistoryId: String!) {
@@ -2202,3 +2675,156 @@ export const SET_TEMPERATURE_ALERT = gql`
     }
   }
 `;
+
+export const GET_AIR_PRICE_COMPARISON_ALL_LISTS = gql`
+  query GetAirPriceComparisonAllLists($input: AirPriceComparisonAllListsInput!) {
+    getAirPriceComparisonAllLists(input: $input) {
+      data {
+        createdAt
+        flightType
+        frieghtType
+        id
+        pricePerWeight
+        pricePerDistance
+        packageName
+      basePrice
+      internationalSurgePercentage
+        maxWeight
+        minWeight
+        packageDimensions {
+          boxCount
+          height
+          length
+          measurementUnit
+          unit
+          weight
+          width
+          dimensionUnit
+          
+        }
+        ownerInfo {
+          businessName
+          city
+          country
+          state
+          street
+          zipcode
+        }
+        priority
+        shipmentType
+        weightUnit
+        transitEstimatedDays
+      fuelCharge 
+       
+      }
+      message
+      success
+    }
+       
+  }
+`;
+
+export const GET_RAIL_PRICE_COMPARISON_ALL_LISTS = gql`
+query GetRailPriceComparisonAllLists($input: RailPriceComparisonAllListsInput!) {
+  getRailPriceComparisonAllLists(input: $input) {
+    data {
+      id
+      carriageType
+        pricePerDistance
+      pricePerWeight
+      packageName
+      basePrice
+      internationalSurgePercentage
+      minWeight
+      maxWeight
+      weightUnit
+      priority
+      shipmentType
+      frieghtType
+      createdAt
+      ownerInfo {
+        businessName
+        country
+        city
+        state
+        street
+        zipcode
+      }
+      transitEstimatedDays
+      fuelCharge
+    }
+    message
+    success
+  }
+}
+  `; 
+
+  export const GET_SEA_PRICE_COMPARISON_ALL_LISTS = gql`
+query GetSeaPriceComparisonAllLists($input: SeaPriceComparisonAllListsInput!) {
+    getSeaPriceComparisonAllLists(input: $input) {
+      success
+      message
+      data {
+        id
+        containerType
+        containerSize
+        pricePerDistance
+      pricePerWeight
+      internationalSurgePercentage
+      packageName
+      basePrice
+        minWeight
+        maxWeight
+        weightUnit
+        priority
+        shipmentType
+        frieghtType
+        createdAt
+        ownerInfo {
+          businessName
+          country
+          city
+          state
+          street
+          zipcode
+        }
+          transitEstimatedDays
+      fuelCharge
+      }
+    }
+  }
+    `;
+
+    export const GET_TRUCK_PRICE_COMPARISON_ALL_LISTS = gql`
+ query GetTruckPriceComparisonAllLists($input: TruckPriceComparisonAllListsInput!) {
+      getTruckPriceComparisonAllLists(input: $input) {
+        message
+        success
+        data {
+          id
+          truckType
+          pricePerDistance
+      pricePerWeight
+      internationalSurgePercentage
+      packageName
+      basePrice
+          minWeight
+          maxWeight
+          weightUnit
+          priority
+          frieghtType
+          createdAt
+          ownerInfo {
+            businessName
+            country
+            city
+            state
+            street
+            zipcode
+          }
+            transitEstimatedDays
+      fuelCharge
+        }
+      }
+    }
+      `;

@@ -1,7 +1,6 @@
 import React from 'react';
 import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
-import dropdown from '../../../assets/dropdown.png';
 
 const PersonalInfo = (props: any) => {
   const { handleChange, values, touched, errors, setFieldValue, setPersonal } =
@@ -278,11 +277,6 @@ const PersonalInfo = (props: any) => {
             <option value="Employee">Employee</option>
             <option value="Other">Other</option>
               </select>
-              <img
-                src={dropdown.src}
-                className="dropdown-icon"
-                alt="dropdown"
-              />
             </div>
             {errors.applicant_position &&
               touched.applicant_position &&
@@ -354,7 +348,6 @@ const PersonalInfo = (props: any) => {
             <option value="Employee">Employee</option>
             <option value="Other">Other</option>
           </select>
-          <img src={dropdown.src} className="dropdown-icon" alt="dropdown" />
         </div>
 
         {errors.position && touched.position && errors.position && (

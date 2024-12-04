@@ -7,7 +7,7 @@ import moment from 'moment';
 import parse from 'html-react-parser';
 import toast from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
-
+import trash from '../../../../assets/trash.png';
 
 // Static Imports
 import { convertAmountToWords } from '../../../../components/number-converter/page';
@@ -24,6 +24,19 @@ import {
 import Filters from '../../../../components/modal/view-full-screen';
 
 import './style.css';
+interface Dimension {
+  name: string;
+}
+interface Weight {
+  quantity: string;
+  unit: string;
+}
+
+interface Package {
+  id: number;
+  dimension: Dimension;
+  weight: Weight;
+}
 
 const RFQDetails = (props: any) => {
   const { params } = props;
@@ -37,11 +50,51 @@ const RFQDetails = (props: any) => {
   const [overAllPrice, setOverallPrice] = useState<any>(0);
   const [estimateTime, setEstimateTime] = useState<any>(0);
   const [bankList, setBankList] = useState([]);
-  const [overAllPriceOpenRFQ, setOverallPriceOpenRFQ] = useState<any>("");
+  const [overAllPriceOpenRFQ, setOverallPriceOpenRFQ] = useState<any>('');
   const [estimateTimeOpenRFQ, setEstimateTimeOpenRFQ] = useState<any>('');
   const [UpdatedEstimateTime, setUpdatedEstimateTime] = useState<any>(0);
   const [UpdateAdditionalData, setUpdateAdditionalData] = useState<any>(0);
   const [negotiation, setNegotiation] = useState<boolean>(true);
+  const [packages, setPackages] = useState<Package[]>([
+    {
+      id: 1,
+      dimension: { name: '' },
+      weight: { quantity: '', unit: '' },
+    },
+  ]);
+
+  const addPackage = () => {
+    const newPackage = {
+      id: packages.length + 1,
+      dimension: { name: '' },
+      weight: { quantity: '', unit: '' },
+    };
+    setPackages([...packages, newPackage]);
+  };
+
+  const removePackage = (index: any) => {
+    const updatedPackages = packages.filter((_, i) => i !== index);
+    setPackages(updatedPackages);
+  };
+  const handleDimensionChange = (
+    index: number,
+    key: keyof Dimension,
+    value: string
+  ) => {
+    const updatedPackages = [...packages];
+    updatedPackages[index].dimension[key] = value;
+    setPackages(updatedPackages);
+  };
+
+  const handleWeightChange = (
+    index: number,
+    key: keyof Weight,
+    value: string
+  ) => {
+    const updatedPackages = [...packages];
+    updatedPackages[index].weight[key] = value;
+    setPackages(updatedPackages);
+  };
 
   const userId = window.localStorage.getItem('userId');
 
@@ -50,14 +103,6 @@ const RFQDetails = (props: any) => {
   const router = useRouter();
 
   const OpenStatus = params.id.includes('open');
-
-  const truncateText = (text: string, wordLimit: number) => {
-    const words = text?.split(' ');
-    if (words?.length > wordLimit) {
-      return words?.slice(0, wordLimit)?.join(' ') + '...';
-    }
-    return text;
-  };
 
   const ids =
     params?.id === `invited-${params?.id?.split('-')[1]}`
@@ -114,7 +159,7 @@ const RFQDetails = (props: any) => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
-console.log("banlist",bankList)
+  console.log('banlist', bankList);
   const handleNavToMessage = () => {
     router.push('/app/message');
   };
@@ -126,24 +171,30 @@ console.log("banlist",bankList)
       toast.error('Estimated Delivery Time (Days) cannot be 0 or negative');
       return;
     }
-    if(bankList?.length===0){
+    if (bankList?.length === 0) {
       toast.error('please add bank account before sending any quote !');
       setTimeout(() => {
         window.location.href = '/app/profile';
-      }, 1000); 
+      }, 1000);
       return;
     }
+    const newPackageDimensions = packages.map((obj) => ({
+      name: obj.dimension.name,
+      unit: obj.weight.unit,
+      quantity: parseFloat(obj.weight.quantity),
+    }));
     setisLoading(true);
     try {
       const { data: successRfq } = await updateQuotaion({
         variables: {
           input: {
-            overallPrice: Number(overAllPrice),
-            openRFQPPDId: data?.getRfqViewDetail?.data?.id,
             id: data?.getRfqViewDetail?.data?.quoteId,
-            furtherNegotiationPossible: negotiation === true ? true : false,
+            openRFQPPDId: data?.getRfqViewDetail?.data?.id,
+            overallPrice: Number(overAllPrice),
             estimatedDeliveryTime: [Number(UpdatedEstimateTime)],
             additionalNotes: UpdateAdditionalData,
+            furtherNegotiationPossible: negotiation === true ? true : false,
+            additionalRequiredProduct: newPackageDimensions,
           },
         },
       });
@@ -161,7 +212,6 @@ console.log("banlist",bankList)
     }
   };
   const acceptRFQHandler = async () => {
- 
     if (+overAllPriceOpenRFQ <= 0) {
       toast.error('Overall Estimated Price cannot be 0 or negative.');
       return;
@@ -176,19 +226,26 @@ console.log("banlist",bankList)
       toast.error('Please add estimated delivery time (Days).');
       return;
     }
-    if(bankList?.length===0){
+    if (bankList?.length === 0) {
       toast.error('please add bank account before sending any quote !');
       setTimeout(() => {
         window.location.href = '/app/profile';
-      }, 1000); 
-     
+      }, 1000);
+
       return;
     }
     setisLoading(true);
+    const newPackageDimensions = packages.map((obj) => ({
+      name: obj.dimension.name,
+      unit: obj.weight.unit,
+      quantity: parseFloat(obj.weight.quantity),
+    }));
     try {
       const { data: successRfq } = await sendQuotation({
         variables: {
           input: {
+            additionalRequiredProduct: newPackageDimensions,
+
             overallPrice: +Number(overAllPriceOpenRFQ).toFixed(2),
             openRFQPPDId: data?.getRfqViewDetail?.data?.id,
             furtherNegotiationPossible: negotiation === true ? true : false,
@@ -197,6 +254,7 @@ console.log("banlist",bankList)
           },
         },
       });
+
       if (successRfq?.sendQuotation?.success) {
         toast.success('Quote Send Successfully');
         window.location.href = '/app/rfq';
@@ -262,7 +320,9 @@ console.log("banlist",bankList)
           <a href={item?.url} target="_blank">
             <img
               alt="product_image"
-              src={"https://stormwater.pca.state.mn.us/images/8/8d/Pdf_image.png"}
+              src={
+                'https://stormwater.pca.state.mn.us/images/8/8d/Pdf_image.png'
+              }
               height={200}
               width={200}
               style={{
@@ -295,7 +355,7 @@ console.log("banlist",bankList)
   };
 
   useEffect(() => {
-    if (data?.getRfqViewDetail?.data) {
+    if (data?.getRfqViewDetail?.data && params?.id !== `open-rfq-${ids}`) {
       setOverallPrice(data?.getRfqViewDetail?.data?.overallPrice);
       setEstimateTime(data?.getRfqViewDetail?.data?.estimateTime);
       setUpdatedEstimateTime(
@@ -311,8 +371,23 @@ console.log("banlist",bankList)
       setUpdateAdditionalData(
         data?.getRfqViewDetail?.data?.quoteAdditionalNotes
       );
+      const formattedData =   data?.getRfqViewDetail?.data?.additionalRequiredProduct?.map(
+        (item: any, index: any) => ({
+          id: index + 1,
+          dimension: {
+            name:item?.name?.toString(),
+           
+          },
+          weight: {
+            quantity:item?.quantity,
+            unit: item.unit?.toString(),
+          },
+         
+        })
+      );
+      setPackages(formattedData);
     }
-  }, [data]);
+  }, [data,params]);
 
   return (
     <div className="table-tabs rounded rf-det-container">
@@ -425,9 +500,9 @@ console.log("banlist",bankList)
                   }}
                   src={
                     data?.getRfqViewDetail?.data?.productImage ||
-                    'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+                    "https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
                   }
-                  className="p-image1"
+                  className="purchase-order-img"
                   alt="product"
                 />
               </div>
@@ -450,18 +525,7 @@ console.log("banlist",bankList)
                         </div>
                       </div>
                     </div>
-                    {/* <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100 mb-3">
-                        <div className="col-4">
-                          <p className="tit-8">Quotation ID</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="titles-7">
-                            {data?.getRfqViewDetail?.data?.quoteId}
-                          </p>
-                        </div>
-                      </div>
-                    </div> */}
+
                     <div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100 mb-3">
                         <div className="col-4">
@@ -470,30 +534,6 @@ console.log("banlist",bankList)
                         <div className="col-8">
                           <p className="titles-7">
                             {data?.getRfqViewDetail?.data?.productName}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100 ">
-                        <div className="col-4">
-                          <p className="tit-8">Category</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="titles-7">
-                            {data?.getRfqViewDetail?.data?.category}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100 mb-3">
-                        <div className="col-4">
-                          <p className="tit-8">Sub-Category</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="titles-7">
-                            {data?.getRfqViewDetail?.data?.subCategory}
                           </p>
                         </div>
                       </div>
@@ -515,213 +555,8 @@ console.log("banlist",bankList)
                       </div>
                     </div>
                   </div>
-                  <div className="col-md-4 col-xs-12">
-                    <h2 className="table-title1 mt-4">Delivery Details</h2>
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Pickup Location</p>
-                        </div>
 
-                        <div className="col-8">
-                          {data?.getRfqViewDetail?.data?.pickUpAddress ==
-                          null ? (
-                            <p className="titles-7">
-                              Address 1, Address 2, Country, State, <br />
-                              City, Zipcode
-                            </p>
-                          ) : (
-                            <p className="titles-7">
-                              {
-                                data?.getRfqViewDetail?.data?.pickUpAddress
-                                  ?.addressLine1
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data?.pickUpAddress
-                                  ?.addressLine2
-                              }
-                              ,
-                              {
-                                data?.getRfqViewDetail?.data?.pickUpAddress
-                                  ?.country
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data?.pickUpAddress
-                                  ?.state
-                              }
-                              ,
-                              {
-                                data?.getRfqViewDetail?.data?.pickUpAddress
-                                  ?.city
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data?.pickUpAddress
-                                  ?.zipCode
-                              }
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Drop Location</p>
-                        </div>
-                        <div className="col-8"></div>
-                      </div>
-                    </div>
-
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Address Details 1</p>
-                        </div>
-                        <div className="col-8">
-                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
-                          null ? (
-                            <p className="titles-7">
-                              Address 1, Address 2, Country, State, <br />
-                              City, Zipcode
-                            </p>
-                          ) : (
-                            <p className="titles-7">
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.addressLine1
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.addressLine2
-                              }
-                              ,
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.country
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.state
-                              }
-                              ,
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.city
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.zipCode
-                              }
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Address Details 2</p>
-                        </div>
-                        <div className="col-8">
-                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
-                          null ? (
-                            <p className="titles-7">
-                              Address 1, Address 2, Country, State, <br />
-                              City, Zipcode
-                            </p>
-                          ) : (
-                            <p className="titles-7">
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.addressLine1
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.addressLine2
-                              }
-                              ,
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.country
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.state
-                              }
-                              ,
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.city
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.zipCode
-                              }
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Address Details 3</p>
-                        </div>
-                        <div className="col-8">
-                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
-                          null ? (
-                            <p className="titles-7">
-                              Address 1, Address 2, Country, State, <br />
-                              City, Zipcode
-                            </p>
-                          ) : (
-                            <p className="titles-7">
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.addressLine1
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.addressLine2
-                              }
-                              ,
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.country
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.state
-                              }
-                              ,
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.city
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.zipCode
-                              }
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div> */}
-                  </div>
+                  <div className="col-md-2 col-xs-12"></div>
                   <div className="col-md-4 col-xs-12">
                     <h2 className="table-title1 mt-4">Packaging details</h2>
                     {data?.getRfqViewDetail?.data?.packageDimensions.length > 0
@@ -748,39 +583,6 @@ console.log("banlist",bankList)
                           )
                         )
                       : null}
-                    {/* <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">22 x 15 x 45 cm</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="titles-7 text-end">
-                            {
-                              data?.getRfqViewDetail?.data?.packageDimensions[0]
-                                ?.boxCount
-                            }{' '}
-                            Box
-                          </p>
-                        </div>
-                      </div>
-                    </div> */}
-
-                    {/* <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Expected Total Weight</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="titles-7 text-end">
-                            {
-                              data?.getRfqViewDetail?.data?.packageDimensions[0]
-                                ?.weight
-                            }{' '}
-                            Kg
-                          </p>
-                        </div>
-                      </div>
-                    </div> */}
 
                     <div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100">
@@ -866,9 +668,6 @@ console.log("banlist",bankList)
                         'N/A'}
                     </div>
                   </div>
-                  {/* <div className="col-md-3 col-xs-12 text-md-end text-sm-unset">
-                   
-                  </div> */}
                 </div>
                 <div className="row">
                   <div className="col-12">
@@ -886,10 +685,6 @@ console.log("banlist",bankList)
                         )
                       : 'No attachment found!'}
                   </div>
-                  {/* {truncateText(
-                      data?.getRfqViewDetail?.data?.quoteAdditionalNotes,
-                      50
-                    )} */}
                 </div>
               </div>
               <div className="container-fluid ps-3 pe-3">
@@ -958,7 +753,105 @@ console.log("banlist",bankList)
                   </h5>
                   <hr className="onDiscuss-hr" />
                 </div>
+                <div className="row">
+                  <div className="col-12 col-md-12 col-lg-12 ">
+                    <div className="row">
+                      <div className="">
+                        <h5 className="">Raw Material Requirements</h5>
+                        {packages?.map((packageItem, index) => (
+                          <>
+                            <div className="row align-items-center mb-3  position-relative">
+                              <div className="col-md-10 ">
+                                <div className="d-flex gap-5 mt-3">
+                                  <div className="d-flex align-items-center input-group me-1">
+                                    <label htmlFor="name " className="me-4">
+                                      Raw Material {index + 1}
+                                    </label>
+                                    <input
+                                      type="text"
+                                      id="name"
+                                      className="form-control "
+                                      placeholder="Raw material"
+                                      value={packageItem.dimension.name}
+                                      onChange={(e) =>
+                                        handleDimensionChange(
+                                          index,
+                                          'name',
+                                          e.target.value
+                                        )
+                                      }
+                                    />
+                                  </div>
+                                  <div className="d-flex align-items-center input-group me-1">
+                                    <label htmlFor="quantity" className="me-2">
+                                      Quantity
+                                    </label>
+                                    <input
+                                      type="text"
+                                      id="quantity"
+                                      className="form-control"
+                                      placeholder="Quantity"
+                                      onChange={(e) =>
+                                        handleWeightChange(
+                                          index,
+                                          'quantity',
+                                          e.target.value
+                                        )
+                                      }
+                                    />
+                                  </div>
 
+                                  <select
+                                    className="input-group-text dropdown_small_screen"
+                                    id="unit"
+                                    onChange={(e) =>
+                                      handleWeightChange(
+                                        index,
+                                        'unit',
+                                        e.target.value
+                                      )
+                                    }
+                                  >
+                                    <option value="">Select</option>
+                                    <option value="tons">Tons</option>
+                                    <option value="kilograms">Kilograms</option>
+                                    <option value="meters">Meters</option>
+                                    <option value="units">Units</option>
+                                    <option value="litres">Litres</option>
+                                  </select>
+                                </div>
+                              </div>
+
+                              <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
+                                <img
+                                  src={trash.src}
+                                  onClick={() => removePackage(index)}
+                                  className="cursor-pointer"
+                                />
+                              </div>
+                              {/* This one is for bigger screens... */}
+                              <div className="col-md-1 mt-1 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                                <img
+                                  src={trash.src}
+                                  alt="del icon"
+                                  onClick={() => removePackage(index)}
+                                  className="cursor-pointer"
+                                />
+                              </div>
+                            </div>
+                          </>
+                        ))}
+                        <div
+                          className="col-3 d-flex my-4 tit-11 cursor-pointer package_container"
+                          onClick={() => addPackage()}
+                        >
+                          <i className="bi bi-plus mx-2 add_package_icon"></i>
+                          <p className="mb-0 mt-1"> Add More</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
                 <div className="container">
                   <div className="row">
                     <div className="col-md-5 col-xs-12">
@@ -982,11 +875,9 @@ console.log("banlist",bankList)
                               inputValue !== '-' &&
                               inputValue !== '0'
                             ) {
-                              setOverallPriceOpenRFQ(inputValue)
-                             
+                              setOverallPriceOpenRFQ(inputValue);
                             }
                           }}
-
                           onWheel={(e) => e.currentTarget.blur()}
                         />
                       </div>
@@ -1134,9 +1025,9 @@ console.log("banlist",bankList)
                   }}
                   src={
                     data?.getRfqViewDetail?.data?.productImage ||
-                    'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+                       "https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
                   }
-                  className="p-image1"
+                  className="purchase-order-img"
                   alt="product"
                 />
               </div>
@@ -1183,30 +1074,6 @@ console.log("banlist",bankList)
                         </div>
                       </div>
                     </div>
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100 ">
-                        <div className="col-4">
-                          <p className="tit-8">Category</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="titles-7">
-                            {data?.getRfqViewDetail?.data?.category}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100 mb-3">
-                        <div className="col-4">
-                          <p className="tit-8">Sub-Category</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="titles-7">
-                            {data?.getRfqViewDetail?.data?.subCategory}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
 
                     <h2 className="table-title1 mt-4">Other Details</h2>
                     <div className="d-flex align-items-center info-item1">
@@ -1224,212 +1091,8 @@ console.log("banlist",bankList)
                       </div>
                     </div>
                   </div>
-                  <div className="col-md-4 col-xs-12">
-                    <h2 className="table-title1 mt-4">Delivery Details</h2>
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Pickup Location</p>
-                        </div>
-                        <div className="col-8">
-                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
-                          null ? (
-                            <p className="titles-7">
-                              Address 1, Address 2, Country, State, <br />
-                              City, Zipcode
-                            </p>
-                          ) : (
-                            <p className="titles-7">
-                              {
-                                data?.getRfqViewDetail?.data?.pickUpAddress
-                                  ?.addressLine1
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data?.pickUpAddress
-                                  ?.addressLine2
-                              }
-                              ,
-                              {
-                                data?.getRfqViewDetail?.data?.pickUpAddress
-                                  ?.country
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data?.pickUpAddress
-                                  ?.state
-                              }
-                              ,
-                              {
-                                data?.getRfqViewDetail?.data?.pickUpAddress
-                                  ?.city
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data?.pickUpAddress
-                                  ?.zipCode
-                              }
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Drop Location</p>
-                        </div>
-                        <div className="col-8"></div>
-                      </div>
-                    </div>
+                  <div className="col-md-2 col-xs-12"></div>
 
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Address Details 1</p>
-                        </div>
-                        <div className="col-8">
-                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
-                          null ? (
-                            <p className="titles-7">
-                              Address 1, Address 2, Country, State, <br />
-                              City, Zipcode
-                            </p>
-                          ) : (
-                            <p className="titles-7">
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.addressLine1
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.addressLine2
-                              }
-                              ,
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.country
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.state
-                              }
-                              ,
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.city
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.zipCode
-                              }
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Address Details 2</p>
-                        </div>
-                        <div className="col-8">
-                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
-                          null ? (
-                            <p className="titles-7">
-                              Address 1, Address 2, Country, State, <br />
-                              City, Zipcode
-                            </p>
-                          ) : (
-                            <p className="titles-7">
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.addressLine1
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.addressLine2
-                              }
-                              ,
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.country
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.state
-                              }
-                              ,
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.city
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.zipCode
-                              }
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Address Details 3</p>
-                        </div>
-                        <div className="col-8">
-                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
-                          null ? (
-                            <p className="titles-7">
-                              Address 1, Address 2, Country, State, <br />
-                              City, Zipcode
-                            </p>
-                          ) : (
-                            <p className="titles-7">
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.addressLine1
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.addressLine2
-                              }
-                              ,
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.country
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.state
-                              }
-                              ,
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.city
-                              }
-                              ,{' '}
-                              {
-                                data?.getRfqViewDetail?.data
-                                  ?.deliveryAddress?.[0]?.zipCode
-                              }
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div> */}
-                  </div>
                   <div className="col-md-4 col-xs-12">
                     <h2 className="table-title1 mt-4">Packaging details</h2>
 
@@ -1458,40 +1121,6 @@ console.log("banlist",bankList)
                         )
                       : null}
 
-                    {/* <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">22 x 15 x 45 cm</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="titles-7 text-end">
-                            {
-                              data?.getRfqViewDetail?.data?.packageDimensions[0]
-                                ?.boxCount
-                            }{' '}
-                            Box
-                          </p>
-                        </div>
-                      </div>
-                    </div> */}
-                    {/* 
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Expected Total Weight</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="titles-7 text-end">
-                            {
-                              data?.getRfqViewDetail?.data?.packageDimensions[0]
-                                ?.weight
-                            }{' '}
-                            Kg
-                          </p>
-                        </div>
-                      </div>
-                    </div> */}
-
                     <div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100">
                         <div className="col-4">
@@ -1515,7 +1144,7 @@ console.log("banlist",bankList)
                         </div>
                         <div className="col-8">
                           <p className="titles-7 text-end">
-                            {data?.getRfqViewDetail?.data?.quantity}
+                            {data?.getRfqViewDetail?.data?.quantity} {data?.getRfqViewDetail?.data?.unit}
                           </p>
                         </div>
                       </div>
@@ -1574,14 +1203,6 @@ console.log("banlist",bankList)
                         'N/A'}
                     </div>
                   </div>
-                  {/* <div className="col-md-3 col-xs-12 text-md-end text-sm-unset">
-                    <button
-                      className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
-                      onClick={() => setOpen1(true)}
-                    >
-                      View on Full Screen
-                    </button>
-                  </div> */}
                 </div>
               </div>
               <div className="row">
@@ -1595,10 +1216,7 @@ console.log("banlist",bankList)
                         )
                       : 'No attachment found!'}
                   </div>
-                  {/* {truncateText(
-                      data?.getRfqViewDetail?.data?.quoteAdditionalNotes,
-                      50
-                    )} */}
+                
                 </div>
               </div>
               <div className="container-fluid ps-3 pe-3">
@@ -1663,16 +1281,128 @@ console.log("banlist",bankList)
 
                 <div className="ps-3">
                   <h5 className="mt-4 text-dark fw-bold">
-                    Enter details for Quote
+                    {/* Enter details for Quote */}
                   </h5>
                   <hr className="onDiscuss-hr" />
                 </div>
+                <div className="row">
+                  <div className="col-12 col-md-12 col-lg-12 ">
+                    <div className="row">
+                      <div className="">
+                        <h5 className="">Raw Material Requirements</h5>
+                        {packages.map((packageItem, index) => (
+                          <>
+                            <div className="row align-items-center mb-3  position-relative">
+                              <div className="col-md-10 ">
+                                <div className="d-flex gap-5 mt-3">
+                                  <div className="d-flex align-items-center input-group me-1">
+                                    <label htmlFor="name " className="me-4">
+                                      Raw Material {index + 1}
+                                    </label>
+                                    <input
+                                      type="text"
+                                      id="name"
+                                      className="form-control "
+                                      placeholder="Raw material"
+                                      disabled={!edit}
+                                      value={packageItem.dimension.name}
+                                      onChange={(e) =>
+                                        handleDimensionChange(
+                                          index,
+                                          'name',
+                                          e.target.value
+                                        )
+                                      }
+                                    />
+                                  </div>
+                                  <div className="d-flex align-items-center input-group me-1">
+                                    <label htmlFor="quantity" className="me-2">
+                                      Quantity
+                                    </label>
+                                    <input
+                                      type="text"
+                                      id="quantity"
+                                      className="form-control"
+                                      disabled={!edit}
+                                      value={packageItem.weight.quantity}
+                                      placeholder="Quantity"
+                                      onChange={(e) =>
+                                        handleWeightChange(
+                                          index,
+                                          'quantity',
+                                          e.target.value
+                                        )
+                                      }
+                                    />
+                                  </div>
 
-                <div className="container">
+                                  <select
+                                    className="input-group-text dropdown_small_screen"
+                                    id="unit"
+                                    disabled={!edit}
+                                    value={packageItem.weight.unit}
+                                    onChange={(e) =>
+                                      handleWeightChange(
+                                        index,
+                                        'unit',
+                                        e.target.value
+                                      )
+                                    }
+                                  >
+                                    <option value="">Select</option>
+                                    <option value="tons">Tons</option>
+                                    <option value="kilograms">Kilograms</option>
+                                    <option value="meters">Meters</option>
+                                    <option value="units">Units</option>
+                                    <option value="litres">Litres</option>
+                                  </select>
+                                </div>
+                              </div>
+
+                              <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
+                                {edit && (
+                                  <img
+                                    src={trash.src}
+                                    onClick={() => removePackage(index)}
+                                    className="cursor-pointer"
+                                  />
+                                )}
+                              </div>
+
+                              <div className="col-md-1 mt-1 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                              
+                              {
+                                edit &&  <img
+                                src={trash.src}
+                                alt="del icon"
+                                onClick={() => removePackage(index)}
+                                className="cursor-pointer"
+                              />
+                              }  
+                              </div>
+                            </div>
+                          </>
+                        ))}
+                        {edit && (
+                          <div
+                            className="col-3 d-flex my-4 tit-11 cursor-pointer package_container"
+                            onClick={() => addPackage()}
+                          >
+                            <i className="bi bi-plus mx-2 add_package_icon"></i>
+                            <p className="mb-0 mt-1"> Add More</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="container ">
                   <div className="row">
                     <div className="col-md-5 col-xs-12">
-                      <div className="mb-3">
-                        <h6 className="fw-bold">Over all Estimated Price</h6>
+                      <div className="mb-3 mt-4">
+                      <h6 className="fw-bold">
+                          Estimated Price ($)
+                        </h6>
                         <input
                           ref={ref}
                           type="text"
@@ -1681,48 +1411,14 @@ console.log("banlist",bankList)
                           value={overAllPrice}
                           disabled={!edit}
                           onChange={(e) => setOverallPrice(e.target.value)}
-                          // defaultValue={`$${data?.getRfqViewDetail?.data?.overallPrice}`}
-                          // disabled={edit ? false : true}
                         />
                       </div>
-
-                      {/* <div className="mb-3">
-                        <label
-                          htmlFor="exampleFormControlInput1"
-                          className="form-label"
-                        >
-                          For Address 1
-                        </label>
-                        <input
-                          type="text"
-                          className="form-control form-control-input"
-                          id="exampleFormControlInput1"
-                          defaultValue="10 Days"
-                          disabled={edit ? false : true}
-                        />
-                      </div>
-
-                      <div className="mb-3">
-                        <label
-                          htmlFor="exampleFormControlInput1"
-                          className="form-label"
-                        >
-                          For Address 2
-                        </label>
-                        <input
-                          type="text"
-                          className="form-control form-control-input"
-                          id="exampleFormControlInput1"
-                          defaultValue="10 Days"
-                          disabled={edit ? false : true}
-                        />
-                      </div> */}
 
                       <div className="mb-3">
                         <h6 className="fw-bold">
                           Estimated Delivery Time (Days)
                         </h6>
-                        {/* For Address 3 */}
+
                         <input
                           type="text"
                           className="form-control form-control-input"
@@ -1750,10 +1446,7 @@ console.log("banlist",bankList)
                 </div>
                 <div className="container mt-3">
                   <div className="row ps-3">
-                    <h6 className="fw-bold">
-                      Further Negotiation Possible
-                      {/* <span className="form-label-required">*</span> */}
-                    </h6>
+                    <h6 className="fw-bold">Further Negotiation Possible</h6>
                     <div className="mb-3">
                       <div className="form-check form-check-inline mt-2">
                         <input
@@ -1861,7 +1554,7 @@ console.log("banlist",bankList)
                             <div className="col-8">
                               <p className="tit-7">
                                 {
-                                  acceptedData?.viewOrderHistory?.data?.sellerPo
+                                  acceptedData?.viewOrderHistory?.data?.ppdPo
                                     ?.poId
                                 }
                               </p>
@@ -1876,7 +1569,7 @@ console.log("banlist",bankList)
                             <div className="col-8">
                               <p className="tit-7">
                                 {moment(
-                                  acceptedData?.viewOrderHistory?.data?.sellerPo
+                                  acceptedData?.viewOrderHistory?.data?.ppdPo
                                     ?.date
                                 ).format('MM/DD/YYYY')}
                               </p>
@@ -1891,7 +1584,7 @@ console.log("banlist",bankList)
                             <div className="col-8">
                               <p className="tit-7">
                                 {
-                                  acceptedData?.viewOrderHistory?.data?.sellerPo
+                                  acceptedData?.viewOrderHistory?.data?.ppdPo
                                     ?.rfqId
                                 }
                               </p>
@@ -2054,21 +1747,14 @@ console.log("banlist",bankList)
                 </div>
                 <div className="container max-width-none mt-10">
                   <div className="row">
-                    <div className="col-xl-2-3 p-0 m-0">
+                    <div className="col-4 p-0 m-0">
                       <div className="">
-                        <h2 className="table-title1 p-0">Sr. No</h2>
+                        <h2 className="table-title1 p-0">Sr.No</h2>
                         <p className="tit-8 m-0">01</p>
                       </div>
                     </div>
-                    {/* <div className="col-xl-2-3 p-0 m-0">
-                      <div className="">
-                        <h2 className="table-title1 p-0">Product ID</h2>
-                        <p className="tit-8 m-0">
-                          {acceptedData?.viewOrderHistory?.data?.item?.id}{' '}
-                        </p>
-                      </div>
-                    </div> */}
-                    <div className="col-xl-2-3 p-0 m-0">
+                   
+                    <div className="col-4 p-0 m-0">
                       <div className="">
                         <h2 className="table-title1 p-0">Product Name</h2>
                         <p className="tit-8 m-0">
@@ -2076,15 +1762,8 @@ console.log("banlist",bankList)
                         </p>
                       </div>
                     </div>
-                    <div className="col-xl-2-3 p-0 m-0">
-                      <div className="">
-                        <h2 className="table-title1 p-0">HSN Code</h2>
-                        <p className="tit-8 m-0">
-                          {acceptedData?.viewOrderHistory?.data?.item?.HSNCode}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="col-xl-2-3 p-0 m-0">
+                    
+                    <div className="col-4 p-0 m-0">
                       <div className="">
                         <h2 className="table-title1 p-0">QTY</h2>
                         <p className="tit-8 m-0">
@@ -2095,8 +1774,118 @@ console.log("banlist",bankList)
                     </div>
                   </div>
                 </div>
+                {/* <div className="row">
+                  <div className="col-12 col-md-12 col-lg-12 ">
+                    <div className="row">
+                      <div className="">
+                        <h5 className="mt-5">Raw Material Requirements</h5>
+                          {acceptedData?.viewOrderHistory?.data?.additionalRequiredProduct?.map((packageItem:any, index:number) => (
+                          <>
+                            <div className="row align-items-center mb-3  position-relative">
+                              <div className="col-md-10 ">
+                                <div className="d-flex gap-5 mt-3">
+                                  <div className="d-flex align-items-center input-group me-1">
+                                    <label htmlFor="name " className="me-4">
+                                      Raw Material {index + 1}
+                                    </label>
+                                    <input
+                                      type="text"
+                                      id="name"
+                                      className="form-control "
+                                      placeholder="Raw material"
+                                      disabled={!edit}
+                                      value={packageItem.name}
+                                     
+                                    />
+                                  </div>
+                                  <div className="d-flex align-items-center input-group me-1">
+                                    <label htmlFor="quantity" className="me-2">
+                                      Quantity
+                                    </label>
+                                    <input
+                                      type="text"
+                                      id="quantity"
+                                      className="form-control"
+                                      disabled={!edit}
+                                      value={packageItem.quantity}
+                                      placeholder="Quantity"
+                                      
+                                    />
+                                  </div>
+
+                                  <select
+                                    className="input-group-text dropdown_small_screen"
+                                    id="unit"
+                                    disabled={!edit}
+                                    value={packageItem.unit}
+                                   
+                                  >
+                                    <option value="">Select</option>
+                                    <option value="tons">tons</option>
+                                    <option value="kilograms">kilograms</option>
+                                    <option value="meters">meters</option>
+                                    <option value="units">units</option>
+                                    <option value="litres">Litres</option>
+                                  </select>
+                                </div>
+                              </div>
+
+                            
+
+                              <div className="col-md-1 mt-1 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                              
+                            
+                              </div>
+                            </div>
+                          </>
+                        ))}
+                       
+                      </div>
+                    </div>
+                  </div>
+                </div> */}
+                <h4 className="mt-4">Raw Material Required & Linked Po</h4>
+          {acceptedData?.viewOrderHistory?.data?.additionalRequiredProduct?.length > 0 &&
+           acceptedData?.viewOrderHistory?.data?.additionalRequiredProduct?.map(
+              (item: any, index: any) => {
+                return (
+                  <>
+                    <div className="container max-width-none mt-7 mr-5">
+                      <div className="row">
+                        <div className="d-flex align-content-center gap-4">
+                          <div>
+                            <h2 className="table-title1 p-0">
+                              {item?.name || 'N/A'} {item?.quantity}{' '}
+                              {item?.unit}
+                            </h2>
+                          </div>
+                          <div>
+                            { item?.sellerPoId ? (
+                              <p className="table-title1 p-0">
+                                - Sub Po # {item?.sellerPoId} , Seller-{' '}
+                                {item?.seller} , Status - {item?.orderStatus}
+                              </p>
+                            )
+                            :
+                            <p className="table-title1 p-0">
+                               
+                            - Sub Po Not assign
+                              </p>
+              }
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                );
+              }
+            )}
 
                 {/* add delievery details */}
+                {
+                  acceptedData?.viewOrderHistory?.data
+                  ?.deliveryAddress?.[0] === null &&
+                
                 <div className="container mt-12">
                   <div className="row justify-content-center ps-5 pe-5">
                     <div className="col-md-12 col-xs-12">
@@ -2105,7 +1894,7 @@ console.log("banlist",bankList)
                           <h5>Delivery address:-</h5>
                         </div>
                         {acceptedData?.viewOrderHistory?.data
-                          ?.deliveryAddress[0] === null ? (
+                          ?.deliveryAddress?.[0] === null ? (
                           ''
                         ) : (
                           <div className="col-md-8">
@@ -2113,22 +1902,22 @@ console.log("banlist",bankList)
                               <p>Address details 1</p>
                               <p>
                                 {acceptedData?.viewOrderHistory?.data
-                                  ?.deliveryAddress[0]?.addressLine1 || 'N/A'}
+                                  ?.deliveryAddress?.[0]?.addressLine1 || 'N/A'}
                                 ,{' '}
                                 {acceptedData?.viewOrderHistory?.data
-                                  ?.deliveryAddress[0]?.addressLine2 || 'N/A'}
+                                  ?.deliveryAddress?.[0]?.addressLine2 || 'N/A'}
                                 ,{' '}
                                 {acceptedData?.viewOrderHistory?.data
-                                  ?.deliveryAddress[0]?.country || 'Country'}
+                                  ?.deliveryAddress?.[0]?.country || 'Country'}
                                 ,{' '}
                                 {acceptedData?.viewOrderHistory?.data
-                                  ?.deliveryAddress[0]?.state || 'State'}
+                                  ?.deliveryAddress?.[0]?.state || 'State'}
                                 ,
                                 {acceptedData?.viewOrderHistory?.data
-                                  ?.deliveryAddress[0]?.city || 'City'}
+                                  ?.deliveryAddress?.[0]?.city || 'City'}
                                 ,{' '}
                                 {acceptedData?.viewOrderHistory?.data
-                                  ?.deliveryAddress[0]?.pincode || 'Zipcode'}
+                                  ?.deliveryAddress?.[0]?.pincode || 'Zipcode'}
                               </p>
                             </div>
                           </div>
@@ -2137,6 +1926,7 @@ console.log("banlist",bankList)
                     </div>
                   </div>
                 </div>
+}
 
                 <div className="container max-width-none mt-7">
                   <div className="row">
@@ -2202,7 +1992,7 @@ console.log("banlist",bankList)
                         </div>
                       </div>
                     </div>
-                    <div className="col-lg-4 mt-5">
+                    {/* <div className="col-lg-4 mt-5">
                       <div className="mt-n-15">
                         <h2 className="table-title1 p-0">Pickup Details</h2>
                       </div>
@@ -2273,7 +2063,7 @@ console.log("banlist",bankList)
                           </div>
                         </>
                       )}
-                    </div>
+                    </div> */}
                   </div>
                 </div>
                 <div className="container max-width-none">
@@ -2518,7 +2308,10 @@ console.log("banlist",bankList)
                     {data?.getRfqViewDetail?.data?.packageDimensions.length > 0
                       ? data?.getRfqViewDetail?.data?.packageDimensions?.map(
                           (items: any, idx: number) => (
-                            <div key={idx} className="d-flex align-items-center info-item1 mb-3">
+                            <div
+                              key={idx}
+                              className="d-flex align-items-center info-item1 mb-3"
+                            >
                               <div className="row w-100">
                                 <div className="col-4">
                                   <p className="tit-8">

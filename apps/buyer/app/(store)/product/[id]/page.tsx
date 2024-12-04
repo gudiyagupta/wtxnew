@@ -43,7 +43,6 @@ export default function Id(props: Props) {
   const [first, setFirst] = useState(0);
   const [rows, setRows] = useState(10);
   const [isMediumScreen, setIsMediumScreen] = useState<boolean>(false);
-
   const { data, loading } = useQuery(GET_PRODUCT, {
     variables: { getProductId: id },
   });

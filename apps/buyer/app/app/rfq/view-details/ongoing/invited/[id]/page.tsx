@@ -14,7 +14,6 @@ import {
   GET_LINK_TOKEN,
   FETCH_BANK_LIST,
 } from '../../../../../../../graphql/queries';
-import dropdown from '../../../../../../../assets/dropdown.png';
 import CancelOpenRfq from '../../../../../../../components/modal/cancel-rfq-modal';
 import Request from '../../../../../../../components/modal/change-request-modal';
 import BankListModal from '../../../../../../../components/modal/select-bank';
@@ -243,16 +242,16 @@ export default function Id({ params }: Props) {
 
         setShowNFTCard(true);
         setTimeout(() => {
-          window.location.href = '/app/rfq/raise-rfq';
+          window.location.href = '/app/rfq';
         }, 6000);
         // setCountdown(5);
 
         toast.success(data?.acceptRFQ?.message);
 
-        localStorage.setItem(
-          'raise-rfq-details',
-          JSON.stringify(data?.acceptRFQ?.data)
-        );
+        // localStorage.setItem(
+        //   'raise-rfq-details',
+        //   JSON.stringify(data?.acceptRFQ?.data)
+        // );
 
         refetchBankList();
 
@@ -272,7 +271,7 @@ export default function Id({ params }: Props) {
   };
 
   const redirectToRFQ = () => {
-    window.location.href = `/app/rfq/raise-rfq`;
+    window.location.href = `/app/rfq`;
     // GTI
     // routerr.push(`/app/rfq/raise-rfq`);
     setShowRedirectButton(false);
@@ -576,10 +575,10 @@ export default function Id({ params }: Props) {
               estimated_preparation_time:
                 QuoteDetail?.estimateTime?.[0] || 'N/A',
               street: QuoteDetail?.pickUpAddress?.addressLine1 || 'N/A',
+              address_line: QuoteDetail?.pickUpAddress?.addressLine2 || 'N/A',
               country: QuoteDetail?.pickUpAddress?.country || 'N/A',
               country_label: QuoteDetail?.pickUpAddress?.state || 'N/A',
               city: QuoteDetail?.pickUpAddress?.city || 'N/A',
-              address_line: QuoteDetail?.pickUpAddress?.addressLine2 || 'N/A',
               zipcode: QuoteDetail?.pickUpAddress?.zipCode || 'N/A',
               details: QuoteDetail?.additionalNotes || 'N/A',
             }}
@@ -687,6 +686,18 @@ export default function Id({ params }: Props) {
                             id="name"
                             disabled
                             className="form-control custom-input"
+                            name="address_line"
+                            onChange={handleChange}
+                            value={values?.address_line}
+                            required
+                          />
+                        </div>
+                        <div className="mb-3">
+                          <input
+                            type="text"
+                            id="name"
+                            disabled
+                            className="form-control custom-input"
                             name="country"
                             onChange={handleChange}
                             value={values?.country}
@@ -705,18 +716,7 @@ export default function Id({ params }: Props) {
                             required
                           />
                         </div>
-                        <div className="mb-3">
-                          <input
-                            type="text"
-                            id="name"
-                            disabled
-                            className="form-control custom-input"
-                            name="address_line"
-                            onChange={handleChange}
-                            value={values?.address_line}
-                            required
-                          />
-                        </div>
+                      
                         <div className="mb-3">
                           <input
                             type="text"
@@ -766,7 +766,7 @@ export default function Id({ params }: Props) {
                               </label>
                               <div className="d-flex align-items-center">
                                 <span className="form-label-custom me-2">
-                                  L
+                                  Length
                                 </span>
                                 <input
                                   type="text"
@@ -779,7 +779,7 @@ export default function Id({ params }: Props) {
                                   required
                                 />
                                 <span className="form-label-custom me-2">
-                                  W
+                                  Width
                                 </span>
                                 <input
                                   type="text"
@@ -792,7 +792,7 @@ export default function Id({ params }: Props) {
                                   required
                                 />
                                 <span className="form-label-custom me-2">
-                                  H
+                                  Height
                                 </span>
                                 <input
                                   type="text"
@@ -818,12 +818,6 @@ export default function Id({ params }: Props) {
                                         'N/A'}
                                     </option>
                                   </select>
-
-                                  <img
-                                    src={dropdown.src}
-                                    className="dropdown-icon"
-                                    alt="dropdown"
-                                  />
                                 </div>
                               </div>
                             </div>
@@ -860,11 +854,6 @@ export default function Id({ params }: Props) {
                                       {item?.unit?.toUpperCase() || 'N/A'}
                                     </option>
                                   </select>
-                                  <img
-                                    src={dropdown.src}
-                                    className="dropdown-icon"
-                                    alt="dropdown"
-                                  />
                                 </div>
                               </div>
                             </div>

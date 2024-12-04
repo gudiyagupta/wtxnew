@@ -39,7 +39,6 @@ const SearchProduct = () => {
   //     setSearch(SearchData);
   //   }
   // }, []);
-  console.log('search', search);
   const onClickOutsideHandler = useCallback(
     (event: any) => {
       if (searchDrop && !inputRef?.current?.contains(event.target)) {

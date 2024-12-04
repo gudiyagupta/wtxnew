@@ -25,4 +25,5 @@ const registerValidationSchema = yup.object({
   }),
 });
 
+
 export default registerValidationSchema;

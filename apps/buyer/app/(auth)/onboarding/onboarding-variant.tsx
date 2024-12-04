@@ -13,7 +13,6 @@ import {
   LIST_PRODUCT_CATEGORIES,
 } from '../../../graphql/queries';
 import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
-import dropdown from '../../../assets/dropdown.png';
 import { COUNTRIES_STATES_API } from 'apps/buyer/utils/constant';
 interface CountryState {
   name: string;
@@ -78,7 +77,7 @@ export default function RegisterControl() {
       const result = await response.json();
       setCountriesAndStates(result?.data);
     } catch (error) {
-     toast.error('Failed to load countries and states. Please try again.');
+      toast.error('Failed to load countries and states. Please try again.');
     }
   };
 
@@ -373,7 +372,7 @@ export default function RegisterControl() {
         router.push('/app/dashboard');
       }
     } catch (err: any) {
-      console.log("error During form submission",err);
+      console.log('error During form submission', err);
       toast.error(err.message);
       setLoading(false);
     }
@@ -545,11 +544,6 @@ export default function RegisterControl() {
                             )
                           )}
                         </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
                         {touched.address?.country &&
                           errors.address?.country && (
                             <p className="text-danger">
@@ -594,11 +588,6 @@ export default function RegisterControl() {
                               )
                             )}
                         </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
                         {touched.address?.state && errors.address?.state && (
                           <p className="text-danger"> {errors.address.state}</p>
                         )}
@@ -628,11 +617,6 @@ export default function RegisterControl() {
                             </option>
                           ))}
                         </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
                         {touched.address?.city && errors.address?.city && (
                           <p className="text-danger"> {errors.address.city}</p>
                         )}

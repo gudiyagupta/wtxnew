@@ -244,7 +244,7 @@ export default function RegisterControl() {
                       >
                         <i
                           className={`feather-icon icon-${
-                            !show?.new ? 'eye' : 'eye-off'
+                            !show?.new ? 'eye-off' : 'eye'
                           } me-2`}
                         ></i>
                       </span>

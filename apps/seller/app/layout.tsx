@@ -75,7 +75,7 @@ const httpLink = new HttpLink({
 });
 
 const plaidLink = new HttpLink({
-  uri: 'https://dev-plaid-api.worldtradex.com/graphql',
+  uri:process.env.NEXT_PUBLIC_PLAID_URL,
 });
 
 const link = ApolloLink.split(

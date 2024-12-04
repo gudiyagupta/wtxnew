@@ -896,8 +896,7 @@
 
 .purchase-order-img {
   /* background-color: #f4f4f4; */
-  /* height: 120px; */
-  width: 220px;
+  width: 200px;
   /* padding: 5px; */
 }
 
@@ -1361,7 +1360,20 @@
   /* border: 2px solid black !important; */
   box-shadow: none !important;
 }
-
+.form-control {
+  -webkit-appearance: auto !important;
+  appearance: auto !important;
+}
+#country_dropdown{
+  padding: 13px 8px;
+}
+#profile_btn{
+  width: max-content !important;
+  height: fit-content;
+}
+#profile_btn:disabled{
+  opacity: 50%;
+}
 .btn:focus {
   box-shadow: none;
 }
@@ -3205,6 +3217,12 @@ z-index:1 !important
 /* stepper */
 .graph-map-card{
   margin-top: 80px;
+}
+.add_package_icon {
+  font-size: 20px;
+}
+.package_container {
+  width: 180px !important;
 }
 .stepper-title{
   position: relative;

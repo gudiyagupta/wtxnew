@@ -1,0 +1,333 @@
+'use client';
+import { useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
+import { useQuery } from '@apollo/client';
+import 'react-datepicker/dist/react-datepicker.css';
+import { Spinner } from '@wtx/shared/ui';
+import moment from 'moment';
+import toast from 'react-hot-toast';
+
+import { GET_ONGOING_OPEN_RFQ_QUOTE } from '../../../../../../../graphql/queries';
+import OngoingDetailFilter from '../../../../../../../components/modal/ongoing-view-detail-filter';
+import { TableHeader } from '../../../../../../../components/table-header/TableHeader';
+import ViewDetailsCard from '../../../../../../../components/cards/rfq-card';
+import { formatDecimalPrice } from '../../../../accepted-action-needed';
+type Props = {
+  params: { id: string };
+};
+export default function Id({ params }: Props) {
+  const [open, setOpen] = useState(false);
+  const [openlistData, setOpenListData] = useState([]);
+  const [OpenSearch, SetopenSearch] = useState<string>('');
+  const [SearchLoading, setsearchloading] = useState<boolean>(true);
+  const [OngoingDetailsFilter, SetOngoingDetailsFilter] = useState<any>({
+    rfqType: 'Seller',
+    sort: 'NEW_TO_OLD',
+  });
+  const [SelectOngoingDetailFilter, setSelectOngoingDetailFIlter] =
+    useState<any>({
+      rfqType: 'Seller',
+      sort: 'NEW_TO_OLD',
+    });
+  const [OngoingDetailCustomSelected, setOngoingDetailCustomSelected] =
+    useState(false);
+  const RfqId: any = params?.id;
+  const { loading, data: QueteData } = useQuery(GET_ONGOING_OPEN_RFQ_QUOTE, {
+    variables: {
+      input: OngoingDetailsFilter,
+    },
+    skip: !OngoingDetailsFilter?.rfqId,
+  });
+  const OnGoing_Rfq_Detail = QueteData?.getQuotesRFQ?.items;
+  const getRaisedList = () => {
+    setsearchloading(true);
+    try {
+      if (OnGoing_Rfq_Detail) {
+        if (OpenSearch === '') {
+          const list = OnGoing_Rfq_Detail?.filter(
+            (item1: any) => item1?.quoteStatus !== 'Rejected'
+          )?.map((item: any) => {
+            return {
+              successText: item?.quoteUpdated
+                ? 'Quote Updated'
+                : item?.newQuote
+                ? 'New Quote Received'
+                : '',
+              image: item?.productImage,
+              productId: item?.productId,
+              title: 'Quote ID: ',
+              title_value: `# ${item?.id}` || 'N/A',
+              items: [
+                {
+                  key: 'Sent By: ',
+                  value: item?.transxName || 'N/A',
+                  index: 0,
+                  verified: item?.sellerVerified ? true : false,
+                },
+                {
+                  key: 'Product Name: ',
+                  value: item?.productName || 'N/A',
+                  index: 1,
+                },
+                {
+                  key: 'Sent Date: ',
+                  value: moment(item?.createdAt)
+                    .local()
+                    .format('D-MMM-YY, HH:mm')
+                    .toString(),
+                  index: 1,
+                },
+                // {
+                //   key: 'Product Rating: ',
+                //   value: item?.productRating || 0,
+                //   index: 2,
+                // },
+                {
+                  key: 'Overall Estimated Amount: ',
+                  value: formatDecimalPrice(item?.overallPrice) || 'N/A',
+                  index: 2,
+                },
+              ],
+              actions: [
+                {
+                  type: 'outlined',
+                  name: 'View All Shipment Price',
+                  handler: () => {
+                   
+                   
+                       (window.location.href = `/app/price_comparison`)
+                     
+                  },
+                },
+                {
+                  type: 'outlined',
+                  name: 'Message',
+                  handler: () => {
+                    // Handler function for the Message action when item.openRFQ is true
+                    if (item?.transxId) {
+                      localStorage.setItem(
+                        'mDetails',
+                        JSON.stringify({
+                          transxId: item?.transxId,
+                          name: item?.transxName,
+                          image: item?.transxImage?.image,
+                        })
+                      );
+                      window.location.href = '/app/message';
+                      // GTI
+                      // routerr.push('/app/message');
+                    } else {
+                      toast.error('No Transx ID Exist!');
+                    }
+                  },
+                },
+                {
+                  type: 'outlined',
+                  name: 'View Quote',
+                  handler: () => {
+                    window.location.href = `/app/rfq/view-details/transx/transquote/${RfqId}/${item?.id}`;
+                  },
+                },
+              ],
+            };
+          });
+          setsearchloading(false);
+          setOpenListData(list);
+        } else {
+          const filtered = OnGoing_Rfq_Detail?.filter(
+            (item1: any) => item1?.quoteStatus !== 'Rejected'
+          )?.filter((product: any) => {
+            const searchTerm = OpenSearch.toLowerCase();
+
+            const matchesName = product.productName
+              .toLowerCase()
+              .includes(searchTerm);
+
+            const matchesRFQID = product.id?.toLowerCase().includes(searchTerm);
+            return matchesName || matchesRFQID;
+          });
+          const FilteredData = filtered?.map((item: any) => {
+            return {
+              successText: item?.quoteUpdated ? 'Quote updated!' : '',
+              image: item?.productImage,
+              productId: item?.productId,
+              title: 'Quote ID: ',
+              title_value: `# ${item?.id}` || 'N/A',
+              items: [
+                {
+                  key: 'Sent By: ',
+                  value: item?.transxName || 'N/A',
+                  index: 0,
+                  verified: item?.sellerVerified ? true : false,
+                },
+                {
+                  key: 'Product Name: ',
+                  value: item?.productName || 'N/A',
+                  index: 1,
+                },
+                {
+                  key: 'Sent Date: ',
+                  value: moment(item?.createdAt)
+                    .local()
+                    .format('D-MMM-YY, HH:mm')
+                    .toString(),
+                  index: 1,
+                },
+                // {
+                //   key: 'Product Rating: ',
+                //   value: item?.productRating || 0,
+                //   index: 2,
+                // },
+                {
+                  key: 'Overall Estimated Amount: ',
+                  value: formatDecimalPrice(item?.overallPrice) || 'N/A',
+                  index: 2,
+                },
+              ],
+              actions: [
+                {
+                  type: 'outlined',
+                  name: 'View All Shipment Price',
+                  handler: () => {
+                   
+                   
+                       (window.location.href = `/app/price_comparison`)
+                     
+                  },
+                },
+                {
+                  type: 'outlined',
+                  name: 'Message',
+                  handler: () => {
+                    // Handler function for the Message action when item.openRFQ is true
+                    if (item?.sellerId) {
+                      localStorage.setItem(
+                        'mDetails',
+                        JSON.stringify({
+                          sellerId: item?.sellerId,
+                          name: item?.sellerName,
+                          image: item?.sellerImage?.image,
+                        })
+                      );
+                      window.location.href = '/app/message';
+                      // GTI
+                      // routerr.push('/app/message');
+                    } else {
+                      toast.error('No Seller Exist!');
+                    }
+                  },
+                },
+                {
+                  type: 'outlined',
+                  name: 'View Quote',
+                  handler: () => {
+                    window.location.href = `/app/rfq/view-details/transx/transquote/${RfqId}/${item?.id}`;
+                  },
+                },
+              ],
+            };
+          });
+          setsearchloading(false);
+          setOpenListData(FilteredData);
+        }
+      }
+    } catch (error) {
+      console.log(error);
+      setsearchloading(false);
+    }
+  };
+  useEffect(() => {
+    if (RfqId) {
+      SetOngoingDetailsFilter({ ...OngoingDetailsFilter, rfqId: RfqId });
+    }
+  }, [RfqId]);
+  useEffect(() => {
+    if (OnGoing_Rfq_Detail) {
+      const timer = setTimeout(() => {
+        getRaisedList();
+      }, 250);
+      return () => clearTimeout(timer);
+    }
+  }, [OpenSearch, OngoingDetailsFilter, OnGoing_Rfq_Detail]);
+  return (
+    <>
+      <Spinner show={loading || SearchLoading}>
+        <div>
+          <div className="container rfq-container1 p-0 m-0">
+            <div className="d-flex flex-column flex-sm-row justify-content-end w-100 align-items-center mb-n5 mt-n2">
+              <div className="w-100 w-sm-75">
+                <TableHeader
+                  isCalendar={false}
+                  customFilter
+                  statusOptions={['Filter 1']}
+                  onFilter={() => {
+                    setOpen(!open);
+                  }}
+                  searchPlaceholder="Search By Name,Id"
+                  SearchValue={OpenSearch}
+                  onChange={(e: any) => {
+                    SetopenSearch(e.target.value);
+                  }}
+                />
+              </div>
+            </div>
+            <div className="d-flex justify-content-between detail-top-box2 ms-2">
+              <div
+                className="d-flex align-items-center cursor-pointer back-arrow-container mt-2"
+                onClick={() => {
+                  window.location.href = '/app/rfq';
+                  // GTI
+                  // routerr.push('/app/rfq')
+                }}
+              >
+                <i
+                  className="fa fa-angle-left back-arrow"
+                  style={{
+                    fontSize: '25px',
+                    marginRight: '10px',
+                    color: '010101',
+                  }}
+                  aria-hidden="true"
+                ></i>
+                <h5 className="back-button m-0">View Details</h5>
+              </div>
+            </div>
+
+            {openlistData?.length !== 0 ? (
+              openlistData?.map((item) => (
+                <>
+                  <ViewDetailsCard
+                    data={item}
+                    type="open"
+                    key={item}
+                    supportLogo={true}
+                    onView={() => {
+                      window.location.href = '/app/rfq-details/open-rfq';
+                      // GTI
+                      // routerr.push('/app/rfq-details/open-rfq')}
+                    }}
+                  />
+                </>
+              ))
+            ) : (
+              <div className="d-flex align-items-center justify-content-center py-10">
+                <p className="f-16">No Data To Display</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </Spinner>
+      {open && (
+        <OngoingDetailFilter
+          RfqId={RfqId}
+          OngoingDetailCustomSelected={OngoingDetailCustomSelected}
+          setOngoingDetailCustomSelected={setOngoingDetailCustomSelected}
+          SetOngoingDetailsFilter={SetOngoingDetailsFilter}
+          SelectOngoingDetailFilter={SelectOngoingDetailFilter}
+          setSelectOngoingDetailFIlter={setSelectOngoingDetailFIlter}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  );
+}

@@ -29,7 +29,7 @@ const SellerController = () => {
   });
 
   const [markAsReadNotification] = useMutation(MARK_AS_READ_MUTATION);
-  const { data, loading, refetch: listApi } = useQuery(GET_NOTIFICATIONS, {});
+  const { data, loading, refetch: listApi } = useQuery(GET_NOTIFICATIONS);
   const list = data?.listNotifications?.notificationList;
 
   // useEffect(() => {
@@ -115,7 +115,7 @@ const SellerController = () => {
         },
       });
       if (newData?.markNotificationAsRead?.success) {
-        refetch();
+        listApi();
         handleNotificationRedirection(data);
       }
     } catch (err) {

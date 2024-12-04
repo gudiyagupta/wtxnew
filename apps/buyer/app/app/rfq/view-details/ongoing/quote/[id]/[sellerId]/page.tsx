@@ -17,7 +17,6 @@ import {
 } from '../../../../../../../../graphql/queries';
 import CancelOpenRfq from '../../../../../../../../components/modal/cancel-rfq-modal';
 import Request from '../../../../../../../../components/modal/change-request-modal';
-import dropdown from '../../../../../../../../assets/dropdown.png';
 import ConfirmationModal from '../../../../../../../../components/modal/confirmation-modal';
 import {
   ACCEPT_RFQ,
@@ -241,15 +240,15 @@ export default function Id({ params }: Props) {
         setCardMove(false);
         setShowNFTCard(true);
         setTimeout(() => {
-          window.location.href = '/app/rfq/raise-rfq';
+          window.location.href = '/app/rfq';
         }, 6000);
         // setCountdown(5);
         toast.success(data?.acceptRFQ?.message);
 
-        localStorage.setItem(
-          'raise-rfq-details',
-          JSON.stringify(data?.acceptRFQ?.data)
-        );
+        // localStorage.setItem(
+        //   'raise-rfq-details',
+        //   JSON.stringify(data?.acceptRFQ?.data)
+        // );
         refetchBankList();
 
         // setAcceptOpen(false);
@@ -274,7 +273,7 @@ export default function Id({ params }: Props) {
     setTranferLoader(false);
   };
   const redirectToRFQ = () => {
-    window.location.href = `/app/rfq/raise-rfq`;
+    window.location.href = `/app/rfq`;
     // GTI
     // routerr.push(`/app/rfq/raise-rfq`);
     setShowRedirectButton(false);
@@ -776,6 +775,18 @@ export default function Id({ params }: Props) {
                             id="name"
                             disabled
                             className="form-control custom-input"
+                            name="address_line"
+                            onChange={handleChange}
+                            value={values.address_line}
+                            required
+                          />
+                        </div>
+                        <div className="mb-3">
+                          <input
+                            type="text"
+                            id="name"
+                            disabled
+                            className="form-control custom-input"
                             name="country"
                             onChange={handleChange}
                             value={values.country}
@@ -794,18 +805,7 @@ export default function Id({ params }: Props) {
                             required
                           />
                         </div>
-                        <div className="mb-3">
-                          <input
-                            type="text"
-                            id="name"
-                            disabled
-                            className="form-control custom-input"
-                            name="address_line"
-                            onChange={handleChange}
-                            value={values.address_line}
-                            required
-                          />
-                        </div>
+                    
                         <div className="mb-3">
                           <input
                             type="text"
@@ -851,7 +851,7 @@ export default function Id({ params }: Props) {
                               {/* <span className="form-label-required">*</span> */}
                             </label>
                             <div className="d-flex align-items-center">
-                              <span className="form-label-custom me-2">L</span>
+                              <span className="form-label-custom me-2">Length</span>
                               <input
                                 type="text"
                                 id="quantity"
@@ -862,7 +862,7 @@ export default function Id({ params }: Props) {
                                 value={item?.length || 'N/A'}
                                 required
                               />
-                              <span className="form-label-custom me-2">W</span>
+                              <span className="form-label-custom me-2">Width</span>
                               <input
                                 type="text"
                                 id="quantity"
@@ -873,7 +873,7 @@ export default function Id({ params }: Props) {
                                 value={item?.width || 'N/A'}
                                 required
                               />
-                              <span className="form-label-custom me-2">H</span>
+                              <span className="form-label-custom me-2">Height</span>
                               <input
                                 type="text"
                                 id="quantity"
@@ -898,11 +898,6 @@ export default function Id({ params }: Props) {
                                       'N/A'}
                                   </option>
                                 </select>
-                                <img
-                                  src={dropdown.src}
-                                  className="dropdown-icon"
-                                  alt="dropdown"
-                                />
                               </div>
                             </div>
                           </div>
@@ -937,11 +932,6 @@ export default function Id({ params }: Props) {
                                     {item?.unit?.toUpperCase() || 'N/A'}
                                   </option>
                                 </select>
-                                <img
-                                  src={dropdown.src}
-                                  className="dropdown-icon"
-                                  alt="dropdown"
-                                />
                               </div>
                             </div>
                           </div>

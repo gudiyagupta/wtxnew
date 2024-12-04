@@ -2,26 +2,86 @@
 
 import { useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
-import { ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL } from 'apps/buyer/graphql/queries';
+import {
+  ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL,
+  GET_ORDERS,
+} from 'apps/buyer/graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 
 import { convertAmountToWords } from 'apps/buyer/components/number-converter/page';
-import dropdown from '../../../../../../../../assets/dropdown.png';
 import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import parse from 'html-react-parser';
+import PoModal from 'apps/buyer/components/integrityTracker/poModal';
+import AlertModal from 'apps/buyer/components/modal/AlertModal';
+
 type Props = {
   params: { id: string };
 };
 export default function Id({ params }: Props) {
   const router = useRouter();
+  const [showLinkSubPOAlertModal, setShowLinkSubPOAlertModal] = useState(false);
+  const [showRaiseTransXRFQAlertModal, setShowRaiseTransXRFQAlertModal] =
+    useState(false);
+  const [showPoPopUp, setShowPoPopup] = useState(false);
+  const [productIndex, setProductIndex] = useState<string>('');
+  const [productName, setProductName] = useState<string>('');
+  const [orderFIlter, SetOrderFilter] = useState<any>({
+    asc: false,
+    orderStatus: 'OPEN',
+    poType: 'Seller',
+  });
   const poId: any = params.id;
   const { loading, data } = useQuery(ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL, {
     variables: { poId: poId },
   });
+  useEffect(() => {
+    const userid = window.localStorage.getItem('userId') || '';
+    SetOrderFilter({ ...orderFIlter, buyerId: userid });
+  }, []);
+  const { data: OrderList } = useQuery(GET_ORDERS, {
+    variables: {
+      input: orderFIlter,
+    },
+  });
+
   const Accepted_Ppd_Po_Detail = data?.getPoById?.data;
+
+  // show alert modal based on sub PO order status
+  useEffect(() => {
+    if (
+      Accepted_Ppd_Po_Detail &&
+      Accepted_Ppd_Po_Detail?.additionalRequiredProduct?.length > 0
+    ) {
+      {
+        const subPOStatusHasNull =
+          Accepted_Ppd_Po_Detail?.additionalRequiredProduct?.some(
+            (item: any) => item?.orderStatus === null
+          );
+
+        if (subPOStatusHasNull) {
+          setShowLinkSubPOAlertModal(subPOStatusHasNull);
+        } else {
+          const subOrderStatusNotNull =
+            Accepted_Ppd_Po_Detail?.additionalRequiredProduct?.every(
+              (item: any) =>
+                item?.orderStatus === 'OPEN' ||
+                item?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+            );
+          if (
+            subOrderStatusNotNull === true &&
+            (Accepted_Ppd_Po_Detail?.transxPo === null ||
+              Accepted_Ppd_Po_Detail?.transxPo?.rfqId === null)
+          ) {
+            setShowRaiseTransXRFQAlertModal(true);
+          }
+        }
+      }
+    }
+  }, [Accepted_Ppd_Po_Detail]);
+
   return (
     <Spinner show={loading}>
       <div className="table-tabs rounded rf-det-container position-relative mt-2">
@@ -62,9 +122,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">PO ID</p>
                       </div>
                       <div className="col-8">
-                        <p className="tit-7">
-                          # {Accepted_Ppd_Po_Detail?.ppdPo?.poId}
-                        </p>
+                        <p className="tit-7"># {Accepted_Ppd_Po_Detail?.id}</p>
                       </div>
                     </div>
                   </div>
@@ -123,7 +181,7 @@ export default function Id({ params }: Props) {
                   }, ${Accepted_Ppd_Po_Detail?.ppd?.address?.city ?? ''}, ${
                     Accepted_Ppd_Po_Detail?.ppd?.address?.state ?? ''
                   }, ${Accepted_Ppd_Po_Detail?.ppd?.address?.zipCode ?? ''}, ${
-                    Accepted_Ppd_Po_Detail?.ppd?.address.country ?? ''
+                    Accepted_Ppd_Po_Detail?.ppd?.address?.country ?? ''
                   }`}
                 </div>
                 <div className="w-100">
@@ -206,21 +264,13 @@ export default function Id({ params }: Props) {
           </div>
           <div className="container max-width-none mt-7">
             <div className="row">
-              <div className="col-xl-2-3 p-0 m-0">
+              <div className="col-4 p-0 m-0">
                 <div className="">
-                  <h2 className="table-title1 p-0">Sr. No</h2>
+                  <h2 className="table-title1 p-0">Sr No</h2>
                   <p className="tit-8 m-0">01</p>
                 </div>
               </div>
-              {/* <div className="col-xl-2-3 p-0 m-0 ">
-                <div className="">
-                  <h2 className="table-title1 p-0">Product ID</h2>
-                  <p className="tit-8 m-0 ">
-                    {Accepted_Ppd_Po_Detail?.item?.id || 'N/A'}
-                  </p>
-                </div>
-              </div> */}
-              <div className="col-xl-2-3 p-0 m-0">
+              <div className="col-4 p-0 m-0">
                 <div className="">
                   <h2 className="table-title1 p-0">Product Name</h2>
                   <p className="tit-8 m-0">
@@ -228,15 +278,7 @@ export default function Id({ params }: Props) {
                   </p>
                 </div>
               </div>
-              <div className="col-xl-2-3 p-0 m-0">
-                <div className="">
-                  <h2 className="table-title1 p-0">HSN Code</h2>
-                  <p className="tit-8 m-0">
-                    {Accepted_Ppd_Po_Detail?.item?.HSNCode || 'N/A'}
-                  </p>
-                </div>
-              </div>
-              <div className="col-xl-2-3 p-0 m-0">
+              <div className="col-4 p-0 m-0">
                 <div className="">
                   <h2 className="table-title1 p-0">QTY</h2>
                   <p className="tit-8 m-0">
@@ -247,6 +289,73 @@ export default function Id({ params }: Props) {
               </div>
             </div>
           </div>
+          <h4 className="mt-4">Raw Material Required</h4>
+          {Accepted_Ppd_Po_Detail?.additionalRequiredProduct?.length > 0 &&
+            Accepted_Ppd_Po_Detail?.additionalRequiredProduct?.map(
+              (item: any, index: any) => {
+                return (
+                  <>
+                    <div className="container max-width-none mt-7">
+                      <div className="row">
+                        <div className="d-flex align-content-center gap-4">
+                          <div>
+                            <h2 className="table-title1 p-0">
+                              {item?.name || 'N/A'} {item?.quantity}{' '}
+                              {item?.unit}
+                            </h2>
+                          </div>
+                          <div>
+                            {item?.sellerPoId === null ? (
+                              <button
+                                key={item?.name}
+                                onClick={() => {
+                                  setShowPoPopup(true);
+                                  setProductIndex(index);
+                                  setProductName(item?.name);
+                                }}
+                                style={{ marginLeft: '10px' }}
+                              >
+                                Connect
+                              </button>
+                            ) : item?.sellerPoId &&
+                              item?.orderStatus === 'OPEN' ? (
+                              <>
+                              <div className='d-flex align-items-center gap-3 justify-content-center'>
+                              <p className="table-title1 p-0">
+                                  - Sub Po # {item?.sellerPoId} , Seller-{' '}
+                                  {item?.seller} , Status - {item?.orderStatus}
+                                </p>
+                                <button
+                                  key={item?.name}
+                                  onClick={() => {
+                                    setShowPoPopup(true);
+                                    setProductIndex(index);
+                                    setProductName(item?.name);
+                                  }}
+                                  style={{ marginLeft: '10px',marginBottom:"10px" }}
+                                >
+                                Update Po
+                                </button>
+                              </div>
+                             
+                              </>
+                            ) : item?.sellerPoId &&
+                              item?.orderStatus !== 'OPEN' ? (
+                              <p className="table-title1 p-0">
+                                - Sub Po # {item?.sellerPoId} , Seller-{' '}
+                                {item?.seller} , Status - {item?.orderStatus}
+                              </p>
+                            ) : (
+                              ''
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                );
+              }
+            )}
 
           <div className="container max-width-none mt-7">
             <div className="row">
@@ -316,7 +425,7 @@ export default function Id({ params }: Props) {
                   </div>
                 </div>
               </div>
-              <div className="col-lg-4">
+              {/* <div className="col-lg-4">
                 <div className="mt-n-15">
                   <h2 className="table-title1 p-0">Pickup Details</h2>
                 </div>
@@ -343,7 +452,7 @@ export default function Id({ params }: Props) {
                       Accepted_Ppd_Po_Detail?.pickupAddress?.state ?? ''
                     }, ${
                       Accepted_Ppd_Po_Detail?.pickupAddress?.zipCode ?? ''
-                    }, ${Accepted_Ppd_Po_Detail?.pickupAddress.country ?? ''}`}
+                    }, ${Accepted_Ppd_Po_Detail?.pickupAddress?.country ?? ''}`}
                   </p>
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
@@ -377,10 +486,10 @@ export default function Id({ params }: Props) {
                     </div>
                   </div>
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
-          <div className="mb-3">
+          <div className="mb-3 mt-4">
             <label htmlFor="textarea-input" className="form-big-label mb-3">
               Pickup Package Dimension/Weight
             </label>
@@ -395,7 +504,7 @@ export default function Id({ params }: Props) {
                       {/* <span className="form-label-required">*</span> */}
                     </label>
                     <div className="d-flex align-items-center">
-                      <span className="form-label-custom me-2">L</span>
+                      <span className="form-label-custom me-2">Lenght</span>
                       <input
                         type="text"
                         id="quantity"
@@ -406,7 +515,7 @@ export default function Id({ params }: Props) {
                         value={item.length}
                         required
                       />
-                      <span className="form-label-custom me-2">W</span>
+                      <span className="form-label-custom me-2">Width</span>
                       <input
                         type="text"
                         id="quantity"
@@ -417,7 +526,7 @@ export default function Id({ params }: Props) {
                         value={item.width}
                         required
                       />
-                      <span className="form-label-custom me-2">H</span>
+                      <span className="form-label-custom me-2">Height</span>
                       <input
                         type="text"
                         id="quantity"
@@ -441,11 +550,6 @@ export default function Id({ params }: Props) {
                             {item.measurementUnit || 'N/A'}
                           </option>
                         </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
                       </div>
                     </div>
                   </div>
@@ -478,11 +582,6 @@ export default function Id({ params }: Props) {
                             {item.unit || 'N/A'}
                           </option>
                         </select>
-                        <img
-                          src={dropdown.src}
-                          className="dropdown-icon"
-                          alt="dropdown"
-                        />
                       </div>
                     </div>
                   </div>
@@ -640,6 +739,46 @@ export default function Id({ params }: Props) {
             </div>
           </div>
         </div>
+        {showPoPopUp && (
+          <PoModal
+            onClose={() => setShowPoPopup(false)}
+            productIndex={productIndex?.toString()}
+            productName={productName}
+            SellerPoId={Accepted_Ppd_Po_Detail?.ppdPo?.poId}
+            OrderList={OrderList?.searchOrders?.items}
+          />
+        )}
+
+        {/* alert modal for link sub POs - renders when any of the sub POs is not linked */}
+        {showLinkSubPOAlertModal && (
+          <AlertModal
+            successHandler={() => {
+              setShowLinkSubPOAlertModal(false);
+            }}
+            title="Link Sub POs"
+            subtitle="Your PPD PO is confirmed!"
+            note="You need to link Sub POs for all the raw materials to proceed further. To link Sub POs, click on the Update PO option and raise an RFQ to the seller for each individual raw material by selecting Create New PO. Once the Seller's PO is confirmed you can link it using the Connect Existing option available."
+            btnName="Got It"
+          />
+        )}
+
+        {/* alert modal for raise TransX RFQ - renders when all sub POs are linked & TransX RFQ is not raised yet */}
+        {showRaiseTransXRFQAlertModal && (
+          <AlertModal
+            successHandler={() => {
+              setShowRaiseTransXRFQAlertModal(false);
+              setTimeout(() => {
+                window.location.href = `/app/rfq/raise-rfq-transx`
+              }, 1000)
+            }}
+            title="Raise TransX RFQ"
+            note="Once all Sub POs for the raw materials are linked, please raise an RFQ to TransX to obtain competitive pricing for logistics and confirm the order."
+            btnName="Raise RFQ to TransX"
+            handleClose={() => {
+              setShowRaiseTransXRFQAlertModal(false);
+            }}
+          />
+        )}
       </div>
     </Spinner>
   );

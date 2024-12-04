@@ -141,3 +141,13 @@ mutation MarkMessagesAsRead($chatId: String!) {
   }
 }
 `
+
+// api - switch to PPD profile
+export const SWITCH_TO_PPD_ACTION = gql`
+mutation SwitchToPPDProfile {
+  switchToPPDProfile {
+    success
+    message
+    generateAuthToken
+  }
+}`

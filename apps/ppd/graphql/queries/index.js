@@ -38,6 +38,13 @@ export const GET_RFQ_LIST = gql`
         estimateTime
         expectedPrice
         deliveryAddress
+         attachments {
+        url
+        name
+        type
+        id
+        desc
+      }
         isLogisticAssign
         expiryDate
         status
@@ -73,6 +80,13 @@ query GetOrderHistory($search: String, $filter: OrderFilter, $sort: SortingKey) 
         ppdPo {
           poId
         }
+           buyer {
+        email
+        firstName
+        lastName
+        fullName
+        phone
+      }
         seller {
           businessName
           email
@@ -101,6 +115,12 @@ export const GET_RFQ_VIEW_DETAIL = gql`
 query GetRFQViewDetail($input: GetRfqDetail!) {
   getRfqViewDetail(input: $input) {
     data {
+     additionalRequiredProduct {
+        name
+        productId
+        quantity
+        unit
+      }
       packageDimensions {
         width
         weight
@@ -166,6 +186,18 @@ export const VIEW_RFQ_ORDER_HISTORY = gql`
 query ViewOrderHistory($viewOrderHistoryId: String!) {
   viewOrderHistory(id: $viewOrderHistoryId) {
     data {
+    additionalRequiredProduct {
+        productId
+        name
+        HSNCode
+        image
+        price
+        unit
+        quantity
+        sellerPoId
+        seller
+        orderStatus
+      }
       id
       item {
         HSNCode
@@ -438,9 +470,37 @@ export const VIEW_ORDER_HISTORY = gql`
 query ViewOrderHistory($viewOrderHistoryId: String!) {
   viewOrderHistory(id: $viewOrderHistoryId) {
     data {
+      subDeliveryOrders {
+        id
+        orderStatus
+        deliveryAddress {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+          phone
+        }
+      }
       id
       assignedDriverId
       assignedVehicleId
+       additionalRequiredProduct {
+        productId
+        name
+        HSNCode
+        image
+        price
+        unit
+        quantity
+        sellerPoId
+        seller
+        orderStatus
+      }
       buyer {
         address {
           addressLine1
@@ -563,6 +623,13 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
         phone
         registeredBusinessName
         businessName
+        images {
+          url
+          name
+          type
+          id
+          desc
+        }
       }
       ppdId
       ppdPo {
@@ -914,7 +981,6 @@ export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
         rfqId
         total
       }
-      rfqType
       seller {
         address {
           addressLine1
@@ -1375,3 +1441,21 @@ query OrderStatusCheck($orderId: String!, $orderStatus: OrderStatus!) {
   }
 }
 `
+// export const GENERATE_LABEL=gql`
+// query GenerateLabel($poId: String!) {
+//   generateLabel(poId: $poId) {
+//     message
+//     success
+//     labelUrl
+//   }
+// }
+// `
+// query - switch to seller profile 
+export const SWITCH_TO_SELLER_ACTION = gql`
+mutation SwitchToSellerProfile {
+  switchToSellerProfile {
+    success
+    message
+    generateAuthToken
+  }
+}`

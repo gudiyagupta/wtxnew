@@ -1,0 +1,1 @@
+export const WTX_LOGO_URL = 'https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png'

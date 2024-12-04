@@ -52,6 +52,14 @@ export const RAISE_RFQ_PPD = gql`
     }
   }
 `;
+export const RAISE_RFQ_TRANSX = gql`
+  mutation CreateTransxRFQ($input: CreateTransxRFQInput!) {
+    createTransxRFQ(input: $input) {
+      success
+      message
+    }
+  }
+`;
 
 export const CANCEL_RFQ = gql`
   mutation CancelRFQ($input: CancelRFQInput!) {
@@ -87,18 +95,26 @@ export const REJECT_QUOTE = gql`
   }
 `;
 export const ACCEPT_RFQ = gql`
-mutation AcceptRFQ($input: AcceptRFQInput!) {
-  acceptRFQ(input: $input) {
-    data {
-       id
-      openRFQ
-      productName
-      sellerPoId
+  mutation AcceptRFQ($input: AcceptRFQInput!) {
+    acceptRFQ(input: $input) {
+      data {
+        id
+        openRFQ
+        productName
+        sellerPoId
+      }
+      message
+      success
     }
-    message
-    success
   }
-}
+`;
+export const CONNECT_PO = gql`
+  mutation ConnectToPPDOrder($input: ConnectToPPDOrderInput!) {
+    connectToPPDOrder(input: $input) {
+      success
+      message
+    }
+  }
 `;
 export const MARK_UNREAD = gql`
   mutation MarkQuoteUnread($input: MarkQuoteunreadInput!) {
@@ -110,11 +126,11 @@ export const MARK_UNREAD = gql`
 `;
 export const MESSAGE_MARK_AS_READ = gql`
   mutation MarkMessagesAsRead($chatId: String!) {
-  markMessagesAsRead(chatId: $chatId) {
-    message
-    success
+    markMessagesAsRead(chatId: $chatId) {
+      message
+      success
+    }
   }
-}
 `;
 export const MARK_READ = gql`
   mutation MarkQuoteRead($input: MarkQuoteReadInput!) {
@@ -129,6 +145,15 @@ export const ACCEPT_PPD_RFQ = gql`
     acceptRFQPPD(quoteId: $quoteId, paymentId: $paymentId) {
       message
       success
+      id
+    }
+  }
+`;
+export const ACCEPT_TRANSX_RFQ = gql`
+  mutation AcceptTransxRFQ($input: AcceptTransxRFQInput!) {
+    acceptTransxRFQ(input: $input) {
+      success
+      message
     }
   }
 `;
@@ -142,17 +167,20 @@ export const CREATE_CHAT = gql`
         id
         sellerId
         ppdId
+        transxId
         updatedAt
         chatMessageId
         muted {
           buyer
           seller
           ppd
+          transx
         }
         unreadCount {
           buyer
           seller
           ppd
+          transx
         }
         receiverUser {
           fullName
@@ -177,18 +205,30 @@ export const CREATE_CHAT = gql`
             buyer
             seller
             ppd
+            transx
           }
           createdAt
           updatedAt
           sender
+          mentionedRFQs {
+            id
+            type
+          }
+          mentionedPOs {
+            id
+            type
+          }
         }
       }
     }
   }
 `;
+
 export const CREATE_MESSAGE = gql`
   mutation CreateMessage($input: CreateMessageInput!) {
     createMessage(input: $input) {
+      message
+      success
       data {
         id
         content {
@@ -208,13 +248,20 @@ export const CREATE_MESSAGE = gql`
           buyer
           seller
           ppd
+          transx
         }
         createdAt
         updatedAt
         sender
+        mentionedRFQs {
+          id
+          type
+        }
+        mentionedPOs {
+          id
+          type
+        }
       }
-      message
-      success
     }
   }
 `;
@@ -232,10 +279,16 @@ export const MUTE_CHAT = gql`
     $chatId: String!
     $muteSeller: Boolean!
     $mutePpd: Boolean!
+    $muteTransx: Boolean
   ) {
-    muteChat(chatId: $chatId, muteSeller: $muteSeller, mutePPD: $mutePpd) {
-      message
+    muteChat(
+      chatId: $chatId
+      muteSeller: $muteSeller
+      mutePPD: $mutePpd
+      muteTransx: $muteTransx
+    ) {
       success
+      message
     }
   }
 `;
@@ -279,7 +332,11 @@ export const ADD_LOGISTIC = gql`
     $orderId: String!
     $deliveryAddress: DeliveryAddressInput
   ) {
-    addLogisticOrder(shippingDetails: $shippingDetails, orderId: $orderId, deliveryAddress: $deliveryAddress) {
+    addLogisticOrder(
+      shippingDetails: $shippingDetails
+      orderId: $orderId
+      deliveryAddress: $deliveryAddress
+    ) {
       message
       success
     }
@@ -294,16 +351,16 @@ export const QR_SCAN_CONFIRM_DELIVERY = gql`
   }
 `;
 
-export const CREATE_PUSH_NOTIFICATION=gql`
-mutation CreateUserDevice($input: CreateUserDeviceInput!) {
-  createUserDevice(input: $input) {
-    data {
-      type
-      token
-      userId
+export const CREATE_PUSH_NOTIFICATION = gql`
+  mutation CreateUserDevice($input: CreateUserDeviceInput!) {
+    createUserDevice(input: $input) {
+      data {
+        type
+        token
+        userId
+      }
+      message
+      success
     }
-    message
-    success
   }
-}
-`
+`;

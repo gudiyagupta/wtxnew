@@ -168,3 +168,21 @@ export const CHANGE_PASSWORD = gql`
     }
   }
 `;
+
+export const GENERATE_AUTHTOKEN_ACTION = gql`
+mutation GenerateAuthToken($input: generateAuthTokenInput!) {
+  generateAuthToken(input: $input) {
+    accessToken
+    refreshToken
+    idToken
+    success
+    message
+    onboardedStatus
+    errors
+    userType
+    userId
+    isEmailVerified
+    email
+  }
+}
+`

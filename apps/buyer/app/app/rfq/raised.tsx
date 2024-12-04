@@ -4,25 +4,19 @@ import moment from 'moment';
 import { toast } from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-
 import RFQCard from '../../../components/cards/rfq-card-1';
 import ConfirmationModal from '../../../components/modal/confirmation-modal';
 import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries';
 import CancelOpenRfq from '../../../components/modal/cancel-rfq-modal';
-import PaginatedItems from 'apps/buyer/components/pagination/pagination';
 import { formatDecimalPrice } from './accepted-action-needed';
 
 const RaisedRFQ = (props: any) => {
-  const router = useRouter();
   const [RiasedListData, setRaisedListData] = useState([]);
   const [open, setOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
-  const [itemOffset, setItemOffset] = useState<number>(0);
-  const [itemsPerPage] = useState(5); // Set the number of items per page
-  const [SearchLoading, setsearchloading] = useState<boolean>(true);
+  const [SearchLoading, setsearchloading] = useState<boolean>(false);
   const [rfqType, setRfqType] = useState<any>({});
-  const { RaisedFilter, RiasedsearchParam } = props;
+  const { RaisedFilter, RiasedsearchParam, TabType } = props;
   const currentDate = new Date();
   const {
     loading,
@@ -33,6 +27,9 @@ const RaisedRFQ = (props: any) => {
       input: RaisedFilter,
     },
   });
+  useEffect(() => {
+    refetch();
+  }, [TabType, RaisedFilter]);
 
   const RaisedProduct = RaisedData?.searchRFQ?.items;
   const getRaisedList = () => {
@@ -49,7 +46,7 @@ const RaisedRFQ = (props: any) => {
               subtitle2_value: `${item?.quantity} ${item?.unit}`,
               items: item?.openRFQ
                 ? [
-                    {
+                    TabType !== 'TransX' && {
                       key: 'Sourcing Quantity: ',
                       value: `${item?.quantity} ${item?.unit}`,
                       index: 0,
@@ -71,8 +68,9 @@ const RaisedRFQ = (props: any) => {
                     },
                     {
                       key: 'Amount: ',
-                      value:
-                      formatDecimalPrice(item?.productUnitPrice * item?.quantity),
+                      value: formatDecimalPrice(
+                        item?.productUnitPrice * item?.quantity
+                      ),
                       index: 0,
                     },
                     {
@@ -115,10 +113,13 @@ const RaisedRFQ = (props: any) => {
                       type: 'outlined',
                       name: 'View Details',
                       handler: () => {
-                        window.location.href= `/app/rfq/view-details/raised/open/${item?.id}`
-                        // router.push(
-                        //   `/app/rfq/view-details/raised/open/${item?.id}`
-                        // );
+                        TabType === 'Seller'
+                          ? (window.location.href = `/app/rfq/view-details/raised/open/${item?.id}`)
+                          : TabType === 'PPD'
+                          ? (window.location.href = `/app/rfq/raise-rfq-ppd?id=${item?.id}`)
+                          : TabType === 'TransX'
+                          ? (window.location.href = `/app/rfq/raise-rfq-transx?id=${item?.id}`)
+                          : '';
                       },
                     },
                   ]
@@ -137,14 +138,15 @@ const RaisedRFQ = (props: any) => {
                             type: item?.openRFQ ? 'Open' : 'Invited',
                           });
                         } else {
-                          window.location.href=`/app/rfq/raise-again/${item?.id}/${
-                              item?.openRFQ ? 'Open' : 'Invited'
-                            }`
-                          // router.push(
-                          //   `/app/rfq/raise-again/${item?.id}/${
-                          //     item?.openRFQ ? 'Open' : 'Invited'
-                          //   }`
-                          // );
+                          TabType === 'Seller'
+                            ? (window.location.href = `/app/rfq/raise-again/${
+                                item?.id
+                              }/${item?.openRFQ ? 'Open' : 'Invited'}`)
+                            : TabType === 'PPD'
+                            ? ''
+                            : TabType === 'TransX'
+                            ? ''
+                            : '';
                         }
                       },
                     },
@@ -152,10 +154,13 @@ const RaisedRFQ = (props: any) => {
                       type: 'outlined',
                       name: 'View Details',
                       handler: () => {
-                        window.location.href=     `/app/rfq/view-details/raised/invited/${item?.id}`
-                        // router.push(
-                        //   `/app/rfq/view-details/raised/invited/${item?.id}`
-                        // );
+                        TabType === 'Seller'
+                          ? (window.location.href = `/app/rfq/view-details/raised/invited/${item?.id}`)
+                          : TabType === 'PPD'
+                          ? ''
+                          : TabType === 'TransX'
+                          ? ''
+                          : '';
                       },
                     },
                   ],
@@ -166,7 +171,14 @@ const RaisedRFQ = (props: any) => {
                   type: 'basic',
                 },
                 {
-                  name: 'Seller',
+                  name:
+                    TabType === 'Seller'
+                      ? 'Seller'
+                      : TabType === 'PPD'
+                      ? 'PPD'
+                      : TabType === 'TransX'
+                      ? 'TransX'
+                      : '',
                   type: 'basic',
                 },
                 {
@@ -203,14 +215,13 @@ const RaisedRFQ = (props: any) => {
               title_value: `# ${item?.id}`,
               subtitle1: item?.productName,
               subtitle2: 'Quantity Ordered: ',
-              subtitle2_value: `${item?.quantity} ${item?.unit}`,
               items: item?.openRFQ
                 ? [
-                    {
-                      key: 'Sourcing Quantity: ',
-                      value: `${item?.quantity} ${item?.unit}`,
-                      index: 0,
-                    },
+                  TabType !== 'TransX' && {
+                    key: 'Sourcing Quantity: ',
+                    value: `${item?.quantity} ${item?.unit}`,
+                    index: 0,
+                  },
                     {
                       key: 'Posted on: ',
                       value: moment(item?.createdAt)
@@ -228,9 +239,10 @@ const RaisedRFQ = (props: any) => {
                     },
                     {
                       key: 'Amount: ',
-                      value:
-                      formatDecimalPrice(item?.productUnitPrice * item?.quantity),
-                    
+                      value: formatDecimalPrice(
+                        item?.productUnitPrice * item?.quantity
+                      ),
+
                       index: 0,
                     },
                     {
@@ -273,10 +285,13 @@ const RaisedRFQ = (props: any) => {
                       type: 'outlined',
                       name: 'View Details',
                       handler: () => {
-                        window.location.href= `/app/rfq/view-details/raised/open/${item?.id}`
-                        // router.push(
-                        //   `/app/rfq/view-details/raised/open/${item?.id}`
-                        // );
+                        TabType === 'Seller'
+                          ? (window.location.href = `/app/rfq/view-details/raised/open/${item?.id}`)
+                          : TabType === 'PPD'
+                          ?  (window.location.href = `/app/rfq/raise-rfq-ppd?id=${item?.id}`)
+                          : TabType === 'TransX'
+                          ?  (window.location.href = `/app/rfq/raise-rfq-transx?id=${item?.id}`)
+                          : '';
                       },
                     },
                   ]
@@ -295,14 +310,15 @@ const RaisedRFQ = (props: any) => {
                             type: item?.openRFQ ? 'Open' : 'Invited',
                           });
                         } else {
-                          window.location.href=`/app/rfq/raise-again/${item?.id}/${
-                              item?.openRFQ ? 'Open' : 'Invited'
-                            }`
-                          // router.push(
-                          //   `/app/rfq/raise-again/${item?.id}/${
-                          //     item?.openRFQ ? 'Open' : 'Invited'
-                          //   }`
-                          // );
+                          TabType === 'Seller'
+                            ? (window.location.href = `/app/rfq/raise-again/${
+                                item?.id
+                              }/${item?.openRFQ ? 'Open' : 'Invited'}`)
+                            : TabType === 'PPD'
+                            ? ''
+                            : TabType === 'TransX'
+                            ? ''
+                            : '';
                         }
                       },
                     },
@@ -310,12 +326,13 @@ const RaisedRFQ = (props: any) => {
                       type: 'outlined',
                       name: 'View Details',
                       handler: () => {
-                        window.location.href= 
-                          `/app/rfq/view-details/raised/invited/${item?.id}`
-                        
-                        // router.push(
-                        //   `/app/rfq/view-details/raised/invited/${item?.id}`
-                        // );
+                        TabType === 'Seller'
+                          ? (window.location.href = `/app/rfq/view-details/raised/invited/${item?.id}`)
+                          : TabType === 'PPD'
+                          ? ''
+                          : TabType === 'TransX'
+                          ? ''
+                          : '';
                       },
                     },
                   ],
@@ -326,7 +343,14 @@ const RaisedRFQ = (props: any) => {
                   type: 'basic',
                 },
                 {
-                  name: 'Seller',
+                  name:
+                    TabType === 'Seller'
+                      ? 'Seller'
+                      : TabType === 'PPD'
+                      ? 'PPD'
+                      : TabType === 'TransX'
+                      ? 'TransX'
+                      : '',
                   type: 'basic',
                 },
                 {
@@ -353,7 +377,6 @@ const RaisedRFQ = (props: any) => {
       setsearchloading(false);
     }
   };
-  console.log('RiasedListData', RiasedListData);
   useEffect(() => {
     if (RaisedProduct) {
       const timer = setTimeout(() => {
@@ -361,10 +384,7 @@ const RaisedRFQ = (props: any) => {
       }, 250);
       return () => clearTimeout(timer);
     }
-  }, [RiasedsearchParam, RaisedFilter, RaisedProduct]);
-  const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = RiasedListData.slice(indexOfFirstItem, indexOfLastItem);
+  }, [RiasedsearchParam, RaisedProduct]);
   return (
     <>
       <Spinner show={loading || SearchLoading}>
@@ -375,12 +395,16 @@ const RaisedRFQ = (props: any) => {
                 data={item}
                 type="open"
                 key={item}
-                onView={() => 
-                {
-                  window.location.href='/app/rfq-details/open-rfq'
-                  // routerr.push('/app/rfq-details/open-rfq')
-                }
-                }
+                TabType={TabType}
+                onView={() => {
+                  TabType === 'Seller'
+                    ? (window.location.href = '/app/rfq-details/open-rfq')
+                    : TabType === 'PPD'
+                    ? ''
+                    : TabType === 'TransX'
+                    ? ''
+                    : '';
+                }}
               />
             ))
           ) : (
@@ -407,7 +431,13 @@ const RaisedRFQ = (props: any) => {
           <CancelOpenRfq
             rfqId={rfqType?.id}
             refetch={refetch}
-            rfqType={rfqType?.type}
+            rfqType={
+              TabType === 'Seller'
+                ? rfqType?.type
+                : TabType === 'PPD'
+                ? 'Ppd'
+                : 'Open'
+            }
             onClose={() => setCancelOpen(false)}
             onOpen={() => {
               setOpen(true);
@@ -416,12 +446,6 @@ const RaisedRFQ = (props: any) => {
           />
         )}
       </Spinner>
-      {/* <br />
-      <PaginatedItems
-        itemsPerPage={itemsPerPage}
-        items={RiasedListData}
-        setItemOffset={setItemOffset}
-      /> */}
     </>
   );
 };

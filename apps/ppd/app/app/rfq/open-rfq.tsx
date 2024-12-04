@@ -23,7 +23,7 @@ const OpenRFQ = (props: any) => {
   apiData?.forEach((item: any, index: number) => {
     const newItem = {
       title: 'RFQ ID:',
-      image: `${item?.productImage ?? ''}`,
+      image: `${item?.attachments?.[0]?.url ?? ''}`,
       title_value: `#${item?.id}`,
       id: item?.id,
       subtitle1: `${item?.productName}`,
@@ -47,18 +47,18 @@ const OpenRFQ = (props: any) => {
           key: 'Current Bids',
           value: item?.currentBids?.toString(),
         },
-        {
-          key: 'Pickup',
-          value: `${item.pickUpAddress?.city ?? 'City Name'}, ${
-            item.pickUpAddress?.state ?? 'State'
-          }`,
-        },
-        {
-          key: 'Delivery',
-          value: `${item?.deliveryAddress?.[0].city ?? 'City Name'}, ${
-            item?.deliveryAddress?.[0].state ?? 'State'
-          }`,
-        },
+        // {
+        //   key: 'Pickup',
+        //   value: `${item.pickUpAddress?.city ?? 'City Name'}, ${
+        //     item.pickUpAddress?.state ?? 'State'
+        //   }`,
+        // },
+        // {
+        //   key: 'Delivery',
+        //   value: `${item?.deliveryAddress?.[0].city ?? 'City Name'}, ${
+        //     item?.deliveryAddress?.[0].state ?? 'State'
+        //   }`,
+        // },
         {
           key: 'Expected Delivery (Days)',
           value: item.estimateTime,
