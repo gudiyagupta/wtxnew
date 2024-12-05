@@ -1002,8 +1002,10 @@ export const GET_ORDERS = gql`
     searchOrders(input: $input) {
       items {
         item {
-          name
-        }
+        name
+        quantity
+        unit
+      }
         id
       
         sellerPo {

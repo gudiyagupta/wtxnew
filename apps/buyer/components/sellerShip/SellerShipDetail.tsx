@@ -484,7 +484,7 @@ const SellerShipmentDetail = (props: any) => {
                 className="form-control"
                 placeholder="2 Street"
                 name="addressLine1"
-                disabled={SellerStatus !== 'DELIVERED' || ID}
+                disabled={ ID}
                 value={values?.addressLine1}
                 onChange={(e: any) => {
                   setInitialValues((prev: any) => ({
@@ -507,7 +507,7 @@ const SellerShipmentDetail = (props: any) => {
                 placeholder="Nevada Store"
                 name="addressLine2"
                 value={values?.addressLine2}
-                disabled={SellerStatus !== 'DELIVERED' || ID}
+                disabled={ ID}
                 onChange={(e: any) => {
                   setInitialValues((prev: any) => ({
                     ...prev,
@@ -531,7 +531,7 @@ const SellerShipmentDetail = (props: any) => {
                     }));
                   }}
                   value={values?.country}
-                  disabled={SellerStatus !== 'DELIVERED' || ID}
+                  disabled={ ID}
                 >
                   <option value="">Select</option>
                   {countriesAndStates?.map((item: any, index: number) => (
@@ -561,7 +561,7 @@ const SellerShipmentDetail = (props: any) => {
                     }));
                   }}
                   value={values?.state}
-                  disabled={SellerStatus !== 'DELIVERED' || ID}
+                  disabled={ ID}
                 >
                   <option value="">Select</option>
                   {countriesAndStates
@@ -590,7 +590,7 @@ const SellerShipmentDetail = (props: any) => {
                       city: e.target.value,
                     }));
                   }}
-                  disabled={SellerStatus !== 'DELIVERED' || ID}
+                  disabled={ ID}
                 >
                   <option value="">Select</option>
                   {cities?.map((item: any, index: number) => (
@@ -620,7 +620,7 @@ const SellerShipmentDetail = (props: any) => {
                   }));
                 }}
                 onBlur={handleBlur}
-                disabled={SellerStatus !== 'DELIVERED' || ID}
+                disabled={ ID}
               />
               {touched.zipCode && typeof errors.zipCode === 'string' ? (
                 <div className="text-danger">{errors.zipCode}</div>
