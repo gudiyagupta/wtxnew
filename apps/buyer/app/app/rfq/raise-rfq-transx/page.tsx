@@ -62,6 +62,8 @@ const RaiseRFQ = () => {
   const [poSelectionType, setPoSelectionType] = useState('Seller');
   const [openTracker, setOpenTracker] = useState(false);
   const [SellerStatus, setSellerStatus] = useState('');
+  const [sellerQuantity,setSellerQuantity]=useState("")
+  const [sellerUnit,setSellerUnit]=useState("")
   const [orderFIlter, SetOrderFilter] = useState<any>({
     asc: false,
     orderStatus: 'OPEN',
@@ -611,6 +613,8 @@ const RaiseRFQ = () => {
                                   productName: '', // Update productName if order is found
                                 }));
                                 setSellerStatus('');
+                                setSellerQuantity('')
+                                setSellerUnit('')
                               }}
                             />
                             <label
@@ -635,6 +639,9 @@ const RaiseRFQ = () => {
                                   productName: '', // Update productName if order is found
                                 }));
                                 setSellerStatus('');
+                                setSellerQuantity('')
+                                setSellerUnit('')
+                                
                               }}
                             />
                             <label
@@ -661,6 +668,7 @@ const RaiseRFQ = () => {
                               const selectedOrder = OrderListData?.find(
                                 (order: any) => order?.id === selectedId
                               );
+                              console.log("selectedOrder",selectedOrder)
 
                               setInitialValues((prev: any) => ({
                                 ...prev,
@@ -697,6 +705,8 @@ const RaiseRFQ = () => {
                                     : '',
                               }));
                               setSellerStatus(selectedOrder?.orderStatus);
+                              setSellerQuantity(selectedOrder?.item?.quantity)
+                              setSellerUnit(selectedOrder?.item?.unit)
                             }}
                             disabled={edit}
                           >
@@ -734,8 +744,43 @@ const RaiseRFQ = () => {
                               </p>
                             )}
                         </div>
+                        {poSelectionType === 'Seller' && SellerStatus && (
+                          <div className="col-6 mt-2">
+                            <label className="form-label-custom" htmlFor="name">
+                              <span className="form-label-custom">
+                                Quantity
+                              </span>
+                            </label>
+                            <input
+                              type="text"
+                              id="productName"
+                              className="form-control"
+                              name="productName"
+                              value={`${sellerQuantity} ${sellerUnit}` }
+                              disabled
+                            />
+                          </div>
+                        )}
 
-                        <div className="col-6 mt-2">
+                       
+                        {poSelectionType === 'Seller' && SellerStatus && (
+                          <div className="col-6 mt-2">
+                            <label className="form-label-custom" htmlFor="name">
+                              <span className="form-label-custom">
+                                Order Status
+                              </span>
+                            </label>
+                            <input
+                              type="text"
+                              id="productName"
+                              className="form-control"
+                              name="productName"
+                              value={SellerStatus}
+                              disabled
+                            />
+                          </div>
+                        )}
+                         <div className="col-6 mt-2">
                           <label className="form-label-custom" htmlFor="name">
                             <span className="form-label-custom">
                               Transportation
@@ -769,23 +814,6 @@ const RaiseRFQ = () => {
                               </p>
                             )}
                         </div>
-                        {poSelectionType === 'Seller' && SellerStatus && (
-                          <div className="col-6 mt-2">
-                            <label className="form-label-custom" htmlFor="name">
-                              <span className="form-label-custom">
-                                Order Status
-                              </span>
-                            </label>
-                            <input
-                              type="text"
-                              id="productName"
-                              className="form-control"
-                              name="productName"
-                              value={SellerStatus}
-                              disabled
-                            />
-                          </div>
-                        )}
                       </div>
                     </div>
                   </div>

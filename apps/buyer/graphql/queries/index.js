@@ -1002,8 +1002,10 @@ export const GET_ORDERS = gql`
     searchOrders(input: $input) {
       items {
         item {
-          name
-        }
+        name
+        quantity
+        unit
+      }
         id
       
         sellerPo {
@@ -1079,6 +1081,7 @@ query GetOrder($getOrderId: String!) {
     message
     data {
       id
+         isBST
       createdAt
       notes
       currency
@@ -1711,6 +1714,33 @@ query GetPoById($poId: String!) {
       id
       poType
       rfqType
+       isBST
+      bstPOId
+      pickupAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+        phone
+        pickupDate
+      }
+      deliveryAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+        phone
+      }
       item {
         id
         name
