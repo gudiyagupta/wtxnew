@@ -1713,6 +1713,33 @@ query GetPoById($poId: String!) {
       id
       poType
       rfqType
+       isBST
+      bstPOId
+      pickupAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+        phone
+        pickupDate
+      }
+      deliveryAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+        phone
+      }
       item {
         id
         name
