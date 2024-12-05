@@ -1081,6 +1081,7 @@ query GetOrder($getOrderId: String!) {
     message
     data {
       id
+         isBST
       createdAt
       notes
       currency
