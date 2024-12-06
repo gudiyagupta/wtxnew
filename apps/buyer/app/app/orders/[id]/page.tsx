@@ -51,6 +51,7 @@ export default function Id({ params }: Props) {
   const orderId: any = params.id;
   const PoType = searchParams.get('PoType');
 
+  // b2b apis
   const [updateOrderStatusAction] = useMutation(UPDATE_ORDER_STATUS);
   const [generateBuyerQRAction] = useMutation(GENERATE_BUYER_QR);
 
