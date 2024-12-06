@@ -22,6 +22,7 @@ import {
   UPDATE_QUOTE_BY_PPD,
 } from '../../../../graphql/mutation/query/index';
 import Filters from '../../../../components/modal/view-full-screen';
+import rawMaterialValidation from 'apps/ppd/validations/rawMaterialValidation';
 
 import './style.css';
 interface Dimension {
@@ -235,22 +236,18 @@ const RFQDetails = (props: any) => {
       return;
     }
     setisLoading(true);
+
     const newPackageDimensions = packages.map((obj) => ({
       name: obj.dimension.name,
       unit: obj.weight.unit,
       quantity: parseFloat(obj.weight.quantity),
     }));
+
     for (const item of newPackageDimensions) {
-      if (!item.name) {
-        toast.error('Raw material is required');
-        return;
-      }
-      if (!item.quantity) {
-        toast.error('Quantity is required');
-        return;
-      }
-      if (!item.unit) {
-        toast.error('Unit is required');
+      try {
+        await rawMaterialValidation.validate(item);
+      } catch (error: any) {
+        toast.error(error.message.split(',')[0]);
         return;
       }
     }
