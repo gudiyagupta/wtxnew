@@ -390,9 +390,11 @@ export default function Id({ params }: Props) {
                                 marginBottom: '10px',
                               }}
                             >
-                              {item?.isSellerOrderRequired
-                                ? 'Unskip Po'
-                                : 'Skip Po'}
+                              {item?.isSellerOrderRequired === null
+                                ? 'Skip Po'
+                                : item?.isSellerOrderRequired
+                                ? 'Skip Po'
+                                : 'Unskip Po'}
                             </button>
                           </div>
                         </div>
