@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { useLazyQuery, useQuery } from '@apollo/client';
+import { useLazyQuery, useQuery, useMutation } from '@apollo/client';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Spinner } from '@wtx/shared/ui';
 import Link from 'next/link';
@@ -17,6 +17,12 @@ import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import NftReceivedCard from 'apps/buyer/app/(todo)/nft-received/page';
 import OrderDetailModal from '../OrderDetailModal';
 import viewIcon from '../../../../assets/eyeIcon.png';
+import { formattedAddress } from 'apps/buyer/utils/functions';
+import {
+  UPDATE_ORDER_STATUS,
+  GENERATE_BUYER_QR,
+} from 'apps/buyer/graphql/queries/order';
+import ViewQRModal from 'apps/buyer/components/modal/ViewQRModal';
 
 type Props = {
   params: { id: string };
@@ -31,18 +37,29 @@ export default function Id({ params }: Props) {
   const [flipped, setFlipped] = useState(true);
   const [vanished, setVanished] = useState(false);
   const [initial, setInitial] = useState(false);
-  const [isfly, setFly] = useState(false);
   const [isflyDown, setFlyDown] = useState(true);
-  const [isRotate, setRotate] = useState(true);
   const [isLoadingFirst, setIsLoadingFirst] = useState(true);
 
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
+
+  // QR states
+  const [showQrModal, setShowQrModal] = useState(false);
+  const [generateData, setGenerateData] = useState<any>();
+
   const searchParams = useSearchParams();
   const router = useRouter();
   const orderId: any = params.id;
   const PoType = searchParams.get('PoType');
-  let toastId: any;
-  const { data, loading } = useQuery(GET_ORDER_DETAILS, {
+
+  // b2b apis
+  const [updateOrderStatusAction] = useMutation(UPDATE_ORDER_STATUS);
+  const [generateBuyerQRAction] = useMutation(GENERATE_BUYER_QR);
+
+  const {
+    data,
+    loading,
+    refetch: refetchOrderDetails,
+  } = useQuery(GET_ORDER_DETAILS, {
     variables: {
       getOrderId: orderId.toString(),
     },
@@ -103,6 +120,64 @@ export default function Id({ params }: Props) {
       }, 3000);
     } else {
       setShowNft(true);
+    }
+  };
+
+  // function to handle ready for pickup buyer
+  const handleReadyForPickUpBuyer = async (id: string) => {
+    if (!id) {
+      toast.error('Order ID is required');
+      return;
+    }
+    // api call - change order status open to ready to pickup buyer
+    const { data } = await updateOrderStatusAction({
+      variables: {
+        poId: id,
+      },
+    });
+
+    // handle response
+    if (!data.updateOrderStatus.success)
+      toast.error(data?.updateOrderStatus?.message);
+    else {
+      toast.success(data?.updateOrderStatus?.message);
+      // refetch order details
+      refetchOrderDetails();
+    }
+  };
+
+  // function to handle generate B2B QR
+  const handleGenerateQR = async (id: string) => {
+    if (!id) {
+      toast.error('Order ID is required');
+      return;
+    }
+    const toastId = toast.loading('Generating QR');
+    try {
+      // api call - generate b2b QR
+      const { data } = await generateBuyerQRAction({
+        variables: {
+          poId: id,
+        },
+      });
+      // handle response
+      if (data?.generateQRDataBuyer?.success) {
+        toast.success(data?.generateQRDataBuyer?.message);
+        setGenerateData(data?.generateQRDataBuyer?.data);
+        // refetch order details
+        refetchOrderDetails();
+        setTimeout(() => {
+          setShowQrModal(true);
+        }, 2000);
+        toast.dismiss(toastId);
+      } else {
+        toast.error(data?.generateQRDataBuyer?.message);
+        toast.dismiss(toastId);
+      }
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+      toast.dismiss(toastId);
     }
   };
 
@@ -169,6 +244,22 @@ export default function Id({ params }: Props) {
                       Refund Order
                     </button>
                   )}
+                  {/* Ready For Pickup Buyer */}
+                  {order?.isBST &&
+                    order?.isBuyerToBuyerDelivery &&
+                    order?.subDeliveryOrders?.length > 0 &&
+                    order?.subDeliveryOrders?.[0]?.orderStatus === 'OPEN' && (
+                      <button
+                        onClick={() =>
+                          handleReadyForPickUpBuyer(
+                            order?.subDeliveryOrders?.[0]?.id
+                          )
+                        }
+                        className="btn-filter w-100"
+                      >
+                        Ready For Pickup Buyer
+                      </button>
+                    )}
                 </div>
               </div>
             </div>
@@ -394,124 +485,56 @@ export default function Id({ params }: Props) {
             </div>
           </div>
           {/* sub order */}
-          <div className="mt-4 ms-3">
-            {PoType === 'Transx' &&
-              order?.transXOrderType === 'Transx_Main' && (
-                <div className="table-responsive mt-4">
-                  <h5>Sub Orders</h5>
-                  <table className="table table-striped table-hover table-bordered">
-                    <thead>
-                      <tr>
-                        {newsubOrderData?.tableColumn?.map(
-                          (column: any, index: number) => (
-                            <th
-                              className={`${index == 0 ? 'pe-13' : ''}`}
-                              key={column?.index}
-                            >
-                              {column?.name}
-                            </th>
-                          )
-                        )}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {order?.subOrders?.length > 0 ? (
-                        <>
-                          {order?.subOrders?.map((item: any, index: any) => {
-                            return (
-                              <>
-                                <tr key={index} className="tables-font-size">
-                                  <td
-                                    className="cursor-pointer"
-                                    onClick={() =>
-                                      (window.location.href = `/app/orders/${item?.id}?PoType=Seller`)
-                                    }
-                                  >
-                                    {item?.id || 'N/A'}
-                                  </td>
-                                  <td>{item?.poType || 'N/A'}</td>
-                                  <td>{item?.hubName || 'N/A'}</td>
-                                  <td>${item?.total || 'N/A'}</td>
-                                  <td>
-                                    {moment(item?.createdAt).format(
-                                      'MM/DD/YYYY, HH:mm'
-                                    ) || 'N/A'}
-                                  </td>
-                                  <td>{item?.orderStatus || 'N/A'}</td>{' '}
-                                  {/* Status */}
-                                  <td>
-                                    <div
-                                      onClick={() =>
-                                        (window.location.href = `/app/orders/${item?.id}?PoType=${item?.poType}`)
-                                      }
-                                    >
-                                      <img
-                                        src={viewIcon?.src}
-                                        className="cursor-pointer"
-                                        alt="view_order"
-                                        height={24}
-                                        width={24}
-                                      />
-                                    </div>
-                                  </td>
-                                </tr>
-                              </>
-                            );
-                          })}
-                        </>
-                      ) : (
+          {!order?.isBST && (
+            <div className="mt-4 ms-3">
+              {PoType === 'Transx' &&
+                order?.transXOrderType === 'Transx_Main' && (
+                  <div className="table-responsive mt-4">
+                    <h5>Sub Orders</h5>
+                    <table className="table table-striped table-hover table-bordered">
+                      <thead>
                         <tr>
-                          <td colSpan={11}>No order found</td>
+                          {newsubOrderData?.tableColumn?.map(
+                            (column: any, index: number) => (
+                              <th
+                                className={`${index == 0 ? 'pe-13' : ''}`}
+                                key={column?.index}
+                              >
+                                {column?.name}
+                              </th>
+                            )
+                          )}
                         </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-          </div>
-          <div className="mt-4 ms-3">
-            {PoType === 'Ppd' &&
-              order?.additionalRequiredProduct?.length > 0 &&
-              order?.subDeliveryOrders === null && (
-                <div className="table-responsive mt-4">
-                  <h5>Sub Orders</h5>
-                  <table className="table table-striped table-hover table-bordered">
-                    <thead>
-                      <tr>
-                        <th>Id</th>
-                        <th>Product Name</th>
-                        <th>Quantity</th>
-                        <th>orderStatus</th>
-                        <th>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {order?.additionalRequiredProduct?.length > 0 ? (
-                        <>
-                          {order?.additionalRequiredProduct?.map(
-                            (item: any, index: any) => {
+                      </thead>
+                      <tbody>
+                        {order?.subOrders?.length > 0 ? (
+                          <>
+                            {order?.subOrders?.map((item: any, index: any) => {
                               return (
                                 <>
                                   <tr key={index} className="tables-font-size">
                                     <td
                                       className="cursor-pointer"
                                       onClick={() =>
-                                        (window.location.href = `/app/orders/${item?.sellerPoId}?PoType=Seller`)
+                                        (window.location.href = `/app/orders/${item?.id}?PoType=Seller`)
                                       }
                                     >
-                                      {item?.sellerPoId || 'N/A'}
+                                      {item?.id || 'N/A'}
                                     </td>
-                                    <td>{item?.name || 'N/A'}</td>
+                                    <td>{item?.poType || 'N/A'}</td>
+                                    <td>{item?.hubName || 'N/A'}</td>
+                                    <td>${item?.total || 'N/A'}</td>
                                     <td>
-                                      {item?.quantity} {item?.unit}
+                                      {moment(item?.createdAt).format(
+                                        'MM/DD/YYYY, HH:mm'
+                                      ) || 'N/A'}
                                     </td>
-                                    <td>{item?.orderStatus || 'N/A'}</td>
-
+                                    <td>{item?.orderStatus || 'N/A'}</td>{' '}
                                     {/* Status */}
                                     <td>
                                       <div
                                         onClick={() =>
-                                          (window.location.href = `/app/orders/${item?.sellerPoId}?PoType=Seller`)
+                                          (window.location.href = `/app/orders/${item?.id}?PoType=${item?.poType}`)
                                         }
                                       >
                                         <img
@@ -526,20 +549,98 @@ export default function Id({ params }: Props) {
                                   </tr>
                                 </>
                               );
-                            }
-                          )}
-                        </>
-                      ) : (
+                            })}
+                          </>
+                        ) : (
+                          <tr>
+                            <td colSpan={11}>No order found</td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+            </div>
+          )}
+
+          {/* Ppd sub order */}
+          {!order?.isBST && (
+            <div className="mt-4 ms-3">
+              {PoType === 'Ppd' &&
+                order?.additionalRequiredProduct?.length > 0 &&
+                order?.subDeliveryOrders === null && (
+                  <div className="table-responsive mt-4">
+                    <h5>Sub Orders</h5>
+                    <table className="table table-striped table-hover table-bordered">
+                      <thead>
                         <tr>
-                          <td colSpan={11}>No order found</td>
+                          <th>Id</th>
+                          <th>Product Name</th>
+                          <th>Quantity</th>
+                          <th>orderStatus</th>
+                          <th>Action</th>
                         </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-          </div>
-          {/* DeliveryOrder */}
+                      </thead>
+                      <tbody>
+                        {order?.additionalRequiredProduct?.length > 0 ? (
+                          <>
+                            {order?.additionalRequiredProduct?.map(
+                              (item: any, index: any) => {
+                                return (
+                                  <>
+                                    <tr
+                                      key={index}
+                                      className="tables-font-size"
+                                    >
+                                      <td
+                                        className="cursor-pointer"
+                                        onClick={() =>
+                                          (window.location.href = `/app/orders/${item?.sellerPoId}?PoType=Seller`)
+                                        }
+                                      >
+                                        {item?.sellerPoId || 'N/A'}
+                                      </td>
+                                      <td>{item?.name || 'N/A'}</td>
+                                      <td>
+                                        {item?.quantity} {item?.unit}
+                                      </td>
+                                      <td>{item?.orderStatus || 'N/A'}</td>
+
+                                      {/* Status */}
+                                      <td>
+                                        <div
+                                          onClick={() =>
+                                            (window.location.href = `/app/orders/${item?.sellerPoId}?PoType=Seller`)
+                                          }
+                                        >
+                                          <img
+                                            src={viewIcon?.src}
+                                            className="cursor-pointer"
+                                            alt="view_order"
+                                            height={24}
+                                            width={24}
+                                          />
+                                        </div>
+                                      </td>
+                                    </tr>
+                                  </>
+                                );
+                              }
+                            )}
+                          </>
+                        ) : (
+                          <tr>
+                            <td colSpan={11}>No order found</td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+            </div>
+          )}
+
+          {/* Sub Delivery Order */}
           {order?.subDeliveryOrders?.length > 0 && (
             <div className="table-responsive mt-4">
               <h5>Sub Delivery Orders</h5>
@@ -549,7 +650,7 @@ export default function Id({ params }: Props) {
                     <th scope="col">Id</th>
                     <th scope="col">Order Status</th>
                     <th scope="col">Delivery Address</th>
-                    <th scope="col"> Qr Scan </th>
+                    <th scope="col">Action Needed</th>
                     <th scope="col">Track Order</th>
                     <th scope="col">Action</th>
                   </tr>
@@ -562,6 +663,7 @@ export default function Id({ params }: Props) {
                           return (
                             <>
                               <tr key={index} className="tables-font-size">
+                                {/* id */}
                                 <td
                                   className="cursor-pointer"
                                   onClick={() =>
@@ -570,26 +672,13 @@ export default function Id({ params }: Props) {
                                 >
                                   {item?.id || 'N/A'}
                                 </td>
+                                {/* order status */}
                                 <td>{item?.orderStatus || 'N/A'}</td>{' '}
-                                {/* Status */}
+                                {/* address */}
                                 <td>
-                                  {' '}
-                                  {` ${
-                                    item?.deliveryAddress?.[0]?.addressLine1 ??
-                                    ''
-                                  } ${
-                                    item?.deliveryAddress?.[0]?.addressLine2 ??
-                                    ''
-                                  }, ${
-                                    item?.deliveryAddress?.[0]?.city ?? ''
-                                  }, ${
-                                    item?.deliveryAddress?.[0]?.state ?? ''
-                                  }, ${
-                                    item?.deliveryAddress?.[0]?.zipCode ?? ''
-                                  }, ${
-                                    item?.deliveryAddress?.[0]?.country ?? ''
-                                  }`}
+                                  {formattedAddress(item?.deliveryAddress?.[0])}
                                 </td>
+                                {/* action needed */}
                                 <td>
                                   {item?.orderStatus === 'IN_TRANSIT' ? (
                                     <div className="d-flex align-items-center gap-5 mt-2">
@@ -600,12 +689,28 @@ export default function Id({ params }: Props) {
                                         Scan QR to confirm delivery
                                       </button>
                                     </div>
-                                  ):item?.orderStatus === 'DELIVERED'||
-                                    item?.orderStatus === 'PROCESSING'?
-                                    'Not required':
-                                    'Action Needed'
-                                   }
+                                  ) : item?.orderStatus === 'DELIVERED' ||
+                                    item?.orderStatus === 'PROCESSING' ? (
+                                    'N/A'
+                                  ) : order?.isBST &&
+                                    order?.isBuyerToBuyerDelivery &&
+                                    item?.orderStatus ===
+                                      'READY_FOR_PICKUP_BUYER' ? (
+                                    <div className="d-flex align-items-center gap-5 mt-2">
+                                      <button
+                                        className="btn-filled  ms-1"
+                                        onClick={() =>
+                                          handleGenerateQR(item?.id)
+                                        }
+                                      >
+                                        Generate QR
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    'N/A'
+                                  )}
                                 </td>
+                                {/* tracker order */}
                                 <td>
                                   {item?.orderStatus === 'IN_TRANSIT' ||
                                   item?.orderStatus === 'PROCESSING' ||
@@ -625,6 +730,7 @@ export default function Id({ params }: Props) {
                                     'Action Needed'
                                   )}
                                 </td>
+                                {/* action */}
                                 <td>
                                   <div
                                     onClick={() =>
@@ -816,6 +922,14 @@ export default function Id({ params }: Props) {
             onClose={() => setShowOrderDetailsModal(false)}
             PoType={PoType}
             transXOrderType={order?.transXOrderType}
+          />
+        )}
+
+        {/* show QR */}
+        {showQrModal && (
+          <ViewQRModal
+            onClose={() => setShowQrModal(false)}
+            generateData={generateData}
           />
         )}
       </div>

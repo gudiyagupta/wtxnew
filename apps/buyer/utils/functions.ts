@@ -46,3 +46,24 @@ export const clearUserData = async () =>{
     console.error("Error clearing user data or storage:", error);
   }
 }
+
+export const formattedAddress = (addressVal: any): string => {
+  if (!addressVal) return 'N/A'
+
+  const addr = [
+    addressVal?.addressLine1,
+    addressVal?.addressLine2,
+    addressVal?.city,
+    addressVal?.state,
+    addressVal?.country
+  ]
+
+  const postalCodes = [addressVal?.zipCode, addressVal?.pinCode]
+
+  const formattedAddr = 
+    addr.filter(Boolean).join(', ')
+  
+  const formattedPostal = postalCodes.filter(Boolean)
+  
+  return [formattedAddr, formattedPostal].filter(Boolean).join(' - ');
+}
