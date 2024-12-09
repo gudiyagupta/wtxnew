@@ -4,16 +4,14 @@ import React, { useEffect, useState } from 'react';
 import { AdminPageHeader, Spinner } from '@wtx/shared/ui';
 import Link from 'next/link';
 import { useQuery } from '@apollo/client';
-import { useRouter } from 'next/navigation';
 
 import productListData from '../../../data/product_list.json';
 import TableHeader from '../../../components/table-header/TableHeader';
 import { GET_PRODUCTS } from '../../../graphql/queries/product';
 import PaginatedItems from '../../../../seller/components/pagination/pagination';
-import { formatDate } from 'apps/seller/utils/functions';
+import { capitalizeString, formatDate } from 'apps/seller/utils/functions';
 
 const ProductList = () => {
-  const router = useRouter();
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [sortingParam, setSortingParam] = useState<any>({
     direction: 'desc',
@@ -255,7 +253,7 @@ const ProductList = () => {
                               {/* Approval Status */}
                               <td>
                                 {product?.productStatus
-                                  ? product?.productStatus
+                                  ? capitalizeString(product?.productStatus)
                                   : 'N/A'}
                               </td>
                               {/* unit price */}

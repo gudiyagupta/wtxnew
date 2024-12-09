@@ -43,6 +43,7 @@ query GetProductsBySellerId($sellerId: ID!, $filter: ProductFilterInput) {
       status
       farmName
       productCategoryName
+      productStatus
     }
   }
 }
