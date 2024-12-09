@@ -53,7 +53,7 @@ const InvitedRfq = (props: any) => {
           key: 'Send Quotation by: ',
           value: `${
             item?.expiryDate
-              ? formatDate(item?.expiryDate,'MM/DD/YYYY')
+              ? formatDate(item?.expiryDate, 'MM/DD/YYYY')
               : 'N/A'
           }`,
         },
@@ -65,7 +65,9 @@ const InvitedRfq = (props: any) => {
         },
         {
           key: 'RFQ Posted On',
-          value: item?.createdAt ? formatDate(item?.createdAt,'MM/DD/YYYY') : "N/A" 
+          value: item?.createdAt
+            ? formatDate(item?.createdAt, 'MM/DD/YYYY')
+            : 'N/A',
         },
       ],
     }));
@@ -133,8 +135,9 @@ const InvitedRfq = (props: any) => {
                   type="invited-rfq"
                   key={item}
                   index={index}
-                  onSendQuote={() =>
-                    window.location.href=`/app/invited-rfq-submit-quote/${item.id}`
+                  onSendQuote={
+                    () =>
+                      (window.location.href = `/app/invited-rfq-submit-quote/${item.id}`)
                     // GTI
                     // routerr.push(`/app/invited-rfq-submit-quote/${item.id}`)
                   }
