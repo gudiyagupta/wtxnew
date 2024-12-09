@@ -116,6 +116,14 @@ export const CONNECT_PO = gql`
     }
   }
 `;
+export const SKIP_UNSKIP_PO=gql`
+mutation UpdateSellerOrderRestriction($input: UpdateSellerOrderRestrictionInput!) {
+  updateSellerOrderRestriction(input: $input) {
+    success
+    message
+  }
+}
+`
 export const MARK_UNREAD = gql`
   mutation MarkQuoteUnread($input: MarkQuoteunreadInput!) {
     markQuoteUnread(input: $input) {

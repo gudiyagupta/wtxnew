@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -16,6 +16,8 @@ import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-neede
 import parse from 'html-react-parser';
 import PoModal from 'apps/buyer/components/integrityTracker/poModal';
 import AlertModal from 'apps/buyer/components/modal/AlertModal';
+import { SKIP_UNSKIP_PO } from 'apps/buyer/graphql/mutation';
+import toast from 'react-hot-toast';
 
 type Props = {
   params: { id: string };
@@ -26,6 +28,7 @@ export default function Id({ params }: Props) {
   const [showRaiseTransXRFQAlertModal, setShowRaiseTransXRFQAlertModal] =
     useState(false);
   const [showPoPopUp, setShowPoPopup] = useState(false);
+  const [btnLoading, setbtnLoading] = useState(false);
   const [productIndex, setProductIndex] = useState<string>('');
   const [productName, setProductName] = useState<string>('');
   const [orderFIlter, SetOrderFilter] = useState<any>({
@@ -34,6 +37,7 @@ export default function Id({ params }: Props) {
     poType: 'Seller',
   });
   const poId: any = params.id;
+  const [updateSellerOrderRestriction] = useMutation(SKIP_UNSKIP_PO);
   const { loading, data } = useQuery(ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL, {
     variables: { poId: poId },
   });
@@ -81,7 +85,33 @@ export default function Id({ params }: Props) {
       }
     }
   }, [Accepted_Ppd_Po_Detail]);
-
+  const handleSkipPO = async (ProductIndex: any) => {
+    setbtnLoading(true);
+    try {
+      const { data } = await updateSellerOrderRestriction({
+        variables: {
+          input: {
+            ppdPoId: Accepted_Ppd_Po_Detail?.ppdPo?.poId,
+            productIdIndex: ProductIndex?.toString(),
+          },
+        },
+      });
+      if (data?.updateSellerOrderRestriction?.success) {
+        setbtnLoading(false);
+        toast.success(data?.updateSellerOrderRestriction?.message);
+        setTimeout(() => {
+          window.location.reload();
+        }, 3000);
+      } else {
+        toast.error(data?.updateSellerOrderRestriction?.message);
+        setbtnLoading(false);
+      }
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+      setbtnLoading(false);
+    }
+  };
   return (
     <Spinner show={loading}>
       <div className="table-tabs rounded rf-det-container position-relative mt-2">
@@ -320,24 +350,27 @@ export default function Id({ params }: Props) {
                             ) : item?.sellerPoId &&
                               item?.orderStatus === 'OPEN' ? (
                               <>
-                              <div className='d-flex align-items-center gap-3 justify-content-center'>
-                              <p className="table-title1 p-0">
-                                  - Sub Po # {item?.sellerPoId} , Seller-{' '}
-                                  {item?.seller} , Status - {item?.orderStatus}
-                                </p>
-                                <button
-                                  key={item?.name}
-                                  onClick={() => {
-                                    setShowPoPopup(true);
-                                    setProductIndex(index);
-                                    setProductName(item?.name);
-                                  }}
-                                  style={{ marginLeft: '10px',marginBottom:"10px" }}
-                                >
-                                Update Po
-                                </button>
-                              </div>
-                             
+                                <div className="d-flex align-items-center gap-3 justify-content-center">
+                                  <p className="table-title1 p-0">
+                                    - Sub Po # {item?.sellerPoId} , Seller-{' '}
+                                    {item?.seller} , Status -{' '}
+                                    {item?.orderStatus}
+                                  </p>
+                                  <button
+                                    key={item?.name}
+                                    onClick={() => {
+                                      setShowPoPopup(true);
+                                      setProductIndex(index);
+                                      setProductName(item?.name);
+                                    }}
+                                    style={{
+                                      marginLeft: '10px',
+                                      marginBottom: '10px',
+                                    }}
+                                  >
+                                    Update Po
+                                  </button>
+                                </div>
                               </>
                             ) : item?.sellerPoId &&
                               item?.orderStatus !== 'OPEN' ? (
@@ -348,6 +381,21 @@ export default function Id({ params }: Props) {
                             ) : (
                               ''
                             )}
+                            <button
+                              key={item?.name}
+                              onClick={() => handleSkipPO(index)}
+                              disabled={btnLoading}
+                              style={{
+                                marginLeft: '10px',
+                                marginBottom: '10px',
+                              }}
+                            >
+                              {item?.isSellerOrderRequired === null
+                                ? 'Skip Po'
+                                : item?.isSellerOrderRequired
+                                ? 'Skip Po'
+                                : 'Unskip Po'}
+                            </button>
                           </div>
                         </div>
                       </div>
@@ -768,8 +816,8 @@ export default function Id({ params }: Props) {
             successHandler={() => {
               setShowRaiseTransXRFQAlertModal(false);
               setTimeout(() => {
-                window.location.href = `/app/rfq/raise-rfq-transx`
-              }, 1000)
+                window.location.href = `/app/rfq/raise-rfq-transx`;
+              }, 1000);
             }}
             title="Raise TransX RFQ"
             note="Once all Sub POs for the raw materials are linked, please raise an RFQ to TransX to obtain competitive pricing for logistics and confirm the order."

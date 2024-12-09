@@ -62,8 +62,8 @@ const RaiseRFQ = () => {
   const [poSelectionType, setPoSelectionType] = useState('Seller');
   const [openTracker, setOpenTracker] = useState(false);
   const [SellerStatus, setSellerStatus] = useState('');
-  const [sellerQuantity,setSellerQuantity]=useState("")
-  const [sellerUnit,setSellerUnit]=useState("")
+  const [sellerQuantity, setSellerQuantity] = useState('');
+  const [sellerUnit, setSellerUnit] = useState('');
   const [orderFIlter, SetOrderFilter] = useState<any>({
     asc: false,
     orderStatus: 'OPEN',
@@ -358,16 +358,15 @@ const RaiseRFQ = () => {
         country: TransX_rfq_detail?.pickupAddress?.country,
         state: TransX_rfq_detail?.pickupAddress?.state,
         zipCode: TransX_rfq_detail?.pickupAddress?.zipCode,
-        city:TransX_rfq_detail?.pickupAddress?.city,
+        city: TransX_rfq_detail?.pickupAddress?.city,
         deliveryAddress: {
           addressLine1: TransX_rfq_detail?.deliveryAddress?.addressLine1,
           addressLine2: TransX_rfq_detail?.deliveryAddress?.addressLine2,
           country: TransX_rfq_detail?.deliveryAddress?.country,
           state: TransX_rfq_detail?.deliveryAddress?.state,
           zipCode: TransX_rfq_detail?.deliveryAddress?.zipCode,
-          city:TransX_rfq_detail?.deliveryAddress?.city,
+          city: TransX_rfq_detail?.deliveryAddress?.city,
         },
-
       }));
       setPoSelectionType(TransX_rfq_detail?.isBST ? 'Seller' : 'Ppd');
       const formattedData = TransX_rfq_detail?.deliveryData?.map(
@@ -613,8 +612,8 @@ const RaiseRFQ = () => {
                                   productName: '', // Update productName if order is found
                                 }));
                                 setSellerStatus('');
-                                setSellerQuantity('')
-                                setSellerUnit('')
+                                setSellerQuantity('');
+                                setSellerUnit('');
                               }}
                             />
                             <label
@@ -639,9 +638,8 @@ const RaiseRFQ = () => {
                                   productName: '', // Update productName if order is found
                                 }));
                                 setSellerStatus('');
-                                setSellerQuantity('')
-                                setSellerUnit('')
-                                
+                                setSellerQuantity('');
+                                setSellerUnit('');
                               }}
                             />
                             <label
@@ -668,15 +666,14 @@ const RaiseRFQ = () => {
                               const selectedOrder = OrderListData?.find(
                                 (order: any) => order?.id === selectedId
                               );
-                              console.log("selectedOrder",selectedOrder)
+                              console.log('selectedOrder', selectedOrder);
 
                               setInitialValues((prev: any) => ({
                                 ...prev,
                                 PoId: selectedId,
-                                productName:
-                                  selectedOrder?.orderStatus !== 'DELIVERED'
-                                    ? selectedOrder?.item?.name
-                                    : selectedOrder?.productName,
+                                productName: selectedOrder?.item?.name
+                                  ? selectedOrder?.item?.name
+                                  : selectedOrder?.productName,
                                 addressLine1:
                                   selectedOrder?.orderStatus !== 'DELIVERED'
                                     ? selectedOrder?.seller?.address
@@ -705,8 +702,8 @@ const RaiseRFQ = () => {
                                     : '',
                               }));
                               setSellerStatus(selectedOrder?.orderStatus);
-                              setSellerQuantity(selectedOrder?.item?.quantity)
-                              setSellerUnit(selectedOrder?.item?.unit)
+                              setSellerQuantity(selectedOrder?.item?.quantity);
+                              setSellerUnit(selectedOrder?.item?.unit);
                             }}
                             disabled={edit}
                           >
@@ -756,13 +753,12 @@ const RaiseRFQ = () => {
                               id="productName"
                               className="form-control"
                               name="productName"
-                              value={`${sellerQuantity} ${sellerUnit}` }
+                              value={`${sellerQuantity} ${sellerUnit}`}
                               disabled
                             />
                           </div>
                         )}
 
-                       
                         {poSelectionType === 'Seller' && SellerStatus && (
                           <div className="col-6 mt-2">
                             <label className="form-label-custom" htmlFor="name">
@@ -780,7 +776,7 @@ const RaiseRFQ = () => {
                             />
                           </div>
                         )}
-                         <div className="col-6 mt-2">
+                        <div className="col-6 mt-2">
                           <label className="form-label-custom" htmlFor="name">
                             <span className="form-label-custom">
                               Transportation
@@ -1493,7 +1489,6 @@ const RaiseRFQ = () => {
                                   : null
                               } // Set selected prop to value in Formik's state
                               onChange={(date) => {
-                             
                                 setFieldValue('expiryDate', date); // Update Formik's state with selected date
                               }}
                             />

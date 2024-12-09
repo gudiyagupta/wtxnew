@@ -1858,6 +1858,7 @@ query GetPoById($poId: String!) {
         name
         HSNCode
         image
+        isSellerOrderRequired
         price
         unit
         quantity
