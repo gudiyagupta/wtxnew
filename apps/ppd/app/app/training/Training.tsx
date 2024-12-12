@@ -15,7 +15,7 @@ const Training = () => {
         title: search,
         // StartDate: null,
         // EndDate: null,
-        training_type: 'SELLER',
+        training_type: 'PPD',
         orderBy:
           selectFilter === 'latest to oldest' ? 'DESCENDING' : 'ASCENDING',
         isPublished: true,
