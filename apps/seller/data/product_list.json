@@ -40,6 +40,11 @@
             "status": true
           },
           { 
+            "name": "Approval Status",
+            "key": "approvalStatus",
+            "status": false
+          },
+          { 
             "name": "Unit Price",
             "key": "unitPrice",
             "status": true
