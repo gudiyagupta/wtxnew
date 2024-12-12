@@ -9,11 +9,11 @@ const createProductValidation = yup.object({
     .trim()
     .required('Product Name is required'),
     category: yup
-    .string()
-    .required('Category is required'),
+    .string(),
+    // .required('Category is required'),
     subCategory: yup
-    .string()
-    .required('Sub Category is required'),
+    .string(),
+    // .required('Sub Category is required'),
     farmName: yup
     .string()
     .required('Farm Name is required'),
