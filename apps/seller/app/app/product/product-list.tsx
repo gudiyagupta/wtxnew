@@ -9,11 +9,9 @@ import productListData from '../../../data/product_list.json';
 import TableHeader from '../../../components/table-header/TableHeader';
 import { GET_PRODUCTS } from '../../../graphql/queries/product';
 import PaginatedItems from '../../../../seller/components/pagination/pagination';
-import { useRouter } from 'next/navigation';
-import { formatDate } from 'apps/seller/utils/functions';
+import { capitalizeString, formatDate } from 'apps/seller/utils/functions';
 
 const ProductList = () => {
-  const router = useRouter();
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [sortingParam, setSortingParam] = useState<any>({
     direction: 'desc',
@@ -200,6 +198,7 @@ const ProductList = () => {
                                 // routerr.push(`/app/product/edit/${product?.id}`)
                               }
                             >
+                              {/* product image */}
                               <td
                                 onClick={(e) => {
                                   e.preventDefault();
@@ -224,6 +223,7 @@ const ProductList = () => {
                                   className="img-fluid"
                                 />
                               </td>
+                              {/* product name */}
                               <td
                               className='text-reset'
                                 onClick={(e) => {
@@ -240,23 +240,35 @@ const ProductList = () => {
                                     : product?.productName
                                   : 'N/A'}
                               </td>
+                              {/* farm name */}
                               <td>
                                 {product?.farmName ? product?.farmName : 'N/A'}
                               </td>
+                              {/* category name */}
                               <td>
                                 {product?.productCategoryName
                                   ? product?.productCategoryName
                                   : 'N/A'}
                               </td>
+                              {/* Approval Status */}
+                              <td>
+                                {product?.productStatus
+                                  ? capitalizeString(product?.productStatus)
+                                  : 'N/A'}
+                              </td>
+                              {/* unit price */}
                               <td>
                                 {product?.unitPrice
                                   ? product?.unitPrice
                                   : 'N/A'}
                               </td>
+                              {/* unit type */}
                               <td>
                                 {product?.unitType ? product?.unitType : 'N/A'}
                               </td>
+                              {/* stock */}
                               <td>{product?.stock ? product?.stock : 'N/A'}</td>
+                              {/* status */}
                               <td>
                                 {' '}
                                 {product?.status ? (
@@ -265,11 +277,13 @@ const ProductList = () => {
                                   <span className="text-danger">In Active</span>
                                 )}
                               </td>
+                              {/* created at */}
                               <td>
                                 {product?.createdAt
                                   ? formatDate(product?.createdAt)
                                   : 'N/A'}
                               </td>
+                              {/* action */}
                               <td>
                                 <Link
                                   href={`/app/product/edit/${product?.id}`}

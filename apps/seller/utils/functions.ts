@@ -164,3 +164,8 @@ export const handleNameBlur = (
   setFieldValue(name, cleanValue);
 };
 
+// capitalize string
+export const capitalizeString = (str: string) => {
+  if (!str) return '';
+  return str.charAt(0).toUpperCase() + str.slice(1); 
+}
