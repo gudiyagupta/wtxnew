@@ -15,6 +15,11 @@
     "href": "/app/orders"
   },
   {
+    "name": "Training Management",
+    "icon": "",
+    "href": "/app/training"
+  },
+  {
     "name": "Transaction History",
     "icon": "",
     "href": "/app/transactions"
