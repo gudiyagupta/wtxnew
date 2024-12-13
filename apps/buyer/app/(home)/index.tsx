@@ -9,6 +9,7 @@ import NewArrivalProducts from '../../components/new-arrivals/page';
 import SearchProduct from '../../components/search-producet/search-product-variant';
 import ViewBrowsingHistory from '../../components/browsing-history/page';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
+import SecondaryMarket from 'apps/buyer/components/secondary-market/page';
 // import { getToken } from 'firebase/messaging';
 // import { messaging } from 'apps/buyer/firebase';
 
@@ -229,6 +230,9 @@ export default function Home() {
         </div>
         <div className="mt-7 container" id="new-arrivals">
           <NewArrivalProducts limit={5} />
+        </div>
+        <div className="mt-7 container" id="new-arrivals">
+          <SecondaryMarket limit={5} />
         </div>
       </div>
       <div className="container-fluid">

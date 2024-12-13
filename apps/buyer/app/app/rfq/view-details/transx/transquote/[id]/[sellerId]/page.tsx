@@ -770,7 +770,7 @@ export default function Id({ params }: Props) {
                     )}
                   </>
 
-                  <label htmlFor="textarea-input" className="form-big-label">
+                  <label htmlFor="textarea-input" className="form-big-label mt-4">
                     Quote Details
                   </label>
                   <div className="container max-width-none mt-2">
