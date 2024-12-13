@@ -65,7 +65,7 @@ export function TableHeader(props: any) {
                 className="form-select mx-2"
                 onChange={(e: any) => handleFilterChange(e)}
               >
-                {props.statusOptions.map((option: any) => (
+                {props?.statusOptions?.map((option: any) => (
                   <option key={option} value={option.toLowerCase()}>
                     {option}
                   </option>

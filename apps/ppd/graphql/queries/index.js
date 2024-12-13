@@ -1459,3 +1459,46 @@ mutation SwitchToSellerProfile {
     generateAuthToken
   }
 }`
+
+export const GET_TRAINING_LIST = gql`
+  query getTutorialDetails($filter: TutorialFilter) {
+  getTutorialDetails(filter: $filter) {
+    data {
+      id
+      title
+      createdBy
+      description
+      attachments {
+        id
+        name
+        type
+        url
+      }
+      isPublished
+      createdAt
+      updatedAt
+    }
+    success
+    message
+  }
+}`
+
+export const GET_TUTORIAL_BY_ID = gql`
+ query GetTutorialById($getTutorialByIdId: String!) {
+   getTutorialById(id: $getTutorialByIdId) {
+    data {
+      title
+      description
+      attachments {
+        id
+        name
+        type
+        url
+      }
+      training_type
+      isPublished
+    }
+    success
+    message
+  }
+}`

@@ -23,7 +23,7 @@ export interface TableHeaderProps {
 export function TableHeader(props: any) {
   const [startDate, setStartDate] = useState(new Date());
   const [open1, setOpen1] = useState(false);
-  const {driverData}=props
+  const { driverData } = props;
 
   const handleOnChange0 = (event: React.ChangeEvent<HTMLInputElement>) => {
     props.setOpenSearch(event.target.value);
@@ -66,7 +66,7 @@ export function TableHeader(props: any) {
     event.preventDefault();
   };
   const handleOnChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    props.setSearch(event.target.value);
+    props?.setSearch(event.target.value);
     if (props.onChange) {
       props.onChange(event);
     }
@@ -136,7 +136,7 @@ export function TableHeader(props: any) {
                   />
                 </form>
               )}
-  {props.selctedTabIndex === '3' && (
+              {props.selctedTabIndex === '3' && (
                 <form
                   className="d-flex"
                   role="search"
@@ -265,7 +265,9 @@ export function TableHeader(props: any) {
             </button>
           )}
 
-          {open1 && <Filters onClose={() => setOpen1(false)} driverData={driverData} />}
+          {open1 && (
+            <Filters onClose={() => setOpen1(false)} driverData={driverData} />
+          )}
         </div>
       </div>
     </div>
