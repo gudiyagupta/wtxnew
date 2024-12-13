@@ -773,6 +773,7 @@ const CreateProductLayout = () => {
       const res = getProductDetails?.getProductDetailsById?.data;
       setFormData({
         ...formData,
+        productName: res?.productName,
         category: res?.productCategoryId,
         subCategory: res?.productSubCategoryId,
         farmName: res?.farmId,
@@ -946,7 +947,7 @@ const CreateProductLayout = () => {
                             <div className="row">
                               <h4 className="mb-4">Product Information</h4>
                               {/* product name dropdown */}
-                              <div
+                              {productStatus!=="pending" && <div
                                 className={`${
                                   requestApproval ? 'col-lg-6' : 'col-lg-12'
                                 } form-group pb-3`}
@@ -969,9 +970,9 @@ const CreateProductLayout = () => {
                                     {errors.productName}
                                   </p>
                                 )}
-                              </div>
+                              </div>}
                               {/* enter product name */}
-                              {requestApproval && (
+                              {requestApproval || productStatus==="pending" && (
                                 <div className="col-lg-6 form-group pb-3">
                                   <label className="form-label">
                                     Enter Product Name{' '}
@@ -1005,7 +1006,7 @@ const CreateProductLayout = () => {
                             </div>
 
                             {/* category */}
-                            {!requestApproval && (
+                            {!requestApproval || productStatus==="pending" && (
                               <div className="row">
                                 <div className="col-lg-6">
                                   <div className="form-group pb-3">
