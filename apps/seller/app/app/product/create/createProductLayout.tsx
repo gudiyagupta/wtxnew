@@ -80,7 +80,7 @@ const CreateProductLayout = () => {
   const [adminProductNamesList, setAdminProductNamesList] = useState<any>([
     { id: '', label: 'Other', value: 'Other' },
   ]);
-
+  
   const [currentSellerId, setCurrentSellerId] = useState<any>(null);
   const [showFarmModal, setShowFarmModal] = useState(false);
   const [farmDetail, setFarmDetail] = useState<farm[]>([]);
@@ -246,10 +246,9 @@ const CreateProductLayout = () => {
   }, [adminProductListData]);
 
   useEffect(() => {
-    if(productStatus === 'accepted' || productStatus === 'pending'){
-      setDisableForm(true)
-    }
-    else if (productStatus === 'rejected') {
+    if (productStatus === 'accepted' || productStatus === 'pending') {
+      setDisableForm(true);
+    } else if (productStatus === 'rejected') {
       if (selectedAdminProduct?.value !== 'Other') {
         setButtonText('Create Product');
       } else {
@@ -579,9 +578,9 @@ const CreateProductLayout = () => {
         productInfo: {
           productName: formData?.productName,
           ...(!requestApproval && {
-            productSubCategoryId: formData?.subCategory,
+            productSubCategoryId: formData?.subCategory || '',
           }),
-          ...(!requestApproval && { productCategoryId: formData?.category }),
+          ...(!requestApproval && { productCategoryId: formData?.category || '' }),
           farmId: formData?.farmName,
           description: formData?.description,
           image: formData?.productImage,
@@ -753,12 +752,19 @@ const CreateProductLayout = () => {
       setSelectedUnitType(productDetails?.unitType);
       setSelectedStorageType(productDetails?.attributes?.storageTypeId);
 
-      const temp = adminProductNamesList?.length
+      if (productDetails?.productStatus === 'rejected') {
+        setSelectedAdminProduct({ id: '', label: 'Other', value: 'Other' },)
+        setRequestApproval(true)
+      }
+      else if (productDetails?.productStatus === 'pending') {
+        setRequestApproval(true);
+        const temp = adminProductNamesList?.length
         ? adminProductNamesList?.filter(
-            (item: any) => item?.productName === productDetails?.productDetails
+          (item: any) => item?.productName === productDetails?.productDetails
           )
         : [];
-      setSelectedAdminProduct(temp);
+        setSelectedAdminProduct(temp);
+      }
     }
   }, [getProductDetails]);
 
@@ -769,8 +775,8 @@ const CreateProductLayout = () => {
       setFormData({
         ...formData,
         productName: res?.productName,
-        category: res?.productCategoryId,
-        subCategory: res?.productSubCategoryId,
+        category: res?.productCategoryId || '',
+        subCategory: res?.productSubCategoryId || '',
         farmName: res?.farmId,
         productImage: res?.image,
         minQuantity: res?.minQuantity,
@@ -899,6 +905,17 @@ const CreateProductLayout = () => {
       }));
     } else {
       setRequestApproval(true);
+      if (id) {
+        setFormData((prev: any) => ({
+          ...prev,
+          productName: '',
+        }));
+      } else {
+        setFormData((prev: any) => ({
+          ...prev,
+          productName: '',
+        }));
+      }
     }
     setSelectedAdminProduct(item);
 
@@ -942,32 +959,38 @@ const CreateProductLayout = () => {
                             <div className="row">
                               <h4 className="mb-4">Product Information</h4>
                               {/* product name dropdown */}
-                              {productStatus!=="pending" && <div
-                                className={`${
-                                  requestApproval ? 'col-lg-6' : 'col-lg-12'
-                                } form-group pb-3`}
-                              >
-                                <label className="form-label">
-                                  Product Name{' '}
-                                  <span className="text-danger">*</span>
-                                </label>
-                                <Select
-                                  value={selectedAdminProduct}
-                                  onChange={(e) => {
-                                    handleSelectAdminProduct(e);
-                                  }}
-                                  placeholder="Select Product"
-                                  options={adminProductNamesList}
-                                  isDisabled={disableForm}
-                                />
-                                {errors.productName && touched.productName && (
-                                  <p className="text-danger">
-                                    {errors.productName}
-                                  </p>
+                              {productStatus !== 'pending' &&
+                                productStatus !== 'accepted' && (
+                                  <div
+                                    className={`${
+                                      requestApproval ? 'col-lg-6' : 'col-lg-12'
+                                    } form-group pb-3`}
+                                  >
+                                    <label className="form-label">
+                                      Product Name{' '}
+                                      <span className="text-danger">*</span>
+                                    </label>
+                                    <Select
+                                      value={selectedAdminProduct}
+                                      onChange={(e) => {
+                                        handleSelectAdminProduct(e);
+                                      }}
+                                      placeholder="Select Product"
+                                      options={adminProductNamesList}
+                                      isDisabled={disableForm}
+                                    />
+                                    {errors.productName &&
+                                      touched.productName && (
+                                        <p className="text-danger">
+                                          {errors.productName}
+                                        </p>
+                                      )}
+                                  </div>
                                 )}
-                              </div>}
                               {/* enter product name */}
-                              {requestApproval && (
+                              {(requestApproval ||
+                                productStatus === 'pending' ||
+                                productStatus === 'accepted') && (
                                 <div className="col-lg-6 form-group pb-3">
                                   <label className="form-label">
                                     Enter Product Name{' '}
@@ -1001,7 +1024,7 @@ const CreateProductLayout = () => {
                             </div>
 
                             {/* category */}
-                            {!requestApproval || productStatus==="pending" && (
+                            {!requestApproval && (
                               <div className="row">
                                 <div className="col-lg-6">
                                   <div className="form-group pb-3">
@@ -1024,7 +1047,7 @@ const CreateProductLayout = () => {
                                       // defaultValue={getProductDetails?.getProductDetailsById?.data?.productCategoryName}
                                       // selected={selectedCategory}
                                       defaultValue={selectedCategory}
-                                      disabled={disableForm}
+                                      disabled
                                     >
                                       <option value="">Select Category</option>
                                       {categoryList?.map((item, index) => (
@@ -1065,7 +1088,7 @@ const CreateProductLayout = () => {
                                         }));
                                       }}
                                       defaultValue={selectedSubCategory}
-                                      disabled={disableForm}
+                                      disabled
                                     >
                                       {selectedSubCategory !== '' ? (
                                         ''
@@ -1994,31 +2017,33 @@ const CreateProductLayout = () => {
                         </div>
                       </div>
 
-                      {productStatus!=="accepted" && <div className="d-flex justify-content-center mt-5">
-                        <button
-                          className="btn btn-dark"
-                          disabled={
-                            createProductLoading ||
-                            updateProductLoading ||
-                            productRequestLoading ||
-                            disableForm
-                          }
-                          type="submit"
-                        >
-                          {createProductLoading ? (
-                            <>
-                              <span
-                                className="spinner-border spinner-border-sm loader-btn"
-                                role="status"
-                                aria-hidden="true"
-                              ></span>
-                              <span className="sr-only px-3">Loading...</span>
-                            </>
-                          ) : (
-                            buttonText
-                          )}
-                        </button>
-                      </div>}
+                      {productStatus !== 'accepted' && (
+                        <div className="d-flex justify-content-center mt-5">
+                          <button
+                            className="btn btn-dark"
+                            disabled={
+                              createProductLoading ||
+                              updateProductLoading ||
+                              productRequestLoading ||
+                              disableForm
+                            }
+                            type="submit"
+                          >
+                            {createProductLoading ? (
+                              <>
+                                <span
+                                  className="spinner-border spinner-border-sm loader-btn"
+                                  role="status"
+                                  aria-hidden="true"
+                                ></span>
+                                <span className="sr-only px-3">Loading...</span>
+                              </>
+                            ) : (
+                              buttonText
+                            )}
+                          </button>
+                        </div>
+                      )}
                     </form>
                   );
                 }}
