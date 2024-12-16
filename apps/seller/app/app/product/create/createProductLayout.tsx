@@ -726,6 +726,12 @@ const CreateProductLayout = () => {
     setStorageList(storageDataList);
   };
 
+  // function to handle get subcategory based on category id
+  const handleGetSubCategoryList = (categoryId: string) => {
+    setSelectedCategory(categoryId);
+    if (categoryId) handleFetchSubCategories(categoryId);
+  };
+
   useEffect(() => {
     handleGetData();
   }, [
@@ -752,6 +758,9 @@ const CreateProductLayout = () => {
       setSelectedUnitType(productDetails?.unitType);
       setSelectedStorageType(productDetails?.attributes?.storageTypeId);
 
+      if(productDetails?.productCategoryId){
+        handleGetSubCategoryList(productDetails?.productCategoryId)
+      }
       if (productDetails?.productStatus === 'rejected') {
         setSelectedAdminProduct({ id: '', label: 'Other', value: 'Other' },)
         setRequestApproval(true)
@@ -889,11 +898,6 @@ const CreateProductLayout = () => {
     return `${today.getFullYear()}-${month}-${day}`;
   };
 
-  // function to handle get subcategory based on category id
-  const handleGetSubCategoryList = (categoryId: string) => {
-    setSelectedCategory(categoryId);
-    if (categoryId) handleFetchSubCategories(categoryId);
-  };
 
   // handle selected product from dropdown
   const handleSelectAdminProduct = (item: any) => {
