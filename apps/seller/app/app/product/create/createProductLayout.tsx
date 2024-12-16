@@ -565,11 +565,6 @@ const CreateProductLayout = () => {
       return;
     }
 
-    if (!requestApproval && (!formData?.subCategory || !formData?.category)) {
-      toast.error('Category and sub-category are required');
-      return;
-    }
-
     const toastId = toast.loading('Loading...');
     try {
       const newData: { [key: string]: string } = {};
