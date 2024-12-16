@@ -753,15 +753,18 @@ export default function Id({ params }: Props) {
                           (item: any, index: number) => {
                             return (
                               <>
-                                <SubOrderDetails
-                                  subOrderId={item?.id}
-                                  productName={item?.item?.name}
-                                  pickUpAddress={item?.pickupAddress}
-                                  deliveryAddress={item?.deliveryAddress?.[0]}
-                                  packagingDetails={item?.packageDimensions}
-                                  estimatedDeliveryTime={item?.estimateTime}
-                                  overallEstimatedPrice={item?.estimatePrice}
-                                />
+                              {
+                                item?.id && <SubOrderDetails
+                                subOrderId={item?.id}
+                                productName={item?.item?.name}
+                                pickUpAddress={item?.pickupAddress}
+                                deliveryAddress={item?.deliveryAddress?.[0]}
+                                packagingDetails={item?.packageDimensions}
+                                estimatedDeliveryTime={item?.estimateTime}
+                                overallEstimatedPrice={item?.estimatePrice}
+                              />
+                              }
+                                
                               </>
                             );
                           }
