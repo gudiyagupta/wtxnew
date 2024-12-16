@@ -1147,3 +1147,9 @@
 .mw_120px{
   max-width: 120px;
 }
+.training-attachment{
+  cursor: pointer;
+  border-radius: 7px!important;
+  width:120px!important;
+  height:120px!important;
+}
