@@ -1,0 +1,224 @@
+'use client';
+import { useState } from 'react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import ReactCardFlip from 'react-card-flip';
+
+import Logo from '../../../assets/wtx-logo.png';
+import QR from '../../../assets/qr.png';
+import moment from 'moment';
+
+
+const NftCardFliped = (props: any) => {
+  const router = useRouter();
+  const [isFlipped, setIsFlipped] = useState(false);
+  const { order, onClose, handleQRClick ,PoType} = props;
+
+  return (
+    <div className="modal-wrapper">
+      <div
+        className="modal-dialog-left  modal-sm justify-content-center mt-6"
+        role="document"
+      >
+        <ReactCardFlip
+          isFlipped={isFlipped}
+          flipDirection="horizontal"
+          flipSpeedFrontToBack={3}
+          flipSpeedBackToFront={3}
+        >
+          <div
+            className="nft-card cursor-pointer nft-card-order"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setIsFlipped(!isFlipped);
+            }}
+          >
+            <div className="inner-nft-card">
+              <div className="sub-inner-nft-card-1 d-flex align-items-center justify-content-center flex-column">
+                <Image
+                  src={Logo}
+                  height={150}
+                  width={150}
+                  alt="logo"
+                  style={{ background: '' }}
+                />
+                <p className="nft-title">{order?.item?.name}</p>
+                <p className="nft-subtitle"># {order?.id}</p>
+                <div className="container mt-2">
+                  <div className="row">
+                    <div className="col-8">
+                      <p className="nft-subtitle-1">
+                        Quantity: {order?.item?.quantity} {order?.item?.unit}
+                      </p>
+                      <p className="nft-subtitle">
+                        Sold By: {PoType === 'Seller'
+                            ? order?.seller?.businessName || 'N/A'
+                            : PoType === 'Ppd'
+                            ? order?.ppd?.businessName:
+                              PoType==="Transx"?
+                               order?.transx?.businessName
+                            : ''}
+                      </p>
+                    </div>
+                    <div className="col-4">
+                      <Image
+                        src={QR}
+                        height={58}
+                        width={58}
+                        alt="qr"
+                        style={{ background: '' }}
+                        onClick={handleQRClick}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="sub-inner-nft-card-2">
+                {/* product image */}
+                {order?.item?.image && (
+                  <div className="nft-product-card">
+                    <img
+                      src={order?.item?.image}
+                      alt="product-img"
+                      className="nft-product-image"
+                    />
+                  </div>
+                )}
+                {/* other product images if any */}
+                {order?.item?.extraImage &&
+                  order?.item?.extraImage
+                    .slice(0, 2)
+                    .map((i: any, index: number) => (
+                      <div className="nft-product-card" key={index}>
+                        <img
+                          src={i?.url}
+                          alt="product-img"
+                          className="nft-product-image"
+                        />
+                      </div>
+                    ))}
+              </div>
+            </div>
+          </div>
+          <div
+            className="nft-card cursor-pointer nft-card-order"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setIsFlipped(!isFlipped);
+            }}
+          >
+            <div className="inner-nft-card">
+              <div
+                className="sub-inner-nft-card-1 d-flex  flex-column p-4"
+                style={{ height: '100%' }}
+              >
+                <div>
+                  <div>PO ID:{order?.id} </div>
+                  <div>
+                    Order Date:{' '}
+                    {moment(order?.createdAt)
+                      .local()
+                      .format('MM/DD/YYYY HH:mm')
+                      .toString()}
+                  </div>
+                  <div>
+                    Pick Up Date:{' '}
+                    {moment(order?.pickupDate)
+                      .local()
+                      .format('MM/DD/YYYY HH:mm')
+                      .toString()}{' '}
+                  </div>
+                </div>
+                {
+                  order?.deliveryAddress?.[0]?.addressLine1 &&
+                
+                <div className="mt-3">
+                  <div className="nft-subtitle"> Delivery Address</div>
+                  <div>
+                    {` ${order?.deliveryAddress?.[0]?.addressLine1 ?? ''} ${
+                      order?.deliveryAddress?.[0]?.addressLine2 ?? ''
+                    }, ${order?.deliveryAddress?.[0]?.city ?? ''}, ${
+                      order?.deliveryAddress?.[0]?.state ?? ''
+                    }, ${order?.deliveryAddress?.[0]?.zipCode ?? ''}, ${
+                      order?.deliveryAddress?.[0]?.country ?? ''
+                    }`}{' '}
+                  </div>
+                </div>
+}
+                <div className="mt-3">
+                  <div className="nft-subtitle"> Order Details</div>
+                  <div>Product Name: {order?.item?.name} </div>
+                  {order?.item?.id &&
+
+                  <div>Product Id: {order?.item?.id} </div>
+}
+                </div>
+                <div className="mt-3">
+                  <div className="nft-subtitle"> Payment Details</div>
+                  <div> Type: Wire Transfer </div>
+                </div>
+                <div className="mt-3">
+                  <button
+                    className={
+                      order?.orderStatus === 'OPEN' ||
+                      order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+                      order?.orderStatus === 'PAYMENT_INITIATED' ||
+                      order?.orderStatus === 'PAYMENT_FAILED'
+                        ? 'animate-button cursor-not'
+                        : 'animate-button cursor-pointer'
+                    }
+                    disabled={
+                      order?.orderStatus === 'OPEN' ||
+                      order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+                      order?.orderStatus === 'PAYMENT_INITIATED' ||
+                      order?.orderStatus === 'PAYMENT_FAILED'
+                    }
+                    onClick={() => {
+                      window.location.href=`/app/orders/track-order/${order?.id}`
+                      // GTI
+                      // routerr.push(`/app/orders/track-order/${order?.id}`);
+                    }}
+                  >
+                    View Live Location
+                  </button>
+                </div>
+                {order?.integrityTracker && (
+                  <div className="mt-3">
+                    <button
+                      className={
+                        order?.orderStatus === 'OPEN' ||
+                        order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+                        order?.orderStatus === 'PAYMENT_INITIATED' ||
+                        order?.orderStatus === 'PAYMENT_FAILED'
+                          ? 'animate-button cursor-not'
+                          : 'animate-button cursor-pointer'
+                      }
+                      disabled={
+                        order?.orderStatus === 'OPEN' ||
+                      order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+                      order?.orderStatus === 'PAYMENT_INITIATED' ||
+                      order?.orderStatus === 'PAYMENT_FAILED'
+                      }
+                      onClick={() => {
+                        window.location.href=`/app/orders/track-order/${order?.id}`
+                        // GTI
+                        // routerr.push(`/app/orders/track-order/${order?.id}`);
+                       
+                      }}
+                    >
+                      View Integrity Tracker record
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </ReactCardFlip>
+      </div>
+    </div>
+  );
+};
+
+export default NftCardFliped;
