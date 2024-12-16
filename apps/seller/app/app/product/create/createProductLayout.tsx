@@ -972,7 +972,7 @@ const CreateProductLayout = () => {
                                 )}
                               </div>}
                               {/* enter product name */}
-                              {requestApproval || productStatus==="pending" && (
+                              {requestApproval && (
                                 <div className="col-lg-6 form-group pb-3">
                                   <label className="form-label">
                                     Enter Product Name{' '}
