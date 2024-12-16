@@ -3,14 +3,14 @@
 import { useQuery } from '@apollo/client';
 import Loader from '../../components/Loader';
 import { SEARCH_PRODUCTS } from '../../graphql/queries/index';
-import { ProductCard1 } from '../cards/product-card-1';
+import { SecondaryMarketCard } from '../cards/secondaryMarket-card';
 
 export default function SecondaryMarket(props: any) {
   const { data: listTopRankings, loading } = useQuery(SEARCH_PRODUCTS, {
     variables: {
       input: {
         sort: { direction: 'desc', field: 'createdAt' },
-        isHomePage:true
+        isHomePage: true,
       },
     },
   });
@@ -20,11 +20,11 @@ export default function SecondaryMarket(props: any) {
       {loading ? (
         <Loader />
       ) : (
-        listTopRankings?.searchProducts?.items?.length>0 && (
+        listTopRankings?.searchProducts?.items?.length > 0 && (
           <>
             <div className="d-flex mx-3 justify-content-between">
               <h2 className="p-0 mb-5">Secondary Marketplace</h2>
-              <a className="text-primary" href="/new-arrivals">
+              <a className="text-primary" href="/secondary-market">
                 <u>View more</u>
                 <img
                   src="/data/next.png"
@@ -33,13 +33,22 @@ export default function SecondaryMarket(props: any) {
                 />
               </a>
             </div>
-            <div className={`container-fluid ${!props?.limit && 'my-5'}`}>
+            <div className={` ${!props?.limit && 'my-5'}`}>
               {!props?.limit && <h3 className="mb-4">Secondary Marketplace</h3>}
-              <div className="row">
+              <div className="d-flex flex-row flex-wrap gap-6">
                 {listTopRankings?.searchProducts?.items
                   ?.slice(0, !props?.limit ? 18 : props?.limit)
                   .map((item: any, index: any) => {
-                    return <ProductCard1 limit={5} key={item.id} item={item} />;
+                    const endTime = new Date();
+                    endTime.setHours(endTime.getHours() + 2 + index);
+                    return (
+                      <SecondaryMarketCard
+                        limit={5}
+                        key={item.id}
+                        item={item}
+                        endTime={endTime}
+                      />
+                    );
                   })}
               </div>
             </div>
