@@ -168,12 +168,23 @@ export default function TopRanking(props: any) {
                   className="back-button1 cursor-pointer"
                   onClick={() => router.back()}
                 />
-                <h2 className="m-0 p-0 ms-2">Secondary Market</h2>
+                <h2 className="m-0 p-0 ms-2">
+                  Products on Secondary Marketplace
+                </h2>
               </div>
               <div className="col-lg-4 col-md-6 col-12 p-0 mt-5 mt-md-0">
-                <form className="d-flex justify-content-end" role="search">
+                <form className="d-flex justify-content-evenly" role="search">
+                  <select
+                    className="form-select me-2"
+                    aria-label="Filter by Price Type"
+                    // onChange={(e) => handleDropdownChange(e.target.value)}
+                  >
+                    <option value="">All</option>
+                    <option value="fixed">On Fixed Price</option>
+                    <option value="auction">On Auction</option>
+                  </select>
                   <input
-                    className="form-control max-width-none"
+                    className="form-control "
                     type="search"
                     value={subcategorySearch}
                     placeholder="Search"
@@ -185,14 +196,20 @@ export default function TopRanking(props: any) {
             </div>
           </div>
         </div>
-        <div className="overflow-hidden t-scroll">
-          <Tabs options={options} updateState={updateOptions} />
+        <div className="d-flex justify-content-end">
+          <button
+            onClick={() => (window.location.href = '/list-order')}
+            className="btn btn-primary"
+          >
+            List Your Product
+          </button>
         </div>
         <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
           <div className="d-flex flex-wrap gap-8 my-5 mx-12">
             {listData?.map((item: Product, index: number) => {
               const endTime = new Date();
               endTime.setHours(endTime.getHours() + 2 + index);
+              const isAuction = index % 2 === 0;
               if (listData.length === index + 1) {
                 return (
                   <div ref={lastElementRef} key={item.key}>
@@ -201,6 +218,7 @@ export default function TopRanking(props: any) {
                       item={item}
                       limit={5}
                       endTime={endTime}
+                      isAuction={isAuction}
                     />
                   </div>
                 );
@@ -212,6 +230,7 @@ export default function TopRanking(props: any) {
                     item={item}
                     limit={5}
                     endTime={endTime}
+                    isAuction={isAuction}
                   />
                 );
               }

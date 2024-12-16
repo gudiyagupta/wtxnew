@@ -5,14 +5,20 @@ import wtxlogo from '../../assets/wtx-logo.png';
 import qr from '../../assets/qr.png';
 
 export const NFTCard = (props: any) => {
-  const { name, id, quantity, seller, logo, qrCode } = props;
+  const { name, id, quantity, seller, logo, qrCode, size } = props;
 
   return (
-    <div className="nft-card-2">
+    <div className={`nft-card-2 ${size}`}>
       <div className="inner-nft-2">
         <div className="sub-inner-2">
           <div className="nft-logo-section-2">
-            <Image src={wtxlogo} width={80} height={80} alt="wtx-logo" />
+            <Image
+              src={wtxlogo}
+              width={80}
+              height={80}
+              alt="wtx-logo"
+              className="nft-image-size"
+            />
           </div>
           <div className="nft-title-2">
             <h2>{name || 'Green Pumpkin'}</h2>
@@ -24,7 +30,13 @@ export const NFTCard = (props: any) => {
               <p>Sold By: {seller || 'Seller'}</p>
             </div>
             <div className="nft-qr-2">
-              <Image src={qr} width={40} height={40} alt="gr-code" />
+              <Image
+                src={qr}
+                width={40}
+                height={40}
+                alt="gr-code"
+                className="nft-qr-image-size"
+              />
             </div>
           </div>
         </div>

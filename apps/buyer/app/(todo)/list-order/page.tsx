@@ -1,36 +1,37 @@
-"use client";
-import React, { useState } from "react";
-import "./styles.css"; // Import the CSS file
-import NftCard from "../../(todo)/nft-card/page";
-
+'use client';
+import React, { useState } from 'react';
+import './styles.css'; // Import the CSS file
+import { NFTCard } from 'apps/buyer/components/nft-card/NftCard';
 
 const ListOrder = () => {
   const [showPopup, setShowPopup] = useState(false); // State to control popup visibility
-  const [selectedOrder, setSelectedOrder] = useState("");
+  const [selectedOrder, setSelectedOrder] = useState('');
   const [formData, setFormData] = useState({
-    productName: "",
-    category: "",
-    subcategory: "",
-    productDescription: "",
-    unit: "",
-    sku: "",
-    brand: "",
-    productType: "",
-    shelfLife: "",
-    variety: "",
+    productName: '',
+    category: '',
+    subcategory: '',
+    productDescription: '',
+    unit: '',
+    sku: '',
+    brand: '',
+    productType: '',
+    shelfLife: '',
+    variety: '',
   });
- 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
 
   const handleContinueClick = () => {
-    setShowPopup(true); 
+    setShowPopup(true);
   };
 
   const handleClosePopup = () => {
-    setShowPopup(false); 
+    setShowPopup(false);
   };
 
   return (
@@ -38,7 +39,7 @@ const ListOrder = () => {
       <div className="form-wrapper">
         <h1 className="form-title">List Your Order</h1>
 
-        <div className="form-container">
+        <div className="form-container d-flex justify-content-between">
           {/* Form Section */}
           <div>
             {/* Dropdown Section */}
@@ -54,8 +55,7 @@ const ListOrder = () => {
                 <option value="2504">Order-2504</option>
               </select>
             </div>
-                 
-        
+
             {/* Form Inputs */}
             <div className="form-section">
               <div className="form-group">
@@ -85,7 +85,7 @@ const ListOrder = () => {
                   onChange={handleInputChange}
                 />
               </div>
-          
+
               <div className="form-group">
                 <label>Product Description</label>
                 <textarea
@@ -95,7 +95,7 @@ const ListOrder = () => {
                 ></textarea>
               </div>
             </div>
-           
+
             <h2 className="form-title">Basic Information</h2>
             <div className="form-section">
               <div className="form-group">
@@ -154,24 +154,19 @@ const ListOrder = () => {
               </div>
             </div>
 
-          
-
             {/* Submit Button */}
             <div className="submit-button">
               <button className="button" onClick={handleContinueClick}>
                 Continue With Listing
               </button>
             </div>
-            <div className="nft-card-wrapper">
-          <NftCard />
-        </div>
+          </div>
+          <div className="me-10">
+            <NFTCard size="large" />
           </div>
         </div>
       </div>
-      
-     
-    
-          
+
       {/* Popup Modal */}
       {showPopup && (
         <div className="popup-overlay">
@@ -202,7 +197,6 @@ const ListOrder = () => {
               </label>
               <button className="popup-button">Add Details</button>
             </div>
-         
           </div>
         </div>
       )}

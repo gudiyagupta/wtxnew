@@ -43,7 +43,7 @@ export default function SecondaryMarket(props: any) {
                     endTime.setHours(endTime.getHours() + 2 + index);
                     return (
                       <SecondaryMarketCard
-                        limit={5}
+                        limit={4}
                         key={item.id}
                         item={item}
                         endTime={endTime}

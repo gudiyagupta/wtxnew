@@ -7,8 +7,7 @@ import { useCountdownTimer } from 'apps/buyer/hooks/useCountdownTimer';
 // endTime.setHours(endTime.getHours() + 2);
 
 export const SecondaryMarketCard = (props: any) => {
-  const { item, limit, endTime } = props;
-  const isAuction = true;
+  const { item, limit, endTime, isAuction } = props;
 
   // const endTime = new Date().getTime() + 7200000; // Default to 1 hour from now
 
@@ -20,7 +19,7 @@ export const SecondaryMarketCard = (props: any) => {
   return (
     <div>
       <a
-        href={`${item?.id ? `/product/${item?.id}` : '#'}`}
+        href={`/productdetailpage?isAuction=${isAuction}`}
         className="custom-card-link"
       >
         <div className="custom-card position-relative">

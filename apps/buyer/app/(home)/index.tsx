@@ -13,7 +13,6 @@ import SecondaryMarket from 'apps/buyer/components/secondary-market/page';
 // import { getToken } from 'firebase/messaging';
 // import { messaging } from 'apps/buyer/firebase';
 
-
 export default function Home() {
   const [name, setName] = useState<any>('');
 
@@ -51,7 +50,7 @@ export default function Home() {
     getProfile();
     // requestPermission()
   }, []);
-  useSocketHook()
+  useSocketHook();
   return (
     <>
       <div className="position-relative">
@@ -210,9 +209,8 @@ export default function Home() {
               <div className="w-100 d-flex justify-content-center search-container1">
                 <div className="w-100 w-lg-50">
                   <h3 className="p-0 mb-5 text-center">Search for a product</h3>
-                  <div className='mt-5'>
-
-                  <SearchProduct />
+                  <div className="mt-5">
+                    <SearchProduct />
                   </div>
                 </div>
               </div>
@@ -232,7 +230,7 @@ export default function Home() {
           <NewArrivalProducts limit={5} />
         </div>
         <div className="mt-7 container" id="new-arrivals">
-          <SecondaryMarket limit={5} />
+          <SecondaryMarket limit={4} />
         </div>
       </div>
       <div className="container-fluid">
