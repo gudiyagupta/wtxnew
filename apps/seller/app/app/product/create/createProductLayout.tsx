@@ -88,6 +88,7 @@ const CreateProductLayout = () => {
   const [selectedAdminProduct, setSelectedAdminProduct] = useState<any>();
   const [productStatus, setProductStatus] = useState<string>('');
   const [buttonText, setButtonText] = useState<string>('');
+  const [disableForm, setDisableForm] = useState<boolean>(false);
 
   const [categoryList, setCategoryList] = useState<Category[]>([]);
   const [subCategoryList, setSubCategoryList] = useState<subCategory[]>([]);
@@ -245,14 +246,17 @@ const CreateProductLayout = () => {
   }, [adminProductListData]);
 
   useEffect(() => {
-    if (productStatus === 'rejected') {
+    if(productStatus === 'accepted' || productStatus === 'pending'){
+      setDisableForm(true)
+    }
+    else if (productStatus === 'rejected') {
       if (selectedAdminProduct?.value !== 'Other') {
         setButtonText('Create Product');
       } else {
-        setButtonText('Request Approval');
+        setButtonText('Submit Request');
       }
     } else if (requestApproval) {
-      setButtonText('Request Approval');
+      setButtonText('Submit Request');
     } else if (id) {
       setButtonText('Update Product');
     } else {
@@ -769,6 +773,7 @@ const CreateProductLayout = () => {
       const res = getProductDetails?.getProductDetailsById?.data;
       setFormData({
         ...formData,
+        productName: res?.productName,
         category: res?.productCategoryId,
         subCategory: res?.productSubCategoryId,
         farmName: res?.farmId,
@@ -942,7 +947,7 @@ const CreateProductLayout = () => {
                             <div className="row">
                               <h4 className="mb-4">Product Information</h4>
                               {/* product name dropdown */}
-                              <div
+                              {productStatus!=="pending" && <div
                                 className={`${
                                   requestApproval ? 'col-lg-6' : 'col-lg-12'
                                 } form-group pb-3`}
@@ -958,15 +963,16 @@ const CreateProductLayout = () => {
                                   }}
                                   placeholder="Select Product"
                                   options={adminProductNamesList}
+                                  isDisabled={disableForm}
                                 />
                                 {errors.productName && touched.productName && (
                                   <p className="text-danger">
                                     {errors.productName}
                                   </p>
                                 )}
-                              </div>
+                              </div>}
                               {/* enter product name */}
-                              {requestApproval && (
+                              {requestApproval || productStatus==="pending" && (
                                 <div className="col-lg-6 form-group pb-3">
                                   <label className="form-label">
                                     Enter Product Name{' '}
@@ -977,6 +983,7 @@ const CreateProductLayout = () => {
                                     type="text"
                                     name="productName"
                                     value={formData?.productName}
+                                    disabled={disableForm}
                                     onChange={(e) => {
                                       const inputValue = e.target.value;
                                       // prevent to enter char > 50
@@ -999,7 +1006,7 @@ const CreateProductLayout = () => {
                             </div>
 
                             {/* category */}
-                            {!requestApproval && (
+                            {!requestApproval || productStatus==="pending" && (
                               <div className="row">
                                 <div className="col-lg-6">
                                   <div className="form-group pb-3">
@@ -1022,6 +1029,7 @@ const CreateProductLayout = () => {
                                       // defaultValue={getProductDetails?.getProductDetailsById?.data?.productCategoryName}
                                       // selected={selectedCategory}
                                       defaultValue={selectedCategory}
+                                      disabled={disableForm}
                                     >
                                       <option value="">Select Category</option>
                                       {categoryList?.map((item, index) => (
@@ -1062,6 +1070,7 @@ const CreateProductLayout = () => {
                                         }));
                                       }}
                                       defaultValue={selectedSubCategory}
+                                      disabled={disableForm}
                                     >
                                       {selectedSubCategory !== '' ? (
                                         ''
@@ -1112,6 +1121,7 @@ const CreateProductLayout = () => {
                                     // defaultValue={getProductDetails?.getProductDetailsById?.data?.farmName}
                                     name="farmName"
                                     defaultValue={selectedFarmName}
+                                    disabled={disableForm}
                                   >
                                     <option value="">Select your farm</option>
                                     {farmDetail?.map((item, index) => (
@@ -1151,6 +1161,7 @@ const CreateProductLayout = () => {
                                         description: e.target.value,
                                       }));
                                     }}
+                                    disabled={disableForm}
                                   ></textarea>
                                   {errors.description &&
                                     touched.description && (
@@ -1175,6 +1186,7 @@ const CreateProductLayout = () => {
                                   accept="image/*"
                                   ref={fileref}
                                   onChange={handleChangeImage}
+                                  disabled={disableForm}
                                 />
                                 {errors.productImage &&
                                   touched.productImage && (
@@ -1191,6 +1203,7 @@ const CreateProductLayout = () => {
                                   <a
                                     href={formData?.productImage}
                                     target="_blank"
+                                    aria-disabled={disableForm}
                                   >
                                     <img
                                       alt="product_image"
@@ -1215,6 +1228,7 @@ const CreateProductLayout = () => {
                                         }));
                                         fileref.current.value = null;
                                       }}
+                                      aria-disabled={disableForm}
                                     ></i>
                                   )}
                                 </div>
@@ -1232,6 +1246,7 @@ const CreateProductLayout = () => {
                                   ref={VideoRef}
                                   name="imageVideos"
                                   onChange={handleChangeImage}
+                                  disabled={disableForm}
                                 />
                               </div>
                             </div>
@@ -1260,6 +1275,7 @@ const CreateProductLayout = () => {
                                       <i
                                         className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
                                         onClick={() => removeImageVideo(item)}
+                                        aria-disabled={disableForm}
                                       ></i>
                                     </div>
                                   ) : (
@@ -1291,6 +1307,7 @@ const CreateProductLayout = () => {
                                       <i
                                         className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
                                         onClick={() => removeImageVideo(item)}
+                                        aria-disabled={disableForm}
                                       ></i>
                                     </div>
                                   )
@@ -1315,6 +1332,7 @@ const CreateProductLayout = () => {
                                         }));
                                       }}
                                       defaultValue={selectedUnitType}
+                                      disabled={disableForm}
                                     >
                                       <option value="">Select Unit</option>
                                       {unitData?.map((item, index) => (
@@ -1324,6 +1342,7 @@ const CreateProductLayout = () => {
                                           selected={
                                             item.value === selectedUnitType
                                           }
+                                          disabled={disableForm}
                                         >
                                           {item.name ? item.name : ''}
                                         </option>
@@ -1374,6 +1393,7 @@ const CreateProductLayout = () => {
                                         event.preventDefault();
                                       }
                                     }}
+                                    disabled={disableForm}
                                   />
                                   {errors.availableQuantity &&
                                     touched.availableQuantity && (
@@ -1398,6 +1418,7 @@ const CreateProductLayout = () => {
                                     name="minQuantity"
                                     value={formData?.minQuantity}
                                     min="1"
+                                    disabled={disableForm}
                                     onChange={(e) => {
                                       const inputValue = e.target.value;
                                       // Check if the input is not negative
@@ -1438,6 +1459,7 @@ const CreateProductLayout = () => {
                                       type="text"
                                       name="actualPrice"
                                       value={formData?.actualPrice}
+                                      disabled={disableForm}
                                       onChange={(e) => {
                                         let inputValue = e.target.value;
                                         // Remove any non-numeric characters except period
@@ -1489,6 +1511,7 @@ const CreateProductLayout = () => {
                                       type="text" // Change type to text to allow custom input handling
                                       name="discountedPrice"
                                       value={formData?.discountedPrice}
+                                      disabled={disableForm}
                                       onChange={(e) => {
                                         let inputValue = e.target.value;
                                         // Remove any non-numeric characters except period
@@ -1560,6 +1583,7 @@ const CreateProductLayout = () => {
                                   ref={CertificateRef}
                                   name="certificates"
                                   onChange={handleChangeImage}
+                                  disabled={disableForm}
                                 />
                               </div>
                             </div>
@@ -1639,6 +1663,7 @@ const CreateProductLayout = () => {
                                           name="minDuration"
                                           value={formData?.minDuration}
                                           min="1"
+                                          disabled={disableForm}
                                           onChange={(e) => {
                                             const inputValue = e.target.value;
                                             // Check if the input is not negative
@@ -1663,6 +1688,7 @@ const CreateProductLayout = () => {
                                           name="maxDuration"
                                           maxLength={2}
                                           min="1"
+                                          disabled={disableForm}
                                           onChange={(e) => {
                                             const inputValue = e.target.value;
                                             // Check if the input is not negative
@@ -1738,6 +1764,7 @@ const CreateProductLayout = () => {
                                                     e.target.value;
                                                   setAttributes(temp);
                                                 }}
+                                                disabled={disableForm}
                                               />
                                               {error.manufacturerDate && (
                                                 <p className="text-danger">
@@ -1759,6 +1786,7 @@ const CreateProductLayout = () => {
                                                   setAttributes(temp);
                                                 }}
                                                 name="expiryDate"
+                                                disabled={disableForm}
                                               />
                                               {error.expiryDate && (
                                                 <p className="text-danger">
@@ -1789,6 +1817,7 @@ const CreateProductLayout = () => {
                                           id="storageType"
                                           name="storageType"
                                           defaultValue={selectedStorageType}
+                                          disabled={disableForm}
                                         >
                                           <option value="">
                                             Select Storage Type
@@ -1813,6 +1842,7 @@ const CreateProductLayout = () => {
                                           type="number"
                                           value={item?.value}
                                           min="0"
+                                          disabled={disableForm}
                                           onChange={(e) => {
                                             const inputValue = e.target.value;
                                             // Check if the input is not negative and not zero
@@ -1849,6 +1879,7 @@ const CreateProductLayout = () => {
                                             className="form-control"
                                             type="text"
                                             value={item?.value}
+                                            disabled={disableForm}
                                             onChange={(e) => {
                                               let temp = [...attributes];
                                               temp[index].value =
@@ -1869,6 +1900,7 @@ const CreateProductLayout = () => {
                                             className="form-control"
                                             type="text"
                                             value={item?.value}
+                                            disabled={disableForm}
                                             onChange={(e) => {
                                               let temp = [...attributes];
                                               temp[index].value =
@@ -1893,6 +1925,7 @@ const CreateProductLayout = () => {
                                                 : 'text'
                                             }
                                             value={item?.value}
+                                            disabled={disableForm}
                                             onChange={(e) => {
                                               let temp = [...attributes];
                                               temp[index].value =
@@ -1953,6 +1986,7 @@ const CreateProductLayout = () => {
                                   placeholder="Type keyword and press enter"
                                   value={keywords}
                                   className="product_keyword"
+                                  isDisabled={disableForm}
                                 />
                                 {error.productKeywords && (
                                   <p className="text-danger">
@@ -1965,14 +1999,14 @@ const CreateProductLayout = () => {
                         </div>
                       </div>
 
-                      <div className="d-flex justify-content-center mt-5">
+                      {productStatus!=="accepted" && <div className="d-flex justify-content-center mt-5">
                         <button
                           className="btn btn-dark"
                           disabled={
                             createProductLoading ||
                             updateProductLoading ||
                             productRequestLoading ||
-                            productStatus === 'pending'
+                            disableForm
                           }
                           type="submit"
                         >
@@ -1989,7 +2023,7 @@ const CreateProductLayout = () => {
                             buttonText
                           )}
                         </button>
-                      </div>
+                      </div>}
                     </form>
                   );
                 }}
