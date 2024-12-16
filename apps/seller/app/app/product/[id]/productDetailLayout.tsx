@@ -132,6 +132,7 @@ const ProductDetailLayout = () => {
   const fetchProduct = async () => {
     setIsLoading(true);
     try {
+      
       const productDetail = productDetailData;
       const res = productDetail?.getProductDetailsById?.data;
       const review_res = productReviewsData;
@@ -199,7 +200,7 @@ const ProductDetailLayout = () => {
                 <div className="mx-5">
                   <button
                     className="btn btn-outline-secondary sub_button"
-                    disabled={isLoading}
+                    disabled={isLoading || productDetailData?.getProductDetailsById?.data?.productStatus==="pending"}
                     onClick={() => updateProductStatusHandler(product?.status)}
                   >
                     {!isLoading ? (
