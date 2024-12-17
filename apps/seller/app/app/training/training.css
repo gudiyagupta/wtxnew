@@ -72,3 +72,11 @@
 .see-more:hover {
     text-decoration: underline;
 }
+.tb-title {
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 28px;
+    color: #000000;
+    text-align: center;
+  
+  }

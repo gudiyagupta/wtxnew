@@ -1544,3 +1544,9 @@ body {
 .custom-input-1 {
   width: 500px !important 
 }
+.training-attachment{
+  cursor: pointer;
+  border-radius: 7px!important;
+  width:120px!important;
+  height:120px!important;
+}

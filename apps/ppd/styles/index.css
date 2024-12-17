@@ -3474,3 +3474,9 @@ body {
   border-radius: 50%;
   ;
 }
+.training-attachment{
+  cursor: pointer;
+  border-radius: 7px!important;
+  width:120px!important;
+  height:120px!important;
+}
