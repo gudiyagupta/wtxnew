@@ -200,7 +200,13 @@ const ProductDetailLayout = () => {
                 <div className="mx-5">
                   <button
                     className="btn btn-outline-secondary sub_button"
-                    disabled={isLoading || productDetailData?.getProductDetailsById?.data?.productStatus==="pending"}
+                    disabled={
+                      isLoading ||
+                      productDetailData?.getProductDetailsById?.data
+                        ?.productStatus === 'pending' ||
+                      productDetailData?.getProductDetailsById?.data
+                        ?.productStatus === 'rejected'
+                    }
                     onClick={() => updateProductStatusHandler(product?.status)}
                   >
                     {!isLoading ? (
@@ -419,13 +425,16 @@ const ProductDetailLayout = () => {
                             </div>
                             <div className="d-flex gap-2 overflow-auto col-12 mt-2">
                               {item?.media &&
-                                item?.media.map((item: any) => (
-                                  item?.type=== "image" && <img
-                                    src={item?.url}
-                                    alt="review_img"
-                                    height={100}
-                                  />
-                                ))}
+                                item?.media.map(
+                                  (item: any) =>
+                                    item?.type === 'image' && (
+                                      <img
+                                        src={item?.url}
+                                        alt="review_img"
+                                        height={100}
+                                      />
+                                    )
+                                )}
                             </div>
                           </div>
                         ))}
