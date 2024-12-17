@@ -2,6 +2,11 @@
 import React, { useState } from 'react';
 import './styles.css'; // Import the CSS file
 import { NFTCard } from 'apps/buyer/components/nft-card/NftCard';
+import AuctionDetailModal from 'apps/buyer/components/modal/AuctionDetail-Modal';
+import ListDetaiModal from 'apps/buyer/components/modal/ListDetail-modal';
+import AlertModal from 'apps/buyer/components/modal/AlertModal';
+import { useRouter } from 'next/navigation';
+import RejectInvitedRfq from 'apps/buyer/components/modal/success-modal';
 
 const ListOrder = () => {
   const [showPopup, setShowPopup] = useState(false); // State to control popup visibility
@@ -18,6 +23,21 @@ const ListOrder = () => {
     shelfLife: '',
     variety: '',
   });
+  const router = useRouter();
+  const [showModal, setShowModal] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  const openModal = () => {
+    setShowModal(true);
+    setShowPopup(false);
+  };
+  const closeModal = () => setShowModal(false);
+
+  const handleSuccess = () => {
+    closeModal();
+    setIsModalOpen(true);
+  };
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -155,16 +175,43 @@ const ListOrder = () => {
             </div>
 
             {/* Submit Button */}
-            <div className="submit-button">
-              <button className="button" onClick={handleContinueClick}>
-                Continue With Listing
-              </button>
-            </div>
           </div>
           <div className="me-10">
             <NFTCard size="large" />
           </div>
         </div>
+        <div className="submit-button">
+          <button className="button" onClick={handleContinueClick}>
+            Continue With Listing
+          </button>
+        </div>
+        {showModal && (
+          <AuctionDetailModal
+            successHandler={handleSuccess} // Handler for success button
+            handleClose={closeModal}
+          />
+        )}
+        {isModalOpen && (
+          <ListDetaiModal
+            successHandler={() => {
+              setIsModalOpen(false);
+              setOpen(true);
+            }}
+            handleClose={() => setIsModalOpen(false)}
+            currentBid="60.00"
+            auctionEndDate="12/5/2024, 10:10:10"
+          />
+        )}
+        {open && (
+          <RejectInvitedRfq
+            title="Congratulation! your order is listed successfully!"
+            btnName="Close"
+            successHandler={() => {
+              setOpen(false);
+              router.back();
+            }}
+          />
+        )}
       </div>
 
       {/* Popup Modal */}
@@ -195,7 +242,9 @@ const ListOrder = () => {
                 />
                 List on Fixed Price
               </label>
-              <button className="popup-button">Add Details</button>
+              <button onClick={openModal} className="popup-button">
+                Add Details
+              </button>
             </div>
           </div>
         </div>

@@ -5,6 +5,9 @@ import { useState } from 'react';
 import { NFTCard } from 'apps/buyer/components/nft-card/NftCard';
 import { useCountdownTimer } from 'apps/buyer/hooks/useCountdownTimer';
 import PlaceBidModal from 'apps/buyer/components/modal/PlaceBidModal';
+import ConfirmationModal from 'apps/buyer/components/modal/confirmation-modal';
+import AlertModal from 'apps/buyer/components/modal/AlertModal';
+import RejectInvitedRfq from 'apps/buyer/components/modal/success-modal';
 
 const endTime = new Date();
 endTime.setHours(endTime.getHours() + 2);
@@ -16,6 +19,7 @@ export default function ProductDetailsPage() {
   const { hours, minutes, seconds } = useCountdownTimer(endTime);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [open, setOpen] = useState(false);
 
   const searchParams = useSearchParams();
 
@@ -24,6 +28,7 @@ export default function ProductDetailsPage() {
 
   const handleSuccess = (bidAmount: string) => {
     setIsModalOpen(false);
+    setOpen(true);
   };
 
   return (
@@ -93,7 +98,12 @@ export default function ProductDetailsPage() {
               <h5 className="border-top border-bottom border-secondary py-3">
                 Price: $30.00
               </h5>
-              <button className="btn btn-primary mt-3">Buy Now</button>
+              <button
+                onClick={() => setOpen(true)}
+                className="btn btn-primary mt-3"
+              >
+                Buy Now
+              </button>
             </div>
           )}
         </div>
@@ -185,6 +195,20 @@ export default function ProductDetailsPage() {
           handleClose={() => setIsModalOpen(false)}
           currentBid="60.00"
           auctionEndDate="12/5/2024, 10:10:10"
+        />
+      )}
+      {open && (
+        <RejectInvitedRfq
+          title={
+            isAuction
+              ? 'Congratulation! your bid has been placed successfully!'
+              : 'Congratulation! your payment has been initiated successfully!'
+          }
+          btnName="Close"
+          successHandler={() => {
+            setOpen(false);
+            router.back();
+          }}
         />
       )}
     </div>
