@@ -1,0 +1,256 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { Spinner } from '@wtx/shared/ui';
+import { useRouter } from 'next/navigation';
+import { useQuery } from '@apollo/client';
+import moment from 'moment';
+
+// Static imports
+import productListData from '../../../data/secondary_order.json';
+import { GET_ORDERS } from '../../../graphql/queries';
+import TableHeader from '../../../components/table-header/TableHeader';
+import Filters from '../../../components/modal/buyer-order-filter';
+import PaginatedItems from 'apps/buyer/components/pagination/pagination';
+import { formatDecimalPrice } from '../rfq/accepted-action-needed';
+
+const SecondaryList = () => {
+  const router = useRouter();
+  const [orders, setOrders] = useState<any[]>([]);
+  const [userId, setUserId] = useState('');
+  const [itemOffset, setItemOffset] = useState<number>(0);
+  const [itemsPerPage] = useState(10); // Set the number of items per page
+  const [OrderSearch, SetOrderSearch] = useState<string>('');
+  const [SearchLoading, setsearchloading] = useState<boolean>(true);
+  const [open, setOpen] = useState(false);
+  const [orderFIlter, SetOrderFilter] = useState<any>({
+    asc: false,
+  });
+  const [SelectOrderFilter, setSelectOrderFilter] = useState<any>({
+    asc: false,
+  });
+  const [OrderCustomSelected, selectorderCustomSelected] = useState(false);
+
+  useEffect(() => {
+    // Fetch userid
+    const userid = window.localStorage.getItem('userId') || '';
+    SetOrderFilter({ ...SelectOrderFilter, buyerId: userid });
+    setUserId(userid);
+  }, []);
+  const { data, loading } = useQuery(GET_ORDERS, {
+    variables: {
+      input: orderFIlter,
+    },
+    skip: !userId, // Skip query execution until userId is set
+    onCompleted: () => {
+      setsearchloading(false);
+    },
+  });
+
+  const getData = data?.searchOrders?.items;
+  const getOrderList = () => {
+    setsearchloading(true);
+    try {
+      if (getData) {
+        if (OrderSearch === '') {
+          setsearchloading(false);
+          setOrders(getData);
+        } else {
+          const filtered = getData?.filter((product: any) => {
+            const searchTerm = OrderSearch.toLowerCase();
+
+            const matchesName = product.item?.name
+              .toLowerCase()
+              .includes(searchTerm);
+            const matchesSellerName =
+              product?.poType === 'Seller'
+                ? product?.seller?.businessName
+                    .toLowerCase()
+                    .includes(searchTerm)
+                : product?.poType === 'Ppd'
+                ? product?.ppd?.businessName.toLowerCase().includes(searchTerm)
+                : '';
+
+            const matchesPOID = product.id?.toLowerCase().includes(searchTerm);
+            return matchesName || matchesSellerName || matchesPOID;
+          });
+
+          setsearchloading(false);
+          setOrders(filtered);
+        }
+      }
+    } catch (error) {
+      console.log(error);
+      setsearchloading(false);
+    }
+  };
+  useEffect(() => {
+    if (getData) {
+      const timer = setTimeout(() => {
+        getOrderList();
+      }, 250);
+      return () => clearTimeout(timer);
+    }
+  }, [OrderSearch, orderFIlter, getData]);
+
+  const getOrderStatus = (value: any) => {
+    switch (value) {
+      case 'ACTION_ONGOING':
+        return { name: 'Action Ongoing', class: 'status_open' };
+      //   case 'PAYMENT_FAILED':
+      //     return { name: 'Payment Failed', class: 'status_open' };
+      //   case 'OPEN':
+      //     return { name: 'Open', class: 'status_open' };
+      //   case 'READY_FOR_PICKUP_SELLER':
+      //     return { name: 'Ready for pickup', class: 'status_pickup' };
+      //   case 'IN_TRANSIT_PPD':
+      //     return { name: 'In transit ppd', class: 'status_transnit' };
+      //   case 'IN_TRANSIT':
+      //     return { name: 'In transit', class: 'status_transnit' };
+      //   case 'PROCESSING':
+      //     return { name: 'Processing', class: 'status_open' };
+      //   case 'READY_FOR_PICKUP_PPD':
+      //     return { name: 'Ready for pickup', class: 'status_pickup' };
+      //   case 'DELIVERED':
+      //     return { name: 'Delivered', class: 'status_delivered' };
+      //   case 'RETURNED':
+      //     return { name: 'Returned', class: 'status_returned' };
+      //   case 'CANCELLED':
+      //     return { name: 'Cancelled', class: 'status_returned' };
+      default:
+        return;
+    }
+  };
+  const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentItems = orders.slice(indexOfFirstItem, indexOfLastItem);
+  return (
+    <>
+      <Spinner show={loading || SearchLoading}>
+        <div className="container mt-4 mb-4 bg-white">
+          <div className="w-100">
+            <div className="d-flex justify-content-between align-items-center w-100">
+              <div>
+                <div className="tb-title">Order History</div>
+              </div>
+
+              <div className="w-100 w-sm-75">
+                <TableHeader
+                  isCalendar={false}
+                  customFilter
+                  statusOptions={['Filter 1']}
+                  onFilter={() => {
+                    setOpen(!open);
+                  }}
+                  searchPlaceholder="Search By name ,id"
+                  SearchValue={OrderSearch}
+                  onChange={(e: any) => {
+                    SetOrderSearch(e.target.value);
+                  }}
+                />
+              </div>
+            </div>
+
+            <hr />
+
+            <div className="card-body p-0 pb-4">
+              <div className="table-responsive">
+                <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox">
+                  <thead className="">
+                    <tr>
+                      {productListData?.data[
+                        productListData?.data?.length - 1
+                      ].tableColumn?.map((column: any) => (
+                        <th key={column?.name} style={{ width: '5%' }}>
+                          <span>{column?.name}</span>
+                          <span
+                            className={`${
+                              !column?.status && 'd-none '
+                            } cursor-pointer ml-5`}
+
+                            // onClick={() => sortTable(column?.key)}
+                          >
+                            {/* <i className="fa fa-fw fa-sort"></i> */}
+                          </span>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {currentItems?.length !== 0 ? (
+                      currentItems?.map((product: any) => {
+                        return (
+                          <tr
+                            key={product?.id}
+                            /* onClick={() => routerr.push(`/app/product/${product?.id}`)} */ className="cursor-pointer"
+                          >
+                            <td>{'Buyer'}</td>
+
+                            <td>{product?.id || '1234'}</td>
+                            <td className="text-truncate">
+                              {product?.item?.name || 'Fresh Onions'}
+                            </td>
+                            <td className="text-truncate">
+                              {product?.item?.qunatity || '100 kg'}
+                            </td>
+                            <td className="text-truncate">
+                              {product?.listingMethod || 'Action'}
+                            </td>
+
+                            <td>
+                              {' '}
+                              {formatDecimalPrice(product?.total || '1000$')}
+                            </td>
+                            <td>{moment(product?.createdAt).format('lll')}</td>
+                            <td>{moment(product?.createdAt).format('lll')}</td>
+                            <td>{getOrderStatus('ACTION_ONGOING')?.name}</td>
+                            <td
+                              className="link_button view-link"
+                              onClick={() => {
+                                window.location.href = `/app/orders/${product?.id}?PoType='Secondary`;
+                                // GTI
+                                // routerr.push(`/app/orders/${product?.id}`);
+                              }}
+                            >
+                              View
+                            </td>
+                          </tr>
+                        );
+                      })
+                    ) : (
+                      <tr className="text-center py-3">
+                        <td colSpan={9}>
+                          <h3 className="m-0 text-muted py-4">
+                            <i className="fa fa-warning me-2" />
+                            No Orders Available
+                          </h3>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <PaginatedItems
+          itemsPerPage={itemsPerPage}
+          items={orders}
+          setItemOffset={setItemOffset}
+        />
+      </Spinner>
+      {open && (
+        <Filters
+          userId={userId}
+          OrderCustomSelected={OrderCustomSelected}
+          selectorderCustomSelected={selectorderCustomSelected}
+          SetOrderFilter={SetOrderFilter}
+          SelectOrderFilter={SelectOrderFilter}
+          setSelectOrderFilter={setSelectOrderFilter}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  );
+};
+
+export default SecondaryList;
