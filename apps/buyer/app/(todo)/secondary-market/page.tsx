@@ -205,7 +205,7 @@ export default function TopRanking(props: any) {
           </button>
         </div>
         <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
-          <div className="d-flex flex-wrap gap-8 my-5 mx-12">
+          <div className="d-flex flex-wrap gap-2 my-5">
             {listData?.map((item: Product, index: number) => {
               const endTime = new Date();
               endTime.setHours(endTime.getHours() + 2 + index);

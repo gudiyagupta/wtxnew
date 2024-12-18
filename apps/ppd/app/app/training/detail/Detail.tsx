@@ -35,21 +35,21 @@ const Detail = () => {
                 src={(item as any).url}
                 className="training-attachment"
               />
-              <i className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"></i>
+             
             </div>
           ) : item.type.startsWith('video') ? (
             <div className="position-relative">
               <video height={100} controls className="training-attachment">
                 <source src={(item as any).url} />
               </video>
-              <i className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"></i>
+             
             </div>
           ) : item.type.startsWith('audio') ? (
             <div className="position-relative">
               <audio controls className="training-attachment">
                 <source src={(item as any).url} />
               </audio>
-              <i className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"></i>
+             
             </div>
           ) : item?.url?.split('.')?.pop()?.toLowerCase() === 'doc' ? (
             <div className="position-relative">
@@ -58,7 +58,7 @@ const Detail = () => {
                 src="https://cdn-icons-png.flaticon.com/512/3997/3997559.png"
                 className="training-attachment"
               />
-              <i className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"></i>
+            
             </div>
           ) : item?.url?.split('.')?.pop()?.toLowerCase() === 'pdf' ? (
             <div className="position-relative">
@@ -67,7 +67,7 @@ const Detail = () => {
                 src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"
                 className="training-attachment"
               />
-              <i className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"></i>
+              
             </div>
           ) : null}
         </div>

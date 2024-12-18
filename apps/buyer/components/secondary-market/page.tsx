@@ -35,7 +35,7 @@ export default function SecondaryMarket(props: any) {
             </div>
             <div className={` ${!props?.limit && 'my-5'}`}>
               {!props?.limit && <h3 className="mb-4">Secondary Marketplace</h3>}
-              <div className="d-flex flex-row flex-wrap gap-6">
+              <div className="d-flex gap-4 flex-wrap justify-content-center mx-10">
                 {listTopRankings?.searchProducts?.items
                   ?.slice(0, !props?.limit ? 18 : props?.limit)
                   .map((item: any, index: any) => {
