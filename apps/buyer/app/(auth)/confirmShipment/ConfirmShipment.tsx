@@ -90,8 +90,8 @@ const ConfirmShipment = () => {
             </div>
 
             {/* Payment Summary */}
-            <div className="card rounded shadow-sm py-10 px-5">
-              <h3>Payment Details</h3>
+            <div className="card rounded shadow-sm  py-10 px-5">
+              <h3 className="detail">Payment Details</h3>
               <ul>
                 {shipmentDetails.map((detail, index) => (
                   <li key={detail.id}>
@@ -99,18 +99,19 @@ const ConfirmShipment = () => {
                   </li>
                 ))}
               </ul>
-              <hr />
               <p className="total">
                 <strong>Total:</strong> ${totalPrice}
               </p>
-              <button
-                onClick={() => {
-                  setOpen(true);
-                }}
-                className="btn btn-primary "
-              >
-                Proceed for Payment
-              </button>
+              <div className="d-flex justify-content-center border-top border-secondary py-5">
+                <button
+                  onClick={() => {
+                    setOpen(true);
+                  }}
+                  className="btn btn-primary "
+                >
+                  Proceed for Payment
+                </button>
+              </div>
             </div>
           </div>
         </div>

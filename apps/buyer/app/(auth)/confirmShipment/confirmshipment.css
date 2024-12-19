@@ -29,9 +29,12 @@
     margin: 0px !important;
 }
 .shipment-logo{
+    width: 250px;
+    max-height: 80px;
     object-fit: contain;
-    width: 80px;
-    height: 60px;
+}
+.detail{
+    text-decoration: underline;
 }
 
 .header {
@@ -56,5 +59,7 @@
 }
 
 .total {
+    border-top: 1px solid black;
+    padding-top: 12px;
     font-size: 18px;
 }
