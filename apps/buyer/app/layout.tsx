@@ -83,7 +83,7 @@ const httpLink = new HttpLink({
 });
 
 const plaidLink = new HttpLink({
-  uri:process.env.NEXT_PUBLIC_PLAID_URL,
+  uri: process.env.NEXT_PUBLIC_PLAID_URL,
 });
 
 const link = ApolloLink.split(
@@ -150,7 +150,7 @@ export default function RootLayout({
       // Clean up the event listener on component unmount
       return () => window.removeEventListener('resize', handleResize);
     }
-  }, []); 
+  }, []);
   return (
     <html lang="en">
       <head>

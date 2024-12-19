@@ -274,7 +274,7 @@ const ProductList = () => {
                                 {product?.status ? (
                                   <span className="text-success">Active</span>
                                 ) : (
-                                  <span className="text-danger">In Active</span>
+                                  <span className="text-danger">Inactive</span>
                                 )}
                               </td>
                               {/* created at */}

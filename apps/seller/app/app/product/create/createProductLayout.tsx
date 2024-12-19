@@ -853,6 +853,10 @@ const CreateProductLayout = () => {
       name: 'Units',
       value: 'units',
     },
+    {
+      name: 'Litres',
+      value: 'Litres',
+    },
   ];
 
   const handleSelectFarm = (e: any) => {

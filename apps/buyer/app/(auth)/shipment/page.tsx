@@ -1,6 +1,6 @@
 import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
-import Shipment from './shipment';
+import Shipment from './Shipment';
 
 export const metadata: Metadata = {
   title: `Shipment - ${PAGE_TITLE}`,
@@ -8,9 +8,7 @@ export const metadata: Metadata = {
 };
 
 const LoginPage = () => {
-  return (
-    <Shipment />
-  );
-}
+  return <Shipment />;
+};
 
 export default LoginPage;
