@@ -158,18 +158,21 @@ export default function RootLayout({
           href="https://maxcdn.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css"
           rel="stylesheet"
         />
-        <link
+        {/* <link
           rel="stylesheet"
           href="https://cdn.worldtradex.com/css/theme.min.css"
-        />
-        <link
+        /> */}
+            <link href="/assets/css/theme.min.css" rel="stylesheet" />
+        {/* <link
           rel="stylesheet"
           href="https://cdn.worldtradex.com/css/custom.css"
-        />
-        <link
+        /> */}
+            <link href="/assets/css/custom.css" rel="stylesheet" />
+            <link href="/assets/css/bootstrap-icon.css" rel="stylesheet" />
+        {/* <link
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
-        />
+        /> */}
         {/* <link rel='stylesheet' href='https://cdn.worldtradex.com/css/feather-icons.css' /> */}
         <link
           rel="stylesheet"
