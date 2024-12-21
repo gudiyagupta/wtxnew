@@ -19,7 +19,7 @@ export const SecondaryMarketCard = (props: any) => {
   return (
     <div>
       <a
-        href={`/productdetailpage?isAuction=${isAuction}`}
+        href={`/productdetailpage?id='123'?isAuction=${isAuction}`}
         className="custom-card-link"
       >
         <div className="custom-card position-relative">

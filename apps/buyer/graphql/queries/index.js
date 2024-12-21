@@ -20,7 +20,81 @@ export const GET_MSG_UNREAD_COUNT = gql`
     }
   }
 `;
-
+// Secondary market
+export const SECONDARY_PRODUCT_LIST=gql`
+query SecondaryProductList($filter: ProductFilterInput) {
+  secondaryProductList(filter: $filter) {
+    success
+    message
+    data {
+      id
+      name
+      description
+      price
+      listingType
+      auctionDetails {
+        startTime
+        endTime
+        startingBid
+      }
+      fixedPriceDetails {
+        price
+        availableUntil
+      }
+      createdAt
+    }
+  }
+}
+`
+export const SECONDARY_PRODUCT_DETAIL=gql`
+query SecondaryProductDetails($secondaryProductDetailsId: ID!) {
+  secondaryProductDetails(id: $secondaryProductDetailsId) {
+    success
+    message
+    data {
+      id
+      name
+      description
+      price
+      listingType
+      auctionDetails {
+        startTime
+        endTime
+        startingBid
+      }
+      fixedPriceDetails {
+        price
+        availableUntil
+      }
+      createdAt
+    }
+  }
+}
+`
+export const SECONDARY_PO_LIST=gql`
+query ListOrdersForMarketPlace {
+  listOrdersForMarketPlace {
+    success
+    message
+    data {
+      id
+      productId
+      buyerId
+      status
+      totalPrice
+      createdAt
+    }
+  }
+}
+`
+export const CREATE_SECONDARY_ORDER=gql`
+mutation CreateSecondaryOrder($input: CreateProductInput!) {
+  createSecondaryOrder(input: $input) {
+    success
+    message
+  }
+}
+`
 export const SEARCH_PRODUCTS = gql`
   query SearchProducts($input: SearchProductsInput!) {
     searchProducts(input: $input) {

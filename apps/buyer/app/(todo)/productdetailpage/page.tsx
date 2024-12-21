@@ -8,6 +8,8 @@ import PlaceBidModal from 'apps/buyer/components/modal/PlaceBidModal';
 import ConfirmationModal from 'apps/buyer/components/modal/confirmation-modal';
 import AlertModal from 'apps/buyer/components/modal/AlertModal';
 import RejectInvitedRfq from 'apps/buyer/components/modal/success-modal';
+import { SECONDARY_PRODUCT_DETAIL } from 'apps/buyer/graphql/queries';
+import { useQuery } from '@apollo/client';
 
 const endTime = new Date();
 endTime.setHours(endTime.getHours() + 2);
@@ -22,10 +24,18 @@ export default function ProductDetailsPage() {
   const [open, setOpen] = useState(false);
 
   const searchParams = useSearchParams();
-
+  const id: any = searchParams.get('id');
   const isAuction: any = searchParams.get('isAuction') === 'true';
   console.log('isauction', isAuction);
-
+  const { data, loading } = useQuery(
+    SECONDARY_PRODUCT_DETAIL,
+    {
+      variables: {
+        secondaryProductDetailsId: id,
+      },
+    }
+  );
+const SecondaryProductDetail=data?.secondaryProductDetails?.data
   const handleSuccess = (bidAmount: string) => {
     setIsModalOpen(false);
     setOpen(true);
