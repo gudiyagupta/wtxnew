@@ -6,13 +6,14 @@ import { useRouter } from 'next/navigation';
 import NoDataFound from '../../../components/no-data-found';
 import Loader from '../../../components/Loader';
 import { SecondaryMarketCard } from 'apps/buyer/components/cards/secondaryMarket-card';
-export default function TopRanking(props: any) {
+export default function SecondaryProductData(props: any) {
   const router = useRouter();
   const [Search, setSearch] = useState<string>('');
   const [listData, setListData] = useState([]);
   const [filters, setFilters] = useState('');
-  const [fetchProducts, { data, loading, refetch }] = useLazyQuery(
-    SECONDARY_PRODUCT_LIST
+  const [fetchTrainingList, { data, loading, refetch }] = useLazyQuery(
+    SECONDARY_PRODUCT_LIST,
+    { fetchPolicy: 'network-only' }
   );
   useEffect(() => {
     if (filters) {
@@ -24,16 +25,16 @@ export default function TopRanking(props: any) {
     } else if (Search) {
       refetch({
         filter: {
-          name: Search,
+          name: Search?.toLowerCase(),
         },
       });
     } else {
-      fetchProducts();
+      fetchTrainingList();
     }
-  }, [filters, refetch, fetchProducts, Search]);
+  }, [filters, refetch, fetchTrainingList, Search]);
   useEffect(() => {
-    if (data && data?.secondaryProductList?.items) {
-      setListData(data?.secondaryProductList?.items);
+    if (data && data?.secondaryProductList?.data) {
+      setListData(data?.secondaryProductList?.data);
     }
   }, [data]);
   return (
@@ -95,30 +96,17 @@ export default function TopRanking(props: any) {
             {listData?.map((item: any, index: number) => {
               const endTime = new Date();
               endTime.setHours(endTime.getHours() + 2 + index);
-              const isAuction = index % 2 === 0;
-              if (listData.length === index + 1) {
+
+              {
                 return (
                   <div key={item.key}>
                     <SecondaryMarketCard
-                      subCategory={true}
+                      key={item.id}
                       item={item}
-                      limit={5}
                       endTime={endTime}
-                      isAuction={isAuction}
-
+                      
                     />
                   </div>
-                );
-              } else {
-                return (
-                  <SecondaryMarketCard
-                    subCategory={true}
-                    key={item.key}
-                    item={item}
-                    limit={5}
-                    endTime={endTime}
-                    isAuction={isAuction}
-                  />
                 );
               }
             })}

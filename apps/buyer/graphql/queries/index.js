@@ -23,15 +23,15 @@ export const GET_MSG_UNREAD_COUNT = gql`
 // Secondary market
 export const SECONDARY_PRODUCT_LIST=gql`
 query SecondaryProductList($filter: ProductFilterInput) {
-  secondaryProductList(filter: $filter) {
+  secondaryProductList(filter: $filter){
     success
     message
     data {
       id
-      name
+      productName
       description
       price
-      listingType
+      orderType
       auctionDetails {
         startTime
         endTime
@@ -41,7 +41,189 @@ query SecondaryProductList($filter: ProductFilterInput) {
         price
         availableUntil
       }
-      createdAt
+      poDetails {
+        id
+        createdAt
+        notes
+        currency
+        item {
+          id
+          name
+          HSNCode
+          image
+          extraImage {
+            url
+            name
+            type
+          }
+          price
+          unit
+          quantity
+          categoryName
+          subCategoryName
+        }
+        orderStatus
+        currentLocationStatus
+        packageDimensions {
+          boxCount
+          height
+          length
+          weight
+          width
+          measurementUnit
+          unit
+          dimensionUnit
+        }
+        integrityTracker
+        pickupDate
+        productData {
+          productName
+          attributes {
+            brand
+            cultivationType
+            expiryDate
+            manufacturerDate
+            packing
+            placeOfOrigin
+            productType
+            shelfLife
+            sku
+            storageTypeId
+            variety
+            hsnCode
+            value
+            customAttributes
+          }
+        }
+        categoryName
+        subcategoryName
+        additionalRequiredProduct {
+          productId
+          name
+          HSNCode
+          image
+          price
+          unit
+          quantity
+          sellerPoId
+          seller
+          orderStatus
+          isSellerOrderRequired
+        }
+        transxOrderId
+        transXOrderType
+        transxNotes
+        subOrders {
+          id
+          transxId
+          poType
+          transxOrderId
+          transXOrderType
+          hubName
+          modeOfTransport
+          createdAt
+          orderStatus
+          total
+        }
+        subDeliveryOrders {
+          id
+          orderStatus
+          deliveryAddress {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+            phone
+          }
+        }
+        bstPOId
+        isBST
+        isBuyerToBuyerDelivery
+        deliveryTotal
+        farmData {
+          farmNumber
+          farmName
+          location {
+            latitude
+            longitude
+            zipCode
+            state
+            country
+            city
+            addressLine2
+            addressLine1
+          }
+        }
+        buyer {
+          fullName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+        ppd {
+          businessName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+        seller {
+          businessName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+        transx {
+          businessName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+      }
     }
   }
 }
@@ -53,10 +235,10 @@ query SecondaryProductDetails($secondaryProductDetailsId: ID!) {
     message
     data {
       id
-      name
+      productName
       description
       price
-      listingType
+      orderType
       auctionDetails {
         startTime
         endTime
@@ -66,7 +248,78 @@ query SecondaryProductDetails($secondaryProductDetailsId: ID!) {
         price
         availableUntil
       }
-      createdAt
+      unit
+      sku
+      brand
+      productType
+      shelfLife
+      variety
+      poDetails {
+        id
+        createdAt
+        notes
+        currency
+        total
+        subTotal
+        item {
+          id
+          name
+          HSNCode
+          image
+          extraImage {
+            url
+            name
+            type
+          }
+          price
+          unit
+          quantity
+          categoryName
+          subCategoryName
+        }
+        buyer {
+          fullName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+        isReviewAdded
+        reviewAt
+        productData {
+          productName
+          attributes {
+            brand
+            cultivationType
+            expiryDate
+            manufacturerDate
+            packing
+            placeOfOrigin
+            productType
+            shelfLife
+            sku
+            storageTypeId
+            variety
+            hsnCode
+            value
+            customAttributes
+          }
+        }
+        categoryName
+        subcategoryName
+        isBST
+        isBuyerToBuyerDelivery
+        pickupDate
+      }
     }
   }
 }

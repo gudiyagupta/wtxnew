@@ -1,30 +1,20 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import './secondaryMarket-card.css';
 import { NFTCard } from '../nft-card/NftCard';
 import { useCountdownTimer } from 'apps/buyer/hooks/useCountdownTimer';
-
-// const endTime = new Date();
-// endTime.setHours(endTime.getHours() + 2);
-
 export const SecondaryMarketCard = (props: any) => {
-  const { item, limit, endTime, isAuction } = props;
-
-  // const endTime = new Date().getTime() + 7200000; // Default to 1 hour from now
-
-  console.log('endtime', endTime);
-
-  const { hours, minutes, seconds } = useCountdownTimer(endTime);
+  const { item, endTime } = props;
+  const { hours, minutes, seconds } = useCountdownTimer(endTime,item?.orderType);
   console.log(hours, minutes, seconds);
 
   return (
     <div>
       <a
-        href={`/productdetailpage?id='123'?isAuction=${isAuction}`}
+        href={`/productdetailpage?id=${item?.id}`}
         className="custom-card-link"
       >
         <div className="custom-card position-relative">
-          {/* Auction or Fixed Price Tag */}
-          {isAuction ? (
+          {item?.orderType === 'AUCTION' ? (
             <span className="badge bg-danger position-absolute">AUCTION</span>
           ) : (
             <span className="badge bg-danger position-absolute">
@@ -33,23 +23,26 @@ export const SecondaryMarketCard = (props: any) => {
           )}
 
           {/* Timer for Auction */}
-          {isAuction && (
+          {item?.orderType === 'AUCTION' && (
             <span className="badge-2 position-absolute top-0 end-0">
               Ending in {hours}:{minutes}:{seconds}
             </span>
           )}
           <div className="custom-card-body">
             <div className="custom-card-image">
-              <NFTCard />
+              <NFTCard id={item?.id} name={item?.productName} 
+              quantity={item?.poDetails?.item?.quantity}
+              unit={item?.poDetails?.item?.unit}
+              />
             </div>
             <div className="custom-card-details">
-              <p className="custom-card-title">
-                {item?.name || 'Product Name'}
-              </p>
-              ,<p className="custom-card-weight">{item?.unitSize || '10Kgs'}</p>
+              <p className="custom-card-title">{item?.productName || 'N/A'}</p>,
+              <p className="custom-card-weight">{item?.poDetails?.item?.quantity} {" "}{item?.poDetails?.item?.unit}</p>
             </div>
             <p className="custom-card-price">
-              {item?.unitPrice ? `Price: $${item.unitPrice}` : 'Price: $100'}
+              {item?.orderType === 'AUCTION'
+                ? `Highest Bid: $${item.auctionDetails?.startingBid}`
+                : `Price: $${item?.fixedPriceDetails?.price}`}
             </p>
           </div>
         </div>
