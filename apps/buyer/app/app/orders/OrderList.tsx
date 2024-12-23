@@ -130,7 +130,7 @@ const OrderList = () => {
           <div className="w-100">
             <div className="d-flex justify-content-between align-items-center w-100">
               <div>
-                <div className="tb-title">Order History</div>
+                <div className="tb-title">Primary Orders</div>
               </div>
 
               <div className="w-100 w-sm-75">

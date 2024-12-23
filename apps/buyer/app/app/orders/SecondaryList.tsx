@@ -94,8 +94,8 @@ const SecondaryList = () => {
 
   const getOrderStatus = (value: any) => {
     switch (value) {
-      case 'ACTION_ONGOING':
-        return { name: 'Action Ongoing', class: 'status_open' };
+      case 'AUCTION_ONGOING':
+        return { name: 'Auction Ongoing', class: 'status_open' };
       //   case 'PAYMENT_FAILED':
       //     return { name: 'Payment Failed', class: 'status_open' };
       //   case 'OPEN':
@@ -130,7 +130,7 @@ const SecondaryList = () => {
           <div className="w-100">
             <div className="d-flex justify-content-between align-items-center w-100">
               <div>
-                <div className="tb-title">Order History</div>
+                <div className="tb-title">Secondary Orders</div>
               </div>
 
               <div className="w-100 w-sm-75">
@@ -193,7 +193,7 @@ const SecondaryList = () => {
                               {product?.item?.qunatity || '100 kg'}
                             </td>
                             <td className="text-truncate">
-                              {product?.listingMethod || 'Action'}
+                              {product?.listingMethod || 'Auction'}
                             </td>
 
                             <td>
@@ -202,11 +202,11 @@ const SecondaryList = () => {
                             </td>
                             <td>{moment(product?.createdAt).format('lll')}</td>
                             <td>{moment(product?.createdAt).format('lll')}</td>
-                            <td>{getOrderStatus('ACTION_ONGOING')?.name}</td>
+                            <td>{getOrderStatus('AUCTION_ONGOING')?.name}</td>
                             <td
                               className="link_button view-link"
                               onClick={() => {
-                                window.location.href = `/app/orders/${product?.id}?PoType='Secondary`;
+                                window.location.href = `/app/orders/${product?.id}?PoType=Secondary`;
                                 // GTI
                                 // routerr.push(`/app/orders/${product?.id}`);
                               }}
@@ -241,6 +241,7 @@ const SecondaryList = () => {
       {open && (
         <Filters
           userId={userId}
+          type="Secondary"
           OrderCustomSelected={OrderCustomSelected}
           selectorderCustomSelected={selectorderCustomSelected}
           SetOrderFilter={SetOrderFilter}
