@@ -1,110 +1,136 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useFormik } from 'formik';
 import './styles.css'; // Import the CSS file
 import { NFTCard } from 'apps/buyer/components/nft-card/NftCard';
 import AuctionDetailModal from 'apps/buyer/components/modal/AuctionDetail-Modal';
 import ListDetaiModal from 'apps/buyer/components/modal/ListDetail-modal';
-import AlertModal from 'apps/buyer/components/modal/AlertModal';
 import { useRouter } from 'next/navigation';
 import RejectInvitedRfq from 'apps/buyer/components/modal/success-modal';
 import { useMutation, useQuery } from '@apollo/client';
+import toast from 'react-hot-toast';
 import {
   CREATE_SECONDARY_ORDER,
   SECONDARY_PO_LIST,
-} from 'apps/buyer/graphql/queries';
-import toast from 'react-hot-toast';
+} from 'apps/buyer/graphql/queries/listing';
+import { da } from 'suneditor/src/lang';
 
 const ListOrder = () => {
   const [showPopup, setShowPopup] = useState(false); // State to control popup visibility
   const [selectedOrder, setSelectedOrder] = useState('');
-  const [formData, setFormData] = useState({
-    productName: '',
-    category: '',
-    subcategory: '',
-    productDescription: '',
-    unit: '',
-    sku: '',
-    brand: '',
-    productType: '',
-    shelfLife: '',
-    variety: '',
+  const [UserId, SetUserId] = useState('');
+  const [SellerOrderFIlter, SetSellerOrderFilter] = useState<any>({
+    asc: false,
+    searchForMarketPlaceOrders: true,
   });
   const router = useRouter();
   const [showModal, setShowModal] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [open, setOpen] = useState(false);
+  const [productName, setproductname] = useState('');
+  const [Quantity, SetQuantity] = useState('');
+  const [Poid, setPoid] = useState('');
+  const [Unit, SetUnit] = useState('');
   const [createSecondaryOrder] = useMutation(CREATE_SECONDARY_ORDER);
-  const { data, loading } = useQuery(SECONDARY_PO_LIST);
-  const Secondary_Po_List = data?.listOrdersForMarketPlace?.data;
-  const openModal = () => {
-    setShowModal(true);
-    setShowPopup(false);
-  };
+
+  useEffect(() => {
+    const userid = window.localStorage.getItem('userId') || '';
+    SetSellerOrderFilter({ ...SellerOrderFIlter, buyerId: userid });
+    SetUserId(userid);
+  }, []);
+  const { data: OrderList } = useQuery(SECONDARY_PO_LIST, {
+    variables: {
+      input: SellerOrderFIlter,
+    },
+    skip: !UserId,
+  });
+  console.log('data', OrderList);
+
+  const Secondary_Po_List = OrderList?.searchOrders;
+
+  console.log('seco,', Secondary_Po_List);
+
   const closeModal = () => setShowModal(false);
 
   const handleSuccess = () => {
-    closeModal();
-    setIsModalOpen(true);
-  };
-
-  const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
+    setShowPopup(false);
   };
   const formik = useFormik<any>({
     initialValues: {
-      order: '',
+      orderId: '',
       productName: '',
-      category: '',
-      subcategory: '',
-      productDescription: '',
+      // category: '',
+      // subcategory: '',
+      description: '',
       unit: '',
       sku: '',
       brand: '',
       productType: '',
       shelfLife: '',
       variety: '',
+      orderType: '',
+      auctionDetails: null,
+      fixedPriceDetails: null,
     },
-    // validationSchema: addTrainingModuleValidationSchema,
     onSubmit: async (values) => {
+      console.log('val', values);
+      const input = {
+        ...values,
+        ...(values.auctionDetails
+          ? { auctionDetails: values.auctionDetails }
+          : {}),
+        ...(values.fixedPriceDetails
+          ? { fixedPriceDetails: values.fixedPriceDetails }
+          : {}),
+        // ...(values.auctionDetails &&
+        // Object.keys(values.auctionDetails).length > 0
+        //   ? { auctionDetails: values.auctionDetails }
+        //   : {}),
+        // ...(values.fixedPriceDetails &&
+        // Object.keys(values.fixedPriceDetails).length > 0
+        //   ? { fixedPriceDetails: values.fixedPriceDetails }
+        //   : {}),
+      };
       try {
-        // Send data to the API
-        const { title, description, training_type, attachments } = values;
-
-        // if id is not there then we are calling createTutorial api otherwise updateTutorial
         const response = await createSecondaryOrder({
-          variables: {
-            input: {},
-          },
+          variables: { input },
         });
 
         if (response.data?.createSecondaryOrder?.success) {
-          const message = response.data?.createSecondaryOrder?.message;
-          toast.success(message);
+          setIsModalOpen(false);
+          setShowModal(false)
+          setOpen(true);
+          window.location.href="/secondary-market"
         } else {
-          const message = response.data?.createSecondaryOrder?.message;
-          toast.error(message);
+          toast.error(response.data?.createSecondaryOrder?.message);
         }
       } catch (error) {
         console.log('Error', error);
       }
     },
   });
+
+  const handleAddDetails = () => {
+    if (formik.values.orderType === 'AUCTION') {
+      setShowModal(true);
+    } else if (formik.values.orderType === 'FIXED_PRICE') {
+      setIsModalOpen(true);
+    }
+    setShowPopup(false);
+  };
   const handleContinueClick = () => {
     setShowPopup(true);
   };
 
   const handleClosePopup = () => {
     setShowPopup(false);
+    formik.setFieldValue('orderType', '');
   };
 
   return (
     <div className="container-1">
-      <form onSubmit={formik.handleSubmit}>
-        <div className="form-wrapper">
+      <div className="form-wrapper">
+        <form onSubmit={formik.handleSubmit}>
           <h1 className="form-title">List Your Order</h1>
 
           <div className="form-container d-flex justify-content-between">
@@ -113,15 +139,48 @@ const ListOrder = () => {
               <div className="form-group">
                 <label>Select Order</label>
                 <select
-                  value={formik.values.order}
-                  onChange={formik.handleChange}
+                  value={formik.values.order?.id}
+                  onChange={(e) => {
+                    const selectedOrderId = e.target.value;
+                    formik.setFieldValue('orderId', selectedOrderId);
+                    const selectedOrder = Secondary_Po_List?.items?.find(
+                      (order: any) => order.id === selectedOrderId
+                    );
+                    setPoid(selectedOrderId);
+                    if (selectedOrder) {
+                      formik.setFieldValue(
+                        'productName',
+                        selectedOrder.productName || selectedOrder?.item?.name
+                      );
+                      setproductname(
+                        selectedOrder.productName || selectedOrder?.item?.name
+                      );
+                      SetQuantity(selectedOrder?.item?.quantity);
+                      SetUnit(selectedOrder?.item?.unit);
+
+                      // formik.setFieldValue(
+                      //   'category',
+                      //   selectedOrder.category || ''
+                      // );
+                      // formik.setFieldValue(
+                      //   'subcategory',
+                      //   selectedOrder.subcategory || ''
+                      // );
+                      // formik.setFieldValue(
+                      //   'productDescription',
+                      //   selectedOrder.productDescription || ''
+                      // );
+                    }
+                  }}
                 >
                   <option value="">Select Order</option>
-                  {Secondary_Po_List?.map((order: any, index: number) => (
-                    <option key={index} value={order.id}>
-                      {order.id}
-                    </option>
-                  ))}
+                  {Secondary_Po_List?.items?.map(
+                    (order: any, index: number) => (
+                      <option key={index} value={order.id}>
+                        {order.id}
+                      </option>
+                    )
+                  )}
                 </select>
               </div>
 
@@ -134,6 +193,7 @@ const ListOrder = () => {
                     name="productName"
                     value={formik?.values?.productName}
                     onChange={formik.handleChange}
+                    disabled
                   />
                 </div>
                 <div className="form-group">
@@ -158,8 +218,8 @@ const ListOrder = () => {
                 <div className="form-group">
                   <label>Product Description</label>
                   <textarea
-                    name="productDescription"
-                    value={formik?.values.productDescription}
+                    name="description"
+                    value={formik?.values.description}
                     onChange={formik.handleChange}
                   ></textarea>
                 </div>
@@ -226,29 +286,38 @@ const ListOrder = () => {
               {/* Submit Button */}
             </div>
             <div className="me-10">
-              <NFTCard size="large" />
+              <NFTCard
+                size="large"
+                id={Poid}
+                name={productName}
+                unit={Unit}
+                quantity={Quantity}
+              />
             </div>
-          </div>
-          <div className="submit-button">
-            <button className="button" onClick={handleContinueClick}>
-              Continue With Listing
-            </button>
           </div>
           {showModal && (
             <AuctionDetailModal
-              successHandler={handleSuccess} // Handler for success button
-              handleClose={closeModal}
+            id={Poid}
+            unit={Unit}
+            quantity={Quantity}
+              formik={formik}
+              handleClose={() => {
+                setShowModal(false);
+                formik.setFieldValue('auctionDetails', null);
+              }}
+              onSubmit={() => formik.handleSubmit()}
             />
           )}
           {isModalOpen && (
             <ListDetaiModal
-              successHandler={() => {
+              unit={Unit}
+              quantity={Quantity}
+              formik={formik}
+              handleClose={() => {
                 setIsModalOpen(false);
-                setOpen(true);
+                formik.setFieldValue('fixedPriceDetails', null);
               }}
-              handleClose={() => setIsModalOpen(false)}
-              currentBid="60.00"
-              auctionEndDate="12/5/2024, 10:10:10"
+              onSubmit={() => formik.handleSubmit()}
             />
           )}
           {open && (
@@ -261,8 +330,13 @@ const ListOrder = () => {
               }}
             />
           )}
+        </form>
+        <div className="submit-button">
+          <button className="button" onClick={handleContinueClick}>
+            Continue With Listing
+          </button>
         </div>
-      </form>
+      </div>
 
       {/* Popup Modal */}
       {showPopup && (
@@ -278,8 +352,10 @@ const ListOrder = () => {
                 <input
                   type="radio"
                   name="listingMethod"
-                  value="auction"
-                  // onChange={(e) => setSelectedMethod(e.target.value)}
+                  value="AUCTION"
+                  onChange={(e) =>
+                    formik.setFieldValue('orderType', e.target.value)
+                  }
                 />
                 List on Auction
               </label>
@@ -287,12 +363,14 @@ const ListOrder = () => {
                 <input
                   type="radio"
                   name="listingMethod"
-                  value="fixed"
-                  // onChange={(e) => setSelectedMethod(e.target.value)}
+                  value="FIXED_PRICE"
+                  onChange={(e) =>
+                    formik.setFieldValue('orderType', e.target.value)
+                  }
                 />
                 List on Fixed Price
               </label>
-              <button onClick={openModal} className="popup-button">
+              <button onClick={handleAddDetails} className="popup-button">
                 Add Details
               </button>
             </div>
