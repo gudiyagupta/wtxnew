@@ -904,8 +904,33 @@ export default function Id({ params }: Props) {
                   ></i>
                   <h5 className="back-button m-0">Order Details</h5>
                 </div>
-
-                <div className="d-flex align-items-center mt-3 gap-3"></div>
+                <div className="d-flex mt-3 gap-3">
+                  <div className="d-flex">
+                    <div>
+                      {' '}
+                      <button
+                        className="btn-filled width-140px ms-1"
+                        onClick={() => {
+                          // window.location.href = `/app/orders/track-order/${orderId}`;
+                          // GTI
+                          // routerr.push(`/app/orders/track-order/${orderId}`);
+                        }}
+                      >
+                        Arrange Logistics
+                      </button>
+                    </div>
+                    <div>
+                      <button
+                        onClick={() =>
+                          toast.success('Will be redirected to Zendesk')
+                        }
+                        className="btn-filter w-100"
+                      >
+                        Re List
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div className="p-2">
                 <div className="d-flex align-items-center mb-2 mb-md-0 mt-2">
@@ -913,7 +938,7 @@ export default function Id({ params }: Props) {
 
                   <span className={`badge ms-2 ${getOrderStatus()?.class}`}>
                     {/* {getOrderStatus()?.name} */}
-                    Sold
+                    Received
                   </span>
                 </div>
 
@@ -1027,7 +1052,7 @@ export default function Id({ params }: Props) {
                             </div>
                             <div className="col-8">
                               <p className="tit-7 mt-1">
-                                {order?.nftDetails?.nftHolder}
+                                {order?.nftDetails?.nftHolder||'Buyer'}
                               </p>
                             </div>
                           </div>
@@ -1080,7 +1105,7 @@ export default function Id({ params }: Props) {
                           <td>12-12-2024</td>
                           <td>12-12-2024</td>
                           <td>900 $</td>
-                          <td>Aman</td>
+                          <td>Aman Jain</td>
                         </tr>
                       </>
                     </tbody>
