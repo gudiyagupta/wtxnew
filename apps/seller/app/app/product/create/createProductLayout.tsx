@@ -935,6 +935,12 @@ const CreateProductLayout = () => {
     setSelectedCategory(matchedProduct?.categoryId);
     handleFetchSubCategories(matchedProduct?.categoryId);
     setSelectedSubCategory(matchedProduct?.subCategoryId);
+    
+    setFormData((prev: any) => ({
+      ...prev,
+      category: matchedProduct?.categoryId || '',
+      subCategory: matchedProduct?.subCategoryId || ''
+    }));
   };
 
   return (
