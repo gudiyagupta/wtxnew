@@ -96,8 +96,8 @@ const SecondaryList = () => {
     switch (value) {
       case 'AUCTION_ONGOING':
         return { name: 'Auction Ongoing', class: 'status_open' };
-      //   case 'PAYMENT_FAILED':
-      //     return { name: 'Payment Failed', class: 'status_open' };
+        case 'RECEIVED':
+          return { name: 'Received', class: 'status_open' };
       //   case 'OPEN':
       //     return { name: 'Open', class: 'status_open' };
       //   case 'READY_FOR_PICKUP_SELLER':
@@ -202,7 +202,7 @@ const SecondaryList = () => {
                             </td>
                             <td>{moment(product?.createdAt).format('lll')}</td>
                             <td>{moment(product?.createdAt).format('lll')}</td>
-                            <td>{getOrderStatus('AUCTION_ONGOING')?.name}</td>
+                            <td>{getOrderStatus('RECEIVED')?.name}</td>
                             <td
                               className="link_button view-link"
                               onClick={() => {

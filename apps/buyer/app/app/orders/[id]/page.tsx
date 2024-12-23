@@ -938,7 +938,7 @@ export default function Id({ params }: Props) {
 
                   <span className={`badge ms-2 ${getOrderStatus()?.class}`}>
                     {/* {getOrderStatus()?.name} */}
-                    Sold
+                    Received
                   </span>
                 </div>
 
@@ -1052,7 +1052,7 @@ export default function Id({ params }: Props) {
                             </div>
                             <div className="col-8">
                               <p className="tit-7 mt-1">
-                                {order?.nftDetails?.nftHolder}
+                                {order?.nftDetails?.nftHolder||'Buyer'}
                               </p>
                             </div>
                           </div>
