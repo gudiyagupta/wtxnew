@@ -233,24 +233,36 @@ const RfqTabData = (props: any) => {
             />
           </div>
           {(options[0]?.status || selctedTabIndex === '0') && (
-            <button
-              onClick={() => {
-                {
-                  TabType === 'Seller'
-                    ? (window.location.href = '/app/rfq/raise-open-rfq')
-                    : TabType === 'PPD'
-                    ? (window.location.href = '/app/rfq/raise-rfq-ppd')
-                    : (window.location.href = '/app/rfq/raise-rfq-transx');
-                }
-              }}
-              className="btn-filled width-160px ms-1"
-            >
-              {TabType === 'PPD'
-                ? '   Raise Open PPD  RFQ'
-                : TabType === 'TransX'
-                ? 'Raise Open TransX RFQ'
-                : '    Raise Open RFQ'}
-            </button>
+            <div className="d-flex gap-2">
+              <button
+                onClick={() => {
+                  {
+                    TabType === 'Seller'
+                      ? (window.location.href = '/app/rfq/raise-open-rfq')
+                      : TabType === 'PPD'
+                      ? (window.location.href = '/app/rfq/raise-rfq-ppd')
+                      : (window.location.href = '/app/rfq/raise-rfq-transx');
+                  }
+                }}
+                className="btn-filled width-160px ms-1"
+              >
+                {TabType === 'PPD'
+                  ? '   Raise Open PPD  RFQ'
+                  : TabType === 'TransX'
+                  ? 'Raise Open TransX RFQ'
+                  : '    Raise Open RFQ'}
+              </button>
+              {TabType === 'TransX' && (
+                <button
+                  className="btn-filled width-160px"
+                  onClick={() =>
+                    (window.location.href = '/app/rfq/shipment-option')
+                  }
+                >
+                  Arrange Logistics
+                </button>
+              )}
+            </div>
           )}
         </div>
         {(options[0]?.status || selctedTabIndex === '0') && (
