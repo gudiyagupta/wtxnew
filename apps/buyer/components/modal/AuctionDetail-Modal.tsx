@@ -1,12 +1,28 @@
+import { useState } from 'react';
 import CloseIcon from '../../assets/Close.png';
 import { NFTCard } from '../nft-card/NftCard';
 
 interface Props {
-  successHandler: () => void;
+  formik: any;
   handleClose?: () => void;
+  onSubmit: () => void;
 }
 
-const AuctionModal = ({ successHandler, handleClose }: Props) => {
+const AuctionModal = ({ formik, handleClose, onSubmit }: Props) => {
+  const [startTime, setStartTime] = useState<string>('');
+  const [endTime, setEndTime] = useState<string>('');
+  const [startingBid, setStartingBidPrice] = useState<number | ''>('');
+
+  const handleSave = () => {
+    // Update formik values with auction details
+    formik.setFieldValue('auctionDetails', {
+      startTime,
+      endTime,
+      startingBid: Number(startingBid),
+    });
+    onSubmit();
+  };
+
   return (
     <div>
       <div
@@ -40,10 +56,10 @@ const AuctionModal = ({ successHandler, handleClose }: Props) => {
                 <NFTCard size="small" />
                 <div className="mt-10">
                   <p className="mb-1">
-                    Product Name: <strong>Chocolate Chips</strong>
+                    Product Name: <strong>{formik.values.productName}</strong>
                   </p>
                   <p>
-                    Quantity: <strong>5 Kgs</strong>
+                    Quantity: <strong>{formik.values.unit}</strong>
                   </p>
                 </div>
               </div>
@@ -56,6 +72,8 @@ const AuctionModal = ({ successHandler, handleClose }: Props) => {
                     type="datetime-local"
                     className="form-control w-25"
                     placeholder="MM/DD/YYYY hh:mm:ss"
+                    value={startTime}
+                    onChange={(e) => setStartTime(e.target.value)}
                   />
                 </div>
               </div>
@@ -67,6 +85,8 @@ const AuctionModal = ({ successHandler, handleClose }: Props) => {
                     type="datetime-local"
                     className="form-control"
                     placeholder="MM/DD/YYYY hh:mm:ss"
+                    value={endTime}
+                    onChange={(e) => setEndTime(e.target.value)}
                   />
                 </div>
               </div>
@@ -77,6 +97,12 @@ const AuctionModal = ({ successHandler, handleClose }: Props) => {
                   type="number"
                   className="form-control"
                   placeholder="$0.00"
+                  value={startingBid}
+                  onChange={(e) =>
+                    setStartingBidPrice(
+                      e.target.value ? Number(e.target.value) : ''
+                    )
+                  }
                 />
               </div>
 
@@ -90,7 +116,7 @@ const AuctionModal = ({ successHandler, handleClose }: Props) => {
                 </button>
                 <button
                   className="btn btn-primary px-4"
-                  onClick={successHandler}
+                  onClick={handleSave} // Save auction details and submit
                 >
                   List Order
                 </button>
