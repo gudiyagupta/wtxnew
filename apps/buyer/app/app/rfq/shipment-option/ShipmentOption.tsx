@@ -1,18 +1,20 @@
 'use client';
 import { Formik } from 'formik';
 import React, { useEffect, useRef, useState } from 'react';
-import useShipment from './useShipment';
-import { useMutation, useQuery } from '@apollo/client';
+import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
 import { useRouter, useSearchParams } from 'next/navigation';
+import toast from 'react-hot-toast';
 // custom
 import trash from '../../../../assets/trash.png';
 import { DeliveryAddress, DeliveryData, PackageDimesions } from './interface';
+import useShipment from './useShipment';
+import { Spinner } from '@wtx/shared/ui';
 // api
 import { GET_ORDERS, GET_RFQ_TRANSX_DETAIL } from 'apps/buyer/graphql/queries';
-import { Spinner } from '@wtx/shared/ui';
 import { RAISE_RFQ_TRANSX } from 'apps/buyer/graphql/mutation';
 import { COUNTRIES_STATES_API } from 'apps/buyer/utils/constant';
-import toast from 'react-hot-toast';
+import { SAVE_SHIPMENT_API } from 'apps/buyer/graphql/mutation/shipment';
+import { GET_SHIPMENT_BY_ID } from 'apps/buyer/graphql/queries/shipment';
 
 // Screen 1
 const ShipmentOption = () => {
@@ -26,7 +28,7 @@ const ShipmentOption = () => {
   const [preferredLogistic, setPreferredLogistic] = useState<string[]>([]);
   const [openTracker, setOpenTracker] = useState(false);
   const [SellerStatus, setSellerStatus] = useState('');
-  const [sellerQuantity, setSellerQuantity] = useState('');
+  const [sellerQuantity, setSellerQuantity] = useState(null);
   const [sellerUnit, setSellerUnit] = useState('');
   const [orderFIlter, SetOrderFilter] = useState<any>({
     asc: false,
@@ -38,7 +40,6 @@ const ShipmentOption = () => {
     searchForSellerOrders: true,
   });
   const [edit, setEdit] = useState<boolean>(false);
-  const inputRef = useRef<any>(null);
   const [countries, setCountries] = useState<
     { name: string; states: string[] }[]
   >([]);
@@ -48,6 +49,12 @@ const ShipmentOption = () => {
   const [Notes, setNotes] = useState('');
   const searchParams = useSearchParams();
   const Id = searchParams.get('id');
+
+  // api - save shipment
+  const [saveShipmentAction, { loading: saveShipmentLoading }] =
+    useMutation(SAVE_SHIPMENT_API);
+
+
   const { loading: detailsLoader, data } = useQuery(GET_RFQ_TRANSX_DETAIL, {
     variables: {
       input: {
@@ -65,6 +72,7 @@ const ShipmentOption = () => {
     SetUserId(userid);
   }, []);
 
+  // api - order list for dropdown
   const { data: OrderList } = useQuery(GET_ORDERS, {
     variables: {
       input: poSelectionType === 'Seller' ? SellerOrderFIlter : orderFIlter,
@@ -97,6 +105,7 @@ const ShipmentOption = () => {
   const [initialValues, setInitialValues] = useState({
     exceptedAmount: '',
     PoId: '',
+    // productId: '',
     attachments: files,
     estimateTime: '',
     expiryDate: '',
@@ -376,6 +385,55 @@ const ShipmentOption = () => {
     }
   }, [TransX_rfq_detail, Id]);
 
+  // Inside your component
+const [getShipmentAction, { loading: getShipmentLoading, data: getShipmentData, error: getShipmentError }] =
+useLazyQuery(GET_SHIPMENT_BY_ID, {
+  onCompleted: (response:any) => {
+    if (response?.getShipment?.success) {
+      const shipmentData = response?.getShipment?.data;
+
+      // Populate initialValues
+      setInitialValues((prev) => ({
+        ...prev,
+        productName: shipmentData?.productName,
+        expiryDate: shipmentData?.expiryDate,
+        estimateTime: shipmentData?.estimateTime,
+        exceptedAmount: shipmentData?.exceptedAmount,
+        deliveryAddress: shipmentData?.deliveryData?.[0]?.deliveryAddress || prev?.deliveryAddress,
+      }));
+
+      // Populate deliveryData
+      setDeliveryData(
+        shipmentData?.deliveryData?.map((delivery:any) => ({
+          deliveryAddress: delivery?.deliveryAddress,
+          PackageDimesions: delivery?.PackageDimesions,
+        })) || []
+      );
+
+      // Populate preferredLogistic
+      setPreferredLogistic(() =>
+        shipmentData.subOrdersData?.map((subOrder:any) => subOrder.poType) || []
+      );
+    } else {
+      console.error('Failed to fetch shipment data:', response?.getShipment?.message);
+    }
+  },
+});
+
+// Function to fetch shipment data
+const fetchShipmentData = (ppdPOId: string | null) => {
+if (ppdPOId) {
+  getShipmentAction({ variables: { input: { ppdPOId } } });
+}
+};
+
+// Trigger the query when an order is selected
+useEffect(() => {
+if (initialValues?.PoId) {
+  fetchShipmentData(initialValues?.PoId);
+}
+}, [initialValues?.PoId]);
+
   // Create Raise Rfq PPD api call
   const handleSubmit = async (values: any) => {
     setLoading(true);
@@ -447,6 +505,43 @@ const ShipmentOption = () => {
     }
   };
 
+  // function to handle save shipment
+  const handleSaveShipment = async () => {
+    const input = {
+      // productId: initialValues.PoId,
+      productName: initialValues.productName,
+      quantity: sellerQuantity || '', 
+      // additionalNotes: initialValues.integrity_tracker,
+      // estimateTime: initialValues.estimateTime,
+      // expiryDate: initialValues.expiryDate,
+      ...(poSelectionType === 'Seller'
+        ? { sellerPoId: initialValues?.PoId }
+        : { ppdPoId: initialValues?.PoId }),
+      deliveryData,
+    };
+
+    console.log("🚀 ~ handleSaveShipment ~ input:", input)
+     try {
+      // api call - save shipment
+      const { data } = await saveShipmentAction({
+        variables: {
+          input,
+        },
+      });
+      console.log("🚀 ~ handleSaveShipment ~ response:", data)
+
+      if (data?.saveShipment?.success) {
+        toast.success(data?.saveShipment?.message)
+        // router.push('/app/rfq/shipment-option/choose-shipment');
+      } else {
+        toast.error(data?.saveShipment?.message)
+        
+      }
+    } catch (err) {
+      console.error("Error saving shipment:", err);
+    }
+  }
+
   return (
     <>
       <Spinner show={detailsLoader}>
@@ -471,11 +566,9 @@ const ShipmentOption = () => {
           <Formik
             initialValues={initialValues}
             enableReinitialize
-            // validationSchema={rfqValidation}
-            onSubmit={(values) => {
-              // handleSubmit(values);
-              console.log("🎈",initialValues, preferredLogistic, deliveryData)
-              router.push('/app/rfq/shipment-option/choose-shipment');
+            validationSchema={rfqValidation}
+            onSubmit={() => {
+              handleSaveShipment();
             }}
             // validationSchema={raiseRfqValidation}
           >
@@ -635,9 +728,10 @@ const ShipmentOption = () => {
                                         ...prev,
                                         PoId: '',
                                         productName: '', // Update productName if order is found
+                                        // productId: ''
                                       }));
                                       setSellerStatus('');
-                                      setSellerQuantity('');
+                                      setSellerQuantity(null);
                                       setSellerUnit('');
                                     }}
                                   />
@@ -661,9 +755,10 @@ const ShipmentOption = () => {
                                         ...prev,
                                         PoId: '',
                                         productName: '', // Update productName if order is found
+                                        // productId: ''
                                       }));
                                       setSellerStatus('');
-                                      setSellerQuantity('');
+                                      setSellerQuantity(null);
                                       setSellerUnit('');
                                     }}
                                   />
@@ -707,6 +802,7 @@ const ShipmentOption = () => {
                                   setInitialValues((prev: any) => ({
                                     ...prev,
                                     PoId: selectedId,
+                                    // productId: '',
                                     productName: selectedOrder?.item?.name
                                       ? selectedOrder?.item?.name
                                       : selectedOrder?.productName,
