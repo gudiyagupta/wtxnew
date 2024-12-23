@@ -5,15 +5,14 @@ import { useRouter } from 'next/navigation';
 // custom
 import TableHeader from 'apps/buyer/components/table-header/TableHeader';
 import ShippingRatesModal from 'apps/buyer/components/modal/shiping-rate-modal';
-import fedExLogo from '../../../../../assets/fedex_logo.svg';
-import DHLlogo from '../../../../../assets/DHL_logo.svg'
-import UPSLogo from '../../../../../assets/UPS_logo.svg'
-
+import useShipment from '../useShipment';
 // css
 import './shipment.css';
 
 const ChooseShipment = () => {
   const router = useRouter();
+  const {fedExLogo, DHLlogo, UPSLogo}= useShipment()
+
   const [loading, setLoading] = useState<boolean>(false);
   const [selectedPoOptions, setSelectedPoOptions] = useState<any>({});
   const [showRatesModal, setShowRatesModal] = useState<boolean>(false);

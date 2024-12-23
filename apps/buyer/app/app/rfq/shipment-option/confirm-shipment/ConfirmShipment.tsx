@@ -2,14 +2,13 @@
 import { useState } from 'react';
 
 import RejectInvitedRfq from 'apps/buyer/components/modal/success-modal';
-import fedExLogo from '../../../../../assets/fedex_logo.svg';
-import DHLlogo from '../../../../../assets/DHL_logo.svg'
-import UPSLogo from '../../../../../assets/UPS_logo.svg'
+import useShipment from '../useShipment';
 
 import './confirmshipment.css';
 
 const ConfirmShipment = () => {
   const [open, setOpen] = useState(false);
+  const {fedExLogo, DHLlogo, UPSLogo}= useShipment()
 
   const shipmentDetails = [
     {

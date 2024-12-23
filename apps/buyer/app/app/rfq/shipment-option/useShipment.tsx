@@ -1,7 +1,10 @@
 import * as yup from 'yup';
 
-const useShipment = () => {
+import fedExLogo from '../../../../assets/fedex_logo.svg';
+import DHLlogo from '../../../../assets/DHL_logo.svg';
+import UPSLogo from '../../../../assets/UPS_logo.svg';
 
+const useShipment = () => {
   const rfqValidation = yup.object({
     productName: yup
       .string()
@@ -22,8 +25,8 @@ const useShipment = () => {
       .required('Expected Time  is a required field'),
     expiryDate: yup.string().trim().required('Expiry Date is a required field'),
   });
-  
-  return { rfqValidation };
+
+  return { rfqValidation, fedExLogo, DHLlogo, UPSLogo };
 };
 
 export default useShipment;
