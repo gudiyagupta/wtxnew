@@ -184,357 +184,572 @@ export default function Id({ params }: Props) {
   return (
     <Spinner show={loading}>
       <div className="container mt-4 mb-4 bg-white">
-        <div className="h-100 pb-10">
-          <div className="d-flex justify-content-between detail-top-box2 px-3">
-            <div
-              className="d-flex align-items-center cursor-pointer back-arrow-container mt-3"
-              onClick={() => router.back()}
-            >
-              <i
-                className="fa fa-angle-left back-arrow arrow-icon"
-                aria-hidden="true"
-              ></i>
-              <h5 className="back-button m-0">Order Details</h5>
-            </div>
+        {PoType !== 'Secondary' && (
+          <>
+            <div className="h-100 pb-10">
+              <div className="d-flex justify-content-between detail-top-box2 px-3">
+                <div
+                  className="d-flex align-items-center cursor-pointer back-arrow-container mt-3"
+                  onClick={() => router.back()}
+                >
+                  <i
+                    className="fa fa-angle-left back-arrow arrow-icon"
+                    aria-hidden="true"
+                  ></i>
+                  <h5 className="back-button m-0">Order Details</h5>
+                </div>
 
-            <div className="d-flex align-items-center mt-3 gap-3">
-              {PoType === 'Seller' && (
-                <>
-                  {order?.orderStatus === 'DELIVERED' &&
-                    !order?.isReviewAdded && (
-                      <div className="mt-4" onClick={() => SetOpenModel(true)}>
-                        <p className="view-link cursor-pointer">
-                          {' '}
-                          Review Product
-                        </p>
-                      </div>
-                    )}
-                </>
-              )}
-              <div className="d-flex align-items-center">
-                <div>
-                  {' '}
-                  {(order?.orderStatus === 'IN_TRANSIT' ||
-                    order?.orderStatus === 'IN_TRANSIT_PPD' ||
-                    order?.orderStatus === 'PROCESSING' ||
-                    order?.orderStatus === 'DELIVERED' ||
-                    order?.orderStatus === 'READY_FOR_PICKUP_PPD') &&
-                    order?.subDeliveryOrders === null && (
-                      <button
-                        className="btn-filled width-140px ms-1"
-                        onClick={() => {
-                          window.location.href = `/app/orders/track-order/${orderId}`;
-                          // GTI
-                          // routerr.push(`/app/orders/track-order/${orderId}`);
-                        }}
-                      >
-                        Track Order
-                      </button>
-                    )}
-                </div>
-                <div>
-                  {' '}
-                  {order?.orderStatus === 'CANCELLED' && (
-                    <button
-                      onClick={() =>
-                        toast.success('Will be redirected to Zendesk')
-                      }
-                      className="btn-filter w-100"
-                    >
-                      Refund Order
-                    </button>
-                  )}
-                  {/* Ready For Pickup Buyer */}
-                  {order?.isBST &&
-                    order?.isBuyerToBuyerDelivery &&
-                    order?.subDeliveryOrders?.length > 0 &&
-                    order?.subDeliveryOrders?.[0]?.orderStatus === 'OPEN' && (
-                      <button
-                        onClick={() =>
-                          handleReadyForPickUpBuyer(
-                            order?.subDeliveryOrders?.[0]?.id
-                          )
-                        }
-                        className="btn-filter w-100"
-                      >
-                        Ready For Pickup Buyer
-                      </button>
-                    )}
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="p-2">
-            <div className="d-flex align-items-center mb-2 mb-md-0 mt-2">
-              <div className="id-title">PO ID: {order?.id}</div>
-
-              <span className={`badge ms-2 ${getOrderStatus()?.class}`}>
-                {getOrderStatus()?.name}
-              </span>
-            </div>
-
-            <div className="container max-width-none">
-              <div className="row">
-                <div className="col-lg-4">
-                  <div className="w-100">
-                    <h2 className="table-title1 mt-n-15 mt-5 p-0">
-                      {PoType === 'Seller'
-                        ? 'Seller Details'
-                        : PoType === 'Ppd'
-                        ? 'Ppd Details'
-                        : PoType === 'Transx'
-                        ? 'Transx Details'
-                        : ''}
-                    </h2>
-                    <div className="d-flex align-items-center info-item1">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">
-                            {PoType === 'Seller'
-                              ? 'Seller Name'
-                              : PoType === 'Ppd'
-                              ? 'Ppd Name'
-                              : PoType === 'Transx'
-                              ? 'Transx Name'
-                              : ''}
-                          </p>
-                        </div>
-                        <div className="col-8">
-                          <p className="tit-7">
-                            {PoType === 'Seller'
-                              ? order?.seller?.businessName || 'N/A'
-                              : PoType === 'Ppd'
-                              ? order?.ppd?.businessName
-                              : PoType === 'Transx'
-                              ? order?.transx?.businessName
-                              : ''}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="d-flex align-items-center info-item1">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Email ID</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="tit-7">
-                            {PoType === 'Seller'
-                              ? order?.seller?.email || 'N/A'
-                              : PoType === 'Ppd'
-                              ? order?.ppd?.email
-                              : PoType === 'Transx'
-                              ? order?.transx?.email
-                              : ''}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="d-flex align-items-center info-item1">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Phone Number</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="tit-7">
-                            {PoType === 'Seller'
-                              ? order?.seller?.phone || 'N/A'
-                              : PoType === 'Ppd'
-                              ? order?.ppd?.phone
-                              : PoType === 'Transx'
-                              ? order?.transx?.phone
-                              : ''}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="d-flex align-items-center info-item1">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8"> Integrity Tracker</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="tit-7">
-                            {order?.integrityTracker ? `Yes ` : 'No'}
-                            {order?.trackerData?.trackerRequired &&
-                              ` ( No. Of Tracke ${order?.trackerData?.trackerRequired})`}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="col-lg-4">
-                  <div className="w-100">
-                    <h2 className="table-title1 mt-n-15 mt-5 p-0">
-                      Order Details
-                    </h2>
-                    <div className="d-flex align-items-center info-item1">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">PO ID</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="tit-7">{order?.id}</p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="d-flex align-items-center info-item1">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Order Date</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="tit-7 text-left">
-                            {moment(order?.sellerPo?.date).format('lll') ||
-                              'N/A'}{' '}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="d-flex align-items-center info-item1">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Total Amount</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="tit-7">
-                            {formatDecimalPrice(order?.total) || 'N/A'}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    {order?.transXOrderType && (
-                      <div className="d-flex align-items-center info-item1">
-                        <div className="row w-100">
-                          <div className="col-4">
-                            <p className="tit-8">Transx order Type</p>
-                          </div>
-                          <div className="col-8">
-                            <p className="tit-7">{order?.transXOrderType}</p>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <div className="col-lg-4">
-                  <div className="w-100">
-                    <h2 className="table-title1 mt-n-15 mt-5 p-0">
-                      NFT Card Details
-                    </h2>
-                    <div className="d-flex align-items-center info-item1">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Current Owner</p>
-                        </div>
-                        <div className="col-8">
-                          <p className="tit-7 mt-1">
-                            {order?.nftDetails?.nftHolder}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="d-flex align-items-center info-item1">
-                      <div className="row w-100 ">
-                        <div className="col-4">
-                          <p className="tit-8">NFT card</p>
-                        </div>
-                        <div className="col-8">
-                          <p
-                            className="link_button view-link mt-1 cursor-pointer"
-                            onClick={handleViewCardClick}
+                <div className="d-flex align-items-center mt-3 gap-3">
+                  {PoType === 'Seller' && (
+                    <>
+                      {order?.orderStatus === 'DELIVERED' &&
+                        !order?.isReviewAdded && (
+                          <div
+                            className="mt-4"
+                            onClick={() => SetOpenModel(true)}
                           >
-                            View Card
-                          </p>
+                            <p className="view-link cursor-pointer">
+                              {' '}
+                              Review Product
+                            </p>
+                          </div>
+                        )}
+                    </>
+                  )}
+                  <div className="d-flex align-items-center">
+                    <div>
+                      {' '}
+                      {(order?.orderStatus === 'IN_TRANSIT' ||
+                        order?.orderStatus === 'IN_TRANSIT_PPD' ||
+                        order?.orderStatus === 'PROCESSING' ||
+                        order?.orderStatus === 'DELIVERED' ||
+                        order?.orderStatus === 'READY_FOR_PICKUP_PPD') &&
+                        order?.subDeliveryOrders === null && (
+                          <button
+                            className="btn-filled width-140px ms-1"
+                            onClick={() => {
+                              window.location.href = `/app/orders/track-order/${orderId}`;
+                              // GTI
+                              // routerr.push(`/app/orders/track-order/${orderId}`);
+                            }}
+                          >
+                            Track Order
+                          </button>
+                        )}
+                    </div>
+                    <div>
+                      {' '}
+                      {order?.orderStatus === 'CANCELLED' && (
+                        <button
+                          onClick={() =>
+                            toast.success('Will be redirected to Zendesk')
+                          }
+                          className="btn-filter w-100"
+                        >
+                          Refund Order
+                        </button>
+                      )}
+                      {/* Ready For Pickup Buyer */}
+                      {order?.isBST &&
+                        order?.isBuyerToBuyerDelivery &&
+                        order?.subDeliveryOrders?.length > 0 &&
+                        order?.subDeliveryOrders?.[0]?.orderStatus ===
+                          'OPEN' && (
+                          <button
+                            onClick={() =>
+                              handleReadyForPickUpBuyer(
+                                order?.subDeliveryOrders?.[0]?.id
+                              )
+                            }
+                            className="btn-filter w-100"
+                          >
+                            Ready For Pickup Buyer
+                          </button>
+                        )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="p-2">
+                <div className="d-flex align-items-center mb-2 mb-md-0 mt-2">
+                  <div className="id-title">PO ID: {order?.id}</div>
+
+                  <span className={`badge ms-2 ${getOrderStatus()?.class}`}>
+                    {getOrderStatus()?.name}
+                  </span>
+                </div>
+
+                <div className="container max-width-none">
+                  <div className="row">
+                    <div className="col-lg-4">
+                      <div className="w-100">
+                        <h2 className="table-title1 mt-n-15 mt-5 p-0">
+                          {PoType === 'Seller'
+                            ? 'Seller Details'
+                            : PoType === 'Ppd'
+                            ? 'Ppd Details'
+                            : PoType === 'Transx'
+                            ? 'Transx Details'
+                            : ''}
+                        </h2>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">
+                                {PoType === 'Seller'
+                                  ? 'Seller Name'
+                                  : PoType === 'Ppd'
+                                  ? 'Ppd Name'
+                                  : PoType === 'Transx'
+                                  ? 'Transx Name'
+                                  : ''}
+                              </p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {PoType === 'Seller'
+                                  ? order?.seller?.businessName || 'N/A'
+                                  : PoType === 'Ppd'
+                                  ? order?.ppd?.businessName
+                                  : PoType === 'Transx'
+                                  ? order?.transx?.businessName
+                                  : ''}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Email ID</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {PoType === 'Seller'
+                                  ? order?.seller?.email || 'N/A'
+                                  : PoType === 'Ppd'
+                                  ? order?.ppd?.email
+                                  : PoType === 'Transx'
+                                  ? order?.transx?.email
+                                  : ''}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Phone Number</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {PoType === 'Seller'
+                                  ? order?.seller?.phone || 'N/A'
+                                  : PoType === 'Ppd'
+                                  ? order?.ppd?.phone
+                                  : PoType === 'Transx'
+                                  ? order?.transx?.phone
+                                  : ''}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8"> Integrity Tracker</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {order?.integrityTracker ? `Yes ` : 'No'}
+                                {order?.trackerData?.trackerRequired &&
+                                  ` ( No. Of Tracke ${order?.trackerData?.trackerRequired})`}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-lg-4">
+                      <div className="w-100">
+                        <h2 className="table-title1 mt-n-15 mt-5 p-0">
+                          Order Details
+                        </h2>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">PO ID</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">{order?.id}</p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Order Date</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7 text-left">
+                                {moment(order?.sellerPo?.date).format('lll') ||
+                                  'N/A'}{' '}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Total Amount</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {formatDecimalPrice(order?.total) || 'N/A'}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        {order?.transXOrderType && (
+                          <div className="d-flex align-items-center info-item1">
+                            <div className="row w-100">
+                              <div className="col-4">
+                                <p className="tit-8">Transx order Type</p>
+                              </div>
+                              <div className="col-8">
+                                <p className="tit-7">
+                                  {order?.transXOrderType}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <div className="col-lg-4">
+                      <div className="w-100">
+                        <h2 className="table-title1 mt-n-15 mt-5 p-0">
+                          NFT Card Details
+                        </h2>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Current Owner</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7 mt-1">
+                                {order?.nftDetails?.nftHolder}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100 ">
+                            <div className="col-4">
+                              <p className="tit-8">NFT card</p>
+                            </div>
+                            <div className="col-8">
+                              <p
+                                className="link_button view-link mt-1 cursor-pointer"
+                                onClick={handleViewCardClick}
+                              >
+                                View Card
+                              </p>
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
 
-          <div className="card-body p-0 pb-4">
-            <div className="table-responsive">
-              <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox table-order-detail">
-                <thead>
-                  <tr>
-                    <th>
-                      <span>Product</span>
-                    </th>
-                    <th>
-                      <span>Price</span>
-                    </th>
-                    <th>
-                      <span>Quantity</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr className="cursor-pointer">
-                    <td>{order?.item?.name || 'N/A'}</td>
-                    <td>${order?.item?.price || 'N/A'}</td>
-                    <td>
-                      {order?.item?.quantity} {order?.item?.unit}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-          {/* sub order */}
-          {!order?.isBST && (
-            <div className="mt-4 ms-3">
-              {PoType === 'Transx' &&
-                order?.transXOrderType === 'Transx_Main' && (
-                  <div className="table-responsive mt-4">
-                    <h5>Sub Orders</h5>
-                    <table className="table table-striped table-hover table-bordered">
-                      <thead>
-                        <tr>
-                          {newsubOrderData?.tableColumn?.map(
-                            (column: any, index: number) => (
-                              <th
-                                className={`${index == 0 ? 'pe-13' : ''}`}
-                                key={column?.index}
-                              >
-                                {column?.name}
-                              </th>
-                            )
-                          )}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {order?.subOrders?.length > 0 ? (
-                          <>
-                            {order?.subOrders?.map((item: any, index: any) => {
+              <div className="card-body p-0 pb-4">
+                <div className="table-responsive">
+                  <table className="table table-centered text-nowrap table-borderless mb-0 table-with-checkbox table-order-detail">
+                    <thead>
+                      <tr>
+                        <th>
+                          <span>Product</span>
+                        </th>
+                        <th>
+                          <span>Price</span>
+                        </th>
+                        <th>
+                          <span>Quantity</span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr className="cursor-pointer">
+                        <td>{order?.item?.name || 'N/A'}</td>
+                        <td>${order?.item?.price || 'N/A'}</td>
+                        <td>
+                          {order?.item?.quantity} {order?.item?.unit}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              {/* sub order */}
+              {!order?.isBST && (
+                <div className="mt-4 ms-3">
+                  {PoType === 'Transx' &&
+                    order?.transXOrderType === 'Transx_Main' && (
+                      <div className="table-responsive mt-4">
+                        <h5>Sub Orders</h5>
+                        <table className="table table-striped table-hover table-bordered">
+                          <thead>
+                            <tr>
+                              {newsubOrderData?.tableColumn?.map(
+                                (column: any, index: number) => (
+                                  <th
+                                    className={`${index == 0 ? 'pe-13' : ''}`}
+                                    key={column?.index}
+                                  >
+                                    {column?.name}
+                                  </th>
+                                )
+                              )}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {order?.subOrders?.length > 0 ? (
+                              <>
+                                {order?.subOrders?.map(
+                                  (item: any, index: any) => {
+                                    return (
+                                      <>
+                                        <tr
+                                          key={index}
+                                          className="tables-font-size"
+                                        >
+                                          <td
+                                            className="cursor-pointer"
+                                            onClick={() =>
+                                              (window.location.href = `/app/orders/${item?.id}?PoType=Seller`)
+                                            }
+                                          >
+                                            {item?.id || 'N/A'}
+                                          </td>
+                                          <td>{item?.poType || 'N/A'}</td>
+                                          <td>{item?.hubName || 'N/A'}</td>
+                                          <td>${item?.total || 'N/A'}</td>
+                                          <td>
+                                            {moment(item?.createdAt).format(
+                                              'MM/DD/YYYY, HH:mm'
+                                            ) || 'N/A'}
+                                          </td>
+                                          <td>{item?.orderStatus || 'N/A'}</td>{' '}
+                                          {/* Status */}
+                                          <td>
+                                            <div
+                                              onClick={() =>
+                                                (window.location.href = `/app/orders/${item?.id}?PoType=${item?.poType}`)
+                                              }
+                                            >
+                                              <img
+                                                src={viewIcon?.src}
+                                                className="cursor-pointer"
+                                                alt="view_order"
+                                                height={24}
+                                                width={24}
+                                              />
+                                            </div>
+                                          </td>
+                                        </tr>
+                                      </>
+                                    );
+                                  }
+                                )}
+                              </>
+                            ) : (
+                              <tr>
+                                <td colSpan={11}>No order found</td>
+                              </tr>
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                </div>
+              )}
+
+              {/* Ppd sub order */}
+              {!order?.isBST && (
+                <div className="mt-4 ms-3">
+                  {PoType === 'Ppd' &&
+                    order?.additionalRequiredProduct?.length > 0 &&
+                    order?.subDeliveryOrders === null && (
+                      <div className="table-responsive mt-4">
+                        <h5>Sub Orders</h5>
+                        <table className="table table-striped table-hover table-bordered">
+                          <thead>
+                            <tr>
+                              <th>Id</th>
+                              <th>Product Name</th>
+                              <th>Quantity</th>
+                              <th>orderStatus</th>
+                              <th>Action</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {order?.additionalRequiredProduct?.length > 0 ? (
+                              <>
+                                {order?.additionalRequiredProduct?.map(
+                                  (item: any, index: any) => {
+                                    return (
+                                      <>
+                                        <tr
+                                          key={index}
+                                          className="tables-font-size"
+                                        >
+                                          <td
+                                            className="cursor-pointer"
+                                            onClick={() =>
+                                              (window.location.href = `/app/orders/${item?.sellerPoId}?PoType=Seller`)
+                                            }
+                                          >
+                                            {item?.sellerPoId || 'N/A'}
+                                          </td>
+                                          <td>{item?.name || 'N/A'}</td>
+                                          <td>
+                                            {item?.quantity} {item?.unit}
+                                          </td>
+                                          <td>{item?.orderStatus || 'N/A'}</td>
+
+                                          {/* Status */}
+                                          <td>
+                                            <div
+                                              onClick={() =>
+                                                (window.location.href = `/app/orders/${item?.sellerPoId}?PoType=Seller`)
+                                              }
+                                            >
+                                              <img
+                                                src={viewIcon?.src}
+                                                className="cursor-pointer"
+                                                alt="view_order"
+                                                height={24}
+                                                width={24}
+                                              />
+                                            </div>
+                                          </td>
+                                        </tr>
+                                      </>
+                                    );
+                                  }
+                                )}
+                              </>
+                            ) : (
+                              <tr>
+                                <td colSpan={11}>No order found</td>
+                              </tr>
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                </div>
+              )}
+
+              {/* Sub Delivery Order */}
+              {order?.subDeliveryOrders?.length > 0 && (
+                <div className="table-responsive mt-4">
+                  <h5>Sub Delivery Orders</h5>
+                  <table className="table table-striped table-hover table-bordered">
+                    <thead>
+                      <tr>
+                        <th scope="col">Id</th>
+                        <th scope="col">Order Status</th>
+                        <th scope="col">Delivery Address</th>
+                        <th scope="col">Action Needed</th>
+                        <th scope="col">Track Order</th>
+                        <th scope="col">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {order?.subDeliveryOrders?.length > 0 ? (
+                        <>
+                          {order?.subDeliveryOrders?.map(
+                            (item: any, index: any) => {
                               return (
                                 <>
                                   <tr key={index} className="tables-font-size">
+                                    {/* id */}
                                     <td
                                       className="cursor-pointer"
                                       onClick={() =>
-                                        (window.location.href = `/app/orders/${item?.id}?PoType=Seller`)
+                                        (window.location.href = `/app/orders/${item?.id}?PoType=Transx`)
                                       }
                                     >
                                       {item?.id || 'N/A'}
                                     </td>
-                                    <td>{item?.poType || 'N/A'}</td>
-                                    <td>{item?.hubName || 'N/A'}</td>
-                                    <td>${item?.total || 'N/A'}</td>
-                                    <td>
-                                      {moment(item?.createdAt).format(
-                                        'MM/DD/YYYY, HH:mm'
-                                      ) || 'N/A'}
-                                    </td>
+                                    {/* order status */}
                                     <td>{item?.orderStatus || 'N/A'}</td>{' '}
-                                    {/* Status */}
+                                    {/* address */}
+                                    <td>
+                                      {formattedAddress(
+                                        item?.deliveryAddress?.[0]
+                                      )}
+                                    </td>
+                                    {/* action needed */}
+                                    <td>
+                                      {item?.orderStatus === 'IN_TRANSIT' ? (
+                                        <div className="d-flex align-items-center gap-5 mt-2">
+                                          <button
+                                            className="btn-filled  ms-1"
+                                            onClick={() => setOpenQRModal(true)}
+                                          >
+                                            Scan QR to confirm delivery
+                                          </button>
+                                        </div>
+                                      ) : item?.orderStatus === 'DELIVERED' ||
+                                        item?.orderStatus === 'PROCESSING' ? (
+                                        'N/A'
+                                      ) : order?.isBST &&
+                                        order?.isBuyerToBuyerDelivery &&
+                                        item?.orderStatus ===
+                                          'READY_FOR_PICKUP_BUYER' ? (
+                                        <div className="d-flex align-items-center gap-5 mt-2">
+                                          <button
+                                            className="btn-filled  ms-1"
+                                            onClick={() =>
+                                              handleGenerateQR(item?.id)
+                                            }
+                                          >
+                                            Generate QR
+                                          </button>
+                                        </div>
+                                      ) : (
+                                        'N/A'
+                                      )}
+                                    </td>
+                                    {/* tracker order */}
+                                    <td>
+                                      {item?.orderStatus === 'IN_TRANSIT' ||
+                                      item?.orderStatus === 'PROCESSING' ||
+                                      item?.orderStatus ===
+                                        'READY_FOR_PICKUP_PPD' ||
+                                      item?.orderStatus === 'DELIVERED' ||
+                                      item?.orderStatus === 'IN_TRANSIT_PPD' ? (
+                                        <button
+                                          className="btn-filled width-160px ms-1 p-2"
+                                          onClick={() => {
+                                            window.location.href = `/app/orders/track-order/${item?.id}`;
+                                          }}
+                                        >
+                                          Track Order
+                                        </button>
+                                      ) : (
+                                        'Action Needed'
+                                      )}
+                                    </td>
+                                    {/* action */}
                                     <td>
                                       <div
                                         onClick={() =>
-                                          (window.location.href = `/app/orders/${item?.id}?PoType=${item?.poType}`)
+                                          (window.location.href = `/app/orders/${item?.id}?PoType=Transx`)
                                         }
                                       >
                                         <img
@@ -549,266 +764,67 @@ export default function Id({ params }: Props) {
                                   </tr>
                                 </>
                               );
-                            })}
-                          </>
-                        ) : (
-                          <tr>
-                            <td colSpan={11}>No order found</td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-            </div>
-          )}
-
-          {/* Ppd sub order */}
-          {!order?.isBST && (
-            <div className="mt-4 ms-3">
-              {PoType === 'Ppd' &&
-                order?.additionalRequiredProduct?.length > 0 &&
-                order?.subDeliveryOrders === null && (
-                  <div className="table-responsive mt-4">
-                    <h5>Sub Orders</h5>
-                    <table className="table table-striped table-hover table-bordered">
-                      <thead>
+                            }
+                          )}
+                        </>
+                      ) : (
                         <tr>
-                          <th>Id</th>
-                          <th>Product Name</th>
-                          <th>Quantity</th>
-                          <th>orderStatus</th>
-                          <th>Action</th>
+                          <td colSpan={11}>No order found</td>
                         </tr>
-                      </thead>
-                      <tbody>
-                        {order?.additionalRequiredProduct?.length > 0 ? (
-                          <>
-                            {order?.additionalRequiredProduct?.map(
-                              (item: any, index: any) => {
-                                return (
-                                  <>
-                                    <tr
-                                      key={index}
-                                      className="tables-font-size"
-                                    >
-                                      <td
-                                        className="cursor-pointer"
-                                        onClick={() =>
-                                          (window.location.href = `/app/orders/${item?.sellerPoId}?PoType=Seller`)
-                                        }
-                                      >
-                                        {item?.sellerPoId || 'N/A'}
-                                      </td>
-                                      <td>{item?.name || 'N/A'}</td>
-                                      <td>
-                                        {item?.quantity} {item?.unit}
-                                      </td>
-                                      <td>{item?.orderStatus || 'N/A'}</td>
-
-                                      {/* Status */}
-                                      <td>
-                                        <div
-                                          onClick={() =>
-                                            (window.location.href = `/app/orders/${item?.sellerPoId}?PoType=Seller`)
-                                          }
-                                        >
-                                          <img
-                                            src={viewIcon?.src}
-                                            className="cursor-pointer"
-                                            alt="view_order"
-                                            height={24}
-                                            width={24}
-                                          />
-                                        </div>
-                                      </td>
-                                    </tr>
-                                  </>
-                                );
-                              }
-                            )}
-                          </>
-                        ) : (
-                          <tr>
-                            <td colSpan={11}>No order found</td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-            </div>
-          )}
-
-          {/* Sub Delivery Order */}
-          {order?.subDeliveryOrders?.length > 0 && (
-            <div className="table-responsive mt-4">
-              <h5>Sub Delivery Orders</h5>
-              <table className="table table-striped table-hover table-bordered">
-                <thead>
-                  <tr>
-                    <th scope="col">Id</th>
-                    <th scope="col">Order Status</th>
-                    <th scope="col">Delivery Address</th>
-                    <th scope="col">Action Needed</th>
-                    <th scope="col">Track Order</th>
-                    <th scope="col">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {order?.subDeliveryOrders?.length > 0 ? (
-                    <>
-                      {order?.subDeliveryOrders?.map(
-                        (item: any, index: any) => {
-                          return (
-                            <>
-                              <tr key={index} className="tables-font-size">
-                                {/* id */}
-                                <td
-                                  className="cursor-pointer"
-                                  onClick={() =>
-                                    (window.location.href = `/app/orders/${item?.id}?PoType=Transx`)
-                                  }
-                                >
-                                  {item?.id || 'N/A'}
-                                </td>
-                                {/* order status */}
-                                <td>{item?.orderStatus || 'N/A'}</td>{' '}
-                                {/* address */}
-                                <td>
-                                  {formattedAddress(item?.deliveryAddress?.[0])}
-                                </td>
-                                {/* action needed */}
-                                <td>
-                                  {item?.orderStatus === 'IN_TRANSIT' ? (
-                                    <div className="d-flex align-items-center gap-5 mt-2">
-                                      <button
-                                        className="btn-filled  ms-1"
-                                        onClick={() => setOpenQRModal(true)}
-                                      >
-                                        Scan QR to confirm delivery
-                                      </button>
-                                    </div>
-                                  ) : item?.orderStatus === 'DELIVERED' ||
-                                    item?.orderStatus === 'PROCESSING' ? (
-                                    'N/A'
-                                  ) : order?.isBST &&
-                                    order?.isBuyerToBuyerDelivery &&
-                                    item?.orderStatus ===
-                                      'READY_FOR_PICKUP_BUYER' ? (
-                                    <div className="d-flex align-items-center gap-5 mt-2">
-                                      <button
-                                        className="btn-filled  ms-1"
-                                        onClick={() =>
-                                          handleGenerateQR(item?.id)
-                                        }
-                                      >
-                                        Generate QR
-                                      </button>
-                                    </div>
-                                  ) : (
-                                    'N/A'
-                                  )}
-                                </td>
-                                {/* tracker order */}
-                                <td>
-                                  {item?.orderStatus === 'IN_TRANSIT' ||
-                                  item?.orderStatus === 'PROCESSING' ||
-                                  item?.orderStatus ===
-                                    'READY_FOR_PICKUP_PPD' ||
-                                  item?.orderStatus === 'DELIVERED' ||
-                                  item?.orderStatus === 'IN_TRANSIT_PPD' ? (
-                                    <button
-                                      className="btn-filled width-160px ms-1 p-2"
-                                      onClick={() => {
-                                        window.location.href = `/app/orders/track-order/${item?.id}`;
-                                      }}
-                                    >
-                                      Track Order
-                                    </button>
-                                  ) : (
-                                    'Action Needed'
-                                  )}
-                                </td>
-                                {/* action */}
-                                <td>
-                                  <div
-                                    onClick={() =>
-                                      (window.location.href = `/app/orders/${item?.id}?PoType=Transx`)
-                                    }
-                                  >
-                                    <img
-                                      src={viewIcon?.src}
-                                      className="cursor-pointer"
-                                      alt="view_order"
-                                      height={24}
-                                      width={24}
-                                    />
-                                  </div>
-                                </td>
-                              </tr>
-                            </>
-                          );
-                        }
                       )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              {order?.shipmentDetails !== null && (
+                <>
+                  {order?.shipmentDetails?.labelDownload?.pdf ? (
+                    <>
+                      <div className="  mb-3">
+                        <div className="row">
+                          <div className="d-flex align-items-center ">
+                            <h5 className="mb-0">
+                              Logistics Label:{' '}
+                              <span>
+                                <Link
+                                  href={
+                                    order?.shipmentDetails?.labelDownload?.pdf
+                                      ? order?.shipmentDetails?.labelDownload
+                                          ?.pdf
+                                      : ''
+                                  }
+                                  className="fs-6 order-history-link"
+                                  target="_black"
+                                >
+                                  Click here to view
+                                </Link>
+                              </span>
+                            </h5>
+                          </div>
+                        </div>
+                      </div>
                     </>
                   ) : (
-                    <tr>
-                      <td colSpan={11}>No order found</td>
-                    </tr>
+                    <>
+                      <div className="  mb-3">
+                        <div className="row">
+                          <div className="d-flex align-items-center ">
+                            <h5 className="mb-0">
+                              Logistics Label:{' '}
+                              <span onClick={handleGenerateLabel}>
+                                <a className="fs-6 order-history-link ml-5 cursor-pointer">
+                                  Generate Label
+                                </a>
+                              </span>
+                            </h5>
+                          </div>
+                        </div>
+                      </div>
+                    </>
                   )}
-                </tbody>
-              </table>
-            </div>
-          )}
-          {order?.shipmentDetails !== null && (
-            <>
-              {order?.shipmentDetails?.labelDownload?.pdf ? (
-                <>
-                  <div className="  mb-3">
-                    <div className="row">
-                      <div className="d-flex align-items-center ">
-                        <h5 className="mb-0">
-                          Logistics Label:{' '}
-                          <span>
-                            <Link
-                              href={
-                                order?.shipmentDetails?.labelDownload?.pdf
-                                  ? order?.shipmentDetails?.labelDownload?.pdf
-                                  : ''
-                              }
-                              className="fs-6 order-history-link"
-                              target="_black"
-                            >
-                              Click here to view
-                            </Link>
-                          </span>
-                        </h5>
-                      </div>
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="  mb-3">
-                    <div className="row">
-                      <div className="d-flex align-items-center ">
-                        <h5 className="mb-0">
-                          Logistics Label:{' '}
-                          <span onClick={handleGenerateLabel}>
-                            <a className="fs-6 order-history-link ml-5 cursor-pointer">
-                              Generate Label
-                            </a>
-                          </span>
-                        </h5>
-                      </div>
-                    </div>
-                  </div>
                 </>
               )}
-            </>
-          )}
-          {/* {order?.shipmentDetails?.trackingNumber && (
+              {/* {order?.shipmentDetails?.trackingNumber && (
             <div className="  mb-3">
               <div className="row">
                 <div className="d-flex align-items-center">
@@ -828,49 +844,277 @@ export default function Id({ params }: Props) {
               </div>
             </div>
           )} */}
-          {PoType === 'Transx' && (
-            <div className="d-flex align-items-center gap-10 mt-2">
-              <p className="purchase-title">Transx Purchase Order</p>
-              <p>
-                {' '}
-                <Link
-                  href={`/app/rfq/view-details/accepted/transx/${order?.id}`}
-                  className="view-link"
-                >
-                  Click here to View
-                </Link>
-              </p>
+              {PoType === 'Transx' && (
+                <div className="d-flex align-items-center gap-10 mt-2">
+                  <p className="purchase-title">Transx Purchase Order</p>
+                  <p>
+                    {' '}
+                    <Link
+                      href={`/app/rfq/view-details/accepted/transx/${order?.id}`}
+                      className="view-link"
+                    >
+                      Click here to View
+                    </Link>
+                  </p>
+                </div>
+              )}
+              {order?.sellerPo && (
+                <div className="d-flex align-items-center gap-9">
+                  <p className="purchase-title">Seller Purchase Order</p>
+                  <p>
+                    {' '}
+                    <Link
+                      href={`/app/rfq/view-details/accepted/seller/${order?.sellerPo?.poId}`}
+                      className="view-link"
+                    >
+                      Click here to View
+                    </Link>
+                  </p>
+                </div>
+              )}
+              {order?.ppdPo && (
+                <div className="d-flex align-items-center gap-10">
+                  <p className="purchase-title">PPD Purchase Order</p>
+                  <p>
+                    {' '}
+                    <Link
+                      href={`/app/rfq/view-details/accepted/ppd/received/${order?.ppdPo?.poId}`}
+                      className="view-link"
+                    >
+                      Click here to View
+                    </Link>
+                  </p>
+                </div>
+              )}
             </div>
-          )}
-          {order?.sellerPo && (
-            <div className="d-flex align-items-center gap-9">
-              <p className="purchase-title">Seller Purchase Order</p>
-              <p>
-                {' '}
-                <Link
-                  href={`/app/rfq/view-details/accepted/seller/${order?.sellerPo?.poId}`}
-                  className="view-link"
+          </>
+        )}
+
+        {PoType === 'Secondary' && (
+          <>
+            <div className="h-100 pb-10">
+              <div className="d-flex justify-content-between detail-top-box2 px-3">
+                <div
+                  className="d-flex align-items-center cursor-pointer back-arrow-container mt-3"
+                  onClick={() => router.back()}
                 >
-                  Click here to View
-                </Link>
-              </p>
+                  <i
+                    className="fa fa-angle-left back-arrow arrow-icon"
+                    aria-hidden="true"
+                  ></i>
+                  <h5 className="back-button m-0">Order Details</h5>
+                </div>
+                <div className="d-flex mt-3 gap-3">
+                  <div className="d-flex">
+                    <div>
+                      {' '}
+                      <button
+                        className="btn-filled width-140px ms-1"
+                        onClick={() => {
+                          // window.location.href = `/app/orders/track-order/${orderId}`;
+                          // GTI
+                          // routerr.push(`/app/orders/track-order/${orderId}`);
+                        }}
+                      >
+                        Arrange Logistics
+                      </button>
+                    </div>
+                    <div>
+                      <button
+                        onClick={() =>
+                          toast.success('Will be redirected to Zendesk')
+                        }
+                        className="btn-filter w-100"
+                      >
+                        Re List
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="p-2">
+                <div className="d-flex align-items-center mb-2 mb-md-0 mt-2">
+                  <div className="id-title">PO ID: {order?.id}</div>
+
+                  <span className={`badge ms-2 ${getOrderStatus()?.class}`}>
+                    {/* {getOrderStatus()?.name} */}
+                    Received
+                  </span>
+                </div>
+
+                <div className="container max-width-none">
+                  <div className="row">
+                    <div className="col-lg-4">
+                      <div className="w-100">
+                        <h2 className="table-title1 mt-n-15 mt-5 p-0">
+                          Seller Details
+                        </h2>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Seller Name</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {order?.seller?.businessName || 'Aman Gupta'}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Email ID</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {order?.seller?.email || 'amang5226@gmail.com'}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Phone Number</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {order?.seller?.phone || '799987997'}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-lg-4">
+                      <div className="w-100">
+                        <h2 className="table-title1 mt-n-15 mt-5 p-0">
+                          Order Details
+                        </h2>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">PO ID</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">{order?.id}</p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Listing Type</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">{'On Auction'}</p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Order Date</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7 text-left">
+                                {moment(order?.sellerPo?.date).format('lll') ||
+                                  'N/A'}{' '}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Start Price</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7">
+                                {formatDecimalPrice(order?.total) || 'N/A'}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-lg-4">
+                      <div className="w-100">
+                        <h2 className="table-title1 mt-n-15 mt-5 p-0">
+                          NFT Card Details
+                        </h2>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8">Current Owner</p>
+                            </div>
+                            <div className="col-8">
+                              <p className="tit-7 mt-1">
+                                {order?.nftDetails?.nftHolder||'Buyer'}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100 ">
+                            <div className="col-4">
+                              <p className="tit-8">NFT card</p>
+                            </div>
+                            <div className="col-8">
+                              <p
+                                className="link_button view-link mt-1 cursor-pointer"
+                                onClick={handleViewCardClick}
+                              >
+                                View Card
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-4 ms-3">
+                <div className="table-responsive mt-4">
+                  <h5>Secondary Po Detail</h5>
+                  <table className="table table-striped table-hover table-bordered">
+                    <thead>
+                      <tr>
+                        <th>Product</th>
+
+                        <th>Quantity</th>
+                        <th>Listing Methiod</th>
+                        <th>Start Price</th>
+                        <th>Created On</th>
+                        <th>End Date</th>
+                        <th>Highest Bid</th>
+                        <th>Buyer</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <>
+                        <tr className="tables-font-size">
+                          <td className="cursor-pointer">{'Fresh Onino'}</td>
+                          <td>100 kg</td>
+                          <td>Auction</td>
+                          <td>100 $</td>
+                          <td>12-12-2024</td>
+                          <td>12-12-2024</td>
+                          <td>900 $</td>
+                          <td>Aman Jain</td>
+                        </tr>
+                      </>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
-          )}
-          {order?.ppdPo && (
-            <div className="d-flex align-items-center gap-10">
-              <p className="purchase-title">PPD Purchase Order</p>
-              <p>
-                {' '}
-                <Link
-                  href={`/app/rfq/view-details/accepted/ppd/received/${order?.ppdPo?.poId}`}
-                  className="view-link"
-                >
-                  Click here to View
-                </Link>
-              </p>
-            </div>
-          )}
-        </div>
+          </>
+        )}
 
         {openModal && (
           <AddReview
