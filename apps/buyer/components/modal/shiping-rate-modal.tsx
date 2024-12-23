@@ -1,7 +1,7 @@
 import CloseIcon from '../../assets/Close.png';
 
 interface Props {
-  handleClose?: () => void;
+  handleClose: () => void;
 }
 
 const ShippingRatesModal = ({ handleClose }: Props) => {
@@ -16,7 +16,7 @@ const ShippingRatesModal = ({ handleClose }: Props) => {
       >
         <div className="modal-dialog modal-dialog-centered" role="document">
           <div className="modal-content position-relative p-4">
-            {handleClose && (
+            
               <div
                 className="position-absolute"
                 style={{ right: '10px', top: '10px' }}
@@ -28,25 +28,24 @@ const ShippingRatesModal = ({ handleClose }: Props) => {
                   onClick={handleClose}
                 />
               </div>
-            )}
 
             <h2 className="text-center mb-4">View Shipment Rates</h2>
 
-            <div className="mx-auto">
-              <div className="d-flex justify-content-between">
+            <div className="m-auto">
+              <div className="d-flex justify-content-between gap-10">
                 <p className="fw-bold mb-1">Insurance Cost</p>
                 <p>20 $</p>
               </div>
 
-              <div className="d-flex justify-content-between">
+              <div className="d-flex justify-content-between gap-10">
                 <p className="fw-bold mb-1">Shipping Cost</p>
                 <p>10 $</p>
               </div>
-              <div className="d-flex justify-content-between">
+              <div className="d-flex justify-content-between gap-10">
                 <p className="fw-bold mb-1">Other Cost</p>
                 <p>15 $</p>
               </div>
-              <div className="d-flex justify-content-between">
+              <div className="d-flex justify-content-between gap-10">
                 <p className="fw-bold mb-1">Total Cost</p>
                 <p>45 $</p>
               </div>
