@@ -5,6 +5,10 @@ import { useRouter } from 'next/navigation';
 // custom
 import TableHeader from 'apps/buyer/components/table-header/TableHeader';
 import ShippingRatesModal from 'apps/buyer/components/modal/shiping-rate-modal';
+import fedExLogo from '../../../../../assets/fedex_logo.svg';
+import DHLlogo from '../../../../../assets/DHL_logo.svg'
+import UPSLogo from '../../../../../assets/UPS_logo.svg'
+
 // css
 import './shipment.css';
 
@@ -28,21 +32,21 @@ const ChooseShipment = () => {
         days: '3 - 4 Days',
         company: 'FedEx',
         price: '$450',
-        logo: '/data/shipment2.svg',
+        logo: fedExLogo?.src,
       },
       {
         id: 2,
         days: '4 - 5 Days',
         company: 'DHL',
         price: '$370',
-        logo: '/data/shipment1.svg',
+        logo: DHLlogo?.src,
       },
       {
         id: 3,
         days: '1 - 2 Days',
         company: 'UPS',
         price: '$395',
-        logo: '/data/shipment3.svg',
+        logo: UPSLogo?.src,
       },
     ],
   };

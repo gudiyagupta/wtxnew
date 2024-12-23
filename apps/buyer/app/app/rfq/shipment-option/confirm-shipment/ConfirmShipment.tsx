@@ -1,6 +1,11 @@
 'use client';
-import RejectInvitedRfq from 'apps/buyer/components/modal/success-modal';
 import { useState } from 'react';
+
+import RejectInvitedRfq from 'apps/buyer/components/modal/success-modal';
+import fedExLogo from '../../../../../assets/fedex_logo.svg';
+import DHLlogo from '../../../../../assets/DHL_logo.svg'
+import UPSLogo from '../../../../../assets/UPS_logo.svg'
+
 import './confirmshipment.css';
 
 const ConfirmShipment = () => {
@@ -19,7 +24,7 @@ const ConfirmShipment = () => {
       duration: '3-4 Days',
       provider: 'FedEx',
       price: 450,
-      logo: '/data/shipment2.svg',
+      logo: fedExLogo?.src,
     },
     {
       id: 2,
@@ -33,7 +38,7 @@ const ConfirmShipment = () => {
       duration: '1-2 Days',
       provider: 'UPS',
       price: 395,
-      logo: '/data/shipment3.svg',
+      logo: UPSLogo?.src,
     },
     {
       id: 3,
@@ -47,7 +52,7 @@ const ConfirmShipment = () => {
       duration: '1-2 Days',
       provider: 'DHL',
       price: 395,
-      logo: '/data/shipment1.svg',
+      logo: DHLlogo?.src,
     },
   ];
 
