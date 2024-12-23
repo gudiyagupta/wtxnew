@@ -24,6 +24,7 @@ const Filters = (props: any) => {
     SetOrderFilter,
     SelectOrderFilter,
     setSelectOrderFilter,
+    type
   } = props;
   console.log("customOrderShow",customOrderShow)
 
@@ -398,6 +399,9 @@ const Filters = (props: any) => {
                         </div>
                       </div>
                     </div> */}
+                    {
+                      type!=="Secondary" &&
+                    
                     <div className="col-md-6 col-lg-6">
                       <div className="mb-2">
                         <h2 className="sort-title">Status</h2>
@@ -637,6 +641,7 @@ const Filters = (props: any) => {
                         </div>
                       </div>
                     </div>
+}
                   </>
                 </div>
               </div>
