@@ -8,10 +8,11 @@ import ShippingRatesModal from 'apps/buyer/components/modal/shiping-rate-modal';
 import useShipment from '../useShipment';
 // css
 import './shipment.css';
+import ComplianceModal from 'apps/buyer/components/modal/ComplianceModal';
 
 const ChooseShipment = () => {
   const router = useRouter();
-  const {fedExLogo, DHLlogo, UPSLogo}= useShipment()
+  const { fedExLogo, DHLlogo, UPSLogo } = useShipment();
 
   const [loading, setLoading] = useState<boolean>(false);
   const [selectedPoOptions, setSelectedPoOptions] = useState<any>({});
@@ -61,7 +62,7 @@ const ChooseShipment = () => {
     setSelectedPoOptions((prevState: any) => {
       const isCurrentlySelected =
         prevState[subPoIndex]?.company === option.company;
-  
+
       return {
         ...prevState,
         [subPoIndex]: {
@@ -74,7 +75,10 @@ const ChooseShipment = () => {
       };
     });
   };
-  
+
+  const handlecloseModal = () => {
+    setShowRegularitiesModal(false);
+  };
 
   useEffect(() => {
     if (Object.keys(selectedPoOptions).length === 0) {
@@ -98,23 +102,23 @@ const ChooseShipment = () => {
   return (
     <>
       <div className="container">
-      <div className="d-flex justify-content-between detail-top-box2 ms-2">
-            <div
-              className="d-flex align-items-center cursor-pointer back-arrow-container mt-2"
-              onClick={() => router.back()}
-            >
-              <i
-                className="fa fa-angle-left back-arrow"
-                style={{
-                  fontSize: '25px',
-                  marginRight: '10px',
-                  color: '010101',
-                }}
-                aria-hidden="true"
-              ></i>
-              <h5 className="back-button m-0 ">Choose Shipment Option</h5>
-            </div>
+        <div className="d-flex justify-content-between detail-top-box2 ms-2">
+          <div
+            className="d-flex align-items-center cursor-pointer back-arrow-container mt-2"
+            onClick={() => router.back()}
+          >
+            <i
+              className="fa fa-angle-left back-arrow"
+              style={{
+                fontSize: '25px',
+                marginRight: '10px',
+                color: '010101',
+              }}
+              aria-hidden="true"
+            ></i>
+            <h5 className="back-button m-0 ">Choose Shipment Option</h5>
           </div>
+        </div>
         <div className="">
           <div className="d-flex justify-content-end mt-7">
             <button
@@ -208,7 +212,8 @@ const ChooseShipment = () => {
             disabled={!allSelected || loading}
             onClick={() => {
               // console.log('selectedPoOptions ', selectedPoOptions);
-              window.location.href = '/app/rfq/shipment-option/confirm-shipment';
+              window.location.href =
+                '/app/rfq/shipment-option/confirm-shipment';
             }}
           >
             {!loading ? (
@@ -231,6 +236,10 @@ const ChooseShipment = () => {
       {showRatesModal && (
         <ShippingRatesModal handleClose={() => setShowRatesModal(false)} />
       )}
+      <ComplianceModal
+        isOpen={showRegularitiesModal}
+        onClose={handlecloseModal}
+      />
     </>
   );
 };

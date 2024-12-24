@@ -13,6 +13,7 @@ import {
   CREATE_SECONDARY_ORDER,
   SECONDARY_PO_LIST,
 } from 'apps/buyer/graphql/queries/listing';
+import * as Yup from 'yup';
 import { da } from 'suneditor/src/lang';
 
 const ListOrder = () => {
@@ -32,6 +33,12 @@ const ListOrder = () => {
   const [Poid, setPoid] = useState('');
   const [Unit, SetUnit] = useState('');
   const [createSecondaryOrder] = useMutation(CREATE_SECONDARY_ORDER);
+
+  const validationSchema = Yup.object({
+    shelfLife: Yup.number()
+      .typeError('Must be a numeric value')
+      .positive('Must be grater than 0'),
+  });
 
   useEffect(() => {
     const userid = window.localStorage.getItem('userId') || '';
@@ -72,6 +79,8 @@ const ListOrder = () => {
       auctionDetails: null,
       fixedPriceDetails: null,
     },
+    validationSchema: validationSchema,
+
     onSubmit: async (values) => {
       console.log('val', values);
       const input = {
@@ -82,14 +91,6 @@ const ListOrder = () => {
         ...(values.fixedPriceDetails
           ? { fixedPriceDetails: values.fixedPriceDetails }
           : {}),
-        // ...(values.auctionDetails &&
-        // Object.keys(values.auctionDetails).length > 0
-        //   ? { auctionDetails: values.auctionDetails }
-        //   : {}),
-        // ...(values.fixedPriceDetails &&
-        // Object.keys(values.fixedPriceDetails).length > 0
-        //   ? { fixedPriceDetails: values.fixedPriceDetails }
-        //   : {}),
       };
       try {
         const response = await createSecondaryOrder({
@@ -98,9 +99,11 @@ const ListOrder = () => {
 
         if (response.data?.createSecondaryOrder?.success) {
           setIsModalOpen(false);
-          setShowModal(false)
+          setShowModal(false);
           setOpen(true);
-          window.location.href="/secondary-market"
+          setTimeout(() => {
+            window.location.href = '/secondary-market';
+          }, 1000);
         } else {
           toast.error(response.data?.createSecondaryOrder?.message);
         }
@@ -128,19 +131,19 @@ const ListOrder = () => {
   };
 
   return (
-    <div className="container-1">         
+    <div className="container-1">
       <div className="form-wrapper">
-      <div className="col-lg-8 col-md-6 col-12 p-0 d-flex align-items-center mb-3">
-                <img
-                  src="/data/backButton.png"
-                  alt="back"
-                  height="15px"
-                  width="15px"
-                  className=" cursor-pointer"
-                  onClick={() => router.back()}
-                />
-                <h5 className="m-0 p-0 ms-2">Back</h5>
-              </div>
+        <div className="col-lg-8 col-md-6 col-12 p-0 d-flex align-items-center mb-3">
+          <img
+            src="/data/backButton.png"
+            alt="back"
+            height="15px"
+            width="15px"
+            className=" cursor-pointer"
+            onClick={() => router.back()}
+          />
+          <h5 className="m-0 p-0 ms-2">Back</h5>
+        </div>
         <form onSubmit={formik.handleSubmit}>
           <h1 className="form-title">List Your Order</h1>
 
@@ -281,7 +284,13 @@ const ListOrder = () => {
                     name="shelfLife"
                     value={formik?.values.shelfLife}
                     onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
                   />
+                  {formik.touched.shelfLife && formik.errors.shelfLife && (
+                    <div className="text-danger custom-margin">
+                      {formik.errors.shelfLife as string}
+                    </div>
+                  )}
                 </div>
                 <div className="form-group">
                   <label>Variety</label>
@@ -308,9 +317,9 @@ const ListOrder = () => {
           </div>
           {showModal && (
             <AuctionDetailModal
-            id={Poid}
-            unit={Unit}
-            quantity={Quantity}
+              id={Poid}
+              unit={Unit}
+              quantity={Quantity}
               formik={formik}
               handleClose={() => {
                 setShowModal(false);

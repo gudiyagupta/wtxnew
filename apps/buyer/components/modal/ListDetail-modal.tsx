@@ -5,11 +5,17 @@ interface Props {
   formik: any; // Formik object from the parent component
   handleClose?: () => void;
   onSubmit?: () => void; // Trigger formik submission
-  unit?:any,
-  quantity?:any
+  unit?: any;
+  quantity?: any;
 }
 
-const ListDetaiModal = ({ formik, handleClose, onSubmit, unit, quantity }: Props) => {
+const ListDetaiModal = ({
+  formik,
+  handleClose,
+  onSubmit,
+  unit,
+  quantity,
+}: Props) => {
   const [price, setPrice] = useState(formik.values.price || '');
 
   const handleSave = () => {
@@ -17,7 +23,6 @@ const ListDetaiModal = ({ formik, handleClose, onSubmit, unit, quantity }: Props
     formik.setFieldValue('fixedPriceDetails', { price: Number(price) });
 
     // Submit the form
-    // onSubmit();
   };
 
   return (
@@ -58,7 +63,9 @@ const ListDetaiModal = ({ formik, handleClose, onSubmit, unit, quantity }: Props
 
               <div className="d-flex justify-content-between">
                 <p className="fw-bold mb-1">Qty</p>
-                <p>{quantity} {unit}</p>
+                <p>
+                  {quantity} {unit}
+                </p>
               </div>
 
               {/* Price Input */}
