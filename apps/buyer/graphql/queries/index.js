@@ -2442,6 +2442,16 @@ export const GET_RFQ_TRANSX_DETAIL = gql`
     getTransxRFQDetails(input: $input) {
       data {
         productName
+          PackageDimesions {
+        boxCount
+        height
+        length
+        weight
+        width
+        measurementUnit
+        unit
+        dimensionUnit
+      }
         expiryDate
         estimateTime
         integrityTracker
