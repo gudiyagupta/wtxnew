@@ -20,7 +20,334 @@ export const GET_MSG_UNREAD_COUNT = gql`
     }
   }
 `;
-
+// Secondary market
+export const SECONDARY_PRODUCT_LIST=gql`
+query SecondaryProductList($filter: ProductFilterInput) {
+  secondaryProductList(filter: $filter){
+    success
+    message
+    data {
+      id
+      productName
+      description
+      price
+      orderType
+      auctionDetails {
+        startTime
+        endTime
+        startingBid
+      }
+      fixedPriceDetails {
+        price
+        availableUntil
+      }
+      poDetails {
+        id
+        createdAt
+        notes
+        currency
+        item {
+          id
+          name
+          HSNCode
+          image
+          extraImage {
+            url
+            name
+            type
+          }
+          price
+          unit
+          quantity
+          categoryName
+          subCategoryName
+        }
+        orderStatus
+        currentLocationStatus
+        packageDimensions {
+          boxCount
+          height
+          length
+          weight
+          width
+          measurementUnit
+          unit
+          dimensionUnit
+        }
+        integrityTracker
+        pickupDate
+        productData {
+          productName
+          attributes {
+            brand
+            cultivationType
+            expiryDate
+            manufacturerDate
+            packing
+            placeOfOrigin
+            productType
+            shelfLife
+            sku
+            storageTypeId
+            variety
+            hsnCode
+            value
+            customAttributes
+          }
+        }
+        categoryName
+        subcategoryName
+        additionalRequiredProduct {
+          productId
+          name
+          HSNCode
+          image
+          price
+          unit
+          quantity
+          sellerPoId
+          seller
+          orderStatus
+          isSellerOrderRequired
+        }
+        transxOrderId
+        transXOrderType
+        transxNotes
+        subOrders {
+          id
+          transxId
+          poType
+          transxOrderId
+          transXOrderType
+          hubName
+          modeOfTransport
+          createdAt
+          orderStatus
+          total
+        }
+        subDeliveryOrders {
+          id
+          orderStatus
+          deliveryAddress {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+            phone
+          }
+        }
+        bstPOId
+        isBST
+        isBuyerToBuyerDelivery
+        deliveryTotal
+        farmData {
+          farmNumber
+          farmName
+          location {
+            latitude
+            longitude
+            zipCode
+            state
+            country
+            city
+            addressLine2
+            addressLine1
+          }
+        }
+        buyer {
+          fullName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+        ppd {
+          businessName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+        seller {
+          businessName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+        transx {
+          businessName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+      }
+    }
+  }
+}
+`
+export const SECONDARY_PRODUCT_DETAIL=gql`
+query SecondaryProductDetails($secondaryProductDetailsId: ID!) {
+  secondaryProductDetails(id: $secondaryProductDetailsId) {
+    success
+    message
+    data {
+      id
+      productName
+      description
+      price
+      orderType
+      auctionDetails {
+        startTime
+        endTime
+        startingBid
+      }
+      fixedPriceDetails {
+        price
+        availableUntil
+      }
+      unit
+      sku
+      brand
+      productType
+      shelfLife
+      variety
+      poDetails {
+        id
+        createdAt
+        notes
+        currency
+        total
+        subTotal
+        item {
+          id
+          name
+          HSNCode
+          image
+          extraImage {
+            url
+            name
+            type
+          }
+          price
+          unit
+          quantity
+          categoryName
+          subCategoryName
+        }
+        buyer {
+          fullName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+        isReviewAdded
+        reviewAt
+        productData {
+          productName
+          attributes {
+            brand
+            cultivationType
+            expiryDate
+            manufacturerDate
+            packing
+            placeOfOrigin
+            productType
+            shelfLife
+            sku
+            storageTypeId
+            variety
+            hsnCode
+            value
+            customAttributes
+          }
+        }
+        categoryName
+        subcategoryName
+        isBST
+        isBuyerToBuyerDelivery
+        pickupDate
+      }
+    }
+  }
+}
+`
+export const SECONDARY_PO_LIST=gql`
+query ListOrdersForMarketPlace {
+  listOrdersForMarketPlace {
+    success
+    message
+    data {
+      id
+      productId
+      buyerId
+      status
+      totalPrice
+      createdAt
+    }
+  }
+}
+`
+export const CREATE_SECONDARY_ORDER=gql`
+mutation CreateSecondaryOrder($input: CreateProductInput!) {
+  createSecondaryOrder(input: $input) {
+    success
+    message
+  }
+}
+`
 export const SEARCH_PRODUCTS = gql`
   query SearchProducts($input: SearchProductsInput!) {
     searchProducts(input: $input) {
