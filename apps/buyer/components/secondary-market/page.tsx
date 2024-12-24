@@ -35,13 +35,13 @@ export default function SecondaryMarket(props: any) {
                   ?.slice(
                     0,
                     !props?.limit
-                      ? listSecondaryProduct?.secondaryProductList?.data
-                          ?.length
+                      ? listSecondaryProduct?.secondaryProductList?.data?.length
                       : props?.limit
                   )
                   ?.map((item: any, index: any) => {
-                    const endTime = new Date();
-                    endTime.setHours(endTime.getHours() + 2 + index);
+                    console.log('11', item);
+
+                    const endTime = item?.auctionDetails?.endTime;
                     return (
                       <SecondaryMarketCard
                         key={item.id}
