@@ -44,10 +44,12 @@ export default function ProductDetailsPage() {
             <img
               src="/data/backButton.png"
               alt="back"
-              className="back-button1 cursor-pointer"
+              height="15px"
+              width="15px"
+              className=" cursor-pointer"
               onClick={() => router.back()}
             />
-            <h2 className="m-0 p-0 ms-2">Back</h2>
+            <h5 className="m-0 p-0 ms-2">Back</h5>
           </div>
 
           {/* Content Row */}
@@ -111,7 +113,7 @@ export default function ProductDetailsPage() {
                     onClick={() => setIsModalOpen(true)}
                     className="btn btn-primary mt-3"
                   >
-                    Place your Bid
+                    Place Your Bid
                   </button>
                   <span className="badge-2 mx-auto border py-2 px-4 border-primary">
                     Ending in {hours}:{minutes}:{seconds}
@@ -320,8 +322,8 @@ export default function ProductDetailsPage() {
             <RejectInvitedRfq
               title={
                 SecondaryProductDetail?.orderType === 'AUCTION'
-                  ? 'Congratulation! your bid has been placed successfully!'
-                  : 'Congratulation! your payment has been initiated successfully!'
+                  ? 'Congratulations! your bid has been placed successfully!'
+                  : 'Congratulations! your payment has been initiated successfully!'
               }
               btnName="Close"
               successHandler={() => {
