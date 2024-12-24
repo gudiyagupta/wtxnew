@@ -128,8 +128,19 @@ const ListOrder = () => {
   };
 
   return (
-    <div className="container-1">
+    <div className="container-1">         
       <div className="form-wrapper">
+      <div className="col-lg-8 col-md-6 col-12 p-0 d-flex align-items-center mb-3">
+                <img
+                  src="/data/backButton.png"
+                  alt="back"
+                  height="15px"
+                  width="15px"
+                  className=" cursor-pointer"
+                  onClick={() => router.back()}
+                />
+                <h5 className="m-0 p-0 ms-2">Back</h5>
+              </div>
         <form onSubmit={formik.handleSubmit}>
           <h1 className="form-title">List Your Order</h1>
 
@@ -305,7 +316,7 @@ const ListOrder = () => {
                 setShowModal(false);
                 formik.setFieldValue('auctionDetails', null);
               }}
-              onSubmit={() => formik.handleSubmit()}
+              // onSubmit={() => formik.handleSubmit()}
             />
           )}
           {isModalOpen && (
@@ -317,7 +328,7 @@ const ListOrder = () => {
                 setIsModalOpen(false);
                 formik.setFieldValue('fixedPriceDetails', null);
               }}
-              onSubmit={() => formik.handleSubmit()}
+              // onSubmit={() => formik.handleSubmit()}
             />
           )}
           {open && (
