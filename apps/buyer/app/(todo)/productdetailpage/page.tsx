@@ -149,6 +149,7 @@ export default function ProductDetailsPage() {
       });
       if (data?.confirmOrder?.success) {
         setTranferLoader(false);
+        toast.dismiss(toastId);
         setOpen(true);
       } else {
         toast.error(data?.confirmOrder?.message);
@@ -181,6 +182,7 @@ export default function ProductDetailsPage() {
       });
       if (data?.placeBid?.success) {
         setTranferLoader(false);
+        toast.dismiss(toastId);
         setOpen(true);
       } else {
         toast.error(data?.placeBid?.message);
