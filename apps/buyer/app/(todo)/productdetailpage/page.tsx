@@ -1,13 +1,27 @@
 'use client';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { usePlaidLink } from 'react-plaid-link';
 import { NFTCard } from 'apps/buyer/components/nft-card/NftCard';
 import { useCountdownTimer } from 'apps/buyer/hooks/useCountdownTimer';
 import PlaceBidModal from 'apps/buyer/components/modal/PlaceBidModal';
 import RejectInvitedRfq from 'apps/buyer/components/modal/success-modal';
-import { SECONDARY_PRODUCT_DETAIL } from 'apps/buyer/graphql/queries';
-import { useQuery } from '@apollo/client';
+import {
+  FETCH_BANK_LIST,
+  GET_LINK_TOKEN,
+  SECONDARY_PRODUCT_DETAIL,
+} from 'apps/buyer/graphql/queries';
+import { useMutation, useQuery } from '@apollo/client';
+import { STORE_PLAID_CREDENTIALS } from 'apps/buyer/graphql/mutation';
 import Loader from 'apps/buyer/components/Loader';
+import { MAKE_TRANSFER } from 'apps/buyer/graphql/mutation';
+import BankListModal from '../../../components/modal/select-bank';
+import toast from 'react-hot-toast';
+import ConfirmationModal from 'apps/buyer/components/modal/confirmation-modal';
+import {
+  CONFIRM_SECONDARY_ORDER,
+  PLACE_BID,
+} from 'apps/buyer/graphql/mutation/secondary-market';
 
 const endTime = new Date();
 endTime.setHours(endTime.getHours() + 2);
@@ -16,10 +30,18 @@ export default function ProductDetailsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState('product-details');
-
+  const [bankListOpen, setBankListOpen] = useState(false);
+  const [fetchToken, setFetchToken] = useState('');
+  const [existingModal, setExistingModal] = useState(false);
+  const [acceptOpen, setAcceptOpen] = useState(false);
+  const [selectedBank, setSelectedBank] = useState<any>(null);
+  const [bankList, setBankList] = useState([]);
+  const [transferLoader, setTranferLoader] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [bidAmount, setBidAmount] = useState('');
   const [open, setOpen] = useState(false);
   const id: any = searchParams.get('id');
+  let toastId: any;
 
   const { data, loading } = useQuery(SECONDARY_PRODUCT_DETAIL, {
     variables: {
@@ -30,9 +52,154 @@ export default function ProductDetailsPage() {
   const { hours, minutes, seconds } = useCountdownTimer(endTime, 'AUCTION');
   const handleSuccess = (bidAmount: string) => {
     setIsModalOpen(false);
-    setOpen(true);
+    setAcceptOpen(true);
+  };
+  const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+  const [confirmOrder] = useMutation(CONFIRM_SECONDARY_ORDER);
+  const [placeBid] = useMutation(PLACE_BID);
+
+  const {
+    loading: bankLoader,
+    data: bankListData,
+    refetch: refetchBankList,
+  } = useQuery(FETCH_BANK_LIST, {
+    variables: {
+      userType: 'BUYER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  const {
+    loading: linkTokenLoader,
+    data: linkTokenData,
+    refetch,
+  } = useQuery(GET_LINK_TOKEN, {
+    variables: {
+      userType: 'BUYER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  useEffect(() => {
+    if (linkTokenData?.getLinkToken?.token)
+      setFetchToken(linkTokenData?.getLinkToken?.token);
+  }, [linkTokenData]);
+
+  useEffect(() => {
+    if (bankListData?.fetchPlaidDetail?.accounts?.length)
+      setBankList(bankListData?.fetchPlaidDetail?.accounts);
+  }, [bankListData]);
+
+  // Plaid logic starts here
+
+  const config = {
+    token: fetchToken,
+    onSuccess: async (public_token: any, metadata: any) => {
+      console.log('metadata', metadata);
+      setFetchToken('');
+      refetch();
+      try {
+        toastId = toast.loading('Linking bank account...');
+        const { data } = await storePlaidCreds({
+          variables: {
+            publicToken: metadata?.public_token,
+            userType: 'BUYER',
+          },
+        });
+        if (data?.storePlaidCredentials?.success) {
+          toast.success('Bank account added successfully!');
+          refetchBankList();
+          setBankListOpen(true);
+        } else {
+          toast.error(data?.storePlaidCredentials?.message);
+        }
+        toast.dismiss(toastId);
+      } catch (err: any) {
+        console.log(err.message);
+        toast.dismiss(toastId);
+      }
+    },
+    onExit: (error: any, metadata: any) => {
+      existingModal && setBankListOpen(true);
+    },
   };
 
+  const { open: openPlaid, ready } = usePlaidLink(config);
+
+  const handleConfirmOrder = async () => {
+    if (
+      selectedBank?.balances?.available <
+      SecondaryProductDetail?.fixedPriceDetails?.price
+    ) {
+      toast.error('Insufficient Funds!');
+      return;
+    }
+    toastId = toast.loading('Payment Initiated');
+    setTranferLoader(true);
+    try {
+      const { data } = await confirmOrder({
+        variables: {
+          input: {
+            accountId: selectedBank?.account_id,
+            orderId: id,
+          },
+        },
+      });
+      if (data?.confirmOrder?.success) {
+        setTranferLoader(false);
+        setOpen(true);
+      } else {
+        toast.error(data?.confirmOrder?.message);
+        toast.dismiss(toastId);
+        setTranferLoader(false);
+      }
+    } catch (err: any) {
+      console.log(err.message);
+      toast.dismiss(toastId);
+      setTranferLoader(false);
+    }
+  };
+  console.log("selectedBank",selectedBank)
+  const handlePlaceBid = async () => {
+    if (selectedBank?.balances?.available < parseInt(bidAmount)|| parseFloat(selectedBank?.balances?.available)<parseFloat(bidAmount)) {
+      toast.error('Insufficient Funds!');
+      return;
+    }
+    toastId = toast.loading('Payment Initiated');
+    setTranferLoader(true);
+    try {
+      const { data } = await placeBid({
+        variables: {
+          input: {
+            accountId: selectedBank?.account_id,
+            orderId: id,
+            bidPrice:  parseFloat(bidAmount),
+          },
+        },
+      });
+      if (data?.placeBid?.success) {
+        setTranferLoader(false);
+        setOpen(true);
+      } else {
+        toast.error(data?.placeBid?.message);
+        toast.dismiss(toastId);
+        setTranferLoader(false);
+      }
+    } catch (err: any) {
+      console.log(err.message);
+      toast.dismiss(toastId);
+      setTranferLoader(false);
+    }
+  };
+  const addBankHandler = () => {
+    if (ready && fetchToken.length) {
+      setAcceptOpen(false);
+      if (bankList?.length) setBankListOpen(true);
+      else openPlaid();
+    }
+  };
   return (
     <>
       {loading ? (
@@ -135,7 +302,10 @@ export default function ProductDetailsPage() {
                     {SecondaryProductDetail?.fixedPriceDetails?.price || 'N/A'}
                   </h5>
                   <button
-                    onClick={() => setOpen(true)}
+                    onClick={() => {
+                      setAcceptOpen(true);
+                    }}
+                    disabled={transferLoader}
                     className="btn btn-primary mt-3"
                   >
                     Buy Now
@@ -316,6 +486,47 @@ export default function ProductDetailsPage() {
               handleClose={() => setIsModalOpen(false)}
               currentBid={SecondaryProductDetail?.auctionDetails?.startingBid}
               auctionEndDate={SecondaryProductDetail?.auctionDetails?.endTime}
+              bidAmount={bidAmount}
+              setBidAmount={setBidAmount}
+            />
+          )}
+          {acceptOpen && (
+            <ConfirmationModal
+              title="Accept Confirmation"
+              subtitle={
+                SecondaryProductDetail?.orderType === 'AUCTION'
+                  ? 'Are you sure you want to place this bid?'
+                  : 'Are you sure you want to buy this order?'
+              }
+              btnName1="Yes"
+              btnName2="No"
+              onClose={() => setAcceptOpen(false)}
+              loading={loading}
+              successHandler={() => {
+                addBankHandler();
+              }}
+            />
+          )}
+          {bankListOpen && (
+            <BankListModal
+              banks={bankList}
+              loading={bankLoader}
+              addBank={() => {
+                setBankListOpen(false);
+                setExistingModal(true);
+                ready && fetchToken.length && openPlaid();
+              }}
+              onClose={() => {
+                setBankListOpen(false);
+                setExistingModal(false);
+              }}
+              successHandler={() => {
+                SecondaryProductDetail?.orderType === 'AUCTION'
+                  ? handlePlaceBid()
+                  : handleConfirmOrder();
+              }}
+              selectedBank={selectedBank}
+              setSelectedBank={setSelectedBank}
             />
           )}
           {open && (

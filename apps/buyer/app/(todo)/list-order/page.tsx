@@ -316,7 +316,7 @@ const ListOrder = () => {
                 setShowModal(false);
                 formik.setFieldValue('auctionDetails', null);
               }}
-              onSubmit={() => formik.handleSubmit()}
+              // onSubmit={() => formik.handleSubmit()}
             />
           )}
           {isModalOpen && (
@@ -328,7 +328,7 @@ const ListOrder = () => {
                 setIsModalOpen(false);
                 formik.setFieldValue('fixedPriceDetails', null);
               }}
-              onSubmit={() => formik.handleSubmit()}
+              // onSubmit={() => formik.handleSubmit()}
             />
           )}
           {open && (

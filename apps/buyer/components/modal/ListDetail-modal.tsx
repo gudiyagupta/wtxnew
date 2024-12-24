@@ -4,7 +4,7 @@ import { useState } from 'react';
 interface Props {
   formik: any; // Formik object from the parent component
   handleClose?: () => void;
-  onSubmit: () => void; // Trigger formik submission
+  onSubmit?: () => void; // Trigger formik submission
   unit?:any,
   quantity?:any
 }
@@ -17,7 +17,7 @@ const ListDetaiModal = ({ formik, handleClose, onSubmit, unit, quantity }: Props
     formik.setFieldValue('fixedPriceDetails', { price: Number(price) });
 
     // Submit the form
-    onSubmit();
+    // onSubmit();
   };
 
   return (
@@ -86,6 +86,7 @@ const ListDetaiModal = ({ formik, handleClose, onSubmit, unit, quantity }: Props
                 </button>
                 <button
                   className="btn btn-primary px-4 py-2"
+                  type="submit"
                   onClick={handleSave} // Save price and submit
                 >
                   List Order

@@ -6,6 +6,9 @@ interface Props {
   handleClose?: () => void;
   currentBid: string;
   auctionEndDate: string;
+  bidAmount?:any;
+  setBidAmount?:any;
+
 }
 
 const PlaceBidModal = ({
@@ -13,8 +16,10 @@ const PlaceBidModal = ({
   handleClose,
   currentBid,
   auctionEndDate,
+  bidAmount,
+  setBidAmount
 }: Props) => {
-  const [bidAmount, setBidAmount] = useState('');
+
 
   return (
     <div>

@@ -5,7 +5,7 @@ import { NFTCard } from '../nft-card/NftCard';
 interface Props {
   formik: any;
   handleClose?: () => void;
-  onSubmit: () => void;
+  onSubmit?: () => void;
   unit?:any,
   quantity?:any,
   id?:any
@@ -23,7 +23,7 @@ const AuctionModal = ({ formik, handleClose, onSubmit ,unit, quantity ,id }: Pro
       endTime,
       startingBid: Number(startingBid),
     });
-    onSubmit();
+    // onSubmit();
   };
 
   return (
@@ -124,6 +124,7 @@ const AuctionModal = ({ formik, handleClose, onSubmit ,unit, quantity ,id }: Pro
                 </button>
                 <button
                   className="btn btn-primary px-4"
+                  type="submit"
                   onClick={handleSave} // Save auction details and submit
                 >
                   List Order
