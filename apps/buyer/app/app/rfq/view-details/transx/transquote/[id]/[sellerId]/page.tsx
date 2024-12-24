@@ -753,18 +753,17 @@ export default function Id({ params }: Props) {
                           (item: any, index: number) => {
                             return (
                               <>
-                              {
-                                item?.id && <SubOrderDetails
-                                subOrderId={item?.id}
-                                productName={item?.item?.name}
-                                pickUpAddress={item?.pickupAddress}
-                                deliveryAddress={item?.deliveryAddress?.[0]}
-                                packagingDetails={item?.packageDimensions}
-                                estimatedDeliveryTime={item?.estimateTime}
-                                overallEstimatedPrice={item?.estimatePrice}
-                              />
-                              }
-                                
+                                {item?.id && (
+                                  <SubOrderDetails
+                                    subOrderId={item?.id}
+                                    productName={item?.item?.name}
+                                    pickUpAddress={item?.pickupAddress}
+                                    deliveryAddress={item?.deliveryAddress?.[0]}
+                                    packagingDetails={item?.packageDimensions}
+                                    estimatedDeliveryTime={item?.estimateTime}
+                                    overallEstimatedPrice={item?.estimatePrice}
+                                  />
+                                )}
                               </>
                             );
                           }
@@ -773,7 +772,10 @@ export default function Id({ params }: Props) {
                     )}
                   </>
 
-                  <label htmlFor="textarea-input" className="form-big-label mt-4">
+                  <label
+                    htmlFor="textarea-input"
+                    className="form-big-label mt-4"
+                  >
                     Quote Details
                   </label>
                   <div className="container max-width-none mt-2">
@@ -831,6 +833,149 @@ export default function Id({ params }: Props) {
                       initialValue={initialValues}
                       ID="transx"
                     />
+                  )}
+                  {Rfq_Ppd_Quote_Detail?.isBST && (
+                    <div className="mb-3 mt-3">
+                      <label
+                        htmlFor="textarea-input"
+                        className="form-big-label mb-3"
+                      >
+                        Package Dimension/Weight
+                      </label>
+                      {Rfq_Ppd_Quote_Detail?.PackageDimesions?.map(
+                        (item: any) => (
+                          <div key={item} className="container p-0 m-0 mt-2">
+                            <div className="row p-0 m-0">
+                              <div className="col-12 col-sm-6 m-0 p-0">
+                                <label
+                                  className="form-label-custom"
+                                  htmlFor="name"
+                                >
+                                  <span className="form-label-custom">
+                                    Dimension (L x W x H Per Box)
+                                  </span>
+                                  {/* <span className="form-label-required">*</span> */}
+                                </label>
+                                <div className="d-flex align-items-center">
+                                  <span className="form-label-custom me-2">
+                                    Length
+                                  </span>
+                                  <input
+                                    type="text"
+                                    id="quantity"
+                                    disabled
+                                    className="form-control custom-input w-50 me-2"
+                                    name="length"
+                                    onChange={handleChange}
+                                    value={item?.length || 'N/A'}
+                                    required
+                                  />
+                                  <span className="form-label-custom me-2">
+                                    Width
+                                  </span>
+                                  <input
+                                    type="text"
+                                    id="quantity"
+                                    disabled
+                                    className="form-control custom-input w-50 me-2"
+                                    name="width"
+                                    onChange={handleChange}
+                                    value={item?.width || 'N/A'}
+                                    required
+                                  />
+                                  <span className="form-label-custom me-2">
+                                    Height
+                                  </span>
+                                  <input
+                                    type="text"
+                                    id="quantity"
+                                    disabled
+                                    className="form-control custom-input w-50 me-2"
+                                    name="height"
+                                    onChange={handleChange}
+                                    value={item?.height || 'N/A'}
+                                    required
+                                  />
+                                  <div className="custom-select-dropdown w-50">
+                                    <select
+                                      className="form-control"
+                                      name="measurementUnit"
+                                      onChange={handleChange}
+                                      value={item?.measurementUnit || 'N/A'}
+                                      required
+                                      disabled
+                                    >
+                                      <option value={item?.measurementUnit}>
+                                        {item?.measurementUnit?.toUpperCase() ||
+                                          'N/A'}
+                                      </option>
+                                    </select>
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="col-12 col-sm-3 p-0 m-0 mt-2 mt-sm-0">
+                                <label
+                                  className="form-label-custom"
+                                  htmlFor="name"
+                                >
+                                  <span className="form-label-custom ms-2">
+                                    Weight(Per Box)
+                                  </span>
+                                  {/* <span className="form-label-required">*</span> */}
+                                </label>
+                                <div className="d-flex align-items-center">
+                                  <input
+                                    type="text"
+                                    id="quantity"
+                                    disabled
+                                    className="form-control custom-input w-50 ms-2 me-2"
+                                    name="weight"
+                                    onChange={handleChange}
+                                    value={item?.weight || 'N/A'}
+                                    required
+                                  />
+                                  <div className="custom-select-dropdown w-50">
+                                    <select
+                                      className="form-control"
+                                      name="unit"
+                                      onChange={handleChange}
+                                      value={item?.unit || 'N/A'}
+                                      required
+                                      disabled
+                                    >
+                                      <option value={item?.unit}>
+                                        {item?.unit?.toUpperCase() || 'N/A'}
+                                      </option>
+                                    </select>
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="col-12 col-sm-2 p-0 m-0 mt-2 mt-sm-0">
+                                <label
+                                  className="form-label-custom"
+                                  htmlFor="name"
+                                >
+                                  <span className="form-label-custom ms-2">
+                                    # of Boxes
+                                  </span>
+                                  {/* <span className="form-label-required">*</span> */}
+                                </label>
+                                <input
+                                  type="text"
+                                  id="quantity"
+                                  disabled
+                                  className="form-control custom-input w-50 ms-2"
+                                  name="no_of_box"
+                                  onChange={handleChange}
+                                  value={item?.boxCount || 'N/A'}
+                                  required
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        )
+                      )}
+                    </div>
                   )}
                   {!Rfq_Ppd_Quote_Detail?.isBST && (
                     <div className="row">
