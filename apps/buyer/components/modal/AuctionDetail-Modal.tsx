@@ -25,23 +25,32 @@ const AuctionModal = ({
   const [error, setError] = useState('');
 
   const handleSave = () => {
+    setError('');
+
+    // Validate the inputs before proceeding
+    if (!startTime || !endTime) {
+      setError('All fields are required.');
+      return;
+    }
+
+    if (new Date(endTime) < new Date(startTime)) {
+      setError('End time cannot be earlier than start time.');
+      return;
+    }
+
+    if (Number(startingBid) <= 0) {
+      setError('Auction start price must be greater than 0.');
+      return;
+    }
+
+    // If no validation errors, set the auction details
     formik.setFieldValue('auctionDetails', {
       startTime,
       endTime,
       startingBid: Number(startingBid),
     });
-  };
-  const handleEndTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedEndTime = e.target.value;
-    const startTimeDate = new Date(startTime);
-    const endTimeDate = new Date(selectedEndTime);
 
-    if (endTimeDate <= startTimeDate) {
-      setError('End time cannot be earlier than the start time.');
-    } else {
-      setError('');
-      setEndTime(selectedEndTime);
-    }
+    formik.submitForm();
   };
 
   return (
@@ -117,7 +126,7 @@ const AuctionModal = ({
                     placeholder="MM/DD/YYYY hh:mm:ss"
                     value={endTime}
                     min={startTime}
-                    onChange={(e) => handleEndTimeChange(e)}
+                    onChange={(e) => setEndTime(e.target.value)}
                   />
                 </div>
               </div>
@@ -148,8 +157,8 @@ const AuctionModal = ({
                 </button>
                 <button
                   className="btn btn-primary px-4"
-                  type="submit"
-                  onClick={handleSave} // Save auction details and submit
+                  type="button"
+                  onClick={handleSave}
                 >
                   List Order
                 </button>

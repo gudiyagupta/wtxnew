@@ -2,9 +2,9 @@ import CloseIcon from '../../assets/Close.png';
 import { useState } from 'react';
 
 interface Props {
-  formik: any; // Formik object from the parent component
+  formik: any;
   handleClose?: () => void;
-  onSubmit?: () => void; // Trigger formik submission
+  onSubmit?: () => void;
   unit?: any;
   quantity?: any;
 }
@@ -16,13 +16,30 @@ const ListDetaiModal = ({
   unit,
   quantity,
 }: Props) => {
-  const [price, setPrice] = useState(formik.values.price || '');
+  const [priceError, setPriceError] = useState<string>('');
 
-  const handleSave = () => {
-    // Update price in formik values
-    formik.setFieldValue('fixedPriceDetails', { price: Number(price) });
+  const handlePriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    formik.setFieldValue('fixedPriceDetails.price', parseFloat(value));
+  };
 
-    // Submit the form
+  const validatePrice = () => {
+    const price = formik.values.fixedPriceDetails?.price;
+    if (price === undefined || price === '') {
+      setPriceError('Price is required');
+      return false;
+    }
+    if (price < 0) {
+      setPriceError('Price cannot be less than 0');
+      return false;
+    }
+    return true;
+  };
+
+  const handleFormSubmit = () => {
+    if (validatePrice()) {
+      formik.submitForm();
+    }
   };
 
   return (
@@ -62,7 +79,7 @@ const ListDetaiModal = ({
               </div>
 
               <div className="d-flex justify-content-between">
-                <p className="fw-bold mb-1">Qty</p>
+                <p className="fw-bold">Qty</p>
                 <p>
                   {quantity} {unit}
                 </p>
@@ -73,14 +90,21 @@ const ListDetaiModal = ({
                 <label htmlFor="price" className="fw-bold mb-2">
                   Enter Price:
                 </label>
-                <input
-                  id="price"
-                  type="number"
-                  className="form-control w-50"
-                  placeholder="$"
-                  value={price}
-                  onChange={(e) => setPrice(e.target.value)}
-                />
+                <div className="d-flex flex-column w-50">
+                  <input
+                    id="price"
+                    type="number"
+                    className="form-control"
+                    placeholder="$"
+                    name="fixedPriceDetails.price"
+                    value={formik.values.fixedPriceDetails?.price || ''}
+                    onChange={handlePriceChange}
+                    onBlur={formik.handleBlur}
+                  />
+                  {priceError && (
+                    <div className="text-danger">{priceError}</div>
+                  )}
+                </div>
               </div>
 
               {/* Footer Buttons */}
@@ -93,8 +117,8 @@ const ListDetaiModal = ({
                 </button>
                 <button
                   className="btn btn-primary px-4 py-2"
-                  type="submit"
-                  onClick={handleSave} // Save price and submit
+                  type="button"
+                  onClick={handleFormSubmit}
                 >
                   List Order
                 </button>

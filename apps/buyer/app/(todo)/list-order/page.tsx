@@ -1,23 +1,27 @@
 'use client';
+// third party
 import React, { useEffect, useState } from 'react';
+import * as Yup from 'yup';
 import { useFormik } from 'formik';
-import './styles.css'; // Import the CSS file
+import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
+// components
 import { NFTCard } from 'apps/buyer/components/nft-card/NftCard';
 import AuctionDetailModal from 'apps/buyer/components/modal/AuctionDetail-Modal';
 import ListDetaiModal from 'apps/buyer/components/modal/ListDetail-modal';
-import { useRouter } from 'next/navigation';
 import RejectInvitedRfq from 'apps/buyer/components/modal/success-modal';
+// api
 import { useMutation, useQuery } from '@apollo/client';
-import toast from 'react-hot-toast';
 import {
   CREATE_SECONDARY_ORDER,
   SECONDARY_PO_LIST,
 } from 'apps/buyer/graphql/queries/listing';
-import * as Yup from 'yup';
+// css
+import './styles.css';
 import { da } from 'suneditor/src/lang';
 
 const ListOrder = () => {
-  const [showPopup, setShowPopup] = useState(false); // State to control popup visibility
+  const [showPopup, setShowPopup] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState('');
   const [UserId, SetUserId] = useState('');
   const [SellerOrderFIlter, SetSellerOrderFilter] = useState<any>({
@@ -35,6 +39,7 @@ const ListOrder = () => {
   const [createSecondaryOrder] = useMutation(CREATE_SECONDARY_ORDER);
 
   const validationSchema = Yup.object({
+    orderId: Yup.string().required('Order is required'),
     shelfLife: Yup.number()
       .typeError('Must be a numeric value')
       .positive('Must be grater than 0'),
@@ -55,8 +60,6 @@ const ListOrder = () => {
 
   const Secondary_Po_List = OrderList?.searchOrders;
 
-  console.log('seco,', Secondary_Po_List);
-
   const closeModal = () => setShowModal(false);
 
   const handleSuccess = () => {
@@ -76,8 +79,14 @@ const ListOrder = () => {
       shelfLife: '',
       variety: '',
       orderType: '',
-      auctionDetails: null,
-      fixedPriceDetails: null,
+      auctionDetails: {
+        startTime: '',
+        endTime: '',
+        startingBid: '',
+      },
+      fixedPriceDetails: {
+        price: '',
+      },
     },
     validationSchema: validationSchema,
 
@@ -85,12 +94,25 @@ const ListOrder = () => {
       console.log('val', values);
       const input = {
         ...values,
-        ...(values.auctionDetails
-          ? { auctionDetails: values.auctionDetails }
-          : {}),
-        ...(values.fixedPriceDetails
-          ? { fixedPriceDetails: values.fixedPriceDetails }
-          : {}),
+        ...(values.auctionDetails.startTime ||
+        values.auctionDetails.endTime ||
+        values.auctionDetails.startingBid
+          ? {
+              auctionDetails: {
+                ...values.auctionDetails,
+                startingBid: values.auctionDetails.startingBid
+                  ? values.auctionDetails.startingBid
+                  : undefined,
+              },
+            }
+          : { auctionDetails: undefined }),
+        ...(values.fixedPriceDetails.price
+          ? {
+              fixedPriceDetails: {
+                price: Number(values.fixedPriceDetails.price),
+              },
+            }
+          : { fixedPriceDetails: undefined }),
       };
       try {
         const response = await createSecondaryOrder({
@@ -196,6 +218,11 @@ const ListOrder = () => {
                     )
                   )}
                 </select>
+                {formik.errors.orderId && formik.touched.orderId && (
+                  <div className="text-danger custom-margin">
+                    {formik.errors.orderId as string}
+                  </div>
+                )}
               </div>
 
               {/* Form Inputs */}
