@@ -10,12 +10,9 @@ export const SecondaryMarketCard = (props: any) => {
   const { item, limit, endTime, isAuction } = props;
 
   // const endTime = new Date().getTime() + 7200000; // Default to 1 hour from now
-
-  console.log('endtime', endTime);
-
+  
   const { hours, minutes, seconds } = useCountdownTimer(endTime);
-  console.log(hours, minutes, seconds);
-
+  
   return (
     <div>
       <a

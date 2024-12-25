@@ -187,7 +187,6 @@ export default function RegisterControl() {
               enableReinitialize
               validationSchema={validationSchema}
               onSubmit={(values) => {
-                console.log('values', values);
                 handleLoginSubmit(values);
               }}
             >
