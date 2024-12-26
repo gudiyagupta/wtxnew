@@ -63,7 +63,7 @@ export function Menu() {
                 All Categories
               </button>
               <ul className="dropdown-menu dropdown-menu-lg">
-                {categories?.map((category: any, index: any) => (
+                {categories?.slice(0,25)?.map((category: any, index: any) => (
                   <li
                     className="dropdown-menu-list"
                     onMouseOver={() => setCategoryId(category.id)}
