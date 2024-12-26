@@ -34,6 +34,9 @@ const useOpenRfqQuote = () => {
   const { data: getProductData } = useQuery(GET_PRODUCTS, {
     variables: {
       sellerId: currentSeller,
+      filter: {
+        status : 'active'
+      }
     },
     skip: !currentSeller,
   });
