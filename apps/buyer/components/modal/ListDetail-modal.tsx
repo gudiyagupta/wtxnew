@@ -2,19 +2,45 @@ import CloseIcon from '../../assets/Close.png';
 import { useState } from 'react';
 
 interface Props {
-  successHandler: (bidAmount: string) => void;
+  formik: any;
   handleClose?: () => void;
-  currentBid: string;
-  auctionEndDate: string;
+  onSubmit?: () => void;
+  unit?: any;
+  quantity?: any;
 }
 
 const ListDetaiModal = ({
-  successHandler,
+  formik,
   handleClose,
-  currentBid,
-  auctionEndDate,
+  onSubmit,
+  unit,
+  quantity,
 }: Props) => {
-  const [bidAmount, setBidAmount] = useState('');
+  const [priceError, setPriceError] = useState<string>('');
+
+  const handlePriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    formik.setFieldValue('fixedPriceDetails.price', parseFloat(value));
+  };
+
+  const validatePrice = () => {
+    const price = formik.values.fixedPriceDetails?.price;
+    if (price === undefined || price === '') {
+      setPriceError('Price is required');
+      return false;
+    }
+    if (price < 0) {
+      setPriceError('Price cannot be less than 0');
+      return false;
+    }
+    return true;
+  };
+
+  const handleFormSubmit = () => {
+    if (validatePrice()) {
+      formik.submitForm();
+    }
+  };
 
   return (
     <div>
@@ -45,34 +71,43 @@ const ListDetaiModal = ({
             {/* Modal Header */}
             <h2 className="text-center mb-4">Enter Listing Details</h2>
 
-            {/* Current Bid and Auction Date */}
+            {/* Product Details */}
             <div className="mx-auto">
               <div className="d-flex justify-content-between">
                 <p className="fw-bold mb-1">Product Name</p>
-                <p>Chocolate Chips</p>
+                <p>{formik.values.productName || 'N/A'}</p>
               </div>
 
               <div className="d-flex justify-content-between">
-                <p className="fw-bold mb-1">Qty</p>
-                <p>2502</p>
+                <p className="fw-bold">Qty</p>
+                <p>
+                  {quantity} {unit}
+                </p>
               </div>
 
-              {/* Bid Amount Input */}
+              {/* Price Input */}
               <div className="mb-4 d-flex justify-content-between">
-                <label htmlFor="bidAmount" className="fw-bold mb-2">
+                <label htmlFor="price" className="fw-bold mb-2">
                   Enter Price:
                 </label>
-                <input
-                  id="bidAmount"
-                  type="number"
-                  className="form-control w-50"
-                  placeholder="$"
-                  value={bidAmount}
-                  onChange={(e) => setBidAmount(e.target.value)}
-                />
+                <div className="d-flex flex-column w-50">
+                  <input
+                    id="price"
+                    type="number"
+                    className="form-control"
+                    placeholder="$"
+                    name="fixedPriceDetails.price"
+                    value={formik.values.fixedPriceDetails?.price || ''}
+                    onChange={handlePriceChange}
+                    onBlur={formik.handleBlur}
+                  />
+                  {priceError && (
+                    <div className="text-danger">{priceError}</div>
+                  )}
+                </div>
               </div>
 
-              {/* Cancel and Confirm Buttons */}
+              {/* Footer Buttons */}
               <div className="d-flex justify-content-between">
                 <button
                   className="btn btn-secondary px-4 py-2"
@@ -82,7 +117,8 @@ const ListDetaiModal = ({
                 </button>
                 <button
                   className="btn btn-primary px-4 py-2"
-                  onClick={() => successHandler(bidAmount)}
+                  type="button"
+                  onClick={handleFormSubmit}
                 >
                   List Order
                 </button>

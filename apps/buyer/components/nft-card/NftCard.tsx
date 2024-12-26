@@ -5,7 +5,7 @@ import wtxlogo from '../../assets/wtx-logo.png';
 import qr from '../../assets/qr.png';
 
 export const NFTCard = (props: any) => {
-  const { name, id, quantity, seller, logo, qrCode, size } = props;
+  const { name, id, quantity, unit, size } = props;
 
   return (
     <div className={`nft-card-2 ${size}`}>
@@ -21,13 +21,17 @@ export const NFTCard = (props: any) => {
             />
           </div>
           <div className="nft-title-2">
-            <h2>{name || 'Green Pumpkin'}</h2>
-            <p className="nft-id-2">#{id || '2'}</p>
+            <h2>{name || 'N/A'}</h2>
+            <p className="nft-id-2" title={id || 'N/A'}>
+              #{id || 'N/A'}
+            </p>{' '}
           </div>
           <div className="d-flex flex-row justify-content-between p-2">
             <div className="nft-details-2">
-              <p>Quantity: {quantity || '10'}</p>
-              <p>Sold By: {seller || 'Seller'}</p>
+              <p>
+                Quantity: {quantity} {unit}
+              </p>
+              <p>Sold By: Buyer</p>
             </div>
             <div className="nft-qr-2">
               <Image

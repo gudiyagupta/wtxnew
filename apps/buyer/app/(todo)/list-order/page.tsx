@@ -1,217 +1,388 @@
 'use client';
-import React, { useState } from 'react';
-import './styles.css'; // Import the CSS file
+// third party
+import React, { useEffect, useState } from 'react';
+import * as Yup from 'yup';
+import { useFormik } from 'formik';
+import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
+// components
 import { NFTCard } from 'apps/buyer/components/nft-card/NftCard';
 import AuctionDetailModal from 'apps/buyer/components/modal/AuctionDetail-Modal';
 import ListDetaiModal from 'apps/buyer/components/modal/ListDetail-modal';
-import AlertModal from 'apps/buyer/components/modal/AlertModal';
-import { useRouter } from 'next/navigation';
 import RejectInvitedRfq from 'apps/buyer/components/modal/success-modal';
+// api
+import { useMutation, useQuery } from '@apollo/client';
+import {
+  CREATE_SECONDARY_ORDER,
+  SECONDARY_PO_LIST,
+} from 'apps/buyer/graphql/queries/listing';
+// css
+import './styles.css';
+import { da } from 'suneditor/src/lang';
 
 const ListOrder = () => {
-  const [showPopup, setShowPopup] = useState(false); // State to control popup visibility
+  const [showPopup, setShowPopup] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState('');
-  const [formData, setFormData] = useState({
-    productName: '',
-    category: '',
-    subcategory: '',
-    productDescription: '',
-    unit: '',
-    sku: '',
-    brand: '',
-    productType: '',
-    shelfLife: '',
-    variety: '',
+  const [UserId, SetUserId] = useState('');
+  const [SellerOrderFIlter, SetSellerOrderFilter] = useState<any>({
+    asc: false,
+    searchForMarketPlaceOrders: true,
   });
   const router = useRouter();
   const [showModal, setShowModal] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [open, setOpen] = useState(false);
+  const [productName, setproductname] = useState('');
+  const [Quantity, SetQuantity] = useState('');
+  const [Poid, setPoid] = useState('');
+  const [Unit, SetUnit] = useState('');
+  const [createSecondaryOrder] = useMutation(CREATE_SECONDARY_ORDER);
 
-  const openModal = () => {
-    setShowModal(true);
-    setShowPopup(false);
-  };
+  const validationSchema = Yup.object({
+    orderId: Yup.string().required('Order is required'),
+    shelfLife: Yup.number()
+      .typeError('Must be a numeric value')
+      .positive('Must be grater than 0'),
+  });
+
+  useEffect(() => {
+    const userid = window.localStorage.getItem('userId') || '';
+    SetSellerOrderFilter({ ...SellerOrderFIlter, buyerId: userid });
+    SetUserId(userid);
+  }, []);
+  const { data: OrderList } = useQuery(SECONDARY_PO_LIST, {
+    variables: {
+      input: SellerOrderFIlter,
+    },
+    skip: !UserId,
+  });
+  console.log('data', OrderList);
+
+  const Secondary_Po_List = OrderList?.searchOrders;
+
   const closeModal = () => setShowModal(false);
 
   const handleSuccess = () => {
-    closeModal();
-    setIsModalOpen(true);
+    setShowPopup(false);
   };
+  const formik = useFormik<any>({
+    initialValues: {
+      orderId: '',
+      productName: '',
+      // category: '',
+      // subcategory: '',
+      description: '',
+      unit: '',
+      sku: '',
+      brand: '',
+      productType: '',
+      shelfLife: '',
+      variety: '',
+      orderType: '',
+      auctionDetails: {
+        startTime: '',
+        endTime: '',
+        startingBid: '',
+      },
+      fixedPriceDetails: {
+        price: '',
+      },
+    },
+    validationSchema: validationSchema,
 
-  const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
+    onSubmit: async (values) => {
+      console.log('val', values);
+      const input = {
+        ...values,
+        ...(values.auctionDetails.startTime ||
+        values.auctionDetails.endTime ||
+        values.auctionDetails.startingBid
+          ? {
+              auctionDetails: {
+                ...values.auctionDetails,
+                startingBid: values.auctionDetails.startingBid
+                  ? values.auctionDetails.startingBid
+                  : undefined,
+              },
+            }
+          : { auctionDetails: undefined }),
+        ...(values.fixedPriceDetails.price
+          ? {
+              fixedPriceDetails: {
+                price: Number(values.fixedPriceDetails.price),
+              },
+            }
+          : { fixedPriceDetails: undefined }),
+      };
+      try {
+        const response = await createSecondaryOrder({
+          variables: { input },
+        });
+
+        if (response.data?.createSecondaryOrder?.success) {
+          setIsModalOpen(false);
+          setShowModal(false);
+          setOpen(true);
+          setTimeout(() => {
+            window.location.href = '/secondary-market';
+          }, 1000);
+        } else {
+          toast.error(response.data?.createSecondaryOrder?.message);
+        }
+      } catch (error) {
+        console.log('Error', error);
+      }
+    },
+  });
+
+  const handleAddDetails = () => {
+    if (formik.values.orderType === 'AUCTION') {
+      setShowModal(true);
+    } else if (formik.values.orderType === 'FIXED_PRICE') {
+      setIsModalOpen(true);
+    }
+    setShowPopup(false);
   };
-
   const handleContinueClick = () => {
     setShowPopup(true);
   };
 
   const handleClosePopup = () => {
     setShowPopup(false);
+    formik.setFieldValue('orderType', '');
   };
 
   return (
     <div className="container-1">
       <div className="form-wrapper">
-        <h1 className="form-title">List Your Order</h1>
-
-        <div className="form-container d-flex justify-content-between">
-          {/* Form Section */}
-          <div>
-            {/* Dropdown Section */}
-            <div className="form-group">
-              <label>Select Order</label>
-              <select
-                value={selectedOrder}
-                onChange={(e) => setSelectedOrder(e.target.value)}
-              >
-                <option value="">Select an order</option>
-                <option value="2501">Order-2501</option>
-                <option value="2503">Order-2503</option>
-                <option value="2504">Order-2504</option>
-              </select>
-            </div>
-
-            {/* Form Inputs */}
-            <div className="form-section">
-              <div className="form-group">
-                <label>Product Name</label>
-                <input
-                  type="text"
-                  name="productName"
-                  value={formData.productName}
-                  onChange={handleInputChange}
-                />
-              </div>
-              <div className="form-group">
-                <label>Category</label>
-                <input
-                  type="text"
-                  name="category"
-                  value={formData.category}
-                  onChange={handleInputChange}
-                />
-              </div>
-              <div className="form-group">
-                <label>Subcategory</label>
-                <input
-                  type="text"
-                  name="subcategory"
-                  value={formData.subcategory}
-                  onChange={handleInputChange}
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Product Description</label>
-                <textarea
-                  name="productDescription"
-                  value={formData.productDescription}
-                  onChange={handleInputChange}
-                ></textarea>
-              </div>
-            </div>
-
-            <h2 className="form-title">Basic Information</h2>
-            <div className="form-section">
-              <div className="form-group">
-                <label>Unit</label>
-                <input
-                  type="text"
-                  name="unit"
-                  value={formData.unit}
-                  onChange={handleInputChange}
-                />
-              </div>
-              <div className="form-group">
-                <label>SKU</label>
-                <input
-                  type="text"
-                  name="sku"
-                  value={formData.sku}
-                  onChange={handleInputChange}
-                />
-              </div>
-              <div className="form-group">
-                <label>Brand</label>
-                <input
-                  type="text"
-                  name="brand"
-                  value={formData.brand}
-                  onChange={handleInputChange}
-                />
-              </div>
-              <div className="form-group">
-                <label>Product Type</label>
-                <input
-                  type="text"
-                  name="productType"
-                  value={formData.productType}
-                  onChange={handleInputChange}
-                />
-              </div>
-              <div className="form-group">
-                <label>Shelf Life</label>
-                <input
-                  type="text"
-                  name="shelfLife"
-                  value={formData.shelfLife}
-                  onChange={handleInputChange}
-                />
-              </div>
-              <div className="form-group">
-                <label>Variety</label>
-                <input
-                  type="text"
-                  name="variety"
-                  value={formData.variety}
-                  onChange={handleInputChange}
-                />
-              </div>
-            </div>
-
-            {/* Submit Button */}
-          </div>
-          <div className="me-10">
-            <NFTCard size="large" />
-          </div>
+        <div className="col-lg-8 col-md-6 col-12 p-0 d-flex align-items-center mb-3">
+          <img
+            src="/data/backButton.png"
+            alt="back"
+            height="15px"
+            width="15px"
+            className=" cursor-pointer"
+            onClick={() => router.back()}
+          />
+          <h5 className="m-0 p-0 ms-2">Back</h5>
         </div>
+        <form onSubmit={formik.handleSubmit}>
+          <h1 className="form-title">List Your Order</h1>
+
+          <div className="form-container d-flex justify-content-between">
+            <div>
+              {/* Dropdown Section */}
+              <div className="form-group">
+                <label>Select Order</label>
+                <select
+                  value={formik.values.order?.id}
+                  onChange={(e) => {
+                    const selectedOrderId = e.target.value;
+                    formik.setFieldValue('orderId', selectedOrderId);
+                    const selectedOrder = Secondary_Po_List?.items?.find(
+                      (order: any) => order.id === selectedOrderId
+                    );
+                    setPoid(selectedOrderId);
+                    if (selectedOrder) {
+                      formik.setFieldValue(
+                        'productName',
+                        selectedOrder.productName || selectedOrder?.item?.name
+                      );
+                      setproductname(
+                        selectedOrder.productName || selectedOrder?.item?.name
+                      );
+                      SetQuantity(selectedOrder?.item?.quantity);
+                      SetUnit(selectedOrder?.item?.unit);
+
+                      // formik.setFieldValue(
+                      //   'category',
+                      //   selectedOrder.category || ''
+                      // );
+                      // formik.setFieldValue(
+                      //   'subcategory',
+                      //   selectedOrder.subcategory || ''
+                      // );
+                      // formik.setFieldValue(
+                      //   'productDescription',
+                      //   selectedOrder.productDescription || ''
+                      // );
+                    }
+                  }}
+                >
+                  <option value="">Select Order</option>
+                  {Secondary_Po_List?.items?.map(
+                    (order: any, index: number) => (
+                      <option key={index} value={order.id}>
+                        {order.id}
+                      </option>
+                    )
+                  )}
+                </select>
+                {formik.errors.orderId && formik.touched.orderId && (
+                  <div className="text-danger custom-margin">
+                    {formik.errors.orderId as string}
+                  </div>
+                )}
+              </div>
+
+              {/* Form Inputs */}
+              <div className="form-section">
+                <div className="form-group">
+                  <label>Product Name</label>
+                  <input
+                    type="text"
+                    name="productName"
+                    value={formik?.values?.productName}
+                    onChange={formik.handleChange}
+                    disabled
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Category</label>
+                  <input
+                    type="text"
+                    name="category"
+                    value={formik?.values?.category}
+                    onChange={formik.handleChange}
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Subcategory</label>
+                  <input
+                    type="text"
+                    name="subcategory"
+                    value={formik?.values.subcategory}
+                    onChange={formik.handleChange}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Product Description</label>
+                  <textarea
+                    name="description"
+                    value={formik?.values.description}
+                    onChange={formik.handleChange}
+                  ></textarea>
+                </div>
+              </div>
+
+              <h2 className="form-title">Basic Information</h2>
+              <div className="form-section">
+                <div className="form-group">
+                  <label>Unit</label>
+                  <input
+                    type="text"
+                    name="unit"
+                    value={formik?.values.unit}
+                    onChange={formik.handleChange}
+                  />
+                </div>
+                <div className="form-group">
+                  <label>SKU</label>
+                  <input
+                    type="text"
+                    name="sku"
+                    value={formik?.values.sku}
+                    onChange={formik.handleChange}
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Brand</label>
+                  <input
+                    type="text"
+                    name="brand"
+                    value={formik?.values.brand}
+                    onChange={formik.handleChange}
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Product Type</label>
+                  <input
+                    type="text"
+                    name="productType"
+                    value={formik?.values.productType}
+                    onChange={formik.handleChange}
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Shelf Life</label>
+                  <input
+                    type="text"
+                    name="shelfLife"
+                    value={formik?.values.shelfLife}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                  />
+                  {formik.touched.shelfLife && formik.errors.shelfLife && (
+                    <div className="text-danger custom-margin">
+                      {formik.errors.shelfLife as string}
+                    </div>
+                  )}
+                </div>
+                <div className="form-group">
+                  <label>Variety</label>
+                  <input
+                    type="text"
+                    name="variety"
+                    value={formik?.values.variety}
+                    onChange={formik.handleChange}
+                  />
+                </div>
+              </div>
+
+              {/* Submit Button */}
+            </div>
+            <div className="me-10">
+              <NFTCard
+                size="large"
+                id={Poid}
+                name={productName}
+                unit={Unit}
+                quantity={Quantity}
+              />
+            </div>
+          </div>
+          {showModal && (
+            <AuctionDetailModal
+              id={Poid}
+              unit={Unit}
+              quantity={Quantity}
+              formik={formik}
+              handleClose={() => {
+                setShowModal(false);
+                formik.setFieldValue('auctionDetails', null);
+              }}
+              // onSubmit={() => formik.handleSubmit()}
+            />
+          )}
+          {isModalOpen && (
+            <ListDetaiModal
+              unit={Unit}
+              quantity={Quantity}
+              formik={formik}
+              handleClose={() => {
+                setIsModalOpen(false);
+                formik.setFieldValue('fixedPriceDetails', null);
+              }}
+              // onSubmit={() => formik.handleSubmit()}
+            />
+          )}
+          {open && (
+            <RejectInvitedRfq
+              title="Congratulation! your order is listed successfully!"
+              btnName="Close"
+              successHandler={() => {
+                setOpen(false);
+                router.back();
+              }}
+            />
+          )}
+        </form>
         <div className="submit-button">
           <button className="button" onClick={handleContinueClick}>
             Continue With Listing
           </button>
         </div>
-        {showModal && (
-          <AuctionDetailModal
-            successHandler={handleSuccess} // Handler for success button
-            handleClose={closeModal}
-          />
-        )}
-        {isModalOpen && (
-          <ListDetaiModal
-            successHandler={() => {
-              setIsModalOpen(false);
-              setOpen(true);
-            }}
-            handleClose={() => setIsModalOpen(false)}
-            currentBid="60.00"
-            auctionEndDate="12/5/2024, 10:10:10"
-          />
-        )}
-        {open && (
-          <RejectInvitedRfq
-            title="Congratulation! your order is listed successfully!"
-            btnName="Close"
-            successHandler={() => {
-              setOpen(false);
-              router.back();
-            }}
-          />
-        )}
       </div>
 
       {/* Popup Modal */}
@@ -228,8 +399,10 @@ const ListOrder = () => {
                 <input
                   type="radio"
                   name="listingMethod"
-                  value="auction"
-                  // onChange={(e) => setSelectedMethod(e.target.value)}
+                  value="AUCTION"
+                  onChange={(e) =>
+                    formik.setFieldValue('orderType', e.target.value)
+                  }
                 />
                 List on Auction
               </label>
@@ -237,12 +410,14 @@ const ListOrder = () => {
                 <input
                   type="radio"
                   name="listingMethod"
-                  value="fixed"
-                  // onChange={(e) => setSelectedMethod(e.target.value)}
+                  value="FIXED_PRICE"
+                  onChange={(e) =>
+                    formik.setFieldValue('orderType', e.target.value)
+                  }
                 />
                 List on Fixed Price
               </label>
-              <button onClick={openModal} className="popup-button">
+              <button onClick={handleAddDetails} className="popup-button">
                 Add Details
               </button>
             </div>

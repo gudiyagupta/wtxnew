@@ -14,6 +14,7 @@ import { Spinner } from '@wtx/shared/ui';
 import { GET_RATES_API } from 'apps/buyer/graphql/queries/shipment';
 // css
 import './shipment.css';
+import ComplianceModal from 'apps/buyer/components/modal/ComplianceModal';
 
 // Screen 2
 const ChooseShipment = () => {
@@ -107,6 +108,10 @@ const ChooseShipment = () => {
         },
       };
     });
+  };
+
+  const handlecloseModal = () => {
+    setShowRegularitiesModal(false);
   };
 
   useEffect(() => {
@@ -299,7 +304,11 @@ const ChooseShipment = () => {
           ratesBreakdown={showRatesModal?.data}
         />
       )}
-      </Spinner>
+      <ComplianceModal
+        isOpen={showRegularitiesModal}
+        onClose={handlecloseModal}
+        />
+        </Spinner>
     </>
   );
 };

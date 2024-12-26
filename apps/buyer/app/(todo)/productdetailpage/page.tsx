@@ -1,216 +1,552 @@
 'use client';
-import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { usePlaidLink } from 'react-plaid-link';
 import { NFTCard } from 'apps/buyer/components/nft-card/NftCard';
 import { useCountdownTimer } from 'apps/buyer/hooks/useCountdownTimer';
 import PlaceBidModal from 'apps/buyer/components/modal/PlaceBidModal';
-import ConfirmationModal from 'apps/buyer/components/modal/confirmation-modal';
-import AlertModal from 'apps/buyer/components/modal/AlertModal';
 import RejectInvitedRfq from 'apps/buyer/components/modal/success-modal';
+import {
+  FETCH_BANK_LIST,
+  GET_LINK_TOKEN,
+  SECONDARY_PRODUCT_DETAIL,
+} from 'apps/buyer/graphql/queries';
+import { useMutation, useQuery } from '@apollo/client';
+import { STORE_PLAID_CREDENTIALS } from 'apps/buyer/graphql/mutation';
+import Loader from 'apps/buyer/components/Loader';
+import { MAKE_TRANSFER } from 'apps/buyer/graphql/mutation';
+import BankListModal from '../../../components/modal/select-bank';
+import toast from 'react-hot-toast';
+import ConfirmationModal from 'apps/buyer/components/modal/confirmation-modal';
+import {
+  CONFIRM_SECONDARY_ORDER,
+  PLACE_BID,
+} from 'apps/buyer/graphql/mutation/secondary-market';
 
 const endTime = new Date();
 endTime.setHours(endTime.getHours() + 2);
 
 export default function ProductDetailsPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState('product-details');
-
-  const { hours, minutes, seconds } = useCountdownTimer(endTime);
-
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [open, setOpen] = useState(false);
-
   const searchParams = useSearchParams();
+  const [activeTab, setActiveTab] = useState('product-details');
+  const [bankListOpen, setBankListOpen] = useState(false);
+  const [fetchToken, setFetchToken] = useState('');
+  const [existingModal, setExistingModal] = useState(false);
+  const [acceptOpen, setAcceptOpen] = useState(false);
+  const [selectedBank, setSelectedBank] = useState<any>(null);
+  const [bankList, setBankList] = useState([]);
+  const [transferLoader, setTranferLoader] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [bidAmount, setBidAmount] = useState('');
+  const [open, setOpen] = useState(false);
+  const id: any = searchParams.get('id');
+  let toastId: any;
 
-  const isAuction: any = searchParams.get('isAuction') === 'true';
-  console.log('isauction', isAuction);
-
+  const { data, loading } = useQuery(SECONDARY_PRODUCT_DETAIL, {
+    variables: {
+      secondaryProductDetailsId: id,
+    },
+  });
+  const SecondaryProductDetail = data?.secondaryProductDetails?.data;
+  const { hours, minutes, seconds } = useCountdownTimer(endTime, 'AUCTION');
   const handleSuccess = (bidAmount: string) => {
     setIsModalOpen(false);
-    setOpen(true);
+    setAcceptOpen(true);
+  };
+  const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+  const [confirmOrder] = useMutation(CONFIRM_SECONDARY_ORDER);
+  const [placeBid] = useMutation(PLACE_BID);
+
+  const {
+    loading: bankLoader,
+    data: bankListData,
+    refetch: refetchBankList,
+  } = useQuery(FETCH_BANK_LIST, {
+    variables: {
+      userType: 'BUYER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  const {
+    loading: linkTokenLoader,
+    data: linkTokenData,
+    refetch,
+  } = useQuery(GET_LINK_TOKEN, {
+    variables: {
+      userType: 'BUYER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  useEffect(() => {
+    if (linkTokenData?.getLinkToken?.token)
+      setFetchToken(linkTokenData?.getLinkToken?.token);
+  }, [linkTokenData]);
+
+  useEffect(() => {
+    if (bankListData?.fetchPlaidDetail?.accounts?.length)
+      setBankList(bankListData?.fetchPlaidDetail?.accounts);
+  }, [bankListData]);
+
+  // Plaid logic starts here
+
+  const config = {
+    token: fetchToken,
+    onSuccess: async (public_token: any, metadata: any) => {
+      console.log('metadata', metadata);
+      setFetchToken('');
+      refetch();
+      try {
+        toastId = toast.loading('Linking bank account...');
+        const { data } = await storePlaidCreds({
+          variables: {
+            publicToken: metadata?.public_token,
+            userType: 'BUYER',
+          },
+        });
+        if (data?.storePlaidCredentials?.success) {
+          toast.success('Bank account added successfully!');
+          refetchBankList();
+          setBankListOpen(true);
+        } else {
+          toast.error(data?.storePlaidCredentials?.message);
+        }
+        toast.dismiss(toastId);
+      } catch (err: any) {
+        console.log(err.message);
+        toast.dismiss(toastId);
+      }
+    },
+    onExit: (error: any, metadata: any) => {
+      existingModal && setBankListOpen(true);
+    },
   };
 
-  return (
-    <div className="container py-4">
-      {/* Back Button */}
-      <div className="col-lg-8 col-md-6 col-12 py-4 d-flex align-items-center">
-        <img
-          src="/data/backButton.png"
-          alt="back"
-          className="back-button1 cursor-pointer"
-          onClick={() => router.back()}
-        />
-        <h2 className="m-0 p-0 ms-2">Back</h2>
-      </div>
+  const { open: openPlaid, ready } = usePlaidLink(config);
 
-      {/* Content Row */}
-      <div className="d-flex flex-row justify-content-between">
-        {/* Left Side: NFT Card */}
-        <div className="col-md-6 border p-4">
-          <h3>Chocolate Chips</h3>
+  const handleConfirmOrder = async () => {
+    if (
+      selectedBank?.balances?.available <
+      SecondaryProductDetail?.fixedPriceDetails?.price
+    ) {
+      toast.error('Insufficient Funds!');
+      return;
+    }
+    toastId = toast.loading('Payment Initiated');
+    setTranferLoader(true);
+    try {
+      const { data } = await confirmOrder({
+        variables: {
+          input: {
+            accountId: selectedBank?.account_id,
+            orderId: id,
+          },
+        },
+      });
+      if (data?.confirmOrder?.success) {
+        setTranferLoader(false);
+        toast.dismiss(toastId);
+        setOpen(true);
+      } else {
+        toast.error(data?.confirmOrder?.message);
+        toast.dismiss(toastId);
+        setTranferLoader(false);
+      }
+    } catch (err: any) {
+      console.log(err.message);
+      toast.dismiss(toastId);
+      setTranferLoader(false);
+    }
+  };
+  console.log("selectedBank",selectedBank)
+  const handlePlaceBid = async () => {
+    if (selectedBank?.balances?.available < parseInt(bidAmount)|| parseFloat(selectedBank?.balances?.available)<parseFloat(bidAmount)) {
+      toast.error('Insufficient Funds!');
+      return;
+    }
+    toastId = toast.loading('Payment Initiated');
+    setTranferLoader(true);
+    try {
+      const { data } = await placeBid({
+        variables: {
+          input: {
+            accountId: selectedBank?.account_id,
+            orderId: id,
+            bidPrice:  parseFloat(bidAmount),
+          },
+        },
+      });
+      if (data?.placeBid?.success) {
+        setTranferLoader(false);
+        toast.dismiss(toastId);
+        setOpen(true);
+      } else {
+        toast.error(data?.placeBid?.message);
+        toast.dismiss(toastId);
+        setTranferLoader(false);
+      }
+    } catch (err: any) {
+      console.log(err.message);
+      toast.dismiss(toastId);
+      setTranferLoader(false);
+    }
+  };
+  const addBankHandler = () => {
+    if (ready && fetchToken.length) {
+      setAcceptOpen(false);
+      if (bankList?.length) setBankListOpen(true);
+      else openPlaid();
+    }
+  };
+  return (
+    <>
+      {loading ? (
+        <Loader />
+      ) : (
+        <div className="container py-4">
+          {/* Back Button */}
+          <div className="col-lg-8 col-md-6 col-12 py-4 d-flex align-items-center">
+            <img
+              src="/data/backButton.png"
+              alt="back"
+              height="15px"
+              width="15px"
+              className=" cursor-pointer"
+              onClick={() => router.back()}
+            />
+            <h5 className="m-0 p-0 ms-2">Back</h5>
+          </div>
+
+          {/* Content Row */}
           <div className="d-flex flex-row justify-content-between">
-            <div>
-              <NFTCard size="small" />
+            {/* Left Side: NFT Card */}
+            <div className="col-md-6 border p-4">
+              <h3>Chocolate Chips</h3>
+              <div className="d-flex flex-row justify-content-between">
+                <div>
+                  <NFTCard
+                    size="small"
+                    id={id}
+                    name={SecondaryProductDetail?.productName}
+                    quantity={SecondaryProductDetail?.poDetails?.item?.quantity}
+                    unit={SecondaryProductDetail?.poDetails?.item?.unit}
+                  />
+                </div>
+                <div>
+                  <NFTCard
+                    size="large"
+                    id={id}
+                    name={SecondaryProductDetail?.productName}
+                    quantity={SecondaryProductDetail?.poDetails?.item?.quantity}
+                    unit={SecondaryProductDetail?.poDetails?.item?.unit}
+                  />
+                </div>
+              </div>
             </div>
-            <div>
-              <NFTCard size="large" />
+
+            {/* Right Side: Product Info */}
+            <div className="d-flex justify-content-center align-items-start mt-6">
+              {SecondaryProductDetail?.orderType === 'AUCTION' ? (
+                // Auction Product Layout
+                <div
+                  className="p-6 card rounded shadow-sm d-flex flex-column gap-4"
+                  style={{ width: '350px' }}
+                >
+                  <h5>{SecondaryProductDetail?.productName || 'N/A'}</h5>
+                  <h5>
+                    QTY: {SecondaryProductDetail?.poDetails?.item?.quantity}{' '}
+                    {SecondaryProductDetail?.poDetails?.item?.unit}
+                  </h5>
+                  <div className="border-top border-bottom border-secondary py-3">
+                    <h6 className="mb-2">
+                      Highest Bid:{' '}
+                      <span className="fw-bold">
+                        $
+                        {SecondaryProductDetail?.auctionDetails?.startingBid ||
+                          'N/A'}
+                      </span>
+                    </h6>
+                    <h6 className=" mb-0">
+                      Auction end date:{' '}
+                      <span>
+                        {SecondaryProductDetail?.auctionDetails?.endTime ||
+                          'N/A'}
+                      </span>
+                    </h6>
+                  </div>
+                  <button
+                    onClick={() => setIsModalOpen(true)}
+                    className="btn btn-primary mt-3"
+                  >
+                    Place Your Bid
+                  </button>
+                  <span className="badge-2 mx-auto border py-2 px-4 border-primary">
+                    Ending in {hours}:{minutes}:{seconds}
+                  </span>
+                </div>
+              ) : (
+                // Standard Product Layout
+                <div
+                  className="p-6 card rounded shadow-sm d-flex flex-column gap-4"
+                  style={{ width: '350px' }}
+                >
+                  <h5>{SecondaryProductDetail?.productName || 'N/A'}</h5>
+                  <h5>
+                    QTY: {SecondaryProductDetail?.poDetails?.item?.quantity}{' '}
+                    {SecondaryProductDetail?.poDetails?.item?.unit}
+                  </h5>
+                  <h5 className="border-top border-bottom border-secondary py-3">
+                    Price: $
+                    {SecondaryProductDetail?.fixedPriceDetails?.price || 'N/A'}
+                  </h5>
+                  <button
+                    onClick={() => {
+                      setAcceptOpen(true);
+                    }}
+                    disabled={transferLoader}
+                    className="btn btn-primary mt-3"
+                  >
+                    Buy Now
+                  </button>
+                </div>
+              )}
             </div>
           </div>
-        </div>
 
-        {/* Right Side: Product Info */}
-        <div className="d-flex justify-content-center align-items-start mt-6">
-          {isAuction ? (
-            // Auction Product Layout
-            <div
-              className="p-6 card rounded shadow-sm d-flex flex-column gap-4"
-              style={{ width: '350px' }}
-            >
-              <h5>Chocolate Chip NFT Card</h5>
-              <h5>QTY: 100KG</h5>
-              <div className="border-top border-bottom border-secondary py-3">
-                <h6 className="mb-2">
-                  Highest Bid: <span className="fw-bold">$30.00</span>
-                </h6>
-                <h6 className=" mb-0">
-                  Auction end date: <span>12/5/2024</span>
-                </h6>
+          {/* Tabs Section */}
+          <ul className="nav nav-tabs mt-4" role="tablist">
+            <li className="nav-item">
+              <button
+                className={`nav-link ${
+                  activeTab === 'product-details' ? 'active' : ''
+                }`}
+                onClick={() => setActiveTab('product-details')}
+              >
+                Product Details
+              </button>
+            </li>
+            <li className="nav-item">
+              <button
+                className={`nav-link ${
+                  activeTab === 'buyer-info' ? 'active' : ''
+                }`}
+                onClick={() => setActiveTab('buyer-info')}
+              >
+                Buyer Info
+              </button>
+            </li>
+            <li className="nav-item">
+              <button
+                className={`nav-link ${
+                  activeTab === 'reviews' ? 'active' : ''
+                }`}
+                onClick={() => setActiveTab('reviews')}
+              >
+                Reviews
+              </button>
+            </li>
+          </ul>
+
+          <div className="tab-content mt-3">
+            {/* Product Details Tab */}
+            {activeTab === 'product-details' && (
+              <div className="tab-pane fade show active">
+                <h6>Product Details</h6>
+                <table className="table">
+                  <tbody>
+                    {SecondaryProductDetail?.poDetails?.item?.HSNCode && (
+                      <tr>
+                        <td>HSN Code</td>
+                        <td>
+                          {SecondaryProductDetail?.poDetails?.item?.HSNCode ||
+                            'N/A'}
+                        </td>
+                      </tr>
+                    )}
+                    {SecondaryProductDetail?.poDetails?.item?.categoryName && (
+                      <tr>
+                        <td>Category</td>
+                        <td>
+                          {SecondaryProductDetail?.poDetails?.item
+                            ?.categoryName || 'N/A'}
+                        </td>
+                      </tr>
+                    )}
+                    {SecondaryProductDetail?.poDetails?.item
+                      ?.subCategoryName && (
+                      <tr>
+                        <td>Sub Category</td>
+                        <td>
+                          {SecondaryProductDetail?.poDetails?.item
+                            ?.subCategoryName || 'N/A'}
+                        </td>
+                      </tr>
+                    )}
+                    <tr>
+                      <td>Shell Life</td>
+                      <td>{SecondaryProductDetail?.shelfLife || 'N/A'}</td>
+                    </tr>
+                    <tr>
+                      <td>Variety</td>
+                      <td>{SecondaryProductDetail?.variety || 'N/A'}</td>
+                    </tr>
+                    <tr>
+                      <td>Unit</td>
+                      <td>{SecondaryProductDetail?.unit || 'N/A'}</td>
+                    </tr>
+                    <tr>
+                      <td>productType</td>
+                      <td>{SecondaryProductDetail?.productType || 'N/A'}</td>
+                    </tr>
+                    <tr>
+                      <td>SKU</td>
+                      <td>{SecondaryProductDetail?.sku || 'N/A'}</td>
+                    </tr>
+                    <tr>
+                      <td>Brand</td>
+                      <td>{SecondaryProductDetail?.brand || 'N/A'}</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <h6 className="mt-2">{SecondaryProductDetail?.description}</h6>
               </div>
-              <button
-                onClick={() => setIsModalOpen(true)}
-                className="btn btn-primary mt-3"
-              >
-                Place your Bid
-              </button>
-              <span className="badge-2 mx-auto border py-2 px-4 border-primary">
-                Ending in {hours}:{minutes}:{seconds}
-              </span>
-            </div>
-          ) : (
-            // Standard Product Layout
-            <div
-              className="p-6 card rounded shadow-sm d-flex flex-column gap-4"
-              style={{ width: '350px' }}
-            >
-              <h5>Chocolate Chip NFT Card</h5>
-              <h5>QTY: 100KG</h5>
-              <h5 className="border-top border-bottom border-secondary py-3">
-                Price: $30.00
-              </h5>
-              <button
-                onClick={() => setOpen(true)}
-                className="btn btn-primary mt-3"
-              >
-                Buy Now
-              </button>
-            </div>
+            )}
+
+            {/* Buyer Info Tab */}
+            {activeTab === 'buyer-info' && (
+              <div className="tab-pane fade show active">
+                <table className="table">
+                  <tbody>
+                    <tr>
+                      <td>Name</td>
+                      <td>
+                        {SecondaryProductDetail?.poDetails?.buyer?.fullName ||
+                          'N/A'}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Email</td>
+                      <td>
+                        {SecondaryProductDetail?.poDetails?.buyer?.email ||
+                          'N/A'}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Phone</td>
+                      <td>
+                        {SecondaryProductDetail?.poDetails?.buyer?.phone ||
+                          'N/A'}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Address</td>
+                      <td>
+                        {' '}
+                        {SecondaryProductDetail?.poDetails?.buyer?.address
+                          ?.addressLine1
+                          ? ` ${
+                              SecondaryProductDetail?.poDetails?.buyer?.address
+                                ?.addressLine1 ?? ''
+                            } ${
+                              SecondaryProductDetail?.poDetails?.buyer?.address
+                                ?.addressLine2 ?? ''
+                            }, ${
+                              SecondaryProductDetail?.poDetails?.buyer?.address
+                                ?.city ?? ''
+                            }, ${
+                              SecondaryProductDetail?.poDetails?.buyer?.address
+                                ?.state ?? ''
+                            }, ${
+                              SecondaryProductDetail?.poDetails?.buyer?.address
+                                ?.zipCode ?? ''
+                            }, ${
+                              SecondaryProductDetail?.poDetails?.buyer?.address
+                                ?.country ?? ''
+                            }`
+                          : 'N/A'}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {/* Reviews Tab */}
+            {activeTab === 'reviews' && (
+              <div className="tab-pane fade show active">
+                <p>Reviews will be displayed here.</p>
+              </div>
+            )}
+          </div>
+          {isModalOpen && (
+            <PlaceBidModal
+              successHandler={handleSuccess}
+              handleClose={() => setIsModalOpen(false)}
+              currentBid={SecondaryProductDetail?.auctionDetails?.startingBid}
+              auctionEndDate={SecondaryProductDetail?.auctionDetails?.endTime}
+              bidAmount={bidAmount}
+              setBidAmount={setBidAmount}
+            />
+          )}
+          {acceptOpen && (
+            <ConfirmationModal
+              title="Accept Confirmation"
+              subtitle={
+                SecondaryProductDetail?.orderType === 'AUCTION'
+                  ? 'Are you sure you want to place this bid?'
+                  : 'Are you sure you want to buy this order?'
+              }
+              btnName1="Yes"
+              btnName2="No"
+              onClose={() => setAcceptOpen(false)}
+              loading={loading}
+              successHandler={() => {
+                addBankHandler();
+              }}
+            />
+          )}
+          {bankListOpen && (
+            <BankListModal
+              banks={bankList}
+              loading={bankLoader}
+              addBank={() => {
+                setBankListOpen(false);
+                setExistingModal(true);
+                ready && fetchToken.length && openPlaid();
+              }}
+              onClose={() => {
+                setBankListOpen(false);
+                setExistingModal(false);
+              }}
+              successHandler={() => {
+                SecondaryProductDetail?.orderType === 'AUCTION'
+                  ? handlePlaceBid()
+                  : handleConfirmOrder();
+              }}
+              selectedBank={selectedBank}
+              setSelectedBank={setSelectedBank}
+            />
+          )}
+          {open && (
+            <RejectInvitedRfq
+              title={
+                SecondaryProductDetail?.orderType === 'AUCTION'
+                  ? 'Congratulations! your bid has been placed successfully!'
+                  : 'Congratulations! your payment has been initiated successfully!'
+              }
+              btnName="Close"
+              successHandler={() => {
+                setOpen(false);
+                router.back();
+              }}
+            />
           )}
         </div>
-      </div>
-
-      {/* Tabs Section */}
-      <ul className="nav nav-tabs mt-4" role="tablist">
-        <li className="nav-item">
-          <button
-            className={`nav-link ${
-              activeTab === 'product-details' ? 'active' : ''
-            }`}
-            onClick={() => setActiveTab('product-details')}
-          >
-            Product Details
-          </button>
-        </li>
-        <li className="nav-item">
-          <button
-            className={`nav-link ${activeTab === 'buyer-info' ? 'active' : ''}`}
-            onClick={() => setActiveTab('buyer-info')}
-          >
-            Buyer Info
-          </button>
-        </li>
-        <li className="nav-item">
-          <button
-            className={`nav-link ${activeTab === 'reviews' ? 'active' : ''}`}
-            onClick={() => setActiveTab('reviews')}
-          >
-            Reviews
-          </button>
-        </li>
-      </ul>
-
-      <div className="tab-content mt-3">
-        {/* Product Details Tab */}
-        {activeTab === 'product-details' && (
-          <div className="tab-pane fade show active">
-            <h6>Product Details</h6>
-            <table className="table">
-              <tbody>
-                <tr>
-                  <td>HSN Code</td>
-                  <td>252426272829</td>
-                </tr>
-                <tr>
-                  <td>Category</td>
-                  <td>Vegetables</td>
-                </tr>
-                <tr>
-                  <td>Sub Category</td>
-                  <td>Organic Fruits</td>
-                </tr>
-                <tr>
-                  <td>Manufactured Date</td>
-                  <td>2024-11-27</td>
-                </tr>
-                <tr>
-                  <td>Expiry Date</td>
-                  <td>2025-01-01</td>
-                </tr>
-                <tr>
-                  <td>SKU</td>
-                  <td>N/A</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        {/* Buyer Info Tab */}
-        {activeTab === 'buyer-info' && (
-          <div className="tab-pane fade show active">
-            <p>Buyer information will be displayed here.</p>
-          </div>
-        )}
-
-        {/* Reviews Tab */}
-        {activeTab === 'reviews' && (
-          <div className="tab-pane fade show active">
-            <p>Reviews will be displayed here.</p>
-          </div>
-        )}
-      </div>
-      {isModalOpen && (
-        <PlaceBidModal
-          successHandler={handleSuccess}
-          handleClose={() => setIsModalOpen(false)}
-          currentBid="60.00"
-          auctionEndDate="12/5/2024, 10:10:10"
-        />
       )}
-      {open && (
-        <RejectInvitedRfq
-          title={
-            isAuction
-              ? 'Congratulation! your bid has been placed successfully!'
-              : 'Congratulation! your payment has been initiated successfully!'
-          }
-          btnName="Close"
-          successHandler={() => {
-            setOpen(false);
-            router.back();
-          }}
-        />
-      )}
-    </div>
+    </>
   );
 }
