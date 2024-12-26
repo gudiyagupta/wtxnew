@@ -15,11 +15,15 @@ import { RAISE_RFQ_TRANSX } from 'apps/buyer/graphql/mutation';
 import { COUNTRIES_STATES_API } from 'apps/buyer/utils/constant';
 import { SAVE_SHIPMENT_API } from 'apps/buyer/graphql/mutation/shipment';
 import { GET_SHIPMENT_BY_ID } from 'apps/buyer/graphql/queries/shipment';
+import { SET_CHOOSE_SHIPMENT_DATA } from 'apps/buyer/app/(store)/constant';
+import { useDispatch } from 'react-redux';
 
 // Screen 1
 const ShipmentOption = () => {
   const { rfqValidation } = useShipment();
   const router = useRouter();
+  const dispatch = useDispatch();
+    
   const [createTransxRFQ] = useMutation(RAISE_RFQ_TRANSX);
   const [isLoading, setIsLoading] = useState<any>(false);
   const [files, setFiles] = useState<any>([]);
@@ -395,11 +399,17 @@ useLazyQuery(GET_SHIPMENT_BY_ID, {
       // Populate initialValues
       setInitialValues((prev) => ({
         ...prev,
-        productName: shipmentData?.productName,
+        ...(shipmentData?.productName && {
+          productName: shipmentData?.productName,
+        }),
         expiryDate: shipmentData?.expiryDate,
         estimateTime: shipmentData?.estimateTime,
         exceptedAmount: shipmentData?.exceptedAmount,
-        deliveryAddress: shipmentData?.deliveryData?.[0]?.deliveryAddress || prev?.deliveryAddress,
+        ...(shipmentData?.deliveryData?.[0]?.deliveryAddress && {
+          deliveryAddress:
+            shipmentData?.deliveryData?.[0]?.deliveryAddress ||
+            prev?.deliveryAddress,
+        }),
       }));
 
       // Populate deliveryData
@@ -432,91 +442,22 @@ useEffect(() => {
 if (initialValues?.PoId) {
   fetchShipmentData(initialValues?.PoId);
 }
-}, [initialValues?.PoId]);
-
-  // Create Raise Rfq PPD api call
-  const handleSubmit = async (values: any) => {
-    setLoading(true);
-    const {
-      expiryDate,
-      estimateTime,
-      exceptedAmount,
-      transportedBy,
-      PoId,
-      productName,
-      addressLine1,
-      addressLine2,
-      country,
-      state,
-      zipCode,
-      city,
-      deliveryAddress,
-    } = values;
-    const pickUpDta = {
-      addressLine1: addressLine1,
-      addressLine2: addressLine2,
-      city: city,
-      state: state,
-      country: country,
-      zipCode: zipCode,
-    };
-    const Ppdbody = {
-      additionalNotes: Notes,
-      attachments: files,
-      estimateTime: estimateTime,
-      exceptedAmount: exceptedAmount,
-      expiryDate: expiryDate,
-      productName: productName,
-      transportedBy: transportedBy,
-      ppdPoId: PoId,
-      deliveryData: deliveryData,
-      integrityTracker: false,
-    };
-    const Sellerbody = {
-      additionalNotes: Notes,
-      attachments: files,
-      estimateTime: estimateTime,
-      exceptedAmount: exceptedAmount,
-      expiryDate: expiryDate,
-      productName: productName,
-      transportedBy: transportedBy,
-      ppdPoId: PoId,
-      deliveryAddress: deliveryAddress,
-      pickupAddress: pickUpDta,
-      integrityTracker: false,
-    };
-    try {
-      const { data } = await createTransxRFQ({
-        variables: {
-          input: poSelectionType === 'Seller' ? Sellerbody : Ppdbody,
-        },
-      });
-      if (data?.createTransxRFQ?.success) {
-        toast.success(data?.createTransxRFQ?.message);
-        window.location.href = '/app/rfq';
-      } else {
-        toast.error(data?.createTransxRFQ?.message);
-      }
-      setLoading(false);
-    } catch (err: any) {
-      console.log(err);
-      toast.error(err.message);
-      setLoading(false);
-    }
-  };
+}, [initialValues?.PoId]);  
 
   // function to handle save shipment
   const handleSaveShipment = async () => {
+    console.log("🎈 initialValues ", initialValues)
+    const newBody = {
+      poId: initialValues?.PoId,
+      preferredLogistic: preferredLogistic
+    }
+    // store in redux 
+    dispatch({ type: SET_CHOOSE_SHIPMENT_DATA, payload: newBody });
+
     const input = {
-      // productId: initialValues.PoId,
       productName: initialValues.productName,
       quantity: sellerQuantity || '', 
-      // additionalNotes: initialValues.integrity_tracker,
-      // estimateTime: initialValues.estimateTime,
-      // expiryDate: initialValues.expiryDate,
-      ...(poSelectionType === 'Seller'
-        ? { sellerPoId: initialValues?.PoId }
-        : { ppdPoId: initialValues?.PoId }),
+      ppdPoId: initialValues?.PoId,
       deliveryData,
     };
 
@@ -528,11 +469,10 @@ if (initialValues?.PoId) {
           input,
         },
       });
-      console.log("🚀 ~ handleSaveShipment ~ response:", data)
-
+      
       if (data?.saveShipment?.success) {
         toast.success(data?.saveShipment?.message)
-        // router.push('/app/rfq/shipment-option/choose-shipment');
+        router.push('/app/rfq/shipment-option/choose-shipment');
       } else {
         toast.error(data?.saveShipment?.message)
         
@@ -799,6 +739,9 @@ if (initialValues?.PoId) {
                                   );
                                   console.log('selectedOrder', selectedOrder);
 
+                                  // setFieldValue('productName', selectedOrder?.item?.name
+                                  //   ? selectedOrder?.item?.name
+                                  //   : selectedOrder?.productName)
                                   setInitialValues((prev: any) => ({
                                     ...prev,
                                     PoId: selectedId,
@@ -878,7 +821,7 @@ if (initialValues?.PoId) {
                                 />
                                 {errors.productName &&
                                   touched.productName &&
-                                  errors.productName && (
+                                  (
                                     <p className="text-danger">
                                       {errors?.productName}
                                     </p>
@@ -898,9 +841,9 @@ if (initialValues?.PoId) {
                                 </label>
                                 <input
                                   type="text"
-                                  id="productName"
+                                  id="quantity"
                                   className="form-control"
-                                  name="productName"
+                                  name="quantity"
                                   value={`${sellerQuantity} ${sellerUnit}`}
                                   disabled
                                 />
@@ -919,9 +862,9 @@ if (initialValues?.PoId) {
                                 </label>
                                 <input
                                   type="text"
-                                  id="productName"
+                                  id="status"
                                   className="form-control"
-                                  name="productName"
+                                  name="status"
                                   value={SellerStatus}
                                   disabled
                                 />
