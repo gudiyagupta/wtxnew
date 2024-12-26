@@ -29,6 +29,10 @@ query SecondaryProductList($filter: ProductFilterInput) {
     data {
       id
       productName
+      highestBid
+      highestBidderId
+      highestBidderName
+      lastBidAt
       description
       price
       orderType
@@ -236,6 +240,9 @@ query SecondaryProductDetails($secondaryProductDetailsId: ID!) {
     data {
       id
       productName
+      highestBid
+      highestBidderId
+      highestBidderName
       description
       price
       orderType

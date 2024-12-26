@@ -49,7 +49,7 @@ export const SecondaryMarketCard = (props: any) => {
             </div>
             <p className="custom-card-price">
               {item?.orderType === 'AUCTION'
-                ? `Highest Bid: $${item.auctionDetails?.startingBid}`
+                ? `Highest Bid: $${item.highestBid==="0"?item?.auctionDetails?.startingBid:item?.highestBid}`
                 : `Price: $${item?.fixedPriceDetails?.price}`}
             </p>
           </div>

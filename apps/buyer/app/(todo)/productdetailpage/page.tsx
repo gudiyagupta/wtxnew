@@ -44,9 +44,9 @@ export default function ProductDetailsPage() {
   const id: any = searchParams.get('id');
   let toastId: any;
 
-  const { data, loading } = useQuery(SECONDARY_PRODUCT_DETAIL, {
+  const { data,loading,refetch:secondaryRefetch} = useQuery(SECONDARY_PRODUCT_DETAIL, {
     variables: {
-      secondaryProductDetailsId: id,
+      secondaryProductDetailsId: id
     },
   });
   const SecondaryProductDetail = data?.secondaryProductDetails?.data;
@@ -188,6 +188,9 @@ export default function ProductDetailsPage() {
         setTranferLoader(false);
         toast.dismiss(toastId);
         setOpen(true);
+        secondaryRefetch({
+          secondaryProductDetailsId: id, // Optionally update variables here
+        });
       } else {
         toast.error(data?.placeBid?.message);
         toast.dismiss(toastId);
@@ -271,8 +274,10 @@ export default function ProductDetailsPage() {
                       Highest Bid:{' '}
                       <span className="fw-bold">
                         $
-                        {SecondaryProductDetail?.auctionDetails?.startingBid ||
-                          'N/A'}
+                        {
+                          SecondaryProductDetail.highestBid==="0"?SecondaryProductDetail?.auctionDetails?.startingBid:SecondaryProductDetail?.highestBid||'N/A'
+                        }
+                     
                       </span>
                     </h6>
                     <h6 className=" mb-0">
@@ -496,7 +501,7 @@ export default function ProductDetailsPage() {
             <PlaceBidModal
               successHandler={handleSuccess}
               handleClose={() => setIsModalOpen(false)}
-              currentBid={SecondaryProductDetail?.auctionDetails?.startingBid}
+              currentBid={SecondaryProductDetail.highestBid==="0"?SecondaryProductDetail?.auctionDetails?.startingBid:SecondaryProductDetail?.highestBid||'N/A'}
               auctionEndDate={SecondaryProductDetail?.auctionDetails?.endTime}
               bidAmount={bidAmount}
               setBidAmount={setBidAmount}

@@ -31,6 +31,7 @@ export default function Id({ params }: Props) {
   const [btnLoading, setbtnLoading] = useState(false);
   const [productIndex, setProductIndex] = useState<string>('');
   const [productName, setProductName] = useState<string>('');
+   const [Poloading, setPoLoading] = useState<boolean>(false);
   const [orderFIlter, SetOrderFilter] = useState<any>({
     asc: false,
     orderStatus: 'OPEN',
@@ -113,7 +114,7 @@ export default function Id({ params }: Props) {
     }
   };
   return (
-    <Spinner show={loading}>
+    <Spinner show={loading||Poloading}>
       <div className="table-tabs rounded rf-det-container position-relative mt-2">
         <div className="d-flex justify-content-between detail-top-box2 ms-2">
           <div
@@ -794,6 +795,8 @@ export default function Id({ params }: Props) {
             productName={productName}
             SellerPoId={Accepted_Ppd_Po_Detail?.ppdPo?.poId}
             OrderList={OrderList?.searchOrders?.items}
+            loading={Poloading}
+            setLoading={setPoLoading}
           />
         )}
 

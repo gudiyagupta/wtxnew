@@ -100,6 +100,8 @@ const OrderList = () => {
         return { name: 'Payment Failed', class: 'status_open' };
       case 'OPEN':
         return { name: 'Open', class: 'status_open' };
+        case 'ON_HOLD':
+          return { name: 'On Hold', class: 'status_open' };
       case 'READY_FOR_PICKUP_SELLER':
         return { name: 'Ready for pickup', class: 'status_pickup' };
       case 'IN_TRANSIT_PPD':

@@ -10,6 +10,8 @@ query SearchOrders($input: OrdersListInput!) {
       item {
         id
         farmId
+        categoryName
+        subcategoryName
         image
         name
         price
