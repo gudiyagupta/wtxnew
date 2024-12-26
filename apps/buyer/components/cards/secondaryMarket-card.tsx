@@ -3,9 +3,13 @@ import './secondaryMarket-card.css';
 import { NFTCard } from '../nft-card/NftCard';
 import { useCountdownTimer } from 'apps/buyer/hooks/useCountdownTimer';
 export const SecondaryMarketCard = (props: any) => {
-  const { item, endTime } = props;
-  const { hours, minutes, seconds } = useCountdownTimer(endTime,item?.orderType);
-  console.log(hours, minutes, seconds);
+  const { item, endTime, startTime } = props;
+
+  const { days, hours, minutes, seconds } = useCountdownTimer(
+    endTime,
+    startTime,
+    item?.orderType
+  );
 
   return (
     <div>
@@ -25,19 +29,23 @@ export const SecondaryMarketCard = (props: any) => {
           {/* Timer for Auction */}
           {item?.orderType === 'AUCTION' && (
             <span className="badge-2 position-absolute top-0 end-0">
-              Ending in {hours}:{minutes}:{seconds}
+              Ending in {days}d:{hours}h:{minutes}m:{seconds}s
             </span>
           )}
           <div className="custom-card-body">
             <div className="custom-card-image">
-              <NFTCard id={item?.id} name={item?.productName} 
-              quantity={item?.poDetails?.item?.quantity}
-              unit={item?.poDetails?.item?.unit}
+              <NFTCard
+                id={item?.id}
+                name={item?.productName}
+                quantity={item?.poDetails?.item?.quantity}
+                unit={item?.poDetails?.item?.unit}
               />
             </div>
             <div className="custom-card-details">
               <p className="custom-card-title">{item?.productName || 'N/A'}</p>,
-              <p className="custom-card-weight">{item?.poDetails?.item?.quantity} {" "}{item?.poDetails?.item?.unit}</p>
+              <p className="custom-card-weight">
+                {item?.poDetails?.item?.quantity} {item?.poDetails?.item?.unit}
+              </p>
             </div>
             <p className="custom-card-price">
               {item?.orderType === 'AUCTION'

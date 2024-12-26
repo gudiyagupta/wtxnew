@@ -6,24 +6,51 @@ interface Props {
   formik: any;
   handleClose?: () => void;
   onSubmit?: () => void;
-  unit?:any,
-  quantity?:any,
-  id?:any
+  unit?: any;
+  quantity?: any;
+  id?: any;
 }
 
-const AuctionModal = ({ formik, handleClose, onSubmit ,unit, quantity ,id }: Props) => {
+const AuctionModal = ({
+  formik,
+  handleClose,
+  onSubmit,
+  unit,
+  quantity,
+  id,
+}: Props) => {
   const [startTime, setStartTime] = useState<string>('');
   const [endTime, setEndTime] = useState<string>('');
   const [startingBid, setStartingBidPrice] = useState<number | ''>('');
+  const [error, setError] = useState('');
 
   const handleSave = () => {
-    // Update formik values with auction details
+    setError('');
+
+    // Validate the inputs before proceeding
+    if (!startTime || !endTime) {
+      setError('All fields are required.');
+      return;
+    }
+
+    if (new Date(endTime) < new Date(startTime)) {
+      setError('End time cannot be earlier than start time.');
+      return;
+    }
+
+    if (Number(startingBid) <= 0) {
+      setError('Auction start price must be greater than 0.');
+      return;
+    }
+
+    // If no validation errors, set the auction details
     formik.setFieldValue('auctionDetails', {
       startTime,
       endTime,
       startingBid: Number(startingBid),
     });
-    // onSubmit();
+
+    formik.submitForm();
   };
 
   return (
@@ -56,18 +83,22 @@ const AuctionModal = ({ formik, handleClose, onSubmit ,unit, quantity ,id }: Pro
             {/* Product Image & Info */}
             <div className="px-5">
               <div className="d-flex justify-content-between mb-4">
-                <NFTCard size="small"
-                id={id}
-                name={formik.values.productName}
-                unit={unit}
-                quantity={quantity}
-                 />
+                <NFTCard
+                  size="small"
+                  id={id}
+                  name={formik.values.productName}
+                  unit={unit}
+                  quantity={quantity}
+                />
                 <div className="mt-10">
                   <p className="mb-1">
                     Product Name: <strong>{formik.values.productName}</strong>
                   </p>
                   <p>
-                    Quantity: <strong>{quantity} {unit}</strong>
+                    Quantity:{' '}
+                    <strong>
+                      {quantity} {unit}
+                    </strong>
                   </p>
                 </div>
               </div>
@@ -94,6 +125,7 @@ const AuctionModal = ({ formik, handleClose, onSubmit ,unit, quantity ,id }: Pro
                     className="form-control"
                     placeholder="MM/DD/YYYY hh:mm:ss"
                     value={endTime}
+                    min={startTime}
                     onChange={(e) => setEndTime(e.target.value)}
                   />
                 </div>
@@ -113,6 +145,7 @@ const AuctionModal = ({ formik, handleClose, onSubmit ,unit, quantity ,id }: Pro
                   }
                 />
               </div>
+              {error && <p className="text-danger text-center">{error}</p>}
 
               {/* Footer Buttons */}
               <div className="d-flex justify-content-center gap-3">
@@ -124,8 +157,8 @@ const AuctionModal = ({ formik, handleClose, onSubmit ,unit, quantity ,id }: Pro
                 </button>
                 <button
                   className="btn btn-primary px-4"
-                  type="submit"
-                  onClick={handleSave} // Save auction details and submit
+                  type="button"
+                  onClick={handleSave}
                 >
                   List Order
                 </button>

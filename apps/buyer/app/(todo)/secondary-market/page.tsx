@@ -37,6 +37,7 @@ export default function SecondaryProductData(props: any) {
       setListData(data?.secondaryProductList?.data);
     }
   }, [data]);
+
   return (
     <>
       <div
@@ -74,7 +75,7 @@ export default function SecondaryProductData(props: any) {
                     className="form-control "
                     type="search"
                     value={Search}
-                    placeholder="Search"
+                    placeholder="Search your order"
                     aria-label="Search"
                     onChange={(e) => setSearch(e.target.value)}
                   />
@@ -88,14 +89,14 @@ export default function SecondaryProductData(props: any) {
             onClick={() => (window.location.href = '/list-order')}
             className="btn btn-primary"
           >
-            List Your Product
+            List Your Order
           </button>
         </div>
         <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
           <div className="d-flex flex-wrap gap-2 my-5">
             {listData?.map((item: any, index: number) => {
-              const endTime = new Date();
-              endTime.setHours(endTime.getHours() + 2 + index);
+              const endTime = item?.auctionDetails?.endTime;
+              const startTime = item?.auctionDetails?.startTime;
 
               {
                 return (
@@ -104,7 +105,7 @@ export default function SecondaryProductData(props: any) {
                       key={item.id}
                       item={item}
                       endTime={endTime}
-                      
+                      startTime={startTime}
                     />
                   </div>
                 );
