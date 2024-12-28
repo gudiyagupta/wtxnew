@@ -29,7 +29,14 @@ export const SecondaryMarketCard = (props: any) => {
           {/* Timer for Auction */}
           {item?.orderType === 'AUCTION' && (
             <span className="badge-2 position-absolute top-0 end-0">
-              Ending in {days}d:{hours}h:{minutes}m:{seconds}s
+            {/* //   Ending in {days}d:{hours}h:{minutes}m:{seconds}s */}
+            {days === 0 && hours === 0 && minutes === 0 && seconds === 0 ? (
+              <span className='text-danger'>Order Expired</span>
+            ) : (
+              <>
+                Ending in {days}d:{hours}h:{minutes}m:{seconds}s
+              </>
+            )}
             </span>
           )}
           <div className="custom-card-body">
