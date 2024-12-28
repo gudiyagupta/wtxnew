@@ -24,9 +24,9 @@ const Filters = (props: any) => {
     SetOrderFilter,
     SelectOrderFilter,
     setSelectOrderFilter,
-    type
+    type,
   } = props;
-  console.log("customOrderShow",customOrderShow)
+  console.log('customOrderShow', customOrderShow);
 
   return (
     <div>
@@ -239,7 +239,7 @@ const Filters = (props: any) => {
                             Custom
                           </label>
                         </div>
-                      
+
                         {OrderCustomSelected && (
                           <div className="container">
                             <div
@@ -399,249 +399,308 @@ const Filters = (props: any) => {
                         </div>
                       </div>
                     </div> */}
-                    {
-                      type!=="Secondary" &&
-                    
-                    <div className="col-md-6 col-lg-6">
-                      <div className="mb-2">
-                        <h2 className="sort-title">Status</h2>
-                        <div className="d-flex flex-column">
-                        <div className="form-check form-check-inline mt-2">
-                            <input
-                              className="form-check-input"
-                              type="radio"
-                              name="orderStatus"
-                              id="inlineRadio1"
-                              checked={
-                                SelectOrderFilter?.orderStatus === 'PAYMENT_INITIATED'
-                              }
-                              onChange={() => {
-                                setSelectOrderFilter({
-                                  ...SelectOrderFilter,
-                                  orderStatus: 'PAYMENT_INITIATED',
-                                });
-                              }}
-                            />
-                            <label
-                              className="form-check-label-1"
-                              htmlFor="inlineRadio1"
-                            >
-                              Payment Initiated
-                            </label>
-                          </div>
-                          <div className="form-check form-check-inline mt-2">
-                            <input
-                              className="form-check-input"
-                              type="radio"
-                              name="orderStatus"
-                              id="inlineRadio1"
-                              checked={
-                                SelectOrderFilter?.orderStatus === 'PAYMENT_FAILED'
-                              }
-                              onChange={() => {
-                                setSelectOrderFilter({
-                                  ...SelectOrderFilter,
-                                  orderStatus: 'PAYMENT_FAILED',
-                                });
-                              }}
-                            />
-                            <label
-                              className="form-check-label-1"
-                              htmlFor="inlineRadio1"
-                            >
-                              Payment Failed
-                            </label>
-                          </div>
-                          <div className="form-check form-check-inline mt-2">
-                            <input
-                              className="form-check-input"
-                              type="radio"
-                              name="orderStatus"
-                              id="inlineRadio1"
-                              checked={
-                                SelectOrderFilter?.orderStatus === 'OPEN'
-                              }
-                              onChange={() => {
-                                setSelectOrderFilter({
-                                  ...SelectOrderFilter,
-                                  orderStatus: 'OPEN',
-                                });
-                              }}
-                            />
-                            <label
-                              className="form-check-label-1"
-                              htmlFor="inlineRadio1"
-                            >
-                              Open
-                            </label>
-                          </div>
-                          <div className="form-check form-check-inline mt-2">
-                            <input
-                              className="form-check-input"
-                              type="radio"
-                              name="orderStatus"
-                              id="inlineRadio1"
-                              checked={
-                                SelectOrderFilter?.orderStatus ===
-                                'READY_FOR_PICKUP_SELLER'
-                              }
-                              onChange={() => {
-                                setSelectOrderFilter({
-                                  ...SelectOrderFilter,
-                                  orderStatus: 'READY_FOR_PICKUP_SELLER',
-                                });
-                              }}
-                            />
-                            <label
-                              className="form-check-label-1"
-                              htmlFor="inlineRadio1"
-                            >
-                              Ready for Pickup (seller)
-                            </label>
-                          </div>
-                          <div className="form-check form-check-inline mt-2">
-                            <input
-                              className="form-check-input"
-                              type="radio"
-                              name="orderStatus"
-                              id="inlineRadio1"
-                              checked={
-                                SelectOrderFilter?.orderStatus === 'IN_TRANSIT'
-                              }
-                              onChange={() => {
-                                setSelectOrderFilter({
-                                  ...SelectOrderFilter,
-                                  orderStatus: 'IN_TRANSIT',
-                                });
-                              }}
-                            />
-                            <label
-                              className="form-check-label-1"
-                              htmlFor="inlineRadio1"
-                            >
-                              In Transit
-                            </label>
-                          </div>
-                          <div className="form-check form-check-inline mt-2">
-                            <input
-                              className="form-check-input"
-                              type="radio"
-                              name="orderStatus"
-                              id="inlineRadio1"
-                              checked={
-                                SelectOrderFilter?.orderStatus === 'PROCESSING'
-                              }
-                              onChange={() => {
-                                setSelectOrderFilter({
-                                  ...SelectOrderFilter,
-                                  orderStatus: 'PROCESSING',
-                                });
-                              }}
-                            />
-                            <label
-                              className="form-check-label-1"
-                              htmlFor="inlineRadio1"
-                            >
-                              Processing
-                            </label>
-                          </div>
-                          <div className="form-check form-check-inline mt-2">
-                            <input
-                              className="form-check-input"
-                              type="radio"
-                              name="orderStatus"
-                              id="inlineRadio1"
-                              checked={
-                                SelectOrderFilter?.orderStatus ===
-                                'READY_FOR_PICKUP_PPD'
-                              }
-                              onChange={() => {
-                                setSelectOrderFilter({
-                                  ...SelectOrderFilter,
-                                  orderStatus: 'READY_FOR_PICKUP_PPD',
-                                });
-                              }}
-                            />
-                            <label
-                              className="form-check-label-1"
-                              htmlFor="inlineRadio1"
-                            >
-                              Ready for Pickup (PPD)
-                            </label>
-                          </div>
-                          <div className="form-check form-check-inline mt-2">
-                            <input
-                              className="form-check-input"
-                              type="radio"
-                              name="orderStatus"
-                              id="inlineRadio1"
-                              checked={
-                                SelectOrderFilter?.orderStatus === 'DELIVERED'
-                              }
-                              onChange={() => {
-                                setSelectOrderFilter({
-                                  ...SelectOrderFilter,
-                                  orderStatus: 'DELIVERED',
-                                });
-                              }}
-                            />
-                            <label
-                              className="form-check-label-1"
-                              htmlFor="inlineRadio1"
-                            >
-                              Delivered
-                            </label>
-                          </div>
-                          <div className="form-check form-check-inline mt-2">
-                            <input
-                              className="form-check-input"
-                              type="radio"
-                              name="orderStatus"
-                              id="inlineRadio1"
-                              checked={
-                                SelectOrderFilter?.orderStatus === 'RETURNED'
-                              }
-                              onChange={() => {
-                                setSelectOrderFilter({
-                                  ...SelectOrderFilter,
-                                  orderStatus: 'RETURNED',
-                                });
-                              }}
-                            />
-                            <label
-                              className="form-check-label-1"
-                              htmlFor="inlineRadio1"
-                            >
-                              Returned
-                            </label>
-                          </div>
-                          <div className="form-check form-check-inline mt-2">
-                            <input
-                              className="form-check-input"
-                              type="radio"
-                              name="orderStatus"
-                              id="inlineRadio1"
-                              checked={
-                                SelectOrderFilter?.orderStatus === 'CANCELLED'
-                              }
-                              onChange={() => {
-                                setSelectOrderFilter({
-                                  ...SelectOrderFilter,
-                                  orderStatus: 'CANCELLED',
-                                });
-                              }}
-                            />
-                            <label
-                              className="form-check-label-1"
-                              htmlFor="inlineRadio1"
-                            >
-                              Cancelled
-                            </label>
+                    {type !== 'Secondary' ? (
+                      <div className="col-md-6 col-lg-6">
+                        <div className="mb-2">
+                          <h2 className="sort-title">Status</h2>
+                          <div className="d-flex flex-column">
+                            <div className="form-check form-check-inline mt-2">
+                              <input
+                                className="form-check-input"
+                                type="radio"
+                                name="orderStatus"
+                                id="inlineRadio1"
+                                checked={
+                                  SelectOrderFilter?.orderStatus ===
+                                  'PAYMENT_INITIATED'
+                                }
+                                onChange={() => {
+                                  setSelectOrderFilter({
+                                    ...SelectOrderFilter,
+                                    orderStatus: 'PAYMENT_INITIATED',
+                                  });
+                                }}
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="inlineRadio1"
+                              >
+                                Payment Initiated
+                              </label>
+                            </div>
+                            <div className="form-check form-check-inline mt-2">
+                              <input
+                                className="form-check-input"
+                                type="radio"
+                                name="orderStatus"
+                                id="inlineRadio1"
+                                checked={
+                                  SelectOrderFilter?.orderStatus ===
+                                  'PAYMENT_FAILED'
+                                }
+                                onChange={() => {
+                                  setSelectOrderFilter({
+                                    ...SelectOrderFilter,
+                                    orderStatus: 'PAYMENT_FAILED',
+                                  });
+                                }}
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="inlineRadio1"
+                              >
+                                Payment Failed
+                              </label>
+                            </div>
+                            <div className="form-check form-check-inline mt-2">
+                              <input
+                                className="form-check-input"
+                                type="radio"
+                                name="orderStatus"
+                                id="inlineRadio1"
+                                checked={
+                                  SelectOrderFilter?.orderStatus === 'OPEN'
+                                }
+                                onChange={() => {
+                                  setSelectOrderFilter({
+                                    ...SelectOrderFilter,
+                                    orderStatus: 'OPEN',
+                                  });
+                                }}
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="inlineRadio1"
+                              >
+                                Open
+                              </label>
+                            </div>
+                            <div className="form-check form-check-inline mt-2">
+                              <input
+                                className="form-check-input"
+                                type="radio"
+                                name="orderStatus"
+                                id="inlineRadio1"
+                                checked={
+                                  SelectOrderFilter?.orderStatus ===
+                                  'READY_FOR_PICKUP_SELLER'
+                                }
+                                onChange={() => {
+                                  setSelectOrderFilter({
+                                    ...SelectOrderFilter,
+                                    orderStatus: 'READY_FOR_PICKUP_SELLER',
+                                  });
+                                }}
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="inlineRadio1"
+                              >
+                                Ready for Pickup (seller)
+                              </label>
+                            </div>
+                            <div className="form-check form-check-inline mt-2">
+                              <input
+                                className="form-check-input"
+                                type="radio"
+                                name="orderStatus"
+                                id="inlineRadio1"
+                                checked={
+                                  SelectOrderFilter?.orderStatus ===
+                                  'IN_TRANSIT'
+                                }
+                                onChange={() => {
+                                  setSelectOrderFilter({
+                                    ...SelectOrderFilter,
+                                    orderStatus: 'IN_TRANSIT',
+                                  });
+                                }}
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="inlineRadio1"
+                              >
+                                In Transit
+                              </label>
+                            </div>
+                            <div className="form-check form-check-inline mt-2">
+                              <input
+                                className="form-check-input"
+                                type="radio"
+                                name="orderStatus"
+                                id="inlineRadio1"
+                                checked={
+                                  SelectOrderFilter?.orderStatus ===
+                                  'PROCESSING'
+                                }
+                                onChange={() => {
+                                  setSelectOrderFilter({
+                                    ...SelectOrderFilter,
+                                    orderStatus: 'PROCESSING',
+                                  });
+                                }}
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="inlineRadio1"
+                              >
+                                Processing
+                              </label>
+                            </div>
+                            <div className="form-check form-check-inline mt-2">
+                              <input
+                                className="form-check-input"
+                                type="radio"
+                                name="orderStatus"
+                                id="inlineRadio1"
+                                checked={
+                                  SelectOrderFilter?.orderStatus ===
+                                  'READY_FOR_PICKUP_PPD'
+                                }
+                                onChange={() => {
+                                  setSelectOrderFilter({
+                                    ...SelectOrderFilter,
+                                    orderStatus: 'READY_FOR_PICKUP_PPD',
+                                  });
+                                }}
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="inlineRadio1"
+                              >
+                                Ready for Pickup (PPD)
+                              </label>
+                            </div>
+                            <div className="form-check form-check-inline mt-2">
+                              <input
+                                className="form-check-input"
+                                type="radio"
+                                name="orderStatus"
+                                id="inlineRadio1"
+                                checked={
+                                  SelectOrderFilter?.orderStatus === 'DELIVERED'
+                                }
+                                onChange={() => {
+                                  setSelectOrderFilter({
+                                    ...SelectOrderFilter,
+                                    orderStatus: 'DELIVERED',
+                                  });
+                                }}
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="inlineRadio1"
+                              >
+                                Delivered
+                              </label>
+                            </div>
+                            <div className="form-check form-check-inline mt-2">
+                              <input
+                                className="form-check-input"
+                                type="radio"
+                                name="orderStatus"
+                                id="inlineRadio1"
+                                checked={
+                                  SelectOrderFilter?.orderStatus === 'RETURNED'
+                                }
+                                onChange={() => {
+                                  setSelectOrderFilter({
+                                    ...SelectOrderFilter,
+                                    orderStatus: 'RETURNED',
+                                  });
+                                }}
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="inlineRadio1"
+                              >
+                                Returned
+                              </label>
+                            </div>
+                            <div className="form-check form-check-inline mt-2">
+                              <input
+                                className="form-check-input"
+                                type="radio"
+                                name="orderStatus"
+                                id="inlineRadio1"
+                                checked={
+                                  SelectOrderFilter?.orderStatus === 'CANCELLED'
+                                }
+                                onChange={() => {
+                                  setSelectOrderFilter({
+                                    ...SelectOrderFilter,
+                                    orderStatus: 'CANCELLED',
+                                  });
+                                }}
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="inlineRadio1"
+                              >
+                                Cancelled
+                              </label>
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-}
+                    ) : (
+                      <>
+                        <div className="col-md-6 col-lg-6">
+                          <div className="mb-2">
+                            <h2 className="sort-title">Listing Method</h2>
+                            <div className="d-flex flex-column">
+                              <div className="form-check form-check-inline mt-2">
+                                <input
+                                  className="form-check-input"
+                                  type="radio"
+                                  name="orderStatus"
+                                  id="inlineRadio1"
+                                  checked={
+                                    SelectOrderFilter?.listingType ===
+                                    'FIXED_PRICE'
+                                  }
+                                  onChange={() => {
+                                    setSelectOrderFilter({
+                                      ...SelectOrderFilter,
+                                      listingType: 'FIXED_PRICE',
+                                    });
+                                  }}
+                                />
+                                <label
+                                  className="form-check-label-1"
+                                  htmlFor="inlineRadio1"
+                                >
+                                  Fixed Price
+                                </label>
+                              </div>
+                              <div className="form-check form-check-inline mt-2">
+                                <input
+                                  className="form-check-input"
+                                  type="radio"
+                                  name="orderStatus"
+                                  id="inlineRadio1"
+                                  checked={
+                                    SelectOrderFilter?.listingType === 'AUCTION'
+                                  }
+                                  onChange={() => {
+                                    setSelectOrderFilter({
+                                      ...SelectOrderFilter,
+                                      listingType: 'AUCTION',
+                                    });
+                                  }}
+                                />
+                                <label
+                                  className="form-check-label-1"
+                                  htmlFor="inlineRadio1"
+                                >
+                                  Auction
+                                </label>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    )}
                   </>
                 </div>
               </div>
@@ -655,14 +714,22 @@ const Filters = (props: any) => {
                   onClick={(e: any) => {
                     e.preventDefault();
                     selectorderCustomSelected(false);
-                    SetOrderFilter({
-                      asc: false,
-                      buyerId: userId,
-                    });
-                    setSelectOrderFilter({
-                      asc: false,
-                      buyerId: userId,
-                    });
+                    type === 'Secondary'
+                      ? SetOrderFilter({
+                          asc: false,
+                        })
+                      : SetOrderFilter({
+                          asc: false,
+                          buyerId: userId,
+                        });
+                    type === 'Secondary'
+                      ? setSelectOrderFilter({
+                          asc: false,
+                        })
+                      : setSelectOrderFilter({
+                          asc: false,
+                          buyerId: userId,
+                        });
                   }}
                 >
                   Reset
@@ -684,14 +751,22 @@ const Filters = (props: any) => {
                       toast.error('Start date is greater than End date');
                       return;
                     }
-                    SetOrderFilter({
-                      ...SelectOrderFilter,
-                      buyerId: userId,
-                    });
-                    setSelectOrderFilter({
-                      ...SelectOrderFilter,
-                      buyerId: userId,
-                    });
+                    type === 'Secondary'
+                      ? SetOrderFilter({
+                          ...SelectOrderFilter,
+                        })
+                      : SetOrderFilter({
+                          ...SelectOrderFilter,
+                          buyerId: userId,
+                        });
+                    type === 'Secondary'
+                      ? setSelectOrderFilter({
+                          ...SelectOrderFilter,
+                        })
+                      : setSelectOrderFilter({
+                          ...SelectOrderFilter,
+                          buyerId: userId,
+                        });
 
                     props?.onClose();
                   }}

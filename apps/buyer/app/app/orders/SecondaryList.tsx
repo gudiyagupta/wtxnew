@@ -7,7 +7,7 @@ import moment from 'moment';
 
 // Static imports
 import productListData from '../../../data/secondary_order.json';
-import { GET_ORDERS } from '../../../graphql/queries';
+import { SECONDARY_ORDER_HISTORY_LIST } from '../../../graphql/queries';
 import TableHeader from '../../../components/table-header/TableHeader';
 import Filters from '../../../components/modal/buyer-order-filter';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
@@ -15,117 +15,91 @@ import { formatDecimalPrice } from '../rfq/accepted-action-needed';
 
 const SecondaryList = () => {
   const router = useRouter();
-  const [orders, setOrders] = useState<any[]>([]);
+  const [Secondaryorders, setSecondaryOrders] = useState<any[]>([]);
   const [userId, setUserId] = useState('');
   const [itemOffset, setItemOffset] = useState<number>(0);
   const [itemsPerPage] = useState(10); // Set the number of items per page
-  const [OrderSearch, SetOrderSearch] = useState<string>('');
-  const [SearchLoading, setsearchloading] = useState<boolean>(true);
+  const [SecondaryOrderSearch, SetSecondaryOrderSearch] = useState<string>('');
+  const [SecondarySearchLoading, setSecondarysearchloading] =
+    useState<boolean>(true);
   const [open, setOpen] = useState(false);
-  const [orderFIlter, SetOrderFilter] = useState<any>({
+  const [SecondaryorderFIlter, SetSecondaryOrderFilter] = useState<any>({
     asc: false,
   });
-  const [SelectOrderFilter, setSelectOrderFilter] = useState<any>({
-    asc: false,
-  });
+  const [SecondarySelectOrderFilter, setSecondarySelectOrderFilter] =
+    useState<any>({
+      asc: false,
+    });
   const [OrderCustomSelected, selectorderCustomSelected] = useState(false);
 
   useEffect(() => {
     // Fetch userid
     const userid = window.localStorage.getItem('userId') || '';
-    SetOrderFilter({ ...SelectOrderFilter, buyerId: userid });
+    SetSecondaryOrderFilter({ ...SecondarySelectOrderFilter });
     setUserId(userid);
   }, []);
-  const { data, loading } = useQuery(GET_ORDERS, {
+  const { data, loading, refetch } = useQuery(SECONDARY_ORDER_HISTORY_LIST, {
     variables: {
-      input: orderFIlter,
+      filter: SecondaryorderFIlter,
     },
-    skip: !userId, // Skip query execution until userId is set
+    // skip: !userId, // Skip query execution until userId is set
     onCompleted: () => {
-      setsearchloading(false);
+      setSecondarysearchloading(false);
     },
   });
 
-  const getData = data?.searchOrders?.items;
+  const getSecondaryData = data?.SecondaryOrderHistory?.data;
   const getOrderList = () => {
-    setsearchloading(true);
+    setSecondarysearchloading(true);
     try {
-      if (getData) {
-        if (OrderSearch === '') {
-          setsearchloading(false);
-          setOrders(getData);
+      if (getSecondaryData) {
+        if (SecondaryOrderSearch === '') {
+          setSecondarysearchloading(false);
+
+          refetch({
+            filter: {
+              asc: false,
+            },
+          });
         } else {
-          const filtered = getData?.filter((product: any) => {
-            const searchTerm = OrderSearch.toLowerCase();
-
-            const matchesName = product.item?.name
-              .toLowerCase()
-              .includes(searchTerm);
-            const matchesSellerName =
-              product?.poType === 'Seller'
-                ? product?.seller?.businessName
-                    .toLowerCase()
-                    .includes(searchTerm)
-                : product?.poType === 'Ppd'
-                ? product?.ppd?.businessName.toLowerCase().includes(searchTerm)
-                : '';
-
-            const matchesPOID = product.id?.toLowerCase().includes(searchTerm);
-            return matchesName || matchesSellerName || matchesPOID;
+          refetch({
+            filter: {
+              asc: false,
+              name: SecondaryOrderSearch,
+            },
           });
 
-          setsearchloading(false);
-          setOrders(filtered);
+          setSecondarysearchloading(false);
         }
       }
     } catch (error) {
       console.log(error);
-      setsearchloading(false);
+      setSecondarysearchloading(false);
     }
   };
   useEffect(() => {
-    if (getData) {
+    if (getSecondaryData) {
+      setSecondaryOrders(getSecondaryData);
+    }
+  },[getSecondaryData]);
+  useEffect(() => {
+    if (getSecondaryData) {
       const timer = setTimeout(() => {
         getOrderList();
       }, 250);
       return () => clearTimeout(timer);
     }
-  }, [OrderSearch, orderFIlter, getData]);
+  }, [SecondaryOrderSearch, SecondaryorderFIlter, getSecondaryData]);
 
-  const getOrderStatus = (value: any) => {
-    switch (value) {
-      case 'AUCTION_ONGOING':
-        return { name: 'Auction Ongoing', class: 'status_open' };
-        case 'RECEIVED':
-          return { name: 'Received', class: 'status_open' };
-      //   case 'OPEN':
-      //     return { name: 'Open', class: 'status_open' };
-      //   case 'READY_FOR_PICKUP_SELLER':
-      //     return { name: 'Ready for pickup', class: 'status_pickup' };
-      //   case 'IN_TRANSIT_PPD':
-      //     return { name: 'In transit ppd', class: 'status_transnit' };
-      //   case 'IN_TRANSIT':
-      //     return { name: 'In transit', class: 'status_transnit' };
-      //   case 'PROCESSING':
-      //     return { name: 'Processing', class: 'status_open' };
-      //   case 'READY_FOR_PICKUP_PPD':
-      //     return { name: 'Ready for pickup', class: 'status_pickup' };
-      //   case 'DELIVERED':
-      //     return { name: 'Delivered', class: 'status_delivered' };
-      //   case 'RETURNED':
-      //     return { name: 'Returned', class: 'status_returned' };
-      //   case 'CANCELLED':
-      //     return { name: 'Cancelled', class: 'status_returned' };
-      default:
-        return;
-    }
-  };
   const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = orders.slice(indexOfFirstItem, indexOfLastItem);
+  const SecondarycurrentItems = Secondaryorders?.slice(
+    indexOfFirstItem,
+    indexOfLastItem
+  );
   return (
     <>
-      <Spinner show={loading || SearchLoading}>
+      <Spinner show={loading}>
         <div className="container mt-4 mb-4 bg-white">
           <div className="w-100">
             <div className="d-flex justify-content-between align-items-center w-100">
@@ -141,10 +115,10 @@ const SecondaryList = () => {
                   onFilter={() => {
                     setOpen(!open);
                   }}
-                  searchPlaceholder="Search By name ,id"
-                  SearchValue={OrderSearch}
+                  searchPlaceholder="Search By Product Name"
+                  SearchValue={SecondaryOrderSearch}
                   onChange={(e: any) => {
-                    SetOrderSearch(e.target.value);
+                    SetSecondaryOrderSearch(e.target.value);
                   }}
                 />
               </div>
@@ -166,49 +140,86 @@ const SecondaryList = () => {
                             className={`${
                               !column?.status && 'd-none '
                             } cursor-pointer ml-5`}
-
-                            // onClick={() => sortTable(column?.key)}
-                          >
-                            {/* <i className="fa fa-fw fa-sort"></i> */}
-                          </span>
+                          ></span>
                         </th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
-                    {currentItems?.length !== 0 ? (
-                      currentItems?.map((product: any) => {
+                    {SecondarycurrentItems?.length !== 0 ? (
+                      SecondarycurrentItems?.map((product: any) => {
                         return (
-                          <tr
-                            key={product?.id}
-                            /* onClick={() => routerr.push(`/app/product/${product?.id}`)} */ className="cursor-pointer"
-                          >
-                            <td>{'Buyer'}</td>
-
-                            <td>{product?.id || '1234'}</td>
-                            <td className="text-truncate">
-                              {product?.item?.name || 'Fresh Onions'}
-                            </td>
-                            <td className="text-truncate">
-                              {product?.item?.qunatity || '100 kg'}
-                            </td>
-                            <td className="text-truncate">
-                              {product?.listingMethod || 'Auction'}
-                            </td>
-
+                          <tr key={product?.id} className="cursor-pointer">
                             <td>
-                              {' '}
-                              {formatDecimalPrice(product?.total || '1000$')}
+                              {product?.createdBy === userId ? 'Sell' : 'Buy'}
                             </td>
+
+                            <td>{product?.orderId || 'N/A'}</td>
+                            <td className="text-truncate">
+                              {product?.productName || 'N/A'}
+                            </td>
+                            <td className="text-truncate">
+                              {product?.poDetails?.item?.quantity || 'N/A'}{' '}
+                              {product?.poDetails?.item?.unit}
+                            </td>
+                            <td className="text-truncate">
+                              <td>{product?.orderType || 'N/A'}</td>
+                            </td>
+                            {product?.orderType === 'AUCTION' ? (
+                              <>
+                                <td>
+                                  {product?.highestBid === '0'
+                                    ? formatDecimalPrice(
+                                        product?.auctionDetails?.startingBid
+                                      )
+                                    : formatDecimalPrice(
+                                        parseFloat(product?.highestBid)
+                                      )}
+                                </td>
+                              </>
+                            ) : (
+                              <>
+                                <td>
+                                  {formatDecimalPrice(
+                                    product?.fixedPriceDetails?.price
+                                  )}
+                                </td>
+                              </>
+                            )}
+
                             <td>{moment(product?.createdAt).format('lll')}</td>
-                            <td>{moment(product?.createdAt).format('lll')}</td>
-                            <td>{getOrderStatus('RECEIVED')?.name}</td>
+                            <td>
+                              {product?.auctionDetails?.endTime
+                                ? moment(
+                                    product?.auctionDetails?.endTime
+                                  ).format('lll')
+                                : 'N/A'}
+                            </td>
+                            <td>
+                              {product?.createdBy != userId &&
+                              product?.status === 'sold'
+                                ? 'Received'
+                                : product?.orderType === 'AUCTION' &&
+                                  product?.status === 'onGoing' &&
+                                  product?.highestBidderId === userId
+                                ? 'Auction Ongoing'
+                                : product?.orderType === 'AUCTION' &&
+                                  product?.status === 'onGoing' &&
+                                  product?.highestBidderId !== userId &&
+                                  product?.createdBy !== userId
+                                ? 'Outbid'
+                                : product?.createdBy === userId &&
+                                  product?.status === 'onGoing'
+                                ? 'Ongoing'
+                                : product?.createdBy === userId &&
+                                  product?.status === 'sold'
+                                ? 'Sold'
+                                : 'N/A'}
+                            </td>
                             <td
                               className="link_button view-link"
                               onClick={() => {
                                 window.location.href = `/app/orders/${product?.id}?PoType=Secondary`;
-                                // GTI
-                                // routerr.push(`/app/orders/${product?.id}`);
                               }}
                             >
                               View
@@ -234,7 +245,7 @@ const SecondaryList = () => {
         </div>
         <PaginatedItems
           itemsPerPage={itemsPerPage}
-          items={orders}
+          items={Secondaryorders}
           setItemOffset={setItemOffset}
         />
       </Spinner>
@@ -244,9 +255,9 @@ const SecondaryList = () => {
           type="Secondary"
           OrderCustomSelected={OrderCustomSelected}
           selectorderCustomSelected={selectorderCustomSelected}
-          SetOrderFilter={SetOrderFilter}
-          SelectOrderFilter={SelectOrderFilter}
-          setSelectOrderFilter={setSelectOrderFilter}
+          SetOrderFilter={SetSecondaryOrderFilter}
+          SelectOrderFilter={SecondarySelectOrderFilter}
+          setSelectOrderFilter={setSecondarySelectOrderFilter}
           onClose={() => setOpen(false)}
         />
       )}
