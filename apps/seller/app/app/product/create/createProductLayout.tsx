@@ -80,7 +80,7 @@ const CreateProductLayout = () => {
   const [adminProductNamesList, setAdminProductNamesList] = useState<any>([
     { id: '', label: 'Other', value: 'Other' },
   ]);
-  
+
   const [currentSellerId, setCurrentSellerId] = useState<any>(null);
   const [showFarmModal, setShowFarmModal] = useState(false);
   const [farmDetail, setFarmDetail] = useState<farm[]>([]);
@@ -580,7 +580,9 @@ const CreateProductLayout = () => {
           ...(!requestApproval && {
             productSubCategoryId: formData?.subCategory || '',
           }),
-          ...(!requestApproval && { productCategoryId: formData?.category || '' }),
+          ...(!requestApproval && {
+            productCategoryId: formData?.category || '',
+          }),
           farmId: formData?.farmName,
           description: formData?.description,
           image: formData?.productImage,
@@ -758,20 +760,20 @@ const CreateProductLayout = () => {
       setSelectedUnitType(productDetails?.unitType);
       setSelectedStorageType(productDetails?.attributes?.storageTypeId);
 
-      if(productDetails?.productCategoryId){
-        handleGetSubCategoryList(productDetails?.productCategoryId)
+      if (productDetails?.productCategoryId) {
+        handleGetSubCategoryList(productDetails?.productCategoryId);
       }
       if (productDetails?.productStatus === 'rejected') {
-        setSelectedAdminProduct({ id: '', label: 'Other', value: 'Other' },)
-        setRequestApproval(true)
-      }
-      else if (productDetails?.productStatus === 'pending') {
+        setSelectedAdminProduct({ id: '', label: 'Other', value: 'Other' });
+        setRequestApproval(true);
+      } else if (productDetails?.productStatus === 'pending') {
         setRequestApproval(true);
         const temp = adminProductNamesList?.length
-        ? adminProductNamesList?.filter(
-          (item: any) => item?.productName === productDetails?.productDetails
-          )
-        : [];
+          ? adminProductNamesList?.filter(
+              (item: any) =>
+                item?.productName === productDetails?.productDetails
+            )
+          : [];
         setSelectedAdminProduct(temp);
       }
     }
@@ -855,7 +857,7 @@ const CreateProductLayout = () => {
     },
     {
       name: 'Litres',
-      value: 'Litres',
+      value: 'litres',
     },
   ];
 
@@ -902,7 +904,6 @@ const CreateProductLayout = () => {
     return `${today.getFullYear()}-${month}-${day}`;
   };
 
-
   // handle selected product from dropdown
   const handleSelectAdminProduct = (item: any) => {
     if (item?.value !== 'Other') {
@@ -935,11 +936,11 @@ const CreateProductLayout = () => {
     setSelectedCategory(matchedProduct?.categoryId);
     handleFetchSubCategories(matchedProduct?.categoryId);
     setSelectedSubCategory(matchedProduct?.subCategoryId);
-    
+
     setFormData((prev: any) => ({
       ...prev,
       category: matchedProduct?.categoryId || '',
-      subCategory: matchedProduct?.subCategoryId || ''
+      subCategory: matchedProduct?.subCategoryId || '',
     }));
   };
 
