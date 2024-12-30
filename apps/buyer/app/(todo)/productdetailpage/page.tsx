@@ -314,10 +314,7 @@ export default function ProductDetailsPage() {
                       SecondaryProductDetail?.auctionDetails?.startTime
                     }
                   />
-                  {new Date(SecondaryProductDetail?.auctionDetails?.endTime) <
-                    currentTime && (
-                    <p className="text-danger mx-auto">Auction time ended</p>
-                  )}
+               
                 </div>
               ) : (
                 // Standard Product Layout
