@@ -53,7 +53,7 @@ const SecondaryList = () => {
     setSecondarysearchloading(true);
     try {
       if (getSecondaryData) {
-        if (SecondaryOrderSearch === '') {
+        if (SecondaryOrderSearch === '' && !SecondarySelectOrderFilter?.listingType) {
           setSecondarysearchloading(false);
 
           refetch({
@@ -61,7 +61,15 @@ const SecondaryList = () => {
               asc: false,
             },
           });
-        } else {
+        }
+        else if (SecondaryOrderSearch==="" && SecondarySelectOrderFilter?.listingType){
+         refetch({
+            filter: SecondaryorderFIlter
+          });
+          
+          setSecondarysearchloading(false);
+        }
+         else {
           refetch({
             filter: {
               asc: false,
