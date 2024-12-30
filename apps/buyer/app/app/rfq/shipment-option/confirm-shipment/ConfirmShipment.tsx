@@ -28,6 +28,7 @@ import {
   RESET_CHOOSE_SHIPMENT_DATA,
   RESET_SELECTED_SHIPMENT_DATA,
 } from 'apps/buyer/app/(store)/constant';
+import { Spinner } from '@wtx/shared/ui';
 
 const ConfirmShipment = () => {
   const [open, setOpen] = useState(false);
@@ -46,6 +47,7 @@ const ConfirmShipment = () => {
   const [fetchToken, setFetchToken] = useState('');
   const [deliveryDataInput, setDeliveryDataInput] = useState<any>([]);
   const [subOrderDataInput, setSubOrderDataInput] = useState<any>([]);
+  const [isRedirecting, setIsRedirecting] = useState<boolean>(false)
 
   // api - save shipment
   const [shipmentBookingAction, { loading: shipmentBookingLoading }] =
@@ -198,6 +200,7 @@ const ConfirmShipment = () => {
         dispatch({
           type: RESET_SELECTED_SHIPMENT_DATA,
         });
+        setIsRedirecting(true)
         // redirect to rfq tab
         window.location.href = '/app/rfq';
       } else {
@@ -297,6 +300,7 @@ const ConfirmShipment = () => {
 
   return (
     <>
+    <Spinner show={isRedirecting}>
       <div className="container my-5">
         <div className="container-2">
           <h1 className="title">Confirm your Shipment</h1>
@@ -405,6 +409,7 @@ const ConfirmShipment = () => {
           setSelectedBank={setSelectedBank}
         />
       )}
+      </Spinner>
     </>
   );
 };

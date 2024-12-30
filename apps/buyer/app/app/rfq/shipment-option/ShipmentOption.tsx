@@ -20,7 +20,7 @@ import { SET_CHOOSE_SHIPMENT_DATA } from 'apps/buyer/app/(store)/constant';
 
 // Screen 1
 const ShipmentOption = () => {
-  const { rfqValidation } = useShipment();
+  const { rfqValidation, deliveryAddr } = useShipment();
   const router = useRouter();
   const dispatch = useDispatch();
 
@@ -40,7 +40,7 @@ const ShipmentOption = () => {
     asc: false,
     searchForSellerOrders: true,
   });
-  
+
   const [countries, setCountries] = useState<
     { name: string; states: string[] }[]
   >([]);
@@ -68,27 +68,8 @@ const ShipmentOption = () => {
     skip: !UserId,
   });
   const OrderListData = OrderList?.searchOrders?.items;
-  const [deliveryData, setDeliveryData] = useState<DeliveryData[]>([
-    {
-      deliveryAddress: {
-        addressLine1: null,
-        addressLine2: null,
-        city: null,
-        state: null,
-        country: null,
-        zipCode: null,
-      },
-      PackageDimesions: {
-        boxCount: null,
-        height: null,
-        length: null,
-        weight: null,
-        width: null,
-        measurementUnit: null,
-        unit: null,
-      },
-    },
-  ]);
+  const [deliveryData, setDeliveryData] =
+    useState<DeliveryData[]>(deliveryAddr);
 
   const [initialValues, setInitialValues] = useState({
     exceptedAmount: '',
@@ -388,27 +369,7 @@ const ShipmentOption = () => {
                 deliveryAddress: delivery?.deliveryAddress,
                 PackageDimesions: delivery?.PackageDimesions,
               }))
-            : [
-                {
-                  deliveryAddress: {
-                    addressLine1: null,
-                    addressLine2: null,
-                    city: null,
-                    state: null,
-                    country: null,
-                    zipCode: null,
-                  },
-                  PackageDimesions: {
-                    boxCount: null,
-                    height: null,
-                    length: null,
-                    weight: null,
-                    width: null,
-                    measurementUnit: null,
-                    unit: null,
-                  },
-                },
-              ]
+            : deliveryAddr
         );
 
         // Populate preferredLogistic
@@ -443,10 +404,38 @@ const ShipmentOption = () => {
 
   // function to handle save shipment
   const handleSaveShipment = async () => {
-    if (preferredLogistic?.length < 1) {
-      toast.error('Please select preferred logistic options');
+    // validate preferredLogistic
+    if (!preferredLogistic || preferredLogistic.length === 0) {
+      toast.error('Please select at least one preferred logistic option');
       return;
     }
+
+    // validate deliveryData
+    const hasInvalidDeliveryData = deliveryData?.some((data) => {
+      const { deliveryAddress, PackageDimesions } = data;
+      return (
+        !deliveryAddress?.addressLine1 ||
+        !deliveryAddress?.city ||
+        !deliveryAddress?.state ||
+        !deliveryAddress?.country ||
+        !deliveryAddress?.zipCode ||
+        !PackageDimesions?.boxCount ||
+        !PackageDimesions?.height ||
+        !PackageDimesions?.length ||
+        !PackageDimesions?.weight ||
+        !PackageDimesions?.width ||
+        !PackageDimesions?.measurementUnit ||
+        !PackageDimesions?.unit
+      );
+    });
+
+    if (hasInvalidDeliveryData) {
+      toast.error(
+        'Please ensure all required fields in Delivery Data are filled'
+      );
+      return;
+    }
+
     // console.log('🎈 initialValues ', initialValues);
     const newBody = {
       poId: initialValues?.PoId,
@@ -484,7 +473,6 @@ const ShipmentOption = () => {
 
   return (
     <>
-      {/* <Spinner show={detailsLoader}> */}
       <div className="table-tabs rounded rf-det-container position-relative mt-2 p-6 ">
         <div className="d-flex justify-content-between detail-top-box2 ms-2">
           <div
@@ -510,7 +498,6 @@ const ShipmentOption = () => {
           onSubmit={() => {
             handleSaveShipment();
           }}
-          // validationSchema={raiseRfqValidation}
         >
           {({
             values,
@@ -667,6 +654,7 @@ const ShipmentOption = () => {
                                     setSellerStatus('');
                                     setSellerQuantity(null);
                                     setSellerUnit('');
+                                    setDeliveryData(deliveryAddr);
                                   }}
                                 />
                                 <label
@@ -694,6 +682,7 @@ const ShipmentOption = () => {
                                     setSellerStatus('');
                                     setSellerQuantity(null);
                                     setSellerUnit('');
+                                    setDeliveryData(deliveryAddr);
                                   }}
                                 />
                                 <label
@@ -989,8 +978,8 @@ const ShipmentOption = () => {
                                     }
                                   />
                                 </div>
-                                {/* Package Dimensions Inputs */}
 
+                                {/* Package Dimensions Inputs */}
                                 <div className="row align-items-center mb-3 dimensions_section position-relative">
                                   <div className="col-md-6">
                                     <label htmlFor="dimension" className="py-2">
@@ -1205,14 +1194,14 @@ const ShipmentOption = () => {
                       disabled={saveShipmentLoading}
                       onKeyDown={(e) => {
                         if (e?.key === 'Enter') {
-                          e?.preventDefault(); 
+                          e?.preventDefault();
                         }
                       }}
                     >
                       {!saveShipmentLoading ? (
                         'Proceed to shipment Booking'
                       ) : (
-                        <ButtonSpinner/>
+                        <ButtonSpinner />
                       )}
                     </button>
                   </div>
@@ -1222,7 +1211,6 @@ const ShipmentOption = () => {
           }}
         </Formik>
       </div>
-      {/* </Spinner> */}
     </>
   );
 };
