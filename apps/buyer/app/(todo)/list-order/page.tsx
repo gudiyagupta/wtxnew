@@ -93,25 +93,24 @@ const ListOrder = () => {
     validationSchema: validationSchema,
 
     onSubmit: async (values) => {
-      console.log('val', values);
       const input = {
         ...values,
-        ...(values.auctionDetails.startTime ||
-        values.auctionDetails.endTime ||
-        values.auctionDetails.startingBid
+        ...(values.auctionDetails?.startTime ||
+        values.auctionDetails?.endTime ||
+        values.auctionDetails?.startingBid
           ? {
               auctionDetails: {
                 ...values.auctionDetails,
-                startingBid: values.auctionDetails.startingBid
-                  ? values.auctionDetails.startingBid
+                startingBid: values.auctionDetails?.startingBid
+                  ? values.auctionDetails?.startingBid
                   : undefined,
               },
             }
           : { auctionDetails: undefined }),
-        ...(values.fixedPriceDetails.price
+        ...(values.fixedPriceDetails?.price
           ? {
               fixedPriceDetails: {
-                price: Number(values.fixedPriceDetails.price),
+                price: Number(values.fixedPriceDetails?.price),
               },
             }
           : { fixedPriceDetails: undefined }),
@@ -195,10 +194,8 @@ const ListOrder = () => {
                       );
                       SetQuantity(selectedOrder?.item?.quantity);
                       SetUnit(selectedOrder?.item?.unit);
-                        SetCategory(selectedOrder?.item?.categoryName )
-                        SetsubCategory(selectedOrder?.item?.subcategoryName)
-                    
-                    
+                      SetCategory(selectedOrder?.item?.categoryName);
+                      SetsubCategory(selectedOrder?.item?.subcategoryName);
                     }
                   }}
                 >

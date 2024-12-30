@@ -21,6 +21,7 @@ import {
   PLACE_BID,
 } from 'apps/buyer/graphql/mutation/secondary-market';
 import CountTimer from 'apps/buyer/components/timer/timer';
+import { formatDate } from 'apps/buyer/utils/functions';
 
 const endTime = new Date();
 endTime.setHours(endTime.getHours() + 2);
@@ -40,13 +41,18 @@ export default function ProductDetailsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [bidAmount, setBidAmount] = useState('');
   const [open, setOpen] = useState(false);
+  const currentTime = new Date();
 
   const id: any = searchParams.get('id');
   let toastId: any;
 
-  const { data,loading,refetch:secondaryRefetch} = useQuery(SECONDARY_PRODUCT_DETAIL, {
+  const {
+    data,
+    loading,
+    refetch: secondaryRefetch,
+  } = useQuery(SECONDARY_PRODUCT_DETAIL, {
     variables: {
-      secondaryProductDetailsId: id
+      secondaryProductDetailsId: id,
     },
   });
   const SecondaryProductDetail = data?.secondaryProductDetails?.data;
@@ -274,23 +280,30 @@ export default function ProductDetailsPage() {
                       Highest Bid:{' '}
                       <span className="fw-bold">
                         $
-                        {
-                          SecondaryProductDetail.highestBid==="0"?SecondaryProductDetail?.auctionDetails?.startingBid:SecondaryProductDetail?.highestBid||'N/A'
-                        }
-                     
+                        {SecondaryProductDetail.highestBid === '0'
+                          ? SecondaryProductDetail?.auctionDetails?.startingBid
+                          : SecondaryProductDetail?.highestBid || 'N/A'}
                       </span>
                     </h6>
                     <h6 className=" mb-0">
                       Auction end date:{' '}
                       <span>
-                        {SecondaryProductDetail?.auctionDetails?.endTime ||
-                          'N/A'}
+                        {SecondaryProductDetail?.auctionDetails?.endTime
+                          ? formatDate(
+                              SecondaryProductDetail?.auctionDetails?.endTime
+                            )
+                          : 'N/A'}
                       </span>
                     </h6>
                   </div>
                   <button
                     onClick={() => setIsModalOpen(true)}
                     className="btn btn-primary mt-3"
+                    disabled={
+                      new Date(
+                        SecondaryProductDetail?.auctionDetails?.endTime
+                      ) < currentTime
+                    }
                   >
                     Place Your Bid
                   </button>
@@ -301,7 +314,10 @@ export default function ProductDetailsPage() {
                       SecondaryProductDetail?.auctionDetails?.startTime
                     }
                   />
-               
+                  {new Date(SecondaryProductDetail?.auctionDetails?.endTime) <
+                    currentTime && (
+                    <p className="text-danger mx-auto">Auction time ended</p>
+                  )}
                 </div>
               ) : (
                 // Standard Product Layout
@@ -501,7 +517,11 @@ export default function ProductDetailsPage() {
             <PlaceBidModal
               successHandler={handleSuccess}
               handleClose={() => setIsModalOpen(false)}
-              currentBid={SecondaryProductDetail.highestBid==="0"?SecondaryProductDetail?.auctionDetails?.startingBid:SecondaryProductDetail?.highestBid||'N/A'}
+              currentBid={
+                SecondaryProductDetail.highestBid === '0'
+                  ? SecondaryProductDetail?.auctionDetails?.startingBid
+                  : SecondaryProductDetail?.highestBid || 'N/A'
+              }
               auctionEndDate={SecondaryProductDetail?.auctionDetails?.endTime}
               bidAmount={bidAmount}
               setBidAmount={setBidAmount}
