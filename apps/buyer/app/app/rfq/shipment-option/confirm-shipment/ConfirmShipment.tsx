@@ -151,8 +151,8 @@ const ConfirmShipment = () => {
 
       const sellerPoInput = selectedShipmentData
         ? Object.values(selectedShipmentData)
-            .filter((item: any) => item?.sellerPoId) // Filter only items with sellerPoId
-            .map((item: any) => ({
+            ?.filter((item: any) => item?.sellerPoId) // Filter only items with sellerPoId
+            ?.map((item: any) => ({
               sellerPoId: item?.sellerPoId, // Guaranteed to exist after filter
               fedexData: {
                 serviceType: item?.serviceType || null,
