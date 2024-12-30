@@ -822,9 +822,9 @@ export default function Id({ params }: Props) {
                 window.location.href = `/app/rfq/raise-rfq-transx`;
               }, 1000);
             }}
-            title="Raise TransX RFQ"
-            note="Once all Sub POs for the raw materials are linked, please raise an RFQ to TransX to obtain competitive pricing for logistics and confirm the order."
-            btnName="Raise RFQ to TransX"
+            title="Raise GoX RFQ"
+            note="Once all Sub POs for the raw materials are linked, please raise an RFQ to GoX to obtain competitive pricing for logistics and confirm the order."
+            btnName="Raise RFQ to GoX"
             handleClose={() => {
               setShowRaiseTransXRFQAlertModal(false);
             }}
