@@ -232,14 +232,15 @@ const CreateProductLayout = () => {
       label: item?.productName,
       value: item?.productName,
     }));
-    const temp2 = adminProducts
+    // setting product name for accepted status on edit page
+    const acceptedProductName = adminProducts
       ?.map((item: any) => ({
         id: item?.id,
         label: item?.productName,
         value: item?.productName,
       }))
       .filter((item: any) => item.id === id);
-    setSelectedAdminProduct(temp2);
+    setSelectedAdminProduct(acceptedProductName);
     setAdminProductNamesList([...tempList, ...adminProductNamesList]);
   };
 
@@ -756,11 +757,12 @@ const CreateProductLayout = () => {
     if (getProductDetails) {
       setLoading(true);
       getProductData();
-      const setProductData = getProductDetails?.getProductDetailsById?.data;
+      // setting productName on edit page
+      const setProductName = getProductDetails?.getProductDetailsById?.data;
       const dropdownData = {
-        id: setProductData?.id,
-        label: setProductData?.productName,
-        value: setProductData?.productName,
+        id: setProductName?.id,
+        label: setProductName?.productName,
+        value: setProductName?.productName,
       };
       setSelectedAdminProduct(dropdownData);
     }
