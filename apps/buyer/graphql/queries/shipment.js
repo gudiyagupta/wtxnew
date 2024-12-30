@@ -29,7 +29,6 @@ export const GET_SHIPMENT_BY_ID = gql`
             width
             measurementUnit
             unit
-            dimensionUnit
           }
         }
         subOrdersData {
@@ -149,23 +148,68 @@ export const GET_SHIPMENT_BY_ID = gql`
   }
 `;
 
-// get shipment rates per order 
+// get shipment rates per order
 export const GET_RATES_API = gql`
   query GetRates($input: GetRatesInput!) {
     getRates(input: $input) {
       success
       message
       data {
-        ppdPoId
-        serviceTypes {
-          serviceType
-          rates {
-            deliveryTime
-            cost
-          }
+        orderId
+        sellerPoId
+        index
+        pickupAddress {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+        deliveryAddress {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+        serviceType
+        fedexRates
+        upsRate
+        dhlRate
+        packageDimensions {
+          boxCount
+          height
+          length
+          weight
+          width
+          measurementUnit
+          unit
+          dimensionUnit
         }
       }
     }
   }
 `;
 
+// get compliance for shipment order
+export const LIST_COMPLIANCE_API = gql`
+  query ListComplianceForOrder($input: GetComplianceInput!) {
+    listComplianceForOrder(input: $input) {
+      success
+      message
+      data {
+        fedexCompliance
+        upsCompliance
+        dhlCompliance
+      }
+    }
+  }
+`;

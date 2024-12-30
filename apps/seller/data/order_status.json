@@ -35,6 +35,12 @@
       "search_value": "delivered",
       "order_css": "badge bg-light-success text-dark"
     },
+    
+    {
+      "orderStatus": "ON_HOLD",
+      "search_value": "On Hold",
+      "order_css": "badge bg-light-success text-dark"
+    },
     {
       "orderStatus": "CANCELLED",
       "search_value": "cancelled",
