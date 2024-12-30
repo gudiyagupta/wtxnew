@@ -33,6 +33,8 @@ const ListOrder = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [open, setOpen] = useState(false);
   const [productName, setproductname] = useState('');
+  const [Category, SetCategory] = useState('');
+  const [Subcategory, SetsubCategory] = useState('');
   const [Quantity, SetQuantity] = useState('');
   const [Poid, setPoid] = useState('');
   const [Unit, SetUnit] = useState('');
@@ -91,25 +93,24 @@ const ListOrder = () => {
     validationSchema: validationSchema,
 
     onSubmit: async (values) => {
-      console.log('val', values);
       const input = {
         ...values,
-        ...(values.auctionDetails.startTime ||
-        values.auctionDetails.endTime ||
-        values.auctionDetails.startingBid
+        ...(values.auctionDetails?.startTime ||
+        values.auctionDetails?.endTime ||
+        values.auctionDetails?.startingBid
           ? {
               auctionDetails: {
                 ...values.auctionDetails,
-                startingBid: values.auctionDetails.startingBid
-                  ? values.auctionDetails.startingBid
+                startingBid: values.auctionDetails?.startingBid
+                  ? values.auctionDetails?.startingBid
                   : undefined,
               },
             }
           : { auctionDetails: undefined }),
-        ...(values.fixedPriceDetails.price
+        ...(values.fixedPriceDetails?.price
           ? {
               fixedPriceDetails: {
-                price: Number(values.fixedPriceDetails.price),
+                price: Number(values.fixedPriceDetails?.price),
               },
             }
           : { fixedPriceDetails: undefined }),
@@ -193,19 +194,8 @@ const ListOrder = () => {
                       );
                       SetQuantity(selectedOrder?.item?.quantity);
                       SetUnit(selectedOrder?.item?.unit);
-
-                      // formik.setFieldValue(
-                      //   'category',
-                      //   selectedOrder.category || ''
-                      // );
-                      // formik.setFieldValue(
-                      //   'subcategory',
-                      //   selectedOrder.subcategory || ''
-                      // );
-                      // formik.setFieldValue(
-                      //   'productDescription',
-                      //   selectedOrder.productDescription || ''
-                      // );
+                      SetCategory(selectedOrder?.item?.categoryName);
+                      SetsubCategory(selectedOrder?.item?.subcategoryName);
                     }
                   }}
                 >
@@ -242,8 +232,9 @@ const ListOrder = () => {
                   <input
                     type="text"
                     name="category"
-                    value={formik?.values?.category}
+                    value={Category}
                     onChange={formik.handleChange}
+                    disabled
                   />
                 </div>
                 <div className="form-group">
@@ -251,8 +242,10 @@ const ListOrder = () => {
                   <input
                     type="text"
                     name="subcategory"
-                    value={formik?.values.subcategory}
+                    value={Subcategory}
+                    // value={formik?.values.subcategory}
                     onChange={formik.handleChange}
+                    disabled
                   />
                 </div>
 

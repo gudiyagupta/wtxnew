@@ -29,6 +29,10 @@ query SecondaryProductList($filter: ProductFilterInput) {
     data {
       id
       productName
+      highestBid
+      highestBidderId
+      highestBidderName
+      lastBidAt
       description
       price
       orderType
@@ -236,6 +240,9 @@ query SecondaryProductDetails($secondaryProductDetailsId: ID!) {
     data {
       id
       productName
+      highestBid
+      highestBidderId
+      highestBidderName
       description
       price
       orderType
@@ -1401,6 +1408,7 @@ export const GET_ORDERS = gql`
   }
 `;
 
+
 export const GET_ORDER_DETAILS = gql`
 query GetOrder($getOrderId: String!) {
   getOrder(id: $getOrderId) {
@@ -1678,6 +1686,289 @@ query GetOrder($getOrderId: String!) {
   }
 }`;
 
+export const SECONDARY_ORDER_HISTORY_LIST=gql`
+query SecondaryOrderHistory($filter: ProductFilterInput) {
+  SecondaryOrderHistory(filter: $filter) {
+    success
+    message
+    data {
+      createdBy
+      productName
+      orderId
+      description
+      price
+      unit
+      sku
+      brand
+       poDetails {
+        item {
+          id
+          name
+          HSNCode
+          image
+          extraImage {
+            url
+            name
+            type
+          }
+          price
+          unit
+          quantity
+          categoryName
+          subCategoryName
+        }
+      }
+      productType
+      shelfLife
+      variety
+      orderType
+      auctionDetails {
+        startTime
+        endTime
+        startingBid
+      }
+      fixedPriceDetails {
+        price
+        availableUntil
+      }
+      createdAt
+      updatedAt
+      status
+      bidData {
+        bidPrice
+        createdBy
+        createdAt
+      }
+      highestBid
+      highestBidderId
+      highestBidderName
+      lastBidAt
+       id
+    }
+  }
+}
+`
+export const SECONDARY_ORDER_DETAIL=gql`
+query SecondaryOrderDetailsForBuyer($secondaryOrderDetailsForBuyerId: ID!) {
+  SecondaryOrderDetailsForBuyer(id: $secondaryOrderDetailsForBuyerId) {
+    message
+    success
+    data {
+      createdBy
+      productName
+      orderId
+      description
+      price
+      unit
+      sku
+      brand
+      productType
+      shelfLife
+      variety
+      orderType
+      auctionDetails {
+        startTime
+        endTime
+        startingBid
+      }
+      fixedPriceDetails {
+        price
+        availableUntil
+      }
+      poDetails {
+        item {
+          id
+          name
+          HSNCode
+          image
+          extraImage {
+            url
+            name
+            type
+          }
+          price
+          unit
+          quantity
+          categoryName
+          subCategoryName
+        }
+        isBuyerToBuyerDelivery
+        isBST
+        bstPOId
+         nftDetails {
+          nftHolder
+        }
+        subDeliveryOrders {
+          id
+          orderStatus
+          deliveryAddress {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+            phone
+          }
+        }
+        subOrders {
+          id
+          transxId
+          poType
+          transxOrderId
+          transXOrderType
+          hubName
+          modeOfTransport
+          createdAt
+          orderStatus
+          total
+        }
+        id
+        createdAt
+        notes
+        currency
+        total
+        subTotal
+        taxTotal
+        deliveryTotal
+        buyer {
+          fullName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+        seller {
+          businessName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+        transx {
+          businessName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+        ppd {
+          businessName
+          email
+          phone
+          address {
+            usda
+            addressLine1
+            addressLine2
+            city
+            state
+            country
+            zipCode
+            longitude
+            latitude
+          }
+        }
+        orderStatus
+        pickupAddress {
+          pickupDate
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
+          postalCode
+          state
+          phone
+          pincode
+          assignedDriverId
+          assignedDriverName
+          assignedVehicleNumber
+          assignedVehicleType
+          assignedVehicleId
+          assignedHubId
+          assignedSubHubId
+          assignedHubName
+          assignedSubHubName
+        }
+        deliveryAddress {
+          pickupDate
+          addressLine1
+          addressLine2
+          city
+          country
+          latitude
+          longitude
+          postalCode
+          state
+          phone
+          pincode
+          assignedDriverId
+          assignedDriverName
+          assignedVehicleNumber
+          assignedVehicleType
+          assignedVehicleId
+          assignedHubId
+          assignedSubHubId
+          assignedHubName
+          assignedSubHubName
+        }
+      }
+      createdAt
+      updatedAt
+      status
+      bidData {
+        bidPrice
+        createdBy
+        createdAt
+      }
+      highestBid
+      highestBidderId
+      highestBidderName
+      lastBidAt
+      id
+    }
+  }
+}
+`
+export const DELETE_SECONDARY_ORDER=gql`
+mutation DeleteOrder($deleteOrderId: ID!) {
+  deleteOrder(id: $deleteOrderId) {
+    success
+    message
+  }
+}
+`
 export const GENERATE_LABEL=gql`
 query GenerateLabel($poId: String!) {
   generateLabel(poId: $poId) {

@@ -3,7 +3,6 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { usePlaidLink } from 'react-plaid-link';
 import { NFTCard } from 'apps/buyer/components/nft-card/NftCard';
-import { useCountdownTimer } from 'apps/buyer/hooks/useCountdownTimer';
 import PlaceBidModal from 'apps/buyer/components/modal/PlaceBidModal';
 import RejectInvitedRfq from 'apps/buyer/components/modal/success-modal';
 import {
@@ -14,7 +13,6 @@ import {
 import { useMutation, useQuery } from '@apollo/client';
 import { STORE_PLAID_CREDENTIALS } from 'apps/buyer/graphql/mutation';
 import Loader from 'apps/buyer/components/Loader';
-import { MAKE_TRANSFER } from 'apps/buyer/graphql/mutation';
 import BankListModal from '../../../components/modal/select-bank';
 import toast from 'react-hot-toast';
 import ConfirmationModal from 'apps/buyer/components/modal/confirmation-modal';
@@ -22,6 +20,8 @@ import {
   CONFIRM_SECONDARY_ORDER,
   PLACE_BID,
 } from 'apps/buyer/graphql/mutation/secondary-market';
+import CountTimer from 'apps/buyer/components/timer/timer';
+import { formatDate } from 'apps/buyer/utils/functions';
 
 const endTime = new Date();
 endTime.setHours(endTime.getHours() + 2);
@@ -36,20 +36,27 @@ export default function ProductDetailsPage() {
   const [acceptOpen, setAcceptOpen] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
+  const [time, setTime] = useState<any>(null);
   const [transferLoader, setTranferLoader] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [bidAmount, setBidAmount] = useState('');
   const [open, setOpen] = useState(false);
+  const currentTime = new Date();
+
   const id: any = searchParams.get('id');
   let toastId: any;
 
-  const { data, loading } = useQuery(SECONDARY_PRODUCT_DETAIL, {
+  const {
+    data,
+    loading,
+    refetch: secondaryRefetch,
+  } = useQuery(SECONDARY_PRODUCT_DETAIL, {
     variables: {
       secondaryProductDetailsId: id,
     },
   });
   const SecondaryProductDetail = data?.secondaryProductDetails?.data;
-  const { hours, minutes, seconds } = useCountdownTimer(endTime, 'AUCTION');
+  // Default values
   const handleSuccess = (bidAmount: string) => {
     setIsModalOpen(false);
     setAcceptOpen(true);
@@ -162,9 +169,12 @@ export default function ProductDetailsPage() {
       setTranferLoader(false);
     }
   };
-  console.log("selectedBank",selectedBank)
+  console.log('selectedBank', selectedBank);
   const handlePlaceBid = async () => {
-    if (selectedBank?.balances?.available < parseInt(bidAmount)|| parseFloat(selectedBank?.balances?.available)<parseFloat(bidAmount)) {
+    if (
+      selectedBank?.balances?.available < parseInt(bidAmount) ||
+      parseFloat(selectedBank?.balances?.available) < parseFloat(bidAmount)
+    ) {
       toast.error('Insufficient Funds!');
       return;
     }
@@ -176,7 +186,7 @@ export default function ProductDetailsPage() {
           input: {
             accountId: selectedBank?.account_id,
             orderId: id,
-            bidPrice:  parseFloat(bidAmount),
+            bidPrice: parseFloat(bidAmount),
           },
         },
       });
@@ -184,6 +194,9 @@ export default function ProductDetailsPage() {
         setTranferLoader(false);
         toast.dismiss(toastId);
         setOpen(true);
+        secondaryRefetch({
+          secondaryProductDetailsId: id, // Optionally update variables here
+        });
       } else {
         toast.error(data?.placeBid?.message);
         toast.dismiss(toastId);
@@ -202,6 +215,7 @@ export default function ProductDetailsPage() {
       else openPlaid();
     }
   };
+
   return (
     <>
       {loading ? (
@@ -266,27 +280,41 @@ export default function ProductDetailsPage() {
                       Highest Bid:{' '}
                       <span className="fw-bold">
                         $
-                        {SecondaryProductDetail?.auctionDetails?.startingBid ||
-                          'N/A'}
+                        {SecondaryProductDetail.highestBid === '0'
+                          ? SecondaryProductDetail?.auctionDetails?.startingBid
+                          : SecondaryProductDetail?.highestBid || 'N/A'}
                       </span>
                     </h6>
                     <h6 className=" mb-0">
                       Auction end date:{' '}
                       <span>
-                        {SecondaryProductDetail?.auctionDetails?.endTime ||
-                          'N/A'}
+                        {SecondaryProductDetail?.auctionDetails?.endTime
+                          ? formatDate(
+                              SecondaryProductDetail?.auctionDetails?.endTime
+                            )
+                          : 'N/A'}
                       </span>
                     </h6>
                   </div>
                   <button
                     onClick={() => setIsModalOpen(true)}
                     className="btn btn-primary mt-3"
+                    disabled={
+                      new Date(
+                        SecondaryProductDetail?.auctionDetails?.endTime
+                      ) < currentTime
+                    }
                   >
                     Place Your Bid
                   </button>
-                  <span className="badge-2 mx-auto border py-2 px-4 border-primary">
-                    Ending in {hours}:{minutes}:{seconds}
-                  </span>
+                  <CountTimer
+                    item={SecondaryProductDetail}
+                    endTime={SecondaryProductDetail?.auctionDetails?.endTime}
+                    startTime={
+                      SecondaryProductDetail?.auctionDetails?.startTime
+                    }
+                  />
+               
                 </div>
               ) : (
                 // Standard Product Layout
@@ -486,7 +514,11 @@ export default function ProductDetailsPage() {
             <PlaceBidModal
               successHandler={handleSuccess}
               handleClose={() => setIsModalOpen(false)}
-              currentBid={SecondaryProductDetail?.auctionDetails?.startingBid}
+              currentBid={
+                SecondaryProductDetail.highestBid === '0'
+                  ? SecondaryProductDetail?.auctionDetails?.startingBid
+                  : SecondaryProductDetail?.highestBid || 'N/A'
+              }
               auctionEndDate={SecondaryProductDetail?.auctionDetails?.endTime}
               bidAmount={bidAmount}
               setBidAmount={setBidAmount}

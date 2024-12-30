@@ -6,11 +6,10 @@ import toast from 'react-hot-toast';
 import Select from 'react-select';
 
 const PoModal = (props: any) => {
-  const { onClose, productName, productIndex, SellerPoId, OrderList } = props;
+  const { onClose, productName, productIndex, SellerPoId, OrderList,loading,setLoading } = props;
   const [showSelect, setShowSelect] = useState<boolean>(false);
   const [PoValue, setPoValue] = useState<string>('');
   const [PoId,setPoid]=useState("")
-  const [loading, setLoading] = useState<boolean>(false);
   const [connectToPPDOrder] = useMutation(CONNECT_PO);
 
   const handleChange = (selectedOption: any) => {
@@ -23,8 +22,8 @@ const PoModal = (props: any) => {
     label: `Sub Po #${option.id}`
   }));
   const AddPoData = async () => {
-    setLoading(true);
     try {
+      setLoading(true);
       const { data } = await connectToPPDOrder({
         variables: {
           input: {
@@ -35,15 +34,16 @@ const PoModal = (props: any) => {
         },
       });
       if (data?.connectToPPDOrder?.success) {
-        setLoading(false);
+        // setLoading(false);
         toast.success(data?.connectToPPDOrder?.message);
         setTimeout(() => {
           window.location.reload();
         }, 3000);
       } else {
         toast.error(data?.connectToPPDOrder?.message);
-        setLoading(false);
+        // setLoading(false);
       }
+      setLoading(false);
     } catch (err: any) {
       console.log(err);
       toast.error(err.message);

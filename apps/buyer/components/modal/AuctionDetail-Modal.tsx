@@ -24,6 +24,15 @@ const AuctionModal = ({
   const [startingBid, setStartingBidPrice] = useState<number | ''>('');
   const [error, setError] = useState('');
 
+  const handleEndTimeChange = (value: string) => {
+    setEndTime(value);
+    if (new Date(value) <= new Date(startTime)) {
+      setError('End time cannot be earlier or equal than start time.');
+    } else {
+      setError('');
+    }
+  };
+
   const handleSave = () => {
     setError('');
 
@@ -37,7 +46,6 @@ const AuctionModal = ({
       setError('End time cannot be earlier than start time.');
       return;
     }
-
     if (Number(startingBid) <= 0) {
       setError('Auction start price must be greater than 0.');
       return;
@@ -126,7 +134,7 @@ const AuctionModal = ({
                     placeholder="MM/DD/YYYY hh:mm:ss"
                     value={endTime}
                     min={startTime}
-                    onChange={(e) => setEndTime(e.target.value)}
+                    onChange={(e) => handleEndTimeChange(e.target.value)}
                   />
                 </div>
               </div>
