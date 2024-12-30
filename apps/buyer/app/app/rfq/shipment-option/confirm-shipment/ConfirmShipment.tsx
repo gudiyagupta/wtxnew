@@ -1,66 +1,297 @@
 'use client';
-import { useState } from 'react';
-
+import { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { useMutation, useQuery } from '@apollo/client';
+import { usePlaidLink } from 'react-plaid-link';
+import { useSearchParams } from 'next/navigation';
+import toast from 'react-hot-toast';
+// custom
 import RejectInvitedRfq from 'apps/buyer/components/modal/success-modal';
 import useShipment from '../useShipment';
-
+import {
+  formatDate,
+  formatPackageDimensions,
+  formattedAddress,
+} from 'apps/buyer/utils/functions';
+import BankListModal from '../../../../../components/modal/select-bank';
+import ButtonSpinner from 'apps/buyer/components/loader/ButtonSpinner';
+// api
+import { FETCH_BANK_LIST, GET_LINK_TOKEN } from 'apps/buyer/graphql/queries';
+import {
+  MAKE_TRANSFER,
+  STORE_PLAID_CREDENTIALS,
+} from 'apps/buyer/graphql/mutation';
+import { SHIPMENT_BOOKING_API } from 'apps/buyer/graphql/mutation/shipment';
+// css
 import './confirmshipment.css';
+import {
+  RESET_CHOOSE_SHIPMENT_DATA,
+  RESET_SELECTED_SHIPMENT_DATA,
+} from 'apps/buyer/app/(store)/constant';
 
 const ConfirmShipment = () => {
   const [open, setOpen] = useState(false);
-  const {fedExLogo, DHLlogo, UPSLogo}= useShipment()
+  const { fedExLogo } = useShipment();
+  const { selectedShipmentData } = useSelector((state: any) => state);
+  const searchParams = useSearchParams();
+  const dispatch = useDispatch();
 
-  const shipmentDetails = [
-    {
-      id: 1,
-      subPO: 'SUB PO# 01',
-      deliveryAddress:
-        'Address line 1, Address line 2, Province/State, City, Country, Postal Code',
-      pickupAddress:
-        'Address line 1, Address line 2, Province/State, City, Country, Postal Code',
-      dimensions: '12L, 5W, 10H',
-      weight: '20Kgs',
-      duration: '3-4 Days',
-      provider: 'FedEx',
-      price: 450,
-      logo: fedExLogo?.src,
-    },
-    {
-      id: 2,
-      subPO: 'SUB PO# 02',
-      deliveryAddress:
-        'Address line 1, Address line 2, Province/State, City, Country, Postal Code',
-      pickupAddress:
-        'Address line 1, Address line 2, Province/State, City, Country, Postal Code',
-      dimensions: '12L, 5W, 10H',
-      weight: '20Kgs',
-      duration: '1-2 Days',
-      provider: 'UPS',
-      price: 395,
-      logo: UPSLogo?.src,
-    },
-    {
-      id: 3,
-      subPO: 'SUB PO# 03',
-      deliveryAddress:
-        'Address line 1, Address line 2, Province/State, City, Country, Postal Code',
-      pickupAddress:
-        'Address line 1, Address line 2, Province/State, City, Country, Postal Code',
-      dimensions: '12L, 5W, 10H',
-      weight: '20Kgs',
-      duration: '1-2 Days',
-      provider: 'DHL',
-      price: 395,
-      logo: DHLlogo?.src,
-    },
-  ];
+  const ppdPoId = searchParams.get('ppdPoId');
 
-  const totalPrice = shipmentDetails.reduce((sum, item) => sum + item.price, 0);
+  let toastId: any;
+  const [bankListOpen, setBankListOpen] = useState(false);
+  const [selectedBank, setSelectedBank] = useState<any>(null);
+  const [bankList, setBankList] = useState([]);
+  const [existingModal, setExistingModal] = useState(false);
+  const [fetchToken, setFetchToken] = useState('');
+  const [deliveryDataInput, setDeliveryDataInput] = useState<any>([]);
+  const [subOrderDataInput, setSubOrderDataInput] = useState<any>([]);
+
+  // api - save shipment
+  const [shipmentBookingAction, { loading: shipmentBookingLoading }] =
+    useMutation(SHIPMENT_BOOKING_API);
+
+  // api - fetch bank list
+  const {
+    loading: bankLoader,
+    data: bankListData,
+    refetch: refetchBankList,
+  } = useQuery(FETCH_BANK_LIST, {
+    variables: {
+      userType: 'BUYER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  // api - get plaid link token
+  const {
+    loading: linkTokenLoader,
+    data: linkTokenData,
+    refetch,
+  } = useQuery(GET_LINK_TOKEN, {
+    variables: {
+      userType: 'BUYER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  // api - store plaid credentials
+  const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  // api - plaid payment
+  const [makeTransfer] = useMutation(MAKE_TRANSFER, {
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
+
+  useEffect(() => {
+    if (linkTokenData?.getLinkToken?.token)
+      setFetchToken(linkTokenData?.getLinkToken?.token);
+  }, [linkTokenData]);
+
+  useEffect(() => {
+    if (bankListData?.fetchPlaidDetail?.accounts?.length)
+      setBankList(bankListData?.fetchPlaidDetail?.accounts);
+  }, [bankListData]);
+
+  // console.log('🎈 selectedShipmentData ', selectedShipmentData);
+
+  // function for logo (need to replace once DHL & UPS integrated)
+  const getProviderLogo = (serviceType: string) => {
+    const logos = {
+      FEDEX_INTERNATIONAL_CONNECT_PLUS: '/path/to/fedex-logo.png',
+    };
+    return fedExLogo?.src;
+  };
+
+  // shipment data mapping
+  const shipmentDetails = Object.keys(selectedShipmentData).map(
+    (key, index) => {
+      const shipment = selectedShipmentData[key];
+      return {
+        id: key,
+        subPO: index + 1,
+        deliveryAddress: formattedAddress(shipment?.deliveryAddress) || 'N/A',
+        pickupAddress: formattedAddress(shipment?.pickupAddress) || 'N/A',
+        dimensions: formatPackageDimensions(shipment?.packageDimensions?.[0]),
+        duration: formatDate(
+          shipment?.option?.operationalDetail?.deliveryDate,
+          'MM/DD/YYYY'
+        ),
+        logo: getProviderLogo(shipment?.serviceType),
+        provider: shipment?.subCompany || 'N/A',
+        price:
+          shipment?.option?.ratedShipmentDetails?.[0]?.totalNetCharge || 'N/A',
+        currency: shipment?.option?.ratedShipmentDetails?.[0]?.currency,
+      };
+    }
+  );
+
+  // total price of sub orders
+  const totalPrice = shipmentDetails?.reduce(
+    (sum, item) => sum + parseFloat(item?.price || 0),
+    0
+  );
+
+  // set input for delivery & sellerPo
+  useEffect(() => {
+    if (selectedShipmentData) {
+      const deliveryDataInput = Object?.values(selectedShipmentData)?.map(
+        (item: any) => ({
+          index: item?.sellerIndex,
+          fedexData: {
+            serviceType: item?.serviceType,
+          },
+        })
+      );
+
+      // console.log('🎈 deliveryDataInput', deliveryDataInput);
+      setDeliveryDataInput(deliveryDataInput);
+
+      const sellerPoInput = selectedShipmentData
+        ? Object.values(selectedShipmentData)
+            .filter((item: any) => item?.sellerPoId) // Filter only items with sellerPoId
+            .map((item: any) => ({
+              sellerPoId: item?.sellerPoId, // Guaranteed to exist after filter
+              fedexData: {
+                serviceType: item?.serviceType || null,
+              },
+            }))
+        : [];
+
+      // console.log('🎈 sellerPoInput', sellerPoInput);
+      setSubOrderDataInput(sellerPoInput);
+    }
+  }, [selectedShipmentData]);
+
+  // function to handle confirm shipment api
+  const handleConfirmPayment = async (paymentId: string) => {
+    try {
+      // input payload for the mutation
+      const inputPayload = {
+        input: {
+          ppdPoId: ppdPoId,
+          paymentId: paymentId,
+          DeliveryData: deliveryDataInput,
+          subOrderData: subOrderDataInput,
+        },
+      };
+
+      // console.log("🎈 inputPayload", inputPayload)
+
+      // api call - shipment booking
+      const { data } = await shipmentBookingAction({
+        variables: inputPayload,
+      });
+
+      // handle response
+      if (data?.confirmBooking?.success) {
+        // console.log('🎈 Booking Confirmed:', data?.confirmBooking);
+        toast.success(data?.confirmBooking?.message);
+        // reset data in redux
+        dispatch({
+          type: RESET_CHOOSE_SHIPMENT_DATA,
+        });
+        dispatch({
+          type: RESET_SELECTED_SHIPMENT_DATA,
+        });
+        // redirect to rfq tab
+        window.location.href = '/app/rfq';
+      } else {
+        toast.error(data?.confirmBooking?.message);
+      }
+    } catch (error) {
+      console.error('Error confirming booking:', error);
+    }
+  };
+
+  // Plaid logic starts here
+  const config = {
+    token: fetchToken,
+    onSuccess: async (public_token: any, metadata: any) => {
+      console.log('metadata', metadata);
+      setFetchToken('');
+      refetch();
+      try {
+        toastId = toast.loading('Linking bank account...');
+        const { data } = await storePlaidCreds({
+          variables: {
+            publicToken: metadata?.public_token,
+            userType: 'BUYER',
+          },
+        });
+        if (data?.storePlaidCredentials?.success) {
+          toast.success('Bank account added successfully!');
+          refetchBankList();
+          setBankListOpen(true);
+        } else {
+          toast.error(data?.storePlaidCredentials?.message);
+        }
+        toast.dismiss(toastId);
+      } catch (err: any) {
+        console.log(err.message);
+        toast.dismiss(toastId);
+      }
+    },
+    onExit: (error: any, metadata: any) => {
+      existingModal && setBankListOpen(true);
+    },
+  };
+
+  const { open: openPlaid, ready } = usePlaidLink(config);
+
+  // api call - plaid
+  const makeTransferApiCall = async () => {
+    if (selectedBank?.balances?.available < totalPrice / 10) {
+      toast.error('Insufficient Funds!');
+      return;
+    }
+    toastId = toast.loading('Payment Initiated');
+    // setTranferLoader(true);
+    try {
+      const { data } = await makeTransfer({
+        variables: {
+          input: {
+            accountId: selectedBank?.account_id,
+            // note: added divide by 10 as plaid have max balance 200
+            // need to change this later
+            amount: (totalPrice / 10).toFixed(2).toString(),
+            receipientEmail: 'vani@yopmail.com',
+            receipientId: 'ad3e07ce-c502-40fd-bce2-842616837ac9',
+            receipientName: 'WTX ADMIN',
+            receipientType: 'ADMIN',
+          },
+          userType: 'BUYER',
+        },
+      });
+      if (data?.makeTransfer?.success) {
+        toast.dismiss(toastId);
+        // on plaid payment success, call shipment booking api
+        handleConfirmPayment(data?.makeTransfer?.paymentId);
+      } else {
+        toast.error(data?.makeTransfer?.message);
+        toast.dismiss(toastId);
+        // setTranferLoader(false);
+      }
+    } catch (err: any) {
+      console.log(err.message);
+      toast.dismiss(toastId);
+      // setTranferLoader(false);
+    }
+  };
+
+  //
+  const addBankHandler = () => {
+    if (ready && fetchToken.length) {
+      if (bankList?.length) setBankListOpen(true);
+      else openPlaid();
+    }
+  };
 
   return (
     <>
       <div className="container my-5">
-        
         <div className="container-2">
           <h1 className="title">Confirm your Shipment</h1>
           <div className="grid">
@@ -69,67 +300,103 @@ const ConfirmShipment = () => {
               {shipmentDetails.map((detail) => (
                 <div key={detail.id} className="shipment-card">
                   <div className="header">
-                    <input type="checkbox" defaultChecked disabled/>
-                    <span>{detail.subPO}</span>
+                    <input type="checkbox" defaultChecked disabled />
+                    <span>Sub PO: #{detail?.subPO}</span>
                   </div>
                   <p>
-                    <strong>Delivery Address:</strong> {detail.deliveryAddress}
+                    <strong>Delivery Address:</strong> {detail?.deliveryAddress}
                   </p>
                   <p>
-                    <strong>Pickup Address:</strong> {detail.pickupAddress}
+                    <strong>Pickup Address:</strong> {detail?.pickupAddress}
                   </p>
                   <p>
-                    <strong>Package Dimensions:</strong> {detail.dimensions}
+                    <strong>Package Dimensions:</strong> {detail?.dimensions}
                   </p>
                   <div className="footer-2">
-                    <span>{detail.duration}</span>
-                    <img
-                      src={detail.logo}
-                      alt={`${detail.provider} logo`}
-                      className="shipment-logo"
-                    />
-                    <span>${detail.price}</span>
+                    <span>{detail?.duration}</span>
+                    <div className="d-flex flex-column text-center">
+                      <img
+                        src={detail?.logo}
+                        alt={`${detail?.provider} logo`}
+                        className="shipment-logo"
+                      />
+                      <p>{detail?.provider}</p>
+                    </div>
+                    <span>
+                      {detail?.price} {detail?.currency}
+                    </span>
                   </div>
                 </div>
               ))}
             </div>
 
-            {/* Payment Summary */}
+            {/* Payment Details */}
             <div className="card rounded shadow-sm  py-10 px-5">
               <h3 className="detail">Payment Details</h3>
               <ul>
                 {shipmentDetails.map((detail, index) => (
                   <li key={detail.id}>
-                    {index + 1}.{detail.subPO}: ${detail.price}
+                    {detail?.subPO}: {detail?.price}{' '}
+                    {shipmentDetails?.[0]?.currency}
                   </li>
                 ))}
               </ul>
               <p className="total">
-                <strong>Total:</strong> ${totalPrice}
+                <strong>Total:</strong>
+                {totalPrice} {shipmentDetails?.[0]?.currency}
               </p>
+              {/* Proceed for Payment */}
               <div className="d-flex justify-content-center border-top border-secondary py-5">
                 <button
                   onClick={() => {
-                    setOpen(true);
+                    addBankHandler();
                   }}
                   className="btn btn-primary "
+                  disabled={shipmentBookingLoading}
                 >
-                  Proceed for Payment
+                  {!shipmentBookingLoading ? (
+                    'Proceed for Payment'
+                  ) : (
+                    <ButtonSpinner />
+                  )}
                 </button>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      {/* success popup */}
       {open && (
         <RejectInvitedRfq
           title="Congratulation! your payment has been initiated successfully!"
           btnName="Close"
           successHandler={() => {
             setOpen(false);
-            window.location.href='/app/rfq'
-            // router.back();
+            window.location.href = '/app/rfq';
           }}
+        />
+      )}
+
+      {/* bank list modal */}
+      {bankListOpen && (
+        <BankListModal
+          banks={bankList}
+          loading={bankLoader}
+          addBank={() => {
+            setBankListOpen(false);
+            setExistingModal(true);
+            ready && fetchToken.length && openPlaid();
+          }}
+          onClose={() => {
+            setBankListOpen(false);
+            setExistingModal(false);
+          }}
+          successHandler={() => {
+            makeTransferApiCall();
+          }}
+          selectedBank={selectedBank}
+          setSelectedBank={setSelectedBank}
         />
       )}
     </>

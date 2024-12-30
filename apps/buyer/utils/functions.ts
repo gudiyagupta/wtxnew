@@ -67,3 +67,23 @@ export const formattedAddress = (addressVal: any): string => {
   
   return [formattedAddr, formattedPostal].filter(Boolean).join(' - ');
 }
+
+export const formatPackageDimensions = (packageObj:any) => {
+  if (!packageObj) return "No package information available";
+
+  const {
+    boxCount,
+    height,
+    length,
+    weight,
+    width,
+    measurementUnit = "unit",
+    unit = "weight",
+  } = packageObj;
+
+  const dimensionString = `${length}L x ${width}W x ${height}H ${measurementUnit}`;
+  const weightString = `${weight} ${unit}`;
+  const boxCountString = boxCount ? `${boxCount} box(es)` : "";
+
+  return `${boxCountString} | Dimensions: ${dimensionString} | Weight: ${weightString}`;
+};

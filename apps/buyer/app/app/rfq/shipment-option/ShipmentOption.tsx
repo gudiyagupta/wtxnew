@@ -11,7 +11,6 @@ import useShipment from './useShipment';
 import { Spinner } from '@wtx/shared/ui';
 // api
 import { GET_ORDERS, GET_RFQ_TRANSX_DETAIL } from 'apps/buyer/graphql/queries';
-import { RAISE_RFQ_TRANSX } from 'apps/buyer/graphql/mutation';
 import { COUNTRIES_STATES_API } from 'apps/buyer/utils/constant';
 import { SAVE_SHIPMENT_API } from 'apps/buyer/graphql/mutation/shipment';
 import { GET_SHIPMENT_BY_ID } from 'apps/buyer/graphql/queries/shipment';
@@ -23,14 +22,12 @@ const ShipmentOption = () => {
   const { rfqValidation } = useShipment();
   const router = useRouter();
   const dispatch = useDispatch();
-    
-  const [createTransxRFQ] = useMutation(RAISE_RFQ_TRANSX);
+
   const [isLoading, setIsLoading] = useState<any>(false);
   const [files, setFiles] = useState<any>([]);
   const [UserId, SetUserId] = useState('');
   const [poSelectionType, setPoSelectionType] = useState('Seller');
   const [preferredLogistic, setPreferredLogistic] = useState<string[]>([]);
-  const [openTracker, setOpenTracker] = useState(false);
   const [SellerStatus, setSellerStatus] = useState('');
   const [sellerQuantity, setSellerQuantity] = useState(null);
   const [sellerUnit, setSellerUnit] = useState('');
@@ -57,7 +54,6 @@ const ShipmentOption = () => {
   // api - save shipment
   const [saveShipmentAction, { loading: saveShipmentLoading }] =
     useMutation(SAVE_SHIPMENT_API);
-
 
   const { loading: detailsLoader, data } = useQuery(GET_RFQ_TRANSX_DETAIL, {
     variables: {
@@ -146,24 +142,44 @@ const ShipmentOption = () => {
     fetchCountries();
   }, []);
 
+  // handle address line change
   const handleAddressChange = (
     index: number,
     field: keyof DeliveryAddress,
     value: string | null
   ) => {
-    const updatedData = [...deliveryData];
-    updatedData[index].deliveryAddress[field] = value;
+    const updatedData = deliveryData.map((item, idx) =>
+      idx === index
+        ? {
+            ...item,
+            deliveryAddress: {
+              ...item.deliveryAddress,
+              [field]: value,
+            },
+          }
+        : item
+    );
     setDeliveryData(updatedData);
   };
 
+  // handle package dimension change
   const handleDimensionChange = (
     index: number,
     field: keyof PackageDimesions,
     value: any | null
   ) => {
-    const updatedData = [...deliveryData];
-    // @ts-ignore
-    updatedData[index].PackageDimesions[field] = value;
+    const updatedData = deliveryData.map((item, idx) =>
+      idx === index
+        ? {
+            ...item,
+            PackageDimesions: {
+              ...item.PackageDimesions,
+              [field]: value, // Update the specific field
+            },
+          }
+        : item
+    );
+
     setDeliveryData(updatedData);
   };
 
@@ -196,31 +212,55 @@ const ShipmentOption = () => {
     setDeliveryData((prevState) => prevState.filter((_, i) => i !== index));
   };
 
+  // handle address country change
   const handleCountryChange = (index: number, value: string | null) => {
-    const updatedData = [...deliveryData];
-    const selectedCountryData = countries?.find(
+    // Find the selected country's data
+    const selectedCountryData: any = countries?.find(
       (country) => country.name === value
     );
 
-    updatedData[index].deliveryAddress.country = value;
-    updatedData[index].deliveryAddress.state = null; // Reset state and city
-    updatedData[index].deliveryAddress.city = null;
-    // @ts-ignore
+    // Create a new array with updated data
+    const updatedData = deliveryData.map((item, idx) =>
+      idx === index
+        ? {
+            ...item,
+            deliveryAddress: {
+              ...item.deliveryAddress,
+              country: value,
+              state: null, // Reset state
+              city: null, // Reset city
+            },
+          }
+        : item
+    );
+
+    // Update states based on the selected country
     setSelectedStates(selectedCountryData ? selectedCountryData.states : []);
     setDeliveryData(updatedData);
   };
 
+  // handle address state change
   const handleStateChange = (index: number, value: string | null) => {
-    const updatedData = [...deliveryData];
-    updatedData[index].deliveryAddress.state = value;
-    updatedData[index].deliveryAddress.city = null; // Reset city when state changes
+    const updatedData = deliveryData.map((item, idx) =>
+      idx === index
+        ? {
+            ...item,
+            deliveryAddress: {
+              ...item.deliveryAddress,
+              state: value,
+              city: null, // Reset city
+            },
+          }
+        : item
+    );
     setDeliveryData(updatedData);
 
     if (value && updatedData[index]?.deliveryAddress?.country) {
-      getCities(value, updatedData[index].deliveryAddress.country); // Fetch cities based on selected state
+      getCities(value, updatedData[index].deliveryAddress.country); // Fetch cities
     }
   };
 
+  // handle address city change
   const getCities = async (state: string, country: any) => {
     const raw = {
       country: country,
@@ -297,27 +337,33 @@ const ShipmentOption = () => {
         }
       }
 
-      // Update delivery data with fetched address components
-      setDeliveryData((prevValues) => {
-        const updatedData = [...prevValues];
-        updatedData[index].deliveryAddress.country = addressComponents.country;
-        // @ts-ignore
-        updatedData[index].deliveryAddress.addressLine1 =
-          newAdd.length > 0 ? newAdd.join(' ') : place.formatted_address;
-        updatedData[index].deliveryAddress.addressLine2 = newAdd1.join(' ');
-        updatedData[index].deliveryAddress.state = addressComponents.state;
-        updatedData[index].deliveryAddress.city = addressComponents.city;
-        updatedData[index].deliveryAddress.zipCode = addressComponents.zipCode;
-        return updatedData;
-      });
+      setDeliveryData((prevValues: any) =>
+        prevValues.map((item: any, idx: any) =>
+          idx === index
+            ? {
+                ...item,
+                deliveryAddress: {
+                  ...item.deliveryAddress,
+                  country: addressComponents.country,
+                  addressLine1:
+                    newAdd.length > 0
+                      ? newAdd.join(' ')
+                      : place.formatted_address,
+                  addressLine2: newAdd1.join(' '),
+                  state: addressComponents.state,
+                  city: addressComponents.city,
+                  zipCode: addressComponents.zipCode,
+                },
+              }
+            : item
+        )
+      );
 
-      // Update states and cities based on the fetched country and state
       handleCountryChange(index, addressComponents.country);
       handleStateChange(index, addressComponents.state);
     });
   };
 
-  // Handle dimensions change with type-safe parameters
   useEffect(() => {
     if (Id && TransX_rfq_detail?.productName) {
       setInitialValues((prev) => ({
@@ -389,98 +435,109 @@ const ShipmentOption = () => {
     }
   }, [TransX_rfq_detail, Id]);
 
-  // Inside your component
-const [getShipmentAction, { loading: getShipmentLoading, data: getShipmentData, error: getShipmentError }] =
-useLazyQuery(GET_SHIPMENT_BY_ID, {
-  onCompleted: (response:any) => {
-    if (response?.getShipment?.success) {
-      const shipmentData = response?.getShipment?.data;
+  // api - get shipment data
+  const [
+    getShipmentAction,
+    {
+      loading: getShipmentLoading,
+      data: getShipmentData,
+      error: getShipmentError,
+    },
+  ] = useLazyQuery(GET_SHIPMENT_BY_ID, {
+    onCompleted: (response: any) => {
+      if (response?.getShipment?.success) {
+        const shipmentData = response?.getShipment?.data;
 
-      // Populate initialValues
-      setInitialValues((prev) => ({
-        ...prev,
-        ...(shipmentData?.productName && {
-          productName: shipmentData?.productName,
-        }),
-        expiryDate: shipmentData?.expiryDate,
-        estimateTime: shipmentData?.estimateTime,
-        exceptedAmount: shipmentData?.exceptedAmount,
-        ...(shipmentData?.deliveryData?.[0]?.deliveryAddress && {
-          deliveryAddress:
-            shipmentData?.deliveryData?.[0]?.deliveryAddress ||
-            prev?.deliveryAddress,
-        }),
-      }));
+        // Populate initialValues
+        setInitialValues((prev) => ({
+          ...prev,
+          ...(shipmentData?.productName && {
+            productName: shipmentData?.productName,
+          }),
+          expiryDate: shipmentData?.expiryDate,
+          estimateTime: shipmentData?.estimateTime,
+          exceptedAmount: shipmentData?.exceptedAmount,
+          ...(shipmentData?.deliveryData?.[0]?.deliveryAddress && {
+            deliveryAddress:
+              shipmentData?.deliveryData?.[0]?.deliveryAddress ||
+              prev?.deliveryAddress,
+          }),
+        }));
 
-      // Populate deliveryData
-      setDeliveryData(
-        shipmentData?.deliveryData?.map((delivery:any) => ({
-          deliveryAddress: delivery?.deliveryAddress,
-          PackageDimesions: delivery?.PackageDimesions,
-        })) || []
-      );
+        // Populate deliveryData
+        setDeliveryData(
+          shipmentData?.deliveryData?.map((delivery: any) => ({
+            deliveryAddress: delivery?.deliveryAddress,
+            PackageDimesions: delivery?.PackageDimesions,
+          })) || []
+        );
 
-      // Populate preferredLogistic
-      setPreferredLogistic(() =>
-        shipmentData.subOrdersData?.map((subOrder:any) => subOrder.poType) || []
-      );
-    } else {
-      console.error('Failed to fetch shipment data:', response?.getShipment?.message);
+        // Populate preferredLogistic
+        setPreferredLogistic(
+          () =>
+            shipmentData.subOrdersData?.map(
+              (subOrder: any) => subOrder.poType
+            ) || []
+        );
+      } else {
+        console.error(
+          'Failed to fetch shipment data:',
+          response?.getShipment?.message
+        );
+      }
+    },
+  });
+
+  // function to fetch shipment data based on PO ID
+  const fetchShipmentData = (ppdPOId: string | null) => {
+    if (ppdPOId) {
+      getShipmentAction({ variables: { input: { ppdPOId } } });
     }
-  },
-});
+  };
 
-// Function to fetch shipment data
-const fetchShipmentData = (ppdPOId: string | null) => {
-if (ppdPOId) {
-  getShipmentAction({ variables: { input: { ppdPOId } } });
-}
-};
-
-// Trigger the query when an order is selected
-useEffect(() => {
-if (initialValues?.PoId) {
-  fetchShipmentData(initialValues?.PoId);
-}
-}, [initialValues?.PoId]);  
+  // Trigger the query when an order is selected
+  useEffect(() => {
+    if (initialValues?.PoId) {
+      fetchShipmentData(initialValues?.PoId);
+    }
+  }, [initialValues?.PoId]);
 
   // function to handle save shipment
   const handleSaveShipment = async () => {
-    console.log("🎈 initialValues ", initialValues)
+    // console.log('🎈 initialValues ', initialValues);
     const newBody = {
       poId: initialValues?.PoId,
-      preferredLogistic: preferredLogistic
-    }
-    // store in redux 
+      preferredLogistic: preferredLogistic,
+    };
+    // store in redux
     dispatch({ type: SET_CHOOSE_SHIPMENT_DATA, payload: newBody });
 
     const input = {
       productName: initialValues.productName,
-      quantity: sellerQuantity || '', 
+      quantity: sellerQuantity || '',
       ppdPoId: initialValues?.PoId,
       deliveryData,
     };
 
-    console.log("🚀 ~ handleSaveShipment ~ input:", input)
-     try {
+    // console.log('🚀 ~ handleSaveShipment ~ input:', input);
+    try {
       // api call - save shipment
       const { data } = await saveShipmentAction({
         variables: {
           input,
         },
       });
-      
+
       if (data?.saveShipment?.success) {
-        toast.success(data?.saveShipment?.message)
+        toast.success(data?.saveShipment?.message);
         router.push('/app/rfq/shipment-option/choose-shipment');
       } else {
-        toast.error(data?.saveShipment?.message)
-        
+        toast.error(data?.saveShipment?.message);
       }
     } catch (err) {
-      console.error("Error saving shipment:", err);
+      console.error('Error saving shipment:', err);
     }
-  }
+  };
 
   return (
     <>
@@ -737,7 +794,7 @@ if (initialValues?.PoId) {
                                   const selectedOrder = OrderListData?.find(
                                     (order: any) => order?.id === selectedId
                                   );
-                                  console.log('selectedOrder', selectedOrder);
+                                  // console.log('selectedOrder', selectedOrder);
 
                                   // setFieldValue('productName', selectedOrder?.item?.name
                                   //   ? selectedOrder?.item?.name
@@ -819,13 +876,11 @@ if (initialValues?.PoId) {
                                   value={values.productName}
                                   disabled
                                 />
-                                {errors.productName &&
-                                  touched.productName &&
-                                  (
-                                    <p className="text-danger">
-                                      {errors?.productName}
-                                    </p>
-                                  )}
+                                {errors.productName && touched.productName && (
+                                  <p className="text-danger">
+                                    {errors?.productName}
+                                  </p>
+                                )}
                               </div>
                             )}
 
@@ -1113,7 +1168,6 @@ if (initialValues?.PoId) {
                                               e.target.value
                                             )
                                           }
-                                          disabled={edit}
                                         >
                                           <option value="">Select</option>
                                           <option value="centimeter">CM</option>
@@ -1136,7 +1190,6 @@ if (initialValues?.PoId) {
                                           <input
                                             type="number"
                                             id="weight"
-                                            disabled={edit}
                                             className="form-control me-2 w-50"
                                             placeholder=""
                                             min={1}

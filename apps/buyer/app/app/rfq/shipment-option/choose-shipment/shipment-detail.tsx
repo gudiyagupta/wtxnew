@@ -2,28 +2,34 @@
 // SCREEN 2
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useSelector } from 'react-redux';
-import { useQuery } from '@apollo/client';
+import { useDispatch, useSelector } from 'react-redux';
+import { useLazyQuery, useQuery } from '@apollo/client';
 // custom
+import useShipment from '../useShipment';
 import TableHeader from 'apps/buyer/components/table-header/TableHeader';
 import ShippingRatesModal from 'apps/buyer/components/modal/shiping-rate-modal';
-import useShipment from '../useShipment';
+import ComplianceModal from 'apps/buyer/components/modal/ComplianceModal';
 import { formatDate, formattedAddress } from 'apps/buyer/utils/functions';
 import { Spinner } from '@wtx/shared/ui';
+import NoDataFound from 'apps/buyer/components/no-data-found';
+import { SET_SELECTED_SHIPMENT_DATA } from 'apps/buyer/app/(store)/constant';
 // api
-import { GET_RATES_API } from 'apps/buyer/graphql/queries/shipment';
+import {
+  GET_RATES_API,
+  LIST_COMPLIANCE_API,
+} from 'apps/buyer/graphql/queries/shipment';
 // css
 import './shipment.css';
-import ComplianceModal from 'apps/buyer/components/modal/ComplianceModal';
 
 // Screen 2
 const ChooseShipment = () => {
   const router = useRouter();
+  const dispatch = useDispatch();
   const { fedExLogo, DHLlogo, UPSLogo } = useShipment();
   const { chooseShipmentData } = useSelector((state: any) => state);
   const [ratesDataList, setRatesDataList] = useState<any>([]);
 
-  // const
+  // api - get rates
   const { loading: ratesDataLoading, data: ratesData } = useQuery(
     GET_RATES_API,
     {
@@ -34,13 +40,15 @@ const ChooseShipment = () => {
           // sortBy: null,
         },
       },
-      skip: !chooseShipmentData?.poId, // Skip the query if Id is not present
+      skip: !chooseShipmentData?.poId,
+      fetchPolicy: 'network-only',
     }
   );
 
+  // set rates data
   useEffect(() => {
     if (ratesData?.getRates?.data) {
-      console.log(ratesData?.getRates?.data);
+      // console.log("🎈 ratesData ",ratesData?.getRates?.data);
       setRatesDataList(ratesData?.getRates?.data);
     }
   }, [ratesData?.getRates?.data]);
@@ -54,261 +62,273 @@ const ChooseShipment = () => {
   const [showRegularitiesModal, setShowRegularitiesModal] =
     useState<boolean>(false);
 
-  const subPOData = {
-    id: '01',
-    deliveryAddress:
-      'Delivery Address: Address line 1, Address line 2, Province/State, City, Country, Postal Code',
-    pickupAddress:
-      'Pickup Address: Address line 1, Address line 2, Province/State, City, Country, Postal Code',
-    options: [
-      {
-        id: 1,
-        days: '3 - 4 Days',
-        company: 'FedEx',
-        price: '$450',
-        logo: fedExLogo?.src,
-      },
-      {
-        id: 2,
-        days: '4 - 5 Days',
-        company: 'DHL',
-        price: '$370',
-        logo: DHLlogo?.src,
-      },
-      {
-        id: 3,
-        days: '1 - 2 Days',
-        company: 'UPS',
-        price: '$395',
-        logo: UPSLogo?.src,
-      },
-    ],
-  };
-  const subPOList = [subPOData, subPOData, subPOData];
-
   // Check if all subPOs are selected
-  const allSelected = Object.values(selectedPoOptions).every(
-    (subPO: any) => subPO.isSelected
+  const allSelected = ratesDataList?.every(
+    (_: any, index: number) => selectedPoOptions[index] !== undefined
   );
 
   // Handle selection toggling
-  const handleToggleSelect = (subPoIndex: number, option: any) => {
-    setSelectedPoOptions((prevState: any) => {
-      const isCurrentlySelected =
-        prevState[subPoIndex]?.company === option.company;
+  const handleToggleSelect = (index: any, option: any, item: any) => {
+    setSelectedPoOptions((prev: any) => {
+      const updatedOptions = { ...prev };
 
-      return {
-        ...prevState,
-        [subPoIndex]: {
-          ...prevState[subPoIndex],
-          isSelected: !isCurrentlySelected, // Toggle selection
-          company: isCurrentlySelected ? null : option.company, // Update company
-          days: isCurrentlySelected ? null : option.days, // Include days
-          price: isCurrentlySelected ? null : option.price, // Include price
-        },
-      };
+      if (updatedOptions[index]?.serviceType === option.serviceType) {
+        // If the item is already selected, unselect it by removing it
+        delete updatedOptions[index];
+      } else {
+        // If the item is not selected, select it by adding/updating it
+        updatedOptions[index] = {
+          serviceType: option.serviceType,
+          mainCompany: item?.serviceType,
+          subCompany: option.serviceName,
+          option: option,
+          deliveryAddress: item?.deliveryAddress,
+          pickupAddress: item?.pickupAddress,
+          packageDimensions: item?.packageDimensions,
+          sellerPoId: item?.sellerPoId,
+          sellerIndex: item?.index,
+        };
+      }
+
+      return updatedOptions;
     });
   };
 
-  const handlecloseModal = () => {
-    setShowRegularitiesModal(false);
-  };
+  // api - get compliance list
+  const [
+    fetchCompliance,
+    { loading: listComplianceLoading, data: listComplianceData },
+  ] = useLazyQuery(LIST_COMPLIANCE_API);
 
-  useEffect(() => {
-    if (Object.keys(selectedPoOptions).length === 0) {
-      const initialOptions = subPOList.reduce(
-        (acc: any, subPo, index: number) => {
-          acc[index] = {
-            subPoId: subPo?.id,
-            deliveryAddress: subPo?.deliveryAddress,
-            pickupAddress: subPo?.pickupAddress,
-            isSelected: false,
-            company: null,
-          };
-          return acc;
+  // handle show regularities
+  const handleRegularitiesModal = (option: any, item: any) => {
+    // console.log("🎈 option", option)
+    // console.log("🎈 item", item)
+
+    const complianceInput = {
+      ppdPoId: chooseShipmentData?.poId,
+      serviceType: option?.serviceType,
+      thirdPartyServiceType: item?.serviceType,
+      originAddress: {
+        postalCode: item?.pickupAddress?.zipCode,
+        countryCode: item?.pickupAddress?.country,
+        stateOrProvinceCode: item?.pickupAddress?.state,
+      },
+      destinationAddress: {
+        countryCode: item?.deliveryAddress?.country,
+        postalCode: item?.deliveryAddress?.zipCode,
+        stateOrProvinceCode: item?.deliveryAddress?.state,
+      },
+      requestedPackageLineItems: [
+        {
+          weight: {
+            value: (item?.packageDimensions?.[0]?.weight).toString(),
+            units: item?.packageDimensions?.[0]?.unit,
+          },
         },
-        {}
-      );
-      setSelectedPoOptions(initialOptions);
-    }
-  }, [subPOList]);
+      ],
+    };
+
+    // console.log('🎈 complianceInput ', complianceInput);
+
+    // api call - get compliance
+    fetchCompliance({ variables: { input: complianceInput } });
+
+    setShowRegularitiesModal(true);
+  };
 
   return (
     <>
-    <Spinner show={ratesDataLoading}>
-      <div className="container">
-        <div className="d-flex justify-content-between detail-top-box2 ms-2">
-          <div
-            className="d-flex align-items-center cursor-pointer back-arrow-container mt-2"
-            onClick={() => router.back()}
-          >
-            <i
-              className="fa fa-angle-left back-arrow"
-              style={{
-                fontSize: '25px',
-                marginRight: '10px',
-                color: '010101',
-              }}
-              aria-hidden="true"
-            ></i>
-            <h5 className="back-button m-0 ">Choose Shipment Option</h5>
-          </div>
-        </div>
-        <div className="">
-          <div className="d-flex justify-content-end mt-7">
-            <button
-              className="btn btn-primary"
-              onClick={() =>
-                (window.location.href = '/app/rfq/raise-rfq-transx')
-              }
+      <Spinner show={ratesDataLoading}>
+        <div className="container">
+          <div className="d-flex justify-content-between detail-top-box2 ms-2">
+            <div
+              className="d-flex align-items-center cursor-pointer back-arrow-container mt-2"
+              onClick={() => router.back()}
             >
-              View customized shipping options
-            </button>
+              <i
+                className="fa fa-angle-left back-arrow"
+                style={{
+                  fontSize: '25px',
+                  marginRight: '10px',
+                  color: '010101',
+                }}
+                aria-hidden="true"
+              ></i>
+              <h5 className="back-button m-0 ">Choose Shipment Option</h5>
+            </div>
           </div>
-          <div>
-            <TableHeader
-              dropdown={true}
-              statusOptions={['recommended', 'fastest']}
-              //   handleChange={(e: any) => setSelectFilter(e.target.value)}
-            />
+          <div className="">
+            <div className="d-flex justify-content-end mt-7">
+              <button
+                className="btn btn-primary"
+                onClick={() =>
+                  (window.location.href = '/app/rfq/raise-rfq-transx')
+                }
+              >
+                View customized shipping options
+              </button>
+            </div>
+            <div>
+              <TableHeader
+                dropdown={true}
+                statusOptions={['recommended', 'fastest']}
+                //   handleChange={(e: any) => setSelectFilter(e.target.value)}
+              />
+            </div>
           </div>
-        </div>
-        {ratesDataList?.length > 0 &&
-          ratesDataList?.map((item: any, index: number) => {
-            return (
-              <>
-                <div className="container-1 my-10">
-                  <h2>SUB PO : #{index + 1}</h2>
-                  <p>
-                    Delivery Address : {formattedAddress(item?.deliveryAddress)}
-                  </p>
-                  <p>
-                    Pickup Address : {formattedAddress(item?.pickupAddress)}
-                  </p>
+          {ratesDataList?.length > 0 ? (
+            <>
+              {ratesDataList?.map((item: any, index: number) => {
+                return (
+                  <>
+                    <div className="container-1 my-10">
+                      <h2>SUB PO : #{index + 1}</h2>
+                      <p>
+                        Delivery Address :{' '}
+                        {formattedAddress(item?.deliveryAddress)}
+                      </p>
+                      <p>
+                        Pickup Address : {formattedAddress(item?.pickupAddress)}
+                      </p>
 
-                  <div className="options">
-                    {item?.fedexRates?.length > 0 &&
-                      item?.fedexRates?.map(
-                        (option: any, OptionIndex: number) => (
-                          <>
-                            <div className="d-flex flex-row justify-content-between">
-                              <div key={OptionIndex} className="option">
-                                {/* Option Content */}
-                                <div className="option-content">
-                                  <span className="days">
-                                    {formatDate(
-                                      option?.operationalDetail?.deliveryDate,
-                                      'MM/DD/YYYY'
-                                    )}
-                                  </span>
-                                  <div className="d-flex flex-column text-center">
-                                    <img
-                                      src={fedExLogo?.src}
-                                      alt={option?.serviceName}
-                                      className="logo"
+                      {/* fedex rates */}
+                      <div className="options">
+                        {item?.fedexRates?.length > 0 &&
+                          item?.fedexRates?.map(
+                            (option: any, OptionIndex: number) => (
+                              <>
+                                <div className="d-flex flex-row justify-content-between">
+                                  <div key={OptionIndex} className="option">
+                                    <div className="option-content">
+                                      <span className="days">
+                                        {formatDate(
+                                          option?.operationalDetail
+                                            ?.deliveryDate,
+                                          'MM/DD/YYYY'
+                                        )}
+                                      </span>
+                                      <div className="d-flex flex-column text-center">
+                                        <img
+                                          src={fedExLogo?.src}
+                                          alt={option?.serviceName}
+                                          className="logo"
+                                        />
+                                        <p>{option?.serviceName}</p>
+                                      </div>
+                                      <div className="buttons-1">
+                                        <button
+                                          className="btn-secondary-2"
+                                          title="View Rates"
+                                          onClick={() =>
+                                            setShowRatesModal({
+                                              show: true,
+                                              data: option,
+                                            })
+                                          }
+                                        >
+                                          View Rates
+                                        </button>
+                                        <button
+                                          className="btn-secondary-2"
+                                          title="View Regularities"
+                                          onClick={() =>
+                                            handleRegularitiesModal(
+                                              option,
+                                              item
+                                            )
+                                          }
+                                        >
+                                          View Regularities
+                                        </button>
+                                      </div>
+                                      <span className="price">{`${option?.ratedShipmentDetails?.[0]?.totalNetCharge} ${option?.ratedShipmentDetails?.[0]?.currency}`}</span>
+                                    </div>
+                                  </div>
+                                  <div className="checkbox-container">
+                                    <input
+                                      type="checkbox"
+                                      id={`${option?.serviceType}`}
+                                      checked={
+                                        selectedPoOptions?.[index]
+                                          ?.serviceType === option?.serviceType
+                                      }
+                                      onChange={() =>
+                                        handleToggleSelect(index, option, item)
+                                      }
                                     />
-                                    <p>{option?.serviceName}</p>
+                                    <label htmlFor={`${option?.serviceType}`}>
+                                      {selectedPoOptions?.[index]
+                                        ?.serviceType === option?.serviceType
+                                        ? 'Selected'
+                                        : 'Select'}
+                                    </label>
                                   </div>
-                                  <div className="buttons-1">
-                                    <button
-                                      className="btn-secondary-2"
-                                      title="View Rates"
-                                      onClick={() =>
-                                        setShowRatesModal({
-                                          show: true,
-                                          data: option,
-                                        })
-                                      }
-                                    >
-                                      View Rates
-                                    </button>
-                                    <button
-                                      className="btn-secondary-2"
-                                      title="View Regularities"
-                                      onClick={() =>
-                                        setShowRegularitiesModal(true)
-                                      }
-                                    >
-                                      View Regularities
-                                    </button>
-                                  </div>
-                                  <span className="price">{`${option?.ratedShipmentDetails?.[0]?.totalNetCharge} ${option?.ratedShipmentDetails?.[0]?.currency}`}</span>
                                 </div>
-                              </div>
-                              <div className="checkbox-container">
-                                <input
-                                  type="checkbox"
-                                  id={`${option?.serviceType}`}
-                                  checked={
-                                    selectedPoOptions?.[index]?.company ===
-                                    option?.serviceType
-                                  }
-                                  onChange={() =>
-                                    handleToggleSelect(index, option)
-                                  }
-                                />
-                                <label
-                                  htmlFor={`subpo${index + 1}-option${
-                                    option.id
-                                  }`}
-                                >
-                                  {selectedPoOptions?.[index]?.company ===
-                                  option?.serviceType
-                                    ? 'Selected'
-                                    : 'Select'}
-                                </label>
-                              </div>
-                            </div>
-                          </>
-                        )
-                      )}
-                  </div>
-                </div>
-              </>
-            );
-          })}
-        <div key={1} className="mt-5 d-flex justify-content-center mb-4">
-          <button
-            className={`btn btn-dark-info`}
-            // type="submit"
-            disabled={!allSelected || loading}
-            onClick={() => {
-              console.log('selectedPoOptions ', selectedPoOptions);
-              // store in redux
+                              </>
+                            )
+                          )}
+                      </div>
 
-              // redirect to confirm shipment
-              // window.location.href =
-              //   '/app/rfq/shipment-option/confirm-shipment';
-            }}
-          >
-            {!loading ? (
-              'Proceed to Confirm Shipment'
-            ) : (
-              <>
-                <span
-                  className="spinner-border spinner-border-sm loader-btn"
-                  role="status"
-                  aria-hidden="true"
-                ></span>
-                <span className="sr-only">Loading...</span>
-              </>
-            )}
-          </button>
+                      {/* ups rates */}
+                    </div>
+                  </>
+                );
+              })}
+              <div key={1} className="mt-5 d-flex justify-content-center mb-4">
+                <button
+                  className={`btn btn-dark-info`}
+                  // type="submit"
+                  disabled={!allSelected || loading}
+                  onClick={() => {
+                    // console.log('selectedPoOptions ', selectedPoOptions);
+                    // store in redux
+                    dispatch({
+                      type: SET_SELECTED_SHIPMENT_DATA,
+                      payload: selectedPoOptions,
+                    });
+                    // redirect to confirm shipment
+                    window.location.href = `/app/rfq/shipment-option/confirm-shipment?ppdPoId=${chooseShipmentData?.poId}`;
+                  }}
+                >
+                  {!loading ? (
+                    'Proceed to Confirm Shipment'
+                  ) : (
+                    <>
+                      <span
+                        className="spinner-border spinner-border-sm loader-btn"
+                        role="status"
+                        aria-hidden="true"
+                      ></span>
+                      <span className="sr-only">Loading...</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </>
+          ) : (
+            <NoDataFound type="Data" />
+          )}
         </div>
-      </div>
 
-      {/* rates breakdown */}
-      {showRatesModal?.show && (
-        <ShippingRatesModal
-          handleClose={() => setShowRatesModal({ show: false, data: null })}
-          ratesBreakdown={showRatesModal?.data}
-        />
-      )}
-      <ComplianceModal
-        isOpen={showRegularitiesModal}
-        onClose={handlecloseModal}
-        />
-        </Spinner>
+        {/* rates breakdown */}
+        {showRatesModal?.show && (
+          <ShippingRatesModal
+            handleClose={() => setShowRatesModal({ show: false, data: null })}
+            ratesBreakdown={showRatesModal?.data}
+          />
+        )}
+
+        {/* logistic regularities */}
+        {showRegularitiesModal && (
+          <ComplianceModal
+            isOpen={showRegularitiesModal}
+            complianceLoading={listComplianceLoading}
+            complianceData={listComplianceData?.listComplianceForOrder?.data}
+            onClose={() => setShowRegularitiesModal(false)}
+          />
+        )}
+      </Spinner>
     </>
   );
 };

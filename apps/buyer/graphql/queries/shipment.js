@@ -156,6 +156,8 @@ export const GET_RATES_API = gql`
       message
       data {
         orderId
+        sellerPoId
+        index
         pickupAddress {
           usda
           addressLine1
@@ -182,6 +184,31 @@ export const GET_RATES_API = gql`
         fedexRates
         upsRate
         dhlRate
+        packageDimensions {
+          boxCount
+          height
+          length
+          weight
+          width
+          measurementUnit
+          unit
+          dimensionUnit
+        }
+      }
+    }
+  }
+`;
+
+// get compliance for shipment order
+export const LIST_COMPLIANCE_API = gql`
+  query ListComplianceForOrder($input: GetComplianceInput!) {
+    listComplianceForOrder(input: $input) {
+      success
+      message
+      data {
+        fedexCompliance
+        upsCompliance
+        dhlCompliance
       }
     }
   }

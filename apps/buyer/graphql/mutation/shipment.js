@@ -148,3 +148,79 @@ export const SAVE_SHIPMENT_API = gql`
     }
   }
 `;
+
+// confirm shipment booking
+export const SHIPMENT_BOOKING_API = gql`
+  mutation ConfirmBooking($input: ConfirmBookingInput!) {
+    confirmBooking(input: $input) {
+      data {
+        id
+        active
+        address {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+        }
+        bank {
+          bankName
+          accountNumber
+          routingNumber
+          accountName
+        }
+        image
+        images {
+          certificates {
+            url
+            name
+            type
+          }
+          gallery {
+            url
+            name
+            type
+          }
+          awards {
+            url
+            name
+            type
+          }
+        }
+        age
+        createdAt
+        gender
+        documents
+        email
+        fullName
+        verified
+        website
+        updatedAt
+        taxId
+        rating
+        profile
+        phone
+        registrationInformation {
+          businessName
+          street
+          city
+          state
+          country
+          zipcode
+        }
+        additionalBusinessInformation {
+          businessPhone
+          aboutCompany
+          businessEmailId
+          companyWebsite
+        }
+      }
+      success
+      message
+    }
+  }
+`;
