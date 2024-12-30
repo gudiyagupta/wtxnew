@@ -137,14 +137,16 @@ const ConfirmShipment = () => {
   // set input for delivery & sellerPo
   useEffect(() => {
     if (selectedShipmentData) {
-      const deliveryDataInput = Object?.values(selectedShipmentData)?.map(
-        (item: any) => ({
-          index: item?.sellerIndex,
-          fedexData: {
-            serviceType: item?.serviceType,
-          },
-        })
-      );
+      const deliveryDataInput = selectedShipmentData
+        ? Object?.values(selectedShipmentData)
+            ?.filter((item: any) => item?.sellerIndex)
+            ?.map((item: any) => ({
+              index: item?.sellerIndex,
+              fedexData: {
+                serviceType: item?.serviceType,
+              },
+            }))
+        : [];
 
       // console.log('🎈 deliveryDataInput', deliveryDataInput);
       setDeliveryDataInput(deliveryDataInput);
@@ -337,14 +339,14 @@ const ConfirmShipment = () => {
             {/* Payment Details */}
             <div className="card rounded shadow-sm  py-10 px-5">
               <h3 className="detail">Payment Details</h3>
-              <div className='ms-2'>
+              <div className="ms-2">
                 {shipmentDetails.map((detail, index) => (
                   <p key={detail.id}>
                     {detail?.subPO}: {detail?.price}{' '}
                     {shipmentDetails?.[0]?.currency}
                   </p>
                 ))}
-                </div>
+              </div>
               <p className="total">
                 <strong>Total:</strong>
                 {totalPrice} {shipmentDetails?.[0]?.currency}
