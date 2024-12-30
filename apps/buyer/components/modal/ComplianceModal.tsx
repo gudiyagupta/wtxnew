@@ -1,14 +1,18 @@
-import React from 'react';
 import CloseIcon from '../../assets/Close.png';
-import complianceData from '../../data/compliance.json';
+import { Spinner } from '@wtx/shared/ui';
+import NoDataFound from '../no-data-found';
 
 interface ComplianceModalProps {
   isOpen: boolean;
+  complianceLoading: boolean;
+  complianceData: any;
   onClose: () => void;
 }
 
 const ComplianceModal: React.FC<ComplianceModalProps> = ({
   isOpen,
+  complianceLoading,
+  complianceData,
   onClose,
 }) => {
   if (!isOpen) return null;
@@ -56,68 +60,83 @@ const ComplianceModal: React.FC<ComplianceModalProps> = ({
             <h2 className="text-center mb-4">Compliance Information</h2>
 
             {/* Compliance Details */}
-            <div className="compliance-details">
-              {complianceData.output.countryDetails.map((country, index) => (
-                <div key={index} style={{ marginBottom: '20px' }}>
-                  <h3>Country: {country.countryCode}</h3>
-                  <p>Category: {country.category}</p>
-                  {country.shipmentDetails.map((shipment, sIndex) => (
-                    <div key={sIndex} style={{ marginLeft: '20px' }}>
-                      <h4>Shipment Level: {shipment.level}</h4>
-                      <h5>Required Documents:</h5>
-                      <ul>
-                        {shipment.regulatoryDocuments.map((doc: any) => (
-                          <li key={doc.id}>
-                            <strong>{doc.name}</strong> ({doc.allowability})
-                            {doc.documentUrl && (
-                              <a
-                                href={decodeURIComponent(doc.documentUrl)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                style={{ marginLeft: '10px' }}
+            <Spinner show={complianceLoading}>
+              <div className="compliance-details">
+                {complianceData ? (
+                  complianceData?.fedexCompliance?.countryDetails?.map(
+                    (country: any, index: number) => (
+                      <div key={index} style={{ marginBottom: '20px' }}>
+                        <h3>Country: {country?.countryCode}</h3>
+                        <p>Category: {country?.category}</p>
+                        {country?.shipmentDetails?.map(
+                          (shipment: any, sIndex: number) => (
+                            <div key={sIndex} style={{ marginLeft: '20px' }}>
+                              <h4>Shipment Level: {shipment?.level}</h4>
+                              <h5>Required Documents:</h5>
+                              <ul>
+                                {shipment?.regulatoryDocuments?.map(
+                                  (doc: any) => (
+                                    <li key={doc.id}>
+                                      <strong>{doc.name}</strong> (
+                                      {doc?.allowability})
+                                      {doc?.documentUrl && (
+                                        <a
+                                          href={decodeURIComponent(
+                                            doc?.documentUrl
+                                          )}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          style={{ marginLeft: '10px' }}
+                                        >
+                                          View Document
+                                        </a>
+                                      )}
+                                    </li>
+                                  )
+                                )}
+                              </ul>
+                              <h5>Advisories:</h5>
+                              <table
+                                className="table table-striped table-bordered"
+                                style={{ marginTop: '10px' }}
                               >
-                                View Document
-                              </a>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                      <h5>Advisories:</h5>
-                      <table
-                        className="table table-striped table-bordered"
-                        style={{ marginTop: '10px' }}
-                      >
-                        <thead>
-                          <tr>
-                            <th>Code</th>
-                            <th>Type</th>
-                            <th>Text</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {shipment.regulatoryCountryAdvisories.map(
-                            (advisory, aIndex) => (
-                              <tr key={aIndex}>
-                                <td>{advisory.message.code}</td>
-                                <td>
-                                  {advisory.types
-                                    ? advisory.types.join(', ')
-                                    : ''}
-                                </td>
-                                <td>
-                                  {advisory.message.text ||
-                                    'No details available'}
-                                </td>
-                              </tr>
-                            )
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
+                                <thead>
+                                  <tr>
+                                    <th>Code</th>
+                                    <th>Type</th>
+                                    <th>Text</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {shipment?.regulatoryCountryAdvisories?.map(
+                                    (advisory: any, aIndex: number) => (
+                                      <tr key={aIndex}>
+                                        <td>{advisory?.message?.code}</td>
+                                        <td>
+                                          {advisory?.types
+                                            ? advisory?.types?.join(', ')
+                                            : ''}
+                                        </td>
+                                        <td>
+                                          {advisory?.message?.text ||
+                                            'No details available'}
+                                        </td>
+                                      </tr>
+                                    )
+                                  )}
+                                </tbody>
+                              </table>
+                            </div>
+                          )
+                        )}
+                      </div>
+                    )
+                  )
+                ) : (
+                  <NoDataFound type="Data" />
+                )}
+              </div>
+            </Spinner>
           </div>
         </div>
       </div>
