@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLazyQuery, useQuery, useMutation } from '@apollo/client';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Spinner } from '@wtx/shared/ui';
@@ -8,7 +8,12 @@ import moment from 'moment';
 import { toast } from 'react-hot-toast';
 
 // Static imports
-import { GENERATE_LABEL, GET_ORDER_DETAILS } from '../../../../graphql/queries';
+import {
+  DELETE_SECONDARY_ORDER,
+  GENERATE_LABEL,
+  GET_ORDER_DETAILS,
+  SECONDARY_ORDER_DETAIL,
+} from '../../../../graphql/queries';
 import newsubOrderData from '../../../../data/sub_order_history.json';
 import AddReview from '../add-review';
 import QRCodeModal from '../../../../components/modal/qr-code-modal';
@@ -23,6 +28,7 @@ import {
   GENERATE_BUYER_QR,
 } from 'apps/buyer/graphql/queries/order';
 import ViewQRModal from 'apps/buyer/components/modal/ViewQRModal';
+import ConfirmationModal from 'apps/buyer/components/modal/confirmation-modal';
 
 type Props = {
   params: { id: string };
@@ -35,6 +41,7 @@ export default function Id({ params }: Props) {
   const [openQRModal, setOpenQRModal] = useState<boolean>(false);
   const [showNftReceivedCard, setshowNftReceivedCard] = useState(false);
   const [flipped, setFlipped] = useState(true);
+  const [acceptOpen, setAcceptOpen] = useState(false);
   const [vanished, setVanished] = useState(false);
   const [initial, setInitial] = useState(false);
   const [isflyDown, setFlyDown] = useState(true);
@@ -45,6 +52,7 @@ export default function Id({ params }: Props) {
   // QR states
   const [showQrModal, setShowQrModal] = useState(false);
   const [generateData, setGenerateData] = useState<any>();
+  const [userId, setUserId] = useState('');
 
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -54,46 +62,48 @@ export default function Id({ params }: Props) {
   // b2b apis
   const [updateOrderStatusAction] = useMutation(UPDATE_ORDER_STATUS);
   const [generateBuyerQRAction] = useMutation(GENERATE_BUYER_QR);
-
+  const [deleteOrder] = useMutation(DELETE_SECONDARY_ORDER);
+  useEffect(() => {
+    // Fetch userid
+    const userid = window.localStorage.getItem('userId') || '';
+    setUserId(userid);
+  }, []);
   const {
     data,
     loading,
     refetch: refetchOrderDetails,
-  } = useQuery(GET_ORDER_DETAILS, {
-    variables: {
-      getOrderId: orderId.toString(),
-    },
-  });
+  } = PoType === 'Secondary'
+    ? useQuery(SECONDARY_ORDER_DETAIL, {
+        variables: {
+          secondaryOrderDetailsForBuyerId: orderId.toString(),
+        },
+      })
+    : useQuery(GET_ORDER_DETAILS, {
+        variables: {
+          getOrderId: orderId.toString(),
+        },
+      });
+
   const [GenerateLabel, { data: labelData, error }] =
     useLazyQuery(GENERATE_LABEL);
-  const order = data?.getOrder?.data;
+  const order =
+    PoType === 'Secondary'
+      ? data?.SecondaryOrderDetailsForBuyer?.data
+      : data?.getOrder?.data;
 
   const getOrderStatus = () => {
     switch (order?.orderStatus) {
-      case 'PAYMENT_INITIATED':
+      case '':
         return { name: 'Payment Initiated', class: 'status_open' };
       case 'PAYMENT_FAILED':
         return { name: 'Payment Failed', class: 'status_open' };
       case 'OPEN':
         return { name: 'Open', class: 'status_open' };
-        case 'ON_HOLD':
-          return { name: 'On Hold', class: 'status_open' };
+      case 'ON_HOLD':
+        return { name: 'On Hold', class: 'status_open' };
       case 'IN_TRANSIT_PPD':
         return { name: 'In transit ppd', class: 'status_transnit' };
-      case 'READY_FOR_PICKUP_SELLER':
-        return { name: 'Ready for pickup', class: 'status_pickup' };
-      case 'IN_TRANSIT':
-        return { name: 'In transit', class: 'status_transnit' };
-      case 'PROCESSING':
-        return { name: 'Processing', class: 'status_open' };
-      case 'READY_FOR_PICKUP_PPD':
-        return { name: 'Ready for pickup', class: 'status_pickup' };
-      case 'DELIVERED':
-        return { name: 'Delivered', class: 'status_delivered' };
-      case 'RETURNED':
-        return { name: 'Returned', class: 'status_returned' };
-      case 'CANCELLED':
-        return { name: 'Cancelled', class: 'status_returned' };
+
       default:
         return;
     }
@@ -147,7 +157,23 @@ export default function Id({ params }: Props) {
       refetchOrderDetails();
     }
   };
-
+  const handleDeleteOrder = async () => {
+    try {
+      const { data } = await deleteOrder({
+        variables: {
+          deleteOrderId: orderId,
+        },
+      });
+      if (data?.deleteOrder?.success) {
+        toast.success(data?.deleteOrder?.message);
+        window.location.href = '/app/orders';
+      } else {
+        toast.error(data?.deleteOrder?.message);
+      }
+    } catch (err: any) {
+      console.log(err.message);
+    }
+  };
   // function to handle generate B2B QR
   const handleGenerateQR = async (id: string) => {
     if (!id) {
@@ -182,7 +208,7 @@ export default function Id({ params }: Props) {
       toast.dismiss(toastId);
     }
   };
-
+  console.log('UserId', userId);
   return (
     <Spinner show={loading}>
       <div className="container mt-4 mb-4 bg-white">
@@ -904,90 +930,187 @@ export default function Id({ params }: Props) {
                     className="fa fa-angle-left back-arrow arrow-icon"
                     aria-hidden="true"
                   ></i>
-                  <h5 className="back-button m-0">Order Details</h5>
+                  <h5 className="back-button m-0">
+                    {' '}
+                    {order?.createdBy === userId ? 'Sell' : 'Buy'} Order Details
+                  </h5>
                 </div>
                 <div className="d-flex mt-3 gap-3">
                   <div className="d-flex">
-                    <div>
-                      {' '}
-                      <button
-                        className="btn-filled width-140px ms-1"
-                        onClick={() => {
-                          // window.location.href = `/app/orders/track-order/${orderId}`;
-                          // GTI
-                          // routerr.push(`/app/orders/track-order/${orderId}`);
-                        }}
-                      >
-                        Arrange Logistics
-                      </button>
-                    </div>
-                    <div>
-                      <button
-                        onClick={() =>
-                          toast.success('Will be redirected to Zendesk')
-                        }
-                        className="btn-filter w-100"
-                      >
-                        Re List
-                      </button>
-                    </div>
+                    {order?.createdBy != userId && order?.status === 'sold' && (
+                      <div>
+                        {' '}
+                        <button
+                          className="btn-filled width-140px ms-1"
+                          onClick={() => {
+                            window.location.href = `/app/rfq/raise-rfq-transx`;
+                          }}
+                        >
+                          Arrange Logistics
+                        </button>
+                      </div>
+                    )}
+                    {order?.orderType === 'AUCTION' &&
+                      order?.status === 'onGoing' &&
+                      order?.highestBidderId !== userId &&
+                      order?.createdBy !== userId && (
+                        <div>
+                          {' '}
+                          <button
+                            className="btn-filled width-140px ms-1"
+                            onClick={() => {
+                              window.location.href = `/productdetailpage?id=${orderId}`;
+                            }}
+                          >
+                            Place a Bid Again
+                          </button>
+                        </div>
+                      )}
+                    {order?.createdBy === userId &&
+                      order?.status === 'onGoing' && (
+                        <div>
+                          {' '}
+                          <button
+                            className="btn-filter w-100"
+                            onClick={() => {
+                              setAcceptOpen(true);
+                            }}
+                          >
+                            Delete Order
+                          </button>
+                        </div>
+                      )}
+                    {order?.createdBy != userId && order?.status === 'sold' && (
+                      <div>
+                        <button
+                          onClick={() => (window.location.href = `/list-order`)}
+                          className="btn-filter w-100"
+                        >
+                          Re List
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
               <div className="p-2">
                 <div className="d-flex align-items-center mb-2 mb-md-0 mt-2">
-                  <div className="id-title">PO ID: {order?.id}</div>
+                  <div className="id-title">ORDER ID: {order?.orderId}</div>
 
-                  <span className={`badge ms-2 ${getOrderStatus()?.class}`}>
-                    {/* {getOrderStatus()?.name} */}
-                    Received
+                  <span className={`badge ms-2 status_open`}>
+                    {order?.createdBy != userId && order?.status === 'sold'
+                      ? 'Received'
+                      : order?.orderType === 'AUCTION' &&
+                        order?.status === 'onGoing' &&
+                        order?.highestBidderId === userId
+                      ? 'Auction Ongoing'
+                      : order?.orderType === 'AUCTION' &&
+                        order?.status === 'onGoing' &&
+                        order?.highestBidderId !== userId &&
+                        order?.createdBy !== userId
+                      ? 'Outbid'
+                      : order?.createdBy === userId &&
+                        order?.status === 'onGoing'
+                      ? 'Ongoing'
+                      : order?.createdBy === userId && order?.status === 'sold'
+                      ? 'Sold'
+                      : 'N/A'}
                   </span>
                 </div>
 
                 <div className="container max-width-none">
                   <div className="row">
                     <div className="col-lg-4">
-                      <div className="w-100">
-                        <h2 className="table-title1 mt-n-15 mt-5 p-0">
-                          Seller Details
-                        </h2>
-                        <div className="d-flex align-items-center info-item1">
-                          <div className="row w-100">
-                            <div className="col-4">
-                              <p className="tit-8">Seller Name</p>
+                      {order?.createdBy === userId ? (
+                        <>
+                          <div className="w-100">
+                            <h2 className="table-title1 mt-n-15 mt-5 p-0">
+                              Buyer Details
+                            </h2>
+                            <div className="d-flex align-items-center info-item1">
+                              <div className="row w-100">
+                                <div className="col-4">
+                                  <p className="tit-8">Buyer Name</p>
+                                </div>
+                                <div className="col-8">
+                                  <p className="tit-7">
+                                    {order?.poDetails?.buyer?.fullName || 'N/A'}
+                                  </p>
+                                </div>
+                              </div>
                             </div>
-                            <div className="col-8">
-                              <p className="tit-7">
-                                {order?.seller?.businessName || 'Aman Gupta'}
-                              </p>
+                            <div className="d-flex align-items-center info-item1">
+                              <div className="row w-100">
+                                <div className="col-4">
+                                  <p className="tit-8">Email ID</p>
+                                </div>
+                                <div className="col-8">
+                                  <p className="tit-7">
+                                    {order?.poDetails?.buyer?.email || 'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="d-flex align-items-center info-item1">
+                              <div className="row w-100">
+                                <div className="col-4">
+                                  <p className="tit-8">Phone Number</p>
+                                </div>
+                                <div className="col-8">
+                                  <p className="tit-7">
+                                    {order?.poDetails?.buyer?.phone || 'N/A'}
+                                  </p>
+                                </div>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                        <div className="d-flex align-items-center info-item1">
-                          <div className="row w-100">
-                            <div className="col-4">
-                              <p className="tit-8">Email ID</p>
+                        </>
+                      ) : (
+                        <>
+                          <div className="w-100">
+                            <h2 className="table-title1 mt-n-15 mt-5 p-0">
+                              Seller Details
+                            </h2>
+                            <div className="d-flex align-items-center info-item1">
+                              <div className="row w-100">
+                                <div className="col-4">
+                                  <p className="tit-8">Seller Name</p>
+                                </div>
+                                <div className="col-8">
+                                  <p className="tit-7">
+                                    {order?.poDetails?.seller?.businessName ||
+                                      'N/A'}
+                                  </p>
+                                </div>
+                              </div>
                             </div>
-                            <div className="col-8">
-                              <p className="tit-7">
-                                {order?.seller?.email || 'amang5226@gmail.com'}
-                              </p>
+                            <div className="d-flex align-items-center info-item1">
+                              <div className="row w-100">
+                                <div className="col-4">
+                                  <p className="tit-8">Email ID</p>
+                                </div>
+                                <div className="col-8">
+                                  <p className="tit-7">
+                                    {order?.poDetails?.seller?.email || 'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="d-flex align-items-center info-item1">
+                              <div className="row w-100">
+                                <div className="col-4">
+                                  <p className="tit-8">Phone Number</p>
+                                </div>
+                                <div className="col-8">
+                                  <p className="tit-7">
+                                    {order?.poDetails?.seller?.phone || 'N/A'}
+                                  </p>
+                                </div>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                        <div className="d-flex align-items-center info-item1">
-                          <div className="row w-100">
-                            <div className="col-4">
-                              <p className="tit-8">Phone Number</p>
-                            </div>
-                            <div className="col-8">
-                              <p className="tit-7">
-                                {order?.seller?.phone || '799987997'}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
+                        </>
+                      )}
                     </div>
                     <div className="col-lg-4">
                       <div className="w-100">
@@ -1010,7 +1133,9 @@ export default function Id({ params }: Props) {
                               <p className="tit-8">Listing Type</p>
                             </div>
                             <div className="col-8">
-                              <p className="tit-7">{'On Auction'}</p>
+                              <p className="tit-7">
+                                {order?.orderType || 'N/A'}
+                              </p>
                             </div>
                           </div>
                         </div>
@@ -1021,7 +1146,7 @@ export default function Id({ params }: Props) {
                             </div>
                             <div className="col-8">
                               <p className="tit-7 text-left">
-                                {moment(order?.sellerPo?.date).format('lll') ||
+                                {moment(order?.createdAt).format('lll') ||
                                   'N/A'}{' '}
                               </p>
                             </div>
@@ -1035,7 +1160,23 @@ export default function Id({ params }: Props) {
                             </div>
                             <div className="col-8">
                               <p className="tit-7">
-                                {formatDecimalPrice(order?.total) || 'N/A'}
+                                {order?.orderType === 'AUCTION' ? (
+                                  <>
+                                    {order?.highestBid === '0'
+                                      ? formatDecimalPrice(
+                                          order?.auctionDetails?.startingBid
+                                        )
+                                      : formatDecimalPrice(
+                                          parseFloat(order?.highestBid)
+                                        )}
+                                  </>
+                                ) : (
+                                  <>
+                                    {formatDecimalPrice(
+                                      order?.fixedPriceDetails?.price
+                                    )}
+                                  </>
+                                )}
                               </p>
                             </div>
                           </div>
@@ -1054,7 +1195,8 @@ export default function Id({ params }: Props) {
                             </div>
                             <div className="col-8">
                               <p className="tit-7 mt-1">
-                                {order?.nftDetails?.nftHolder||'Buyer'}
+                                {order?.poDetails?.nftDetails?.nftHolder ||
+                                  'N/A'}
                               </p>
                             </div>
                           </div>
@@ -1100,14 +1242,46 @@ export default function Id({ params }: Props) {
                     <tbody>
                       <>
                         <tr className="tables-font-size">
-                          <td className="cursor-pointer">{'Fresh Onino'}</td>
-                          <td>100 kg</td>
-                          <td>Auction</td>
-                          <td>100 $</td>
-                          <td>12-12-2024</td>
-                          <td>12-12-2024</td>
-                          <td>900 $</td>
-                          <td>Aman Jain</td>
+                          <td>{order?.productName || 'N/A'}</td>
+                          <td className="text-truncate">
+                            {order?.poDetails?.item?.quantity || 'N/A'}{' '}
+                            {order?.poDetails?.item?.unit}
+                          </td>
+                          <td>{order?.orderType || 'N/A'}</td>
+                          {order?.orderType === 'AUCTION' ? (
+                            <>
+                              <td>
+                                {formatDecimalPrice(
+                                  order?.auctionDetails?.startingBid
+                                )}
+                              </td>
+                            </>
+                          ) : (
+                            <>
+                              <td>
+                                {formatDecimalPrice(
+                                  order?.fixedPriceDetails?.price
+                                )}
+                              </td>
+                            </>
+                          )}
+
+                          <td>{moment(order?.createdAt).format('lll')}</td>
+                          <td>
+                            {order?.auctionDetails?.endTime
+                              ? moment(order?.auctionDetails?.endTime).format(
+                                  'lll'
+                                )
+                              : 'N/A'}
+                          </td>
+                          <td>
+                            {order?.highestBid !== '0'
+                              ? formatDecimalPrice(
+                                  parseFloat(order?.highestBid)
+                                )
+                              : 'N/A'}
+                          </td>
+                          <td>{order?.highestBidderName || 'N/A'}</td>
                         </tr>
                       </>
                     </tbody>
@@ -1136,7 +1310,7 @@ export default function Id({ params }: Props) {
         )}
         {showNft && (
           <NftCardPreview
-            order={order}
+            order={PoType === 'Secondary' ? order?.poDetails : order}
             PoType={PoType}
             onClose={() => setShowNft(false)}
             handleQRClick={(e: any) => {
@@ -1164,10 +1338,23 @@ export default function Id({ params }: Props) {
         {/* popup shows on click QR of card preview */}
         {showOrderDetailsModal && (
           <OrderDetailModal
-            orderDetails={order}
+            orderDetails={PoType === 'Secondary' ? order?.poDetails : order}
             onClose={() => setShowOrderDetailsModal(false)}
             PoType={PoType}
             transXOrderType={order?.transXOrderType}
+          />
+        )}
+        {acceptOpen && (
+          <ConfirmationModal
+            title="Delete Order"
+            subtitle={'Are you sure you want to delete this order?'}
+            btnName1="Yes"
+            btnName2="No"
+            onClose={() => setAcceptOpen(false)}
+            loading={loading}
+            successHandler={() => {
+              handleDeleteOrder();
+            }}
           />
         )}
 

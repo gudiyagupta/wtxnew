@@ -57,11 +57,10 @@ const Training = () => {
                       (attachment: any) => attachment?.type === 'image'
                     );
 
-                    console.log('imageAtatchment', imageAtatchment);
                     return (
                       <div
                         className={`tutorial-card ${'card-left'}`}
-                        key={index}
+                        key={tutorial?.id}
                       >
                         <div className="attachment-container">
                           <div>
