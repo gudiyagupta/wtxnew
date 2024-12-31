@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Spinner } from '@wtx/shared/ui';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 
@@ -12,9 +12,13 @@ import TableHeader from '../../../components/table-header/TableHeader';
 import Filters from '../../../components/modal/buyer-order-filter';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
 import { formatDecimalPrice } from '../rfq/accepted-action-needed';
+import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
+import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
+import { socket } from 'apps/buyer/utils/socket';
 
 const SecondaryList = () => {
   const router = useRouter();
+  const pathName = usePathname();
   const [Secondaryorders, setSecondaryOrders] = useState<any[]>([]);
   const [userId, setUserId] = useState('');
   const [itemOffset, setItemOffset] = useState<number>(0);
@@ -31,7 +35,7 @@ const SecondaryList = () => {
       asc: false,
     });
   const [OrderCustomSelected, selectorderCustomSelected] = useState(false);
-
+  useSocketHook(pathName);
   useEffect(() => {
     // Fetch userid
     const userid = window.localStorage.getItem('userId') || '';
@@ -90,6 +94,14 @@ const SecondaryList = () => {
       setSecondaryOrders(getSecondaryData);
     }
   },[getSecondaryData]);
+    // Called Socket connection and update api data based on different events listener
+  useEffect(() => {
+    // Initialize socket listeners
+    const cleanup = initializeSocketListeners(socket, 'List', setSecondaryOrders);
+
+    // Cleanup listeners on unmount or socket change
+    return cleanup;
+  }, [socket]);
   useEffect(() => {
     if (getSecondaryData) {
       const timer = setTimeout(() => {

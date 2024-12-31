@@ -4,18 +4,39 @@ import { useQuery } from '@apollo/client';
 import Loader from '../../components/Loader';
 import { SECONDARY_PRODUCT_LIST } from '../../graphql/queries/index';
 import { SecondaryMarketCard } from '../cards/secondaryMarket-card';
+import { socket} from 'apps/buyer/utils/socket';
+import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
+import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
 
 export default function SecondaryMarket(props: any) {
+  const pathName = usePathname();
   const { data: listSecondaryProduct, loading } = useQuery(
     SECONDARY_PRODUCT_LIST
   );
+  const [SecondaryList, setSecondaryList] = useState<any[]>([]);
+  // Calling the Socket Connection Hook Here
+  useSocketHook(pathName);
+  useEffect(() => {
+    if (listSecondaryProduct?.secondaryProductList?.data) {
+      setSecondaryList(listSecondaryProduct?.secondaryProductList?.data);
+    }
+  }, [listSecondaryProduct]);
+  // Using Socket Function and Update APi Data based on different Event
+  useEffect(() => {
+    // Initialize socket listeners
+    const cleanup = initializeSocketListeners(socket, 'List', setSecondaryList);
 
+    // Cleanup listeners on unmount or socket change
+    return cleanup;
+  }, [socket]);
   return (
     <>
       {loading ? (
         <Loader />
       ) : (
-        listSecondaryProduct?.secondaryProductList?.data?.length > 0 && (
+        SecondaryList?.length > 0 && (
           <>
             <div className="d-flex mx-3 justify-content-between">
               <h2 className="p-0 mb-5">Secondary Marketplace</h2>
@@ -31,25 +52,19 @@ export default function SecondaryMarket(props: any) {
             <div className={` ${!props?.limit && 'my-5'}`}>
               {!props?.limit && <h3 className="mb-4">Secondary Marketplace</h3>}
               <div className="d-flex gap-4 flex-wrap justify-content-center mx-10">
-                {listSecondaryProduct?.secondaryProductList?.data
-                  ?.slice(
-                    0,
-                    !props?.limit
-                      ? listSecondaryProduct?.secondaryProductList?.data?.length
-                      : props?.limit
-                  )
-                  ?.map((item: any, index: any) => {
-                    console.log('11', item);
-
-                    const endTime = item?.auctionDetails?.endTime;
-                    return (
-                      <SecondaryMarketCard
-                        key={item.id}
-                        item={item}
-                        endTime={endTime}
-                      />
-                    );
-                  })}
+                {SecondaryList?.slice(
+                  0,
+                  !props?.limit ? SecondaryList?.length : props?.limit
+                )?.map((item: any, index: any) => {
+                  const endTime = item?.auctionDetails?.endTime;
+                  return (
+                    <SecondaryMarketCard
+                      key={item.id}
+                      item={item}
+                      endTime={endTime}
+                    />
+                  );
+                })}
               </div>
             </div>
           </>

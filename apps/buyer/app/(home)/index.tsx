@@ -1,21 +1,16 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-// import { useSelector } from 'react-redux';
-
 import GetStarted from '../../components/home/getStarted';
 import TopRanking from '../../components/top-ranking-new/page';
 import NewArrivalProducts from '../../components/new-arrivals/page';
 import SearchProduct from '../../components/search-producet/search-product-variant';
 import ViewBrowsingHistory from '../../components/browsing-history/page';
-import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 import SecondaryMarket from 'apps/buyer/components/secondary-market/page';
-// import { getToken } from 'firebase/messaging';
-// import { messaging } from 'apps/buyer/firebase';
+
 
 export default function Home() {
   const [name, setName] = useState<any>('');
-
   const getProfile = () => {
     const profile = window.localStorage.getItem('profile');
     if (profile) {
@@ -23,34 +18,10 @@ export default function Home() {
       setName(parsedData?.fullName);
     }
   };
-  // const requestPermission = async () => {
-  //   try {
-  //     const currentToken = await getToken(messaging, { vapidKey: 'YOUR_VAPID_KEY' });
-  //     if (currentToken) {
-  //       console.log('Device token:', currentToken);
-  //     } else {
-  //       console.log('No registration token available. Request permission to generate one.');
-  //     }
-  //   } catch (error) {
-  //     console.error('An error occurred while retrieving token. ', error);
-  //   }
-  // };
-  // useEffect(() => {
-  //   if ('serviceWorker' in navigator) {
-  //     navigator.serviceWorker.register('/firebase-messaging-sw.js')
-  //       .then((registration) => {
-  //         console.log('Service Worker registration successful with scope: ', registration.scope);
-  //       }).catch((err) => {
-  //         console.log('Service Worker registration failed: ', err);
-  //       });
-  //   }
-  // }, []);
 
   useEffect(() => {
     getProfile();
-    // requestPermission()
   }, []);
-  useSocketHook();
   return (
     <>
       <div className="position-relative">
@@ -73,38 +44,9 @@ export default function Home() {
           <h1 className="text-white">The Leading E-commerce</h1>
           <h1 className="text-white">Platform for Trade</h1>
           <div className="col-lg-12 d-none d-lg-block">
-            {/* <SearchProduct /> */}
           </div>
         </div>
-        {/* <div
-          style={{
-            position: 'relative',
-            width: '100%',
-            height: 0,
-            paddingTop: '56.2500%',
-            paddingBottom: 0,
-            boxShadow: '0 2px 8px 0 rgba(63,69,81,0.16)',
-            overflow: 'hidden',
-            willChange: 'transform',
-          }}
-        >
-          <iframe
-            loading="lazy"
-            style={{
-              position: 'absolute',
-              width: '100%',
-              height: '100%',
-              top: 0,
-              left: 0,
-              border: 'none',
-              padding: 0,
-              margin: 0,
-            }}
-            src="https:&#x2F;&#x2F;www.canva.com&#x2F;design&#x2F;DAF-G6zz4Ps&#x2F;g9s-z2Seo0rrL-L870UzIA&#x2F;view?embed"
-            allowFullScreen
-            allow="autoplay"
-          ></iframe>
-        </div> */}
+       
       </div>
       {/* CARDS  */}
       <div className="container-fluid bg-light p-5">
@@ -186,19 +128,7 @@ export default function Home() {
           </div>
         </div>
       </div>
-      {/* <Counter heading='Trade Assurance covers every stage of your purchasing journey'
-        text='We provide buyers on WorldTradeX.com with secure ways to pay, protect against unforeseen circumstances such as product or shipping issues, and mediate between buyers and suppliers to resolve any issues related to the purchase.'
-        linkText='Watch to learn more'
-        counter1='160M+'
-        counter2='35M+'
-        counter3='200K+'
-        counter4='200M+'
-        counterDescription1='Trade Assurance orders'
-        counterDescription2='Purchased from us'
-        counterDescription3='Suppliers'
-        counterDescription4='Products'
-        url='/'
-      /> */}
+  
       <div>
         <div className="container-fluid">
           <div className="mt-10 container" id="new-arrivals">

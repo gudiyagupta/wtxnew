@@ -1,32 +1,46 @@
 'use-client';
 import io, { Socket } from 'socket.io-client';
-// MAin Dev URl
-const baseURL = process?.env?.NEXT_PUBLIC_SOCKET_URL;
-// Ng rock URL
-// const baseURL = 'https://e3a5-150-129-206-7.ngrok-free.app';
+
 let socket: Socket | undefined = undefined;
-const initiatesocket = (callback: any) => {
+
+const getBaseURL = (path: string): string => {
+  // Determine the base URL based on the path
+  if (path.startsWith('/app/orders/track-order')) {
+    return process?.env?.NEXT_PUBLIC_SOCKET_URL || '';
+  }
+  // Default to main dev URL
+  return process?.env?.NEXT_PUBLIC_BUYER_SOCKET_URL || '';
+};
+
+const initiatesocket = (path: string, callback: any) => {
+  // Get the appropriate baseURL for the path
+  const baseURL = getBaseURL(path); 
+  console.log('baseURL', baseURL);
   const token = localStorage.getItem('accessToken');
   socket = io(`${baseURL}/`, {
-    // path: "/connect-socket",
-    // token: token,
     extraHeaders: {
-        token: token!,
+      token: token!,
     },
     rejectUnauthorized: false,
   }).on('connect', () => {
     callback();
   });
 };
+// Listener Constant Based On different Usecases
 const SOCKET_EVENTS = {
-  SUCCESSFULLY_SUBSCRIBE: 'successfullySubscribe', //emit
-  SUCCESSFULLY_SUBSCRIBE_TO_SUMMARIZE: 'successfullySubscribeToSummarize', //emit
+  SUCCESSFULLY_SUBSCRIBE: 'successfullySubscribe', 
+  SUCCESSFULLY_SUBSCRIBE_TO_SUMMARIZE: 'successfullySubscribeToSummarize', 
   SUCCESSFULLY_SUBSCIBE_TO_LOCATION_UPDATE:
-    'successfullySubscribeToLocationUpdate', //emit
+    'successfullySubscribeToLocationUpdate', 
   UPDATED_LOCATION: 'UpdatedLocations',
   LIVE_TRACKER_DATA: 'liveTrackerData',
   LAST_UPDATED_CALLED: 'lastUpdateCalled',
   RECORDED_UPDATED: 'RecordUpdated',
+  CREATE_SECONDARY_ORDER_EVENT: 'newlyCreateSecondaryMarketplaceOrder',
+  DELETE_SECONDARY_ORDER_EVENT: 'deleteSecondaryMarketplace',
+  CONFIRM_SECONDARY_ORDER_EVENT: 'confirmSecondaryMarketplaceOrder',
+  AUCTION_EVENT: 'auction',
+  AUCTION_END_EVENT: 'auctionEnd',
   ERROR: 'Error',
 };
 

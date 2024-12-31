@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, usePathname, useRouter } from 'next/navigation';
 import {
   GoogleMap,
   useLoadScript,
@@ -42,7 +42,7 @@ interface BatteryRecord {
 
 import { CategoryScale } from 'chart.js';
 import { SET_TEMPERATURE_ALERT } from 'apps/buyer/graphql/queries';
-import { useMutation, useQuery } from '@apollo/client';
+import { useMutation} from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import toast from 'react-hot-toast';
 import Stepper from 'apps/buyer/components/stepper/stepper';
@@ -51,6 +51,7 @@ import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 const TrackOrder = () => {
   Chart.register(CategoryScale);
   const router = useRouter();
+  const pathName=usePathname()
   const [latitude, setlatitude] = useState(0);
   const [trackerList, setTrackerList] = useState<any>([]);
   const [loading, setloading] = useState<boolean>(false);
@@ -69,8 +70,8 @@ const TrackOrder = () => {
   Chart.register(CategoryScale);
   const [setAlert] = useMutation(SET_TEMPERATURE_ALERT);
   const token = window.localStorage.getItem('accessToken');
-  useSocketHook();
-  console.log('socket', socket);
+  // Called the custom Socket Hook 
+  useSocketHook(pathName);
   useEffect(() => {
     if (socket) {
       if (trackDataId !== 'AllSummary') {
@@ -132,8 +133,6 @@ const TrackOrder = () => {
       socket.emit('getLocationUpdates', { orderId: id });
     }
   }, [socket, trackDataId]);
-
-  console.log('trackData', trackData);
   const getTrackerList = async () => {
     setloading(true);
     try {
@@ -174,7 +173,6 @@ const TrackOrder = () => {
 
       const result = await response.json();
       if (result) {
-        console.log('result from Order Id', result);
         setloading(false);
         settrackData(result?.data);
       }
@@ -199,7 +197,7 @@ const TrackOrder = () => {
 
       const result = await response.json();
       if (result) {
-        console.log('result from TrackerId', result);
+       
         setloading(false);
         settrackData(result?.data);
       }
@@ -208,7 +206,7 @@ const TrackOrder = () => {
       console.error('Error:', error);
     }
   };
-  console.log('trackerID', trackerId);
+
   useEffect(() => {
     if (trackDataId === 'AllSummary') {
       getDataByOrderId();
@@ -434,7 +432,7 @@ const TrackOrder = () => {
         : undefined,
     };
   });
-  console.log('combinedRecords', combinedRecords);
+
   const SetAlertHandler = async () => {
     setisloading(true);
     try {
@@ -473,7 +471,7 @@ const TrackOrder = () => {
     setTackerId(selectedOption);
     setTrackDataId(selectedOption?.value);
   };
-  console.log('trackorderdeatil', TrackOrderDetail);
+
   return (
     <Spinner show={loading || !isLoaded}>
       <div className="container mt-4 mb-4 track-order-detail bg-white">
