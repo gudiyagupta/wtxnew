@@ -1231,11 +1231,16 @@ export default function Id({ params }: Props) {
                         <th>Product</th>
 
                         <th>Quantity</th>
-                        <th>Listing Methiod</th>
+                        <th>Listing Method</th>
                         <th>Start Price</th>
                         <th>Created On</th>
+                        {
+                          order?.orderType === 'AUCTION' &&
+                          <>
                         <th>End Date</th>
                         <th>Highest Bid</th>
+                        </>
+                        }
                         <th>Buyer</th>
                       </tr>
                     </thead>
@@ -1267,7 +1272,9 @@ export default function Id({ params }: Props) {
                           )}
 
                           <td>{moment(order?.createdAt).format('lll')}</td>
-                          <td>
+                         { order?.orderType === 'AUCTION' &&
+                         <>
+                           <td>
                             {order?.auctionDetails?.endTime
                               ? moment(order?.auctionDetails?.endTime).format(
                                   'lll'
@@ -1281,6 +1288,9 @@ export default function Id({ params }: Props) {
                                 )
                               : 'N/A'}
                           </td>
+                         </>
+}
+                        
                           <td>{order?.highestBidderName || 'N/A'}</td>
                         </tr>
                       </>

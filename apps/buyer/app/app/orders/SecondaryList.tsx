@@ -73,7 +73,7 @@ const SecondaryList = () => {
           refetch({
             filter: {
               asc: false,
-              name: SecondaryOrderSearch,
+              search: SecondaryOrderSearch?.toLowerCase(),
             },
           });
 

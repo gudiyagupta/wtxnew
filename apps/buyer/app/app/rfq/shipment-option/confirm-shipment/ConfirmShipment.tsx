@@ -28,6 +28,7 @@ import {
   RESET_CHOOSE_SHIPMENT_DATA,
   RESET_SELECTED_SHIPMENT_DATA,
 } from 'apps/buyer/app/(store)/constant';
+import { Spinner } from '@wtx/shared/ui';
 
 const ConfirmShipment = () => {
   const [open, setOpen] = useState(false);
@@ -46,6 +47,7 @@ const ConfirmShipment = () => {
   const [fetchToken, setFetchToken] = useState('');
   const [deliveryDataInput, setDeliveryDataInput] = useState<any>([]);
   const [subOrderDataInput, setSubOrderDataInput] = useState<any>([]);
+  const [isRedirecting, setIsRedirecting] = useState<boolean>(false)
 
   // api - save shipment
   const [shipmentBookingAction, { loading: shipmentBookingLoading }] =
@@ -137,22 +139,24 @@ const ConfirmShipment = () => {
   // set input for delivery & sellerPo
   useEffect(() => {
     if (selectedShipmentData) {
-      const deliveryDataInput = Object?.values(selectedShipmentData)?.map(
-        (item: any) => ({
-          index: item?.sellerIndex,
-          fedexData: {
-            serviceType: item?.serviceType,
-          },
-        })
-      );
+      const deliveryDataInput = selectedShipmentData
+        ? Object?.values(selectedShipmentData)
+            ?.filter((item: any) => item?.sellerIndex)
+            ?.map((item: any) => ({
+              index: item?.sellerIndex,
+              fedexData: {
+                serviceType: item?.serviceType,
+              },
+            }))
+        : [];
 
       // console.log('🎈 deliveryDataInput', deliveryDataInput);
       setDeliveryDataInput(deliveryDataInput);
 
       const sellerPoInput = selectedShipmentData
         ? Object.values(selectedShipmentData)
-            .filter((item: any) => item?.sellerPoId) // Filter only items with sellerPoId
-            .map((item: any) => ({
+            ?.filter((item: any) => item?.sellerPoId) // Filter only items with sellerPoId
+            ?.map((item: any) => ({
               sellerPoId: item?.sellerPoId, // Guaranteed to exist after filter
               fedexData: {
                 serviceType: item?.serviceType || null,
@@ -196,6 +200,7 @@ const ConfirmShipment = () => {
         dispatch({
           type: RESET_SELECTED_SHIPMENT_DATA,
         });
+        setIsRedirecting(true)
         // redirect to rfq tab
         window.location.href = '/app/rfq';
       } else {
@@ -243,10 +248,11 @@ const ConfirmShipment = () => {
 
   // api call - plaid
   const makeTransferApiCall = async () => {
-    if (selectedBank?.balances?.available < totalPrice / 10) {
-      toast.error('Insufficient Funds!');
-      return;
-    }
+    // need to un-comment this in production
+    // if (selectedBank?.balances?.available < totalPrice / 10) {
+    //   toast.error('Insufficient Funds!');
+    //   return;
+    // }
     toastId = toast.loading('Payment Initiated');
     // setTranferLoader(true);
     try {
@@ -256,7 +262,10 @@ const ConfirmShipment = () => {
             accountId: selectedBank?.account_id,
             // note: added divide by 10 as plaid have max balance 200
             // need to change this later
-            amount: (totalPrice / 10).toFixed(2).toString(),
+            amount:
+              totalPrice > 100
+                ? (100).toFixed(2).toString()
+                : (totalPrice / 10).toFixed(2).toString(),
             receipientEmail: 'vani@yopmail.com',
             receipientId: 'ad3e07ce-c502-40fd-bce2-842616837ac9',
             receipientName: 'WTX ADMIN',
@@ -291,6 +300,7 @@ const ConfirmShipment = () => {
 
   return (
     <>
+    <Spinner show={isRedirecting}>
       <div className="container my-5">
         <div className="container-2">
           <h1 className="title">Confirm your Shipment</h1>
@@ -333,14 +343,14 @@ const ConfirmShipment = () => {
             {/* Payment Details */}
             <div className="card rounded shadow-sm  py-10 px-5">
               <h3 className="detail">Payment Details</h3>
-              <ul>
+              <div className="ms-2">
                 {shipmentDetails.map((detail, index) => (
-                  <li key={detail.id}>
+                  <p key={detail.id}>
                     {detail?.subPO}: {detail?.price}{' '}
                     {shipmentDetails?.[0]?.currency}
-                  </li>
+                  </p>
                 ))}
-              </ul>
+              </div>
               <p className="total">
                 <strong>Total:</strong>
                 {totalPrice} {shipmentDetails?.[0]?.currency}
@@ -399,6 +409,7 @@ const ConfirmShipment = () => {
           setSelectedBank={setSelectedBank}
         />
       )}
+      </Spinner>
     </>
   );
 };

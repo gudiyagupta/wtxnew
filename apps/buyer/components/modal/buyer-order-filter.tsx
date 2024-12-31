@@ -120,222 +120,279 @@ const Filters = (props: any) => {
                       </div>
                     </div>
                   </div>
-                  <div className="col-md-6 col-lg-6">
-                    <div className="mb-2">
-                      <h2 className="sort-title">Posted On</h2>
-                      <div className="d-flex flex-column">
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="radio"
-                            name="dateFilter"
-                            id="inlineRadio1"
-                            checked={
-                              SelectOrderFilter?.dateFilter?.startDate ===
-                                isoDateToday &&
-                              SelectOrderFilter?.dateFilter?.endDate ===
-                                isoDateToday
-                            }
-                            onChange={() => {
-                              setSelectOrderFilter({
-                                ...SelectOrderFilter,
-                                dateFilter: {
-                                  startDate: isoDateToday,
-                                  endDate: isoDateToday,
-                                },
-                              });
-                              selectorderCustomSelected(false);
-                              SetCUstomOrderShow(false);
-                            }}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            Today
-                          </label>
-                        </div>
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="radio"
-                            name="dateFilter"
-                            id="inlineRadio1"
-                            value="Yes"
-                            checked={
-                              SelectOrderFilter?.dateFilter?.startDate ===
-                                ThisWeekDate?.startDate &&
-                              SelectOrderFilter?.dateFilter?.endDate ===
-                                ThisWeekDate?.endDate
-                            }
-                            onChange={() => {
-                              setSelectOrderFilter({
-                                ...SelectOrderFilter,
-                                dateFilter: ThisWeekDate,
-                              });
-                              selectorderCustomSelected(false);
-                              SetCUstomOrderShow(false);
-                            }}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            This Week
-                          </label>
-                        </div>
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="radio"
-                            name="dateFilter"
-                            id="inlineRadio1"
-                            value="Yes"
-                            checked={
-                              SelectOrderFilter?.dateFilter?.startDate ===
-                                ThisMonthDate?.startDate &&
-                              SelectOrderFilter?.dateFilter?.endDate ===
-                                ThisMonthDate?.endDate
-                            }
-                            onChange={() => {
-                              setSelectOrderFilter({
-                                ...SelectOrderFilter,
-                                dateFilter: ThisMonthDate,
-                              });
-                              selectorderCustomSelected(false);
-                              SetCUstomOrderShow(false);
-                            }}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            This Month
-                          </label>
-                        </div>
-                        <div className="form-check form-check-inline mt-2">
-                          <input
-                            className="form-check-input"
-                            type="radio"
-                            name="dateFilter"
-                            id="inlineRadio1"
-                            checked={OrderCustomSelected}
-                            onChange={() => {
-                              setSelectOrderFilter({
-                                ...SelectOrderFilter,
-                                dateFilter: {
-                                  startDate: startDate,
-                                  endDate: endDate,
-                                },
-                              });
-                              selectorderCustomSelected(true);
-                              SetCUstomOrderShow(true);
-                            }}
-                          />
-                          <label
-                            className="form-check-label-1"
-                            htmlFor="inlineRadio1"
-                          >
-                            Custom
-                          </label>
-                        </div>
-
-                        {OrderCustomSelected && (
-                          <div className="container">
-                            <div
-                              className="row"
-                              style={{ padding: '0 !important' }}
+                  {type !== 'Secondary' && (
+                    <div className="col-md-6 col-lg-6">
+                      <div className="mb-2">
+                        <h2 className="sort-title">Posted On</h2>
+                        <div className="d-flex flex-column">
+                          <div className="form-check form-check-inline mt-2">
+                            <input
+                              className="form-check-input"
+                              type="radio"
+                              name="dateFilter"
+                              id="inlineRadio1"
+                              checked={
+                                SelectOrderFilter?.dateFilter?.startDate ===
+                                  isoDateToday &&
+                                SelectOrderFilter?.dateFilter?.endDate ===
+                                  isoDateToday
+                              }
+                              onChange={() => {
+                                setSelectOrderFilter({
+                                  ...SelectOrderFilter,
+                                  dateFilter: {
+                                    startDate: isoDateToday,
+                                    endDate: isoDateToday,
+                                  },
+                                });
+                                selectorderCustomSelected(false);
+                                SetCUstomOrderShow(false);
+                              }}
+                            />
+                            <label
+                              className="form-check-label-1"
+                              htmlFor="inlineRadio1"
                             >
-                              <div className="col-md-6 col-lg-6 p-0 add-vehicle">
-                                <label className="w-100">
-                                  <DatePicker
-                                    showIcon
-                                    value={
-                                      selectorderCustomSelected &&
-                                      SelectOrderFilter?.dateFilter?.startDate
-                                        ? moment(
-                                            SelectOrderFilter?.dateFilter
+                              Today
+                            </label>
+                          </div>
+                          <div className="form-check form-check-inline mt-2">
+                            <input
+                              className="form-check-input"
+                              type="radio"
+                              name="dateFilter"
+                              id="inlineRadio1"
+                              value="Yes"
+                              checked={
+                                SelectOrderFilter?.dateFilter?.startDate ===
+                                  ThisWeekDate?.startDate &&
+                                SelectOrderFilter?.dateFilter?.endDate ===
+                                  ThisWeekDate?.endDate
+                              }
+                              onChange={() => {
+                                setSelectOrderFilter({
+                                  ...SelectOrderFilter,
+                                  dateFilter: ThisWeekDate,
+                                });
+                                selectorderCustomSelected(false);
+                                SetCUstomOrderShow(false);
+                              }}
+                            />
+                            <label
+                              className="form-check-label-1"
+                              htmlFor="inlineRadio1"
+                            >
+                              This Week
+                            </label>
+                          </div>
+                          <div className="form-check form-check-inline mt-2">
+                            <input
+                              className="form-check-input"
+                              type="radio"
+                              name="dateFilter"
+                              id="inlineRadio1"
+                              value="Yes"
+                              checked={
+                                SelectOrderFilter?.dateFilter?.startDate ===
+                                  ThisMonthDate?.startDate &&
+                                SelectOrderFilter?.dateFilter?.endDate ===
+                                  ThisMonthDate?.endDate
+                              }
+                              onChange={() => {
+                                setSelectOrderFilter({
+                                  ...SelectOrderFilter,
+                                  dateFilter: ThisMonthDate,
+                                });
+                                selectorderCustomSelected(false);
+                                SetCUstomOrderShow(false);
+                              }}
+                            />
+                            <label
+                              className="form-check-label-1"
+                              htmlFor="inlineRadio1"
+                            >
+                              This Month
+                            </label>
+                          </div>
+                          <div className="form-check form-check-inline mt-2">
+                            <input
+                              className="form-check-input"
+                              type="radio"
+                              name="dateFilter"
+                              id="inlineRadio1"
+                              checked={OrderCustomSelected}
+                              onChange={() => {
+                                setSelectOrderFilter({
+                                  ...SelectOrderFilter,
+                                  dateFilter: {
+                                    startDate: startDate,
+                                    endDate: endDate,
+                                  },
+                                });
+                                selectorderCustomSelected(true);
+                                SetCUstomOrderShow(true);
+                              }}
+                            />
+                            <label
+                              className="form-check-label-1"
+                              htmlFor="inlineRadio1"
+                            >
+                              Custom
+                            </label>
+                          </div>
+
+                          {OrderCustomSelected && (
+                            <div className="container">
+                              <div
+                                className="row"
+                                style={{ padding: '0 !important' }}
+                              >
+                                <div className="col-md-6 col-lg-6 p-0 add-vehicle">
+                                  <label className="w-100">
+                                    <DatePicker
+                                      showIcon
+                                      value={
+                                        selectorderCustomSelected &&
+                                        SelectOrderFilter?.dateFilter?.startDate
+                                          ? moment(
+                                              SelectOrderFilter?.dateFilter
+                                                ?.startDate
+                                            )?.format('l')
+                                          : ''
+                                      }
+                                      placeholderText="From"
+                                      autoComplete="off"
+                                      maxDate={moment()?.toDate()}
+                                      name="startDate"
+                                      icon={
+                                        <img
+                                          src={datePickerImage?.src}
+                                          alt="datePciker"
+                                          className="cursor-pointer"
+                                        />
+                                      }
+                                      onChange={(e: any) => {
+                                        const formattedDate =
+                                          moment(e).toISOString();
+                                        setSelectOrderFilter({
+                                          ...SelectOrderFilter,
+                                          dateFilter: {
+                                            startDate: formattedDate,
+                                            endDate: endDate,
+                                          },
+                                        });
+                                        SetStartDate(formattedDate);
+                                      }}
+                                    />
+                                  </label>
+                                </div>
+                                <div className="col-md-6 col-lg-6 p-0 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
+                                  <label className="w-100">
+                                    <DatePicker
+                                      showIcon
+                                      value={
+                                        OrderCustomSelected &&
+                                        SelectOrderFilter?.dateFilter?.endDate
+                                          ? moment(
+                                              SelectOrderFilter?.dateFilter
+                                                ?.endDate
+                                            )?.format('l')
+                                          : ''
+                                      }
+                                      autoComplete="off"
+                                      placeholderText="To"
+                                      maxDate={moment().toDate()}
+                                      minDate={
+                                        SelectOrderFilter?.dateFilter?.startDate
+                                          ? SelectOrderFilter?.dateFilter
                                               ?.startDate
-                                          )?.format('l')
-                                        : ''
-                                    }
-                                    placeholderText="From"
-                                    autoComplete="off"
-                                    maxDate={moment()?.toDate()}
-                                    name="startDate"
-                                    icon={
-                                      <img
-                                        src={datePickerImage?.src}
-                                        alt="datePciker"
-                                        className="cursor-pointer"
-                                      />
-                                    }
-                                    onChange={(e: any) => {
-                                      const formattedDate =
-                                        moment(e).toISOString();
-                                      setSelectOrderFilter({
-                                        ...SelectOrderFilter,
-                                        dateFilter: {
-                                          startDate: formattedDate,
-                                          endDate: endDate,
-                                        },
-                                      });
-                                      SetStartDate(formattedDate);
-                                    }}
-                                  />
-                                </label>
-                              </div>
-                              <div className="col-md-6 col-lg-6 p-0 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
-                                <label className="w-100">
-                                  <DatePicker
-                                    showIcon
-                                    value={
-                                      OrderCustomSelected &&
-                                      SelectOrderFilter?.dateFilter?.endDate
-                                        ? moment(
-                                            SelectOrderFilter?.dateFilter
-                                              ?.endDate
-                                          )?.format('l')
-                                        : ''
-                                    }
-                                    autoComplete="off"
-                                    placeholderText="To"
-                                    maxDate={moment().toDate()}
-                                    minDate={
-                                      SelectOrderFilter?.dateFilter?.startDate
-                                        ? SelectOrderFilter?.dateFilter
-                                            ?.startDate
-                                        : ''
-                                    }
-                                    name="endDate"
-                                    icon={
-                                      <img
-                                        src={datePickerImage.src}
-                                        alt="datePciker"
-                                        className="cursor-pointer"
-                                      />
-                                    }
-                                    onChange={(e: any) => {
-                                      const formattedDate =
-                                        moment(e).toISOString();
-                                      setSelectOrderFilter({
-                                        ...SelectOrderFilter,
-                                        dateFilter: {
-                                          startDate: startDate,
-                                          endDate: formattedDate,
-                                        },
-                                      });
-                                      SetSEndDate(formattedDate);
-                                    }}
-                                  />
-                                </label>
+                                          : ''
+                                      }
+                                      name="endDate"
+                                      icon={
+                                        <img
+                                          src={datePickerImage.src}
+                                          alt="datePciker"
+                                          className="cursor-pointer"
+                                        />
+                                      }
+                                      onChange={(e: any) => {
+                                        const formattedDate =
+                                          moment(e).toISOString();
+                                        setSelectOrderFilter({
+                                          ...SelectOrderFilter,
+                                          dateFilter: {
+                                            startDate: startDate,
+                                            endDate: formattedDate,
+                                          },
+                                        });
+                                        SetSEndDate(formattedDate);
+                                      }}
+                                    />
+                                  </label>
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        )}
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  )}
+                  {type === 'Secondary' && (
+                    <div className="col-md-6 col-lg-6">
+                      <div className="mb-2">
+                        <h2 className="sort-title">Listing Method</h2>
+                        <div className="d-flex flex-column">
+                          <div className="form-check form-check-inline mt-2">
+                            <input
+                              className="form-check-input"
+                              type="radio"
+                              name="orderStatus"
+                              id="inlineRadio1"
+                              checked={
+                                SelectOrderFilter?.listingType === 'FIXED_PRICE'
+                              }
+                              onChange={() => {
+                                setSelectOrderFilter({
+                                  ...SelectOrderFilter,
+                                  listingType: 'FIXED_PRICE',
+                                });
+                              }}
+                            />
+                            <label
+                              className="form-check-label-1"
+                              htmlFor="inlineRadio1"
+                            >
+                              Fixed Price
+                            </label>
+                          </div>
+                          <div className="form-check form-check-inline mt-2">
+                            <input
+                              className="form-check-input"
+                              type="radio"
+                              name="orderStatus"
+                              id="inlineRadio1"
+                              checked={
+                                SelectOrderFilter?.listingType === 'AUCTION'
+                              }
+                              onChange={() => {
+                                setSelectOrderFilter({
+                                  ...SelectOrderFilter,
+                                  listingType: 'AUCTION',
+                                });
+                              }}
+                            />
+                            <label
+                              className="form-check-label-1"
+                              htmlFor="inlineRadio1"
+                            >
+                              Auction
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
               <div className="container mb-5">
@@ -399,7 +456,7 @@ const Filters = (props: any) => {
                         </div>
                       </div>
                     </div> */}
-                    {type !== 'Secondary' ? (
+                    {type !== 'Secondary' && (
                       <div className="col-md-6 col-lg-6">
                         <div className="mb-2">
                           <h2 className="sort-title">Status</h2>
@@ -643,63 +700,6 @@ const Filters = (props: any) => {
                           </div>
                         </div>
                       </div>
-                    ) : (
-                      <>
-                        <div className="col-md-6 col-lg-6">
-                          <div className="mb-2">
-                            <h2 className="sort-title">Listing Method</h2>
-                            <div className="d-flex flex-column">
-                              <div className="form-check form-check-inline mt-2">
-                                <input
-                                  className="form-check-input"
-                                  type="radio"
-                                  name="orderStatus"
-                                  id="inlineRadio1"
-                                  checked={
-                                    SelectOrderFilter?.listingType ===
-                                    'FIXED_PRICE'
-                                  }
-                                  onChange={() => {
-                                    setSelectOrderFilter({
-                                      ...SelectOrderFilter,
-                                      listingType: 'FIXED_PRICE',
-                                    });
-                                  }}
-                                />
-                                <label
-                                  className="form-check-label-1"
-                                  htmlFor="inlineRadio1"
-                                >
-                                  Fixed Price
-                                </label>
-                              </div>
-                              <div className="form-check form-check-inline mt-2">
-                                <input
-                                  className="form-check-input"
-                                  type="radio"
-                                  name="orderStatus"
-                                  id="inlineRadio1"
-                                  checked={
-                                    SelectOrderFilter?.listingType === 'AUCTION'
-                                  }
-                                  onChange={() => {
-                                    setSelectOrderFilter({
-                                      ...SelectOrderFilter,
-                                      listingType: 'AUCTION',
-                                    });
-                                  }}
-                                />
-                                <label
-                                  className="form-check-label-1"
-                                  htmlFor="inlineRadio1"
-                                >
-                                  Auction
-                                </label>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </>
                     )}
                   </>
                 </div>
