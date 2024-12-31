@@ -239,9 +239,9 @@ export default function ProductDetailsPage() {
           <div className="d-flex flex-row justify-content-between">
             {/* Left Side: NFT Card */}
             <div className="col-md-6 border p-4">
-              <h3>Chocolate Chips</h3>
-              <div className="d-flex flex-row justify-content-between">
-                <div>
+              <h3>{SecondaryProductDetail?.productName}</h3>
+              <div className="d-flex flex-row justify-content-center">
+                {/* <div>
                   <NFTCard
                     size="small"
                     id={id}
@@ -249,7 +249,7 @@ export default function ProductDetailsPage() {
                     quantity={SecondaryProductDetail?.poDetails?.item?.quantity}
                     unit={SecondaryProductDetail?.poDetails?.item?.unit}
                   />
-                </div>
+                </div> */}
                 <div>
                   <NFTCard
                     size="large"

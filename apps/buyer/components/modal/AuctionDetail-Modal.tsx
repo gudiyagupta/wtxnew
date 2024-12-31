@@ -120,6 +120,7 @@ const AuctionModal = ({
                     className="form-control w-25"
                     placeholder="MM/DD/YYYY hh:mm:ss"
                     value={startTime}
+                    min={new Date().toISOString().slice(0, 16)}
                     onChange={(e) => setStartTime(e.target.value)}
                   />
                 </div>
