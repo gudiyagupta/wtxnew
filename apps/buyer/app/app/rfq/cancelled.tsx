@@ -119,7 +119,7 @@ const CancelledRFQ = (props: any) => {
                       : TabType === 'PPD'
                       ? 'PPD'
                       : TabType === 'TransX'
-                      ? 'TransX'
+                      ? 'GoX'
                       : '',
                   type: 'basic',
                 },
@@ -217,7 +217,7 @@ const CancelledRFQ = (props: any) => {
                       : TabType === 'PPD'
                       ? 'PPD'
                       : TabType === 'TransX'
-                      ? 'TransX'
+                      ? 'GoX'
                       : '',
                   type: 'basic',
                 },

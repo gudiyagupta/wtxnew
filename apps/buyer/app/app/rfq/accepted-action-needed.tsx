@@ -192,7 +192,7 @@ const AcceptedActionNeeded = (props: any) => {
                         );
                         window.location.href = '/app/message';
                       } else {
-                        toast.error('No TransX ID Exist!');
+                        toast.error('No GoX ID Exist!');
                       }
                     }
                   },

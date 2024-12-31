@@ -249,7 +249,7 @@ const RfqTabData = (props: any) => {
                 {TabType === 'PPD'
                   ? '   Raise Open PPD  RFQ'
                   : TabType === 'TransX'
-                  ? 'Raise Open TransX RFQ'
+                  ? 'Raise Open GoX RFQ'
                   : '    Raise Open RFQ'}
               </button>
               {TabType === 'TransX' && (

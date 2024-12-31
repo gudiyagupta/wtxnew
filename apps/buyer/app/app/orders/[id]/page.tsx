@@ -317,7 +317,7 @@ export default function Id({ params }: Props) {
                             : PoType === 'Ppd'
                             ? 'Ppd Details'
                             : PoType === 'Transx'
-                            ? 'Transx Details'
+                            ? 'GoX Details'
                             : ''}
                         </h2>
                         <div className="d-flex align-items-center info-item1">
@@ -329,7 +329,7 @@ export default function Id({ params }: Props) {
                                   : PoType === 'Ppd'
                                   ? 'Ppd Name'
                                   : PoType === 'Transx'
-                                  ? 'Transx Name'
+                                  ? 'GoX Name'
                                   : ''}
                               </p>
                             </div>
@@ -442,7 +442,7 @@ export default function Id({ params }: Props) {
                           <div className="d-flex align-items-center info-item1">
                             <div className="row w-100">
                               <div className="col-4">
-                                <p className="tit-8">Transx order Type</p>
+                                <p className="tit-8">GoX order Type</p>
                               </div>
                               <div className="col-8">
                                 <p className="tit-7">
@@ -874,7 +874,7 @@ export default function Id({ params }: Props) {
           )} */}
               {PoType === 'Transx' && (
                 <div className="d-flex align-items-center gap-10 mt-2">
-                  <p className="purchase-title">Transx Purchase Order</p>
+                  <p className="purchase-title">GoX Purchase Order</p>
                   <p>
                     {' '}
                     <Link

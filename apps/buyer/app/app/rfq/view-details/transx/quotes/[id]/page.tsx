@@ -117,7 +117,7 @@ export default function Id({ params }: Props) {
                       // GTI
                       // routerr.push('/app/message');
                     } else {
-                      toast.error('No Transx ID Exist!');
+                      toast.error('No GoX ID Exist!');
                     }
                   },
                 },
