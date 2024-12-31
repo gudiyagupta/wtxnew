@@ -33,7 +33,7 @@ const OrderHistoryTab = () => {
     setselectedMainTabIndex(getTabIndex);
   }, [options]);
   return (
-    <div className="table-tabs rounded poContainer custom-tab-container">
+    <div className="table-tabs rounded poContainer">
       <Tabs
         options={options}
         updateState={updateOptions}
