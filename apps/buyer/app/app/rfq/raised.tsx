@@ -177,7 +177,7 @@ const RaisedRFQ = (props: any) => {
                       : TabType === 'PPD'
                       ? 'PPD'
                       : TabType === 'TransX'
-                      ? 'TransX'
+                      ? 'GoX'
                       : '',
                   type: 'basic',
                 },
@@ -349,7 +349,7 @@ const RaisedRFQ = (props: any) => {
                       : TabType === 'PPD'
                       ? 'PPD'
                       : TabType === 'TransX'
-                      ? 'TransX'
+                      ? 'GoX'
                       : '',
                   type: 'basic',
                 },

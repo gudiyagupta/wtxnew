@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useLazyQuery, useQuery, useMutation } from '@apollo/client';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Spinner } from '@wtx/shared/ui';
 import Link from 'next/link';
 import moment from 'moment';
@@ -29,6 +29,9 @@ import {
 } from 'apps/buyer/graphql/queries/order';
 import ViewQRModal from 'apps/buyer/components/modal/ViewQRModal';
 import ConfirmationModal from 'apps/buyer/components/modal/confirmation-modal';
+import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
+import { socket } from 'apps/buyer/utils/socket';
+import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 
 type Props = {
   params: { id: string };
@@ -36,11 +39,13 @@ type Props = {
 };
 
 export default function Id({ params }: Props) {
+  const pathName = usePathname();
   const [openModal, SetOpenModel] = useState<any>(null);
   const [showNft, setShowNft] = useState<boolean>(false);
   const [openQRModal, setOpenQRModal] = useState<boolean>(false);
   const [showNftReceivedCard, setshowNftReceivedCard] = useState(false);
   const [flipped, setFlipped] = useState(true);
+  const [order, setOrder] = useState<any>();
   const [acceptOpen, setAcceptOpen] = useState(false);
   const [vanished, setVanished] = useState(false);
   const [initial, setInitial] = useState(false);
@@ -55,6 +60,7 @@ export default function Id({ params }: Props) {
   const [userId, setUserId] = useState('');
 
   const searchParams = useSearchParams();
+  useSocketHook(pathName);
   const router = useRouter();
   const orderId: any = params.id;
   const PoType = searchParams.get('PoType');
@@ -86,11 +92,15 @@ export default function Id({ params }: Props) {
 
   const [GenerateLabel, { data: labelData, error }] =
     useLazyQuery(GENERATE_LABEL);
-  const order =
-    PoType === 'Secondary'
-      ? data?.SecondaryOrderDetailsForBuyer?.data
-      : data?.getOrder?.data;
-
+  useEffect(() => {
+    if (data) {
+      setOrder(
+        PoType === 'Secondary'
+          ? data?.SecondaryOrderDetailsForBuyer?.data
+          : data?.getOrder?.data
+      );
+    }
+  }, [data]);
   const getOrderStatus = () => {
     switch (order?.orderStatus) {
       case '':
@@ -208,7 +218,16 @@ export default function Id({ params }: Props) {
       toast.dismiss(toastId);
     }
   };
-  console.log('UserId', userId);
+  // Called Socket connection and update api data based on different events listener
+  useEffect(() => {
+    if (PoType === 'Secondary') {
+      const cleanup = initializeSocketListeners(socket, 'Detail', setOrder);
+
+      // Cleanup listeners on unmount or socket change
+      return cleanup;
+    }
+    // Initialize socket listeners
+  }, [socket]);
   return (
     <Spinner show={loading}>
       <div className="container mt-4 mb-4 bg-white">
@@ -317,7 +336,7 @@ export default function Id({ params }: Props) {
                             : PoType === 'Ppd'
                             ? 'Ppd Details'
                             : PoType === 'Transx'
-                            ? 'Transx Details'
+                            ? 'GoX Details'
                             : ''}
                         </h2>
                         <div className="d-flex align-items-center info-item1">
@@ -329,7 +348,7 @@ export default function Id({ params }: Props) {
                                   : PoType === 'Ppd'
                                   ? 'Ppd Name'
                                   : PoType === 'Transx'
-                                  ? 'Transx Name'
+                                  ? 'GoX Name'
                                   : ''}
                               </p>
                             </div>
@@ -442,7 +461,7 @@ export default function Id({ params }: Props) {
                           <div className="d-flex align-items-center info-item1">
                             <div className="row w-100">
                               <div className="col-4">
-                                <p className="tit-8">Transx order Type</p>
+                                <p className="tit-8">GoX order Type</p>
                               </div>
                               <div className="col-8">
                                 <p className="tit-7">
@@ -874,7 +893,7 @@ export default function Id({ params }: Props) {
           )} */}
               {PoType === 'Transx' && (
                 <div className="d-flex align-items-center gap-10 mt-2">
-                  <p className="purchase-title">Transx Purchase Order</p>
+                  <p className="purchase-title">GoX Purchase Order</p>
                   <p>
                     {' '}
                     <Link

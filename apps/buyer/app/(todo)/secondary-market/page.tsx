@@ -2,19 +2,26 @@
 import { useEffect, useState } from 'react';
 import { useLazyQuery } from '@apollo/client';
 import { SECONDARY_PRODUCT_LIST } from '../../../graphql/queries';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import NoDataFound from '../../../components/no-data-found';
 import Loader from '../../../components/Loader';
 import { SecondaryMarketCard } from 'apps/buyer/components/cards/secondaryMarket-card';
+import { socket, SOCKET_EVENTS } from 'apps/buyer/utils/socket';
+import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
+import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
 export default function SecondaryProductData(props: any) {
   const router = useRouter();
+  const pathName = usePathname();
   const [Search, setSearch] = useState<string>('');
-  const [listData, setListData] = useState([]);
+  const [listData, setListData] = useState<any[]>([]);
   const [filters, setFilters] = useState('');
   const [fetchTrainingList, { data, loading, refetch }] = useLazyQuery(
     SECONDARY_PRODUCT_LIST,
     { fetchPolicy: 'network-only' }
   );
+  // Called custom socket connection Hook based on path
+  useSocketHook(pathName);
+  // Setting the API data based on search and filter
   useEffect(() => {
     if (filters) {
       refetch({
@@ -37,6 +44,18 @@ export default function SecondaryProductData(props: any) {
       setListData(data?.secondaryProductList?.data);
     }
   }, [data]);
+    // Called Socket connection and update api data based on different events listener
+  useEffect(() => {
+    // Initialize socket listeners
+    const cleanup = initializeSocketListeners(
+      socket,
+      'List',
+      setListData
+    );
+
+    // Cleanup listeners on unmount or socket change
+    return cleanup;
+  }, [socket]);
 
   return (
     <>

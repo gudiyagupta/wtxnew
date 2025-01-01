@@ -16,7 +16,7 @@ const MainTabRfq = () => {
       status: false,
     },
     {
-      name: 'TransX',
+      name: 'GoX',
       status: false,
     },
   ]);

@@ -128,7 +128,7 @@ export default function RegisterControl() {
                 alt="transx-img"
                 className="img-reg"
               />
-              <p className="reg-title">TransX</p>
+              <p className="reg-title">GoX</p>
             </div>
           </div>
           <div className="d-flex justify-content-center align-items-center mb-10">

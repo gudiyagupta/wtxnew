@@ -561,7 +561,7 @@ const RaiseRFQ = () => {
               style={{ fontSize: '25px', marginRight: '10px', color: '010101' }}
               aria-hidden="true"
             ></i>
-            <h5 className="back-button m-0">TransX Request for Quotation</h5>
+            <h5 className="back-button m-0">GoX Request for Quotation</h5>
           </div>
         </div>
         <Formik
@@ -592,7 +592,7 @@ const RaiseRFQ = () => {
                       <div className="row">
                         <label className="form-label-custom" htmlFor="name">
                           <span className="form-label-custom">
-                            Raise Transx Request for Direct Transx Delivery
+                            Raise GoX Request for Direct GoX Delivery
                             (Without processing)
                           </span>
                         </label>
@@ -1565,7 +1565,7 @@ const RaiseRFQ = () => {
                           disabled={loading || edit}
                         >
                           {!loading ? (
-                            'Raise RFQ to TransX'
+                            'Raise RFQ to GoX'
                           ) : (
                             <>
                               <span
