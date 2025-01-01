@@ -1,5 +1,5 @@
 'use client';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { usePlaidLink } from 'react-plaid-link';
 import { NFTCard } from 'apps/buyer/components/nft-card/NftCard';
@@ -22,6 +22,9 @@ import {
 } from 'apps/buyer/graphql/mutation/secondary-market';
 import CountTimer from 'apps/buyer/components/timer/timer';
 import { formatDate } from 'apps/buyer/utils/functions';
+import { socket, SOCKET_EVENTS } from 'apps/buyer/utils/socket';
+import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
+import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
 
 const endTime = new Date();
 endTime.setHours(endTime.getHours() + 2);
@@ -40,8 +43,13 @@ export default function ProductDetailsPage() {
   const [transferLoader, setTranferLoader] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [bidAmount, setBidAmount] = useState('');
+  const [SecondaryProductDetail, setSecondaryListProductDetail] =
+    useState<any>();
   const [open, setOpen] = useState(false);
   const currentTime = new Date();
+  const pathName = usePathname();
+   // Called custom socket connection Hook based on path
+  useSocketHook(pathName);
 
   const id: any = searchParams.get('id');
   let toastId: any;
@@ -55,7 +63,11 @@ export default function ProductDetailsPage() {
       secondaryProductDetailsId: id,
     },
   });
-  const SecondaryProductDetail = data?.secondaryProductDetails?.data;
+  useEffect(() => {
+    if (data?.secondaryProductDetails?.data) {
+      setSecondaryListProductDetail(data?.secondaryProductDetails?.data);
+    }
+  }, [data]);
   // Default values
   const handleSuccess = (bidAmount: string) => {
     setIsModalOpen(false);
@@ -104,7 +116,7 @@ export default function ProductDetailsPage() {
   const config = {
     token: fetchToken,
     onSuccess: async (public_token: any, metadata: any) => {
-      console.log('metadata', metadata);
+     
       setFetchToken('');
       refetch();
       try {
@@ -169,7 +181,6 @@ export default function ProductDetailsPage() {
       setTranferLoader(false);
     }
   };
-  console.log('selectedBank', selectedBank);
   const handlePlaceBid = async () => {
     if (
       selectedBank?.balances?.available < parseInt(bidAmount) ||
@@ -215,6 +226,18 @@ export default function ProductDetailsPage() {
       else openPlaid();
     }
   };
+    // Using Socket Function and Update APi Data based on different Event
+  useEffect(() => {
+    // Initialize socket listeners
+    const cleanup = initializeSocketListeners(
+      socket,
+      'Detail',
+      setSecondaryListProductDetail
+    );
+
+    // Cleanup listeners on unmount or socket change
+    return cleanup;
+  }, [socket]);
 
   return (
     <>
@@ -314,7 +337,6 @@ export default function ProductDetailsPage() {
                       SecondaryProductDetail?.auctionDetails?.startTime
                     }
                   />
-               
                 </div>
               ) : (
                 // Standard Product Layout
