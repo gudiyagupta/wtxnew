@@ -875,7 +875,7 @@ const CreateProductLayout = () => {
     },
     {
       name: 'Litres',
-      value: 'liters',
+      value: 'litres',
     },
   ];
 
