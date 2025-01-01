@@ -6,7 +6,6 @@ export const useSocketHook = (pathName:string) => {
     useEffect(() => {
         if (!socket) {
       initiatesocket(pathName,() => {
-        console.log('Socket Connected');
       });
     }
   }, [socket]);

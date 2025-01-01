@@ -15,7 +15,6 @@ const getBaseURL = (path: string): string => {
 const initiatesocket = (path: string, callback: any) => {
   // Get the appropriate baseURL for the path
   const baseURL = getBaseURL(path); 
-  console.log('baseURL', baseURL);
   const token = localStorage.getItem('accessToken');
   socket = io(`${baseURL}/`, {
     extraHeaders: {

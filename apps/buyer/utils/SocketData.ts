@@ -8,14 +8,12 @@ export const initializeSocketListeners = (
   if (!socket) return;
 //  Listen Different events based on DSR Use Cases Like create ,Delete and confirm Order
   const handleNewlyCreate = (data: any) => {
-    console.log('CreateEvent successful:', data);
     if (type === 'List') {
       setSecondaryList((prevList) => [data, ...prevList]);
     }
   };
 
   const handleAuction = (data: any) => {
-    console.log('Auction Event successful:', data);
     if (type === 'List') {
       setSecondaryList((prevList: any) =>
         prevList?.map((item: any) => {
@@ -43,12 +41,7 @@ export const initializeSocketListeners = (
     }
   };
 
-  const handleAuctionEnd = (data: any) => {
-    console.log('End Auction Event Successful', data);
-  };
-
   const handleDelete = (data: any) => {
-    console.log('DeleteEvent successful:', data);
     if (type === 'List') {
       setSecondaryList((prevList) =>
         prevList.filter((order) => order?.id !== data?.orderId)
@@ -56,7 +49,6 @@ export const initializeSocketListeners = (
     }
   };
   const handleConfirmOrder = (data: any) => {
-    console.log('Confirm Order Event successful:', data);
     if (type === 'List') {
       setSecondaryList((prevList: any) =>
         prevList?.map((item: any) => {
@@ -87,21 +79,18 @@ export const initializeSocketListeners = (
   // Clear existing listeners
   socket.off(SOCKET_EVENTS.CREATE_SECONDARY_ORDER_EVENT, handleNewlyCreate);
   socket.off(SOCKET_EVENTS.AUCTION_EVENT, handleAuction);
-  socket.off(SOCKET_EVENTS.AUCTION_END_EVENT, handleAuctionEnd);
   socket.off(SOCKET_EVENTS.DELETE_SECONDARY_ORDER_EVENT, handleDelete);
   socket.off(SOCKET_EVENTS.CONFIRM_SECONDARY_ORDER_EVENT, handleConfirmOrder);
 
   // Attach listeners
   socket.on(SOCKET_EVENTS.CREATE_SECONDARY_ORDER_EVENT, handleNewlyCreate);
   socket.on(SOCKET_EVENTS.AUCTION_EVENT, handleAuction);
-  socket.on(SOCKET_EVENTS.AUCTION_END_EVENT, handleAuctionEnd);
   socket.on(SOCKET_EVENTS.DELETE_SECONDARY_ORDER_EVENT, handleDelete);
   socket.on(SOCKET_EVENTS.CONFIRM_SECONDARY_ORDER_EVENT, handleConfirmOrder);
   // Return a cleanup function
   return () => {
     socket.off(SOCKET_EVENTS.CREATE_SECONDARY_ORDER_EVENT);
     socket.off(SOCKET_EVENTS.AUCTION_EVENT);
-    socket.off(SOCKET_EVENTS.AUCTION_END_EVENT);
     socket.off(SOCKET_EVENTS.DELETE_SECONDARY_ORDER_EVENT);
     socket.off(SOCKET_EVENTS?.CONFIRM_SECONDARY_ORDER_EVENT);
   };
