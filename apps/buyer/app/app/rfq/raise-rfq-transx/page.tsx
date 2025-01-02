@@ -676,29 +676,29 @@ const RaiseRFQ = () => {
                                   : selectedOrder?.productName,
                                 addressLine1:
                                   selectedOrder?.orderStatus !== 'DELIVERED'
-                                    ? selectedOrder?.seller?.address
+                                    ? selectedOrder?.pickupAddress
                                         ?.addressLine1
                                     : '',
                                 addressLine2:
                                   selectedOrder?.orderStatus !== 'DELIVERED'
-                                    ? selectedOrder?.seller?.address
+                                    ? selectedOrder?.pickupAddress
                                         ?.addressLine2
                                     : '',
                                 country:
                                   selectedOrder?.orderStatus !== 'DELIVERED'
-                                    ? selectedOrder?.seller?.address?.country
+                                    ? selectedOrder?.pickupAddress?.country
                                     : '',
                                 city:
                                   selectedOrder?.orderStatus !== 'DELIVERED'
-                                    ? selectedOrder?.seller?.address?.city
+                                    ? selectedOrder?.pickupAddress?.city
                                     : '',
                                 state:
                                   selectedOrder?.orderStatus !== 'DELIVERED'
-                                    ? selectedOrder?.seller?.address?.state
+                                    ? selectedOrder?.pickupAddress?.state
                                     : '',
                                 zipCode:
                                   selectedOrder?.orderStatus !== 'DELIVERED'
-                                    ? selectedOrder?.seller?.address?.zipCode
+                                    ? selectedOrder?.pickupAddress?.zipCode
                                     : '',
                               }));
                               setSellerStatus(selectedOrder?.orderStatus);
