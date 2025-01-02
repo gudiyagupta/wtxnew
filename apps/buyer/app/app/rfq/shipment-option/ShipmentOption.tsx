@@ -496,8 +496,7 @@ const ShipmentOption = () => {
           enableReinitialize
           validationSchema={rfqValidation}
           onSubmit={() => {
-            // handleSaveShipment();
-            console.log('submit');
+            handleSaveShipment();
           }}
         >
           {({
