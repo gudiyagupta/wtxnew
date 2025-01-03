@@ -237,8 +237,7 @@ const ShipmentOption = () => {
       country: country,
       state: state,
     };
-    console.log("🎈 getCities ", state, country)
-
+    
     const requestOptions: any = {
       method: 'POST',
       headers: {
@@ -398,9 +397,6 @@ const ShipmentOption = () => {
     }
   }, [initialValues?.PoId]);
 
-  useEffect(() => {
-    console.log('🎈 deliveryData ', deliveryData);
-  }, [deliveryData]);
 
   // function to handle save shipment
   const handleSaveShipment = async () => {
@@ -436,7 +432,6 @@ const ShipmentOption = () => {
       return;
     }
 
-    // console.log('🎈 initialValues ', initialValues);
     const newBody = {
       poId: initialValues?.PoId,
       preferredLogistic: preferredLogistic,
