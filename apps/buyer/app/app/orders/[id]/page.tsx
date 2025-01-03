@@ -1033,7 +1033,7 @@ export default function Id({ params }: Props) {
                       ? 'Ongoing'
                       : order?.createdBy === userId && order?.status === 'sold'
                       ? 'Sold'
-                      : 'N/A'}
+                      : order?.status}
                   </span>
                 </div>
 
@@ -1181,13 +1181,9 @@ export default function Id({ params }: Props) {
                               <p className="tit-7">
                                 {order?.orderType === 'AUCTION' ? (
                                   <>
-                                    {order?.highestBid === '0'
-                                      ? formatDecimalPrice(
-                                          order?.auctionDetails?.startingBid
-                                        )
-                                      : formatDecimalPrice(
-                                          parseFloat(order?.highestBid)
-                                        )}
+                                    {formatDecimalPrice(
+                                      order?.auctionDetails?.startingBid
+                                    )}
                                   </>
                                 ) : (
                                   <>
@@ -1253,13 +1249,12 @@ export default function Id({ params }: Props) {
                         <th>Listing Method</th>
                         <th>Start Price</th>
                         <th>Created On</th>
-                        {
-                          order?.orderType === 'AUCTION' &&
+                        {order?.orderType === 'AUCTION' && (
                           <>
-                        <th>End Date</th>
-                        <th>Highest Bid</th>
-                        </>
-                        }
+                            <th>End Date</th>
+                            <th>Highest Bid</th>
+                          </>
+                        )}
                         <th>Buyer</th>
                       </tr>
                     </thead>
@@ -1291,26 +1286,32 @@ export default function Id({ params }: Props) {
                           )}
 
                           <td>{moment(order?.createdAt).format('lll')}</td>
-                         { order?.orderType === 'AUCTION' &&
-                         <>
-                           <td>
-                            {order?.auctionDetails?.endTime
-                              ? moment(order?.auctionDetails?.endTime).format(
-                                  'lll'
-                                )
-                              : 'N/A'}
-                          </td>
-                          <td>
-                            {order?.highestBid !== '0'
-                              ? formatDecimalPrice(
-                                  parseFloat(order?.highestBid)
-                                )
-                              : 'N/A'}
-                          </td>
-                         </>
-}
-                        
-                          <td>{order?.highestBidderName || 'N/A'}</td>
+                          {order?.orderType === 'AUCTION' && (
+                            <>
+                              <td>
+                                {order?.auctionDetails?.endTime
+                                  ? moment(
+                                      order?.auctionDetails?.endTime
+                                    ).format('lll')
+                                  : 'N/A'}
+                              </td>
+                              <td>
+                                {order?.highestBid !== '0'
+                                  ? formatDecimalPrice(
+                                      parseFloat(order?.highestBid)
+                                    )
+                                  : 'N/A'}
+                              </td>
+                            </>
+                          )}
+                          {order?.orderType === 'AUCTION' ? (
+                            <td>{order?.highestBidderName || 'N/A'}</td>
+                          ) : (
+                            <td>
+                              {' '}
+                              {order?.poDetails?.buyer?.fullName || 'N/A'}
+                            </td>
+                          )}
                         </tr>
                       </>
                     </tbody>

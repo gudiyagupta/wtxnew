@@ -1341,7 +1341,17 @@ export const GET_ORDERS = gql`
         unit
       }
         id
-      
+          pickupAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+      }
         sellerPo {
           rfqId
           quoteId

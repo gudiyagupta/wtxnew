@@ -170,6 +170,9 @@ export default function ProductDetailsPage() {
         setTranferLoader(false);
         toast.dismiss(toastId);
         setOpen(true);
+        setTimeout(() => {
+          window.location.href = '/secondary-market';
+        }, 1500);
       } else {
         toast.error(data?.confirmOrder?.message);
         toast.dismiss(toastId);
@@ -208,6 +211,9 @@ export default function ProductDetailsPage() {
         secondaryRefetch({
           secondaryProductDetailsId: id, // Optionally update variables here
         });
+        setTimeout(() => {
+          window.location.href = '/secondary-market';
+        }, 1500);
       } else {
         toast.error(data?.placeBid?.message);
         toast.dismiss(toastId);
