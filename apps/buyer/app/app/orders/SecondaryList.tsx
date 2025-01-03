@@ -234,7 +234,7 @@ const SecondaryList = () => {
                                 : product?.createdBy === userId &&
                                   product?.status === 'sold'
                                 ? 'Sold'
-                                : 'N/A'}
+                                : product?.status}
                             </td>
                             <td
                               className="link_button view-link"
