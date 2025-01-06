@@ -1332,69 +1332,23 @@ export const GET_PROFILE_INFO = gql`
 `;
 
 export const GET_ORDERS = gql`
-  query SearchOrders($input: OrdersListInput!) {
-    searchOrders(input: $input) {
-      items {
-        item {
+query SearchOrders($input: OrdersListInput!) {
+  searchOrders(input: $input) {
+    success
+    message
+    items {
+      id
+      item {
+        id
+        farmId
+        image
         name
+        price
         quantity
         unit
-      }
-        id
-          pickupAddress {
-        usda
-        addressLine1
-        addressLine2
-        city
-        state
-        country
-        zipCode
-        longitude
-        latitude
-      }
-        sellerPo {
-          rfqId
-          quoteId
-          date
-          poId
-        }
-        transportedBy
-        total
-        createdAt
-        orderStatus
-         transx {
-        businessName
-        email
-        phone
-        address {
-          usda
-          addressLine1
-          addressLine2
-          city
-          state
-          country
-          zipCode
-          longitude
-          latitude
-        }
-      }
-      productName
-      transXOrderType
-        ppd {
-        businessName
-        email
-        phone
-        address {
-          usda
-          addressLine1
-          addressLine2
-          city
-          state
-          country
-          zipCode
-          longitude
-          latitude
-        }
+        weight
+        categoryName
+        subcategoryName
       }
       seller {
         businessName
@@ -1412,10 +1366,68 @@ export const GET_ORDERS = gql`
           latitude
         }
       }
-        poType
+      transx {
+        businessName
+        email
+        phone
       }
+      productName
+      transxPo {
+        rfqId
+        quoteId
+        date
+        poId
+        transxOrderId
+      }
+      transXOrderType
+      sellerPo {
+        rfqId
+        quoteId
+        date
+        poId
+        transxOrderId
+      }
+      transportedBy
+      total
+      createdAt
+      orderStatus
+      ppd {
+        businessName
+        email
+        phone
+      }
+      poType
+      deliveryAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+      }
+      serviceType
+      masterTrackingNumber
+      thirdPartyServiceType
+      thirdPartyOrderType
+      logisticsBy
+      pickupAddress {
+        usda
+        addressLine1
+        addressLine2
+        city
+        state
+        country
+        zipCode
+        longitude
+        latitude
+      }
+      labelData
     }
   }
+}
 `;
 
 
