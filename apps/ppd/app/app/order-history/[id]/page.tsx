@@ -586,6 +586,139 @@ const page = (props: any) => {
             </table>
           </div>
         )}
+        {apiData?.additionalRequiredProduct?.length > 0 && (
+          <div className="table-responsive mt-4">
+            <h5>Sub Pickup Orders</h5>
+            <table className="table table-striped table-hover table-bordered">
+              <thead>
+                <tr>
+                  <th scope="col">Id</th>
+                  <th scope="col">Order Status</th>
+                  <th scope="col">Delivery Address</th>
+                  <th scope="col">Service Type</th>
+                  <th scope="col">Service Provider</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {apiData?.additionalRequiredProduct?.length > 0 ? (
+                  <>
+                    {apiData?.additionalRequiredProduct?.map(
+                      (item: any, index: any) => {
+                        return (
+                          <>
+                            <tr key={index} className="tables-font-size">
+                              <td
+                                className="cursor-pointer"
+                                onClick={() =>
+                                  (window.location.href = `/app/order-history/${item?.sellerPoId}`)
+                                }
+                              >
+                                {item?.sellerPoId || 'N/A'}
+                              </td>
+                              <td>{item?.orderStatus || 'N/A'}</td>{' '}
+                              {/* Status */}
+                              <td>
+                                {' '}
+                                {apiData?.ppd?.address
+                                  ? `${
+                                      apiData.ppd.address.addressLine1 ?? ''
+                                    } ${
+                                      apiData.ppd.address.addressLine2 ?? ''
+                                    }, ${apiData.ppd.address.city ?? ''}, ${
+                                      apiData.ppd.address.state ?? ''
+                                    }, ${apiData.ppd.address.zipCode ?? ''}, ${
+                                      apiData.ppd.address.country ?? ''
+                                    }`
+                                  : 'N/A'}
+                              </td>
+                              <td>
+                                {/* {item?.orderStatus ===
+                                'READY_FOR_PICKUP_PPD' ? (
+                                  <button
+                                    className="btn-filled width-140px ms-1 "
+                                    disabled={isloading}
+                                    onClick={() =>
+                                      generateQrCodeHandler(item?.id)
+                                    }
+                                  >
+                                    {!isloading ? (
+                                      'Show QR for pickup'
+                                    ) : (
+                                      <>
+                                        <span
+                                          className="spinner-border spinner-border-sm loader-btn"
+                                          role="status"
+                                          aria-hidden="true"
+                                        ></span>
+                                        <span className="sr-only">
+                                          {' '}
+                                          Loading...
+                                        </span>
+                                      </>
+                                    )}
+                                  </button>
+                                ) : item?.orderStatus === 'DELIVERED' ||
+                                  item?.orderStatus === 'IN_TRANSIT' ||
+                                  item?.orderStatus === 'PROCESSING' ||
+                                  item?.orderStatus === 'IN_TRANSIT_PPD' ? (
+                                  'Not required'
+                                ) : (
+                                  'Action Needed'
+                                )} */}
+                                {item?.thirdPartyServiceType
+                                  ? item?.thirdPartyServiceType
+                                  : 'N/A'}
+                              </td>
+                              <td>
+                                {/* {item?.orderStatus === 'IN_TRANSIT' ||
+                                item?.orderStatus === 'PROCESSING' ||
+                                item?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
+                                item?.orderStatus === 'DELIVERED' ||
+                                item?.orderStatus === 'IN_TRANSIT_PPD' ? (
+                                  <button
+                                    className="btn-filled width-160px ms-1 p-2"
+                                    onClick={() => {
+                                      window.location.href = `/app/track-order?id=${item?.id}`;
+                                    }}
+                                  >
+                                    Track Order
+                                  </button>
+                                ) : (
+                                  'Action Needed'
+                                )} */}
+                                {item?.ServiceType ? item?.ServiceType : 'N/A'}
+                              </td>
+                              <td>
+                                <div
+                                  onClick={() =>
+                                    (window.location.href = `/app/order-history/${item?.sellerPoId}`)
+                                  }
+                                >
+                                  <img
+                                    src={viewIcon?.src}
+                                    className="cursor-pointer"
+                                    alt="view_order"
+                                    height={24}
+                                    width={24}
+                                  />
+                                </div>
+                              </td>
+                            </tr>
+                          </>
+                        );
+                      }
+                    )}
+                  </>
+                ) : (
+                  <tr>
+                    <td colSpan={11}>No order found</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
 
         {/* <div className="  mb-3 mt-3">
           <div className="row">
@@ -623,9 +756,40 @@ const page = (props: any) => {
           </div>
         </div>
 
-        {apiData?.shipmentDetails !== null && (
+        {apiData?.shipmentDetails !== null &&
+          apiData?.logisticsBy !== 'ThirdParty' && (
+            <>
+              {apiData?.shipmentDetails?.labelDownload?.pdf && (
+                <>
+                  <div className="  mb-3">
+                    <div className="row">
+                      <div className="d-flex align-items-center ">
+                        <h5 className="mb-0">
+                          Logistics Label:{' '}
+                          <span>
+                            <Link
+                              href={
+                                apiData?.shipmentDetails?.labelDownload?.pdf
+                                  ? apiData?.shipmentDetails?.labelDownload?.pdf
+                                  : ''
+                              }
+                              className="fs-6 order-history-link"
+                              target="_black"
+                            >
+                              Click here to view
+                            </Link>
+                          </span>
+                        </h5>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
+            </>
+          )}
+        {apiData?.logisticsBy === 'ThirdParty' && (
           <>
-            {apiData?.shipmentDetails?.labelDownload?.pdf && (
+            {apiData?.labelData[0]?.url && (
               <>
                 <div className="  mb-3">
                   <div className="row">
@@ -635,8 +799,8 @@ const page = (props: any) => {
                         <span>
                           <Link
                             href={
-                              apiData?.shipmentDetails?.labelDownload?.pdf
-                                ? apiData?.shipmentDetails?.labelDownload?.pdf
+                              apiData?.labelData[0]?.url
+                                ? apiData?.labelData[0]?.url
                                 : ''
                             }
                             className="fs-6 order-history-link"
