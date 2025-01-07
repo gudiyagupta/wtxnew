@@ -103,9 +103,8 @@ export const TransxStatusType = (status: string): string => {
 
 // function to return third-party tracking URL
 export const ThirdPartyTrackingURL = (thirdParty: String, trackingNumber: string) => {
-  const FEDEX_TRACKING_URL = 'https://www.fedex.com/wtrk/track/?trknbr='
   if (thirdParty === "FEDEX") {
-    return window.open(`${FEDEX_TRACKING_URL}${trackingNumber}`, '_blank')
+    return window.open(`${process?.env?.FEDEX_TRACKING_URL}${trackingNumber}`, '_blank')
   }
 }
 
