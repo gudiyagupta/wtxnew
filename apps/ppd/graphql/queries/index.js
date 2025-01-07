@@ -467,40 +467,12 @@ export const GET_DRIVER_LIST = gql`
 `;
 
 export const VIEW_ORDER_HISTORY = gql`
-query ViewOrderHistory($viewOrderHistoryId: String!) {
+  query ViewOrderHistory($viewOrderHistoryId: String!) {
   viewOrderHistory(id: $viewOrderHistoryId) {
     data {
-      subDeliveryOrders {
-        id
-        orderStatus
-        deliveryAddress {
-          usda
-          addressLine1
-          addressLine2
-          city
-          state
-          country
-          zipCode
-          longitude
-          latitude
-          phone
-        }
-      }
       id
       assignedDriverId
       assignedVehicleId
-       additionalRequiredProduct {
-        productId
-        name
-        HSNCode
-        image
-        price
-        unit
-        quantity
-        sellerPoId
-        seller
-        orderStatus
-      }
       buyer {
         address {
           addressLine1
@@ -575,10 +547,10 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
         image
         extraImage {
           url
-          desc
           name
           type
           id
+          desc
         }
         name
         price
@@ -629,6 +601,17 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
           type
           id
           desc
+        }
+        address {
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          latitude
+          longitude
+          pincode
+          phone
         }
       }
       ppdId
@@ -702,10 +685,10 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
       }
       ppdAttachments {
         url
-        desc
         name
         type
         id
+        desc
       }
       childOrderData {
         id
@@ -735,6 +718,8 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
         updatedAt
       }
       integrityTracker
+      sellerNotes
+      ppdNotes
       productData {
         productName
         attributes {
@@ -770,12 +755,59 @@ query ViewOrderHistory($viewOrderHistoryId: String!) {
       }
       categoryName
       subcategoryName
+      subDeliveryOrders {
+        id
+        orderStatus
+        deliveryAddress {
+          usda
+          addressLine1
+          addressLine2
+          city
+          state
+          country
+          zipCode
+          longitude
+          latitude
+          phone
+        }
+        serviceType
+        masterTrackingNumber
+        thirdPartyServiceType
+        thirdPartyOrderType
+        logisticsBy
+        labelData
+      }
+      productName
+      serviceType
+      masterTrackingNumber
+      thirdPartyServiceType
+      thirdPartyOrderType
+      logisticsBy
+      labelData
+      additionalRequiredProduct {
+        productId
+        name
+        HSNCode
+        image
+        price
+        unit
+        quantity
+        sellerPoId
+        seller
+        orderStatus
+        serviceType
+        masterTrackingNumber
+        thirdPartyServiceType
+        thirdPartyOrderType
+        logisticsBy
+        labelData
+      }
     }
     success
     message
   }
 }
-`;
+`
 
 export const GET_BUYER_VEHICLE_LIST = gql`
   query GetAllVehiclesList($filter: FilterInputs) {
