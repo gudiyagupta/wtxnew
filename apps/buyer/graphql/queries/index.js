@@ -1431,15 +1431,12 @@ query SearchOrders($input: OrdersListInput!) {
 `;
 
 
-export const GET_ORDER_DETAILS = gql`
-query GetOrder($getOrderId: String!) {
+export const GET_ORDER_DETAILS = gql`query GetOrder($getOrderId: String!) {
   getOrder(id: $getOrderId) {
     success
     message
     data {
       id
-      isBST
-      isBuyerToBuyerDelivery
       createdAt
       notes
       currency
@@ -1467,6 +1464,8 @@ query GetOrder($getOrderId: String!) {
         price
         unit
         quantity
+        categoryName
+        subCategoryName
       }
       buyer {
         fullName
@@ -1581,6 +1580,7 @@ query GetOrder($getOrderId: String!) {
         width
         measurementUnit
         unit
+        dimensionUnit
       }
       integrityTracker
       pickupDate
@@ -1672,13 +1672,43 @@ query GetOrder($getOrderId: String!) {
         sellerPoId
         seller
         orderStatus
+        isSellerOrderRequired
+        serviceType
+        masterTrackingNumber
+        thirdPartyServiceType
+        thirdPartyOrderType
+        logisticsBy
+        labelData
       }
       transxOrderId
       transXOrderType
       transxNotes
-        subDeliveryOrders {
+      subOrders {
+        id
+        transxId
+        poType
+        transxOrderId
+        transXOrderType
+        hubName
+        modeOfTransport
+        createdAt
+        orderStatus
+        total
+        serviceType
+        masterTrackingNumber
+        thirdPartyServiceType
+        thirdPartyOrderType
+        logisticsBy
+        labelData
+      }
+      subDeliveryOrders {
         id
         orderStatus
+        serviceType
+        masterTrackingNumber
+        thirdPartyServiceType
+        thirdPartyOrderType
+        logisticsBy
         deliveryAddress {
           usda
           addressLine1
@@ -1692,18 +1722,15 @@ query GetOrder($getOrderId: String!) {
           phone
         }
       }
-      subOrders {
-        id
-        transxId
-        poType
-        transxOrderId
-        transXOrderType
-        hubName
-        modeOfTransport
-        createdAt
-        orderStatus
-        total
-      }
+      bstPOId
+      isBST
+      isBuyerToBuyerDelivery
+      serviceType
+      masterTrackingNumber
+      thirdPartyServiceType
+      thirdPartyOrderType
+      logisticsBy
+      labelData
     }
   }
 }`;

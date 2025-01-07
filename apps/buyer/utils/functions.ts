@@ -3,18 +3,18 @@ import moment from "moment";
 import { auth } from "../firebase";
 
 export const formatDate = (dateValue: any, format?: any) => {
-    const dateFormat = format ? format : 'MM/DD/YYYY, HH:mm';
-    return dateValue ? moment(dateValue).format(dateFormat) : 'N/A';
-  };
-  
-  export const selectColor = (theme:any) => ({
-    ...theme,
-    colors: {
-      ...theme.colors,
-      primary25: '#ececec',
-      primary: 'black',
-    },
-  })
+  const dateFormat = format ? format : 'MM/DD/YYYY, HH:mm';
+  return dateValue ? moment(dateValue).format(dateFormat) : 'N/A';
+};
+
+export const selectColor = (theme: any) => ({
+  ...theme,
+  colors: {
+    ...theme.colors,
+    primary25: '#ececec',
+    primary: 'black',
+  },
+})
 // function to map product attributes
 export const getProductAttribute = (attr: string) => {
   const attributes: any = {
@@ -36,10 +36,10 @@ export const getProductAttribute = (attr: string) => {
   return attributes[attr];
 };
 
-export const clearUserData = async () =>{
+export const clearUserData = async () => {
   try {
     // Clear Realtime Database data
-   await signOut(auth)
+    await signOut(auth)
 
     console.log("User logout from social firebase");
   } catch (error) {
@@ -60,15 +60,15 @@ export const formattedAddress = (addressVal: any): string => {
 
   const postalCodes = [addressVal?.zipCode, addressVal?.pinCode]
 
-  const formattedAddr = 
+  const formattedAddr =
     addr.filter(Boolean).join(', ')
-  
+
   const formattedPostal = postalCodes.filter(Boolean)
-  
+
   return [formattedAddr, formattedPostal].filter(Boolean).join(' - ');
 }
 
-export const formatPackageDimensions = (packageObj:any) => {
+export const formatPackageDimensions = (packageObj: any) => {
   if (!packageObj) return "No package information available";
 
   const {
@@ -87,3 +87,34 @@ export const formatPackageDimensions = (packageObj:any) => {
 
   return `${boxCountString} | Dimensions: ${dimensionString} | Weight: ${weightString}`;
 };
+
+export const TransxStatusType = (status: string): string => {
+  if (status === "Transx_Main") {
+    return "Gox_Main";
+  } else if (status === "Transx_Delivery") {
+    return "Gox_Delivery";
+  } else if (status === "Transx_Pickup") {
+    return "Gox_Pickup"; // Handle other cases if needed
+  }
+  else {
+    return "GoX"
+  }
+};
+
+// function to return third-party tracking URL
+export const ThirdPartyTrackingURL = (thirdParty: String, trackingNumber: string) => {
+  const FEDEX_TRACKING_URL = 'https://www.fedex.com/wtrk/track/?trknbr='
+  if (thirdParty === "FEDEX") {
+    return window.open(`${FEDEX_TRACKING_URL}${trackingNumber}`, '_blank')
+  }
+}
+
+// funtion to return list of unique third-party names
+export const getThirdPartyList = (thirdPartyList: any) => {
+  if (thirdPartyList?.length) {
+    const thirdParty = (thirdPartyList?.map((item: any) => item?.serviceType))
+    return [... new Set(thirdParty)].join(', ')
+  } else {
+    return "N/A"
+  }
+}
