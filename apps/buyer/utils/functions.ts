@@ -1,6 +1,7 @@
 import { signOut } from "firebase/auth";
 import moment from "moment";
 import { auth } from "../firebase";
+import { FEDEX_TRACKING_URL } from "../constants/env";
 
 export const formatDate = (dateValue: any, format?: any) => {
   const dateFormat = format ? format : 'MM/DD/YYYY, HH:mm';
@@ -102,9 +103,9 @@ export const TransxStatusType = (status: string): string => {
 };
 
 // function to return third-party tracking URL
-export const ThirdPartyTrackingURL = (thirdParty: String, trackingNumber: string) => {
+export const ThirdPartyTrackingURL = (thirdParty: string, trackingNumber: string) => {
   if (thirdParty === "FEDEX") {
-    return window.open(`${process?.env?.FEDEX_TRACKING_URL}${trackingNumber}`, '_blank')
+    return window.open(`${FEDEX_TRACKING_URL}${trackingNumber}`, '_blank')
   }
 }
 
