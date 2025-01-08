@@ -26,9 +26,9 @@ const AuctionModal = ({
 
   const handleEndTimeChange = (value: string) => {
     // Convert local time to UTC
-    const utcTime = new Date(value).toISOString();
-    setEndTime(utcTime);
-    if (new Date(utcTime) <= new Date(startTime)) {
+    // const utcTime = new Date(value).toISOString();
+    setEndTime(value);
+    if (new Date(value) <= new Date(startTime)) {
       setError('End time cannot be earlier or equal than start time.');
     } else {
       setError('');
@@ -120,13 +120,17 @@ const AuctionModal = ({
                     type="datetime-local"
                     className="form-control w-25"
                     placeholder="MM/DD/YYYY hh:mm:ss"
-                    value={startTime ? new Date(startTime).toISOString().slice(0, 16) : ""}
+                    value={
+                      startTime
+                      // ? new Date(startTime).toISOString().slice(0, 16)
+                      // : ''
+                    }
                     min={new Date().toISOString().slice(0, 16)}
                     onChange={(e) => {
                       const localTime = e.target.value;
                       // Convert local time to UTC
-                      const utcTime = new Date(localTime).toISOString();
-                      setStartTime(utcTime);
+                      // const utcTime = new Date(localTime).toISOString();
+                      setStartTime(localTime);
                     }}
                   />
                 </div>
@@ -139,9 +143,12 @@ const AuctionModal = ({
                     type="datetime-local"
                     className="form-control"
                     placeholder="MM/DD/YYYY hh:mm:ss"
-                    value={endTime ? new Date(endTime).toISOString().slice(0, 16) : ""}
+                    value={
+                      endTime
+                      // ? new Date(endTime).toISOString().slice(0, 16)
+                      // : ''
+                    }
                     min={startTime}
-                  
                     onChange={(e) => handleEndTimeChange(e.target.value)}
                   />
                 </div>

@@ -101,6 +101,12 @@ const ListOrder = () => {
           ? {
               auctionDetails: {
                 ...values.auctionDetails,
+                startTime: values.auctionDetails?.startTime
+                  ? new Date(values.auctionDetails.startTime).toISOString() // Convert startTime to UTC
+                  : undefined,
+                endTime: values.auctionDetails?.endTime
+                  ? new Date(values.auctionDetails.endTime).toISOString() // Convert endTime to UTC
+                  : undefined,
                 startingBid: values.auctionDetails?.startingBid
                   ? values.auctionDetails?.startingBid
                   : undefined,
