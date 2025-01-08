@@ -40,6 +40,7 @@ const OrderList = () => {
     variables: {
       input: orderFIlter,
     },
+    fetchPolicy: 'network-only',
     skip: !userId, // Skip query execution until userId is set
     onCompleted: () => {
       setsearchloading(false);
@@ -185,14 +186,19 @@ const OrderList = () => {
                             key={product?.id}
                             /* onClick={() => routerr.push(`/app/product/${product?.id}`)} */ className="cursor-pointer"
                           >
+                          {/* order type */}
                             <td>
                               {product?.poType == 'Seller'
                                 ? 'Sub PO'
                                 : 'Main PO'}
                             </td>
-                            <td>{product?.poType==="Transx"?
+                            {/* Order Raised To */}
+                            <td>{
+                            product?.logisticsBy === 'ThirdParty' ? 'Third Party' :
+                            product?.poType==="Transx"?
                             "GoX":product?.poType
                             }</td>
+                            {/* Business Name */}
                             <td>
                               {product?.poType === 'Seller'
                                 ? product?.seller?.businessName
@@ -202,25 +208,31 @@ const OrderList = () => {
                                 ? product?.transx?.businessName
                                 : 'N/A'}
                             </td>
+                            {/* PO ID */}
                             <td>{product?.id || 'N/A'}</td>
+                            {/* Product Name */}
                             <td className="text-truncate">
                               {product?.transXOrderType == 'Transx_Delivery' ||
                               product?.transXOrderType == 'Transx_Main'
                                 ? product?.productName
                                 : product?.item?.name}
-                              {/* {product?.item?.name || 'N/A'} */}
                             </td>
-                            {/* <td>{product?.seller?.businessName || 'N/A'}</td> */}
+                            {/* Transported By */}
                             <td>
-                              {product?.transXOrderType === null
+                              {product?.logisticsBy === 'ThirdParty' ? 'Third Party' :
+                               product?.transXOrderType === null
                                 ? 'Action Needed'
                                 : product?.transportedBy}
                             </td>
+                            {/* Total Amount */}
                             <td> {formatDecimalPrice(product?.total)}</td>
+                            {/* Created At */}
                             <td>{moment(product?.createdAt).format('lll')}</td>
+                            {/* Status */}
                             <td>
                               {getOrderStatus(product?.orderStatus)?.name}
                             </td>
+                            {/* Action */}
                             <td
                               className="link_button view-link"
                               onClick={() => {
