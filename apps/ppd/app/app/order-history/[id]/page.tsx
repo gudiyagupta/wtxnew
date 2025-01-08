@@ -219,6 +219,30 @@ const page = (props: any) => {
     refetch();
     vehicleRefetch();
   };
+   const getOrderActionButton = (item:any) => {
+  switch (item?.orderStatus) {
+    case 'IN_TRANSIT':
+    case 'PROCESSING':
+    case 'READY_FOR_PICKUP_PPD':
+    case 'DELIVERED':
+    case 'IN_TRANSIT_PPD':
+      return (
+        <button
+        className="btn-filled width-160px ms-1 p-2"
+       
+          onClick={() => {
+            item?.logisticsBy === 'ThirdParty'
+              ? window.open(`${FEDEX_URL}${item?.masterTrackingNumber}`, '_blank')
+              : (window.location.href = `/app/track-order?id=${item?.id}`);
+          }}
+        >
+          Track Order
+        </button>
+      );
+    default:
+      return 'Action Needed';
+  }
+};
 
   return (
     <Spinner show={loading}>
@@ -465,28 +489,9 @@ const page = (props: any) => {
                                   'Action Needed'
                                 )}
                               </td>
+                            
                               <td>
-                                {item?.orderStatus === 'IN_TRANSIT' ||
-                                item?.orderStatus === 'PROCESSING' ||
-                                item?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
-                                item?.orderStatus === 'DELIVERED' ||
-                                item?.orderStatus === 'IN_TRANSIT_PPD' ? (
-                                  <button
-                                    className="btn-filled width-160px ms-1 p-2"
-                                    onClick={() => {
-                                      item?.logisticsBy === 'ThirdParty'
-                                        ? window.open(
-                                            `${FEDEX_URL}${item?.masterTrackingNumber}`,
-                                            '_blank'
-                                          )
-                                        : (window.location.href = `/app/track-order?id=${item?.id}`);
-                                    }}
-                                  >
-                                    Track Order
-                                  </button>
-                                ) : (
-                                  'Action Needed'
-                                )}
+                                {getOrderActionButton(item)}
                               </td>
                               <td>
                                 <div
@@ -573,28 +578,9 @@ const page = (props: any) => {
                               <td>
                                 {item?.serviceType ? item?.serviceType : 'N/A'}
                               </td>
-                              <td>
-                                {item?.orderStatus === 'IN_TRANSIT' ||
-                                item?.orderStatus === 'PROCESSING' ||
-                                item?.orderStatus === 'READY_FOR_PICKUP_PPD' ||
-                                item?.orderStatus === 'DELIVERED' ||
-                                item?.orderStatus === 'IN_TRANSIT_PPD' ? (
-                                  <button
-                                    className="btn-filled width-160px ms-1 p-2"
-                                    onClick={() => {
-                                      item?.logisticsBy === 'ThirdParty'
-                                        ? window.open(
-                                            `${FEDEX_URL}${item?.masterTrackingNumber}`,
-                                            '_blank'
-                                          )
-                                        : (window.location.href = `/app/track-order?id=${item?.id}`);
-                                    }}
-                                  >
-                                    Track Order
-                                  </button>
-                                ) : (
-                                  'Action Needed'
-                                )}
+                            
+                                <td>
+                                {getOrderActionButton(item)}
                               </td>
                               <td>
                                 <div
@@ -659,8 +645,8 @@ const page = (props: any) => {
                             <Link
                               href={
                                 apiData?.shipmentDetails?.labelDownload?.pdf
-                                  ? apiData?.shipmentDetails?.labelDownload?.pdf
-                                  : ''
+                      ||
+                                   ''
                               }
                               className="fs-6 order-history-link"
                               target="_black"
@@ -688,9 +674,9 @@ const page = (props: any) => {
                         <span>
                           <Link
                             href={
-                              apiData?.labelData?.[0]?.url
-                                ? apiData?.labelData?.[0]?.url
-                                : ''
+                        
+                                 apiData?.labelData?.[0]?.url
+                              || ''
                             }
                             className="fs-6 order-history-link"
                             target="_blank"
