@@ -31,10 +31,10 @@ import BankListModal from '../../../../../../../../components/modal/select-bank'
 import 'react-datepicker/dist/react-datepicker.css';
 import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import ViewFullScreen from 'apps/buyer/components/view-full-screen';
-import { COUNTRIES_STATES_API } from 'apps/buyer/utils/constant';
 import SubOrderDetails from 'apps/buyer/components/suborderDetail/page';
 import SellerShipmentDetail from 'apps/buyer/components/sellerShip/SellerShipDetail';
 import { initialState } from 'apps/buyer/store/reducer/auth';
+import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -131,7 +131,7 @@ export default function Id({ params }: Props) {
     // Fetch countries and their states from an API
     const fetchCountries = async () => {
       try {
-        const response = await fetch(COUNTRIES_STATES_API);
+        const response = await fetch(COUNTRIES_STATES_API as string);
         const data = await response.json();
         console.log('data.data', data.data);
         setCountries(data.data);
