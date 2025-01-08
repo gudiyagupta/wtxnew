@@ -97,8 +97,6 @@ const ConfirmShipment = () => {
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
 
-  // console.log('🎈 selectedShipmentData ', selectedShipmentData);
-
   // function for logo (need to replace once DHL & UPS integrated)
   const getProviderLogo = (serviceType: string) => {
     const logos = {
@@ -152,7 +150,6 @@ const ConfirmShipment = () => {
             }))
         : [];
 
-      // console.log('🎈 deliveryDataInput', deliveryDataInput);
       setDeliveryDataInput(deliveryDataInput);
 
       const sellerPoInput = selectedShipmentData
@@ -166,7 +163,6 @@ const ConfirmShipment = () => {
             }))
         : [];
 
-      // console.log('🎈 sellerPoInput', sellerPoInput);
       setSubOrderDataInput(sellerPoInput);
     }
   }, [selectedShipmentData]);
@@ -183,8 +179,6 @@ const ConfirmShipment = () => {
           subOrderData: subOrderDataInput,
         },
       };
-
-      // console.log("🎈 inputPayload", inputPayload)
 
       // api call - shipment booking
       const { data } = await shipmentBookingAction({
@@ -218,7 +212,6 @@ const ConfirmShipment = () => {
   const config = {
     token: fetchToken,
     onSuccess: async (public_token: any, metadata: any) => {
-      console.log('metadata', metadata);
       setFetchToken('');
       refetch();
       try {
@@ -284,12 +277,10 @@ const ConfirmShipment = () => {
       } else {
         toast.error(data?.makeTransfer?.message);
         toast.dismiss(toastId);
-        // setTranferLoader(false);
       }
     } catch (err: any) {
       console.log(err.message);
       toast.dismiss(toastId);
-      // setTranferLoader(false);
     }
   };
 
