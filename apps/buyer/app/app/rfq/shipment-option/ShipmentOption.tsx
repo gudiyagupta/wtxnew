@@ -367,13 +367,6 @@ const ShipmentOption = () => {
             : deliveryAddr
         );
 
-        // Populate preferredLogistic
-        setPreferredLogistic(
-          () =>
-            shipmentData.subOrdersData?.map(
-              (subOrder: any) => subOrder.poType
-            ) || []
-        );
       } else {
         console.error(
           'Failed to fetch shipment data:',
