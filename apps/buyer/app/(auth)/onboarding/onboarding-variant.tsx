@@ -76,7 +76,6 @@ export default function RegisterControl() {
       const response = await fetch(COUNTRIES_STATES_API as string);
 
       const result = await response.json();
-      console.log('res1', result);
 
       setCountriesAndStates(result?.data);
     } catch (error) {

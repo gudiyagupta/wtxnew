@@ -20,7 +20,6 @@ import { Spinner } from '@wtx/shared/ui';
 import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
 import ViewRaiseRFQ from '../raise-rfq-shipment/[id]';
 import SellerShipmentDetail from 'apps/buyer/components/sellerShip/SellerShipDetail';
-import { se } from 'suneditor/src/lang';
 import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
 
 const DynamicBundledEditor = dynamic(
