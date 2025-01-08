@@ -15,6 +15,11 @@ import {
 } from 'apps/buyer/utils/functions';
 import BankListModal from '../../../../../components/modal/select-bank';
 import ButtonSpinner from 'apps/buyer/components/loader/ButtonSpinner';
+import {
+  RESET_CHOOSE_SHIPMENT_DATA,
+  RESET_SELECTED_SHIPMENT_DATA,
+} from 'apps/buyer/app/(store)/constant';
+import { Spinner } from '@wtx/shared/ui';
 // api
 import { FETCH_BANK_LIST, GET_LINK_TOKEN } from 'apps/buyer/graphql/queries';
 import {
@@ -24,11 +29,6 @@ import {
 import { SHIPMENT_BOOKING_API } from 'apps/buyer/graphql/mutation/shipment';
 // css
 import './confirmshipment.css';
-import {
-  RESET_CHOOSE_SHIPMENT_DATA,
-  RESET_SELECTED_SHIPMENT_DATA,
-} from 'apps/buyer/app/(store)/constant';
-import { Spinner } from '@wtx/shared/ui';
 
 const ConfirmShipment = () => {
   const [open, setOpen] = useState(false);
@@ -47,7 +47,7 @@ const ConfirmShipment = () => {
   const [fetchToken, setFetchToken] = useState('');
   const [deliveryDataInput, setDeliveryDataInput] = useState<any>([]);
   const [subOrderDataInput, setSubOrderDataInput] = useState<any>([]);
-  const [isRedirecting, setIsRedirecting] = useState<boolean>(false)
+  const [isRedirecting, setIsRedirecting] = useState<boolean>(false);
 
   // api - save shipment
   const [shipmentBookingAction, { loading: shipmentBookingLoading }] =
@@ -108,8 +108,9 @@ const ConfirmShipment = () => {
   };
 
   // shipment data mapping
-  const shipmentDetails = Object.keys(selectedShipmentData).map(
-    (key, index) => {
+  const shipmentDetails =
+    selectedShipmentData &&
+    Object?.keys(selectedShipmentData)?.map((key, index) => {
       const shipment = selectedShipmentData[key];
       return {
         id: key,
@@ -127,14 +128,15 @@ const ConfirmShipment = () => {
           shipment?.option?.ratedShipmentDetails?.[0]?.totalNetCharge || 'N/A',
         currency: shipment?.option?.ratedShipmentDetails?.[0]?.currency,
       };
-    }
-  );
+    });
 
   // total price of sub orders
-  const totalPrice = shipmentDetails?.reduce(
-    (sum, item) => sum + parseFloat(item?.price || 0),
-    0
-  );
+  const totalPrice = shipmentDetails
+    ? shipmentDetails?.reduce(
+        (sum: number, item: any) => sum + parseFloat(item?.price || 0),
+        0
+      )
+    : 0;
 
   // set input for delivery & sellerPo
   useEffect(() => {
@@ -191,18 +193,19 @@ const ConfirmShipment = () => {
 
       // handle response
       if (data?.confirmBooking?.success) {
-        // console.log('🎈 Booking Confirmed:', data?.confirmBooking);
         toast.success(data?.confirmBooking?.message);
         // reset data in redux
-        dispatch({
-          type: RESET_CHOOSE_SHIPMENT_DATA,
-        });
-        dispatch({
-          type: RESET_SELECTED_SHIPMENT_DATA,
-        });
-        setIsRedirecting(true)
-        // redirect to rfq tab
-        window.location.href = '/app/rfq';
+        setTimeout(() => {
+          setIsRedirecting(true);
+          // redirect to rfq tab
+          window.location.href = '/app/rfq';
+          dispatch({
+            type: RESET_CHOOSE_SHIPMENT_DATA,
+          });
+          dispatch({
+            type: RESET_SELECTED_SHIPMENT_DATA,
+          });
+        }, 2000);
       } else {
         toast.error(data?.confirmBooking?.message);
       }
@@ -300,115 +303,116 @@ const ConfirmShipment = () => {
 
   return (
     <>
-    <Spinner show={isRedirecting}>
-      <div className="container my-5">
-        <div className="container-2">
-          <h1 className="title">Confirm your Shipment</h1>
-          <div className="grid">
-            {/* Shipment Details */}
-            <div className="shipment-details">
-              {shipmentDetails.map((detail) => (
-                <div key={detail.id} className="shipment-card">
-                  <div className="header">
-                    <input type="checkbox" defaultChecked disabled />
-                    <span>Sub PO: #{detail?.subPO}</span>
-                  </div>
-                  <p>
-                    <strong>Delivery Address:</strong> {detail?.deliveryAddress}
-                  </p>
-                  <p>
-                    <strong>Pickup Address:</strong> {detail?.pickupAddress}
-                  </p>
-                  <p>
-                    <strong>Package Dimensions:</strong> {detail?.dimensions}
-                  </p>
-                  <div className="footer-2">
-                    <span>{detail?.duration}</span>
-                    <div className="d-flex flex-column text-center">
-                      <img
-                        src={detail?.logo}
-                        alt={`${detail?.provider} logo`}
-                        className="shipment-logo"
-                      />
-                      <p>{detail?.provider}</p>
+      <Spinner show={isRedirecting}>
+        <div className="container my-5">
+          <div className="container-2">
+            <h1 className="title">Confirm your Shipment</h1>
+            <div className="grid">
+              {/* Shipment Details */}
+              <div className="shipment-details">
+                {shipmentDetails?.map((detail: any) => (
+                  <div key={detail.id} className="shipment-card">
+                    <div className="header">
+                      <input type="checkbox" defaultChecked disabled />
+                      <span>Sub PO: #{detail?.subPO}</span>
                     </div>
-                    <span>
-                      {detail?.price} {detail?.currency}
-                    </span>
+                    <p>
+                      <strong>Delivery Address:</strong>{' '}
+                      {detail?.deliveryAddress}
+                    </p>
+                    <p>
+                      <strong>Pickup Address:</strong> {detail?.pickupAddress}
+                    </p>
+                    <p>
+                      <strong>Package Dimensions:</strong> {detail?.dimensions}
+                    </p>
+                    <div className="footer-2">
+                      <span>{detail?.duration}</span>
+                      <div className="d-flex flex-column text-center">
+                        <img
+                          src={detail?.logo}
+                          alt={`${detail?.provider} logo`}
+                          className="shipment-logo"
+                        />
+                        <p>{detail?.provider}</p>
+                      </div>
+                      <span>
+                        {detail?.price} {detail?.currency}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Payment Details */}
-            <div className="card rounded shadow-sm  py-10 px-5">
-              <h3 className="detail">Payment Details</h3>
-              <div className="ms-2">
-                {shipmentDetails.map((detail, index) => (
-                  <p key={detail.id}>
-                    {detail?.subPO}: {detail?.price}{' '}
-                    {shipmentDetails?.[0]?.currency}
-                  </p>
                 ))}
               </div>
-              <p className="total">
-                <strong>Total:</strong>
-                {totalPrice} {shipmentDetails?.[0]?.currency}
-              </p>
-              {/* Proceed for Payment */}
-              <div className="d-flex justify-content-center border-top border-secondary py-5">
-                <button
-                  onClick={() => {
-                    addBankHandler();
-                  }}
-                  className="btn btn-primary "
-                  disabled={shipmentBookingLoading}
-                >
-                  {!shipmentBookingLoading ? (
-                    'Proceed for Payment'
-                  ) : (
-                    <ButtonSpinner />
-                  )}
-                </button>
+
+              {/* Payment Details */}
+              <div className="card rounded shadow-sm  py-10 px-5">
+                <h3 className="detail">Payment Details</h3>
+                <div className="ms-2">
+                  {shipmentDetails?.map((detail: any, index: number) => (
+                    <p key={detail.id}>
+                      {detail?.subPO}: {detail?.price}{' '}
+                      {shipmentDetails?.[0]?.currency}
+                    </p>
+                  ))}
+                </div>
+                <p className="total">
+                  <strong>Total:</strong>
+                  {totalPrice} {shipmentDetails?.[0]?.currency}
+                </p>
+                {/* Proceed for Payment */}
+                <div className="d-flex justify-content-center border-top border-secondary py-5">
+                  <button
+                    onClick={() => {
+                      addBankHandler();
+                    }}
+                    className="btn btn-primary "
+                    disabled={shipmentBookingLoading}
+                  >
+                    {!shipmentBookingLoading ? (
+                      'Proceed for Payment'
+                    ) : (
+                      <ButtonSpinner />
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* success popup */}
-      {open && (
-        <RejectInvitedRfq
-          title="Congratulation! your payment has been initiated successfully!"
-          btnName="Close"
-          successHandler={() => {
-            setOpen(false);
-            window.location.href = '/app/rfq';
-          }}
-        />
-      )}
+        {/* success popup */}
+        {open && (
+          <RejectInvitedRfq
+            title="Congratulation! your payment has been initiated successfully!"
+            btnName="Close"
+            successHandler={() => {
+              setOpen(false);
+              window.location.href = '/app/rfq';
+            }}
+          />
+        )}
 
-      {/* bank list modal */}
-      {bankListOpen && (
-        <BankListModal
-          banks={bankList}
-          loading={bankLoader}
-          addBank={() => {
-            setBankListOpen(false);
-            setExistingModal(true);
-            ready && fetchToken.length && openPlaid();
-          }}
-          onClose={() => {
-            setBankListOpen(false);
-            setExistingModal(false);
-          }}
-          successHandler={() => {
-            makeTransferApiCall();
-          }}
-          selectedBank={selectedBank}
-          setSelectedBank={setSelectedBank}
-        />
-      )}
+        {/* bank list modal */}
+        {bankListOpen && (
+          <BankListModal
+            banks={bankList}
+            loading={bankLoader}
+            addBank={() => {
+              setBankListOpen(false);
+              setExistingModal(true);
+              ready && fetchToken.length && openPlaid();
+            }}
+            onClose={() => {
+              setBankListOpen(false);
+              setExistingModal(false);
+            }}
+            successHandler={() => {
+              makeTransferApiCall();
+            }}
+            selectedBank={selectedBank}
+            setSelectedBank={setSelectedBank}
+          />
+        )}
       </Spinner>
     </>
   );
