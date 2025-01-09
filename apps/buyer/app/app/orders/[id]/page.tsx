@@ -22,7 +22,7 @@ import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import NftReceivedCard from 'apps/buyer/app/(todo)/nft-received/page';
 import OrderDetailModal from '../OrderDetailModal';
 import viewIcon from '../../../../assets/eyeIcon.png';
-import { formattedAddress } from 'apps/buyer/utils/functions';
+import { formattedAddress, getThirdPartyList, ThirdPartyTrackingURL, TransxStatusType } from 'apps/buyer/utils/functions';
 import {
   UPDATE_ORDER_STATUS,
   GENERATE_BUYER_QR,
@@ -79,12 +79,12 @@ export default function Id({ params }: Props) {
     loading,
     refetch: refetchOrderDetails,
   } = PoType === 'Secondary'
-    ? useQuery(SECONDARY_ORDER_DETAIL, {
+      ? useQuery(SECONDARY_ORDER_DETAIL, {
         variables: {
           secondaryOrderDetailsForBuyerId: orderId.toString(),
         },
       })
-    : useQuery(GET_ORDER_DETAILS, {
+      : useQuery(GET_ORDER_DETAILS, {
         variables: {
           getOrderId: orderId.toString(),
         },
@@ -301,7 +301,7 @@ export default function Id({ params }: Props) {
                         order?.isBuyerToBuyerDelivery &&
                         order?.subDeliveryOrders?.length > 0 &&
                         order?.subDeliveryOrders?.[0]?.orderStatus ===
-                          'OPEN' && (
+                        'OPEN' && (
                           <button
                             onClick={() =>
                               handleReadyForPickUpBuyer(
@@ -330,77 +330,91 @@ export default function Id({ params }: Props) {
                   <div className="row">
                     <div className="col-lg-4">
                       <div className="w-100">
+                        {/* title */}
                         <h2 className="table-title1 mt-n-15 mt-5 p-0">
-                          {PoType === 'Seller'
-                            ? 'Seller Details'
-                            : PoType === 'Ppd'
-                            ? 'Ppd Details'
-                            : PoType === 'Transx'
-                            ? 'GoX Details'
-                            : ''}
+                          {order?.logisticsBy === 'ThirdParty' ? 'Third Party Details' :
+                            PoType === 'Seller'
+                              ? 'Seller Details'
+                              : PoType === 'Ppd'
+                                ? 'Ppd Details'
+                                : PoType === 'Transx'
+                                  ? 'GoX Details'
+                                  : ''}
                         </h2>
+                        {/* name */}
                         <div className="d-flex align-items-center info-item1">
                           <div className="row w-100">
                             <div className="col-4">
                               <p className="tit-8">
-                                {PoType === 'Seller'
-                                  ? 'Seller Name'
-                                  : PoType === 'Ppd'
-                                  ? 'Ppd Name'
-                                  : PoType === 'Transx'
-                                  ? 'GoX Name'
-                                  : ''}
+                                {order?.logisticsBy === 'ThirdParty' ? 'Third Party Name' :
+                                  PoType === 'Seller'
+                                    ? 'Seller Name'
+                                    : PoType === 'Ppd'
+                                      ? 'Ppd Name'
+                                      : PoType === 'Transx'
+                                        ? 'GoX Name'
+                                        : ''}
                               </p>
                             </div>
                             <div className="col-8">
                               <p className="tit-7">
-                                {PoType === 'Seller'
-                                  ? order?.seller?.businessName || 'N/A'
-                                  : PoType === 'Ppd'
-                                  ? order?.ppd?.businessName
-                                  : PoType === 'Transx'
-                                  ? order?.transx?.businessName
-                                  : ''}
+                                {order?.logisticsBy === 'ThirdParty' ?
+                                  PoType === 'Ppd' ? getThirdPartyList(order?.additionalRequiredProduct) : order?.serviceType ?? 'N/A' :
+                                  PoType === 'Seller'
+                                    ? order?.seller?.businessName || 'N/A'
+                                    : PoType === 'Ppd'
+                                      ? order?.ppd?.businessName
+                                      : PoType === 'Transx'
+                                        ? order?.transx?.businessName
+                                        : ''}
                               </p>
                             </div>
                           </div>
                         </div>
-                        <div className="d-flex align-items-center info-item1">
-                          <div className="row w-100">
-                            <div className="col-4">
-                              <p className="tit-8">Email ID</p>
-                            </div>
-                            <div className="col-8">
-                              <p className="tit-7">
-                                {PoType === 'Seller'
-                                  ? order?.seller?.email || 'N/A'
-                                  : PoType === 'Ppd'
-                                  ? order?.ppd?.email
-                                  : PoType === 'Transx'
-                                  ? order?.transx?.email
-                                  : ''}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="d-flex align-items-center info-item1">
-                          <div className="row w-100">
-                            <div className="col-4">
-                              <p className="tit-8">Phone Number</p>
-                            </div>
-                            <div className="col-8">
-                              <p className="tit-7">
-                                {PoType === 'Seller'
-                                  ? order?.seller?.phone || 'N/A'
-                                  : PoType === 'Ppd'
-                                  ? order?.ppd?.phone
-                                  : PoType === 'Transx'
-                                  ? order?.transx?.phone
-                                  : ''}
-                              </p>
+                        {/* Email */}
+                        {
+                          order?.logisticsBy !== 'ThirdParty' &&
+                          <div className="d-flex align-items-center info-item1">
+                            <div className="row w-100">
+                              <div className="col-4">
+                                <p className="tit-8">Email ID</p>
+                              </div>
+                              <div className="col-8">
+                                <p className="tit-7">
+                                  {PoType === 'Seller'
+                                    ? order?.seller?.email || 'N/A'
+                                    : PoType === 'Ppd'
+                                      ? order?.ppd?.email
+                                      : PoType === 'Transx'
+                                        ? order?.transx?.email
+                                        : ''}
+                                </p>
+                              </div>
                             </div>
                           </div>
-                        </div>
+                        }
+                        {/* Phone Number */}
+                        {
+                          order?.logisticsBy !== 'ThirdParty' &&
+                          <div className="d-flex align-items-center info-item1">
+                            <div className="row w-100">
+                              <div className="col-4">
+                                <p className="tit-8">Phone Number</p>
+                              </div>
+                              <div className="col-8">
+                                <p className="tit-7">
+                                  {PoType === 'Seller'
+                                    ? order?.seller?.phone || 'N/A'
+                                    : PoType === 'Ppd'
+                                      ? order?.ppd?.phone
+                                      : PoType === 'Transx'
+                                        ? order?.transx?.phone
+                                        : ''}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        }
                         <div className="d-flex align-items-center info-item1">
                           <div className="row w-100">
                             <div className="col-4">
@@ -410,7 +424,7 @@ export default function Id({ params }: Props) {
                               <p className="tit-7">
                                 {order?.integrityTracker ? `Yes ` : 'No'}
                                 {order?.trackerData?.trackerRequired &&
-                                  ` ( No. Of Tracke ${order?.trackerData?.trackerRequired})`}
+                                  ` ( No. Of Tracker ${order?.trackerData?.trackerRequired})`}
                               </p>
                             </div>
                           </div>
@@ -457,7 +471,7 @@ export default function Id({ params }: Props) {
                             </div>
                           </div>
                         </div>
-                        {order?.transXOrderType && (
+                        {order?.transXOrderType && order?.logisticsBy !== 'ThirdParty' && (
                           <div className="d-flex align-items-center info-item1">
                             <div className="row w-100">
                               <div className="col-4">
@@ -465,12 +479,28 @@ export default function Id({ params }: Props) {
                               </div>
                               <div className="col-8">
                                 <p className="tit-7">
-                                  {order?.transXOrderType}
+                                  {TransxStatusType(order?.transXOrderType)}
                                 </p>
                               </div>
                             </div>
                           </div>
                         )}
+                        {
+                          order?.logisticsBy === 'ThirdParty' &&
+                          <div className="d-flex align-items-center info-item1">
+                            <div className="row w-100">
+                              <div className="col-4">
+                                <p className="tit-8">Order Type</p>
+                              </div>
+                              <div className="col-8">
+                                <p className="tit-7">
+                                  {PoType === 'Seller' ? 'Sub PO'
+                                    : 'Main PO'}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        }
                       </div>
                     </div>
                     <div className="col-lg-4">
@@ -628,7 +658,7 @@ export default function Id({ params }: Props) {
                 <div className="mt-4 ms-3">
                   {PoType === 'Ppd' &&
                     order?.additionalRequiredProduct?.length > 0 &&
-                    order?.subDeliveryOrders === null && (
+                    (
                       <div className="table-responsive mt-4">
                         <h5>Sub Orders</h5>
                         <table className="table table-striped table-hover table-bordered">
@@ -637,7 +667,13 @@ export default function Id({ params }: Props) {
                               <th>Id</th>
                               <th>Product Name</th>
                               <th>Quantity</th>
-                              <th>orderStatus</th>
+                              <th>Order Status</th>
+                              {order?.logisticsBy === 'ThirdParty' && <>
+                                <th>Service Type</th>
+                                <th>Service Provider</th>
+                                <th>Logistic Label</th>
+                              </>
+                              }
                               <th>Action</th>
                             </tr>
                           </thead>
@@ -664,9 +700,18 @@ export default function Id({ params }: Props) {
                                           <td>
                                             {item?.quantity} {item?.unit}
                                           </td>
-                                          <td>{item?.orderStatus || 'N/A'}</td>
-
                                           {/* Status */}
+                                          <td>{item?.orderStatus || 'N/A'}</td>
+                                          {order?.logisticsBy === 'ThirdParty' && <>
+                                            {/* Service Type */}
+                                            <td>Third Party</td>
+                                            {/* Service Provider */}
+                                            <td>{item?.serviceType ? `${item?.serviceType} - ${item?.thirdPartyServiceType}` : 'N/A'}</td>
+                                            {/* Logistic Label */}
+                                            <td>{item?.labelData?.[0]?.url ? <a className='color-blue' href={item?.labelData?.[0]?.url} target='_blank'>View</a> : 'N/A'}</td>
+                                          </>
+                                          }
+                                          {/* action */}
                                           <td>
                                             <div
                                               onClick={() =>
@@ -710,7 +755,13 @@ export default function Id({ params }: Props) {
                         <th scope="col">Id</th>
                         <th scope="col">Order Status</th>
                         <th scope="col">Delivery Address</th>
-                        <th scope="col">Action Needed</th>
+                        {order?.logisticsBy !== 'ThirdParty' &&
+                          <th scope="col">Action Needed</th>}
+                        {order?.logisticsBy === 'ThirdParty' && <>
+                          <th scope="col">Service Type</th>
+                          <th scope="col">Service Provider</th>
+                        </>
+                        }
                         <th scope="col">Track Order</th>
                         <th scope="col">Action</th>
                       </tr>
@@ -741,56 +792,72 @@ export default function Id({ params }: Props) {
                                       )}
                                     </td>
                                     {/* action needed */}
-                                    <td>
-                                      {item?.orderStatus === 'IN_TRANSIT' ? (
-                                        <div className="d-flex align-items-center gap-5 mt-2">
-                                          <button
-                                            className="btn-filled  ms-1"
-                                            onClick={() => setOpenQRModal(true)}
-                                          >
-                                            Scan QR to confirm delivery
-                                          </button>
-                                        </div>
-                                      ) : item?.orderStatus === 'DELIVERED' ||
-                                        item?.orderStatus === 'PROCESSING' ? (
-                                        'N/A'
-                                      ) : order?.isBST &&
-                                        order?.isBuyerToBuyerDelivery &&
-                                        item?.orderStatus ===
+                                    {order?.logisticsBy !== 'ThirdParty' &&
+                                      <td>
+                                        {item?.orderStatus === 'IN_TRANSIT' ? (
+                                          <div className="d-flex align-items-center gap-5 mt-2">
+                                            <button
+                                              className="btn-filled  ms-1"
+                                              onClick={() => setOpenQRModal(true)}
+                                            >
+                                              Scan QR to confirm delivery
+                                            </button>
+                                          </div>
+                                        ) : item?.orderStatus === 'DELIVERED' ||
+                                          item?.orderStatus === 'PROCESSING' ? (
+                                          'N/A'
+                                        ) : order?.isBST &&
+                                          order?.isBuyerToBuyerDelivery &&
+                                          item?.orderStatus ===
                                           'READY_FOR_PICKUP_BUYER' ? (
-                                        <div className="d-flex align-items-center gap-5 mt-2">
-                                          <button
-                                            className="btn-filled  ms-1"
-                                            onClick={() =>
-                                              handleGenerateQR(item?.id)
-                                            }
-                                          >
-                                            Generate QR
-                                          </button>
-                                        </div>
-                                      ) : (
-                                        'N/A'
-                                      )}
-                                    </td>
+                                          <div className="d-flex align-items-center gap-5 mt-2">
+                                            <button
+                                              className="btn-filled  ms-1"
+                                              onClick={() =>
+                                                handleGenerateQR(item?.id)
+                                              }
+                                            >
+                                              Generate QR
+                                            </button>
+                                          </div>
+                                        ) : (
+                                          'N/A'
+                                        )}
+                                      </td>}
+                                    {order?.logisticsBy === 'ThirdParty' && <>
+                                      {/* Service Type */}
+                                      <td>Third Party</td>
+                                      {/* Service Provider */}
+                                      <td>{item?.serviceType ? `${item?.serviceType} - ${item?.thirdPartyServiceType}` : 'N/A'}</td>
+                                    </>
+                                    }
                                     {/* tracker order */}
                                     <td>
                                       {item?.orderStatus === 'IN_TRANSIT' ||
-                                      item?.orderStatus === 'PROCESSING' ||
-                                      item?.orderStatus ===
+                                        item?.orderStatus === 'PROCESSING' ||
+                                        item?.orderStatus ===
                                         'READY_FOR_PICKUP_PPD' ||
-                                      item?.orderStatus === 'DELIVERED' ||
-                                      item?.orderStatus === 'IN_TRANSIT_PPD' ? (
-                                        <button
-                                          className="btn-filled width-160px ms-1 p-2"
-                                          onClick={() => {
-                                            window.location.href = `/app/orders/track-order/${item?.id}`;
-                                          }}
-                                        >
-                                          Track Order
-                                        </button>
-                                      ) : (
-                                        'Action Needed'
-                                      )}
+                                        item?.orderStatus === 'DELIVERED' ||
+                                        item?.orderStatus === 'IN_TRANSIT_PPD' ||
+                                        item?.logisticsBy === 'ThirdParty'
+                                        ? (
+                                          <button
+                                            className="btn-filled width-160px ms-1 p-2"
+                                            onClick={() => {
+                                              if (item?.logisticsBy === 'ThirdParty') {
+                                                ThirdPartyTrackingURL(item?.serviceType, item?.masterTrackingNumber)
+                                              }
+                                              else {
+                                                window.location.href = `/app/orders/track-order/${item?.id}`;
+                                              }
+                                            }
+                                            }
+                                          >
+                                            Track Order
+                                          </button>
+                                        ) : (
+                                          'Action Needed'
+                                        )}
                                     </td>
                                     {/* action */}
                                     <td>
@@ -823,7 +890,29 @@ export default function Id({ params }: Props) {
                   </table>
                 </div>
               )}
-              {order?.shipmentDetails !== null && (
+              {order?.logisticsBy === 'ThirdParty' && order?.labelData?.[0]?.url &&
+                <><div className="  mb-3">
+                  <div className="row">
+                    <div className="d-flex align-items-center ">
+                      <h5 className="mb-0">
+                        Logistics Label:{' '}
+                        <span>
+                          <Link
+                            href={
+                              order?.labelData?.[0]?.url
+                            }
+                            className="fs-6 order-history-link"
+                            target="_black"
+                          >
+                            Click here to view
+                          </Link>
+                        </span>
+                      </h5>
+                    </div>
+                  </div>
+                </div></>}
+
+              {order?.logisticsBy !== 'ThirdParty' && order?.shipmentDetails !== null && (
                 <>
                   {order?.shipmentDetails?.labelDownload?.pdf ? (
                     <>
@@ -837,7 +926,7 @@ export default function Id({ params }: Props) {
                                   href={
                                     order?.shipmentDetails?.labelDownload?.pdf
                                       ? order?.shipmentDetails?.labelDownload
-                                          ?.pdf
+                                        ?.pdf
                                       : ''
                                   }
                                   className="fs-6 order-history-link"
@@ -1022,18 +1111,18 @@ export default function Id({ params }: Props) {
                       : order?.orderType === 'AUCTION' &&
                         order?.status === 'onGoing' &&
                         order?.highestBidderId === userId
-                      ? 'Auction Ongoing'
-                      : order?.orderType === 'AUCTION' &&
-                        order?.status === 'onGoing' &&
-                        order?.highestBidderId !== userId &&
-                        order?.createdBy !== userId
-                      ? 'Outbid'
-                      : order?.createdBy === userId &&
-                        order?.status === 'onGoing'
-                      ? 'Ongoing'
-                      : order?.createdBy === userId && order?.status === 'sold'
-                      ? 'Sold'
-                      : order?.status}
+                        ? 'Auction Ongoing'
+                        : order?.orderType === 'AUCTION' &&
+                          order?.status === 'onGoing' &&
+                          order?.highestBidderId !== userId &&
+                          order?.createdBy !== userId
+                          ? 'Outbid'
+                          : order?.createdBy === userId &&
+                            order?.status === 'onGoing'
+                            ? 'Ongoing'
+                            : order?.createdBy === userId && order?.status === 'sold'
+                              ? 'Sold'
+                              : order?.status}
                   </span>
                 </div>
 
@@ -1210,7 +1299,7 @@ export default function Id({ params }: Props) {
                             </div>
                             <div className="col-8">
                               <p className="tit-7 mt-1">
-                                {order?.poDetails?.nftDetails?.nftHolder ||
+                                {order?.poDetails?.nftDetails?.nftHolder === "TRANX_DRIVER" || order?.poDetails?.nftDetails?.nftHolder === "TRANX_Driver" ? "GOX Driver" : order?.poDetails?.nftDetails?.nftHolder ||
                                   'N/A'}
                               </p>
                             </div>
@@ -1291,15 +1380,15 @@ export default function Id({ params }: Props) {
                               <td>
                                 {order?.auctionDetails?.endTime
                                   ? moment(
-                                      order?.auctionDetails?.endTime
-                                    ).format('lll')
+                                    order?.auctionDetails?.endTime
+                                  ).format('lll')
                                   : 'N/A'}
                               </td>
                               <td>
                                 {order?.highestBid !== '0'
                                   ? formatDecimalPrice(
-                                      parseFloat(order?.highestBid)
-                                    )
+                                    parseFloat(order?.highestBid)
+                                  )
                                   : 'N/A'}
                               </td>
                             </>

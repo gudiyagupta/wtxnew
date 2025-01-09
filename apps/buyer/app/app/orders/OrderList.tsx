@@ -65,11 +65,11 @@ const OrderList = () => {
             const matchesSellerName =
               product?.poType === 'Seller'
                 ? product?.seller?.businessName
-                    .toLowerCase()
-                    .includes(searchTerm)
+                  .toLowerCase()
+                  .includes(searchTerm)
                 : product?.poType === 'Ppd'
-                ? product?.ppd?.businessName.toLowerCase().includes(searchTerm)
-                : '';
+                  ? product?.ppd?.businessName.toLowerCase().includes(searchTerm)
+                  : '';
 
             const matchesPOID = product.id?.toLowerCase().includes(searchTerm);
             return matchesName || matchesSellerName || matchesPOID;
@@ -101,8 +101,8 @@ const OrderList = () => {
         return { name: 'Payment Failed', class: 'status_open' };
       case 'OPEN':
         return { name: 'Open', class: 'status_open' };
-        case 'ON_HOLD':
-          return { name: 'On Hold', class: 'status_open' };
+      case 'ON_HOLD':
+        return { name: 'On Hold', class: 'status_open' };
       case 'READY_FOR_PICKUP_SELLER':
         return { name: 'Ready for pickup', class: 'status_pickup' };
       case 'IN_TRANSIT_PPD':
@@ -166,11 +166,10 @@ const OrderList = () => {
                         <th key={column?.name} style={{ width: '5%' }}>
                           <span>{column?.name}</span>
                           <span
-                            className={`${
-                              !column?.status && 'd-none '
-                            } cursor-pointer ml-5`}
+                            className={`${!column?.status && 'd-none '
+                              } cursor-pointer ml-5`}
 
-                            // onClick={() => sortTable(column?.key)}
+                          // onClick={() => sortTable(column?.key)}
                           >
                             {/* <i className="fa fa-fw fa-sort"></i> */}
                           </span>
@@ -186,43 +185,40 @@ const OrderList = () => {
                             key={product?.id}
                             /* onClick={() => routerr.push(`/app/product/${product?.id}`)} */ className="cursor-pointer"
                           >
-                          {/* order type */}
+                            {/* order type */}
                             <td>
-                              {product?.poType == 'Seller'
+                              {product?.poType === 'Seller'
                                 ? 'Sub PO'
                                 : 'Main PO'}
                             </td>
                             {/* Order Raised To */}
                             <td>{
-                            product?.logisticsBy === 'ThirdParty' ? 'Third Party' :
-                            product?.poType==="Transx"?
-                            "GoX":product?.poType
+                              product?.logisticsBy === 'ThirdParty' ? 'Third Party' :
+                                product?.poType === "Transx" ?
+                                  "GoX" : product?.poType
                             }</td>
                             {/* Business Name */}
                             <td>
                               {product?.poType === 'Seller'
                                 ? product?.seller?.businessName
                                 : product?.poType === 'Ppd'
-                                ? product?.ppd?.businessName
-                                : product?.poType === 'Transx'
-                                ? product?.transx?.businessName
-                                : 'N/A'}
+                                  ? product?.ppd?.businessName
+                                  : product?.poType === 'Transx'
+                                    ? product?.transx?.businessName
+                                    : 'N/A'}
                             </td>
                             {/* PO ID */}
                             <td>{product?.id || 'N/A'}</td>
                             {/* Product Name */}
                             <td className="text-truncate">
-                              {product?.transXOrderType == 'Transx_Delivery' ||
-                              product?.transXOrderType == 'Transx_Main'
-                                ? product?.productName
-                                : product?.item?.name}
+                              {(product?.item?.name || product?.productName) ?? 'N/A'}
                             </td>
                             {/* Transported By */}
                             <td>
                               {product?.logisticsBy === 'ThirdParty' ? 'Third Party' :
-                               product?.transXOrderType === null
-                                ? 'Action Needed'
-                                : product?.transportedBy}
+                                product?.transXOrderType === null
+                                  ? 'Action Needed'
+                                  : product?.transportedBy}
                             </td>
                             {/* Total Amount */}
                             <td> {formatDecimalPrice(product?.total)}</td>

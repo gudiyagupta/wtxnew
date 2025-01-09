@@ -651,11 +651,14 @@ export default function OrderDetails({ params }: any) {
                     <div className="col-4">
                       <h6 className="m-auto">
                         Current Owner -{' '}
-                        {orderDetails?.nftDetails?.nftHolder
-                          ? orderDetails?.nftDetails?.nftHolder === 'PPD_Driver'
-                            ? 'PPD Driver'
-                            : orderDetails?.nftDetails?.nftHolder
-                          : 'N/A'}
+                        {
+                           orderDetails?.nftDetails?.nftHolder === 'PPD_Driver'
+                            ? 'PPD Driver':
+                            orderDetails?.nftDetails?.nftHolder==="TRANSX_DRIVER"||
+                            orderDetails?.nftDetails?.nftHolder==="TRANSX_Driver"?
+                            "GOX Driver":
+                             orderDetails?.nftDetails?.nftHolder||'N/A'
+                           }
                       </h6>
                     </div>
 

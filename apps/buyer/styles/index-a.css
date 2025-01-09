@@ -774,7 +774,7 @@
   margin-bottom: 0px;
 }
 
-.color-blue {
+.color-blue, .color-blue:hover {
   color: #1a96f0;
 }
 
