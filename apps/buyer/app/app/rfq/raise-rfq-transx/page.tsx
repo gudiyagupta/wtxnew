@@ -18,10 +18,9 @@ import { RAISE_RFQ_TRANSX } from '../../../../graphql/mutation';
 import { GET_ORDERS, GET_RFQ_TRANSX_DETAIL } from 'apps/buyer/graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
 import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
-import { COUNTRIES_STATES_API } from 'apps/buyer/utils/constant';
 import ViewRaiseRFQ from '../raise-rfq-shipment/[id]';
 import SellerShipmentDetail from 'apps/buyer/components/sellerShip/SellerShipDetail';
-import { se } from 'suneditor/src/lang';
+import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
 
 const DynamicBundledEditor = dynamic(
   () => import('../../../../components/text-editor/variant'),
@@ -157,7 +156,7 @@ const RaiseRFQ = () => {
     // Fetch countries and their states from an API
     const fetchCountries = async () => {
       try {
-        const response = await fetch(COUNTRIES_STATES_API);
+        const response = await fetch(COUNTRIES_STATES_API as string);
         const data = await response.json();
         setCountries(data.data);
       } catch (error) {
@@ -592,8 +591,8 @@ const RaiseRFQ = () => {
                       <div className="row">
                         <label className="form-label-custom" htmlFor="name">
                           <span className="form-label-custom">
-                            Raise GoX Request for Direct GoX Delivery
-                            (Without processing)
+                            Raise GoX Request for Direct GoX Delivery (Without
+                            processing)
                           </span>
                         </label>
                         <div className="mb-3">
@@ -676,13 +675,11 @@ const RaiseRFQ = () => {
                                   : selectedOrder?.productName,
                                 addressLine1:
                                   selectedOrder?.orderStatus !== 'DELIVERED'
-                                    ? selectedOrder?.pickupAddress
-                                        ?.addressLine1
+                                    ? selectedOrder?.pickupAddress?.addressLine1
                                     : '',
                                 addressLine2:
                                   selectedOrder?.orderStatus !== 'DELIVERED'
-                                    ? selectedOrder?.pickupAddress
-                                        ?.addressLine2
+                                    ? selectedOrder?.pickupAddress?.addressLine2
                                     : '',
                                 country:
                                   selectedOrder?.orderStatus !== 'DELIVERED'

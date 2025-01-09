@@ -18,8 +18,8 @@ import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-neede
 import parse from 'html-react-parser';
 import PoModal from 'apps/buyer/components/integrityTracker/poModal';
 import SubOrderDetails from 'apps/buyer/components/suborderDetail/page';
-import { COUNTRIES_STATES_API } from 'apps/buyer/utils/constant';
 import SellerShipmentDetail from 'apps/buyer/components/sellerShip/SellerShipDetail';
+import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
 type Props = {
   params: { id: string };
 };
@@ -74,7 +74,7 @@ export default function Id({ params }: Props) {
     // Fetch countries and their states from an API
     const fetchCountries = async () => {
       try {
-        const response = await fetch(COUNTRIES_STATES_API);
+        const response = await fetch(COUNTRIES_STATES_API as string);
         const data = await response.json();
         console.log('data.data', data.data);
         setCountries(data.data);
@@ -144,8 +144,10 @@ export default function Id({ params }: Props) {
         zipCode: Accepted_Ppd_Po_Detail?.pickupAddress?.zipCode,
         city: Accepted_Ppd_Po_Detail?.pickupAddress?.city,
         deliveryAddress: {
-          addressLine1: Accepted_Ppd_Po_Detail?.deliveryAddress?.[0]?.addressLine1,
-          addressLine2: Accepted_Ppd_Po_Detail?.deliveryAddress?.[0]?.addressLine2,
+          addressLine1:
+            Accepted_Ppd_Po_Detail?.deliveryAddress?.[0]?.addressLine1,
+          addressLine2:
+            Accepted_Ppd_Po_Detail?.deliveryAddress?.[0]?.addressLine2,
           country: Accepted_Ppd_Po_Detail?.deliveryAddress?.[0]?.country,
           state: Accepted_Ppd_Po_Detail?.deliveryAddress?.[0]?.state,
           zipCode: Accepted_Ppd_Po_Detail?.deliveryAddress?.[0]?.zipCode,
@@ -463,19 +465,17 @@ export default function Id({ params }: Props) {
                           (item: any, index: number) => {
                             return (
                               <>
-                              {
-                                item?.id &&
-                                <SubOrderDetails
-                                subOrderId={item?.id}
-                                productName={item?.item?.name}
-                                pickUpAddress={item?.pickupAddress}
-                                deliveryAddress={item?.deliveryAddress?.[0]}
-                                packagingDetails={item?.packageDimensions}
-                                estimatedDeliveryTime={item?.estimateTime}
-                                overallEstimatedPrice={item?.estimatePrice}
-                              />
-                              }
-                               
+                                {item?.id && (
+                                  <SubOrderDetails
+                                    subOrderId={item?.id}
+                                    productName={item?.item?.name}
+                                    pickUpAddress={item?.pickupAddress}
+                                    deliveryAddress={item?.deliveryAddress?.[0]}
+                                    packagingDetails={item?.packageDimensions}
+                                    estimatedDeliveryTime={item?.estimateTime}
+                                    overallEstimatedPrice={item?.estimatePrice}
+                                  />
+                                )}
                               </>
                             );
                           }

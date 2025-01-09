@@ -13,11 +13,11 @@ import { Spinner } from '@wtx/shared/ui';
 import ButtonSpinner from 'apps/buyer/components/loader/ButtonSpinner';
 // api
 import { GET_ORDERS } from 'apps/buyer/graphql/queries';
-import { COUNTRIES_STATES_API } from 'apps/buyer/utils/constant';
 import { SAVE_SHIPMENT_API } from 'apps/buyer/graphql/mutation/shipment';
 import { GET_SHIPMENT_BY_ID } from 'apps/buyer/graphql/queries/shipment';
 import { SET_CHOOSE_SHIPMENT_DATA } from 'apps/buyer/app/(store)/constant';
 import DeliveryDataComponent from './confirm-shipment/DeliveryDataComponent';
+import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
 
 // Screen 1
 const ShipmentOption = () => {
@@ -96,12 +96,14 @@ const ShipmentOption = () => {
       city: '',
     },
   });
+
   useEffect(() => {
     // Fetch countries and their states from an API
     const fetchCountries = async () => {
       try {
-        const response = await fetch(COUNTRIES_STATES_API);
+        const response = await fetch(COUNTRIES_STATES_API as string);
         const data = await response.json();
+
         setCountries(data.data);
       } catch (error) {
         console.error('Error fetching countries:', error);
@@ -224,20 +226,20 @@ const ShipmentOption = () => {
           : item
       )
     );
-  
+
     // Fetch cities if state and country are present
     if (value && deliveryData[index]?.deliveryAddress?.country) {
       getCities(value, deliveryData[index].deliveryAddress.country);
     }
   };
-  
+
   // handle address city change
   const getCities = async (state: string, country: any) => {
     const raw = {
       country: country,
       state: state,
     };
-    
+
     const requestOptions: any = {
       method: 'POST',
       headers: {
@@ -389,7 +391,6 @@ const ShipmentOption = () => {
       fetchShipmentData(initialValues?.PoId);
     }
   }, [initialValues?.PoId]);
-
 
   // function to handle save shipment
   const handleSaveShipment = async () => {

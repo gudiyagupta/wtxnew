@@ -13,7 +13,7 @@ import {
   LIST_PRODUCT_CATEGORIES,
 } from '../../../graphql/queries';
 import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
-import { COUNTRIES_STATES_API } from 'apps/buyer/utils/constant';
+import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
 interface CountryState {
   name: string;
   states: { name: string }[];
@@ -73,8 +73,10 @@ export default function RegisterControl() {
   }, []);
   const fetchCountriesAndStates = async () => {
     try {
-      const response = await fetch(COUNTRIES_STATES_API);
+      const response = await fetch(COUNTRIES_STATES_API as string);
+
       const result = await response.json();
+
       setCountriesAndStates(result?.data);
     } catch (error) {
       toast.error('Failed to load countries and states. Please try again.');
