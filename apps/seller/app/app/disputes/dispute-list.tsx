@@ -3,10 +3,18 @@
 import React, { useState } from 'react';
 // custom
 import { Spinner } from '@wtx/shared/ui';
+import CreateRequestModal from './CreateRequestModal';
 import disputeListData from '../../../data/disputeList.json';
 
 const DisputeList = () => {
   const [isLoading, setIsLoading] = useState(false);
+  const [openCreateRequestModal, setOpenCreateRequestModal] = useState(false);
+
+  // function to handle request modal
+  const handleOpenRequestModal = () => {
+    setOpenCreateRequestModal(true);
+  };
+
   return (
     <>
       <div>
@@ -15,7 +23,9 @@ const DisputeList = () => {
           <div>
             <h2>Disputes</h2>
           </div>
-          <button className="btn btn-dark">Create New Request</button>
+          <button className="btn btn-dark" onClick={handleOpenRequestModal}>
+            Create New Request
+          </button>
         </div>
         {/* request list */}
       </div>
@@ -78,6 +88,13 @@ const DisputeList = () => {
           </div>
         </div>
       </div>
+
+      {/* request modal */}
+      {openCreateRequestModal && (
+        <CreateRequestModal
+          handleClose={() => setOpenCreateRequestModal(false)}
+        />
+      )}
     </>
   );
 };

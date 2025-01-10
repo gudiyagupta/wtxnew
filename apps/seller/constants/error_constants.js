@@ -62,3 +62,6 @@ export const ACCOUNT_NUMBER_VALID =
   "Account Number should be greater than equal to 6 and less than equal to 35";
 export const ACCOUNT_NUMBER_REQUIRED = "Account number is required";
 export const ROUTING_NUMBER_REQUIRED = "Routing number is required";
+
+// create request
+export const SUBJECT_REQUIRED = 'Subject is required'

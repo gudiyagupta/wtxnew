@@ -30,6 +30,9 @@
 #profile_btn:disabled{
   opacity: 50%;
 }
+.h130px {
+  height: 130px;
+}
 
 .btn:focus {
   box-shadow: none;
