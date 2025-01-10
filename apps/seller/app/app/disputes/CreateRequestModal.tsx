@@ -60,7 +60,7 @@ const CreateRequestModal: React.FC<requestProps> = ({ handleClose }) => {
                   {/* modal title */}
                   <div className="modal-header p-0 justify-content-center border-0">
                     <h5 className="" id="exampleModalLongTitle ">
-                      Create New Request
+                    Create New Support Ticket
                     </h5>
                   </div>
 
@@ -143,7 +143,7 @@ const CreateRequestModal: React.FC<requestProps> = ({ handleClose }) => {
                         className="btn-custom mt-6 w-30 "
                         data-dismiss="modal"
                       >
-                        Submit Request
+                        Submit
                       </button>
                     </div>
                   </div>

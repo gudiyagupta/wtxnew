@@ -24,7 +24,7 @@ const DisputeList = () => {
             <h2>Disputes</h2>
           </div>
           <button className="btn btn-dark" onClick={handleOpenRequestModal}>
-            Create New Request
+            Create New Support Ticket
           </button>
         </div>
         {/* request list */}
