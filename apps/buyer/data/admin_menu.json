@@ -25,9 +25,9 @@
     "href": "/app/transactions"
   },
   {
-    "name": "Dispute Management",
-    "id": "dispute-management",
+    "name": "Disputes",
+    "id": "Disputes",
     "icon": "",
-    "href": "https://solulab5404.zendesk.com/"
+    "href": "/app/disputes"
   }
 ]
