@@ -35,7 +35,6 @@ const useZendeskHook = () => {
       }
     } catch (error) {
       handleError(error);
-      console.log('error ', error);
     }
   };
   return { createTicket };

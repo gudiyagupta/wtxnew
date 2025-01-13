@@ -6,12 +6,13 @@ import {
   SUBJECT_REQUIRED,
   DESCRIPTION_REQUIRED,
 } from '../constants/error_constants';
+import { EMAIL_REGEX } from '../constants/regex';
 
 const createRequestValidationSchema = yup.object({
   email: yup
     .string()
     .matches(
-      /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/,
+      EMAIL_REGEX,
       EMAIL_VALID
     )
     .required(EMAIL_REQUIRED),
