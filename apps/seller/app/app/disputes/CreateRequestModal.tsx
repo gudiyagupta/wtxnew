@@ -1,7 +1,11 @@
 'use client';
 // third party
+import { useState } from 'react';
 import { Formik } from 'formik';
+import toast from 'react-hot-toast';
 // custom
+import useZendeskHook from 'apps/seller/hooks/useZendeskHook';
+import { ButtonSpinner } from 'apps/seller/components';
 import CloseIcon from '../../../assets/Close.png';
 import createRequestValidationSchema from 'apps/seller/validations/createRequestValidation';
 
@@ -11,6 +15,15 @@ interface requestProps {
 }
 
 const CreateRequestModal: React.FC<requestProps> = ({ handleClose }) => {
+  // get user name from local storage
+  const UserName = localStorage.getItem('userName');
+
+  // zendesk hook
+  const { createTicket } = useZendeskHook();
+
+  // states
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
   // initial values for form
   const initialValues = {
     email: '',
@@ -19,8 +32,34 @@ const CreateRequestModal: React.FC<requestProps> = ({ handleClose }) => {
   };
 
   // function to handle submit request
-  const handleSubmitRequest = (values: any) => {
-    console.log('values', values);
+  const handleSubmitRequest = (values: any, resetForm: any) => {
+    setIsLoading(true);
+    // api call - create ticket
+    createTicket(
+      // request inputs
+      {
+        subject: values?.subject,
+        comment: {
+          body: values?.description,
+        },
+        requester: {
+          name: UserName ?? '',
+          email: values?.email,
+        },
+      },
+      // handle success
+      () => {
+        resetForm();
+        handleClose();
+        toast.success('Ticket request created successfully.');
+        setIsLoading(false);
+      },
+      // handle fail
+      (error: any) => {
+        setIsLoading(false);
+        toast.error(`Failed to create ticket request : ${error?.message}`);
+      }
+    );
   };
 
   return (
@@ -51,8 +90,8 @@ const CreateRequestModal: React.FC<requestProps> = ({ handleClose }) => {
               initialValues={initialValues}
               enableReinitialize
               validationSchema={createRequestValidationSchema}
-              onSubmit={(values) => {
-                handleSubmitRequest(values);
+              onSubmit={(values, { resetForm }) => {
+                handleSubmitRequest(values, resetForm);
               }}
             >
               {({ values, errors, touched, handleChange, handleSubmit }) => (
@@ -60,7 +99,7 @@ const CreateRequestModal: React.FC<requestProps> = ({ handleClose }) => {
                   {/* modal title */}
                   <div className="modal-header p-0 justify-content-center border-0">
                     <h5 className="" id="exampleModalLongTitle ">
-                    Create New Support Ticket
+                      Create New Support Ticket
                     </h5>
                   </div>
 
@@ -142,8 +181,9 @@ const CreateRequestModal: React.FC<requestProps> = ({ handleClose }) => {
                         type="submit"
                         className="btn-custom mt-6 w-30 "
                         data-dismiss="modal"
+                        disabled={isLoading}
                       >
-                        Submit
+                        {!isLoading ? 'Submit' : <ButtonSpinner />}
                       </button>
                     </div>
                   </div>

@@ -64,6 +64,7 @@ export const LOGIN_USER = gql`
       message
       onboardedStatus
       userId
+      userName
       isEmailVerified
       email
     }
