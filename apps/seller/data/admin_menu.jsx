@@ -76,7 +76,7 @@ const data = [
     name: 'Disputes',
     iconBlack: disputeBlack,
     iconWhite: disputeWhite,
-    href: 'https://solulab5404.zendesk.com/',
+    href: '/app/disputes'
   },
 ];
 
