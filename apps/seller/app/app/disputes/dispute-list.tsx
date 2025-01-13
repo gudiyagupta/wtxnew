@@ -7,8 +7,9 @@ import CreateRequestModal from './CreateRequestModal';
 import disputeListData from '../../../data/disputeList.json';
 
 const DisputeList = () => {
-  const [isLoading, setIsLoading] = useState(false);
-  const [openCreateRequestModal, setOpenCreateRequestModal] = useState(false);
+  // states
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [openCreateRequestModal, setOpenCreateRequestModal] = useState<boolean>(false);
 
   // function to handle request modal
   const handleOpenRequestModal = () => {
