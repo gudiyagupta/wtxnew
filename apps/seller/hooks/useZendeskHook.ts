@@ -8,7 +8,11 @@ const createTicketURL = `${REACT_APP_ZENDESK}/requests.json`;
 
 const useZendeskHook = () => {
   // function to create ticket
-  const createTicket = async (data, callback, handleError) => {
+  const createTicket = async (
+    data: any,
+    callback: (response:any) => void,
+    handleError: (error:any) => void
+  ) => {
     const credentials = `${data?.requester?.email}/token:${SELLER_ZENDESK_TOKEN}`;
     const basicAuth = `Basic ${Buffer.from(credentials).toString('base64')}`;
 
