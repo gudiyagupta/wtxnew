@@ -7,16 +7,18 @@ import { useMutation, useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import CreateRequestModal from './CreateRequestModal';
 import disputeListData from '../../../data/disputeList.json';
+import { capitalizeString, formatDate } from 'apps/seller/utils/functions';
 // api
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import { CREATE_CLIENT_API } from 'apps/seller/graphql/mutation/disputes';
+import { LIST_TICKET_API } from 'apps/seller/graphql/queries/disputes';
 
 const DisputeList = () => {
   // states
-  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [openCreateRequestModal, setOpenCreateRequestModal] = useState<boolean>(false);
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [clientCreated, setClientCreated] = useState<boolean>(false)
+  const [ticketList, setTicketList] = useState<any>([])
 
   // api - create client
   const [createClientAction] = useMutation(CREATE_CLIENT_API)
@@ -29,15 +31,20 @@ const DisputeList = () => {
     skip: !currentSeller,
   });
 
+  // api - get tickets list
+  const { data: ticketListData, loading: ticketListLoading, refetch: refetchTicketList } = useQuery(LIST_TICKET_API, {
+    skip: !clientCreated
+  })
+  
   // get details from local storage
   const userEmail = window?.localStorage?.getItem('email')
   const userName = window?.localStorage?.getItem('userName');
 
   // function to handle request modal
   const handleOpenRequestModal = () => {
-    if(!clientCreated){
+    if (!clientCreated) {
       toast.error("Zendesk client is not created for your account")
-    }else{
+    } else {
       setOpenCreateRequestModal(true);
     }
   };
@@ -89,12 +96,19 @@ const DisputeList = () => {
       if (!zendeskUserId) {
         // api call - create client
         handleCreateClient()
-      }else{
+      } else {
         setClientCreated(true)
       }
 
     }
   }, [data?.getSellerDetailsById?.data])
+
+  // update ticket list 
+  useEffect(() => {
+    if (ticketListData?.listTicket?.data && ticketListData?.listTicket?.data?.tickets?.length) {
+      setTicketList(ticketListData?.listTicket?.data?.tickets)
+    }
+  }, [ticketListData])
 
   return (
     <>
@@ -113,7 +127,7 @@ const DisputeList = () => {
       <div className="row ">
         <div className="col-xl-12 col-12 mb-5">
           <div className="card h-100 card-lg py-3">
-            <Spinner show={isLoading}>
+            <Spinner show={ticketListLoading}>
               <div className="card-body pt-2">
                 <div className="table-responsive">
                   <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
@@ -143,14 +157,62 @@ const DisputeList = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      <tr className="text-center py-15">
-                        <td colSpan={10}>
-                          <h3 className="m-0 text-muted py-4">
-                            <i className="fa fa-warning me-2" />
-                            No Requests Found
-                          </h3>
-                        </td>
-                      </tr>
+                      {ticketList?.length !== 0 ?
+                        ticketList?.map((ticket: any, index: number) => {
+                          return (
+                            <tr
+                              key={ticket?.id}
+                              className="cursor-pointer"
+                            >
+                              {/* Sr No */}
+                              <td>
+                                {index + 1}
+                              </td>
+                              {/* Email */}
+                              <td>
+                                {'N/A'}
+                              </td>
+                              {/* Subject */}
+                              <td>
+                                {ticket?.subject ?? 'N/A'}
+                              </td>
+                              {/* Description */}
+                              <td>
+                                {ticket?.description ?? 'N/A'}
+                              </td>
+                              {/* Status */}
+                              <td>
+                                {ticket?.status ? capitalizeString(ticket?.status) : 'N/A'}
+                              </td>
+                              {/* Created On */}
+                              <td>
+                                {ticket?.created_at
+                                  ? formatDate(ticket?.created_at)
+                                  : 'N/A'}
+                              </td>
+                              {/* action */}
+                              <td
+                                className="link_button view-link"
+                                onClick={() => {
+                                  window.location.href = `/app/disputes/${ticket?.id}`;
+                                }}
+                              >
+                                View
+                              </td>
+
+
+                            </tr>
+                          );
+                        }) :
+                        <tr className="text-center py-15">
+                          <td colSpan={10}>
+                            <h3 className="m-0 text-muted py-4">
+                              <i className="fa fa-warning me-2" />
+                              No Tickets Found
+                            </h3>
+                          </td>
+                        </tr>
+                      }
                     </tbody>
                   </table>
                 </div>
@@ -172,6 +234,7 @@ const DisputeList = () => {
       {/* request modal */}
       {openCreateRequestModal && (
         <CreateRequestModal
+          handleSuccess={refetchTicketList}
           handleClose={() => setOpenCreateRequestModal(false)}
         />
       )}

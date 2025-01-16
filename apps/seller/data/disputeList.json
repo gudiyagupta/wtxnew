@@ -2,7 +2,7 @@
     "data": [     {
         "tableColumn": [
       { 
-        "name": "Sr No",
+        "name": "Sr. No",
         "key": "srNo",
         "status": true
       },
@@ -30,6 +30,11 @@
         "name": "Created On",
         "key": "createdAt",
         "status": true
+      },
+      { 
+        "name": "Action",
+        "key": "action",
+        "status": false
       }
         ]
     }
