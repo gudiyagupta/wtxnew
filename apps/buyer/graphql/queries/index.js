@@ -1303,6 +1303,14 @@ export const GET_PROFILE_INFO = gql`
         email
         country
         image
+         kyc {
+        status
+        verification_url
+        reference
+        retries
+      }
+      verified
+      active
         businessName
         address {
           usda
