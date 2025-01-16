@@ -45,7 +45,7 @@ const DisputeList = () => {
   // function to handle create client of not created
   const handleCreateClient = async () => {
     if (!userEmail || !userName) {
-      toast.error("User name of email not available")
+      toast.error("User name or email not available")
       return
     }
     try {
