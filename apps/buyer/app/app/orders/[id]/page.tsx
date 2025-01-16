@@ -26,6 +26,7 @@ import { formattedAddress, getThirdPartyList, ThirdPartyTrackingURL, TransxStatu
 import {
   UPDATE_ORDER_STATUS,
   GENERATE_BUYER_QR,
+  UPDATE_ONHOLD_STATUS,
 } from 'apps/buyer/graphql/queries/order';
 import ViewQRModal from 'apps/buyer/components/modal/ViewQRModal';
 import ConfirmationModal from 'apps/buyer/components/modal/confirmation-modal';
@@ -67,6 +68,7 @@ export default function Id({ params }: Props) {
 
   // b2b apis
   const [updateOrderStatusAction] = useMutation(UPDATE_ORDER_STATUS);
+  const [updateOrder] = useMutation(UPDATE_ONHOLD_STATUS);
   const [generateBuyerQRAction] = useMutation(GENERATE_BUYER_QR);
   const [deleteOrder] = useMutation(DELETE_SECONDARY_ORDER);
   useEffect(() => {
@@ -109,6 +111,8 @@ export default function Id({ params }: Props) {
         return { name: 'Payment Failed', class: 'status_open' };
       case 'OPEN':
         return { name: 'Open', class: 'status_open' };
+        case 'PROCESSING':
+          return { name: 'processing', class: 'status_open' };
       case 'ON_HOLD':
         return { name: 'On Hold', class: 'status_open' };
       case 'IN_TRANSIT_PPD':
@@ -163,6 +167,30 @@ export default function Id({ params }: Props) {
       toast.error(data?.updateOrderStatus?.message);
     else {
       toast.success(data?.updateOrderStatus?.message);
+      // refetch order details
+      refetchOrderDetails();
+    }
+  };
+  const handleOnholdStatus = async (id: string,status:string) => {
+    if (!id) {
+      toast.error('Order ID is required');
+      return;
+    }
+    // api call - change order status onhold to open and open to processing
+    const { data } = await updateOrder({
+      variables: {
+        input:{
+         "id": id,
+        "orderStatus": status
+        }
+      },
+    });
+
+    // handle response
+    if (!data.updateOrder.success)
+      toast.error(data?.updateOrder?.message);
+    else {
+      toast.success(data?.updateOrder?.message);
       // refetch order details
       refetchOrderDetails();
     }
@@ -313,6 +341,43 @@ export default function Id({ params }: Props) {
                             Ready For Pickup Buyer
                           </button>
                         )}
+                        
+                           
+                {/* Button for changing the status to open */}
+                        {
+                              PoType === 'Seller' && order?.orderStatus==="ON_HOLD" ?
+                              <button
+                              onClick={() =>
+                                handleOnholdStatus(
+                                  order?.id,
+                                  "OPEN"
+                                )
+                              }
+                                className="btn-filled width-100px ms-1"
+                            >
+                           
+                              Change To Open 
+                            </button>:
+                            
+                            PoType === 'Ppd' && order?.orderStatus==="ON_HOLD"?
+                           
+                             <button
+                             onClick={() =>
+                              handleOnholdStatus(
+                                order?.id,
+                                "PROCESSING"
+                              )
+                            }
+                             className="btn-filled width-100px ms-1"
+                           >
+                          
+                             Change To Processing
+                           </button>:
+                           ""
+
+                        }
+                         
+                      
                     </div>
                   </div>
                 </div>
