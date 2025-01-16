@@ -66,7 +66,6 @@ const CreateRequestModal: React.FC<requestProps> = ({ handleClose }) => {
     <div>
       <div
         className="modal show d-block"
-        style={{ background: ' #00000080' }}
         id="exampleModalCenter"
         role="dialog"
         aria-labelledby="exampleModalCenterTitle"
