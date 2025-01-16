@@ -12,7 +12,7 @@ interface Message {
   content: string;
 }
 
-const DetailPage: React.FC = () => {
+const DetailPage = () => {
   // states
   const [messages, setMessages] = useState<Message[]>([
     { id: 1, from: 'Admin', content: "I'm having an issue with my order." },
