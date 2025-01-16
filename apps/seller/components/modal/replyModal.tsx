@@ -7,12 +7,19 @@ import CloseIcon from '../../assets/Close.png';
 import ButtonSpinner from '../spinner/ButtonSpinner';
 import { replyModalvalidationSchema } from 'apps/seller/validations/replyModalValidation';
 
-const ReplyModal = (props: {
+interface ReplyModalProps {
   onClose: () => void;
   onSubmit: (replyContent: string) => void;
-}) => {
+}
+
+const ReplyModal = (props: ReplyModalProps) => {
   // state
   const [loading, setLoading] = useState(false);
+
+  // initial value for form
+  const initialValues = {
+    replyContent: '',
+  };
 
   // Form submit handler
   const handleSubmit = async (values: { replyContent: string }) => {
@@ -51,7 +58,7 @@ const ReplyModal = (props: {
             </div>
             <div className="modal-body px-4">
               <Formik
-                initialValues={{ replyContent: '' }}
+                initialValues={initialValues}
                 validationSchema={replyModalvalidationSchema}
                 onSubmit={(values) => handleSubmit(values)}
               >

@@ -1,5 +1,3 @@
-// third-party
-import React from 'react';
 // css
 import './disputeCard.css';
 
