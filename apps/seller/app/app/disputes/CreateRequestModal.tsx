@@ -1,13 +1,14 @@
 'use client';
 // third party
-import { useState } from 'react';
+import { useMutation } from '@apollo/client';
 import { Formik } from 'formik';
 import toast from 'react-hot-toast';
 // custom
-import useZendeskHook from 'apps/seller/hooks/useZendeskHook';
 import { ButtonSpinner } from 'apps/seller/components';
 import CloseIcon from '../../../assets/Close.png';
 import createRequestValidationSchema from 'apps/seller/validations/createRequestValidation';
+// api
+import { CREATE_TICKET_API } from 'apps/seller/graphql/mutation/disputes';
 
 // props
 interface requestProps {
@@ -18,12 +19,6 @@ const CreateRequestModal: React.FC<requestProps> = ({ handleClose }) => {
   // get user name from local storage
   const UserName = localStorage.getItem('userName');
 
-  // zendesk hook
-  const { createTicket } = useZendeskHook();
-
-  // states
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-
   // initial values for form
   const initialValues = {
     email: '',
@@ -31,35 +26,38 @@ const CreateRequestModal: React.FC<requestProps> = ({ handleClose }) => {
     description: '',
   };
 
+  // api - create ticket
+  const [createTicketAction, { loading: createTicketLoading }] = useMutation(CREATE_TICKET_API)
+
   // function to handle submit request
-  const handleSubmitRequest = (values: any, resetForm: any) => {
-    setIsLoading(true);
-    // api call - create ticket
-    createTicket(
-      // request inputs
-      {
-        subject: values?.subject,
-        comment: {
-          body: values?.description,
-        },
-        requester: {
-          name: UserName ?? '',
-          email: values?.email,
-        },
-      },
-      // handle success
-      () => {
+  const handleSubmitRequest = async (values: any, resetForm: any) => {
+    try {
+      // api call - create ticket
+      const { data } = await createTicketAction(
+        {
+          variables: {
+            input: {
+              subject: values?.subject,
+              comment: values?.description,
+              requester: {
+                name: UserName ?? '',
+                email: values?.email,
+              },
+            }
+          }
+        })
+
+      // handle response
+      if (data?.createTicket?.success) {
         resetForm();
         handleClose();
-        toast.success('Ticket request created successfully.');
-        setIsLoading(false);
-      },
-      // handle fail
-      (error: any) => {
-        setIsLoading(false);
-        toast.error(`Failed to create ticket request : ${error?.message}`);
+        toast.success(data?.CreateTicket?.message);
+      } else {
+        toast.error(data?.CreateTicket?.message);
       }
-    );
+    } catch (err: any) {
+      console.log('err', err?.message)
+    }
   };
 
   return (
@@ -180,9 +178,9 @@ const CreateRequestModal: React.FC<requestProps> = ({ handleClose }) => {
                         type="submit"
                         className="btn-custom mt-6 w-30 "
                         data-dismiss="modal"
-                        disabled={isLoading}
+                        disabled={createTicketLoading}
                       >
-                        {!isLoading ? 'Submit' : <ButtonSpinner />}
+                        {!createTicketLoading ? 'Submit' : <ButtonSpinner />}
                       </button>
                     </div>
                   </div>

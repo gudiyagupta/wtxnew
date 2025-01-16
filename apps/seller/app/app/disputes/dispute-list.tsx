@@ -1,20 +1,100 @@
 'use client';
 // third party modules
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import { useMutation, useQuery } from '@apollo/client';
 // custom
 import { Spinner } from '@wtx/shared/ui';
 import CreateRequestModal from './CreateRequestModal';
 import disputeListData from '../../../data/disputeList.json';
+// api
+import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
+import { CREATE_CLIENT_API } from 'apps/seller/graphql/mutation/disputes';
 
 const DisputeList = () => {
   // states
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [openCreateRequestModal, setOpenCreateRequestModal] = useState<boolean>(false);
+  const [currentSeller, setcurrentSeller] = useState<any>(null);
+  const [clientCreated, setClientCreated] = useState<boolean>(false)
+
+  // api - create client
+  const [createClientAction] = useMutation(CREATE_CLIENT_API)
+
+  // api - get seller details by id
+  const { data, refetch: refetchUserDetails } = useQuery(GET_USER_DETAILS, {
+    variables: {
+      sellerId: currentSeller,
+    },
+    skip: !currentSeller,
+  });
+
+  // get details from local storage
+  const userEmail = window?.localStorage?.getItem('email')
+  const userName = window?.localStorage?.getItem('userName');
 
   // function to handle request modal
   const handleOpenRequestModal = () => {
-    setOpenCreateRequestModal(true);
+    if(!clientCreated){
+      toast.error("Zendesk client is not created for your account")
+    }else{
+      setOpenCreateRequestModal(true);
+    }
   };
+
+  // function to handle create client of not created
+  const handleCreateClient = async () => {
+    if (!userEmail || !userName) {
+      toast.error("User name or email not available")
+      return
+    }
+    try {
+      // api call - create client
+      const { data } = await createClientAction({
+        variables: {
+          input: {
+            email: userEmail,
+            name: userName
+          }
+        },
+      })
+
+      // handle response
+      if (data?.createClient?.success) {
+        toast.success(data?.createClient?.message);
+        refetchUserDetails()
+      } else {
+        toast.error(data?.createClient?.message);
+      }
+
+    } catch (err: any) {
+      console.log(err?.message)
+    }
+  }
+
+  // token to get user details
+  useEffect(() => {
+    const getToken = window?.localStorage?.getItem('userId');
+    if (getToken) {
+      setcurrentSeller(getToken);
+    }
+  }, []);
+
+  // check if zendesk id is available
+  useEffect(() => {
+    if (data?.getSellerDetailsById?.data) {
+      const zendeskUserId = data?.getSellerDetailsById?.data?.zendeskUserId
+
+      // if id not available - create client
+      if (!zendeskUserId) {
+        // api call - create client
+        handleCreateClient()
+      }else{
+        setClientCreated(true)
+      }
+
+    }
+  }, [data?.getSellerDetailsById?.data])
 
   return (
     <>
@@ -45,9 +125,8 @@ const DisputeList = () => {
                           <th key={column?.name}>
                             <span>{column?.name}</span>
                             <span
-                              className={`${
-                                !column?.status && 'd-none'
-                              } cursor-pointer`}
+                              className={`${!column?.status && 'd-none'
+                                } cursor-pointer`}
                               style={{ marginLeft: '5px' }}
                               onClick={() => {
                                 // setKeyName(column?.key);
@@ -56,7 +135,7 @@ const DisputeList = () => {
                             >
                               <i
                                 className="fa fa-fw fa-sort"
-                                // onClick={() => setStatusToggle(!statusToggle)}
+                              // onClick={() => setStatusToggle(!statusToggle)}
                               ></i>
                             </span>
                           </th>
