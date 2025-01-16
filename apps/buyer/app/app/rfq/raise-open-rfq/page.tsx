@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
@@ -10,7 +10,7 @@ import ReactDatePicker from 'react-datepicker';
 
 // Static imports
 import ToolTip from '../../../../components/tooltip/variant';
-import { RAISE_OPEN_RFQ } from '../../../../graphql/queries';
+import { GET_PROFILE_INFO, RAISE_OPEN_RFQ } from '../../../../graphql/queries';
 import SucessModal from '../../../../components/modal/success-modal';
 import datepickerImage from '../../../../assets/datepicker.png';
 
@@ -18,9 +18,11 @@ import datepickerImage from '../../../../assets/datepicker.png';
 import 'react-datepicker/dist/react-datepicker.css';
 import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
 import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
+import { getKycStatus } from 'apps/buyer/utils/functions';
 
 const ViewRaisedDetails = () => {
   const router = useRouter();
+  const [buyerId, setBuyerId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [files, setFiles] = useState<any>([]);
   const [open, setOpen] = useState(false);
@@ -29,19 +31,20 @@ const ViewRaisedDetails = () => {
   const [createOpenRFQ] = useMutation(RAISE_OPEN_RFQ);
   const [loading, setLoading] = useState(false);
   const [profileAddress,setrofileAddress]=useState<any>()
-  
-  const getProfile = () => {
-    const profile = window.localStorage.getItem('profile');
-    if (profile) {
-      const parsedData = JSON.parse(profile);
-      setrofileAddress(parsedData?.address);
-    }
+
+  const getBuyerID = () => {
+    const userID = window.localStorage.getItem('userId') || '';
+    setBuyerId(userID);
   };
-  useEffect(() => {
-    getProfile();
-    // requestPermission()
+  const { data:profileData } = useQuery(GET_PROFILE_INFO, {
+    variables: {
+      getBuyerId: buyerId,
+    },
+  });
+  const buyerData = profileData?.getBuyer?.data;
+   useEffect(() => {
+    getBuyerID();
   }, []);
-  console.log("profileAddress",profileAddress)
   const handleUploadDocx = async (
     e: React.ChangeEvent<HTMLInputElement>,
     values: any,
@@ -92,9 +95,8 @@ const ViewRaisedDetails = () => {
   };
   const handleRaiseRequest = async (values: any) => {
     try {
-      if(profileAddress===undefined|| profileAddress===null){
+    if (getKycStatus(buyerData?.kyc?.status)) {
         setShowAddressPopup(true);
-        // toast.error('Please add business address in your profile to proceed!');
         return;
       }
       setLoading(true);

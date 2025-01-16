@@ -26,6 +26,7 @@ import { formattedAddress, getThirdPartyList, ThirdPartyTrackingURL, TransxStatu
 import {
   UPDATE_ORDER_STATUS,
   GENERATE_BUYER_QR,
+  UPDATE_ONHOLD_STATUS,
 } from 'apps/buyer/graphql/queries/order';
 import ViewQRModal from 'apps/buyer/components/modal/ViewQRModal';
 import ConfirmationModal from 'apps/buyer/components/modal/confirmation-modal';
@@ -67,6 +68,7 @@ export default function Id({ params }: Props) {
 
   // b2b apis
   const [updateOrderStatusAction] = useMutation(UPDATE_ORDER_STATUS);
+  const [updateOrder] = useMutation(UPDATE_ONHOLD_STATUS);
   const [generateBuyerQRAction] = useMutation(GENERATE_BUYER_QR);
   const [deleteOrder] = useMutation(DELETE_SECONDARY_ORDER);
   useEffect(() => {
@@ -109,6 +111,10 @@ export default function Id({ params }: Props) {
         return { name: 'Payment Failed', class: 'status_open' };
       case 'OPEN':
         return { name: 'Open', class: 'status_open' };
+        case 'PROCESSING':
+          return { name: 'processing', class: 'status_open' };
+          case 'PROCESS':
+            return { name: 'process', class: 'status_open' };
       case 'ON_HOLD':
         return { name: 'On Hold', class: 'status_open' };
       case 'IN_TRANSIT_PPD':
@@ -163,6 +169,30 @@ export default function Id({ params }: Props) {
       toast.error(data?.updateOrderStatus?.message);
     else {
       toast.success(data?.updateOrderStatus?.message);
+      // refetch order details
+      refetchOrderDetails();
+    }
+  };
+  const handleOnholdStatus = async (id: string,status:string) => {
+    if (!id) {
+      toast.error('Order ID is required');
+      return;
+    }
+    // api call - change order status onhold to open and open to processing
+    const { data } = await updateOrder({
+      variables: {
+        input:{
+         "id": id,
+        "orderStatus": status
+        }
+      },
+    });
+
+    // handle response
+    if (!data.updateOrder.success)
+      toast.error(data?.updateOrder?.message);
+    else {
+      toast.success(data?.updateOrder?.message);
       // refetch order details
       refetchOrderDetails();
     }
@@ -313,6 +343,43 @@ export default function Id({ params }: Props) {
                             Ready For Pickup Buyer
                           </button>
                         )}
+                        
+                           
+                {/* Button for changing the status to open */}
+                        {
+                              PoType === 'Seller' && order?.orderStatus==="ON_HOLD" ?
+                              <button
+                              onClick={() =>
+                                handleOnholdStatus(
+                                  order?.id,
+                                  "OPEN"
+                                )
+                              }
+                                className="btn-filled width-100px ms-1"
+                            >
+                           
+                              Change To Open 
+                            </button>:
+                            
+                            PoType === 'Ppd' && order?.orderStatus==="ON_HOLD"?
+                           
+                             <button
+                             onClick={() =>
+                              handleOnholdStatus(
+                                order?.id,
+                                "PROCESS"
+                              )
+                            }
+                             className="btn-filled width-100px ms-1"
+                           >
+                          
+                             Change To Process
+                           </button>:
+                           ""
+
+                        }
+                         
+                      
                     </div>
                   </div>
                 </div>
@@ -332,7 +399,7 @@ export default function Id({ params }: Props) {
                       <div className="w-100">
                         {/* title */}
                         <h2 className="table-title1 mt-n-15 mt-5 p-0">
-                          {order?.logisticsBy === 'ThirdParty' ? 'Third Party Details' :
+                          {
                             PoType === 'Seller'
                               ? 'Seller Details'
                               : PoType === 'Ppd'
@@ -346,7 +413,7 @@ export default function Id({ params }: Props) {
                           <div className="row w-100">
                             <div className="col-4">
                               <p className="tit-8">
-                                {order?.logisticsBy === 'ThirdParty' ? 'Third Party Name' :
+                                {
                                   PoType === 'Seller'
                                     ? 'Seller Name'
                                     : PoType === 'Ppd'
@@ -358,8 +425,8 @@ export default function Id({ params }: Props) {
                             </div>
                             <div className="col-8">
                               <p className="tit-7">
-                                {order?.logisticsBy === 'ThirdParty' ?
-                                  PoType === 'Ppd' ? getThirdPartyList(order?.additionalRequiredProduct) : order?.serviceType ?? 'N/A' :
+                                {
+                                  
                                   PoType === 'Seller'
                                     ? order?.seller?.businessName || 'N/A'
                                     : PoType === 'Ppd'
@@ -373,7 +440,7 @@ export default function Id({ params }: Props) {
                         </div>
                         {/* Email */}
                         {
-                          order?.logisticsBy !== 'ThirdParty' &&
+                         
                           <div className="d-flex align-items-center info-item1">
                             <div className="row w-100">
                               <div className="col-4">
@@ -395,7 +462,7 @@ export default function Id({ params }: Props) {
                         }
                         {/* Phone Number */}
                         {
-                          order?.logisticsBy !== 'ThirdParty' &&
+                          
                           <div className="d-flex align-items-center info-item1">
                             <div className="row w-100">
                               <div className="col-4">
@@ -490,12 +557,11 @@ export default function Id({ params }: Props) {
                           <div className="d-flex align-items-center info-item1">
                             <div className="row w-100">
                               <div className="col-4">
-                                <p className="tit-8">Order Type</p>
+                                <p className="tit-8">Shipment booked through</p>
                               </div>
                               <div className="col-8">
                                 <p className="tit-7">
-                                  {PoType === 'Seller' ? 'Sub PO'
-                                    : 'Main PO'}
+                                 {order?.serviceType||'N/A'}
                                 </p>
                               </div>
                             </div>

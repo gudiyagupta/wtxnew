@@ -14,6 +14,9 @@ import {
 } from '../../../graphql/queries';
 import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
+import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
+import { useDispatch } from 'react-redux';
+import { handleRequestKyc } from 'apps/buyer/utils/functions';
 interface CountryState {
   name: string;
   states: { name: string }[];
@@ -33,10 +36,10 @@ export default function RegisterControl() {
   ];
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [onboardingUser] = useMutation(ONBOARDING_USER);
+  const [RequestKYC] = useMutation(REQUEST_KYC);
   const [loading, setLoading] = useState(false);
   const [buyerId, setBuyerId] = useState<any>('');
   const [fcmCalled, setFCMCalled] = useState(false);
-
   const [countriesAndStates, setCountriesAndStates] = useState<CountryState[]>(
     []
   );
@@ -337,7 +340,6 @@ export default function RegisterControl() {
       setFieldValue('markets', [...selectedMarkets, marketName]);
     }
   };
-
   const submitForm = async (values: any) => {
     try {
       const {
@@ -370,7 +372,7 @@ export default function RegisterControl() {
         setFCMCalled(true);
         refetchBuyerDetails();
         toast.success(data?.buyerOnboarding?.message);
-        // localStorage.setItem("accessToken", "temp-value");
+        handleRequestKyc(RequestKYC);
         router.push('/app/dashboard');
       }
     } catch (err: any) {
