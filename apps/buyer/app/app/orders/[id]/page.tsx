@@ -113,6 +113,8 @@ export default function Id({ params }: Props) {
         return { name: 'Open', class: 'status_open' };
         case 'PROCESSING':
           return { name: 'processing', class: 'status_open' };
+          case 'PROCESS':
+            return { name: 'process', class: 'status_open' };
       case 'ON_HOLD':
         return { name: 'On Hold', class: 'status_open' };
       case 'IN_TRANSIT_PPD':
@@ -365,13 +367,13 @@ export default function Id({ params }: Props) {
                              onClick={() =>
                               handleOnholdStatus(
                                 order?.id,
-                                "PROCESSING"
+                                "PROCESS"
                               )
                             }
                              className="btn-filled width-100px ms-1"
                            >
                           
-                             Change To Processing
+                             Change To Process
                            </button>:
                            ""
 
@@ -397,7 +399,7 @@ export default function Id({ params }: Props) {
                       <div className="w-100">
                         {/* title */}
                         <h2 className="table-title1 mt-n-15 mt-5 p-0">
-                          {order?.logisticsBy === 'ThirdParty' ? 'Third Party Details' :
+                          {
                             PoType === 'Seller'
                               ? 'Seller Details'
                               : PoType === 'Ppd'
@@ -411,7 +413,7 @@ export default function Id({ params }: Props) {
                           <div className="row w-100">
                             <div className="col-4">
                               <p className="tit-8">
-                                {order?.logisticsBy === 'ThirdParty' ? 'Third Party Name' :
+                                {
                                   PoType === 'Seller'
                                     ? 'Seller Name'
                                     : PoType === 'Ppd'
@@ -423,8 +425,8 @@ export default function Id({ params }: Props) {
                             </div>
                             <div className="col-8">
                               <p className="tit-7">
-                                {order?.logisticsBy === 'ThirdParty' ?
-                                  PoType === 'Ppd' ? getThirdPartyList(order?.additionalRequiredProduct) : order?.serviceType ?? 'N/A' :
+                                {
+                                  
                                   PoType === 'Seller'
                                     ? order?.seller?.businessName || 'N/A'
                                     : PoType === 'Ppd'
@@ -438,7 +440,7 @@ export default function Id({ params }: Props) {
                         </div>
                         {/* Email */}
                         {
-                          order?.logisticsBy !== 'ThirdParty' &&
+                         
                           <div className="d-flex align-items-center info-item1">
                             <div className="row w-100">
                               <div className="col-4">
@@ -460,7 +462,7 @@ export default function Id({ params }: Props) {
                         }
                         {/* Phone Number */}
                         {
-                          order?.logisticsBy !== 'ThirdParty' &&
+                          
                           <div className="d-flex align-items-center info-item1">
                             <div className="row w-100">
                               <div className="col-4">
@@ -555,12 +557,11 @@ export default function Id({ params }: Props) {
                           <div className="d-flex align-items-center info-item1">
                             <div className="row w-100">
                               <div className="col-4">
-                                <p className="tit-8">Order Type</p>
+                                <p className="tit-8">Shipment booked through</p>
                               </div>
                               <div className="col-8">
                                 <p className="tit-7">
-                                  {PoType === 'Seller' ? 'Sub PO'
-                                    : 'Main PO'}
+                                 {order?.serviceType||'N/A'}
                                 </p>
                               </div>
                             </div>
