@@ -65,6 +65,7 @@ export default function RegisterControl() {
         toast.success('Logged in Successfully');
         localStorage.setItem('userId', data?.socialLogin?.userId);
         localStorage.setItem('userName', data?.socialLogin?.userName);
+        localStorage.setItem('email', data?.socialLogin?.email);
         localStorage.setItem('accessToken', data?.socialLogin?.accessToken);
         Cookies.set('accessToken', data?.socialLogin?.accessToken, {
           expires: 1,
@@ -156,6 +157,7 @@ export default function RegisterControl() {
         localStorage.setItem('refreshToken', data?.sellerSignin?.refreshToken);
         localStorage.setItem('userId', data?.sellerSignin?.userId);
         localStorage.setItem('userName', data?.sellerSignin?.userName);
+        localStorage.setItem('email', data?.sellerSignin?.email);
         if (data?.sellerSignin?.onboardedStatus) {
           router.push('/app/dashboard');
         } else {
