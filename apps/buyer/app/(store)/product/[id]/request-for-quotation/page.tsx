@@ -12,31 +12,34 @@ import { useQuery, useMutation } from '@apollo/client';
 import 'react-datepicker/dist/react-datepicker.css';
 import ToolTip from '../../../../../components/tooltip/variant';
 import datepickerImage from '../../../../../assets/datepicker.png';
-import { GET_PRODUCT } from '../../../../../graphql/queries';
+import { GET_PRODUCT, GET_PROFILE_INFO } from '../../../../../graphql/queries';
 import { CREATE_INVITED_RFQ } from '../../../../../graphql/mutation/index';
 import Counter from '../../../../../components/cartCounter/cartCounter';
 import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
 import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
+import { getKycStatus } from 'apps/buyer/utils/functions';
 
 const RequestForQuotation = (props: any) => {
   const id = props?.params?.id;
   const totalItems = window.localStorage.getItem('itemUnit') || 1;
+  const [buyerId, setBuyerId] = useState('');
   const [count, setCount] = useState(totalItems);
   const [createInvitedRFQ] = useMutation(CREATE_INVITED_RFQ);
   const [loading, setLoading] = useState(false);
-  const [profileAddress, setrofileAddress] = useState<any>();
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
   const [openTracker, setOpenTracker] = useState(false);
-  const getProfile = () => {
-    const profile = window.localStorage.getItem('profile');
-    if (profile) {
-      const parsedData = JSON.parse(profile);
-      setrofileAddress(parsedData?.address);
-    }
+  const getBuyerID = () => {
+    const userID = window.localStorage.getItem('userId') || '';
+    setBuyerId(userID);
   };
-  useEffect(() => {
-    getProfile();
-    // requestPermission()
+  const { data:profileData } = useQuery(GET_PROFILE_INFO, {
+    variables: {
+      getBuyerId: buyerId,
+    },
+  });
+  const buyerData = profileData?.getBuyer?.data;
+   useEffect(() => {
+    getBuyerID();
   }, []);
   const { data } = useQuery(GET_PRODUCT, {
     variables: { getProductId: id },
@@ -53,30 +56,9 @@ const RequestForQuotation = (props: any) => {
   const product = data ? data.getProduct.data : {};
 
   const router = useRouter();
-
-  useEffect(() => {
-    try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        // let currentBuyerId = JSON.parse(window.localStorage.getItem("buyer") || '');
-        // setBuyerId(currentBuyerId?.buyerId)
-      } else {
-        console.log('not avaialable');
-      }
-    } catch (error) {
-      console.log(error);
-    }
-  }, []);
-
-  const handleSuccess = (e: any) => {
-    e.preventDefault();
-    toast.success('Raised the request for Quotation to the Seller.');
-    router.push(`/product/${id}`);
-  };
-
   const handleRaiseRequest = async (values: any) => {
-    if (profileAddress === undefined || profileAddress === null) {
+    if (getKycStatus(buyerData?.kyc?.status)) {
       setShowAddressPopup(true);
-      // toast.error('Please add business address in your profile to proceed!');
       return;
     }
     if (Number(count) < product?.minQuantity) {
@@ -229,13 +211,13 @@ const RequestForQuotation = (props: any) => {
                           USD{' '}
                           {product?.discountedPrice
                             ? parseFloat(
-                                (
-                                  product?.discountedPrice * Number(count)
-                                ).toString()
-                              ).toFixed(2)
+                              (
+                                product?.discountedPrice * Number(count)
+                              ).toString()
+                            ).toFixed(2)
                             : parseFloat(
-                                (product?.unitPrice * Number(count)).toString()
-                              ).toFixed(2)}
+                              (product?.unitPrice * Number(count)).toString()
+                            ).toFixed(2)}
                         </h6>
                       </div>
                     </div>
