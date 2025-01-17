@@ -2,7 +2,7 @@
     margin: 20px auto;
     padding: 15px;
     border-radius: 8px;
-    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+    box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.2);
 }
 
 .container h2 {
@@ -29,7 +29,7 @@
     justify-content: space-between;
     padding: 10px;
     position: relative;
-    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+    box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.2);
 }
 
 .option-content {
@@ -41,8 +41,14 @@
 }
 
 .days {
+    width: 60px;
     font-size: 1em;
     font-weight: bold;
+    position: relative;
+}
+.date-label{
+    position: absolute;
+    bottom: 50px;
 }
 
 .logo {
@@ -52,14 +58,23 @@
 }
 
 .price {
+    position: relative;
     font-size: 1.2em;
     font-weight: bold;
+}
+.price-label {
+    position: absolute;
+    bottom: 52px;
 }
 
 .buttons-1 {
     display: flex;
     gap: 10px;
    
+}
+.view-rates-label{
+    position: absolute;
+    bottom: 50px;
 }
 
 .btn-secondary-2 {
