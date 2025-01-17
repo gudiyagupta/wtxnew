@@ -9,7 +9,7 @@ export const VERIFY_SOCIAL_LOGIN = gql`
     }
   }
 `;
-export const ADD_LOGISTIC=gql`
+export const ADD_LOGISTIC = gql`
 mutation AddLogisticOrder($orderId: String!, $shippingDetails: ShipmentDetails!, $paymentId: String) {
   addLogisticOrder(orderId: $orderId, shippingDetails: $shippingDetails, paymentId: $paymentId) {
     success
@@ -844,69 +844,74 @@ export const GET_BANK_DETAILS = gql`
 `;
 
 export const GET_USER_DATA = gql`
-  query GetUser($getUserId: String!) {
-    getUser(id: $getUserId) {
-      data {
-        aboutYouInformation {
-          fullName
-          email
-          identityDocumentNo
-          position
-        }
-        phone
-        additionalBusinessInformation {
-          additionalCertificate
-          aboutCompany
-          businessEmailId
-          businessPhone
-          certificateNo
-          companyWebsite
-          typeOfBusiness
-          typeOfIndustry
-        }
-        businessAssociationNumber
-        businessName
-        companywebsite
-        country
-        documents {
-          url
-          desc
-          type
-        }
-        email
+query GetUser($getUserId: String!) {
+  getUser(id: $getUserId) {
+    success
+    message
+    data {
+      id
+      fullName
+      email
+      businessName
+      phone
+      country
+      companywebsite
+      businessAssociationNumber
+      serviceProvidedIn
+      images {
+        url
+        name
+        type
         id
-        fullName
-        images {
-          url
-          desc
-          type
-        }
-        legalRepresentation
-        phone
-        registrationInformation {
-          businessName
-          country
-          state
-          city
-          street
-          zipcode
-          businessRegistrationNo
-        }
-        representativeInformation {
-          fullName
-          position
-          email
-          identityDocumentNo
-        }
-        serviceProvidedIn
-        taxInformation {
-          vatGstApplicable
-          vatGstRegistrationNo
-        }
+        desc
       }
+      documents {
+        url
+        name
+        type
+        id
+        desc
+      }
+      registrationInformation {
+        businessName
+        country
+        state
+        city
+        street
+        zipcode
+        businessRegistrationNo
+      }
+      taxInformation {
+        vatGstApplicable
+        vatGstRegistrationNo
+      }
+      additionalBusinessInformation {
+        typeOfBusiness
+        typeOfIndustry
+        businessEmailId
+        businessPhone
+        companyWebsite
+        aboutCompany
+        additionalCertificate
+        certificateNo
+      }
+      legalRepresentation
+      representativeInformation {
+        fullName
+        position
+        email
+        identityDocumentNo
+      }
+      aboutYouInformation {
+        fullName
+        position
+        email
+        identityDocumentNo
+      }
+      zendeskUserId
     }
   }
-`;
+}`;
 
 export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
   query GetPoById($poId: String!) {

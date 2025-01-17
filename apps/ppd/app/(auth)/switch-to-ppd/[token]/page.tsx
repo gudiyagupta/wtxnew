@@ -28,7 +28,7 @@ const SwitchToPPD = () => {
               },
             },
           });
-          
+
           // handle response
           if (response?.generateAuthToken?.success) {
             toast.success(response?.generateAuthToken?.message);
@@ -55,6 +55,8 @@ const SwitchToPPD = () => {
               'idToken',
               response?.generateAuthToken?.idToken
             );
+            localStorage.setItem('userName', response?.generateAuthToken?.userName);
+            localStorage.setItem('email', response?.generateAuthToken?.email);
             localStorage.setItem(
               'refreshToken',
               response?.generateAuthToken?.refreshToken
