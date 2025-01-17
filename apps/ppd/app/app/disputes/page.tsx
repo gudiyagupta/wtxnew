@@ -1,18 +1,19 @@
-import { PAGE_TITLE } from '@wtx/helper';
+// third party
 import { Metadata } from 'next';
-import Disputes from './index';
+// custom
+import { PAGE_TITLE } from '@wtx/helper';
+import DisputeList from './dispute-list';
 
 export const metadata: Metadata = {
-    title: `Disputes - ${PAGE_TITLE}`,
-    description: '',
+  title: `Disputes - ${PAGE_TITLE}`,
+  description: '',
+};
+const page = () => {
+  return (
+    <>
+      <DisputeList />
+    </>
+  );
 };
 
-const Dispute = () => {
-    return (
-        <>
-            <Disputes />
-        </>
-    )
-}
-
-export default Dispute
+export default page;

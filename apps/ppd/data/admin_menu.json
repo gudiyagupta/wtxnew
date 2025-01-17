@@ -24,7 +24,7 @@
     "href": "/app/message"
   },
   {
-    "name": "Disputes",
-    "href": "https://solulab5404.zendesk.com/hc/en-us"
+  "name": "Disputes",
+   "href": "/app/disputes"
   }
 ]
