@@ -34,6 +34,7 @@ const DetailPage = () => {
     setShowReplyModal(true);
   };
 
+  // function to handle get ticket
   const handleGetTicketDetail = async () => {
     // api call - get ticket details
     const { data } = await getTicketAction({
@@ -48,8 +49,8 @@ const DetailPage = () => {
     } else {
       toast.error(data?.getTicket?.message);
     }
-
   }
+  
   // adding current message to the previous messages
   const handleReplySubmit = async (replyContent: string) => {
     try {
