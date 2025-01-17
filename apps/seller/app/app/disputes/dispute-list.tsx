@@ -24,8 +24,7 @@ const DisputeList = () => {
   const [sortingParam, setSortingParam] = useState<any>('desc');
   const [itemOffset, setItemOffset] = useState<number>(0);
   const [itemsPerPage] = useState(10); // Set the number of items per page
-  // const [statusToggle, setStatusToggle] = useState<boolean>(false);
-
+  
   const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentItems = ticketList
@@ -212,8 +211,6 @@ const DisputeList = () => {
                               >
                                 View
                               </td>
-
-
                             </tr>
                           );
                         }) :
