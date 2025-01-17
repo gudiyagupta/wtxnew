@@ -53,9 +53,9 @@ const CreateRequestModal: React.FC<requestProps> = ({ handleSuccess, handleClose
         resetForm();
         handleSuccess();
         handleClose();
-        toast.success(data?.CreateTicket?.message);
+        toast.success(data?.createTicket?.message);
       } else {
-        toast.error(data?.CreateTicket?.message);
+        toast.error(data?.createTicket?.message);
       }
     } catch (err: any) {
       console.log('err', err?.message)

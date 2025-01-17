@@ -8,6 +8,7 @@ import { Spinner } from '@wtx/shared/ui';
 import CreateRequestModal from './CreateRequestModal';
 import disputeListData from '../../../data/disputeList.json';
 import { capitalizeString, formatDate } from 'apps/seller/utils/functions';
+import PaginatedItems from 'apps/seller/components/pagination/pagination';
 // api
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import { CREATE_CLIENT_API } from 'apps/seller/graphql/mutation/disputes';
@@ -19,6 +20,17 @@ const DisputeList = () => {
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [clientCreated, setClientCreated] = useState<boolean>(false)
   const [ticketList, setTicketList] = useState<any>([])
+  // pagination
+  const [sortingParam, setSortingParam] = useState<any>('desc');
+  const [itemOffset, setItemOffset] = useState<number>(0);
+  const [itemsPerPage] = useState(10); // Set the number of items per page
+  // const [statusToggle, setStatusToggle] = useState<boolean>(false);
+
+  const indexOfLastItem = (itemOffset + 1) * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentItems = ticketList
+    ? ticketList!.slice(indexOfFirstItem, indexOfLastItem)
+    : [];
 
   // api - create client
   const [createClientAction] = useMutation(CREATE_CLIENT_API)
@@ -33,12 +45,21 @@ const DisputeList = () => {
 
   // api - get tickets list
   const { data: ticketListData, loading: ticketListLoading, refetch: refetchTicketList } = useQuery(LIST_TICKET_API, {
-    skip: !clientCreated
+    variables: {
+      sortOrder: sortingParam
+    },
+    skip: !clientCreated,
+    fetchPolicy: 'network-only'
   })
-  
+
   // get details from local storage
   const userEmail = window?.localStorage?.getItem('email')
   const userName = window?.localStorage?.getItem('userName');
+
+  // function to handle sorting in list
+  const sortTable = () => {
+    setSortingParam(sortingParam === "desc" ? 'asc' : 'desc');
+  };
 
   // function to handle request modal
   const handleOpenRequestModal = () => {
@@ -142,14 +163,10 @@ const DisputeList = () => {
                               className={`${!column?.status && 'd-none'
                                 } cursor-pointer`}
                               style={{ marginLeft: '5px' }}
-                              onClick={() => {
-                                // setKeyName(column?.key);
-                                // sortTable(column?.key);
-                              }}
+                              onClick={sortTable}
                             >
                               <i
                                 className="fa fa-fw fa-sort"
-                              // onClick={() => setStatusToggle(!statusToggle)}
                               ></i>
                             </span>
                           </th>
@@ -157,20 +174,16 @@ const DisputeList = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {ticketList?.length !== 0 ?
-                        ticketList?.map((ticket: any, index: number) => {
+                      {currentItems?.length !== 0 ?
+                        currentItems?.map((ticket: any, index: number) => {
                           return (
                             <tr
                               key={ticket?.id}
                               className="cursor-pointer"
                             >
-                              {/* Sr No */}
+                              {/* Ticket ID */}
                               <td>
-                                {index + 1}
-                              </td>
-                              {/* Email */}
-                              <td>
-                                {'N/A'}
+                                {ticket?.id}
                               </td>
                               {/* Subject */}
                               <td>
@@ -216,15 +229,16 @@ const DisputeList = () => {
                     </tbody>
                   </table>
                 </div>
+
                 {/* pagination */}
-                {/* {productList && productList?.length > 0 && (
+                {ticketList && ticketList?.length > 0 && (
                   <PaginatedItems
                     itemsPerPage={itemsPerPage}
-                    items={productList}
+                    items={ticketList}
                     setItemOffset={setItemOffset}
                     currentPage={itemOffset}
                   />
-                )} */}
+                )}
               </div>
             </Spinner>
           </div>
