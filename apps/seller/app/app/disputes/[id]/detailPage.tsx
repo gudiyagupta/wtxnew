@@ -24,7 +24,7 @@ const DetailPage = () => {
   // states
   const [ticketDetails, setTicketDetails] = useState<any>(null)
   const [showReplyModal, setShowReplyModal] = useState<boolean>(false);
-  
+
   // api
   const [getTicketAction, { loading: getTicketLoading }] = useMutation(GET_TICKET_API)
   const [addCommentAction, { loading: addCommentLoading }] = useMutation(ADD_COMMENT_API)
@@ -50,7 +50,7 @@ const DetailPage = () => {
       toast.error(data?.getTicket?.message);
     }
   }
-  
+
   // adding current message to the previous messages
   const handleReplySubmit = async (replyContent: string) => {
     try {
@@ -88,11 +88,15 @@ const DetailPage = () => {
 
   return (
     <>
-      <div className="mb-2 d-flex justify-content-end">
-        <button className="btn btn-dark">Back</button>
-      </div>
-      <div className="col-xl-12 col-12 mb-5">
-        <Spinner show={getTicketLoading}>
+      <Spinner show={getTicketLoading}>
+        <div className="mb-2 d-flex justify-content-end">
+          <button className="btn btn-dark"
+            onClick={() => {
+              window.location.href = '/app/disputes';
+            }}
+          >Back</button>
+        </div>
+        <div className="col-xl-12 col-12 mb-5">
           {/* ticket details */}
           <div className='d-flex justify-content-between py-3'>
             <h5>Ticket ID : {ticketDetails?.id}</h5>
@@ -117,16 +121,17 @@ const DetailPage = () => {
               Reply
             </button>
           )}
-        </Spinner>
-      </div>
-      {/* reply modal */}
-      {showReplyModal && (
-        <ReplyModal
-          isLoading={addCommentLoading}
-          onClose={() => setShowReplyModal(false)}
-          onSubmit={(replyContent: string) => handleReplySubmit(replyContent)}
-        />
-      )}
+
+        </div>
+        {/* reply modal */}
+        {showReplyModal && (
+          <ReplyModal
+            isLoading={addCommentLoading}
+            onClose={() => setShowReplyModal(false)}
+            onSubmit={(replyContent: string) => handleReplySubmit(replyContent)}
+          />
+        )}
+      </Spinner>
     </>
   );
 };
