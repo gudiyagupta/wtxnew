@@ -8,13 +8,12 @@ import ButtonSpinner from '../spinner/ButtonSpinner';
 import { replyModalvalidationSchema } from 'apps/seller/validations/replyModalValidation';
 
 interface ReplyModalProps {
+  isLoading: boolean;
   onClose: () => void;
   onSubmit: (replyContent: string) => void;
 }
 
-const ReplyModal = (props: ReplyModalProps) => {
-  // state
-  const [loading, setLoading] = useState(false);
+const ReplyModal: React.FC<ReplyModalProps> = ({ isLoading = false, onClose, onSubmit }) => {
 
   // initial value for form
   const initialValues = {
@@ -24,12 +23,9 @@ const ReplyModal = (props: ReplyModalProps) => {
   // Form submit handler
   const handleSubmit = async (values: { replyContent: string }) => {
     try {
-      setLoading(true);
-      props.onSubmit(values.replyContent);
+      onSubmit(values.replyContent);
     } catch (err) {
       console.error('Error submitting reply:', err);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -49,7 +45,7 @@ const ReplyModal = (props: ReplyModalProps) => {
                 src={CloseIcon.src}
                 alt="close"
                 className="cursor-pointer"
-                onClick={props.onClose}
+                onClick={onClose}
               />
             </div>
             <div className="modal-header border-0 d-flex justify-content-center">
@@ -85,9 +81,9 @@ const ReplyModal = (props: ReplyModalProps) => {
                       <button
                         type="submit"
                         className="btn-custom mb-8 mt-6 w-100"
-                        disabled={loading || !values.replyContent}
+                        disabled={isLoading || !values.replyContent}
                       >
-                        {!loading ? 'Submit' : <ButtonSpinner />}
+                        {!isLoading ? 'Submit' : <ButtonSpinner />}
                       </button>
                     </div>
                   </Form>

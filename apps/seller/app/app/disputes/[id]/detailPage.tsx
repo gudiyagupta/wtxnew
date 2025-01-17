@@ -1,9 +1,15 @@
 'use client';
 // third-party
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useMutation } from '@apollo/client';
+import { useParams } from 'next/navigation';
+import toast from 'react-hot-toast';
 // custom
 import { Spinner } from '@wtx/shared/ui';
 import { DisputeMessageCard, ReplyModal } from 'apps/seller/components';
+import { capitalizeString } from 'apps/seller/utils/functions';
+// api
+import { ADD_COMMENT_API, GET_TICKET_API } from 'apps/seller/graphql/mutation/disputes';
 
 // message interface
 interface Message {
@@ -13,34 +19,71 @@ interface Message {
 }
 
 const DetailPage = () => {
+  // get ticket id from route
+  const { id } = useParams()
   // states
-  const [messages, setMessages] = useState<Message[]>([
-    { id: 1, from: 'Admin', content: "I'm having an issue with my order." },
-    { id: 2, from: 'User', content: 'Can you please elaborate?' },
-    { id: 3, from: 'Admin', content: 'The smoke is very colorful.' },
-    { id: 4, from: 'User', content: 'The smoke is colorful.' },
-    { id: 5, from: 'Admin', content: 'The smoke is very colorful.' },
-  ]);
+  const [ticketDetails, setTicketDetails] = useState<any>(null)
   const [showReplyModal, setShowReplyModal] = useState<boolean>(false);
-  const [currentMessageId, setCurrentMessageId] = useState<number | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  
+  // api
+  const [getTicketAction, { loading: getTicketLoading }] = useMutation(GET_TICKET_API)
+  const [addCommentAction, { loading: addCommentLoading }] = useMutation(ADD_COMMENT_API)
 
   // opens reply modal
-  const openReplyModal = (id: number) => {
-    setCurrentMessageId(id);
+  const openReplyModal = () => {
     setShowReplyModal(true);
   };
 
+  const handleGetTicketDetail = async () => {
+    // api call - get ticket details
+    const { data } = await getTicketAction({
+      variables: {
+        ticketId: id
+      }
+    })
+    // handle response 
+    if (data?.getTicket?.success) {
+      toast.success(data?.getTicket?.message);
+      setTicketDetails(data?.getTicket?.data)
+    } else {
+      toast.error(data?.getTicket?.message);
+    }
+
+  }
   // adding current message to the previous messages
-  const handleReplySubmit = (replyContent: string) => {
-    if (currentMessageId !== null) {
-      setMessages((prevMessages) => [
-        ...prevMessages,
-        { id: prevMessages.length + 1, from: 'User', content: replyContent },
-      ]);
-      setShowReplyModal(false);
+  const handleReplySubmit = async (replyContent: string) => {
+    try {
+      const { data } = await addCommentAction({
+        variables: {
+          ticketId: id,
+          comment: replyContent
+        }
+      })
+
+      // handle response 
+      if (data?.addComment?.success) {
+        toast.success(data?.addComment?.message);
+        setTicketDetails(data?.addComment?.data)
+        setShowReplyModal(false);
+        handleGetTicketDetail()
+      } else {
+        toast.error(data?.addComment?.message);
+      }
+    } catch (err: any) {
+      console.log(err?.message)
     }
   };
+
+  // check for ticket id
+  useEffect(() => {
+    if (id) {
+      try {
+        handleGetTicketDetail()
+      } catch (err: any) {
+        console.log(err.message)
+      }
+    }
+  }, [id])
 
   return (
     <>
@@ -48,18 +91,27 @@ const DetailPage = () => {
         <button className="btn btn-dark">Back</button>
       </div>
       <div className="col-xl-12 col-12 mb-5">
-        <Spinner show={isLoading}>
-          {messages?.map((message) => (
+        <Spinner show={getTicketLoading}>
+          {/* ticket details */}
+          <div className='d-flex justify-content-between py-3'>
+            <h5>Ticket ID : {ticketDetails?.id}</h5>
+            <h5>Subject : {ticketDetails?.subject}</h5>
+            <h5>Status : {capitalizeString(ticketDetails?.status)}</h5>
+          </div>
+          {/* comments */}
+          {ticketDetails?.comments?.length && ticketDetails?.comments?.map((item: any, index: number) => (
             <DisputeMessageCard
-              key={message?.id}
-              from={message?.from}
-              content={message?.content}
+              key={item?.id}
+              from={item?.via?.channel}
+              content={item?.body}
+              creationTime={item?.created_at}
             />
           ))}
-          {messages[messages?.length - 1].from === 'Admin' && (
+          {/* reply on ticket is not solved yet */}
+          {ticketDetails?.status !== "solved" && (
             <button
               className="btn btn-dark mt-2"
-              onClick={() => openReplyModal(messages[messages.length - 1].id)}
+              onClick={openReplyModal}
             >
               Reply
             </button>
@@ -69,6 +121,7 @@ const DetailPage = () => {
       {/* reply modal */}
       {showReplyModal && (
         <ReplyModal
+          isLoading={addCommentLoading}
           onClose={() => setShowReplyModal(false)}
           onSubmit={(replyContent: string) => handleReplySubmit(replyContent)}
         />
