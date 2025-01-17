@@ -12,10 +12,11 @@ import { CREATE_TICKET_API } from 'apps/seller/graphql/mutation/disputes';
 
 // props
 interface requestProps {
+  handleSuccess: () => void;
   handleClose: () => void;
 }
 
-const CreateRequestModal: React.FC<requestProps> = ({ handleClose }) => {
+const CreateRequestModal: React.FC<requestProps> = ({ handleSuccess, handleClose }) => {
   // get user name from local storage
   const UserName = localStorage.getItem('userName');
 
@@ -50,10 +51,11 @@ const CreateRequestModal: React.FC<requestProps> = ({ handleClose }) => {
       // handle response
       if (data?.createTicket?.success) {
         resetForm();
+        handleSuccess();
         handleClose();
-        toast.success(data?.CreateTicket?.message);
+        toast.success(data?.createTicket?.message);
       } else {
-        toast.error(data?.CreateTicket?.message);
+        toast.error(data?.createTicket?.message);
       }
     } catch (err: any) {
       console.log('err', err?.message)
