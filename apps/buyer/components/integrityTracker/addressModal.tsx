@@ -1,7 +1,11 @@
 import React from 'react';
 import CloseIcon from '../../assets/Close.png';
+import { handleRequestKyc } from 'apps/buyer/utils/functions';
+import { useMutation } from '@apollo/client';
+import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 
 const AddressModal = (props: any) => {
+  const [RequestKYC]=useMutation(REQUEST_KYC)
   const { onClose } = props;
   return (
     <div>
@@ -38,9 +42,9 @@ const AddressModal = (props: any) => {
 
             <p className="text-center mt-5">
               {' '}
-              Please add your Business Address before raising any Request
+              Please complete your kyc before raising any Request
               <br />
-              for Quotation (RFQ). To add address, please click yes.
+              for Quotation (RFQ). To complete kyc, please click yes.
             </p>
             <div
               className="modal-body mb-9 mt-3"
@@ -59,7 +63,7 @@ const AddressModal = (props: any) => {
                 <button
                   className="btn-internal-5 mb-2 w-25"
                   onClick={() => {
-                    window.location.href = '/app/profile/edit/company-info';
+                    handleRequestKyc(RequestKYC)
                     onClose();
                   }}
                 >

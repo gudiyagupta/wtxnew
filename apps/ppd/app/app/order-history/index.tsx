@@ -193,6 +193,8 @@ function OrderHistory(props: any) {
                             ? 'Processing'
                             : order?.orderStatus === 'IN_TRANSIT'
                             ? 'In Transit (PPD)'
+                              : order?.orderStatus === 'PROCESS'
+                            ? 'Process'
                             : order?.orderStatus === 'DELIVERED'
                             ? 'Delivered (PPD)'
                             : order?.orderStatus}

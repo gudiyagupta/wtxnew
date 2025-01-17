@@ -86,12 +86,14 @@ query GetSellerDetailsById($sellerId: ID!) {
       accountNumber
       routingNumber
       generatedFromPPD
+      zendeskUserId
     }
-    message
     success
+    message
   }
 }
 `
+
 export const GET_SELLER_FARM_DETAIL= gql`
 query GetFarmDetails($sellerId: ID) {
   getFarmDetails(sellerId: $sellerId) {
