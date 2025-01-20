@@ -42,9 +42,9 @@ const AddressModal = (props: any) => {
 
             <p className="text-center mt-5">
               {' '}
-              Please complete your kyc before raising any Request
+              Please complete your kyc before creating any product.
               <br />
-              for Quotation (RFQ). To complete kyc, please click yes.
+               To complete kyc, please click yes.
             </p>
             <div
               className="modal-body mb-9 mt-3"
