@@ -37,7 +37,7 @@ const DisputeList = () => {
   // api - get ppd details by id
   const { data, refetch: refetchUserDetails } = useQuery(GET_USER_DATA, {
     variables: {
-      sellerId: currentSeller,
+      getUserId: currentSeller,
     },
     skip: !currentSeller,
   });
@@ -134,7 +134,7 @@ const DisputeList = () => {
     <>
       <div>
         {/* page title */}
-        <div className="d-flex justify-content-between mb-5">
+        <div className="d-flex justify-content-between mb-5 mt-9">
           <div>
             <h2>Disputes</h2>
           </div>
@@ -245,6 +245,7 @@ const DisputeList = () => {
       {/* request modal */}
       {openCreateRequestModal && (
         <CreateRequestModal
+          userEmail={userEmail as string}
           handleSuccess={refetchTicketList}
           handleClose={() => setOpenCreateRequestModal(false)}
         />
