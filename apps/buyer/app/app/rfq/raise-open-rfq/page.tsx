@@ -95,7 +95,7 @@ const ViewRaisedDetails = () => {
   };
   const handleRaiseRequest = async (values: any) => {
     try {
-    if (getKycStatus(buyerData?.kyc?.status)) {
+    if (getKycStatus(buyerData?.kyc)) {
         setShowAddressPopup(true);
         return;
       }

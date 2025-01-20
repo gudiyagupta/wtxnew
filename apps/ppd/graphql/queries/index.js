@@ -854,6 +854,14 @@ export const GET_USER_DATA = gql`
           position
         }
         phone
+           kyc {
+        verification_url
+        reference
+        status
+        retries
+        event
+        timestamp
+      }
         additionalBusinessInformation {
           additionalCertificate
           aboutCompany

@@ -57,7 +57,8 @@ const RequestForQuotation = (props: any) => {
 
   const router = useRouter();
   const handleRaiseRequest = async (values: any) => {
-    if (getKycStatus(buyerData?.kyc?.status)) {
+    // handle kyc status logic
+    if (getKycStatus(buyerData?.kyc)) {
       setShowAddressPopup(true);
       return;
     }

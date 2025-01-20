@@ -217,7 +217,7 @@ const RFQDetails = (props: any) => {
   };
   const acceptRFQHandler = async () => {
        // check for user Kyb is done or not
-    if (getKycStatus(userData?.getUser?.data?.kyc?.status)) {
+    if (getKycStatus(userData?.getUser?.data?.kyc)) {
         setShowKybPopup(true);
         return;
       }
