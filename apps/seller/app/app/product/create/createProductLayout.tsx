@@ -503,6 +503,11 @@ const CreateProductLayout = () => {
   };
 
   const onSubmit = async (e: any) => {
+  // check for user Kyb is done or not
+   if (getKycStatus(sellerData?.kyc)) {
+    setShowKybPopup(true);
+    return;
+     }
     const manufacturedDate = attributes.find(
       (attr) => attr.label === 'manufacturerDate'
     );
@@ -521,11 +526,7 @@ const CreateProductLayout = () => {
     let attributeError = '';
     let valueError = '';
     let hsnError = '';
-       // check for user Kyb is done or not
-   if (getKycStatus(sellerData?.kyc?.status)) {
-       setShowKybPopup(true);
-       return;
-        }
+ 
     
 
     if (!manufacturedDate || !manufacturedDate.value.trim()) {

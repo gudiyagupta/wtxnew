@@ -5,18 +5,16 @@ mutation RequestKYC {
     success
     message
     data {
-      businessName
-      email
-      fullName
       kyc {
         verification_url
         reference
         status
         retries
+        event
+        timestamp
       }
-      verified
-      active
     }
+    
   }
 }
 `
