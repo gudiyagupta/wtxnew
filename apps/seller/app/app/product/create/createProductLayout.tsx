@@ -26,6 +26,9 @@ import {
   PRODUCT_REQUEST_ACTION,
   UPDATE_PRODCUT,
 } from '../../../../graphql/mutation/product';
+import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
+import { getKycStatus } from 'apps/seller/utils/functions';
+import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
 
 interface Category {
   name: string;
@@ -77,6 +80,7 @@ const CreateProductLayout = () => {
 
   const [loading, setLoading] = useState(id ? true : false);
   const [spinner, showSpinner] = useState<boolean>(false);
+  const [showKybPopup, setShowKybPopup] = useState(false);
   const [adminProductNamesList, setAdminProductNamesList] = useState<any>([
     { id: '', label: 'Other', value: 'Other' },
   ]);
@@ -223,6 +227,7 @@ const CreateProductLayout = () => {
       placeholder: 'e.g. Green',
     },
   ]);
+
 
   const handleAdminProducts = () => {
     const adminProducts = adminProductListData?.listProductAddedByAdmin?.data;
@@ -516,6 +521,12 @@ const CreateProductLayout = () => {
     let attributeError = '';
     let valueError = '';
     let hsnError = '';
+       // check for user Kyb is done or not
+   if (getKycStatus(sellerData?.kyc?.status)) {
+       setShowKybPopup(true);
+       return;
+        }
+    
 
     if (!manufacturedDate || !manufacturedDate.value.trim()) {
       manufacturerDateError = 'Manufacturer Date is required';
@@ -692,6 +703,15 @@ const CreateProductLayout = () => {
     fetchPolicy: 'network-only',
     skip: !currentSellerId || !id,
   });
+  const {
+    data:profileData,
+  } = useQuery(GET_USER_DETAILS, {
+    variables: {
+      sellerId: currentSellerId,
+    },
+    skip: !currentSellerId,
+  });
+const sellerData=profileData?.getSellerDetailsById?.data
 
   const { data: productCategoryData } = useQuery(GET_PRODUCT_CATEGORY);
 
@@ -2095,6 +2115,9 @@ const CreateProductLayout = () => {
           fetchCity={fetchCity}
         />
       )}
+          {showKybPopup && (
+               <AddressModal onClose={() => setShowKybPopup(false)} />
+             )}
     </>
   );
 };

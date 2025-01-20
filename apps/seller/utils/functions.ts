@@ -169,3 +169,27 @@ export const capitalizeString = (str: string) => {
   if (!str) return '';
   return str.charAt(0).toUpperCase() + str.slice(1); 
 }
+export const handleRequestKyc = async (kycHandler:any) => {
+  try {
+    const { data } = await kycHandler();
+    if (data?.requestKYC?.success) {
+      window.open(data?.requestKYC?.data?.kyc?.verification_url, "_blank");
+    } else {
+      toast.error(data?.requestKYC?.message);
+    }
+  } catch (err: any) {
+    console.error(err);
+    toast.error(err.message || 'An error occurred.');
+  }
+};
+// Handle KYC Status
+export const getKycStatus = (status: string | undefined): boolean => {
+  const invalidStatuses = [
+    "request.pending",
+    "request.timeout",
+    "verification.expired",
+    "verification.declined",
+    "verification.canceled",
+  ];
+  return invalidStatuses?.includes(status || "");
+};

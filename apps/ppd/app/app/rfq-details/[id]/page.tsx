@@ -25,6 +25,8 @@ import Filters from '../../../../components/modal/view-full-screen';
 import rawMaterialValidation from 'apps/ppd/validations/rawMaterialValidation';
 
 import './style.css';
+import { getKycStatus } from 'apps/ppd/utils';
+import AddressModal from 'apps/ppd/components/modal/addressModal';
 interface Dimension {
   name: string;
 }
@@ -51,6 +53,7 @@ const RFQDetails = (props: any) => {
   const [overAllPrice, setOverallPrice] = useState<any>(0);
   const [estimateTime, setEstimateTime] = useState<any>(0);
   const [bankList, setBankList] = useState([]);
+  const [showKybPopup, setShowKybPopup] = useState(false);
   const [overAllPriceOpenRFQ, setOverallPriceOpenRFQ] = useState<any>('');
   const [estimateTimeOpenRFQ, setEstimateTimeOpenRFQ] = useState<any>('');
   const [UpdatedEstimateTime, setUpdatedEstimateTime] = useState<any>(0);
@@ -213,6 +216,12 @@ const RFQDetails = (props: any) => {
     }
   };
   const acceptRFQHandler = async () => {
+       // check for user Kyb is done or not
+    if (getKycStatus(userData?.getUser?.data?.kyc?.status)) {
+        setShowKybPopup(true);
+        return;
+      }
+  
     if (+overAllPriceOpenRFQ <= 0) {
       toast.error('Overall Estimated Price cannot be 0 or negative.');
       return;
@@ -2553,6 +2562,9 @@ const RFQDetails = (props: any) => {
           content={data?.getRfqViewDetail?.data?.quoteAdditionalNotes}
         />
       )}
+       {showKybPopup && (
+               <AddressModal onClose={() => setShowKybPopup(false)} />
+             )}
       {/* VIEW FULL SCREEN MODDAL */}
     </div>
   );
