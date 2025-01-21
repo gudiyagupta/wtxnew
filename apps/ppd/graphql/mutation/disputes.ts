@@ -26,6 +26,7 @@ mutation GetTicket($ticketId: ID!) {
   getTicket(ticketId: $ticketId) {
     success
     message
+    errors
     data
   }
 }`
