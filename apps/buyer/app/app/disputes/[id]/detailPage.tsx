@@ -81,6 +81,7 @@ const DetailPage = () => {
   return (
     <>
       <Spinner show={getTicketLoading}>
+        <div className='dispute-back-content p-3 mt-5'> 
         <div className="mb-2 d-flex justify-content-end">
           <button className="btn btn-dark"
             onClick={() => {
@@ -123,6 +124,7 @@ const DetailPage = () => {
             onSubmit={(replyContent: string) => handleReplySubmit(replyContent)}
           />
         )}
+         </div>
       </Spinner>
     </>
   );
