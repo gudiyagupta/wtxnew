@@ -1,4 +1,3 @@
-import CloseIcon from '../../assets/Close.png';
 import { useState } from 'react';
 
 interface Props {
@@ -53,22 +52,6 @@ const ListDetaiModal = ({
       >
         <div className="modal-dialog modal-dialog-centered" role="document">
           <div className="modal-content position-relative p-4">
-            {/* Close Button */}
-            {handleClose && (
-              <div
-                className="position-absolute"
-                style={{ right: '10px', top: '10px' }}
-              >
-                <img
-                  src={CloseIcon.src}
-                  alt="close"
-                  className="cursor-pointer"
-                  onClick={handleClose}
-                />
-              </div>
-            )}
-
-            {/* Modal Header */}
             <h2 className="text-center mb-4">Enter Listing Details</h2>
 
             {/* Product Details */}

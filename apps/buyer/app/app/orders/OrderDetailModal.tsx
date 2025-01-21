@@ -89,10 +89,15 @@ const OrderDetailModal = (props: any) => {
                   )}
 
                   {PoType === 'Seller' &&
-                    OrderValueCard(
-                      'Integrity Tracker Required',
-                      orderDetails?.integrityTracker === 'true' ? 'Yes' : 'No'
-                    )}
+                 OrderValueCard(
+                  'Integrity Tracker Required',
+                  `${orderDetails?.integrityTracker ? 'Yes' : 'No'}${
+                    orderDetails?.trackerData?.trackerRequired
+                      ? ` (No. Of Tracker: ${orderDetails.trackerData.trackerRequired})`
+                      : ''
+                  }`
+                )
+              }
 
                   {/* package dimensions */}
                   {PoType == 'Seller' ||

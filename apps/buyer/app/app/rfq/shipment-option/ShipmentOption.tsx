@@ -39,6 +39,13 @@ const ShipmentOption = () => {
     searchForSellerOrders: true,
   });
 
+  const [dropdownStates, setDropdownStates] = useState<{
+    [key: number]: string[];
+  }>({});
+  const [dropdownCities, setDropdownCities] = useState<{
+    [key: number]: string[];
+  }>({});
+
   const [countries, setCountries] = useState<
     { name: string; states: string[] }[]
   >([]);
@@ -183,6 +190,13 @@ const ShipmentOption = () => {
     setDeliveryData((prevState) => prevState.filter((_, i) => i !== index));
   };
 
+  const updateDropdownStates = (index: number, states: string[]) => {
+    setDropdownStates((prevStates) => ({
+      ...prevStates,
+      [index]: states, // Update states for the specific index
+    }));
+  };
+
   // handle address country change
   const handleCountryChange = (index: number, value: string | null) => {
     setDeliveryData((prevData) => {
@@ -200,10 +214,15 @@ const ShipmentOption = () => {
       );
     });
 
+    // const selectedCountryData = countries?.find(
+    //   (country) => country.name === value
+    // );
+    // setSelectedStates(selectedCountryData ? selectedCountryData?.states : []);
     const selectedCountryData = countries?.find(
       (country) => country.name === value
     );
-    setSelectedStates(selectedCountryData ? selectedCountryData?.states : []);
+    const states = selectedCountryData ? selectedCountryData.states : [];
+    updateDropdownStates(index, states);
   };
   //
 
@@ -229,14 +248,14 @@ const ShipmentOption = () => {
 
     // Fetch cities if state and country are present
     if (value && country) {
-      getCities(value, country);
+      getCities(value, country, index);
     } else if (value && deliveryData[index]?.deliveryAddress?.country) {
-      getCities(value, deliveryData[index].deliveryAddress.country);
+      getCities(value, deliveryData[index].deliveryAddress.country, index);
     }
   };
 
   // handle address city change
-  const getCities = async (state: string, country: any) => {
+  const getCities = async (state: string, country: any, index: number) => {
     const raw = {
       country: country,
       state: state,
@@ -256,7 +275,11 @@ const ShipmentOption = () => {
         requestOptions
       );
       const result = await response.json();
-      setSelectedCities(result?.data); // Update selected cities based on fetched data
+      // setSelectedCities(result?.data); // Update selected cities based on fetched data
+      setDropdownCities((prevCities) => ({
+        ...prevCities,
+        [index]: result?.data || [],
+      }));
     } catch (error) {
       console.log('Error fetching cities:', error);
     }
@@ -329,7 +352,7 @@ const ShipmentOption = () => {
       // Update states and cities based on the fetched country and state
       handleCountryChange(index, addressComponents.country);
       handleStateChange(index, addressComponents.state);
-      getCities(addressComponents.state, addressComponents.country);
+      getCities(addressComponents.state, addressComponents.country, index);
     });
   };
 
@@ -864,8 +887,10 @@ const ShipmentOption = () => {
                                 index={index}
                                 data={data}
                                 countries={countries}
-                                selectedStates={selectedStates}
-                                selectedCities={selectedCities}
+                                // selectedStates={selectedStates}
+                                states={dropdownStates[index] || []}
+                                cities={dropdownCities[index] || []}
+                                // selectedCities={selectedCities}
                                 poSelectionType={poSelectionType}
                                 handleAddressChange={handleAddressChange}
                                 handleCountryChange={handleCountryChange}

@@ -44,14 +44,10 @@ export default function SecondaryProductData(props: any) {
       setListData(data?.secondaryProductList?.data);
     }
   }, [data]);
-    // Called Socket connection and update api data based on different events listener
+  // Called Socket connection and update api data based on different events listener
   useEffect(() => {
     // Initialize socket listeners
-    const cleanup = initializeSocketListeners(
-      socket,
-      'List',
-      setListData
-    );
+    const cleanup = initializeSocketListeners(socket, 'List', setListData);
 
     // Cleanup listeners on unmount or socket change
     return cleanup;
@@ -72,7 +68,7 @@ export default function SecondaryProductData(props: any) {
                   src="/data/backButton.png"
                   alt="back"
                   className="back-button1 cursor-pointer"
-                  onClick={() => router.back()}
+                  onClick={() => (window.location.href = '/')}
                 />
                 <h2 className="m-0 p-0 ms-2">
                   Products on Secondary Marketplace
@@ -96,7 +92,14 @@ export default function SecondaryProductData(props: any) {
                     value={Search}
                     placeholder="Search your order"
                     aria-label="Search"
-                    onChange={(e) => setSearch(e.target.value)}
+                    onChange={(e) => {
+                      setSearch(e.target.value);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                      }
+                    }}
                   />
                 </form>
               </div>
@@ -111,8 +114,8 @@ export default function SecondaryProductData(props: any) {
             List Your Order
           </button>
         </div>
-        <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
-          <div className="d-flex flex-wrap gap-2 my-5">
+        <div className="container-fluid mt-0 m-0 w-100 mb-10 max-width-none">
+          <div className="d-flex flex-wrap gap-6 my-5 mx-4">
             {listData?.map((item: any, index: number) => {
               const endTime = item?.auctionDetails?.endTime;
               const startTime = item?.auctionDetails?.startTime;

@@ -6,8 +6,10 @@ interface DeliveryDataProps {
   index: number;
   data: any;
   countries: { name: string }[];
-  selectedStates: { name: string }[];
-  selectedCities: string[];
+  states: string[];
+  // selectedStates: { name: string }[];
+  // selectedCities: string[];
+  cities: string[];
   poSelectionType: string;
   handleAddressChange: (index: number, field: any, value: string) => void;
   handleCountryChange: (index: number, value: string) => void;
@@ -25,8 +27,10 @@ const DeliveryDataComponent: React.FC<DeliveryDataProps> = ({
   index,
   data,
   countries,
-  selectedStates,
-  selectedCities,
+  // selectedStates,
+  states,
+  cities,
+  // selectedCities,
   poSelectionType,
   handleAddressChange,
   handleCountryChange,
@@ -87,8 +91,8 @@ const DeliveryDataComponent: React.FC<DeliveryDataProps> = ({
           onChange={(e) => handleStateChange(index, e.target.value)}
         >
           <option value="">Select State</option>
-          {selectedStates &&
-            selectedStates?.map((state: any, idx) => (
+          {states &&
+            states?.map((state: any, idx) => (
               <option key={idx} value={state?.name}>
                 {state?.name}
               </option>
@@ -104,8 +108,8 @@ const DeliveryDataComponent: React.FC<DeliveryDataProps> = ({
           onChange={(e) => handleAddressChange(index, 'city', e.target.value)}
         >
           <option value="">Select City</option>
-          {selectedCities &&
-            selectedCities?.map((city: any, idx) => (
+          {cities &&
+            cities?.map((city: any, idx) => (
               <option key={idx} value={city}>
                 {city}
               </option>

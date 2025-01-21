@@ -7,7 +7,17 @@ import NewArrivalProducts from '../../components/new-arrivals/page';
 import SearchProduct from '../../components/search-producet/search-product-variant';
 import ViewBrowsingHistory from '../../components/browsing-history/page';
 import SecondaryMarket from 'apps/buyer/components/secondary-market/page';
-
+import HomePageCard from 'apps/buyer/components/cards/homePage-card';
+import cardImage1 from '../../assets/cardImage-1.png';
+import cardImage2 from '../../assets/cardImage2.png';
+import cardImage3 from '../../assets/cardImage3.png';
+import cardImage4 from '../../assets/cardImage4.png';
+import takeFactory from '../../assets/takeFactory.png';
+import manufacture from '../../assets/manufacturerImg.png';
+import getSamples from '../../assets/getSamples.png';
+import image4 from '../../assets/image 4.png';
+import homePageFrame from '../../assets/homePageFrame.png';
+import { PPD_URL, SELLER_URL, TRANSX_URL } from 'apps/buyer/constants/env';
 
 export default function Home() {
   const [name, setName] = useState<any>('');
@@ -24,118 +34,62 @@ export default function Home() {
   }, []);
   return (
     <>
-      <div className="position-relative">
-        <img
-          src="https://wtx-cdn.s3.amazonaws.com/img/main-header.png"
-          style={{ width: '100%', height: '80%' }}
-        />
-        <div
-          className="position-absolute text-white"
-          style={{
-            top: '40%',
-            left: '30%',
-            transform: 'translate(-40%, -30%)',
-          }}
-        >
-          <h4 className="text-white">
-            <i className="bi bi-play-circle-fill"></i> Learn More About World
-            Trade X
-          </h4>
-          <h1 className="text-white">The Leading E-commerce</h1>
-          <h1 className="text-white">Platform for Trade</h1>
-          <div className="col-lg-12 d-none d-lg-block">
-          </div>
-        </div>
-       
+      <div className="position-relative w-100 ratio ratio-16x9 shadow rounded mt-4">
+        <iframe
+          className="embed-responsive-item"
+          loading="lazy"
+          src="https://www.canva.com/design/DAF-G6zz4Ps/g9s-z2Seo0rrL-L870UzIA/view?embed"
+          allowFullScreen
+          allow="fullscreen"
+        ></iframe>
       </div>
+
       {/* CARDS  */}
-      <div className="container-fluid bg-light p-5">
-        <div className="container mt-10 mb-10">
-          <div className="row">
-            <div className="col-md-6 col-lg-3">
-              <a href="/register">
-                <div className="card p-6" style={{ minHeight: '18rem' }}>
-                  <div className="mb-8 mb-xl-0">
-                    <div className="mb-6">
-                      <img
-                        src="https://cdn.worldtradex.com/img/suppliers.svg"
-                        className="rounded-circle icon-shape icon-xl"
-                      />
-                    </div>
-                    <h3 className="h5 mb-3">Investing</h3>
-                    <p>Invest direct into agriculture or commodities.</p>
-                  </div>
-                </div>
-              </a>
-            </div>
-            <div className="col-md-6 col-lg-3">
-              <a href="/register">
-                <div className="card p-6" style={{ minHeight: '18rem' }}>
-                  <div className="mb-8 mb-xl-0">
-                    <div className="mb-6">
-                      <img
-                        src="https://cdn.worldtradex.com/img/outside-china.svg"
-                        className="rounded-circle icon-shape icon-xl"
-                      />
-                    </div>
-                    <h3 className="h5 mb-3">Logistics</h3>
-                    <p>
-                      Global logistics including <u>integrity tracker</u>{' '}
-                      options.
-                    </p>
-                  </div>
-                </div>
-              </a>
-            </div>
-            <div className="col-md-6 col-lg-3">
-              <a href="/register">
-                <div className="card p-6" style={{ minHeight: '18rem' }}>
-                  <div className="mb-8 mb-xl-0">
-                    <div className="mb-6">
-                      <img
-                        src="https://cdn.worldtradex.com/img/inside-china.svg"
-                        className="rounded-circle icon-shape icon-xl"
-                      />
-                    </div>
-                    <h3 className="h5 mb-3">Finance</h3>
-                    <p>
-                      Send and recieved funds globally with absolute security.
-                      Trade Insurance + optional riders available.
-                    </p>
-                  </div>
-                </div>
-              </a>
-            </div>
-            <div className="col-md-6 col-lg-3">
-              <a href="/register">
-                <div className="card p-6" style={{ minHeight: '18rem' }}>
-                  <div className="mb-8 mb-xl-0">
-                    <div className="mb-6">
-                      <img
-                        src="https://cdn.worldtradex.com/img/Buyers.svg"
-                        className="rounded-circle icon-shape icon-xl"
-                      />
-                    </div>
-                    <h3 className="h5 mb-3">Buyer & Seller</h3>
-                    <p>
-                      Single global platform for farmers to have a global
-                      audience and market exposure to sell direct to the buyer.
-                    </p>
-                  </div>
-                </div>
-              </a>
-            </div>
+      <div className="container-fluid bg-light py-12">
+        <div className="container d-flex flex-wrap justify-content-center gap-8">
+          <div className="col-lg-5">
+            <HomePageCard
+              image={cardImage1}
+              title="Buyer"
+              description="Lorem ipsum dolor sit amet consectetur. Nec at suspendisse et eget suscipit velit vivamus."
+              buttonText="Become a Buyer"
+              buttonLink="/register"
+            />
           </div>
+          <div className="col-lg-5">
+            <HomePageCard
+              image={cardImage2}
+              title="Seller"
+              description="Lorem ipsum dolor sit amet consectetur. Nec at suspendisse et eget suscipit velit vivamus."
+              buttonText="Become a Seller"
+              buttonLink={`${SELLER_URL}/register`}
+            />
+          </div>
+          <div className="col-lg-5">
+            <HomePageCard
+              image={cardImage3}
+              title="Packers, Processors & Distributors"
+              description="Lorem ipsum dolor sit amet consectetur. Nec at suspendisse et eget suscipit velit vivamus."
+              buttonText="Become a PPD"
+              buttonLink={`${PPD_URL}/register`}
+            />
+          </div>
+          <div className="col-lg-5">
+            <HomePageCard
+              image={cardImage4}
+              title="Logistics"
+              description="Lorem ipsum dolor sit amet consectetur. Nec at suspendisse et eget suscipit velit vivamus."
+              buttonText="Become a Logistics"
+              buttonLink={`${TRANSX_URL}/register`}
+            />
+          </div>
+          {/* </div> */}
         </div>
       </div>
-  
       <div>
         <div className="container-fluid">
           <div className="mt-10 container" id="new-arrivals">
             <div className="mx-3 ">
-              <h1 className="p-0 mb-5 main-banner-title">
-                Welcome to WorldTradeX, {name}
-              </h1>
               <div className="w-100 d-flex justify-content-center search-container1">
                 <div className="w-100 w-lg-50">
                   <h3 className="p-0 mb-5 text-center">Search for a product</h3>
@@ -149,223 +103,159 @@ export default function Home() {
         </div>
       </div>
       <div className="container-fluid">
-        <div className="mt-7 container" id="new-arrivals">
-          {/* {loggedIn && <ViewBrowsingHistory limit={6} />} */}
-          <ViewBrowsingHistory limit={6} />
-        </div>
         <div className="mt-7 container" id="top-ranking">
           <TopRanking limit={4} />
         </div>
         <div className="mt-7 container" id="new-arrivals">
-          <NewArrivalProducts limit={5} />
+          {/* {loggedIn && <ViewBrowsingHistory limit={6} />} */}
+          <ViewBrowsingHistory limit={4} />
+        </div>
+        <div className="mt-7 container" id="new-arrivals">
+          <NewArrivalProducts limit={4} />
         </div>
         <div className="mt-7 container" id="new-arrivals">
           <SecondaryMarket limit={4} />
         </div>
       </div>
-      <div className="container-fluid">
+      <div className="container-fluid bg-light py-12 mt-12 ">
         <div className="container">
-          <h1 className="mt-5 pt-5">
+          <h2 className="text-start mb-6 fw-bold fs-2">
+            Trade with confidence from production quality to purchase protection
+          </h2>
+          <div className="row g-15">
+            {/* Verified Suppliers Card */}
+            <div className="col-lg-6">
+              <div className="border border-secondary  rounded p-8 h-100 shadow-sm">
+                <h4 className="mb-3">Ensure production quality with</h4>
+                <h3 className="text-primary">Verified Suppliers</h3>
+                <p className="fs-5">
+                  Verified suppliers are a cornerstone of reliable and
+                  quality-driven business transactions. Ensuring that suppliers
+                  undergo a thorough verification process guarantees
+                  authenticity, compliance with standards, and reliability in
+                  product delivery. Verified suppliers inspire trust among
+                  customers, reduce risks associated with counterfeit or
+                  substandard products, and contribute to the overall
+                  credibility and success of businesses in various industries.
+                </p>
+              </div>
+            </div>
+
+            {/* Trade Assurance Card */}
+            <div className="col-lg-6">
+              <div className="border border-secondary rounded p-8 h-100 shadow-sm">
+                <h4 className="mb-3">Protect your purchases with</h4>
+                <h3 className="text-primary">Trade Assurance</h3>
+                <p className="fs-5">
+                  Trade Assurance is a valuable service that provides buyers
+                  with confidence and protection when conducting transactions on
+                  online platforms. It offers safeguards such as payment
+                  protection, product quality assurance, and on-time shipment
+                  guarantees. By utilizing Trade Assurance, buyers can mitigate
+                  risks, ensure transparency in deals, and build trust with
+                  suppliers, fostering a secure and efficient trading
+                  environment for businesses worldwide.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="container-fluid py-10 ">
+        <div className="container">
+          <h2 className="mb-4 fw-bold ms-4 ">
             Source direct from Farmer, Producer or PPD (Packer, Processor,
             Distributors)
-          </h1>
-          <div className="row mt-10">
-            <div className="col-4">
-              <div className="card position-relative p-0">
-                <img
-                  className="rounded"
-                  // src="https://cdn.worldtradex.com/img/factories.jpg"
-                  src="https://static7.depositphotos.com/1086305/731/i/450/depositphotos_7315837-stock-photo-storm-is-coming-on-american.jpg"
-                  style={{ height: '15rem', filter: 'opacity(80%)' }}
-                />
-                <div
-                  className="position-absolute"
-                  style={{
-                    top: '5%',
-                    left: '5%',
-                    backgroundColor: 'white',
-                    borderRadius: '20px',
-                    padding: '5px',
-                  }}
-                >
-                  <h5
-                    style={{
-                      color: 'black',
-                      marginBottom: '0px',
-                      fontSize: '14px',
-                    }}
-                  >
-                    Take factory live tours
-                  </h5>
-                </div>
-              </div>
-            </div>
-            <div className="col-4">
-              <div className="card position-relative rounded p-0">
-                <img
-                  // src="https://cdn.worldtradex.com/img/samples.jpg"
-                  className="rounded"
-                  src="https://www.mining-technology.com/wp-content/uploads/sites/19/2021/03/4.jpg"
-                  style={{ height: '15rem', filter: 'opacity(80%)' }}
-                />
-                <div
-                  className="position-absolute"
-                  style={{
-                    top: '5%',
-                    left: '5%',
-                    backgroundColor: 'white',
-                    borderRadius: '20px',
-                    padding: '5px',
-                  }}
-                >
-                  <h5
-                    style={{
-                      color: 'black',
-                      marginBottom: '0px',
-                      fontSize: '14px',
-                    }}
-                  >
-                    Get Samples
-                  </h5>
-                </div>
-              </div>
-            </div>
-            <div className="col-4">
-              <div className="card position-relative p-0">
-                <img
-                  className="rounded"
-                  // src="https://cdn.worldtradex.com/img/most-popular.jpg"
-                  src="https://i0.wp.com/summerfruit.es/wp-content/uploads/2015/03/DAV1806.jpg?fit=300%2C200&ssl=1"
-                  style={{ height: '15rem', filter: 'opacity(80%)' }}
-                />
-                <div
-                  className="position-absolute"
-                  style={{
-                    top: '5%',
-                    left: '5%',
-                    backgroundColor: 'white',
-                    borderRadius: '20px',
-                    padding: '5px',
-                  }}
-                >
-                  <h5
-                    style={{
-                      color: 'black',
-                      marginBottom: '0px',
-                      fontSize: '14px',
-                    }}
-                  >
-                    Connect with top manufacturers
-                  </h5>
-                </div>
-              </div>
-            </div>
-          </div>
+          </h2>
         </div>
-      </div>
-      <div className="container-fluid mb-10">
         <div className="container">
-          <h1 style={{ marginTop: '60px' }}>
-            Trade with confidence from production quality to purchase protection
-          </h1>
-
-          <div className="row mt-5">
-            <div className="col-12 col-md-6 mb-3 mb-lg-0">
-              <div>
-                <div
-                  className="py-10 px-8 rounded"
-                  style={{
-                    background: 'url(/img/verified-suppliers.jpg)no-repeat',
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center',
-                    filter: 'contrast(0.7)',
-                  }}
-                >
-                  <div>
-                    <h6>Ensure production quality with</h6>
-                    <h3 className="fw-bold mb-1">Verified Suppliers</h3>
-                    <p className="mb-4 text-primary text-justify-all">
-                      Verified suppliers are a cornerstone of reliable and
-                      quality-driven business transactions. Ensuring that
-                      suppliers undergo a thorough verification process
-                      guarantees authenticity, compliance with standards, and
-                      reliability in product delivery. Verified suppliers
-                      inspire trust among customers, reduce risks associated
-                      with counterfeit or substandard products, and contribute
-                      to the overall credibility and success of businesses in
-                      various industries.
-                    </p>
-                  </div>
+          <div className="d-flex justify-content-between">
+            {/* Left Side: Two Cards */}
+            <div className="col-lg-6 d-flex flex-column gap-2">
+              <div className="card h-100 border-0 position-relative">
+                <img
+                  src={takeFactory.src}
+                  className="card-img position-relative"
+                  alt="Take Factory Live Tours"
+                />
+                <div className="card-img-overlay d-flex align-items-end p-3">
+                  <h5 className="text-white fw-bold mb-4 ms-4">
+                    Take Factory Live Tours
+                  </h5>
+                </div>
+              </div>
+              {/* Card 2 */}
+              <div className="card h-100 border-0 position-relative">
+                <img
+                  src={manufacture.src}
+                  className="card-img position-relative"
+                  alt="Get Samples"
+                />
+                <div className="card-img-overlay d-flex align-items-end p-3">
+                  <h5 className="text-white fw-bold mb-4 ms-4">
+                    {' '}
+                    Connect With Top Manufacturers
+                  </h5>
                 </div>
               </div>
             </div>
-            <div className="col-12 col-md-6 ">
-              <div>
-                <div
-                  className="py-10 px-8 rounded"
-                  style={{
-                    background: 'url(/img/trade-assurance.jpg)no-repeat',
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center',
-                    filter: 'contrast(0.7)',
-                  }}
-                >
-                  <div>
-                    <h6>Protect your purchases with</h6>
-                    <h3 className="fw-bold mb-1">Trade Assurance</h3>
-                    <p className="mb-4 text-primary text-justify-all">
-                      Trade Assurance is a valuable service that provides buyers
-                      with confidence and protection when conducting
-                      transactions on online platforms. It offers safeguards
-                      such as payment protection, product quality assurance, and
-                      on-time shipment guarantees. By utilizing Trade Assurance,
-                      buyers can mitigate risks, ensure transparency in deals,
-                      and build trust with suppliers, fostering a secure and
-                      efficient trading environment for businesses worldwide.
-                    </p>
-                  </div>
+
+            {/* Right Side: Single Card */}
+            <div className="col-lg-6">
+              <div className="card h-100 border-0 position-relative">
+                <img
+                  src={getSamples.src}
+                  className="card-img h-100 position-relative"
+                  alt="Connect With Top Manufacturers"
+                />
+                <div className="card-img-overlay d-flex align-items-end p-3">
+                  <h5 className="text-white fw-bold mb-4 ms-4">Get Samples</h5>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-      <div className="px-16 pb-6 bg-light mb-5">
-        <div className="pt-2 container">
-          <h1 className="text-center py-10">
-            Personalise your Agriculture Storefront with curated benefits
-          </h1>
-          <p className="text-justify-all">
-            Transforming your agriculture storefront into a personalized oasis
-            involves curating a range of benefits that resonate with your
-            customers. Showcase a carefully selected range of agricultural
-            products tailored to their needs, offer expert advice and support
-            through consultations and workshops, provide exclusive discounts and
-            promotions to reward loyalty, highlight your commitment to
-            sustainability, streamline the buying process with convenient
-            ordering and delivery options, and keep customers engaged with
-            informative content and engaging events. By integrating these
-            curated benefits, you can create a unique and memorable experience
-            for your customers, fostering trust, loyalty, and business growth in
-            the agricultural industry.
-          </p>
-          {/* <SliderLayout slides={SliderData} /> */}
-        </div>
-        <div className="text-center pt-8 pb-10">
-          <a
-            // href="/more-stories"
-            href="/register"
-            type="button"
-            className="btn btn-outline-dark btn-radius btn-padding px-8"
-          >
-            More Stories
-          </a>
+      <div className="container-fluid bg-light py-5 mt-5 d-flex justify-content-center">
+        <div className="container row align-items-center py-10 d-flex justify-content-between">
+          {/* Left Content */}
+          <div className="col-md-7 col-lg-6 ">
+            <h2 className="fw-bold fs-1">
+              Personalise your Agriculture Storefront with curated benefits
+            </h2>
+            <p className="mt-3">
+              Transforming your agriculture storefront into a personalized oasis
+              involves curating a range of benefits that resonate with your
+              customers. Showcase a carefully selected range of agricultural
+              products tailored to their needs, offer expert advice and support
+              through consultations and workshops, provide exclusive discounts
+              and promotions to reward loyalty, highlight your commitment to
+              sustainability, streamline the buying process with convenient
+              ordering and delivery options, and keep customers engaged with
+              informative content and engaging events. By integrating these
+              curated benefits, you can create a unique and memorable experience
+              for your customers, fostering trust, loyalty, and business growth
+              in the agricultural industry.
+            </p>
+            <a href="/register" className="btn btn-dark mt-3 px-11 py-3">
+              More Stories
+            </a>
+          </div>
+
+          {/* Right Image */}
+          <div className="col-md-5 col-lg-4">
+            <img
+              src={image4.src}
+              alt="Agriculture Storefront"
+              className="img-fluid rounded"
+            />
+          </div>
         </div>
       </div>
-      <GetStarted />
+      {/* <GetStarted /> */}
       <div className="container-fluid">
         <div className="container p-8">
-          <h1 className="text-center">
+          <h1 className="text-start fw-bold">
             Empowering Farmers creating micro economies
           </h1>
           <p className="text-justify-all mt-10 mb-10">
@@ -472,6 +362,28 @@ export default function Home() {
                   </h5>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="position-relative">
+        <div className="">
+          <div className="position-relative">
+            <img src={homePageFrame.src} alt="" className="w-100 " />
+          </div>
+          <div className="position-absolute  top-50 start-50 translate-middle d-flex text-center flex-column gap-6">
+            <h1 className="text-white fs-1 fw-bold">Ready to get started</h1>
+            <p className="text-white fs-5">
+              Explore from millions of products from trusted suppliers by
+              signing up today
+            </p>
+            <div>
+              <a
+                href="/register"
+                className="btn btn-light px-14 py-3 text-dark fs-5"
+              >
+                Sign Up
+              </a>
             </div>
           </div>
         </div>
