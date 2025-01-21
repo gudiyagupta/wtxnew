@@ -202,13 +202,15 @@ const ChooseShipment = () => {
                                   <div key={OptionIndex} className="option">
                                     <div className="option-content">
                                       <span className="days">
+                                        <h6 className="date-label">Date</h6>
                                         {formatDate(
                                           option?.operationalDetail
                                             ?.deliveryDate,
                                           'MM/DD/YYYY'
                                         )}
                                       </span>
-                                      <div className="d-flex flex-column text-center">
+                                      <div className="d-flex flex-column text-center ">
+                                        <h6>Service Provider</h6>
                                         <img
                                           src={fedExLogo?.src}
                                           alt={option?.serviceName}
@@ -216,33 +218,41 @@ const ChooseShipment = () => {
                                         />
                                         <p>{option?.serviceName}</p>
                                       </div>
-                                      <div className="buttons-1">
-                                        <button
-                                          className="btn-secondary-2"
-                                          title="View Rates"
-                                          onClick={() =>
-                                            setShowRatesModal({
-                                              show: true,
-                                              data: option,
-                                            })
-                                          }
-                                        >
-                                          View Rates
-                                        </button>
-                                        <button
-                                          className="btn-secondary-2"
-                                          title="View Regularities"
-                                          onClick={() =>
-                                            handleRegularitiesModal(
-                                              option,
-                                              item
-                                            )
-                                          }
-                                        >
-                                          View Regularities
-                                        </button>
+                                      <div className="d-flex flex-column justify-content-between align-items-center position-relative">
+                                        <h6 className="view-rates-label">
+                                          Details
+                                        </h6>
+                                        <div className="buttons-1">
+                                          <button
+                                            className="btn-secondary-2"
+                                            title="View Rates"
+                                            onClick={() =>
+                                              setShowRatesModal({
+                                                show: true,
+                                                data: option,
+                                              })
+                                            }
+                                          >
+                                            View Rates
+                                          </button>
+                                          <button
+                                            className="btn-secondary-2"
+                                            title="View Regularities"
+                                            onClick={() =>
+                                              handleRegularitiesModal(
+                                                option,
+                                                item
+                                              )
+                                            }
+                                          >
+                                            View Regularities
+                                          </button>
+                                        </div>
                                       </div>
-                                      <span className="price">{`${option?.ratedShipmentDetails?.[0]?.totalNetCharge} ${option?.ratedShipmentDetails?.[0]?.currency}`}</span>
+                                      <span className="price">
+                                        <h6 className="price-label">Price</h6>
+                                        {`${option?.ratedShipmentDetails?.[0]?.totalNetCharge} ${option?.ratedShipmentDetails?.[0]?.currency}`}
+                                      </span>
                                     </div>
                                   </div>
                                   <div className="checkbox-container">

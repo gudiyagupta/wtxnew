@@ -2,14 +2,9 @@
     "data": [     {
         "tableColumn": [
       { 
-        "name": "Sr No",
-        "key": "srNo",
+        "name": "Ticket ID",
+        "key": "ticketID",
         "status": true
-      },
-      { 
-        "name": "Email",
-        "key": "email",
-        "status": false
       },
       { 
         "name": "Subject",
@@ -30,6 +25,11 @@
         "name": "Created On",
         "key": "createdAt",
         "status": true
+      },
+      { 
+        "name": "Action",
+        "key": "action",
+        "status": false
       }
         ]
     }

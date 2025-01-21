@@ -17,6 +17,8 @@ import BusinessInfo from '../../app/onboarding/business-info';
 import AdditionalBusinessInfo from '../../app/onboarding/additional_business_info';
 import PersonalInfo from '../../app/onboarding/personal_info';
 import { GET_USER_DATA } from 'apps/ppd/graphql/queries';
+import { REQUEST_KYC } from 'apps/ppd/graphql/mutation/shufti-pro';
+import { handleRequestKyc } from 'apps/ppd/utils';
 // import { containsComponentDeclaration } from '@nx/react/src/generators/stories/stories';
 
 export default function RegisterControl() {
@@ -29,6 +31,7 @@ export default function RegisterControl() {
   const [personal, setPersonal] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const [additionalDocuments, setAdditionalDocuments] = useState([]);
+  const [RequestKYC]=useMutation(REQUEST_KYC)
   const [additionalDetails, setAdditionalDetails] = useState([
     {
       additional_certificate: '',
@@ -316,7 +319,9 @@ export default function RegisterControl() {
         toast.error(data?.ppdOnboarding?.message);
       else {
         toast.success(data?.ppdOnboarding?.message);
+        handleRequestKyc(RequestKYC);
         router.push('/app/dashboard');
+       
       }
       setLoading(false);
     } catch (err: any) {

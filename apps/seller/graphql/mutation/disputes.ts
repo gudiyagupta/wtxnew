@@ -20,10 +20,20 @@ mutation CreateTicket($input: TicketInput!) {
   }
 }`
 
+// get ticket details
+export const GET_TICKET_API = gql`
+mutation GetTicket($ticketId: ID!) {
+  getTicket(ticketId: $ticketId) {
+    success
+    message
+    data
+  }
+}`
+
 // add comment
 export const ADD_COMMENT_API = gql`
-mutation AddComment($ticketId: ID!) {
-  addComment(ticketId: $ticketId) {
+mutation AddComment($ticketId: ID!, $comment: String!) {
+  addComment(ticketId: $ticketId, comment: $comment) {
     success
     message
     data

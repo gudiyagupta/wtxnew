@@ -12,16 +12,18 @@ import { CREATE_TICKET_API } from 'apps/seller/graphql/mutation/disputes';
 
 // props
 interface requestProps {
+  userEmail: string;
+  handleSuccess: () => void;
   handleClose: () => void;
 }
 
-const CreateRequestModal: React.FC<requestProps> = ({ handleClose }) => {
+const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, handleClose }) => {
   // get user name from local storage
   const UserName = localStorage.getItem('userName');
 
   // initial values for form
   const initialValues = {
-    email: '',
+    email: userEmail,
     subject: '',
     description: '',
   };
@@ -41,7 +43,7 @@ const CreateRequestModal: React.FC<requestProps> = ({ handleClose }) => {
               comment: values?.description,
               requester: {
                 name: UserName ?? '',
-                email: values?.email,
+                email: userEmail ?? '',
               },
             }
           }
@@ -50,10 +52,11 @@ const CreateRequestModal: React.FC<requestProps> = ({ handleClose }) => {
       // handle response
       if (data?.createTicket?.success) {
         resetForm();
+        handleSuccess();
         handleClose();
-        toast.success(data?.CreateTicket?.message);
+        toast.success(data?.createTicket?.message);
       } else {
-        toast.error(data?.CreateTicket?.message);
+        toast.error(data?.createTicket?.message);
       }
     } catch (err: any) {
       console.log('err', err?.message)
@@ -117,7 +120,8 @@ const CreateRequestModal: React.FC<requestProps> = ({ handleClose }) => {
                           onChange={handleChange}
                           name="email"
                           id="email"
-                          value={values.email}
+                          value={values.email as string}
+                          disabled
                         />
                         {errors.email && touched.email && (
                           <p className="text-danger">{errors?.email}</p>
