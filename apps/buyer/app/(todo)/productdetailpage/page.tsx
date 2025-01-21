@@ -48,7 +48,7 @@ export default function ProductDetailsPage() {
   const [open, setOpen] = useState(false);
   const currentTime = new Date();
   const pathName = usePathname();
-   // Called custom socket connection Hook based on path
+  // Called custom socket connection Hook based on path
   useSocketHook(pathName);
 
   const id: any = searchParams.get('id');
@@ -116,7 +116,6 @@ export default function ProductDetailsPage() {
   const config = {
     token: fetchToken,
     onSuccess: async (public_token: any, metadata: any) => {
-     
       setFetchToken('');
       refetch();
       try {
@@ -232,7 +231,7 @@ export default function ProductDetailsPage() {
       else openPlaid();
     }
   };
-    // Using Socket Function and Update APi Data based on different Event
+  // Using Socket Function and Update APi Data based on different Event
   useEffect(() => {
     // Initialize socket listeners
     const cleanup = initializeSocketListeners(
@@ -259,7 +258,7 @@ export default function ProductDetailsPage() {
               height="15px"
               width="15px"
               className=" cursor-pointer"
-              onClick={() => router.back()}
+              onClick={() => (window.location.href = '/secondary-market')}
             />
             <h5 className="m-0 p-0 ms-2">Back</h5>
           </div>
@@ -268,17 +267,11 @@ export default function ProductDetailsPage() {
           <div className="d-flex flex-row justify-content-between">
             {/* Left Side: NFT Card */}
             <div className="col-md-6 border p-4">
-              <h3>{SecondaryProductDetail?.productName}</h3>
+              <h3>
+                {SecondaryProductDetail?.productName ||
+                  SecondaryProductDetail?.poDetails?.item?.name}
+              </h3>
               <div className="d-flex flex-row justify-content-center">
-                {/* <div>
-                  <NFTCard
-                    size="small"
-                    id={id}
-                    name={SecondaryProductDetail?.productName}
-                    quantity={SecondaryProductDetail?.poDetails?.item?.quantity}
-                    unit={SecondaryProductDetail?.poDetails?.item?.unit}
-                  />
-                </div> */}
                 <div>
                   <NFTCard
                     size="large"
@@ -299,7 +292,11 @@ export default function ProductDetailsPage() {
                   className="p-6 card rounded shadow-sm d-flex flex-column gap-4"
                   style={{ width: '350px' }}
                 >
-                  <h5>{SecondaryProductDetail?.productName || 'N/A'}</h5>
+                  <h5>
+                    {SecondaryProductDetail?.productName ||
+                      SecondaryProductDetail?.poDetails?.item?.name ||
+                      'N/A'}
+                  </h5>
                   <h5>
                     QTY: {SecondaryProductDetail?.poDetails?.item?.quantity}{' '}
                     {SecondaryProductDetail?.poDetails?.item?.unit}
@@ -411,7 +408,6 @@ export default function ProductDetailsPage() {
             {/* Product Details Tab */}
             {activeTab === 'product-details' && (
               <div className="tab-pane fade show active">
-                <h6>Product Details</h6>
                 <table className="table">
                   <tbody>
                     {SecondaryProductDetail?.poDetails?.item?.HSNCode && (
@@ -534,14 +530,17 @@ export default function ProductDetailsPage() {
             {/* Reviews Tab */}
             {activeTab === 'reviews' && (
               <div className="tab-pane fade show active">
-                <p>Reviews will be displayed here.</p>
+                <p>No reviews.</p>
               </div>
             )}
           </div>
           {isModalOpen && (
             <PlaceBidModal
               successHandler={handleSuccess}
-              handleClose={() => setIsModalOpen(false)}
+              handleClose={() => {
+                setIsModalOpen(false);
+                setBidAmount('');
+              }}
               currentBid={
                 SecondaryProductDetail.highestBid === '0'
                   ? SecondaryProductDetail?.auctionDetails?.startingBid

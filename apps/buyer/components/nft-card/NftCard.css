@@ -79,6 +79,13 @@
     max-width: 90px;
     display: inline-block;
 }
+p.nft-id-2 font {
+    background: transparent !important;
+    border: none !important;
+    vertical-align: baseline !important;
+    box-shadow: none !important;
+}
+
 
 .nft-card-2.large .nft-details-2 {
     font-size: 14px;

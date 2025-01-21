@@ -68,7 +68,7 @@ export default function SecondaryProductData(props: any) {
                   src="/data/backButton.png"
                   alt="back"
                   className="back-button1 cursor-pointer"
-                  onClick={() => router.back()}
+                  onClick={() => (window.location.href = '/')}
                 />
                 <h2 className="m-0 p-0 ms-2">
                   Products on Secondary Marketplace
@@ -92,7 +92,14 @@ export default function SecondaryProductData(props: any) {
                     value={Search}
                     placeholder="Search your order"
                     aria-label="Search"
-                    onChange={(e) => setSearch(e.target.value)}
+                    onChange={(e) => {
+                      setSearch(e.target.value);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                      }
+                    }}
                   />
                 </form>
               </div>
