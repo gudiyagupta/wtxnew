@@ -127,6 +127,7 @@ export const LOGIN_USER = gql`
     userId
     isEmailVerified
     email
+    userName
   }
 }
 `;

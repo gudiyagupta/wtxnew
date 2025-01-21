@@ -105,3 +105,9 @@ export const clearUserData = async () =>{
     console.error("Error clearing user data or storage:", error);
   }
 }
+
+// capitalize string
+export const capitalizeString = (str: string) => {
+  if (!str) return '';
+  return str.charAt(0).toUpperCase() + str.slice(1); 
+}
