@@ -1,9 +1,10 @@
 import { gql } from '@apollo/client';
 export const REQUEST_KYC=gql`
-mutation Data {
+mutation RequestKYC {
   requestKYC {
+    success
+    message
     data {
-      name
       kyc {
         verification_url
         reference
@@ -12,8 +13,8 @@ mutation Data {
         event
         timestamp
       }
-      id
     }
+    
   }
 }
 `
