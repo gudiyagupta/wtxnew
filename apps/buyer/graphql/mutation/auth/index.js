@@ -66,6 +66,7 @@ export const LOGIN_USER = gql`
     refreshToken
     success
     userId
+    userName
     }
   }
 `
@@ -102,6 +103,7 @@ export const SOCIAL_SIGNIN_USER = gql`
       isEmailVerified
       email
       userType
+      userName
     }
   }
 `;

@@ -4,7 +4,7 @@ const ButtonSpinner = () => {
   return (
     <>
       <span
-        className="spinner-border spinner-border-sm loader-btn"
+        className="spinner-border spinner-border-sm loader-btn me-1"
         role="status"
         aria-hidden="true"
       ></span>
