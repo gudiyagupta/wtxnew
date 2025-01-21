@@ -245,6 +245,7 @@ const DisputeList = () => {
       {/* request modal */}
       {openCreateRequestModal && (
         <CreateRequestModal
+          userEmail={userEmail as string}
           handleSuccess={refetchTicketList}
           handleClose={() => setOpenCreateRequestModal(false)}
         />
