@@ -30,19 +30,19 @@ const ViewRaisedDetails = () => {
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
   const [createOpenRFQ] = useMutation(RAISE_OPEN_RFQ);
   const [loading, setLoading] = useState(false);
-  const [profileAddress,setrofileAddress]=useState<any>()
+  const [profileAddress, setrofileAddress] = useState<any>();
 
   const getBuyerID = () => {
     const userID = window.localStorage.getItem('userId') || '';
     setBuyerId(userID);
   };
-  const { data:profileData } = useQuery(GET_PROFILE_INFO, {
+  const { data: profileData } = useQuery(GET_PROFILE_INFO, {
     variables: {
       getBuyerId: buyerId,
     },
   });
   const buyerData = profileData?.getBuyer?.data;
-   useEffect(() => {
+  useEffect(() => {
     getBuyerID();
   }, []);
   const handleUploadDocx = async (
@@ -95,7 +95,7 @@ const ViewRaisedDetails = () => {
   };
   const handleRaiseRequest = async (values: any) => {
     try {
-    if (getKycStatus(buyerData?.kyc?.status)) {
+      if (getKycStatus(buyerData?.kyc?.status)) {
         setShowAddressPopup(true);
         return;
       }
@@ -182,6 +182,7 @@ const ViewRaisedDetails = () => {
                         <input
                           type="text"
                           id="productName"
+                          placeholder="Enter Product Name"
                           className="form-control custom-input"
                           name="productName"
                           onChange={handleChange}
@@ -201,7 +202,7 @@ const ViewRaisedDetails = () => {
                             id="quantity"
                             className="form-control custom-input w-50 me-2"
                             name="quantity"
-                            placeholder="Please Enter"
+                            placeholder="Enter Source Quantity"
                             type="number"
                             value={values.quantity}
                             min="1"
@@ -369,8 +370,9 @@ const ViewRaisedDetails = () => {
                       className="bg-white d-block w-100"
                     ></label>
                     <div>
-                      <div className="d-flex flex-column gap-2 cursor-pointer flex-wrap">
+                      <div className="d-flex flex-column gap-2 flex-wrap">
                         <input
+                          className="cursor-pointer"
                           id={'idx_reg'}
                           type="file"
                           disabled={isLoading}
@@ -422,8 +424,11 @@ const ViewRaisedDetails = () => {
                                     }}
                                   />
                                 </a>
+                                <p className="mt-2">
+                                  {media?.name || 'Uploaded File'}
+                                </p>
                                 <i
-                                  className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"
+                                  className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 cursor-pointer"
                                   onClick={() => {
                                     const updatedMedias =
                                       values?.attachments?.filter(
@@ -479,6 +484,7 @@ const ViewRaisedDetails = () => {
                   <div className="mb-3 add-vehicle">
                     <label className="form-label" htmlFor="email">
                       <span className="form-small-label">RFQ Expiry Date</span>
+                      <span className="form-label-required">*</span>
                     </label>
                     <div className="w-50">
                       <label className="w-100">
@@ -536,10 +542,13 @@ const ViewRaisedDetails = () => {
                 </div>
               </form>
               {openTracker && (
-                <IntegrityTracker onClose={() => setOpenTracker(false)} 
-                setFieldValue={setFieldValue} setOpenTracker={setOpenTracker} />
+                <IntegrityTracker
+                  onClose={() => setOpenTracker(false)}
+                  setFieldValue={setFieldValue}
+                  setOpenTracker={setOpenTracker}
+                />
               )}
-               {showAddressPopUp && (
+              {showAddressPopUp && (
                 <AddressModal onClose={() => setShowAddressPopup(false)} />
               )}
             </>

@@ -73,7 +73,7 @@ const Filters = (props: any) => {
                       <div className="d-flex flex-column">
                         <div className="form-check form-check-inline mt-2">
                           <input
-                            className="form-check-input"
+                            className="form-check-input cursor-pointer"
                             type="radio"
                             name="sort"
                             id="inlineRadio1"
@@ -86,7 +86,7 @@ const Filters = (props: any) => {
                             }}
                           />
                           <label
-                            className="form-check-label-1"
+                            className="form-check-label-1 cursor-pointer"
                             htmlFor="inlineRadio1"
                           >
                             Oldest To Latest
@@ -94,7 +94,7 @@ const Filters = (props: any) => {
                         </div>
                         <div className="form-check form-check-inline mt-2">
                           <input
-                            className="form-check-input"
+                            className="form-check-input cursor-pointer"
                             type="radio"
                             name="sort"
                             id="inlineRadio1"
@@ -107,7 +107,7 @@ const Filters = (props: any) => {
                             }}
                           />
                           <label
-                            className="form-check-label-1"
+                            className="form-check-label-1 cursor-pointer"
                             htmlFor="inlineRadio1"
                           >
                             Latest To Oldest
@@ -122,7 +122,7 @@ const Filters = (props: any) => {
                       <div className="d-flex flex-column">
                         <div className="form-check form-check-inline mt-2">
                           <input
-                            className="form-check-input"
+                            className="form-check-input cursor-pointer"
                             type="radio"
                             name="postedOn"
                             id="inlineRadio1"
@@ -145,7 +145,7 @@ const Filters = (props: any) => {
                             }}
                           />
                           <label
-                            className="form-check-label-1"
+                            className="form-check-label-1 cursor-pointer"
                             htmlFor="inlineRadio1"
                           >
                             Today
@@ -153,7 +153,7 @@ const Filters = (props: any) => {
                         </div>
                         <div className="form-check form-check-inline mt-2">
                           <input
-                            className="form-check-input"
+                            className="form-check-input cursor-pointer"
                             type="radio"
                             name="postedOn"
                             id="inlineRadio1"
@@ -174,7 +174,7 @@ const Filters = (props: any) => {
                             }}
                           />
                           <label
-                            className="form-check-label-1"
+                            className="form-check-label-1 cursor-pointer"
                             htmlFor="inlineRadio1"
                           >
                             This Week
@@ -182,7 +182,7 @@ const Filters = (props: any) => {
                         </div>
                         <div className="form-check form-check-inline mt-2">
                           <input
-                            className="form-check-input"
+                            className="form-check-input cursor-pointer"
                             type="radio"
                             name="postedOn"
                             id="inlineRadio1"
@@ -203,7 +203,7 @@ const Filters = (props: any) => {
                             }}
                           />
                           <label
-                            className="form-check-label-1"
+                            className="form-check-label-1 cursor-pointer"
                             htmlFor="inlineRadio1"
                           >
                             This Month
@@ -212,7 +212,7 @@ const Filters = (props: any) => {
 
                         <div className="form-check form-check-inline mt-2">
                           <input
-                            className="form-check-input"
+                            className="form-check-input cursor-pointer"
                             type="radio"
                             name="postedOn"
                             id="inlineRadio1"
@@ -230,7 +230,7 @@ const Filters = (props: any) => {
                             }}
                           />
                           <label
-                            className="form-check-label-1"
+                            className="form-check-label-1 cursor-pointer"
                             htmlFor="inlineRadio1"
                           >
                             Custom
@@ -344,7 +344,7 @@ const Filters = (props: any) => {
                           <div className="d-flex flex-column">
                             <div className="form-check form-check-inline mt-2">
                               <input
-                                className="form-check-input"
+                                className="form-check-input cursor-pointer"
                                 type="radio"
                                 name="type"
                                 id="inlineRadio1"
@@ -357,7 +357,7 @@ const Filters = (props: any) => {
                                 }}
                               />
                               <label
-                                className="form-check-label-1"
+                                className="form-check-label-1 cursor-pointer"
                                 htmlFor="inlineRadio1"
                               >
                                 Open RFQ
@@ -365,7 +365,7 @@ const Filters = (props: any) => {
                             </div>
                             <div className="form-check form-check-inline mt-2">
                               <input
-                                className="form-check-input"
+                                className="form-check-input cursor-pointer"
                                 type="radio"
                                 name="type"
                                 id="inlineRadio1"
@@ -378,7 +378,7 @@ const Filters = (props: any) => {
                                 }}
                               />
                               <label
-                                className="form-check-label-1"
+                                className="form-check-label-1 cursor-pointer"
                                 htmlFor="inlineRadio1"
                               >
                                 Invited RFQ
@@ -413,7 +413,12 @@ const Filters = (props: any) => {
                           : TabType === 'TransX'
                           ? 'Transx'
                           : '',
-                          type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : undefined,
+                      type:
+                        TabType === 'Seller'
+                          ? undefined
+                          : TabType === 'PPD'
+                          ? 'Open'
+                          : undefined,
                     });
                     setSelectRaisedFilter({
                       sort: 'NEW_TO_OLD',
@@ -426,7 +431,12 @@ const Filters = (props: any) => {
                           : TabType === 'TransX'
                           ? 'Transx'
                           : '',
-                          type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : undefined,
+                      type:
+                        TabType === 'Seller'
+                          ? undefined
+                          : TabType === 'PPD'
+                          ? 'Open'
+                          : undefined,
                     });
                   }}
                 >
