@@ -784,7 +784,7 @@ export const GET_USER = gql`
           name
         }
         address
-        age
+        age      
       }
     }
   }
@@ -1334,6 +1334,7 @@ export const GET_PROFILE_INFO = gql`
         deleted
         createdAt
         updatedAt
+        zendeskUserId
       }
     }
   }
