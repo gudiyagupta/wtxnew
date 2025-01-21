@@ -112,7 +112,7 @@ const DetailPage = () => {
               creationTime={item?.created_at}
             />
           ))}
-          {/* reply on ticket is not solved yet */}
+          {/* reply on ticket if not solved yet */}
           {ticketDetails?.status !== "solved" && (
             <button
               className="btn btn-dark mt-2"
