@@ -4,7 +4,7 @@ import { useQuery } from '@apollo/client';
 import Loader from '../../components/Loader';
 import { SECONDARY_PRODUCT_LIST } from '../../graphql/queries/index';
 import { SecondaryMarketCard } from '../cards/secondaryMarket-card';
-import { socket} from 'apps/buyer/utils/socket';
+import { socket } from 'apps/buyer/utils/socket';
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
@@ -40,18 +40,18 @@ export default function SecondaryMarket(props: any) {
           <>
             <div className="d-flex mx-3 justify-content-between">
               <h2 className="p-0 mb-5">Secondary Marketplace</h2>
-              <a className="text-primary" href="/secondary-market">
-                <u>View more</u>
-                <img
+              <a className="text-primary mb-4" href="/secondary-market">
+                <u className="btn btn-outline-dark rounded py-3">View more</u>
+                {/* <img
                   src="/data/next.png"
                   alt="Grocery Ecommerce Template"
                   className="arrowRight1"
-                />
+                /> */}
               </a>
             </div>
-            <div className={` ${!props?.limit && 'my-5'}`}>
+            <div className={`container-fluid ${!props?.limit && 'my-5'}`}>
               {!props?.limit && <h3 className="mb-4">Secondary Marketplace</h3>}
-              <div className="d-flex gap-4 flex-wrap justify-content-center mx-10">
+              <div className="d-flex gap-5 flex-wrap">
                 {SecondaryList?.slice(
                   0,
                   !props?.limit ? SecondaryList?.length : props?.limit

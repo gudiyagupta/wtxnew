@@ -18,11 +18,11 @@ import {
 } from 'apps/buyer/graphql/queries/listing';
 // css
 import './styles.css';
-import { da } from 'suneditor/src/lang';
+// validation
+import listOrderValidationSchema from 'apps/buyer/validations/listOrderValidation';
 
 const ListOrder = () => {
   const [showPopup, setShowPopup] = useState(false);
-  const [selectedOrder, setSelectedOrder] = useState('');
   const [UserId, SetUserId] = useState('');
   const [SellerOrderFIlter, SetSellerOrderFilter] = useState<any>({
     asc: false,
@@ -40,13 +40,6 @@ const ListOrder = () => {
   const [Unit, SetUnit] = useState('');
   const [createSecondaryOrder] = useMutation(CREATE_SECONDARY_ORDER);
 
-  const validationSchema = Yup.object({
-    orderId: Yup.string().required('Order is required'),
-    shelfLife: Yup.number()
-      .typeError('Must be a numeric value')
-      .positive('Must be grater than 0'),
-  });
-
   useEffect(() => {
     const userid = window.localStorage.getItem('userId') || '';
     SetSellerOrderFilter({ ...SellerOrderFIlter, buyerId: userid });
@@ -58,15 +51,9 @@ const ListOrder = () => {
     },
     skip: !UserId,
   });
-  console.log('data', OrderList);
 
   const Secondary_Po_List = OrderList?.searchOrders;
 
-  const closeModal = () => setShowModal(false);
-
-  const handleSuccess = () => {
-    setShowPopup(false);
-  };
   const formik = useFormik<any>({
     initialValues: {
       orderId: '',
@@ -90,7 +77,7 @@ const ListOrder = () => {
         price: '',
       },
     },
-    validationSchema: validationSchema,
+    validationSchema: listOrderValidationSchema,
 
     onSubmit: async (values) => {
       const input = {
@@ -142,21 +129,33 @@ const ListOrder = () => {
     },
   });
 
-  const handleAddDetails = () => {
-    if (formik.values.orderType === 'AUCTION') {
-      setShowModal(true);
-    } else if (formik.values.orderType === 'FIXED_PRICE') {
-      setIsModalOpen(true);
+  const handleAddDetails = async () => {
+    const errors = await formik.validateForm();
+
+    if (!errors.orderType) {
+      if (formik.values.orderType === 'AUCTION') {
+        setShowModal(true); // Open auction modal
+      } else if (formik.values.orderType === 'FIXED_PRICE') {
+        setIsModalOpen(true); // Open fixed price modal
+      }
+    } else {
+      // Mark orderType as touched to show validation error
+      formik.setFieldTouched('orderType', true);
     }
-    setShowPopup(false);
   };
+
   const handleContinueClick = () => {
-    setShowPopup(true);
+    if (formik.values.orderId) {
+      setShowPopup(true);
+    } else {
+      formik.setFieldTouched('orderId', true);
+    }
   };
 
   const handleClosePopup = () => {
-    setShowPopup(false);
     formik.setFieldValue('orderType', '');
+    formik.setFieldTouched('orderType', false);
+    setShowPopup(false);
   };
 
   return (
@@ -180,7 +179,10 @@ const ListOrder = () => {
             <div>
               {/* Dropdown Section */}
               <div className="form-group">
-                <label>Select Order</label>
+                <div>
+                  <span className="text-danger">*</span>
+                  <label>Select Order</label>
+                </div>
                 <select
                   value={formik.values.order?.id}
                   onChange={(e) => {
@@ -202,6 +204,7 @@ const ListOrder = () => {
                       SetUnit(selectedOrder?.item?.unit);
                       SetCategory(selectedOrder?.item?.categoryName);
                       SetsubCategory(selectedOrder?.item?.subcategoryName);
+                      formik.setFieldTouched('orderId', false);
                     }
                   }}
                 >
@@ -261,7 +264,13 @@ const ListOrder = () => {
                     name="description"
                     value={formik?.values.description}
                     onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
                   ></textarea>
+                  {formik.errors.description && formik.touched.description && (
+                    <div className="text-danger custom-margin">
+                      {formik.errors.description as string}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -351,7 +360,6 @@ const ListOrder = () => {
                 setShowModal(false);
                 formik.setFieldValue('auctionDetails', null);
               }}
-              // onSubmit={() => formik.handleSubmit()}
             />
           )}
           {isModalOpen && (
@@ -363,7 +371,6 @@ const ListOrder = () => {
                 setIsModalOpen(false);
                 formik.setFieldValue('fixedPriceDetails', null);
               }}
-              // onSubmit={() => formik.handleSubmit()}
             />
           )}
           {open && (
@@ -416,6 +423,11 @@ const ListOrder = () => {
                 />
                 List on Fixed Price
               </label>
+              {formik.touched.orderType && formik.errors.orderType && (
+                <div className="text-danger d-flex justify-content-center">
+                  {formik.errors.orderType as string}
+                </div>
+              )}
               <button onClick={handleAddDetails} className="popup-button">
                 Add Details
               </button>

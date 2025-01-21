@@ -23,7 +23,7 @@ export const NFTCard = (props: any) => {
           <div className="nft-title-2">
             <h2>{name || 'N/A'}</h2>
             <p className="nft-id-2" title={id || 'N/A'}>
-              #{id || 'N/A'}
+              {`#${id || 'N/A'} `}
             </p>{' '}
           </div>
           <div className="d-flex flex-row justify-content-between p-2">

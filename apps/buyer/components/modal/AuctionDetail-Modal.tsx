@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import CloseIcon from '../../assets/Close.png';
 import { NFTCard } from '../nft-card/NftCard';
 
 interface Props {
@@ -70,20 +69,6 @@ const AuctionModal = ({
       >
         <div className="modal-dialog modal-dialog-centered" role="document">
           <div className="modal-content p-4 position-relative">
-            {/* Close Button */}
-            {handleClose && (
-              <div
-                className="position-absolute"
-                style={{ right: '10px', top: '10px' }}
-              >
-                <img
-                  src={CloseIcon.src}
-                  alt="close"
-                  className="cursor-pointer"
-                  onClick={handleClose}
-                />
-              </div>
-            )}
             {/* Header */}
             <h2 className="text-center fw-bold mb-3">Enter Auction Details</h2>
 
