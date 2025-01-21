@@ -82,7 +82,7 @@ const DetailPage = () => {
   return (
     <>
       <Spinner show={getTicketLoading}>
-        <div className="mb-2 d-flex justify-content-end">
+        <div className="mb-2 d-flex justify-content-end mt-8">
           <button className="btn btn-dark"
             onClick={() => {
               window.location.href = '/app/disputes';

@@ -1,6 +1,5 @@
 'use client';
 // third-party
-import { useState } from 'react';
 import { Formik, Form, Field } from 'formik';
 // custom
 import CloseIcon from '../../assets/Close.png';

@@ -52,8 +52,15 @@ const DisputeList = () => {
   })
 
   // get details from local storage
-  const userEmail = typeof window !== 'undefined' ? window?.localStorage?.getItem('email') : null
-  const userName = typeof window !== 'undefined' ? window?.localStorage?.getItem('userName') : null;
+  const userEmail =
+    typeof window !== "undefined" && localStorage.getItem("email") !== "null"
+      ? localStorage.getItem("email")
+      : null;
+
+  const userName =
+    typeof window !== "undefined" && localStorage.getItem("userName") !== "null"
+      ? localStorage.getItem("userName")
+      : null;
 
   // function to handle sorting in list
   const sortTable = () => {
