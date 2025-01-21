@@ -17,7 +17,7 @@ import manufacture from '../../assets/manufacturerImg.png';
 import getSamples from '../../assets/getSamples.png';
 import image4 from '../../assets/image 4.png';
 import homePageFrame from '../../assets/homePageFrame.png';
-import './homePage.css';
+import { PPD_URL, SELLER_URL, TRANSX_URL } from 'apps/buyer/constants/env';
 
 export default function Home() {
   const [name, setName] = useState<any>('');
@@ -47,7 +47,7 @@ export default function Home() {
       {/* CARDS  */}
       <div className="container-fluid bg-light py-12">
         <div className="container d-flex flex-wrap justify-content-center gap-8">
-          <div className="col-lg-6">
+          <div className="col-lg-5">
             <HomePageCard
               image={cardImage1}
               title="Buyer"
@@ -56,31 +56,31 @@ export default function Home() {
               buttonLink="/register"
             />
           </div>
-          <div className="col-lg-6">
+          <div className="col-lg-5">
             <HomePageCard
               image={cardImage2}
               title="Seller"
               description="Lorem ipsum dolor sit amet consectetur. Nec at suspendisse et eget suscipit velit vivamus."
               buttonText="Become a Seller"
-              buttonLink="/register"
+              buttonLink={`${SELLER_URL}/register`}
             />
           </div>
-          <div className="col-lg-6">
+          <div className="col-lg-5">
             <HomePageCard
               image={cardImage3}
               title="Packers, Processors & Distributors"
               description="Lorem ipsum dolor sit amet consectetur. Nec at suspendisse et eget suscipit velit vivamus."
               buttonText="Become a PPD"
-              buttonLink="/register"
+              buttonLink={`${PPD_URL}/register`}
             />
           </div>
-          <div className="col-lg-6">
+          <div className="col-lg-5">
             <HomePageCard
               image={cardImage4}
               title="Logistics"
               description="Lorem ipsum dolor sit amet consectetur. Nec at suspendisse et eget suscipit velit vivamus."
               buttonText="Become a Logistics"
-              buttonLink="/register"
+              buttonLink={`${TRANSX_URL}/register`}
             />
           </div>
           {/* </div> */}
