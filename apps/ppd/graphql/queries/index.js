@@ -909,9 +909,18 @@ query GetUser($getUserId: String!) {
         identityDocumentNo
       }
       zendeskUserId
+      kyc {
+        verification_url
+        reference
+        status
+        retries
+        event
+        timestamp
+      }
     }
   }
-}`;
+}
+`;
 
 export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
   query GetPoById($poId: String!) {

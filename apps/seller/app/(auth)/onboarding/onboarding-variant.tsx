@@ -18,6 +18,8 @@ import AdditionalBusinessInfo from '../../app/onboarding/additional_business_inf
 import PersonalInfo from '../../app/onboarding/personal_info';
 import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
+import { handleRequestKyc } from 'apps/seller/utils/functions';
+import { REQUEST_KYC } from 'apps/seller/graphql/mutation/shufti-pro';
 
 export default function RegisterControl() {
   const [onBoardUser] = useMutation(ONBOARDING_USER);
@@ -47,7 +49,7 @@ export default function RegisterControl() {
   const [step, setStep] = useState(1);
 
   const [currentSeller, setcurrentSeller] = useState<any>(null);
-
+  const [RequestKYC]=useMutation(REQUEST_KYC)
   // api call - to get business name pre entered
   const { data:SellerDetail, refetch: refetchSellerDetails } = useQuery(GET_USER_DETAILS, {
     variables: {
@@ -322,6 +324,7 @@ export default function RegisterControl() {
         refetchSellerDetails();
         window.localStorage.setItem('onboardedStatus', 'true');
         toast.success(data?.sellerOnboarding?.message);
+        handleRequestKyc(RequestKYC);
         router.push('/app/dashboard');
       }
       setLoading(false);

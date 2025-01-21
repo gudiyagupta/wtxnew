@@ -21,6 +21,14 @@ query GetSellerDetailsById($sellerId: ID!) {
         typeOfBusiness
         typeOfIndustry
       }
+         kyc {
+        verification_url
+        reference
+        status
+        retries
+        event
+        timestamp
+      }
       address {
         addressLine1
         addressLine2
