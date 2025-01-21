@@ -3480,3 +3480,7 @@ body {
   width:120px!important;
   height:120px!important;
 }
+#exampleModalCenter {
+  background: #00000080;
+  z-index: 1201;
+}

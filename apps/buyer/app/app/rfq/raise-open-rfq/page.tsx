@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import { Formik } from 'formik';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
@@ -10,7 +10,7 @@ import ReactDatePicker from 'react-datepicker';
 
 // Static imports
 import ToolTip from '../../../../components/tooltip/variant';
-import { RAISE_OPEN_RFQ } from '../../../../graphql/queries';
+import { GET_PROFILE_INFO, RAISE_OPEN_RFQ } from '../../../../graphql/queries';
 import SucessModal from '../../../../components/modal/success-modal';
 import datepickerImage from '../../../../assets/datepicker.png';
 
@@ -18,9 +18,11 @@ import datepickerImage from '../../../../assets/datepicker.png';
 import 'react-datepicker/dist/react-datepicker.css';
 import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
 import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
+import { getKycStatus } from 'apps/buyer/utils/functions';
 
 const ViewRaisedDetails = () => {
   const router = useRouter();
+  const [buyerId, setBuyerId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [files, setFiles] = useState<any>([]);
   const [open, setOpen] = useState(false);
@@ -28,20 +30,21 @@ const ViewRaisedDetails = () => {
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
   const [createOpenRFQ] = useMutation(RAISE_OPEN_RFQ);
   const [loading, setLoading] = useState(false);
-  const [profileAddress,setrofileAddress]=useState<any>()
-  
-  const getProfile = () => {
-    const profile = window.localStorage.getItem('profile');
-    if (profile) {
-      const parsedData = JSON.parse(profile);
-      setrofileAddress(parsedData?.address);
-    }
+  const [profileAddress, setrofileAddress] = useState<any>();
+
+  const getBuyerID = () => {
+    const userID = window.localStorage.getItem('userId') || '';
+    setBuyerId(userID);
   };
+  const { data: profileData } = useQuery(GET_PROFILE_INFO, {
+    variables: {
+      getBuyerId: buyerId,
+    },
+  });
+  const buyerData = profileData?.getBuyer?.data;
   useEffect(() => {
-    getProfile();
-    // requestPermission()
+    getBuyerID();
   }, []);
-  console.log("profileAddress",profileAddress)
   const handleUploadDocx = async (
     e: React.ChangeEvent<HTMLInputElement>,
     values: any,
@@ -92,9 +95,8 @@ const ViewRaisedDetails = () => {
   };
   const handleRaiseRequest = async (values: any) => {
     try {
-      if(profileAddress===undefined|| profileAddress===null){
+    if (getKycStatus(buyerData?.kyc)) {
         setShowAddressPopup(true);
-        // toast.error('Please add business address in your profile to proceed!');
         return;
       }
       setLoading(true);
@@ -180,6 +182,7 @@ const ViewRaisedDetails = () => {
                         <input
                           type="text"
                           id="productName"
+                          placeholder="Enter Product Name"
                           className="form-control custom-input"
                           name="productName"
                           onChange={handleChange}
@@ -199,7 +202,7 @@ const ViewRaisedDetails = () => {
                             id="quantity"
                             className="form-control custom-input w-50 me-2"
                             name="quantity"
-                            placeholder="Please Enter"
+                            placeholder="Enter Source Quantity"
                             type="number"
                             value={values.quantity}
                             min="1"
@@ -367,8 +370,9 @@ const ViewRaisedDetails = () => {
                       className="bg-white d-block w-100"
                     ></label>
                     <div>
-                      <div className="d-flex flex-column gap-2 cursor-pointer flex-wrap">
+                      <div className="d-flex flex-column gap-2 flex-wrap">
                         <input
+                          className="cursor-pointer"
                           id={'idx_reg'}
                           type="file"
                           disabled={isLoading}
@@ -420,8 +424,11 @@ const ViewRaisedDetails = () => {
                                     }}
                                   />
                                 </a>
+                                <p className="mt-2">
+                                  {media?.name || 'Uploaded File'}
+                                </p>
                                 <i
-                                  className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"
+                                  className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 cursor-pointer"
                                   onClick={() => {
                                     const updatedMedias =
                                       values?.attachments?.filter(
@@ -477,6 +484,7 @@ const ViewRaisedDetails = () => {
                   <div className="mb-3 add-vehicle">
                     <label className="form-label" htmlFor="email">
                       <span className="form-small-label">RFQ Expiry Date</span>
+                      <span className="form-label-required">*</span>
                     </label>
                     <div className="w-50">
                       <label className="w-100">
@@ -534,10 +542,13 @@ const ViewRaisedDetails = () => {
                 </div>
               </form>
               {openTracker && (
-                <IntegrityTracker onClose={() => setOpenTracker(false)} 
-                setFieldValue={setFieldValue} setOpenTracker={setOpenTracker} />
+                <IntegrityTracker
+                  onClose={() => setOpenTracker(false)}
+                  setFieldValue={setFieldValue}
+                  setOpenTracker={setOpenTracker}
+                />
               )}
-               {showAddressPopUp && (
+              {showAddressPopUp && (
                 <AddressModal onClose={() => setShowAddressPopup(false)} />
               )}
             </>

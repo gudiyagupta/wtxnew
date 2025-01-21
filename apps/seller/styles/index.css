@@ -30,6 +30,9 @@
 #profile_btn:disabled{
   opacity: 50%;
 }
+.h130px {
+  height: 130px;
+}
 
 .btn:focus {
   box-shadow: none;
@@ -653,7 +656,7 @@
   font-weight: 400;
   line-height: 20px;
   letter-spacing: 0em;
-  color: #1a96f0;
+  color: #1a96f0 !important;
 }
 .link_button:hover{
   color: #1a96f0;

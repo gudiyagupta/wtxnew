@@ -59,7 +59,8 @@ const SwitchToSeller = () => {
               response?.generateAuthToken?.refreshToken
             );
             localStorage.setItem('userId', response?.generateAuthToken?.userId);
-
+            localStorage.setItem('userName', response?.generateAuthToken?.userName);
+            localStorage.setItem('email', response?.generateAuthToken?.email); 
             // redirect to dashboard
             window.location.href = '/app/dashboard';
           } else {

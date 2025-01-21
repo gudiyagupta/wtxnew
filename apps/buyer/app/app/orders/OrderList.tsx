@@ -111,6 +111,8 @@ const OrderList = () => {
         return { name: 'In transit', class: 'status_transnit' };
       case 'PROCESSING':
         return { name: 'Processing', class: 'status_open' };
+        case 'PROCESS':
+          return { name: 'Process', class: 'status_open' };
       case 'READY_FOR_PICKUP_PPD':
         return { name: 'Ready for pickup', class: 'status_pickup' };
       case 'DELIVERED':

@@ -21,6 +21,14 @@ query GetSellerDetailsById($sellerId: ID!) {
         typeOfBusiness
         typeOfIndustry
       }
+         kyc {
+        verification_url
+        reference
+        status
+        retries
+        event
+        timestamp
+      }
       address {
         addressLine1
         addressLine2
@@ -86,12 +94,14 @@ query GetSellerDetailsById($sellerId: ID!) {
       accountNumber
       routingNumber
       generatedFromPPD
+      zendeskUserId
     }
-    message
     success
+    message
   }
 }
 `
+
 export const GET_SELLER_FARM_DETAIL= gql`
 query GetFarmDetails($sellerId: ID) {
   getFarmDetails(sellerId: $sellerId) {

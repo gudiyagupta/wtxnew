@@ -5,7 +5,7 @@ export const ProductCard1 = (props: any) => {
   return (
     <div
       className={`${
-        limit === 5 ? 'col-xl-2-3' : 'col-xl-2'
+        limit === 5 ? 'col-xl-2-3' : 'col-xl-3'
       } col-lg-4 col-md-6 col-12 mb-4 m-0 p-1`}
     >
       <a

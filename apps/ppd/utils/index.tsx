@@ -1,6 +1,7 @@
 import { signOut } from "firebase/auth";
 import moment from "moment";
 import { auth } from "../firebase";
+import toast from "react-hot-toast";
 
 export const isValidImageFileUploaded = (file: any, type: string) => {
   let validExtensions;
@@ -104,4 +105,36 @@ export const clearUserData = async () =>{
   } catch (error) {
     console.error("Error clearing user data or storage:", error);
   }
+}
+export const handleRequestKyc = async (kycHandler:any) => {
+  try {
+    const { data } = await kycHandler();
+    if (data?.requestKYC?.success) {
+      window.open(data?.requestKYC?.data?.kyc?.verification_url, "_blank");
+    } else {
+      toast.error(data?.requestKYC?.message);
+    }
+  } catch (err: any) {
+    console.error(err);
+    toast.error(err.message || 'An error occurred.');
+  }
+};
+// Handle KYC Status
+export const getKycStatus = (kyc: { status?: string } | null): boolean => {
+  if (!kyc || !kyc.status) return true; // Handle null kyc or null status.
+  const invalidStatuses = [
+    "request.pending",
+    "request.timeout",
+    "verification.expired",
+    "verification.declined",
+    "verification.canceled",
+  ];
+  
+  return invalidStatuses.includes(kyc.status);
+};
+
+// capitalize string
+export const capitalizeString = (str: string) => {
+  if (!str) return '';
+  return str.charAt(0).toUpperCase() + str.slice(1); 
 }

@@ -6,8 +6,10 @@ interface DeliveryDataProps {
   index: number;
   data: any;
   countries: { name: string }[];
-  selectedStates: { name: string }[];
-  selectedCities: string[];
+  states: string[];
+  // selectedStates: { name: string }[];
+  // selectedCities: string[];
+  cities: string[];
   poSelectionType: string;
   handleAddressChange: (index: number, field: any, value: string) => void;
   handleCountryChange: (index: number, value: string) => void;
@@ -25,8 +27,10 @@ const DeliveryDataComponent: React.FC<DeliveryDataProps> = ({
   index,
   data,
   countries,
-  selectedStates,
-  selectedCities,
+  // selectedStates,
+  states,
+  cities,
+  // selectedCities,
   poSelectionType,
   handleAddressChange,
   handleCountryChange,
@@ -83,15 +87,16 @@ const DeliveryDataComponent: React.FC<DeliveryDataProps> = ({
       <div className="mb-3 custom-select-dropdown">
         <select
           className="form-control custom-input-1"
-          value={data.deliveryAddress.state || ''}
+          value={data?.deliveryAddress?.state || ''}
           onChange={(e) => handleStateChange(index, e.target.value)}
         >
           <option value="">Select State</option>
-          {selectedStates && selectedStates?.map((state: any, idx) => (
-            <option key={idx} value={state?.name}>
-              {state?.name}
-            </option>
-          ))}
+          {states &&
+            states?.map((state: any, idx) => (
+              <option key={idx} value={state?.name}>
+                {state?.name}
+              </option>
+            ))}
         </select>
       </div>
 
@@ -103,11 +108,12 @@ const DeliveryDataComponent: React.FC<DeliveryDataProps> = ({
           onChange={(e) => handleAddressChange(index, 'city', e.target.value)}
         >
           <option value="">Select City</option>
-          {selectedCities && selectedCities?.map((city: any, idx) => (
-            <option key={idx} value={city}>
-              {city}
-            </option>
-          ))}
+          {cities &&
+            cities?.map((city: any, idx) => (
+              <option key={idx} value={city}>
+                {city}
+              </option>
+            ))}
         </select>
       </div>
 
@@ -131,7 +137,7 @@ const DeliveryDataComponent: React.FC<DeliveryDataProps> = ({
             Dimension (L x W x H Per Box)
           </label>
           <div className="d-flex ">
-          {/* Length */}
+            {/* Length */}
             <div className="d-flex align-items-center input-group me-1">
               <label htmlFor="length" className="me-2">
                 Length
@@ -213,7 +219,7 @@ const DeliveryDataComponent: React.FC<DeliveryDataProps> = ({
           </div>
         </div>
         <div className="col-md-5 d-flex justify-items-evenly">
-        {/* Weight (Per Box) */}
+          {/* Weight (Per Box) */}
           <div className="col-lg-6 mb-md-0 mb-2 d-flex flex-column justify-content-between  text-start me-2">
             <label htmlFor="weight-div" className="py-2">
               Weight (Per Box)
