@@ -44,7 +44,6 @@ const DetailPage = () => {
     })
     // handle response 
     if (data?.getTicket?.success) {
-      toast.success(data?.getTicket?.message);
       setTicketDetails(data?.getTicket?.data)
     } else {
       toast.error(data?.getTicket?.message);
