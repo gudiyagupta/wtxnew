@@ -19,10 +19,15 @@ const AuctionModal = ({
   quantity,
   id,
 }: Props) => {
-  const [startTime, setStartTime] = useState<string>('');
   const [endTime, setEndTime] = useState<string>('');
   const [startingBid, setStartingBidPrice] = useState<number | ''>('');
   const [error, setError] = useState('');
+
+  const startTime = new Date(
+    new Date().getTime() - new Date().getTimezoneOffset() * 60000
+  )
+    .toISOString()
+    .slice(0, 16);
 
   const handleEndTimeChange = (value: string) => {
     setEndTime(value);
@@ -117,13 +122,8 @@ const AuctionModal = ({
                   <input
                     type="datetime-local"
                     className="form-control w-25"
-                    placeholder="MM/DD/YYYY hh:mm:ss"
                     value={startTime}
-                    min={new Date().toISOString().slice(0, 16)}
-                    onChange={(e) => {
-                      const localTime = e.target.value;
-                      setStartTime(localTime);
-                    }}
+                    disabled
                   />
                 </div>
               </div>
