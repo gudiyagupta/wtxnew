@@ -4,8 +4,7 @@ import { useMutation } from '@apollo/client';
 import { Field, Formik } from 'formik';
 import toast from 'react-hot-toast';
 // custom
-import { PrimaryButton } from 'apps/seller/components';
-import { CustomInput, CustomTextArea } from 'apps/seller/components/customFields/customComponents';
+import { CustomInput, CustomTextArea, PrimaryButton } from 'apps/seller/components';
 import CloseIcon from '../../../assets/Close.png';
 import createRequestValidationSchema from 'apps/seller/validations/createRequestValidation';
 // api
