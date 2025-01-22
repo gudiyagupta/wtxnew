@@ -1,10 +1,11 @@
 'use client';
 // third party
 import { useMutation } from '@apollo/client';
-import { Formik } from 'formik';
+import { Field, Formik } from 'formik';
 import toast from 'react-hot-toast';
 // custom
-import { ButtonSpinner } from 'apps/seller/components';
+import { PrimaryButton } from 'apps/seller/components';
+import { CustomInput, CustomTextArea } from 'apps/seller/components/customFields/customComponents';
 import CloseIcon from '../../../assets/Close.png';
 import createRequestValidationSchema from 'apps/seller/validations/createRequestValidation';
 // api
@@ -105,88 +106,39 @@ const CreateRequestModal: React.FC<requestProps> = ({ userEmail, handleSuccess, 
 
                   <div className="modal-body">
                     {/* Email */}
-                    <div className="row mt-3 ">
-                      <div className="col-4">
-                        <label className="form-label-custom" htmlFor="name">
-                          <span className="form-label-custom">
-                            Email <span className="text-danger">*</span>
-                          </span>
-                        </label>
-                      </div>
-                      <div className="col-8">
-                        <input
-                          type="text"
-                          className="form-control"
-                          onChange={handleChange}
-                          name="email"
-                          id="email"
-                          value={values.email as string}
-                          disabled
-                        />
-                        {errors.email && touched.email && (
-                          <p className="text-danger">{errors?.email}</p>
-                        )}
-                      </div>
-                    </div>
+                    <Field
+                      component={CustomInput}
+                      label='Email'
+                      name='email'
+                      className='form-control'
+                      type='text'
+                      showLabel
+                      disabled
+                    />
 
                     {/* subject */}
-                    <div className="row mt-3 ">
-                      <div className="col-4">
-                        <label className="form-label-custom" htmlFor="name">
-                          <span className="form-label-custom">
-                            Subject <span className="text-danger">*</span>
-                          </span>
-                        </label>
-                      </div>
-                      <div className="col-8">
-                        <input
-                          type="text"
-                          className="form-control"
-                          onChange={handleChange}
-                          name="subject"
-                          id="subject"
-                          value={values.subject}
-                        />
-                        {errors.subject && touched.subject && (
-                          <p className="text-danger">{errors?.subject}</p>
-                        )}
-                      </div>
-                    </div>
+                    <Field
+                      component={CustomInput}
+                      label='Subject'
+                      name='subject'
+                      className='form-control'
+                      type='text'
+                      showLabel
+                    />
 
                     {/* description */}
-                    <div className="row mt-3 ">
-                      <div className="col-4">
-                        <label className="form-label-custom" htmlFor="name">
-                          <span className="form-label-custom">
-                            Description <span className="text-danger">*</span>
-                          </span>
-                        </label>
-                      </div>
-                      <div className="col-8">
-                        <textarea
-                          className="form-control h130px"
-                          onChange={handleChange}
-                          name="description"
-                          id="description"
-                          value={values.description}
-                        />
-                        {errors.description && touched.description && (
-                          <p className="text-danger">{errors?.description}</p>
-                        )}
-                      </div>
-                    </div>
+                    <Field
+                      component={CustomTextArea}
+                      label='Description'
+                      name='description'
+                      className='form-control h130px'
+                      showLabel
+                    />
 
                     {/* submit request button */}
-                    <div className="d-flex justify-content-center align-items-center">
-                      <button
-                        type="submit"
-                        className="btn-custom mt-6 w-30 "
-                        data-dismiss="modal"
-                        disabled={createTicketLoading}
-                      >
-                        {!createTicketLoading ? 'Submit' : <ButtonSpinner />}
-                      </button>
-                    </div>
+                    <PrimaryButton
+                      btnText='Submit'
+                      isLoading={createTicketLoading} />
                   </div>
                 </form>
               )}
