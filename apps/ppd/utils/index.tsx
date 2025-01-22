@@ -132,7 +132,24 @@ export const getKycStatus = (kyc: { status?: string } | null): boolean => {
   
   return invalidStatuses.includes(kyc.status);
 };
-
+export const KycStatus = (status: string): string => {
+  if (status === "request.pending") {
+    return "Not Verified";
+  } else if (status === "verification.canceled") {
+    return "Verification Cancelled";
+  } else if (status === "verification.expired") {
+    return "Verification Expired"; // Handle other cases if needed
+  }
+  else if (status === "verification.accepted") {
+    return "Verified"; // Handle other cases if needed
+  }
+  else if (status === "verification.pending") {
+    return "Verification Pending"; 
+  }
+  else {
+    return "Not Verified"
+  }
+};
 // capitalize string
 export const capitalizeString = (str: string) => {
   if (!str) return '';
