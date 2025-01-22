@@ -17,7 +17,7 @@ import {
   DELETE_SELLER_FARM,
   UPDATE_BANK_DETAILS,
 } from '../../../graphql/queries/profile';
-import { formatDate } from 'apps/seller/utils/functions';
+import { formatDate, getKycStatus, handleRequestKyc, KycStatus } from 'apps/seller/utils/functions';
 import BankListModal from 'apps/seller/components/modal/BankListModal';
 import { STORE_PLAID_CREDS } from 'apps/seller/graphql/mutation/plaid';
 import {
@@ -27,6 +27,7 @@ import {
 import { SWITCH_TO_PPD_ACTION } from 'apps/seller/graphql/mutation';
 import { LOGOUTFCMTOEKN } from 'apps/seller/graphql/queries';
 import { PPD_URL } from 'apps/seller/constants/env';
+import { REQUEST_KYC } from 'apps/seller/graphql/mutation/shufti-pro';
 
 const UserProfile = () => {
   const router = useRouter();
@@ -47,6 +48,7 @@ const UserProfile = () => {
   const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
   const [switchToPPDAction, { loading: switchToPpdLoading }] =
     useMutation(SWITCH_TO_PPD_ACTION);
+    const [RequestKYC] = useMutation(REQUEST_KYC);
 
   // store plaid creds
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDS, {
@@ -348,6 +350,17 @@ const UserProfile = () => {
                         </div>
                         <div className="mb-2">
                           <div className="d-flex align-items-center gap-3">
+                          {
+                          getKycStatus( SellerDetail?.kyc) &&
+                          <button
+                            className="btn-internal-1"
+                            onClick={() => {
+                            handleRequestKyc(RequestKYC);
+                            }}
+                          >
+                            Verify Profile
+                          </button>
+                          }
                             {SellerDetail?.generatedFromPPD === true && (
                               <button
                                 id="profile_btn"
@@ -527,6 +540,20 @@ const UserProfile = () => {
                             </div>
                           </>
                         )}
+                      </div>
+                      <div className="row mt-3">
+                        <div className="col-md-6 col-6 col-lg-4">
+                          <p className="tit-8">KYB Status</p>
+                        </div>
+                        <div className="col-md-6 col-6 col-lg-6">
+                       
+
+                          <p className="tit-2-a mt-1">
+                           {KycStatus(SellerDetail?.kyc?.status)}
+                          </p>
+                      
+                    
+                        </div>
                       </div>
                     </div>
                     <div className="col-12 col-md-6 col-lg-5 ps-2">

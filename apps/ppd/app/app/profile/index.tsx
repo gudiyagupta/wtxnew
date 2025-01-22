@@ -17,6 +17,8 @@ import {
   SWITCH_TO_SELLER_ACTION,
 } from '../../../graphql/queries/index';
 import { LOGOUTFCMTOEKN } from 'apps/ppd/graphql/mutation/auth';
+import { getKycStatus, handleRequestKyc, KycStatus } from 'apps/ppd/utils';
+import { REQUEST_KYC } from 'apps/ppd/graphql/mutation/shufti-pro';
 
 const ProfileControl = () => {
   const router = useRouter();
@@ -24,7 +26,7 @@ const ProfileControl = () => {
   const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
   const [switchToSellerAction, { loading: switchToSellerLoading }] =
     useMutation(SWITCH_TO_SELLER_ACTION);
-
+    const [RequestKYC] = useMutation(REQUEST_KYC);
   const [userId, setUserId] = useState<string | null>(null);
   const [options, setOptions] = useState([
     {
@@ -280,6 +282,45 @@ const ProfileControl = () => {
                   </div>
                 </div>
               </div>
+              <h2 className='table-title1 mt-7'>
+              KYB Status
+            </h2>
+            <div className='container mb-10'>
+              <div className='row'>
+                <div className='col-lg-6'>
+                  <div className='w-100'>
+                    <div className='d-flex align-items-center info-item1 '>
+                      <div className='row w-100 mt-3'>
+                        <div className='col-4'>
+                          <p className='tit-8'>KYB Status</p>
+                        </div>
+                        <div className='col-4'>
+                        <p className="tit-7 mt-2">
+                                {KycStatus( data?.getUser?.data?.kyc?.status)}
+                               
+                             </p>
+                        </div>
+                        {
+                              getKycStatus( data?.getUser?.data?.kyc) &&
+                            <div className="col-4">
+                          <button
+                            className="btn-filled width-100px"
+                            onClick={() => {
+                            handleRequestKyc(RequestKYC);
+                            }}
+                          >
+                            Verify Profile
+                          </button>
+                            </div>
+                            }
+                      </div>
+                    </div>
+                  
+                 
+                  </div>
+                </div>
+              </div>
+            </div>
               {data?.getUser?.data?.aboutYouInformation?.email && (
                 <>
                   <h2 className="table-title1 mt-7">Your Information</h2>
