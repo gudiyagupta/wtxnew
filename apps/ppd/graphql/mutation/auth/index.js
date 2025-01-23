@@ -111,6 +111,7 @@ export const VERIFY_OTP = gql`
     userId
     isEmailVerified
     email
+    userName
     }
   }
 `;
