@@ -5,30 +5,24 @@ import { toast } from 'react-hot-toast';
 import { Formik } from 'formik';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useMutation, useQuery } from '@apollo/client';
+import { useMutation } from '@apollo/client';
 import { signInWithPopup } from 'firebase/auth';
 import Cookies from 'js-cookie';
 
 // Static imports
 import { auth, provider, appleProvider } from '../../../firebase';
-import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
-import { LOGIN_USER, SEND_OTP, SOCIAL_SIGNIN_USER } from '../../../graphql/mutation/auth';
 import OtpPage from '../../../components/modal/otp';
 import validationSchema from '../../../validations/loginValidation';
 import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 import { clearUserData } from 'apps/buyer/utils/functions';
+// api
+import { LOGIN_USER, SEND_OTP, SOCIAL_SIGNIN_USER } from '../../../graphql/mutation/auth';
 
 export default function RegisterControl() {
   const router = useRouter();
   const [loginUser] = useMutation(LOGIN_USER);
   const [fcmCalled, setFCMCalled] = useState(false);
-  const [accessToken, setAccessToken] = useState('');
-  const { data } = useQuery(VERIFY_SOCIAL_LOGIN, {
-    variables: {
-      token: accessToken,
-    },
-  });
-
+  
   // api - social signin
   const [socialLogin] = useMutation(SOCIAL_SIGNIN_USER, {
     errorPolicy: 'all',
@@ -84,17 +78,11 @@ export default function RegisterControl() {
           router.push('/app/dashboard');
         }
       }
-      setAccessToken('');
     } catch (err) {
       console.log('err', err);
     }
   };
 
-  // useEffect(() => {
-  //   if (data?.verifySocialLogin?.success && accessToken.accessToken.length) {
-  //     verifySignInWithSocials();
-  //   }
-  // }, [data]);
 
   useEffect(() => {
     if (validateAuth()) {
@@ -121,7 +109,7 @@ export default function RegisterControl() {
     });
     if (!data?.resendOtp?.success) toast.error(data?.resendOtp?.message);
     else {
-      toast.success('Otp sent succesfully!');
+      toast.success('Otp sent successfully!');
       setShowVerification(true);
       setInitialValues(values);
     }
@@ -296,8 +284,6 @@ export default function RegisterControl() {
                           e.preventDefault();
                           signInWithPopup(auth, provider)
                             .then((data: any) => {
-                              console.log("data from firebase", data);
-                              setAccessToken(data.user.accessToken);
                               verifySignInWithSocials(data.user.accessToken);
                             })
                             .catch((err) => console.log('err', err));
@@ -321,8 +307,6 @@ export default function RegisterControl() {
                           e.preventDefault();
                           signInWithPopup(auth, appleProvider)
                             .then((data: any) => {
-                              console.log("data from firebase", data);
-                              setAccessToken(data.user.accessToken);
                               verifySignInWithSocials(data.user.accessToken);
                             })
                             .catch((error) => {

@@ -95,7 +95,7 @@ const OtpPage = ({
           ? setError(data?.signupOtpVerify?.message)
           : toast.error(data?.signupOtpVerify?.message);
       } else {
-        toast.success('Otp Verified Succesfully!');
+        toast.success('Otp Verified Successfully!');
         localStorage.setItem('accessToken', data?.signupOtpVerify?.accessToken);
         localStorage.setItem('idToken', data?.signupOtpVerify?.idToken);
         localStorage.setItem('refreshToken', data?.signupOtpVerify?.refreshToken);

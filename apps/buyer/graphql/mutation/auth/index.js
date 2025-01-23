@@ -50,6 +50,7 @@ mutation SignupOtpVerify($input: OtpVerifyInputs!) {
     userId
     isEmailVerified
     email
+    userName
   }
 }
 `
