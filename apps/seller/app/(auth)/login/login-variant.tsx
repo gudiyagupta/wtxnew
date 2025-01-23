@@ -1,11 +1,10 @@
-/* eslint-disable react/no-unescaped-entities */
 'use client';
 
 import { toast } from 'react-hot-toast';
 import { Formik } from 'formik';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useMutation, useQuery } from '@apollo/client';
+import { useMutation } from '@apollo/client';
 import Cookies from 'js-cookie';
 // Static imports
 import { auth, provider, appleProvider } from '../../../firebase';
@@ -16,7 +15,6 @@ import {
   SEND_OTP,
   SOCIAL_SIGNIN_USER,
 } from '../../../graphql/mutation/auth';
-import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import validationSchema from '../../../validations/loginValidation';
 import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
 import { clearUserData } from 'apps/seller/utils/functions';
@@ -35,14 +33,7 @@ export default function RegisterControl() {
     email: '',
     password: '',
   });
-  const [accessToken, setAccessToken] = useState('');
   const [fcmCalled, setFCMCalled] = useState(false);
-
-  const { data } = useQuery(VERIFY_SOCIAL_LOGIN, {
-    variables: {
-      token: accessToken,
-    },
-  });
 
   // api - social signin
   const [socialLogin] = useMutation(SOCIAL_SIGNIN_USER, {
@@ -82,17 +73,10 @@ export default function RegisterControl() {
           window.location.href = '/onboarding';
         }
       }
-      setAccessToken('');
     } catch (err) {
       console.log('err', err);
     }
   };
-
-  // useEffect(() => {
-  //   if (data?.verifySocialLogin?.success && accessToken.length) {
-  //     verifySignInWithSocials();
-  //   }
-  // }, [data]);
 
   const validateAuth = () => {
     const loggedIn = window.localStorage.getItem('accessToken');
@@ -300,8 +284,6 @@ export default function RegisterControl() {
                           e.preventDefault();
                           signInWithPopup(auth, provider)
                             .then((data: any) => {
-                              setAccessToken(data.user.accessToken);
-                              // verifySignInWithSocials(data);
                               verifySignInWithSocials(data.user.accessToken);
                             })
                             .catch((err) => console.log('err', err));
@@ -325,7 +307,6 @@ export default function RegisterControl() {
                           e.preventDefault();
                           signInWithPopup(auth, appleProvider)
                             .then((data: any) => {
-                              setAccessToken(data.user.accessToken);
                               verifySignInWithSocials(data.user.accessToken);
                             })
                             .catch((error) => {

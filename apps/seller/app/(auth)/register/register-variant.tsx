@@ -1,9 +1,8 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Formik } from 'formik';
 import { useMutation, useQuery } from '@apollo/client';
-import { useRouter } from 'next/navigation';
 import PhoneInput from 'react-phone-number-input';
 import Cookies from 'js-cookie';
 import { auth, provider, appleProvider} from '../../../firebase';
@@ -17,6 +16,7 @@ import countriesList from '../../../data/countries.json';
 import { clearUserData, handleNameBlur } from 'apps/seller/utils/functions';
 import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
 import useSocialAuth from 'apps/seller/hooks/useSocialAuth';
+// api
 import { SIGNUP_USER, SEND_OTP, SOCIAL_SIGNUP_USER } from '../../../graphql/mutation/auth';
 import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 // css
@@ -24,7 +24,6 @@ import 'react-slider-verify/dist/index.css';
 
 export default function RegisterControl() {
   // const ref = useRef({} as any);
-  const router = useRouter();
   const socialData: any = useSocialAuth();
 
   const [accessToken, setAccessToken] = useState("")
@@ -52,56 +51,11 @@ export default function RegisterControl() {
 
   const [signupUser] = useMutation(SIGNUP_USER); /* api - signup */ 
   const [sendOtp] = useMutation(SEND_OTP); /* api - send otp */
-  const {data} = useQuery(VERIFY_SOCIAL_LOGIN, {
-    variables: {
-      token: accessToken
-    },
-  });
-
+  
   // api - social signup 
   const [socialSignupUser] = useMutation(SOCIAL_SIGNUP_USER, {
     errorPolicy: 'all',
   });
-
-  
-const verifySignInWithSocials = async() => {
-  try{
-    if (!data?.verifySocialLogin?.success){
-        toast.error(data?.verifySocialLogin?.message);
-    }
-      else {
-        toast.success("Logged in Successfully");
-        localStorage.setItem("accessToken", accessToken )
-        localStorage.setItem("idToken", accessToken)
-        localStorage.setItem("refreshToken", accessToken)
-        if(data?.verifySocialLogin?.onboardedStatus === "false")
-          window.location.href = '/onboarding';
-        else
-          window.location.href = '/app/dashboard';
-      }
-    setAccessToken("")
-  }catch(err){
-    console.log("err", err);
-
-  }
-}
-
-// useEffect(() => {
-//   if(data?.verifySocialLogin?.success && accessToken.length){
-//     verifySignInWithSocials()
-//   }
-// }, [data])
-
-  // const validateAuth = () => {
-  //   const loggedIn = localStorage.getItem("accessToken")
-  //   return loggedIn;
-  // }
-
-  // useEffect(() => {
-  //   if(validateAuth()){
-  //     router.push("/app/dashboard")
-  //   }
-  // }, [])
 
   const backToSignup = () => {
     setShowVerification(false);
@@ -128,7 +82,6 @@ const verifySignInWithSocials = async() => {
     const body = {
       fullName: values?.name,
       email: values?.email,
-      // password: values?.password,
       businessName: values?.business_name,
       phone: values?.mobileNumber,
       country: values?.country,
@@ -146,6 +99,8 @@ const verifySignInWithSocials = async() => {
       return;
     } else if (data?.socialSignUp?.isEmailVerified === true) {
       localStorage.setItem('userId', data?.socialSignUp?.userId);
+      localStorage.setItem('userName', data?.socialSignUp?.userName);
+      localStorage.setItem('email', data?.socialSignUp?.email);
       localStorage.setItem('accessToken', data?.socialSignUp?.accessToken);
       Cookies.set('accessToken', data?.socialSignUp?.accessToken, {
         expires: 1,
@@ -157,9 +112,7 @@ const verifySignInWithSocials = async() => {
       clearUserData();
       window.location.href = '/onboarding';
     } else {
-      // toast.success('Otp sent succesfully!');
       setLoading(false);
-      // setShowVerification(true);
       setInitialValues(values);
     }
   };
@@ -298,7 +251,7 @@ const verifySignInWithSocials = async() => {
                       id="email"
                       className="form-control custom-input"
                       name="email"
-                      //   disabled={user?.email ? true : false}
+                      disabled={socialData?.email ? true : false}
                       onChange={handleChange}
                       // onBlur={handleBlur}
                       value={values.email}
@@ -432,6 +385,7 @@ const verifySignInWithSocials = async() => {
                       onChange={handleChange}
                       onBlur={(e) => handleNameBlur(e, setFieldValue)}
                       value={values.name}
+                      disabled={socialData?.displayName ? true : false}
                     />
                     {errors.name && touched.name && errors.name && (
                       <p className="text-danger">{errors?.name as string}</p>
@@ -546,7 +500,6 @@ const verifySignInWithSocials = async() => {
                                 .then((data: any) => {
                                   setIsSocial(true);
                                   setAccessToken(data.user.accessToken);
-                                  // console.log("data from firebase", data);
                                 })
                                 .catch((err) => console.log('err', err));
                             } catch (err) {
@@ -569,7 +522,6 @@ const verifySignInWithSocials = async() => {
                                 .then((data: any) => {
                                   setIsSocial(true);
                                   setAccessToken(data.user.accessToken);
-                                  // console.log("data from firebase", data);
                                 })
                                 .catch((error) => {
                                   console.log(error.message);

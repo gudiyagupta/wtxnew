@@ -23,6 +23,7 @@ mutation SocialSignUp($input: SocialSignupInputs) {
     idToken
     email
     accessToken
+    userName
   }
 }
 `;
@@ -41,6 +42,7 @@ mutation SocialLogin($input: socialLoginInputs!) {
     errors
     email
     accessToken
+    userName
   }
 }
 `;
@@ -98,7 +100,7 @@ export const FORGOT_PASSWORD = gql`
 export const VERIFY_OTP = gql`
   mutation signupOtpVerify($input: OtpVerifyInputs!) {
     signupOtpVerify(input: $input) {
-       success
+    success
     message
     errors
     accessToken
@@ -109,6 +111,7 @@ export const VERIFY_OTP = gql`
     userId
     isEmailVerified
     email
+    userName
     }
   }
 `;

@@ -50,6 +50,7 @@ mutation SignupOtpVerify($input: OtpVerifyInputs!) {
     userId
     isEmailVerified
     email
+    userName
   }
 }
 `
@@ -123,6 +124,7 @@ export const SOCIAL_SIGNUP_USER = gql`
       email
       businessName
       userType
+      userName
     }
   }
 `;
