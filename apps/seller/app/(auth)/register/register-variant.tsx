@@ -251,7 +251,7 @@ export default function RegisterControl() {
                       id="email"
                       className="form-control custom-input"
                       name="email"
-                      //   disabled={user?.email ? true : false}
+                      disabled={socialData?.email ? true : false}
                       onChange={handleChange}
                       // onBlur={handleBlur}
                       value={values.email}
@@ -385,6 +385,7 @@ export default function RegisterControl() {
                       onChange={handleChange}
                       onBlur={(e) => handleNameBlur(e, setFieldValue)}
                       value={values.name}
+                      disabled={socialData?.displayName ? true : false}
                     />
                     {errors.name && touched.name && errors.name && (
                       <p className="text-danger">{errors?.name as string}</p>

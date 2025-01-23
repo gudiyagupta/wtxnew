@@ -1,12 +1,12 @@
 'use client';
 
 import { Formik } from 'formik';
-import { useMutation, useQuery } from '@apollo/client';
+import { useMutation } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import PhoneInput from 'react-phone-number-input';
 
 import validationSchema from '../../../validations/registerValidation';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import OtpPage from '../../../components/modal/otp';
 import {
   SIGNUP_USER,
@@ -16,7 +16,6 @@ import {
 import toast from 'react-hot-toast';
 import { auth, provider, appleProvider } from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
-import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import 'react-slider-verify/dist/index.css';
 import Cookies from 'js-cookie';
 import useSocialAuth from 'apps/ppd/hooks/useSocialAuth';
@@ -41,22 +40,14 @@ export default function RegisterControl() {
   const [fcmCalled, setFCMCalled] = useState(false);
 
   const router = useRouter();
-  const ref = useRef({} as any);
-  const [verifiedEmail, setVerifiedEmail] = useState('');
   const [showVerification, setShowVerification] = useState(false);
-  const [termsToggler, setTermsToggler] = useState(false);
   const [countryList, setCountryList] = useState([]);
   const [show, setShow] = useState({
     old: false,
     new: false,
   });
   const [accessToken, setAccessToken] = useState('');
-  const { data } = useQuery(VERIFY_SOCIAL_LOGIN, {
-    variables: {
-      token: accessToken,
-    },
-    errorPolicy: 'all',
-  });
+  
   const [initialValues, setInitialValues] = useState({
     business_name: '',
     country: 'US',
@@ -69,37 +60,6 @@ export default function RegisterControl() {
     mobileNumber: socialData?.phoneNumber || undefined,
     website_url: '',
   });
-  const validateAuth = () => {
-    const loggedIn = localStorage.getItem('accessToken');
-    return loggedIn;
-  };
-
-  const verifySignInWithSocials = async (body: any) => {
-    try {
-      const { data } = await socialSignupUser({
-        variables: {
-          input: body,
-        },
-      });
-
-      console.log('data', data);
-      if (!data?.socialSignUp?.success) {
-        toast.error(data?.socialSignUp?.message);
-      } else {
-        // toast.success('Logged in Successfully');
-        // Cookies.set('accessToken', accessToken, { expires: 1, secure: true });
-        // localStorage.setItem('accessToken', accessToken);
-        // localStorage.setItem('idToken', accessToken);
-        // localStorage.setItem('refreshToken', accessToken);
-        // if (data?.socialSignUp?.onboardedStatus === 'false')
-        //   window.location.href = '/onboarding';
-        // else window.location.href = '/app/dashboard';
-      }
-      // setAccessToken('');
-    } catch (err) {
-      console.log('err', err);
-    }
-  };
 
   useEffect(() => {
     if (socialData?.accessToken.length) {
@@ -112,18 +72,10 @@ export default function RegisterControl() {
       }));
     }
   }, [socialData]);
-console.log("socialData",socialData);
 
-  
-  // useEffect(() => {
-  //   if (validateAuth()) {
-  //     router.push('/app/dashboard');
-  //   }
-  // }, []);
   const backToSignup = () => {
     setShowVerification(false);
   };
-  // console.log('ii', initialValues);
 
   const successHandler = () => {
     router.push('/login');
@@ -150,21 +102,6 @@ console.log("socialData",socialData);
     } catch (error) {
       console.log('error', error);
     }
-  };
-
-  const showOtpModal = async (values: any) => {
-    const { data } = await sendOtp({
-      variables: {
-        input: {
-          email: values.email,
-        },
-      },
-    });
-    if (!data?.resendOtp?.success) toast.error(data?.resendOtp?.message);
-    else {
-      //
-    }
-    setLoading(false);
   };
 
   const submitForm = async (values: any) => {
@@ -208,7 +145,6 @@ console.log("socialData",socialData);
           setLoading(false);
           return;
         } else if (data?.socialSignUp?.isEmailVerified === true) {
-          console.log('data social', data);
           localStorage.setItem('userId', data?.socialSignUp?.userId);
           localStorage.setItem('userName', data?.socialSignUp?.userName);
           localStorage.setItem('email', data?.socialSignUp?.email);    
@@ -226,7 +162,7 @@ console.log("socialData",socialData);
           clearUserData()
           window.location.href ='/onboarding'
         } else {
-          toast.success('Otp sent succesfully!');
+          toast.success('Otp sent successfully!');
           setLoading(false);
           setShowVerification(true);
           setInitialValues(values);
@@ -241,9 +177,7 @@ console.log("socialData",socialData);
           toast.error(data?.ppdSignup?.message);
           setLoading(false);
         } else {
-          // toast.success(data?.ppdSignup?.message);
-          // showOtpModal(values)
-          toast.success('Otp sent succesfully!');
+          toast.success('Otp sent successfully!');
           setLoading(false);
           setShowVerification(true);
           setInitialValues(values);
@@ -461,11 +395,9 @@ console.log("socialData",socialData);
                       type="text"
                       id="name"
                       className="form-control custom-input"
-                      // placeholder="email@example.com"
                       disabled={socialData?.displayName ? true : false}
                       name="name"
                       onChange={handleChange}
-                      // onBlur={handleBlur}
                       value={values.name}
                     />
                     {errors.name && touched.name && errors.name && (
