@@ -114,13 +114,14 @@ export default function RegisterControl() {
         input: body,
       },
     });
-    console.log("social data", data)
     if (!data?.socialSignUp?.success) {
       toast.error(data?.socialSignUp?.message);
       setLoading(false);
       return;
     } else if (data?.socialSignUp?.isEmailVerified === true) {
       localStorage.setItem('userId', data?.socialSignUp?.userId);
+      localStorage.setItem('email', data?.socialSignUp?.email);
+      localStorage.setItem('userName', data?.socialSignUp?.userName);
       localStorage.setItem('accessToken', data?.socialSignUp?.accessToken);
       Cookies.set('accessToken', data?.socialSignUp?.accessToken, {
         expires: 1,
