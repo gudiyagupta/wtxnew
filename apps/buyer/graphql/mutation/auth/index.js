@@ -123,6 +123,7 @@ export const SOCIAL_SIGNUP_USER = gql`
       email
       businessName
       userType
+      userName
     }
   }
 `;

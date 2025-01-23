@@ -210,6 +210,8 @@ console.log("socialData",socialData);
         } else if (data?.socialSignUp?.isEmailVerified === true) {
           console.log('data social', data);
           localStorage.setItem('userId', data?.socialSignUp?.userId);
+          localStorage.setItem('userName', data?.socialSignUp?.userName);
+          localStorage.setItem('email', data?.socialSignUp?.email);    
           localStorage.setItem('accessToken', data?.socialSignUp?.accessToken);
           Cookies.set('accessToken', data?.socialSignUp?.accessToken, {
             expires: 1,
