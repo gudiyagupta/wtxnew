@@ -159,11 +159,12 @@ const RFQDetails = (props: any) => {
     },
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
+
   useEffect(() => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
-  console.log('banlist', bankList);
+  
   const handleNavToMessage = () => {
     router.push('/app/message');
   };
@@ -277,7 +278,7 @@ const RFQDetails = (props: any) => {
       });
 
       if (successRfq?.sendQuotation?.success) {
-        toast.success('Quote Send Successfully');
+        toast.success('Quote Sent Successfully');
         window.location.href = '/app/rfq';
       } else {
         toast.error(successRfq?.sendQuotation?.message);
