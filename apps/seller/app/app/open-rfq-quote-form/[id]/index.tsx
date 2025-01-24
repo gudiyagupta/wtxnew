@@ -39,7 +39,7 @@ const RfqOpenSendQuote = (props: any) => {
     subCategoryData,
     _farmData,
     getTotalCost,
-    bankListData
+    bankListData,
   } = useOpenRfqQuote();
 
   const [productList, setProductList] = useState<Product[]>();
@@ -65,7 +65,7 @@ const RfqOpenSendQuote = (props: any) => {
   const [showSpinner, setShowSpinner] = useState(false);
   const router = useRouter();
   const [bankList, setBankList] = useState([]);
-  
+
   useEffect(() => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
@@ -422,7 +422,7 @@ const RfqOpenSendQuote = (props: any) => {
         return false;
       }
     } else if (rfqDetails?.integrityTracker === false) {
-      // if integrityTracker is false -> fields are optional 
+      // if integrityTracker is false -> fields are optional
       // but if seller still fills any data, all data will be compulsory
       const filledAny =
         values?.noOfPallets ||
@@ -469,17 +469,17 @@ const RfqOpenSendQuote = (props: any) => {
     }
 
     // check for tracker data validation
-    const  validateTracker  = validateTrackerData(values)
-    if(validateTracker === false){
-      return
-    }  
+    const validateTracker = validateTrackerData(values);
+    if (validateTracker === false) {
+      return;
+    }
 
     // check if bank details available - required to send quote
-    if(bankList?.length===0){
+    if (bankList?.length === 0) {
       toast.error('please add bank account before sending any quote !');
       setTimeout(() => {
         window.location.href = '/app/profile';
-      }, 1000); 
+      }, 1000);
       return;
     }
 
@@ -660,7 +660,7 @@ const RfqOpenSendQuote = (props: any) => {
 
   // api call - get total cost
   useEffect(() => {
-    setTrackerDetailsError("");
+    setTrackerDetailsError('');
     if (
       formData?.noOfPallets &&
       formData?.BoxesPerPallet &&
@@ -668,10 +668,10 @@ const RfqOpenSendQuote = (props: any) => {
       formData?.TrackersRequired
     ) {
       handleGetTotalCost();
-    }else{
+    } else {
       setFormData((prev: any) => ({
         ...prev,
-        trackerCost: "",
+        trackerCost: '',
       }));
     }
   }, [
@@ -683,20 +683,17 @@ const RfqOpenSendQuote = (props: any) => {
 
   // update value of tracker required
   useEffect(() => {
-    if (
-      formData?.noOfPallets &&
-      formData?.TrackerPerPallet
-    ) {
+    if (formData?.noOfPallets && formData?.TrackerPerPallet) {
       setFormData((prev: any) => ({
         ...prev,
         TrackersRequired:
           parseInt(formData?.noOfPallets) *
           parseInt(formData?.TrackerPerPallet),
       }));
-    }else{
+    } else {
       setFormData((prev: any) => ({
         ...prev,
-        TrackersRequired: ''
+        TrackersRequired: '',
       }));
     }
   }, [formData?.noOfPallets, formData?.TrackerPerPallet]);
@@ -754,6 +751,7 @@ const RfqOpenSendQuote = (props: any) => {
                                   <div className="col-md-12">
                                     <label className="tit-2-a">
                                       Select Product
+                                      <span className="text-danger">*</span>
                                     </label>
                                     <select
                                       className="form-select"
@@ -873,6 +871,7 @@ const RfqOpenSendQuote = (props: any) => {
                                   <div className="col-md-12">
                                     <label className="tit-2-a">
                                       Product Quote Price ($)
+                                      <span className="text-danger">*</span>
                                     </label>
                                     <input
                                       type="number"
@@ -900,6 +899,7 @@ const RfqOpenSendQuote = (props: any) => {
                                   <div className="col-md-12">
                                     <label className="tit-2-a">
                                       Estimated Preparation Time (Days)
+                                      <span className="text-danger">*</span>
                                     </label>
                                     <input
                                       type="number"
@@ -942,6 +942,7 @@ const RfqOpenSendQuote = (props: any) => {
                                     <label className="tit-2-a">
                                       {' '}
                                       Overall Estimated Invoice amount ($)
+                                      <span className="text-danger">*</span>
                                     </label>
                                     <input
                                       type="number"
@@ -1454,7 +1455,10 @@ const RfqOpenSendQuote = (props: any) => {
 
                             {/* Additional Notes */}
                             <div className="row">
-                              <h5 className="mb-2 mt-4">Additional Notes</h5>
+                              <h5 className="mb-2 mt-4">
+                                Additional Notes
+                                <span className="text-danger">*</span>
+                              </h5>
                               <div className="col-md-12">
                                 <div className="notes_descp">
                                   <textarea
@@ -1483,6 +1487,7 @@ const RfqOpenSendQuote = (props: any) => {
                               <h5 className="mb-2 mt-4">
                                 {' '}
                                 Further Negotiation Possible
+                                <span className="text-danger">*</span>
                               </h5>
                               <div className="col-12">
                                 <div className="col-md-3 mt-3">

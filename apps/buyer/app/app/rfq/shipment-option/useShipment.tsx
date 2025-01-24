@@ -10,7 +10,7 @@ const useShipment = () => {
       .string()
       .trim()
       .required('Product Name is a required field'),
-    PoId: yup.string().trim().required('Po Id is a required field'),
+    PoId: yup.string().trim().required('PO ID is a required field'),
     // transportedBy: yup
     //   .string()
     //   .trim()
@@ -27,26 +27,26 @@ const useShipment = () => {
   });
 
   const deliveryAddr = [
-      {
-        deliveryAddress: {
-          addressLine1: null,
-          addressLine2: null,
-          city: null,
-          state: null,
-          country: null,
-          zipCode: null,
-        },
-        PackageDimesions: {
-          boxCount: null,
-          height: null,
-          length: null,
-          weight: null,
-          width: null,
-          measurementUnit: null,
-          unit: null,
-        },
+    {
+      deliveryAddress: {
+        addressLine1: null,
+        addressLine2: null,
+        city: null,
+        state: null,
+        country: null,
+        zipCode: null,
       },
-    ]
+      PackageDimesions: {
+        boxCount: null,
+        height: null,
+        length: null,
+        weight: null,
+        width: null,
+        measurementUnit: null,
+        unit: null,
+      },
+    },
+  ];
 
   return { rfqValidation, fedExLogo, DHLlogo, UPSLogo, deliveryAddr };
 };

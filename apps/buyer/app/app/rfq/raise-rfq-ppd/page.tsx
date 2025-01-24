@@ -319,10 +319,11 @@ const RaiseRFQ = () => {
                         <input
                           type="text"
                           id="productName"
+                          placeholder="Enter Product Name"
                           className="form-control custom-input"
                           name="productName"
                           onChange={(e) => {
-                            setFieldValue("productName",e.target.value)
+                            setFieldValue('productName', e.target.value);
                             setInitialValues((prev: any) => ({
                               ...prev,
                               productName: e.target.value,
@@ -350,7 +351,7 @@ const RaiseRFQ = () => {
                               id="quantity"
                               className="form-control custom-input  me-2"
                               name="quantity"
-                              placeholder="Please Enter"
+                              placeholder="Enter Source Quantity"
                               type="number"
                               value={values.quantity}
                               min="1"
@@ -506,11 +507,7 @@ const RaiseRFQ = () => {
                             <i className="fs-5 bi bi-upload" />{' '}
                           </strong>
                         </label>
-                        <label
-                          htmlFor={'idx_reg'}
-                          style={{ cursor: 'pointer' }}
-                          className="bg-white d-block"
-                        >
+                        <label className="bg-white d-block">
                           <p className="upload-text ms-2">Upload</p>
                         </label>
                       </>
@@ -544,6 +541,9 @@ const RaiseRFQ = () => {
                                     setFieldValue('attachments', updatedMedias);
                                   }}
                                 ></i>
+                                <p className="mt-2">
+                                  {media?.name || 'Uploaded Image'}
+                                </p>
                               </div>
                             ) : media?.type === 'video' ? (
                               <div className="h-100  image-container1 d-flex rfq-details2">
@@ -571,6 +571,9 @@ const RaiseRFQ = () => {
                                       />
                                     </video>
                                   </a>
+                                  <p className="mt-2">
+                                    {media?.name || 'Uploaded Image'}
+                                  </p>
                                 </div>
                               </div>
                             ) : (
@@ -590,6 +593,9 @@ const RaiseRFQ = () => {
                                     }}
                                   />
                                 </a>
+                                <p className="mt-2">
+                                  {media?.name || 'Uploaded Image'}
+                                </p>
                                 <i
                                   className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
                                   onClick={() => {
@@ -646,7 +652,7 @@ const RaiseRFQ = () => {
                                   </div>
                                   <div className="d-flex align-items-center input-group me-1">
                                     <label htmlFor="width" className="me-2">
-                                    Width
+                                      Width
                                     </label>
                                     <input
                                       type="number"
@@ -688,7 +694,7 @@ const RaiseRFQ = () => {
                                     />
                                   </div>
                                   <select
-                                    className="input-group-text dropdown_small_screen"
+                                    className="input-group-text dropdown_small_screen text-start"
                                     id="lengthUnit"
                                     value={packageItem.dimension.unit}
                                     disabled={edit}
@@ -733,7 +739,7 @@ const RaiseRFQ = () => {
                                       }
                                     />
                                     <select
-                                      className="input-group-text dropdown_small_screen"
+                                      className="input-group-text dropdown_small_screen text-start"
                                       id="weightUnit"
                                       value={packageItem.weight.unit}
                                       disabled={edit}
@@ -925,6 +931,18 @@ const RaiseRFQ = () => {
                               timeIntervals={15}
                               disabled={edit}
                               minDate={new Date()}
+                              filterTime={(time) => {
+                                const currentDate = new Date();
+                                const selectedDate = new Date(time);
+
+                                // Ensure the selected time is not earlier than the current time if the day matches
+                                return (
+                                  selectedDate.getTime() >
+                                    currentDate.getTime() ||
+                                  selectedDate.toDateString() !==
+                                    currentDate.toDateString()
+                                );
+                              }}
                               timeFormat="HH:mm:ss"
                               autoComplete="off"
                               // minDate=}

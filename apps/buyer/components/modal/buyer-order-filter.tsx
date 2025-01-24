@@ -60,7 +60,7 @@ const Filters = (props: any) => {
               </h5>
             </div>
             <div
-              className="modal-body"
+              className="modal-body "
               style={{ marginTop: '-20px', padding: '0px 30px' }}
             >
               <div className="container mb-5">
@@ -101,7 +101,7 @@ const Filters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="asc"
-                            id="inlineRadio1"
+                            id="inlineRadio2"
                             checked={SelectOrderFilter?.asc === false}
                             onChange={() => {
                               setSelectOrderFilter({
@@ -112,7 +112,7 @@ const Filters = (props: any) => {
                           />
                           <label
                             className="form-check-label-1"
-                            htmlFor="inlineRadio1"
+                            htmlFor="inlineRadio2"
                           >
                             Latest To Oldest
                           </label>
@@ -130,7 +130,7 @@ const Filters = (props: any) => {
                               className="form-check-input"
                               type="radio"
                               name="dateFilter"
-                              id="inlineRadio1"
+                              id="inlineRadio3"
                               checked={
                                 SelectOrderFilter?.dateFilter?.startDate ===
                                   isoDateToday &&
@@ -151,7 +151,7 @@ const Filters = (props: any) => {
                             />
                             <label
                               className="form-check-label-1"
-                              htmlFor="inlineRadio1"
+                              htmlFor="inlineRadio3"
                             >
                               Today
                             </label>
@@ -161,7 +161,7 @@ const Filters = (props: any) => {
                               className="form-check-input"
                               type="radio"
                               name="dateFilter"
-                              id="inlineRadio1"
+                              id="inlineRadio4"
                               value="Yes"
                               checked={
                                 SelectOrderFilter?.dateFilter?.startDate ===
@@ -180,7 +180,7 @@ const Filters = (props: any) => {
                             />
                             <label
                               className="form-check-label-1"
-                              htmlFor="inlineRadio1"
+                              htmlFor="inlineRadio4"
                             >
                               This Week
                             </label>
@@ -190,7 +190,7 @@ const Filters = (props: any) => {
                               className="form-check-input"
                               type="radio"
                               name="dateFilter"
-                              id="inlineRadio1"
+                              id="inlineRadio5"
                               value="Yes"
                               checked={
                                 SelectOrderFilter?.dateFilter?.startDate ===
@@ -209,7 +209,7 @@ const Filters = (props: any) => {
                             />
                             <label
                               className="form-check-label-1"
-                              htmlFor="inlineRadio1"
+                              htmlFor="inlineRadio5"
                             >
                               This Month
                             </label>
@@ -219,7 +219,7 @@ const Filters = (props: any) => {
                               className="form-check-input"
                               type="radio"
                               name="dateFilter"
-                              id="inlineRadio1"
+                              id="inlineRadio6"
                               checked={OrderCustomSelected}
                               onChange={() => {
                                 setSelectOrderFilter({
@@ -235,7 +235,7 @@ const Filters = (props: any) => {
                             />
                             <label
                               className="form-check-label-1"
-                              htmlFor="inlineRadio1"
+                              htmlFor="inlineRadio6"
                             >
                               Custom
                             </label>
@@ -348,7 +348,7 @@ const Filters = (props: any) => {
                               className="form-check-input"
                               type="radio"
                               name="orderStatus"
-                              id="inlineRadio1"
+                              id="inlineRadio7"
                               checked={
                                 SelectOrderFilter?.listingType === 'FIXED_PRICE'
                               }
@@ -361,7 +361,7 @@ const Filters = (props: any) => {
                             />
                             <label
                               className="form-check-label-1"
-                              htmlFor="inlineRadio1"
+                              htmlFor="inlineRadio7"
                             >
                               Fixed Price
                             </label>
@@ -371,7 +371,7 @@ const Filters = (props: any) => {
                               className="form-check-input"
                               type="radio"
                               name="orderStatus"
-                              id="inlineRadio1"
+                              id="inlineRadio8"
                               checked={
                                 SelectOrderFilter?.listingType === 'AUCTION'
                               }
@@ -384,7 +384,7 @@ const Filters = (props: any) => {
                             />
                             <label
                               className="form-check-label-1"
-                              htmlFor="inlineRadio1"
+                              htmlFor="inlineRadio8"
                             >
                               Auction
                             </label>
@@ -466,7 +466,7 @@ const Filters = (props: any) => {
                                 className="form-check-input"
                                 type="radio"
                                 name="orderStatus"
-                                id="inlineRadio1"
+                                id="inlineRadio9"
                                 checked={
                                   SelectOrderFilter?.orderStatus ===
                                   'PAYMENT_INITIATED'
@@ -480,7 +480,7 @@ const Filters = (props: any) => {
                               />
                               <label
                                 className="form-check-label-1"
-                                htmlFor="inlineRadio1"
+                                htmlFor="inlineRadio9"
                               >
                                 Payment Initiated
                               </label>
@@ -490,7 +490,7 @@ const Filters = (props: any) => {
                                 className="form-check-input"
                                 type="radio"
                                 name="orderStatus"
-                                id="inlineRadio1"
+                                id="inlineRadio10"
                                 checked={
                                   SelectOrderFilter?.orderStatus ===
                                   'PAYMENT_FAILED'
@@ -504,7 +504,7 @@ const Filters = (props: any) => {
                               />
                               <label
                                 className="form-check-label-1"
-                                htmlFor="inlineRadio1"
+                                htmlFor="inlineRadio10"
                               >
                                 Payment Failed
                               </label>
@@ -514,7 +514,7 @@ const Filters = (props: any) => {
                                 className="form-check-input"
                                 type="radio"
                                 name="orderStatus"
-                                id="inlineRadio1"
+                                id="inlineRadio11"
                                 checked={
                                   SelectOrderFilter?.orderStatus === 'OPEN'
                                 }
@@ -527,7 +527,7 @@ const Filters = (props: any) => {
                               />
                               <label
                                 className="form-check-label-1"
-                                htmlFor="inlineRadio1"
+                                htmlFor="inlineRadio11"
                               >
                                 Open
                               </label>
@@ -537,7 +537,7 @@ const Filters = (props: any) => {
                                 className="form-check-input"
                                 type="radio"
                                 name="orderStatus"
-                                id="inlineRadio1"
+                                id="inlineRadio12"
                                 checked={
                                   SelectOrderFilter?.orderStatus ===
                                   'READY_FOR_PICKUP_SELLER'
@@ -551,7 +551,7 @@ const Filters = (props: any) => {
                               />
                               <label
                                 className="form-check-label-1"
-                                htmlFor="inlineRadio1"
+                                htmlFor="inlineRadio12"
                               >
                                 Ready for Pickup (seller)
                               </label>
@@ -561,7 +561,7 @@ const Filters = (props: any) => {
                                 className="form-check-input"
                                 type="radio"
                                 name="orderStatus"
-                                id="inlineRadio1"
+                                id="inlineRadio13"
                                 checked={
                                   SelectOrderFilter?.orderStatus ===
                                   'IN_TRANSIT'
@@ -575,7 +575,7 @@ const Filters = (props: any) => {
                               />
                               <label
                                 className="form-check-label-1"
-                                htmlFor="inlineRadio1"
+                                htmlFor="inlineRadio13"
                               >
                                 In Transit
                               </label>
@@ -585,7 +585,7 @@ const Filters = (props: any) => {
                                 className="form-check-input"
                                 type="radio"
                                 name="orderStatus"
-                                id="inlineRadio1"
+                                id="inlineRadio14"
                                 checked={
                                   SelectOrderFilter?.orderStatus ===
                                   'PROCESSING'
@@ -599,7 +599,7 @@ const Filters = (props: any) => {
                               />
                               <label
                                 className="form-check-label-1"
-                                htmlFor="inlineRadio1"
+                                htmlFor="inlineRadio14"
                               >
                                 Processing
                               </label>
@@ -609,10 +609,9 @@ const Filters = (props: any) => {
                                 className="form-check-input"
                                 type="radio"
                                 name="orderStatus"
-                                id="inlineRadio1"
+                                id="inlineRadio15"
                                 checked={
-                                  SelectOrderFilter?.orderStatus ===
-                                  'PROCESS'
+                                  SelectOrderFilter?.orderStatus === 'PROCESS'
                                 }
                                 onChange={() => {
                                   setSelectOrderFilter({
@@ -623,7 +622,7 @@ const Filters = (props: any) => {
                               />
                               <label
                                 className="form-check-label-1"
-                                htmlFor="inlineRadio1"
+                                htmlFor="inlineRadio15"
                               >
                                 Process
                               </label>
@@ -633,7 +632,7 @@ const Filters = (props: any) => {
                                 className="form-check-input"
                                 type="radio"
                                 name="orderStatus"
-                                id="inlineRadio1"
+                                id="inlineRadio16"
                                 checked={
                                   SelectOrderFilter?.orderStatus ===
                                   'READY_FOR_PICKUP_PPD'
@@ -647,7 +646,7 @@ const Filters = (props: any) => {
                               />
                               <label
                                 className="form-check-label-1"
-                                htmlFor="inlineRadio1"
+                                htmlFor="inlineRadio16"
                               >
                                 Ready for Pickup (PPD)
                               </label>
@@ -657,7 +656,7 @@ const Filters = (props: any) => {
                                 className="form-check-input"
                                 type="radio"
                                 name="orderStatus"
-                                id="inlineRadio1"
+                                id="inlineRadio17"
                                 checked={
                                   SelectOrderFilter?.orderStatus === 'DELIVERED'
                                 }
@@ -670,7 +669,7 @@ const Filters = (props: any) => {
                               />
                               <label
                                 className="form-check-label-1"
-                                htmlFor="inlineRadio1"
+                                htmlFor="inlineRadio17"
                               >
                                 Delivered
                               </label>
@@ -680,7 +679,7 @@ const Filters = (props: any) => {
                                 className="form-check-input"
                                 type="radio"
                                 name="orderStatus"
-                                id="inlineRadio1"
+                                id="inlineRadio18"
                                 checked={
                                   SelectOrderFilter?.orderStatus === 'RETURNED'
                                 }
@@ -693,7 +692,7 @@ const Filters = (props: any) => {
                               />
                               <label
                                 className="form-check-label-1"
-                                htmlFor="inlineRadio1"
+                                htmlFor="inlineRadio18"
                               >
                                 Returned
                               </label>
@@ -703,7 +702,7 @@ const Filters = (props: any) => {
                                 className="form-check-input"
                                 type="radio"
                                 name="orderStatus"
-                                id="inlineRadio1"
+                                id="inlineRadio19"
                                 checked={
                                   SelectOrderFilter?.orderStatus === 'CANCELLED'
                                 }
@@ -716,7 +715,7 @@ const Filters = (props: any) => {
                               />
                               <label
                                 className="form-check-label-1"
-                                htmlFor="inlineRadio1"
+                                htmlFor="inlineRadio19"
                               >
                                 Cancelled
                               </label>

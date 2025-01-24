@@ -97,7 +97,7 @@ const Filters = (props: any) => {
                             className="form-check-input cursor-pointer"
                             type="radio"
                             name="sort"
-                            id="inlineRadio1"
+                            id="inlineRadio2"
                             checked={SelectRaisedFilter?.sort === 'NEW_TO_OLD'}
                             onChange={() => {
                               setSelectRaisedFilter({
@@ -108,7 +108,7 @@ const Filters = (props: any) => {
                           />
                           <label
                             className="form-check-label-1 cursor-pointer"
-                            htmlFor="inlineRadio1"
+                            htmlFor="inlineRadio2"
                           >
                             Latest To Oldest
                           </label>
@@ -125,7 +125,7 @@ const Filters = (props: any) => {
                             className="form-check-input cursor-pointer"
                             type="radio"
                             name="postedOn"
-                            id="inlineRadio1"
+                            id="inlineRadio3"
                             checked={
                               SelectRaisedFilter?.postedOn?.startDate ===
                                 isoDateToday &&
@@ -146,7 +146,7 @@ const Filters = (props: any) => {
                           />
                           <label
                             className="form-check-label-1 cursor-pointer"
-                            htmlFor="inlineRadio1"
+                            htmlFor="inlineRadio3"
                           >
                             Today
                           </label>
@@ -156,7 +156,7 @@ const Filters = (props: any) => {
                             className="form-check-input cursor-pointer"
                             type="radio"
                             name="postedOn"
-                            id="inlineRadio1"
+                            id="inlineRadio4"
                             value="Yes"
                             checked={
                               SelectRaisedFilter?.postedOn?.startDate ===
@@ -175,7 +175,7 @@ const Filters = (props: any) => {
                           />
                           <label
                             className="form-check-label-1 cursor-pointer"
-                            htmlFor="inlineRadio1"
+                            htmlFor="inlineRadio4"
                           >
                             This Week
                           </label>
@@ -185,7 +185,7 @@ const Filters = (props: any) => {
                             className="form-check-input cursor-pointer"
                             type="radio"
                             name="postedOn"
-                            id="inlineRadio1"
+                            id="inlineRadio5"
                             value="Yes"
                             checked={
                               SelectRaisedFilter?.postedOn?.startDate ===
@@ -204,7 +204,7 @@ const Filters = (props: any) => {
                           />
                           <label
                             className="form-check-label-1 cursor-pointer"
-                            htmlFor="inlineRadio1"
+                            htmlFor="inlineRadio5"
                           >
                             This Month
                           </label>
@@ -215,7 +215,7 @@ const Filters = (props: any) => {
                             className="form-check-input cursor-pointer"
                             type="radio"
                             name="postedOn"
-                            id="inlineRadio1"
+                            id="inlineRadio6"
                             checked={customSelected}
                             onChange={() => {
                               setSelectRaisedFilter({
@@ -231,7 +231,7 @@ const Filters = (props: any) => {
                           />
                           <label
                             className="form-check-label-1 cursor-pointer"
-                            htmlFor="inlineRadio1"
+                            htmlFor="inlineRadio6"
                           >
                             Custom
                           </label>
@@ -347,7 +347,7 @@ const Filters = (props: any) => {
                                 className="form-check-input cursor-pointer"
                                 type="radio"
                                 name="type"
-                                id="inlineRadio1"
+                                id="inlineRadio7"
                                 checked={SelectRaisedFilter?.type === 'Open'}
                                 onChange={() => {
                                   setSelectRaisedFilter({
@@ -358,7 +358,7 @@ const Filters = (props: any) => {
                               />
                               <label
                                 className="form-check-label-1 cursor-pointer"
-                                htmlFor="inlineRadio1"
+                                htmlFor="inlineRadio7"
                               >
                                 Open RFQ
                               </label>
@@ -368,7 +368,7 @@ const Filters = (props: any) => {
                                 className="form-check-input cursor-pointer"
                                 type="radio"
                                 name="type"
-                                id="inlineRadio1"
+                                id="inlineRadio8"
                                 checked={SelectRaisedFilter?.type === 'Invited'}
                                 onChange={() => {
                                   setSelectRaisedFilter({
@@ -379,7 +379,7 @@ const Filters = (props: any) => {
                               />
                               <label
                                 className="form-check-label-1 cursor-pointer"
-                                htmlFor="inlineRadio1"
+                                htmlFor="inlineRadio8"
                               >
                                 Invited RFQ
                               </label>
