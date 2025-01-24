@@ -675,7 +675,7 @@ const RFQDetails = (props: any) => {
                       <button
                         className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
                         onClick={() => setOpen(true)}
-                        disabled={
+                        disabled={!data?.getRfqViewDetail?.data?.additionalNotes ||
                           data?.getRfqViewDetail?.data?.additionalNotes
                             ?.length < 300
                         }
@@ -1211,7 +1211,7 @@ const RFQDetails = (props: any) => {
                       <button
                         className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
                         onClick={() => setOpen(true)}
-                        disabled={
+                        disabled={!data?.getRfqViewDetail?.data?.additionalNotes ||
                           data?.getRfqViewDetail?.data?.additionalNotes
                             ?.length < 300
                         }
@@ -2422,7 +2422,7 @@ const RFQDetails = (props: any) => {
                       <button
                         className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
                         onClick={() => setOpen(true)}
-                        disabled={
+                        disabled={!data?.getRfqViewDetail?.data?.additionalNotes ||
                           data?.getRfqViewDetail?.data?.additionalNotes
                             ?.length < 300
                         }
