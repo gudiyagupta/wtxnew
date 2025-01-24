@@ -759,7 +759,7 @@ const RFQDetails = (props: any) => {
                           <div className="d-flex align-items-center justify-content-between">
                             <p>Avg orders/year</p>
                             <p className="fw-bold text-dark">
-                              {data?.getRfqViewDetail?.data?.ordersPerYear}
+                              {data?.getRfqViewDetail?.data?.ordersPerYear ?? 'N/A'}
                             </p>
                           </div>
                         </div>
@@ -1291,7 +1291,7 @@ const RFQDetails = (props: any) => {
                           <div className="d-flex align-items-center justify-content-between">
                             <p>Avg orders/year</p>
                             <p className="fw-bold text-dark">
-                              {data?.getRfqViewDetail?.data?.ordersPerYear}
+                              {data?.getRfqViewDetail?.data?.ordersPerYear ?? 'N/A'}
                             </p>
                           </div>
                         </div>
@@ -2524,7 +2524,7 @@ const RFQDetails = (props: any) => {
                           <div className="d-flex align-items-center justify-content-between">
                             <p>Avg orders/year</p>
                             <p className="fw-bold text-dark">
-                              {data?.getRfqViewDetail?.data?.ordersPerYear}
+                              {data?.getRfqViewDetail?.data?.ordersPerYear ?? 'N/A'}
                             </p>
                           </div>
                         </div>
