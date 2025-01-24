@@ -47,12 +47,7 @@ export default function RegisterControl() {
   const [fcmCalled, setFCMCalled] = useState(false);
   
   const [signupUser] = useMutation(SIGNUP_USER); /* api - signup */ 
-  const [sendOtp] = useMutation(SEND_OTP); /* api - send otp */
-  const {data} = useQuery(VERIFY_SOCIAL_LOGIN, {
-    variables: {
-      token: accessToken
-    },
-  });
+  
   // api - social signup 
   const [socialSignupUser] = useMutation(SOCIAL_SIGNUP_USER, {
     errorPolicy: 'all',
@@ -61,49 +56,17 @@ export default function RegisterControl() {
   const backToSignup = () => {
     setShowVerification(false);
   };
-  // console.log('ii', initialValues);
   
   const successHandler = () => {
-    // setShowVerification(false);
-    // setInitialValues({ ...initialValues, isMobileVerified: true });
     router.push('/login');
   };
 
-  // const validateAuth = () => {
-  //   const loggedIn = window.localStorage.getItem("accessToken")
-  //   return loggedIn;
-  // }
-
-  // useEffect(() => {
-  //   if(validateAuth()){
-  //     router.push("/app/dashboard")
-  //   }
-  // }, [])
-
-  const showOtpModal = async(values:any) => {
-    const { data } = await sendOtp({
-      variables: {
-        input: {
-          email: values.email
-        },
-      },
-    });
-    if (!data?.resendOtp?.success)
-        toast.error(data?.resendOtp?.message);
-      else {
-        toast.success("Otp sent succesfully!");
-        setShowVerification(true);
-        setInitialValues(values);
-      }
-      setLoading(false);
-  }
 
   // function to handle social signup
   const handleSocialSignup = async (values: any) => {
     const body = {
       fullName: values?.name,
       email: values?.email,
-      // password: values?.password,
       businessName: values?.business_name,
       phone: values?.mobileNumber,
       country: values?.country,
@@ -114,13 +77,14 @@ export default function RegisterControl() {
         input: body,
       },
     });
-    console.log("social data", data)
     if (!data?.socialSignUp?.success) {
       toast.error(data?.socialSignUp?.message);
       setLoading(false);
       return;
     } else if (data?.socialSignUp?.isEmailVerified === true) {
       localStorage.setItem('userId', data?.socialSignUp?.userId);
+      localStorage.setItem('email', data?.socialSignUp?.email);
+      localStorage.setItem('userName', data?.socialSignUp?.userName);
       localStorage.setItem('accessToken', data?.socialSignUp?.accessToken);
       Cookies.set('accessToken', data?.socialSignUp?.accessToken, {
         expires: 1,
@@ -131,10 +95,9 @@ export default function RegisterControl() {
       setFCMCalled(true);
       clearUserData();
       window.location.href = '/onboarding';
-    } else {
-      // toast.success('Otp sent succesfully!');
       setLoading(false);
-      // setShowVerification(true);
+    } else {
+      setLoading(false);
       setInitialValues(values);
     }
   };
@@ -160,9 +123,7 @@ export default function RegisterControl() {
     setLoading(false);
   }
   else {
-    // toast.success(data?.sellerSignup?.message);
-    // showOtpModal(values)
-    toast.success("Otp sent succesfully!");
+    toast.success("Otp sent successfully!");
     setShowVerification(true);
     setInitialValues(values);
     setLoading(false);
@@ -195,37 +156,6 @@ export default function RegisterControl() {
       }));
     }
   }, [socialData]);
-  
-
-
-  const verifySignInWithSocials = async() => {
-    try{
-      if (!data?.verifySocialLogin?.success){
-          toast.error(data?.verifySocialLogin?.message);
-      }
-        else {
-          toast.success("Logged in Successfully");
-          localStorage.setItem("accessToken", accessToken )
-          localStorage.setItem("idToken", accessToken)
-          localStorage.setItem("refreshToken", accessToken)
-          localStorage.setItem("userId", data?.verifySocialLogin?.userId)
-          if(data?.verifySocialLogin?.onboardedStatus === "false")
-            window.location.href = '/onboarding';
-          else
-            window.location.href = '/app/dashboard';
-        }
-      setAccessToken("")
-    }catch(err){
-      console.log("err", err);
-      
-    }
-  }
-
-  // useEffect(() => {
-  //   if(data?.verifySocialLogin?.success && accessToken.length){
-  //     verifySignInWithSocials()
-  //   }
-  // }, [data])
 
   useEffect(()=>{
     clearUserData()
@@ -234,7 +164,6 @@ export default function RegisterControl() {
   return (
     <div
       className="col-12 col-md-12 col-xl-12 sign_up_container p-4 position-relative"
-      //   style={{ height: 'auto' }}
     >
       <div
         className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"
@@ -304,7 +233,7 @@ export default function RegisterControl() {
                       id="email"
                       className="form-control custom-input"
                       name="email"
-                      //   disabled={user?.email ? true : false}
+                      disabled={socialData?.email ? true : false}
                       onChange={handleChange}
                       // onBlur={handleBlur}
                       value={values.email}
@@ -438,6 +367,7 @@ export default function RegisterControl() {
                       onChange={handleChange}
                       // onBlur={handleBlur}
                       value={values.name}
+                      disabled={socialData?.displayName ? true : false}
                     />
                     {errors.name && touched.name && errors.name && (
                       <p className="text-danger">{errors?.name as string}</p>

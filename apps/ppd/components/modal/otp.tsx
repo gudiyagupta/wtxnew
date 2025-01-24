@@ -64,6 +64,8 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
         setFCMCalled(true);
         toast.success('Otp verified succesfully!');
         localStorage.setItem('userId', data?.signupOtpVerify?.userId);
+        localStorage.setItem('email', data?.signupOtpVerify?.email);
+        localStorage.setItem('userName', data?.signupOtpVerify?.userName);
         localStorage.setItem('accessToken', data?.signupOtpVerify?.accessToken);
         Cookies.set('accessToken', data?.signupOtpVerify?.accessToken, { expires: 1, secure: true });
         localStorage.setItem('idToken', data?.signupOtpVerify?.idToken);

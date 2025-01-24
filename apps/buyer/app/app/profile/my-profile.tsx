@@ -22,6 +22,8 @@ import {
 import { STORE_PLAID_CREDENTIALS } from '../../../graphql/mutation';
 import BankListModal from '../../../components/modal/bank-list-modal';
 import 'react-toastify/dist/ReactToastify.css';
+import { getKycStatus, handleRequestKyc, KycStatus } from 'apps/buyer/utils/functions';
+import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 
 const BuyerProfile = () => {
   const router = useRouter();
@@ -32,6 +34,7 @@ const BuyerProfile = () => {
   const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
+  const [RequestKYC] = useMutation(REQUEST_KYC);
 
   const { data, loading } = useQuery(GET_PROFILE_INFO, {
     variables: {
@@ -363,6 +366,45 @@ const BuyerProfile = () => {
                         >
                           Change Email
                         </button> */}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="container max-width-none mt-5">
+                  <div className="row">
+                    <div className="col-lg-8">
+                      <div className="w-100">
+                        <h2 className="table-title1 mt-n-15 p-0">
+                          KYC Status
+                        </h2>
+                     
+                        <div className="d-flex align-items-center info-item1">
+                          <div className="row w-100">
+                            <div className="col-4">
+                              <p className="tit-8 mt-2">KYC Status</p>
+                            </div>
+                            <div className="col-4">
+                              <p className="tit-7 mt-2">
+                                {KycStatus(buyerData?.kyc?.status)}
+                               
+                             </p>
+                            </div>
+                            {
+                              getKycStatus(buyerData?.kyc) &&
+                            <div className="col-4">
+                          <button
+                            className="btn-filled width-100px"
+                            onClick={() => {
+                            handleRequestKyc(RequestKYC);
+                            }}
+                          >
+                            Verify Profile
+                          </button>
+                            </div>
+                            }
+                          </div>
+                        </div>
+                      
                       </div>
                     </div>
                   </div>
