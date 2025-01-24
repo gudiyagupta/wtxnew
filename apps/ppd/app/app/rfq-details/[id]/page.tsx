@@ -159,11 +159,12 @@ const RFQDetails = (props: any) => {
     },
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
+
   useEffect(() => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
-  console.log('banlist', bankList);
+  
   const handleNavToMessage = () => {
     router.push('/app/message');
   };
@@ -277,7 +278,7 @@ const RFQDetails = (props: any) => {
       });
 
       if (successRfq?.sendQuotation?.success) {
-        toast.success('Quote Send Successfully');
+        toast.success('Quote Sent Successfully');
         window.location.href = '/app/rfq';
       } else {
         toast.error(successRfq?.sendQuotation?.message);
@@ -419,7 +420,8 @@ const RFQDetails = (props: any) => {
         <div
           className={`${
             params?.id === `invited-${ids}` ? '' : 'd-flex'
-          }  align-items-center back-arrow-container mt-1 mb-1`}
+          }  align-items-center back-arrow-container mt-1 mb-1 cursor-pointer`}
+          onClick={() => router.back()}
         >
           {params?.id === `invited-${ids}` ? (
             ''
@@ -433,7 +435,6 @@ const RFQDetails = (props: any) => {
 
           <h5
             className="back-button m-0 cursor-pointer"
-            onClick={() => router.back()}
           >
             {params?.id === `open-rfq-${ids}` ? 'Open RFQ' : ''}
           </h5>
@@ -443,7 +444,8 @@ const RFQDetails = (props: any) => {
                 <div
                   className={`${
                     params?.id === `invited-${ids}` ? 'd-flex' : ''
-                  }  align-items-center cursor-pointer back-arrow-container mt-1 mb-1`}
+                  }  align-items-center cursor-pointer back-arrow-container mt-1 mb-1 cursor-pointer`}
+                  onClick={() => router.back()}
                 >
                   <i
                     className="fa fa-angle-left back-arrow"
@@ -453,7 +455,7 @@ const RFQDetails = (props: any) => {
                       color: '#010101',
                     }}
                     aria-hidden="true"
-                    onClick={() => router.back()}
+                    
                   ></i>
                   <h5 className="back-button m-0">
                     {params?.id === `invited-${ids}`
@@ -637,7 +639,7 @@ const RFQDetails = (props: any) => {
                     <div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100">
                         <div className="col-4">
-                          <p className="tit-8">Quatation Send By</p>
+                          <p className="tit-8">Quotation Send By</p>
                         </div>
                         <div className="col-8">
                           <p className="titles-7 text-end">
@@ -674,7 +676,7 @@ const RFQDetails = (props: any) => {
                       <button
                         className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
                         onClick={() => setOpen(true)}
-                        disabled={
+                        disabled={!data?.getRfqViewDetail?.data?.additionalNotes ||
                           data?.getRfqViewDetail?.data?.additionalNotes
                             ?.length < 300
                         }
@@ -758,7 +760,7 @@ const RFQDetails = (props: any) => {
                           <div className="d-flex align-items-center justify-content-between">
                             <p>Avg orders/year</p>
                             <p className="fw-bold text-dark">
-                              {data?.getRfqViewDetail?.data?.ordersPerYear}
+                              {data?.getRfqViewDetail?.data?.ordersPerYear ?? 'N/A'}
                             </p>
                           </div>
                         </div>
@@ -1174,7 +1176,7 @@ const RFQDetails = (props: any) => {
                     <div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100">
                         <div className="col-4">
-                          <p className="tit-8">Quatation Send By</p>
+                          <p className="tit-8">Quotation Send By</p>
                         </div>
                         <div className="col-8">
                           <p className="titles-7 text-end">
@@ -1210,7 +1212,7 @@ const RFQDetails = (props: any) => {
                       <button
                         className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
                         onClick={() => setOpen(true)}
-                        disabled={
+                        disabled={!data?.getRfqViewDetail?.data?.additionalNotes ||
                           data?.getRfqViewDetail?.data?.additionalNotes
                             ?.length < 300
                         }
@@ -1290,7 +1292,7 @@ const RFQDetails = (props: any) => {
                           <div className="d-flex align-items-center justify-content-between">
                             <p>Avg orders/year</p>
                             <p className="fw-bold text-dark">
-                              {data?.getRfqViewDetail?.data?.ordersPerYear}
+                              {data?.getRfqViewDetail?.data?.ordersPerYear ?? 'N/A'}
                             </p>
                           </div>
                         </div>
@@ -1305,12 +1307,12 @@ const RFQDetails = (props: any) => {
                   </h5>
                   <hr className="onDiscuss-hr" />
                 </div>
-                <div className="row">
+                {packages?.length && <div className="row">
                   <div className="col-12 col-md-12 col-lg-12 ">
                     <div className="row">
                       <div className="">
                         <h5 className="">Raw Material Requirements</h5>
-                        {packages.map((packageItem, index) => (
+                        {packages?.map((packageItem, index) => (
                           <>
                             <div className="row align-items-center mb-3  position-relative">
                               <div className="col-md-10 ">
@@ -1414,7 +1416,7 @@ const RFQDetails = (props: any) => {
                       </div>
                     </div>
                   </div>
-                </div>
+                </div>}
                 <div className="container ">
                   <div className="row">
                     <div className="col-md-5 col-xs-12">
@@ -2385,7 +2387,7 @@ const RFQDetails = (props: any) => {
                     <div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100">
                         <div className="col-4">
-                          <p className="tit-8">Quatation Send By</p>
+                          <p className="tit-8">Quotation Send By</p>
                         </div>
                         <div className="col-8">
                           <p className="titles-7 text-end">
@@ -2421,7 +2423,7 @@ const RFQDetails = (props: any) => {
                       <button
                         className="btn-order-history viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4"
                         onClick={() => setOpen(true)}
-                        disabled={
+                        disabled={!data?.getRfqViewDetail?.data?.additionalNotes ||
                           data?.getRfqViewDetail?.data?.additionalNotes
                             ?.length < 300
                         }
@@ -2523,7 +2525,7 @@ const RFQDetails = (props: any) => {
                           <div className="d-flex align-items-center justify-content-between">
                             <p>Avg orders/year</p>
                             <p className="fw-bold text-dark">
-                              {data?.getRfqViewDetail?.data?.ordersPerYear}
+                              {data?.getRfqViewDetail?.data?.ordersPerYear ?? 'N/A'}
                             </p>
                           </div>
                         </div>

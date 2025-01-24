@@ -136,6 +136,7 @@ const RFQ = () => {
     variables,
     skip: selctedTabIndex === '4',
     errorPolicy: 'all',
+    fetchPolicy:'network-only'
   });
 
   return (
