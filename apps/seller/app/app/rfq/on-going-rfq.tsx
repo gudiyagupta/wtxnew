@@ -61,7 +61,7 @@ const OnGoingRfq = (props: any) => {
                 // static data
                 value: `${
                   item?.expiryDate
-                    ? formatDate(item?.expiryDate,'MM/DD/YYYY')
+                    ? formatDate(item?.expiryDate, 'MM/DD/YYYY')
                     : 'N/A'
                 }`,
               },
@@ -81,13 +81,17 @@ const OnGoingRfq = (props: any) => {
               },
               {
                 key: 'RFQ Posted On',
-                value: item.createdAt ? formatDate(item.createdAt,'MM/DD/YYYY') : "N/A",
+                value: item.createdAt
+                  ? formatDate(item.createdAt, 'MM/DD/YYYY')
+                  : 'N/A',
               },
             ]
           : [
               {
                 key: 'RFQ Posted On',
-                value: item.createdAt ? formatDate(item.createdAt,'MM/DD/YYYY') : "N/A",
+                value: item.createdAt
+                  ? formatDate(item.createdAt, 'MM/DD/YYYY')
+                  : 'N/A',
               },
             ],
     }));
@@ -152,12 +156,13 @@ const OnGoingRfq = (props: any) => {
                 <RFQCard
                   data={item}
                   type="on-going-rfq"
-                  key={item}
+                  key={item?.id}
                   status="seller-ongoing-rfq"
                   index={index}
-                  onSendQuote={() =>
-                    window.location.href=`/app/onGoing-rfq-view-quote/${item.id}`
-// GTI
+                  onSendQuote={
+                    () =>
+                      (window.location.href = `/app/onGoing-rfq-view-quote/${item.id}`)
+                    // GTI
                     // routerr.push(`/app/onGoing-rfq-view-quote/${item.id}`)
                   }
                   onSendMessage={() => {

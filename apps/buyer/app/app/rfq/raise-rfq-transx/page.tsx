@@ -419,7 +419,7 @@ const RaiseRFQ = () => {
     transportedBy: yup
       .string()
       .trim()
-      .required('Transported By is a required field'),
+      .required('Transportation is a required field'),
     exceptedAmount: yup
       .string()
       .trim()
@@ -427,7 +427,7 @@ const RaiseRFQ = () => {
     estimateTime: yup
       .string()
       .trim()
-      .required('Expected Time  is a required field'),
+      .required('Expected Delivery Time is a required field'),
     expiryDate: yup.string().trim().required('Expiry Date is a required field'),
   });
   // Create Raise Rfq PPD api call
@@ -899,11 +899,7 @@ const RaiseRFQ = () => {
                             <i className="fs-5 bi bi-upload" />{' '}
                           </strong>
                         </label>
-                        <label
-                          htmlFor={'idx_reg'}
-                          style={{ cursor: 'pointer' }}
-                          className="bg-white d-block"
-                        >
+                        <label className="bg-white d-block">
                           <p className="upload-text ms-2">Upload</p>
                         </label>
                       </>
@@ -925,6 +921,9 @@ const RaiseRFQ = () => {
                                     }}
                                   />
                                 </a>
+                                <p className="mt-2">
+                                  {media?.name || 'Uploaded Image'}
+                                </p>
                                 <i
                                   className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"
                                   onClick={() => {
@@ -964,6 +963,9 @@ const RaiseRFQ = () => {
                                       />
                                     </video>
                                   </a>
+                                  <p className="mt-2">
+                                    {media?.name || 'Uploaded Image'}
+                                  </p>
                                 </div>
                               </div>
                             ) : (
@@ -983,6 +985,9 @@ const RaiseRFQ = () => {
                                     }}
                                   />
                                 </a>
+                                <p className="mt-2">
+                                  {media?.name || 'Uploaded Image'}
+                                </p>
                                 <i
                                   className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
                                   onClick={() => {

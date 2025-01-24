@@ -11,7 +11,10 @@ import { Spinner } from '@wtx/shared/ui';
 // static imports
 import backButton from '../../../../assets/Chevron-left.png';
 import trash from '../../../../assets/trash.png';
-import { GET_TOTAL_COST, INVITED_RFQ_SEND_QUOTE_FORM } from '../../../../graphql/mutation/rfq';
+import {
+  GET_TOTAL_COST,
+  INVITED_RFQ_SEND_QUOTE_FORM,
+} from '../../../../graphql/mutation/rfq';
 import { GET__INVITED_RFQ_LIST } from '../../../../graphql/queries/rfq';
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
 import { GET_PRODUCT_DETAILS } from '../../../../graphql/queries/product';
@@ -38,12 +41,10 @@ const InvitedRfqSumbitQuote = (props: any) => {
   // send invite RFQ quote
   const [sendForm] = useMutation(INVITED_RFQ_SEND_QUOTE_FORM);
   // get total cost
-  const [getTotalCost] = useMutation(GET_TOTAL_COST)
+  const [getTotalCost] = useMutation(GET_TOTAL_COST);
 
   // fetch plaid details
-  const {
-    data: bankListData,
-  } = useQuery(FETCH_PLAID_DETAILS, {
+  const { data: bankListData } = useQuery(FETCH_PLAID_DETAILS, {
     variables: {
       userType: 'SELLER',
     },
@@ -53,14 +54,14 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
   const [error, setError] = useState('');
   const [trackerDetailsError, setTrackerDetailsError] = useState('');
-  
+
   const [currentSeller, setcurrentSeller] = useState<any>(null);
 
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [states, setStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
   const [bankList, setBankList] = useState([]);
-  
+
   useEffect(() => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
@@ -74,7 +75,6 @@ const InvitedRfqSumbitQuote = (props: any) => {
   //   city: '',
   //   pincode: '',
   // });
-
 
   const [formData, setFormData] = useState({
     category: '',
@@ -96,7 +96,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
     BoxesPerPallet: '',
     TrackerPerPallet: '',
     TrackersRequired: '',
-    trackerCost: ''
+    trackerCost: '',
   });
 
   const [packages, setPackages] = useState<Package[]>([
@@ -120,16 +120,15 @@ const InvitedRfqSumbitQuote = (props: any) => {
         },
       },
     });
-    if(data?.getTotalCost?.success){
+    if (data?.getTotalCost?.success) {
       setFormData((prev: any) => ({
         ...prev,
         trackerCost: data?.getTotalCost?.data?.totalTrackerCost,
       }));
-    }else{
-      toast.error(data?.getTotalCost?.message)
+    } else {
+      toast.error(data?.getTotalCost?.message);
     }
   };
-
 
   const addPackage = () => {
     const newPackage = {
@@ -194,7 +193,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
         return false;
       }
     } else if (rfqDetails?.integrityTracker === false) {
-      // if integrityTracker is false -> fields are optional 
+      // if integrityTracker is false -> fields are optional
       // but if seller still fills any data, all data will be compulsory
       const filledAny =
         values?.noOfPallets ||
@@ -247,11 +246,11 @@ const InvitedRfqSumbitQuote = (props: any) => {
     }
 
     // check if bank details available - required to send quote
-    if(bankList?.length===0){
+    if (bankList?.length === 0) {
       toast.error('please add bank account before sending any quote !');
       setTimeout(() => {
         window.location.href = '/app/profile';
-      }, 1000); 
+      }, 1000);
       return;
     }
 
@@ -406,7 +405,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
     if (getToken) {
       setcurrentSeller(getToken);
     }
-    fetchData()
+    fetchData();
   }, []);
 
   const { data: productDetailData, loading: productInfoLoading } = useQuery(
@@ -453,7 +452,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
     setStates(selectedCountryData?.states || []);
     setCities([]);
   };
-  
+
   const getCities = async (e: string, country: string) => {
     const raw = {
       country: country,
@@ -499,150 +498,149 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
   useEffect(() => {
     setTimeout(() => {
-    const autocomplete: any = new google.maps.places.Autocomplete(
-      document.getElementById('addressLine1') as HTMLInputElement
-    );
-    let state: any;
-    let country: any;
-    google.maps.event.addListener(autocomplete, 'place_changed', async () => {
-      console.log('called listener');
-      const place = autocomplete.getPlace();
-      let address: any = place.address_components;
-      let newAdd: any = [];
-      let newAdd1: any = [];
-      let temp: any;
-      const requestOptions = {
-        method: 'GET',
-        redirect: 'follow' as RequestRedirect,
-      };
-
-      try {
-        const response = await fetch(
-          'https://countriesnow.space/api/v0.1/countries/states',
-          requestOptions
-        );
-        const result = await response.json();
-        temp = result?.data;
-        setCountriesAndStates(result?.data);
-      } catch (error) {
-        console.log('error', error);
-      }
-      for (const item of place.address_components) {
-        switch (item.types[0]) {
-          case 'floor': {
-            newAdd.push(item?.long_name);
-            break;
-          }
-          case 'neighborhood': {
-            newAdd.push(item?.long_name);
-            break;
-          }
-          case 'premise': {
-            newAdd.push(item?.long_name);
-            break;
-          }
-          case 'room': {
-            newAdd.push(item?.long_name);
-            break;
-          }
-          case 'route': {
-            newAdd.push(item?.long_name);
-            break;
-          }
-          case 'street_number': {
-            newAdd.push(item?.long_name);
-            break;
-          }
-          case 'subpremise': {
-            newAdd.push(item?.long_name);
-            break;
-          }
-
-          case 'intersection': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-          case 'landmark': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-          case 'sublocality': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-          case 'sublocality_level_1': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-          case 'sublocality_level_2': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-          case 'sublocality_level_3': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-          case 'sublocality_level_4': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-          case 'sublocality_level_5': {
-            newAdd1.push(item?.long_name);
-            break;
-          }
-
-          case 'country': {
-            country = item?.long_name;
-            setFormData((prev) => ({
-              ...prev,
-              addressLine1:
-                newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
-              addressLine2: newAdd1.join(' '),
-              country: item.long_name,
-            }));
-            break;
-          }
-          case 'administrative_area_level_1': {
-            state = item?.long_name;
-            setFormData((prev) => ({
-              ...prev,
-              state: item.long_name,
-            }));
-            break;
-          }
-          case 'locality': {
-            setFormData((prev) => ({
-              ...prev,
-              city: item.long_name,
-            }));
-            break;
-          }
-          case 'postal_code': {
-            setFormData((prev) => ({
-              ...prev,
-              zipCode: item.long_name,
-            }));
-            break;
-          }
-          default:
-            break;
-        }
-      }
-      let selectedCountryData: any = await temp.find(
-        (item: any) => item?.name === country
+      const autocomplete: any = new google.maps.places.Autocomplete(
+        document.getElementById('addressLine1') as HTMLInputElement
       );
+      let state: any;
+      let country: any;
+      google.maps.event.addListener(autocomplete, 'place_changed', async () => {
+        console.log('called listener');
+        const place = autocomplete.getPlace();
+        let address: any = place.address_components;
+        let newAdd: any = [];
+        let newAdd1: any = [];
+        let temp: any;
+        const requestOptions = {
+          method: 'GET',
+          redirect: 'follow' as RequestRedirect,
+        };
 
-      setStates(selectedCountryData?.states || []);
-      getCities(state, country);
-    });
-  }, 1200);
+        try {
+          const response = await fetch(
+            'https://countriesnow.space/api/v0.1/countries/states',
+            requestOptions
+          );
+          const result = await response.json();
+          temp = result?.data;
+          setCountriesAndStates(result?.data);
+        } catch (error) {
+          console.log('error', error);
+        }
+        for (const item of place.address_components) {
+          switch (item.types[0]) {
+            case 'floor': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'neighborhood': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'premise': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'room': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'route': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'street_number': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+            case 'subpremise': {
+              newAdd.push(item?.long_name);
+              break;
+            }
+
+            case 'intersection': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'landmark': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_1': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_2': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_3': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_4': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+            case 'sublocality_level_5': {
+              newAdd1.push(item?.long_name);
+              break;
+            }
+
+            case 'country': {
+              country = item?.long_name;
+              setFormData((prev) => ({
+                ...prev,
+                addressLine1:
+                  newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
+                addressLine2: newAdd1.join(' '),
+                country: item.long_name,
+              }));
+              break;
+            }
+            case 'administrative_area_level_1': {
+              state = item?.long_name;
+              setFormData((prev) => ({
+                ...prev,
+                state: item.long_name,
+              }));
+              break;
+            }
+            case 'locality': {
+              setFormData((prev) => ({
+                ...prev,
+                city: item.long_name,
+              }));
+              break;
+            }
+            case 'postal_code': {
+              setFormData((prev) => ({
+                ...prev,
+                zipCode: item.long_name,
+              }));
+              break;
+            }
+            default:
+              break;
+          }
+        }
+        let selectedCountryData: any = await temp.find(
+          (item: any) => item?.name === country
+        );
+
+        setStates(selectedCountryData?.states || []);
+        getCities(state, country);
+      });
+    }, 1200);
     // autoComplete.addListener("place_changed", handlePlaceSelect)
   }, []);
 
-
   // api call - get total cost
   useEffect(() => {
-    setTrackerDetailsError("");
+    setTrackerDetailsError('');
     if (
       formData?.noOfPallets &&
       formData?.BoxesPerPallet &&
@@ -650,10 +648,10 @@ const InvitedRfqSumbitQuote = (props: any) => {
       formData?.TrackersRequired
     ) {
       handleGetTotalCost();
-    }else{
+    } else {
       setFormData((prev: any) => ({
         ...prev,
-        trackerCost: "",
+        trackerCost: '',
       }));
     }
   }, [
@@ -665,24 +663,20 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
   // update value of tracker required
   useEffect(() => {
-    if (
-      formData?.noOfPallets &&
-      formData?.TrackerPerPallet
-    ) {
+    if (formData?.noOfPallets && formData?.TrackerPerPallet) {
       setFormData((prev: any) => ({
         ...prev,
         TrackersRequired:
           parseInt(formData?.noOfPallets) *
           parseInt(formData?.TrackerPerPallet),
       }));
-    }else{
+    } else {
       setFormData((prev: any) => ({
         ...prev,
-        TrackersRequired: ''
+        TrackersRequired: '',
       }));
     }
   }, [formData?.noOfPallets, formData?.TrackerPerPallet]);
-
 
   return (
     <section className="">
@@ -974,7 +968,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                 <div className="row mb-2">
                                   <div className="col-md-12">
                                     <label className="tit-2-a">
-                                      Product Quote Price ($)
+                                      Product Quote Price ($){' '}
+                                      <span className="text-danger">*</span>
                                     </label>
                                     <input
                                       type="number"
@@ -1001,7 +996,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                 <div className="row mb-2">
                                   <div className="col-md-12">
                                     <label className="tit-2-a">
-                                      Overall Estimated Invoice amount ($)
+                                      Overall Estimated Invoice amount ($){' '}
+                                      <span className="text-danger">*</span>
                                     </label>
                                     <input
                                       type="number"
@@ -1029,7 +1025,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                 <div className="row mb-2">
                                   <div className="col-md-12">
                                     <label className="tit-2-a">
-                                      Estimated Preparation Time (Days)
+                                      Estimated Preparation Time (Days){' '}
+                                      <span className="text-danger">*</span>
                                     </label>
                                     <input
                                       type="number"
@@ -1434,8 +1431,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                     onChange={(e) => {
                                       setFormData((prev: any) => ({
                                         ...prev,
-                                        noOfPallets:
-                                          e.target.value,
+                                        noOfPallets: e.target.value,
                                       }));
                                     }}
                                     onWheel={(e) => e.currentTarget.blur()}
@@ -1467,8 +1463,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                     onChange={(e) => {
                                       setFormData((prev: any) => ({
                                         ...prev,
-                                        BoxesPerPallet:
-                                          e.target.value,
+                                        BoxesPerPallet: e.target.value,
                                       }));
                                     }}
                                     onWheel={(e) => e.currentTarget.blur()}
@@ -1500,8 +1495,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                     onChange={(e) => {
                                       setFormData((prev: any) => ({
                                         ...prev,
-                                        TrackerPerPallet:
-                                          e.target.value,
+                                        TrackerPerPallet: e.target.value,
                                       }));
                                     }}
                                     onWheel={(e) => e.currentTarget.blur()}
@@ -1533,8 +1527,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                     onChange={(e) => {
                                       setFormData((prev: any) => ({
                                         ...prev,
-                                        TrackersRequired:
-                                          e.target.value,
+                                        TrackersRequired: e.target.value,
                                       }));
                                     }}
                                     onWheel={(e) => e.currentTarget.blur()}
@@ -1543,7 +1536,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
                                 {/* Total Cost $   */}
                                 <div className="d-flex align-items-center input=group ">
-                                <div>
+                                  <div>
                                     Total Cost $ ={' '}
                                     {formData?.trackerCost
                                       ? parseFloat(
@@ -1563,7 +1556,10 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
                             {/* Additional Notes */}
                             <div className="row">
-                              <h5 className="mb-2 mt-4">Additional Notes</h5>
+                              <h5 className="mb-2 mt-4">
+                                Additional Notes{' '}
+                                <span className="text-danger">*</span>
+                              </h5>
                               <div className="col-md-12">
                                 <div className="notes_descp">
                                   <textarea
@@ -1589,7 +1585,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             <div className="row">
                               <h5 className="mb-2 mt-4">
                                 {' '}
-                                Further Negotiation Possible
+                                Further Negotiation Possible{' '}
+                                <span className="text-danger">*</span>
                               </h5>
                               <div className="col-12">
                                 <div className="col-md-3 mt-3">

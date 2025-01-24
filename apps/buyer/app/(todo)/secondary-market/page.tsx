@@ -136,7 +136,7 @@ export default function SecondaryProductData(props: any) {
           </div>
         </div>
         {loading && <Loader />}
-        {!loading && !listData.length && <NoDataFound />}
+        {!loading && !listData.length && <NoDataFound type={'Data'} />}
       </div>
     </>
   );
