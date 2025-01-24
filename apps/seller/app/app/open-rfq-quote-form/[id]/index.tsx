@@ -463,7 +463,7 @@ const RfqOpenSendQuote = (props: any) => {
         !pkg.weight.unit ||
         !pkg.numberOfBoxes
       ) {
-        setError('All fields are required to enter');
+        setError('Package Dimensions/Weight is required');
         return;
       }
     }
@@ -651,6 +651,12 @@ const RfqOpenSendQuote = (props: any) => {
         setSelectedSubCategory(matchedSubCategory?.name);
         setSelectedSubCategoryId(matchedSubCategory?.id);
       }
+    } else {
+      setFormData((prev) => ({
+        ...prev,
+        category: '',
+        subCategory: '',
+      }));
     }
   }, [
     subCategoryData,
@@ -737,6 +743,7 @@ const RfqOpenSendQuote = (props: any) => {
                           values,
                           errors,
                           touched,
+                          handleBlur,
                           handleChange,
                           handleSubmit,
                         }) => (
@@ -793,7 +800,9 @@ const RfqOpenSendQuote = (props: any) => {
                                       id="category"
                                       className="form-control custom-input"
                                       name="category"
-                                      value={selectedCategory}
+                                      value={
+                                        selectedCategory ? selectedCategory : ''
+                                      }
                                       // disabled={selectedCategory ? true : false}
                                       disabled
                                     />
@@ -814,7 +823,11 @@ const RfqOpenSendQuote = (props: any) => {
                                       id="subCategory"
                                       className="form-control custom-input"
                                       name="subCategory"
-                                      value={selectedSubCategory}
+                                      value={
+                                        selectedSubCategory
+                                          ? selectedSubCategory
+                                          : ''
+                                      }
                                       // disabled={
                                       //   selectedSubCategory ? true : false
                                       // }
@@ -1470,6 +1483,9 @@ const RfqOpenSendQuote = (props: any) => {
                                         ...prev,
                                         additionalNotes: e.target.value,
                                       }));
+                                    }}
+                                    onBlur={(e) => {
+                                      handleBlur(e);
                                     }}
                                   ></textarea>
                                   {errors.additionalNotes &&

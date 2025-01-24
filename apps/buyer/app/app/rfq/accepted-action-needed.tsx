@@ -57,7 +57,7 @@ const AcceptedActionNeeded = (props: any) => {
                   : TabType === 'PPD'
                   ? item?.productName
                   : TabType === 'TransX'
-                  ? `# ${item?.productName}`
+                  ? item?.productName
                   : '',
               subtitle2: 'Quantity Ordered: ',
               subtitle2_value: `${item?.quantity} ${item?.unit}`,
@@ -180,7 +180,7 @@ const AcceptedActionNeeded = (props: any) => {
                       } else {
                         toast.error('No PPD Exist!');
                       }
-                    }else if (TabType === 'TransX') {
+                    } else if (TabType === 'TransX') {
                       if (item?.quote?.transxId) {
                         localStorage.setItem(
                           'mDetails',

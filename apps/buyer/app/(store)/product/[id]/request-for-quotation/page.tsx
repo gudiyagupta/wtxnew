@@ -32,13 +32,13 @@ const RequestForQuotation = (props: any) => {
     const userID = window.localStorage.getItem('userId') || '';
     setBuyerId(userID);
   };
-  const { data:profileData } = useQuery(GET_PROFILE_INFO, {
+  const { data: profileData } = useQuery(GET_PROFILE_INFO, {
     variables: {
       getBuyerId: buyerId,
     },
   });
   const buyerData = profileData?.getBuyer?.data;
-   useEffect(() => {
+  useEffect(() => {
     getBuyerID();
   }, []);
   const { data } = useQuery(GET_PRODUCT, {
@@ -212,13 +212,13 @@ const RequestForQuotation = (props: any) => {
                           USD{' '}
                           {product?.discountedPrice
                             ? parseFloat(
-                              (
-                                product?.discountedPrice * Number(count)
-                              ).toString()
-                            ).toFixed(2)
+                                (
+                                  product?.discountedPrice * Number(count)
+                                ).toString()
+                              ).toFixed(2)
                             : parseFloat(
-                              (product?.unitPrice * Number(count)).toString()
-                            ).toFixed(2)}
+                                (product?.unitPrice * Number(count)).toString()
+                              ).toFixed(2)}
                         </h6>
                       </div>
                     </div>
@@ -371,6 +371,7 @@ const RequestForQuotation = (props: any) => {
                           <span className="form-small-label">
                             RFQ Expiry Date
                           </span>
+                          <span className="text-danger">*</span>
                         </label>
                         <div className="w-100">
                           <label className="w-100">

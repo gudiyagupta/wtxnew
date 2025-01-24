@@ -31,7 +31,7 @@ const Filters = (props: any) => {
           <div className="modal-content position-relative">
             <div
               className="position-absolute close_icon"
-              style={{ left: '93%' }}
+              style={{ left: '93%', top: '3%' }}
             >
               <img
                 src={CloseIcon?.src}
