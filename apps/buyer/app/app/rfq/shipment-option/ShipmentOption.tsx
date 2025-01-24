@@ -656,7 +656,8 @@ const ShipmentOption = () => {
                           <div>
                             <label className="form-label-custom" htmlFor="name">
                               <span className="form-label-custom fw-medium">
-                                Choose shipment option for :
+                                Choose shipment option for
+                                <span className="form-label-required">*</span> :
                               </span>
                             </label>
                             <div className="mb-3">

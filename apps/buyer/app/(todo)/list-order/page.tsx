@@ -176,7 +176,7 @@ const ListOrder = () => {
           <h1 className="form-title">List Your Order</h1>
 
           <div className="form-container d-flex justify-content-between">
-            <div>
+            <div className="w-40">
               {/* Dropdown Section */}
               <div className="form-group">
                 <div>
@@ -283,7 +283,13 @@ const ListOrder = () => {
                     name="unit"
                     value={formik?.values.unit}
                     onChange={formik.handleChange}
-                  />
+                    onBlur={formik.handleBlur}
+                  ></input>
+                  {formik.errors.unit && formik.touched.unit && (
+                    <div className="text-danger custom-margin">
+                      {formik.errors.unit as string}
+                    </div>
+                  )}
                 </div>
                 <div className="form-group">
                   <label>SKU</label>
@@ -292,7 +298,13 @@ const ListOrder = () => {
                     name="sku"
                     value={formik?.values.sku}
                     onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
                   />
+                  {formik.errors.sku && formik.touched.sku && (
+                    <div className="text-danger custom-margin">
+                      {formik.errors.sku as string}
+                    </div>
+                  )}
                 </div>
                 <div className="form-group">
                   <label>Brand</label>
@@ -301,7 +313,13 @@ const ListOrder = () => {
                     name="brand"
                     value={formik?.values.brand}
                     onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
                   />
+                  {formik.errors.brand && formik.touched.brand && (
+                    <div className="text-danger custom-margin">
+                      {formik.errors.brand as string}
+                    </div>
+                  )}
                 </div>
                 <div className="form-group">
                   <label>Product Type</label>
@@ -310,7 +328,13 @@ const ListOrder = () => {
                     name="productType"
                     value={formik?.values.productType}
                     onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
                   />
+                  {formik.errors.productType && formik.touched.productType && (
+                    <div className="text-danger custom-margin">
+                      {formik.errors.productType as string}
+                    </div>
+                  )}
                 </div>
                 <div className="form-group">
                   <label>Shelf Life</label>
@@ -334,7 +358,13 @@ const ListOrder = () => {
                     name="variety"
                     value={formik?.values.variety}
                     onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
                   />
+                  {formik.errors.variety && formik.touched.variety && (
+                    <div className="text-danger custom-margin">
+                      {formik.errors.variety as string}
+                    </div>
+                  )}
                 </div>
               </div>
 

@@ -821,7 +821,7 @@ export default function Id({ params }: Props) {
                         <th scope="col">Id</th>
                         <th scope="col">Order Status</th>
                         <th scope="col">Delivery Address</th>
-                        {order?.logisticsBy !== 'ThirdParty' &&
+                        {order?.logisticsBy !== 'ThirdParty' && PoType ==="Transx" &&
                           <th scope="col">Action Needed</th>}
                         {order?.logisticsBy === 'ThirdParty' && <>
                           <th scope="col">Service Type</th>
@@ -858,7 +858,7 @@ export default function Id({ params }: Props) {
                                       )}
                                     </td>
                                     {/* action needed */}
-                                    {order?.logisticsBy !== 'ThirdParty' &&
+                                    {order?.logisticsBy !== 'ThirdParty' && PoType ==="Transx" &&
                                       <td>
                                         {item?.orderStatus === 'IN_TRANSIT' ? (
                                           <div className="d-flex align-items-center gap-5 mt-2">
