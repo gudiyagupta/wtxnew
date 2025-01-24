@@ -419,7 +419,8 @@ const RFQDetails = (props: any) => {
         <div
           className={`${
             params?.id === `invited-${ids}` ? '' : 'd-flex'
-          }  align-items-center back-arrow-container mt-1 mb-1`}
+          }  align-items-center back-arrow-container mt-1 mb-1 cursor-pointer`}
+          onClick={() => router.back()}
         >
           {params?.id === `invited-${ids}` ? (
             ''
@@ -433,7 +434,6 @@ const RFQDetails = (props: any) => {
 
           <h5
             className="back-button m-0 cursor-pointer"
-            onClick={() => router.back()}
           >
             {params?.id === `open-rfq-${ids}` ? 'Open RFQ' : ''}
           </h5>
@@ -443,7 +443,8 @@ const RFQDetails = (props: any) => {
                 <div
                   className={`${
                     params?.id === `invited-${ids}` ? 'd-flex' : ''
-                  }  align-items-center cursor-pointer back-arrow-container mt-1 mb-1`}
+                  }  align-items-center cursor-pointer back-arrow-container mt-1 mb-1 cursor-pointer`}
+                  onClick={() => router.back()}
                 >
                   <i
                     className="fa fa-angle-left back-arrow"
@@ -453,7 +454,7 @@ const RFQDetails = (props: any) => {
                       color: '#010101',
                     }}
                     aria-hidden="true"
-                    onClick={() => router.back()}
+                    
                   ></i>
                   <h5 className="back-button m-0">
                     {params?.id === `invited-${ids}`
@@ -1305,12 +1306,12 @@ const RFQDetails = (props: any) => {
                   </h5>
                   <hr className="onDiscuss-hr" />
                 </div>
-                <div className="row">
+                {packages?.length && <div className="row">
                   <div className="col-12 col-md-12 col-lg-12 ">
                     <div className="row">
                       <div className="">
                         <h5 className="">Raw Material Requirements</h5>
-                        {packages.map((packageItem, index) => (
+                        {packages?.map((packageItem, index) => (
                           <>
                             <div className="row align-items-center mb-3  position-relative">
                               <div className="col-md-10 ">
@@ -1414,7 +1415,7 @@ const RFQDetails = (props: any) => {
                       </div>
                     </div>
                   </div>
-                </div>
+                </div>}
                 <div className="container ">
                   <div className="row">
                     <div className="col-md-5 col-xs-12">
