@@ -639,7 +639,7 @@ const RFQDetails = (props: any) => {
                     <div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100">
                         <div className="col-4">
-                          <p className="tit-8">Quatation Send By</p>
+                          <p className="tit-8">Quotation Send By</p>
                         </div>
                         <div className="col-8">
                           <p className="titles-7 text-end">
@@ -1176,7 +1176,7 @@ const RFQDetails = (props: any) => {
                     <div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100">
                         <div className="col-4">
-                          <p className="tit-8">Quatation Send By</p>
+                          <p className="tit-8">Quotation Send By</p>
                         </div>
                         <div className="col-8">
                           <p className="titles-7 text-end">
@@ -2387,7 +2387,7 @@ const RFQDetails = (props: any) => {
                     <div className="d-flex align-items-center info-item1 mb-3">
                       <div className="row w-100">
                         <div className="col-4">
-                          <p className="tit-8">Quatation Send By</p>
+                          <p className="tit-8">Quotation Send By</p>
                         </div>
                         <div className="col-8">
                           <p className="titles-7 text-end">
