@@ -6,20 +6,28 @@ import toast from 'react-hot-toast';
 import Select from 'react-select';
 
 const PoModal = (props: any) => {
-  const { onClose, productName, productIndex, SellerPoId, OrderList,loading,setLoading } = props;
+  const {
+    onClose,
+    productName,
+    productIndex,
+    SellerPoId,
+    OrderList,
+    loading,
+    setLoading,
+  } = props;
   const [showSelect, setShowSelect] = useState<boolean>(false);
   const [PoValue, setPoValue] = useState<string>('');
-  const [PoId,setPoid]=useState("")
+  const [PoId, setPoid] = useState('');
   const [connectToPPDOrder] = useMutation(CONNECT_PO);
 
   const handleChange = (selectedOption: any) => {
     setPoValue(selectedOption);
-    setPoid(selectedOption?.value)
+    setPoid(selectedOption?.value);
   };
 
   const options = OrderList?.map((option: any) => ({
     value: option.id,
-    label: `Sub Po #${option.id}`
+    label: `Sub Po #${option.id}`,
   }));
   const AddPoData = async () => {
     try {
@@ -55,9 +63,9 @@ const PoModal = (props: any) => {
       ...base,
       backgroundColor: '#f0f0f0', // Background color for the select box
       borderRadius: '5px',
-      padding: '5px',
-      height:"25px",
-      width:"150px",
+      padding: '2px',
+      height: '25px',
+      width: '150px',
     }),
     option: (base: any, state: any) => ({
       ...base,
@@ -134,14 +142,13 @@ const PoModal = (props: any) => {
                 <div>
                   <h2 className="table-title1 p-0">Have confirmed the PO ?</h2>
                 </div>
-                <div className='ml-5'>
+                <div className="ml-5">
                   {showSelect && OrderList?.length > 0 ? (
                     <Select
                       value={PoValue}
                       onChange={handleChange}
                       options={options}
                       styles={customStyles} // Apply custom styles here
-                   
                     />
                   ) : (
                     <button

@@ -97,7 +97,7 @@ const RfqFilters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="sort"
-                            id="inlineRadio1"
+                            id="inlineRadio12"
                             checked={SelectOngoingFilter?.sort === 'NEW_TO_OLD'}
                             onChange={() => {
                               setSelectOngoingFIlter({
@@ -108,7 +108,7 @@ const RfqFilters = (props: any) => {
                           />
                           <label
                             className="form-check-label-1"
-                            htmlFor="inlineRadio1"
+                            htmlFor="inlineRadio2"
                           >
                             Latest To Oldest
                           </label>
@@ -125,7 +125,7 @@ const RfqFilters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="postedOn"
-                            id="inlineRadio1"
+                            id="inlineRadio3"
                             checked={
                               SelectOngoingFilter?.postedOn?.startDate ===
                                 isoDateToday &&
@@ -146,7 +146,7 @@ const RfqFilters = (props: any) => {
                           />
                           <label
                             className="form-check-label-1"
-                            htmlFor="inlineRadio1"
+                            htmlFor="inlineRadio3"
                           >
                             Today
                           </label>
@@ -156,7 +156,7 @@ const RfqFilters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="postedOn"
-                            id="inlineRadio1"
+                            id="inlineRadio4"
                             value="Yes"
                             checked={
                               SelectOngoingFilter?.postedOn?.startDate ===
@@ -175,7 +175,7 @@ const RfqFilters = (props: any) => {
                           />
                           <label
                             className="form-check-label-1"
-                            htmlFor="inlineRadio1"
+                            htmlFor="inlineRadio4"
                           >
                             This Week
                           </label>
@@ -185,7 +185,7 @@ const RfqFilters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="postedOn"
-                            id="inlineRadio1"
+                            id="inlineRadio5"
                             value="Yes"
                             checked={
                               SelectOngoingFilter?.postedOn?.startDate ===
@@ -204,7 +204,7 @@ const RfqFilters = (props: any) => {
                           />
                           <label
                             className="form-check-label-1"
-                            htmlFor="inlineRadio1"
+                            htmlFor="inlineRadio5"
                           >
                             This Month
                           </label>
@@ -215,7 +215,7 @@ const RfqFilters = (props: any) => {
                             className="form-check-input"
                             type="radio"
                             name="postedOn"
-                            id="inlineRadio1"
+                            id="inlineRadio6"
                             checked={OngoingcustomSelected}
                             onChange={() => {
                               setSelectOngoingFIlter({
@@ -231,7 +231,7 @@ const RfqFilters = (props: any) => {
                           />
                           <label
                             className="form-check-label-1"
-                            htmlFor="inlineRadio1"
+                            htmlFor="inlineRadio6"
                           >
                             Custom
                           </label>
@@ -349,7 +349,7 @@ const RfqFilters = (props: any) => {
                                 className="form-check-input"
                                 type="radio"
                                 name="type"
-                                id="inlineRadio1"
+                                id="inlineRadio7"
                                 checked={SelectOngoingFilter?.type === 'Open'}
                                 onChange={() => {
                                   setSelectOngoingFIlter({
@@ -360,7 +360,7 @@ const RfqFilters = (props: any) => {
                               />
                               <label
                                 className="form-check-label-1"
-                                htmlFor="inlineRadio1"
+                                htmlFor="inlineRadio7"
                               >
                                 Open RFQ
                               </label>
@@ -370,7 +370,7 @@ const RfqFilters = (props: any) => {
                                 className="form-check-input"
                                 type="radio"
                                 name="type"
-                                id="inlineRadio1"
+                                id="inlineRadio8"
                                 checked={
                                   SelectOngoingFilter?.type === 'Invited'
                                 }
@@ -383,7 +383,7 @@ const RfqFilters = (props: any) => {
                               />
                               <label
                                 className="form-check-label-1"
-                                htmlFor="inlineRadio1"
+                                htmlFor="inlineRadio8"
                               >
                                 Invited RFQ
                               </label>
@@ -410,27 +410,37 @@ const RfqFilters = (props: any) => {
                       sort: 'NEW_TO_OLD',
                       status: 'Ongoing_Discussion',
                       createdFor:
-                      TabType === 'Seller'
-                        ? 'Seller'
-                        : TabType === 'PPD'
-                        ? 'PPD'
-                        : TabType === 'TransX'
-                        ? 'Transx'
-                        : '',
-                        type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : undefined,
+                        TabType === 'Seller'
+                          ? 'Seller'
+                          : TabType === 'PPD'
+                          ? 'PPD'
+                          : TabType === 'TransX'
+                          ? 'Transx'
+                          : '',
+                      type:
+                        TabType === 'Seller'
+                          ? undefined
+                          : TabType === 'PPD'
+                          ? 'Open'
+                          : undefined,
                     });
                     setSelectOngoingFIlter({
                       sort: 'NEW_TO_OLD',
                       status: 'Ongoing_Discussion',
                       createdFor:
-      TabType === 'Seller'
-        ? 'Seller'
-        : TabType === 'PPD'
-        ? 'PPD'
-        : TabType === 'TransX'
-        ? 'Transx'
-        : '',
-        type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : undefined,
+                        TabType === 'Seller'
+                          ? 'Seller'
+                          : TabType === 'PPD'
+                          ? 'PPD'
+                          : TabType === 'TransX'
+                          ? 'Transx'
+                          : '',
+                      type:
+                        TabType === 'Seller'
+                          ? undefined
+                          : TabType === 'PPD'
+                          ? 'Open'
+                          : undefined,
                     });
                   }}
                 >
