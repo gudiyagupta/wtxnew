@@ -3,8 +3,10 @@
 import DatePicker from 'react-datepicker';
 import Plus from './plus.png';
 import Filter from './filter.png';
+import SEARCHBAR_ICON from './Search.png'
 import { useState } from 'react';
 import Filters from '../../../../../../apps/ppd/components/modal/assign-driver';
+import Image from 'next/image';
 
 import 'react-datepicker/dist/react-datepicker.css';
 
@@ -95,13 +97,16 @@ export function TableHeader(props: any) {
                   role="search"
                   onSubmit={handleFormSubmit0}
                 >
-                  <input
-                    className="form-control cursor-pointer"
-                    type="search"
-                    placeholder={props.searchPlaceholder}
-                    aria-label="Search"
-                    onChange={handleOnChange0}
-                  />
+                  <div className='position-relative'>
+                    <input
+                      className="form-control cursor-pointer ps-7"
+                      type="search"
+                      placeholder={props.searchPlaceholder}
+                      aria-label="Search"
+                      onChange={handleOnChange0}
+                    />
+                    <Image src={SEARCHBAR_ICON} className='searchbar_icon' alt="search" width={16} height={16} />
+                  </div>
                 </form>
               )}
 
@@ -111,13 +116,16 @@ export function TableHeader(props: any) {
                   role="search"
                   onSubmit={handleFormSubmit1}
                 >
-                  <input
-                    className="form-control cursor-pointer"
-                    type="search"
-                    placeholder={props.searchPlaceholder}
-                    aria-label="Search"
-                    onChange={handleOnChange1}
-                  />
+                  <div className='position-relative'>
+                    <input
+                      className="form-control cursor-pointer ps-7"
+                      type="search"
+                      placeholder={props.searchPlaceholder}
+                      aria-label="Search"
+                      onChange={handleOnChange1}
+                    />
+                    <Image src={SEARCHBAR_ICON} className='searchbar_icon' alt="search" width={16} height={16} />
+                  </div>
                 </form>
               )}
 
@@ -127,13 +135,16 @@ export function TableHeader(props: any) {
                   role="search"
                   onSubmit={handleFormSubmit2}
                 >
-                  <input
-                    className="form-control cursor-pointer"
-                    type="search"
-                    placeholder={props.searchPlaceholder}
-                    aria-label="Search"
-                    onChange={handleOnChange2}
-                  />
+                  <div className='position-relative'>
+                    <input
+                      className="form-control cursor-pointer ps-7"
+                      type="search"
+                      placeholder={props.searchPlaceholder}
+                      aria-label="Search"
+                      onChange={handleOnChange2}
+                    />
+                    <Image src={SEARCHBAR_ICON} className='searchbar_icon' alt="search" width={16} height={16} />
+                  </div>
                 </form>
               )}
               {props.selctedTabIndex === '3' && (
@@ -142,13 +153,16 @@ export function TableHeader(props: any) {
                   role="search"
                   onSubmit={handleFormSubmit3}
                 >
-                  <input
-                    className="form-control cursor-pointer"
-                    type="search"
-                    placeholder={props.searchPlaceholder}
-                    aria-label="Search"
-                    onChange={handleOnChange3}
-                  />
+                  <div className='position-relative'>
+                    <input
+                      className="form-control cursor-pointer ps-7"
+                      type="search"
+                      placeholder={props.searchPlaceholder}
+                      aria-label="Search"
+                      onChange={handleOnChange3}
+                    />
+                    <Image src={SEARCHBAR_ICON} className='searchbar_icon' alt="search" width={16} height={16} />
+                  </div>
                 </form>
               )}
               {props?.selctedTabIndex === undefined && (
@@ -157,13 +171,16 @@ export function TableHeader(props: any) {
                   role="search"
                   onSubmit={handleFormSubmit}
                 >
-                  <input
-                    className="form-control cursor-pointer"
-                    type="search"
-                    placeholder={props.searchPlaceholder}
-                    aria-label="Search"
-                    onChange={handleOnChange}
-                  />
+                  <div className='position-relative'>
+                    <input
+                      className="form-control cursor-pointer ps-7"
+                      type="search"
+                      placeholder={props.searchPlaceholder}
+                      aria-label="Search"
+                      onChange={handleOnChange}
+                    />
+                    <Image src={SEARCHBAR_ICON} className='searchbar_icon' alt="search" width={16} height={16} />
+                  </div>
                 </form>
               )}
             </div>
