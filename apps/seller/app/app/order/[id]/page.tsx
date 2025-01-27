@@ -759,7 +759,7 @@ export default function OrderDetails({ params }: any) {
                                   )}
                                 </button>
                                 <button className="btn btn-secondary pb-2 mx-2">
-                                  Use NFC to pickup
+                                  Use NFT to pickup
                                 </button>
                               </>
                             )}
