@@ -3484,3 +3484,14 @@ body {
   background: #00000080;
   z-index: 1201;
 }
+.searchbar_icon {
+  position: absolute;
+  top: 13px;
+  left: 10px;
+}
+.dropdown_small_screen {
+  object-fit: contain;
+}
+#unit {
+  text-align: left;
+}
