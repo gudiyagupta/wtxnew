@@ -54,7 +54,7 @@ export function TableHeader(props: any) {
                 <div className='position-relative'>
                   <input
                     className="form-control search-input ps-7"
-                    type={props?.searchType || 'text'}
+                    type="search"
                     placeholder={props.searchPlaceholder}
                     aria-label="Search"
                     onChange={handleOnChange}
