@@ -166,7 +166,7 @@ const RaiseRFQ = () => {
     estimateTime: yup
       .string()
       .trim()
-      .required('Expected Time  is a required field'),
+      .required('Expected Delivery Time  is a required field'),
     expiryDate: yup.string().trim().required('Expiry Date is a required field'),
   });
 
