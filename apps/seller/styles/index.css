@@ -1156,3 +1156,8 @@
   width:120px!important;
   height:120px!important;
 }
+.searchbar_icon {
+  position: absolute;
+  top: 13px;
+  left: 10px;
+}

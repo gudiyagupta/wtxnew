@@ -1,9 +1,13 @@
 /* eslint-disable-next-line */
 'use client';
 import DatePicker from 'react-datepicker';
+import { useState } from 'react';
+import Image from 'next/image';
+// img
 import Plus from './plus.png';
 import Filter from './filter.png';
-import { useState } from 'react';
+import SEARCHBAR_ICON from './Search.png'
+// css
 import 'react-datepicker/dist/react-datepicker.css';
 
 export interface TableHeaderProps {
@@ -47,14 +51,17 @@ export function TableHeader(props: any) {
                 role="search"
                 onSubmit={handleFormSubmit}
               >
-                <input
-                  className="form-control search-input"
-                  type={props?.searchType || 'text'}
-                  placeholder={props.searchPlaceholder}
-                  aria-label="Search"
-                  onChange={handleOnChange}
-                  value={props?.SearchValue}
-                />
+                <div className='position-relative'>
+                  <input
+                    className="form-control search-input ps-7"
+                    type={props?.searchType || 'text'}
+                    placeholder={props.searchPlaceholder}
+                    aria-label="Search"
+                    onChange={handleOnChange}
+                    value={props?.SearchValue}
+                  />
+                  <Image src={SEARCHBAR_ICON} className='searchbar_icon' alt="search" width={16} height={16} />
+                </div>
               </form>
             </div>
           )}
