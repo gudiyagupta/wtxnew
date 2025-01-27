@@ -921,9 +921,6 @@ const RaiseRFQ = () => {
                                     }}
                                   />
                                 </a>
-                                <p className="mt-2">
-                                  {media?.name || 'Uploaded Image'}
-                                </p>
                                 <i
                                   className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"
                                   onClick={() => {
@@ -963,9 +960,6 @@ const RaiseRFQ = () => {
                                       />
                                     </video>
                                   </a>
-                                  <p className="mt-2">
-                                    {media?.name || 'Uploaded Image'}
-                                  </p>
                                 </div>
                               </div>
                             ) : (
@@ -985,9 +979,6 @@ const RaiseRFQ = () => {
                                     }}
                                   />
                                 </a>
-                                <p className="mt-2">
-                                  {media?.name || 'Uploaded Image'}
-                                </p>
                                 <i
                                   className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
                                   onClick={() => {

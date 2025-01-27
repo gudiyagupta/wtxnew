@@ -34,7 +34,11 @@ const openRfqFormValidation = yup.object().shape({
   additionalNotes: yup
     .string()
     .required('Additonal Notes are required')
-    .max(256, 'Must be of maximum 256 letters'),
+    .max(256, 'Must be of maximum 256 letters')
+    .matches(
+      /^[^\s\W\d]/,
+      'Additional Notes must not start with a space, special character, or number'
+    ),
   furtherNegotiationPossible: yup
     .string()
     .required('Further negotiation possible or not is required'),

@@ -10,6 +10,7 @@ import 'primereact/resources/primereact.css';
 import 'primereact/resources/themes/lara-light-indigo/theme.css';
 import ProductCard3 from '../../../components/cards/product-card-3';
 import { Spinner } from '@wtx/shared/ui';
+import NoDataFound from 'apps/buyer/components/no-data-found';
 
 const SearchPage = (props: any) => {
   const { params } = props;
@@ -239,7 +240,7 @@ const SearchPage = (props: any) => {
     return () => clearTimeout(timeoutId);
   }, [searchValue, resetClick, currentPage]);
   return (
-    <div className="container-fluid ps-10 pe-10">
+    <div className="container-fluid ps-10 pe-10 mt-8">
       <div className="row mt-3">
         {/* Filter Section */}
         <div className="col-md-3">
@@ -457,7 +458,7 @@ const SearchPage = (props: any) => {
                     </div>
 
                     <div className="parent-country-div">
-                      {CountryData &&
+                      {CountryData && CountryData.length > 0 ? (
                         CountryData?.map((country: any, index: number) => (
                           <div className="form-check custom-check" key={index}>
                             <input
@@ -489,7 +490,10 @@ const SearchPage = (props: any) => {
                               </div>
                             </label>
                           </div>
-                        ))}
+                        ))
+                      ) : (
+                        <NoDataFound type="Data" />
+                      )}
                     </div>
                   </div>
                 </div>
