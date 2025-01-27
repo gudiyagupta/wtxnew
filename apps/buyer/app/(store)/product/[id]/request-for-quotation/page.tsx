@@ -384,6 +384,18 @@ const RequestForQuotation = (props: any) => {
                               minDate={new Date()}
                               autoComplete="off"
                               // minDate=}
+                              filterTime={(time) => {
+                                const currentDate = new Date();
+                                const selectedDate = new Date(time);
+
+                                // Ensure the selected time is not earlier than the current time if the day matches
+                                return (
+                                  selectedDate.getTime() >
+                                    currentDate.getTime() ||
+                                  selectedDate.toDateString() !==
+                                    currentDate.toDateString()
+                                );
+                              }}
                               name="reg_date"
                               dateFormat="dd/MM/YYYY HH:mm:ss"
                               icon={

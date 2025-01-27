@@ -37,4 +37,6 @@
     cursor: not-allowed;
     background-color: #e9ecef;
   }
-  
+  .cursor-not-allowed{
+    cursor: not-allowed!important;
+  }

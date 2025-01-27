@@ -415,7 +415,7 @@ const RaiseRFQ = () => {
       .string()
       .trim()
       .required('Product Name is a required field'),
-    PoId: yup.string().trim().required('Po Id is a required field'),
+    PoId: yup.string().trim().required('PO ID is a required field'),
     transportedBy: yup
       .string()
       .trim()
@@ -651,7 +651,7 @@ const RaiseRFQ = () => {
                         </div>
                         <div className="col-12">
                           <label className="form-label-custom" htmlFor="name">
-                            <span className="form-label-custom">Select Po</span>
+                            <span className="form-label-custom">Select PO</span>
                             <span className="form-label-required">*</span>
                           </label>
                           {poSelectionType === 'Ppd' ? <></> : <></>}
@@ -1467,6 +1467,18 @@ const RaiseRFQ = () => {
                               timeFormat="HH:mm:ss"
                               autoComplete="off"
                               // minDate=}
+                              filterTime={(time) => {
+                                const currentDate = new Date();
+                                const selectedDate = new Date(time);
+
+                                // Ensure the selected time is not earlier than the current time if the day matches
+                                return (
+                                  selectedDate.getTime() >
+                                    currentDate.getTime() ||
+                                  selectedDate.toDateString() !==
+                                    currentDate.toDateString()
+                                );
+                              }}
                               name="expiryDate"
                               dateFormat="MM/dd/yyyy HH:mm"
                               icon={

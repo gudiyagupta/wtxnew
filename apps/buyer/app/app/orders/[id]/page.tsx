@@ -192,7 +192,7 @@ export default function Id({ params }: Props) {
     if (!data.updateOrder.success)
       toast.error(data?.updateOrder?.message);
     else {
-      toast.success(data?.updateOrder?.message);
+      toast.success("Status Update Successfully");
       // refetch order details
       refetchOrderDetails();
     }
@@ -358,7 +358,7 @@ export default function Id({ params }: Props) {
                                 className="btn-filled width-100px ms-1"
                             >
                            
-                              Change To Open 
+                              Change To Open status
                             </button>:
                             
                             PoType === 'Ppd' && order?.orderStatus==="ON_HOLD"?
@@ -1160,7 +1160,7 @@ export default function Id({ params }: Props) {
                           onClick={() => (window.location.href = `/list-order`)}
                           className="btn-filter w-100"
                         >
-                          Re List
+                          Re-list
                         </button>
                       </div>
                     )}
