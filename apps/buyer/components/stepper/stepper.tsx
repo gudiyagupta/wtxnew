@@ -65,7 +65,7 @@ export default function Stepper(props: any) {
                     {index < data.length && (
                       <div>
                         {moment(data[index]?.timestamp).format(
-                          'MM/DD/YY HH mm'
+                          'MM/DD/YY HH:mm'
                         )}
                       </div>
                     )}
@@ -92,7 +92,7 @@ export default function Stepper(props: any) {
                     {index < data.length && (
                       <div>
                         {moment(data[index]?.timestamp).format(
-                          'MM/DD/YY HH mm'
+                          'MM/DD/YY HH:mm'
                         )}
                       </div>
                     )}

@@ -496,6 +496,18 @@ const ViewRaisedDetails = () => {
                           timeIntervals={15}
                           minDate={new Date()}
                           autoComplete="off"
+                          filterTime={(time) => {
+                            const currentDate = new Date();
+                            const selectedDate = new Date(time);
+
+                            // Ensure the selected time is not earlier than the current time if the day matches
+                            return (
+                              selectedDate.getTime() >
+                                currentDate.getTime() ||
+                              selectedDate.toDateString() !==
+                                currentDate.toDateString()
+                            );
+                          }}
                           // minDate=}
                           name="expiryDate"
                           dateFormat="dd/MM/YYYY HH:mm:ss"
