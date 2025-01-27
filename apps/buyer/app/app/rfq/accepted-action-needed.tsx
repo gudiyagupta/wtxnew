@@ -64,7 +64,7 @@ const AcceptedActionNeeded = (props: any) => {
               items: item?.openRFQ
                 ? [
                     TabType !== 'TransX' && {
-                      key: 'Sourcing Quantity: ',
+                      key: 'Source Quantity: ',
                       value: `${item?.quantity} ${item?.unit}`,
                       index: 0,
                     },
@@ -80,7 +80,7 @@ const AcceptedActionNeeded = (props: any) => {
                   ]
                 : [
                     {
-                      key: 'Sourcing Quantity: ',
+                      key: 'Source Quantity: ',
                       value: `${item?.quantity} ${item?.unit}`,
                       index: 0,
                     },
@@ -293,7 +293,7 @@ const AcceptedActionNeeded = (props: any) => {
               items: item?.openRFQ
                 ? [
                     TabType !== 'TransX' && {
-                      key: 'Sourcing Quantity: ',
+                      key: 'Source Quantity: ',
                       value: `${item?.quantity} ${item?.unit}`,
                       index: 0,
                     },
@@ -309,7 +309,7 @@ const AcceptedActionNeeded = (props: any) => {
                   ]
                 : [
                     {
-                      key: 'Sourcing Quantity: ',
+                      key: 'Source Quantity: ',
                       value: `${item?.quantity} ${item?.unit}`,
                       index: 0,
                     },

@@ -530,7 +530,7 @@ export default function ProductDetailsPage() {
             {/* Reviews Tab */}
             {activeTab === 'reviews' && (
               <div className="tab-pane fade show active">
-                <p>No reviews.</p>
+                <p>No reviews yet.</p>
               </div>
             )}
           </div>

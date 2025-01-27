@@ -55,7 +55,7 @@ const OngoingRFQ = (props: any) => {
               items: item?.openRFQ
                 ? [
                   TabType !== 'TransX' &&  {
-                      key: 'Sourcing Quantity: ',
+                      key: 'Source Quantity: ',
                       value: `${item?.quantity} ${item?.unit}`,
                       index: 0,
                     },
@@ -196,7 +196,7 @@ const OngoingRFQ = (props: any) => {
               items: item?.openRFQ
                 ? [
                   TabType !== 'TransX' &&    {
-                      key: 'Sourcing Quantity: ',
+                      key: 'Source Quantity: ',
                       value: `${item?.quantity} ${item?.unit}`,
                       index: 0,
                     },

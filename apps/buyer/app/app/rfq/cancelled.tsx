@@ -55,7 +55,7 @@ const CancelledRFQ = (props: any) => {
                 ? [
                   TabType !== 'TransX' &&
                     {
-                      key: 'Sourcing Quantity: ',
+                      key: 'Source Quantity: ',
                       value: `${item?.quantity} ${item?.unit}`,
                       index: 0,
                     },
@@ -71,7 +71,7 @@ const CancelledRFQ = (props: any) => {
                   ]
                 : [
                     {
-                      key: 'Sourcing Quantity: ',
+                      key: 'Source Quantity: ',
                       value: `${item?.quantity} ${item?.unit}`,
                       index: 0,
                     },
@@ -153,7 +153,7 @@ const CancelledRFQ = (props: any) => {
                 ? [
                   TabType !== 'TransX' &&
                     {
-                      key: 'Sourcing Quantity: ',
+                      key: 'Source Quantity: ',
                       value: `${item?.quantity} ${item?.unit}`,
                       index: 0,
                     },
@@ -169,7 +169,7 @@ const CancelledRFQ = (props: any) => {
                   ]
                 : [
                     {
-                      key: 'Sourcing Quantity: ',
+                      key: 'Source Quantity: ',
                       value: `${item?.quantity} ${item?.unit}`,
                       index: 0,
                     },

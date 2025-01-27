@@ -43,7 +43,8 @@ const PoModal = (props: any) => {
       });
       if (data?.connectToPPDOrder?.success) {
         // setLoading(false);
-        toast.success(data?.connectToPPDOrder?.message);
+        
+        toast.success('Sub PO connected successfully');
         setTimeout(() => {
           window.location.reload();
         }, 3000);

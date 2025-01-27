@@ -29,7 +29,7 @@ const RejectInvitedRfq = (props: any) => {
       if (!data?.requestChange?.success)
         toast.error(data?.requestChange?.message);
       else {
-        toast.success('RFQ Change Requested Successfully!');
+        toast.success('RFQ change request submitted successfully');
         props.onClose();
         if (type === 'PPDRequest') {
           if (quoteData?.ppdId) {

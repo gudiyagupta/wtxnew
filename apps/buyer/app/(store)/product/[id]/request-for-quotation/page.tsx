@@ -84,7 +84,7 @@ const RequestForQuotation = (props: any) => {
       if (!data?.createInvitedRFQ?.success)
         toast.error(data?.createInvitedRFQ?.message);
       else {
-        toast.success('Raise request for quotation added successfully!');
+        toast.success('Request for quotation raised successfully');
         router.push(`/product/${id}`);
       }
       setLoading(false);
