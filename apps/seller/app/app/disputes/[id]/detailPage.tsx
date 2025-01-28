@@ -9,7 +9,10 @@ import { Spinner } from '@wtx/shared/ui';
 import { DisputeMessageCard, ReplyModal } from 'apps/seller/components';
 import { capitalizeString } from 'apps/seller/utils/functions';
 // api
-import { ADD_COMMENT_API, GET_TICKET_API } from 'apps/seller/graphql/mutation/disputes';
+import {
+  ADD_COMMENT_API,
+  GET_TICKET_API,
+} from 'apps/seller/graphql/mutation/disputes';
 
 // message interface
 interface Message {
@@ -20,14 +23,16 @@ interface Message {
 
 const DetailPage = () => {
   // get ticket id from route
-  const { id } = useParams()
+  const { id } = useParams();
   // states
-  const [ticketDetails, setTicketDetails] = useState<any>(null)
+  const [ticketDetails, setTicketDetails] = useState<any>(null);
   const [showReplyModal, setShowReplyModal] = useState<boolean>(false);
 
   // api
-  const [getTicketAction, { loading: getTicketLoading }] = useMutation(GET_TICKET_API)
-  const [addCommentAction, { loading: addCommentLoading }] = useMutation(ADD_COMMENT_API)
+  const [getTicketAction, { loading: getTicketLoading }] =
+    useMutation(GET_TICKET_API);
+  const [addCommentAction, { loading: addCommentLoading }] =
+    useMutation(ADD_COMMENT_API);
 
   // opens reply modal
   const openReplyModal = () => {
@@ -39,16 +44,16 @@ const DetailPage = () => {
     // api call - get ticket details
     const { data } = await getTicketAction({
       variables: {
-        ticketId: id
-      }
-    })
-    // handle response 
+        ticketId: id,
+      },
+    });
+    // handle response
     if (data?.getTicket?.success) {
-      setTicketDetails(data?.getTicket?.data)
+      setTicketDetails(data?.getTicket?.data);
     } else {
       toast.error(data?.getTicket?.message);
     }
-  }
+  };
 
   // adding current message to the previous messages
   const handleReplySubmit = async (replyContent: string) => {
@@ -56,21 +61,21 @@ const DetailPage = () => {
       const { data } = await addCommentAction({
         variables: {
           ticketId: id,
-          comment: replyContent
-        }
-      })
+          comment: replyContent,
+        },
+      });
 
-      // handle response 
+      // handle response
       if (data?.addComment?.success) {
         toast.success(data?.addComment?.message);
-        setTicketDetails(data?.addComment?.data)
+        setTicketDetails(data?.addComment?.data);
         setShowReplyModal(false);
-        handleGetTicketDetail()
+        handleGetTicketDetail();
       } else {
         toast.error(data?.addComment?.message);
       }
     } catch (err: any) {
-      console.log(err?.message)
+      console.log(err?.message);
     }
   };
 
@@ -78,49 +83,50 @@ const DetailPage = () => {
   useEffect(() => {
     if (id) {
       try {
-        handleGetTicketDetail()
+        handleGetTicketDetail();
       } catch (err: any) {
-        console.log(err.message)
+        console.log(err.message);
       }
     }
-  }, [id])
+  }, [id]);
 
   return (
     <>
       <Spinner show={getTicketLoading}>
         <div className="mb-2 d-flex justify-content-end">
-          <button className="btn btn-dark"
+          <button
+            className="btn btn-dark"
             onClick={() => {
               window.location.href = '/app/disputes';
             }}
-          >Back</button>
+          >
+            Back
+          </button>
         </div>
         <div className="col-xl-12 col-12 mb-5">
           {/* ticket details */}
-          <div className='d-flex justify-content-between py-3'>
+          <div className="d-flex justify-content-between py-3">
             <h5>Ticket ID : {ticketDetails?.id}</h5>
             <h5>Subject : {ticketDetails?.subject}</h5>
             <h5>Status : {capitalizeString(ticketDetails?.status)}</h5>
           </div>
           {/* comments */}
-          {ticketDetails?.comments?.length && ticketDetails?.comments?.map((item: any, index: number) => (
-            <DisputeMessageCard
-              key={item?.id}
-              from={item?.via?.channel}
-              content={item?.body}
-              creationTime={item?.created_at}
-            />
-          ))}
+          {ticketDetails?.comments?.length &&
+            ticketDetails?.comments?.map((item: any, index: number) => (
+              <DisputeMessageCard
+                key={item?.id}
+                from={item?.via?.channel}
+                content={item?.body}
+                creationTime={item?.created_at}
+                attachments={item?.attachments}
+              />
+            ))}
           {/* reply on ticket if not solved yet */}
-          {ticketDetails?.status !== "solved" && (
-            <button
-              className="btn btn-dark mt-2"
-              onClick={openReplyModal}
-            >
+          {ticketDetails?.status !== 'solved' && (
+            <button className="btn btn-dark mt-2" onClick={openReplyModal}>
               Reply
             </button>
           )}
-
         </div>
         {/* reply modal */}
         {showReplyModal && (

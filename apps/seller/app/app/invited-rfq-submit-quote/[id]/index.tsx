@@ -234,7 +234,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
         !pkg.weight.unit ||
         !pkg.numberOfBoxes
       ) {
-        setError('All fields are required to enter');
+        setError('Package Dimensions/Weight is required');
         return;
       }
     }
@@ -1098,7 +1098,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                 <div className="row mb-2">
                                   <div className="">
                                     <h5 className="mt-5">
-                                      Package dimension/weight <span className="text-danger">*</span>
+                                      Package dimension/weight{' '}
+                                      <span className="text-danger">*</span>
                                     </h5>
                                     {packages?.map((packageItem, index) => (
                                       <>
@@ -1360,29 +1361,30 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                             </div>
                                           </div>
 
-                                          {index > 0 && <>
-                                          
-                                          <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
-                                            <img
-                                              src={trash.src}
-                                              onClick={() =>
-                                                removePackage(index)
-                                              }
-                                              className="cursor-pointer"
-                                            />
-                                          </div>
+                                          {index > 0 && (
+                                            <>
+                                              <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
+                                                <img
+                                                  src={trash.src}
+                                                  onClick={() =>
+                                                    removePackage(index)
+                                                  }
+                                                  className="cursor-pointer"
+                                                />
+                                              </div>
 
-                                          <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
-                                            <img
-                                              src={trash.src}
-                                              alt="del icon"
-                                              onClick={() =>
-                                                removePackage(index)
-                                              }
-                                              className="cursor-pointer"
-                                            />
-                                          </div>
-                                          </>}
+                                              <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                                                <img
+                                                  src={trash.src}
+                                                  alt="del icon"
+                                                  onClick={() =>
+                                                    removePackage(index)
+                                                  }
+                                                  className="cursor-pointer"
+                                                />
+                                              </div>
+                                            </>
+                                          )}
                                         </div>
                                       </>
                                     ))}
