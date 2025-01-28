@@ -431,7 +431,7 @@ const BuyerProfile = () => {
                         <div className="d-flex align-items-center info-item1">
                           <div className="row w-100">
                             <div className="col-4">
-                              <p className="tit-8">Business Type</p>
+                              <p className="tit-8">User Type</p>
                             </div>
                             <div className="col-8">
                               <p className="tit-7">

@@ -586,6 +586,7 @@ export default function RegisterControl() {
                           className="form-control custom-input"
                           name="name"
                           onChange={handleChange}
+                          disabled
                           // onBlur={handleBlur}
                           value={values.name}
                         />
@@ -599,7 +600,7 @@ export default function RegisterControl() {
                           <span className="form-label-custom">
                             Business Description
                           </span>
-                          {/* <span className="form-label-required">*</span> */}
+                          <span> (Optional)</span>
                         </label>
                         <textarea
                           name="description"
@@ -802,7 +803,7 @@ export default function RegisterControl() {
                       <div className="mb-3">
                         <label className="form-label-custom" htmlFor="email">
                           <span className="form-label-custom">
-                            Business Type
+                            User Type
                           </span>
                           <span className="form-label-required">*</span>
                         </label>
@@ -810,6 +811,7 @@ export default function RegisterControl() {
                           className="form-control"
                           name="business_type"
                           onChange={handleChange}
+                          disabled
                           // onBlur={handleBlur}
                           value={values.business_type}
                         >
