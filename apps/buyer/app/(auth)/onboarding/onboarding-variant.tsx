@@ -449,6 +449,7 @@ export default function RegisterControl() {
                         <span className="form-label-custom">
                           Business Description
                         </span>
+                        <span > (Optional)</span>
                         {/* <span className="form-label-required">*</span> */}
                       </label>
                       <input
@@ -657,7 +658,7 @@ export default function RegisterControl() {
 
                     <div className="mb-3">
                       <label className="form-label-custom" htmlFor="email">
-                        <span className="form-label-custom">Business Type</span>
+                        <span className="form-label-custom">User Type</span>
                         <span className="form-label-required">*</span>
                       </label>
                       <select
