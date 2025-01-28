@@ -492,6 +492,10 @@
 }
 
 .attach-icon {
+  height: 50px;
+  width: 50px;
+}
+.attach-icon-3 {
   height: 20px;
   width: 20px;
 }

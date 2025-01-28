@@ -1361,7 +1361,8 @@ const RaiseRFQ = () => {
                       <div className="mb-3">
                         <label className="form-label-custom" htmlFor="name">
                           <span className="form-label-custom">
-                            Expected Price ($)
+                            Expected Price ($){' '}
+                            <span className="form-label-required">*</span>
                           </span>
                           {/* <span className="form-label-required">*</span> */}
                         </label>
@@ -1414,6 +1415,7 @@ const RaiseRFQ = () => {
                         <label className="form-label-custom" htmlFor="name">
                           <span className="form-label-custom">
                             Expected Delivery Time (Days)
+                            <span className="form-label-required">*</span>
                           </span>
                         </label>
                         <input
@@ -1454,6 +1456,7 @@ const RaiseRFQ = () => {
                         <label className="form-label" htmlFor="email">
                           <span className="form-label-custom">
                             RFQ Expiry Date
+                            <span className="form-label-required">*</span>
                           </span>
                         </label>
                         <div className="w-100">
