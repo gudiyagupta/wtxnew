@@ -2,12 +2,14 @@
 
 import { useQuery } from '@apollo/client';
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 
 import Star from '../../../components/star/star';
 import feesbackStatus from '../../../data/feedback.json';
 import ReviewView from '../../../components/modal/review-view';
 import { GET_REVIEW_LIST } from '../../../graphql/queries/review';
 import PaginatedItems from '../../../../seller/components/pagination/pagination';
+import SEARCHBAR_ICON from '../../../components/table-header/Search.png'
 
 const ReviewList = () => {
   const [currentSeller, setCurrentSeller] = useState<any>(null);
@@ -113,14 +115,15 @@ const ReviewList = () => {
               <div className="w-100">
                 <div className="px-6 pe-sm-0">
                   <div className="d-flex justify-content-end mobile-filters px-4">
-                    <div className="mb-lg-0 col-xs-12 ">
+                    <div className="mb-lg-0 col-xs-12 position-relative">
                       <input
-                        className="form-control cursor-pointer"
+                        className="form-control cursor-pointer ps-7"
                         type="search"
                         placeholder="Search"
                         aria-label="Search"
                         onChange={(e) => setSearchValue(e.target.value)}
                       />
+                      <Image src={SEARCHBAR_ICON} className='searchbar_icon' alt="search" width={16} height={16} />
                     </div>
 
                     <div className="col-lg-2 col-md-4 mar10 col-xs-12">

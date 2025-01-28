@@ -1098,7 +1098,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                 <div className="row mb-2">
                                   <div className="">
                                     <h5 className="mt-5">
-                                      Package dimension/weight
+                                      Package dimension/weight <span className="text-danger">*</span>
                                     </h5>
                                     {packages?.map((packageItem, index) => (
                                       <>
@@ -1360,6 +1360,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                             </div>
                                           </div>
 
+                                          {index > 0 && <>
+                                          
                                           <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
                                             <img
                                               src={trash.src}
@@ -1380,6 +1382,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                               className="cursor-pointer"
                                             />
                                           </div>
+                                          </>}
                                         </div>
                                       </>
                                     ))}
