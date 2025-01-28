@@ -848,7 +848,7 @@ const RaiseRFQ = () => {
                     </ToolTip>
                   </div>
 
-                  <div className="mt-0">
+                  <div className="mt-0 w-75">
                     <DynamicBundledEditor
                       defaultContent={TransX_rfq_detail?.additionalNotes}
                       setFieldValue={setFieldValue}
