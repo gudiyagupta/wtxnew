@@ -111,6 +111,8 @@ export default function Id({ params }: Props) {
         return { name: 'Payment Failed', class: 'status_open' };
       case 'OPEN':
         return { name: 'Open', class: 'status_open' };
+        case 'READY_FOR_PICKUP_BUYER':
+          return { name: 'Ready for pickup buyer', class: 'status_pickup' };
         case 'PROCESSING':
           return { name: 'processing', class: 'status_open' };
           case 'PROCESS':
