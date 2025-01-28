@@ -9,12 +9,17 @@ import { SecondaryMarketCard } from 'apps/buyer/components/cards/secondaryMarket
 import { socket, SOCKET_EVENTS } from 'apps/buyer/utils/socket';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
+import PaginatedItems from 'apps/buyer/components/pagination/pagination';
 export default function SecondaryProductData(props: any) {
   const router = useRouter();
   const pathName = usePathname();
   const [Search, setSearch] = useState<string>('');
   const [listData, setListData] = useState<any[]>([]);
   const [filters, setFilters] = useState('');
+  const [totalCount, setTotalCount] = useState<number>(0);
+  const [currentPage, setCurrentPage] = useState(0); // Current page state
+  const itemsPerPage = 10; // Items per page (fixed)
+
   const [fetchTrainingList, { data, loading, refetch }] = useLazyQuery(
     SECONDARY_PRODUCT_LIST,
     { fetchPolicy: 'network-only' }
@@ -35,13 +40,20 @@ export default function SecondaryProductData(props: any) {
           name: Search?.toLowerCase(),
         },
       });
+    } else if (totalCount) {
+      refetch({
+        filter: {
+          limit: totalCount,
+        },
+      });
     } else {
       fetchTrainingList();
     }
-  }, [filters, refetch, fetchTrainingList, Search]);
+  }, [filters, refetch, fetchTrainingList, Search, totalCount]);
   useEffect(() => {
     if (data && data?.secondaryProductList?.data) {
       setListData(data?.secondaryProductList?.data);
+      setTotalCount(data?.secondaryProductList?.totalCount);
     }
   }, [data]);
   // Called Socket connection and update api data based on different events listener
@@ -52,6 +64,14 @@ export default function SecondaryProductData(props: any) {
     // Cleanup listeners on unmount or socket change
     return cleanup;
   }, [socket]);
+
+  const handlePageChange = (selectedPage: number) => {
+    setCurrentPage(selectedPage);
+  };
+
+  // Slice the data based on current page and items per page
+  const offset = currentPage * itemsPerPage;
+  const currentItems = listData.slice(offset, offset + itemsPerPage);
 
   return (
     <>
@@ -116,7 +136,7 @@ export default function SecondaryProductData(props: any) {
         </div>
         <div className="container-fluid mt-0 m-0 w-100 mb-10 max-width-none">
           <div className="d-flex flex-wrap gap-6 my-5 mx-4">
-            {listData?.map((item: any, index: number) => {
+            {currentItems?.map((item: any, index: number) => {
               const endTime = item?.auctionDetails?.endTime;
               const startTime = item?.auctionDetails?.startTime;
 
@@ -137,6 +157,11 @@ export default function SecondaryProductData(props: any) {
         </div>
         {loading && <Loader />}
         {!loading && !listData.length && <NoDataFound type={'Data'} />}
+        <PaginatedItems
+          itemsPerPage={itemsPerPage}
+          items={listData}
+          setItemOffset={handlePageChange}
+        />
       </div>
     </>
   );

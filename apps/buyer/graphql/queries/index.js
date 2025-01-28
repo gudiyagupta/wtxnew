@@ -229,6 +229,7 @@ query SecondaryProductList($filter: ProductFilterInput) {
         }
       }
     }
+    totalCount
   }
 }
 `
