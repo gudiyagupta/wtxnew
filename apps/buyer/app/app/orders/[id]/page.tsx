@@ -1113,7 +1113,20 @@ export default function Id({ params }: Props) {
                 </div>
                 <div className="d-flex mt-3 gap-3">
                   <div className="d-flex">
-                    {order?.createdBy != userId && order?.status === 'sold' && (
+                    {order?.createdBy != userId && order?.status === 'sold' && order?.poDetails?.orderStatus==="OPEN" && (
+                      <div>
+                        {' '}
+                        <button
+                          className="btn-filled width-140px ms-1"
+                          onClick={() => {
+                            window.location.href = `/app/rfq/shipment-option`;
+                          }}
+                        >
+                          Arrange Logistics
+                        </button>
+                      </div>
+                    )}
+                       {order?.createdBy != userId && order?.status === 'sold' && order?.poDetails?.orderStatus==="OPEN" && (
                       <div>
                         {' '}
                         <button
@@ -1122,7 +1135,7 @@ export default function Id({ params }: Props) {
                             window.location.href = `/app/rfq/raise-rfq-transx`;
                           }}
                         >
-                          Arrange Logistics
+                          Raise Open GoX Rfq
                         </button>
                       </div>
                     )}
@@ -1156,7 +1169,7 @@ export default function Id({ params }: Props) {
                           </button>
                         </div>
                       )}
-                    {order?.createdBy != userId && order?.status === 'sold' && (
+                    {order?.createdBy != userId && order?.status === 'sold' && order?.poDetails?.orderStatus==="ON_HOLD"&& (
                       <div>
                         <button
                           onClick={() => (window.location.href = `/list-order`)}
