@@ -22,7 +22,7 @@ import {
 import { STORE_PLAID_CREDENTIALS } from '../../../graphql/mutation';
 import BankListModal from '../../../components/modal/bank-list-modal';
 import 'react-toastify/dist/ReactToastify.css';
-import { getKycStatus, handleRequestKyc, KycStatus } from 'apps/buyer/utils/functions';
+import { getKycStatus, GetVerificationStatus, handleRequestKyc, KycStatus } from 'apps/buyer/utils/functions';
 import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 
 const BuyerProfile = () => {
@@ -375,13 +375,17 @@ const BuyerProfile = () => {
                     <div className="col-lg-8">
                       <div className="w-100">
                         <h2 className="table-title1 mt-n-15 p-0">
-                          KYC Status
+                        
+                          {GetVerificationStatus(buyerData?.businessType)} Status
                         </h2>
                      
                         <div className="d-flex align-items-center info-item1">
                           <div className="row w-100">
                             <div className="col-4">
-                              <p className="tit-8 mt-2">KYC Status</p>
+                              <p className="tit-8 mt-2">
+
+                              {GetVerificationStatus(buyerData?.businessType)} Status
+                                 </p>
                             </div>
                             <div className="col-4">
                               <p className="tit-7 mt-2">

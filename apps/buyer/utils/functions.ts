@@ -165,6 +165,14 @@ export const KycStatus = (status: string): string => {
     return "Not Verified"
   }
 };
+export const GetVerificationStatus = (businessType: string): string => {
+  if (businessType === "Individual"||businessType === "Farmer") {
+    return "KYC";
+  } 
+  else {
+    return "KYB";
+  }
+};
 // capitalize string
 export const capitalizeString = (str: string) => {
   if (!str) return '';
