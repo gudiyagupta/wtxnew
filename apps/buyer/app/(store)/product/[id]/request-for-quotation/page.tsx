@@ -320,7 +320,7 @@ const RequestForQuotation = (props: any) => {
                     />
                     <label
                       className="form-check-label-1"
-                      htmlFor="inlineRadio1"
+                      htmlFor="inlineRadio2"
                     >
                       No
                     </label>

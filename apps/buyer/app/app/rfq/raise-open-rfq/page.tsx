@@ -399,11 +399,7 @@ const ViewRaisedDetails = () => {
                               <i className="fs-5 bi bi-upload" />{' '}
                             </strong>
                           </label>
-                          <label
-                            htmlFor={'idx_reg'}
-                            style={{ cursor: 'pointer' }}
-                            className="bg-white d-block"
-                          >
+                          <label className="bg-white d-block">
                             <p className="upload-text ms-2">Upload</p>
                           </label>
                         </>
