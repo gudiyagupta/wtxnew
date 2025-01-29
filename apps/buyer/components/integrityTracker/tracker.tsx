@@ -99,7 +99,7 @@ const IntegrityTracker = (props: any) => {
                 <button
                   className="btn-internal-5 mb-2 w-25"
                   onClick={() => {
-                    setFieldValue('integrity_tracker', 'Yes');
+                    setFieldValue('integrity_tracker', 'No');
                     setOpenTracker(false);
                     onClose();
                   }}
