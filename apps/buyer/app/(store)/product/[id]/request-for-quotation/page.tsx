@@ -451,7 +451,8 @@ const RequestForQuotation = (props: any) => {
                 />
               )}
               {showAddressPopUp && (
-                <AddressModal onClose={() => setShowAddressPopup(false)} />
+                <AddressModal onClose={() => setShowAddressPopup(false)} 
+                buyerData={buyerData}/>
               )}
             </div>
           </>

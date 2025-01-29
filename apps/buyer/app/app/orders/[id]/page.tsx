@@ -307,9 +307,11 @@ export default function Id({ params }: Props) {
                           <button
                             className="btn-filled width-140px ms-1"
                             onClick={() => {
-                              window.location.href = `/app/orders/track-order/${orderId}`;
-                              // GTI
-                              // routerr.push(`/app/orders/track-order/${orderId}`);
+                              order?.logisticsBy === 'ThirdParty'
+                              ?   ThirdPartyTrackingURL(order?.serviceType, order?.masterTrackingNumber)
+                              : (window.location.href = `/app/track-order?id=${orderId}`);
+                            
+                           
                             }}
                           >
                             Track Order
@@ -912,12 +914,10 @@ export default function Id({ params }: Props) {
                                           <button
                                             className="btn-filled width-160px ms-1 p-2"
                                             onClick={() => {
-                                              if (item?.logisticsBy === 'ThirdParty') {
-                                                ThirdPartyTrackingURL(item?.serviceType, item?.masterTrackingNumber)
-                                              }
-                                              else {
-                                                window.location.href = `/app/orders/track-order/${item?.id}`;
-                                              }
+                                              item?.logisticsBy === 'ThirdParty'
+                                              ?   ThirdPartyTrackingURL(item?.serviceType, item?.masterTrackingNumber)
+                                              : (window.location.href = `/app/track-order?id=${orderId}`);
+                                            
                                             }
                                             }
                                           >
