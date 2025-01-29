@@ -541,17 +541,14 @@ const RaiseRFQ = () => {
                                     setFieldValue('attachments', updatedMedias);
                                   }}
                                 ></i>
-                                <p className="mt-2">
-                                  {media?.name || 'Uploaded Image'}
-                                </p>
                               </div>
                             ) : media?.type === 'video' ? (
-                              <div className="h-100  image-container1 d-flex rfq-details2">
+                              <div className="h-100 position-relative image-container1 d-flex rfq-details2">
                                 <div className="d-block">
                                   <a
                                     href={media?.url}
                                     target="_blank"
-                                    className="d-flex gap-2 mx-2 position-relative rounded-2 text-dark  overflow-auto "
+                                    className="d-flex gap-2 mx-2 rounded-2 text-dark  overflow-auto "
                                     key={i}
                                   >
                                     <video
@@ -571,9 +568,21 @@ const RaiseRFQ = () => {
                                       />
                                     </video>
                                   </a>
-                                  <p className="mt-2">
-                                    {media?.name || 'Uploaded Image'}
-                                  </p>
+                                  <i
+                                    className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"
+                                    onClick={() => {
+                                      const updatedMedias =
+                                        values?.attachments?.filter(
+                                          (item: any, ind: any) => ind !== i
+                                        );
+
+                                      setFiles(updatedMedias);
+                                      setFieldValue(
+                                        'attachments',
+                                        updatedMedias
+                                      );
+                                    }}
+                                  ></i>
                                 </div>
                               </div>
                             ) : (

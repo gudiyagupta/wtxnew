@@ -95,7 +95,7 @@ const ViewRaisedDetails = () => {
   };
   const handleRaiseRequest = async (values: any) => {
     try {
-    if (getKycStatus(buyerData?.kyc)) {
+      if (getKycStatus(buyerData?.kyc)) {
         setShowAddressPopup(true);
         return;
       }
@@ -440,11 +440,40 @@ const ViewRaisedDetails = () => {
                                   }}
                                 ></i>
                               </div>
-                            ) : (
+                            ) : media?.name?.toLowerCase().includes('docx') ? (
                               <div className="position-relative ">
                                 <a href={media?.url} target="_blank">
                                   <img
                                     alt="docx"
+                                    src={
+                                      'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'
+                                    }
+                                    height={100}
+                                    width={100}
+                                    style={{
+                                      cursor: 'pointer',
+                                      objectFit: 'contain',
+                                      borderRadius: 7,
+                                    }}
+                                  />
+                                </a>
+                                <i
+                                  className="bi bi-x-circle-fill p-1 position-absolute top-0 cursor-pointer"
+                                  onClick={() => {
+                                    const updatedMedias =
+                                      values?.attachments?.filter(
+                                        (item: any, ind: any) => ind !== i
+                                      );
+                                    setFiles(updatedMedias);
+                                    setFieldValue('attachments', updatedMedias);
+                                  }}
+                                ></i>
+                              </div>
+                            ) : (
+                              <div className="position-relative ">
+                                <a href={media?.url} target="_blank">
+                                  <img
+                                    alt="pdf"
                                     src={
                                       'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
                                     }
@@ -458,7 +487,7 @@ const ViewRaisedDetails = () => {
                                   />
                                 </a>
                                 <i
-                                  className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                                  className="bi bi-x-circle-fill p-1 position-absolute top-0 cursor-pointer"
                                   onClick={() => {
                                     const updatedMedias =
                                       values?.attachments?.filter(
@@ -502,8 +531,7 @@ const ViewRaisedDetails = () => {
 
                             // Ensure the selected time is not earlier than the current time if the day matches
                             return (
-                              selectedDate.getTime() >
-                                currentDate.getTime() ||
+                              selectedDate.getTime() > currentDate.getTime() ||
                               selectedDate.toDateString() !==
                                 currentDate.toDateString()
                             );
