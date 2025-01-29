@@ -849,7 +849,8 @@
 }
 
 .text-truncate-container {
-  width: 200px !important;
+  max-width: 200px !important;
+  text-overflow: ellipsis;
   overflow: hidden;
 }
 .text-truncate-container p {

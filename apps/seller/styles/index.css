@@ -1161,3 +1161,8 @@
   top: 13px;
   left: 10px;
 }
+.text-truncate-container {
+  max-width: 200px !important;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
