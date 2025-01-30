@@ -22,6 +22,7 @@ import {
 import useOpenRfqQuote from '../useOpenRfqQuote';
 import RFQDetails from '../RFQDetails';
 import AddressComponent from '../AddressComponent';
+import { PACKAGE_DETAILS_REQUIRED } from 'apps/seller/constants/error_constants';
 
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
@@ -58,7 +59,7 @@ const RfqOpenSendQuote = (props: any) => {
 
   const [businessAddress, setBusinessAddress] =
     useState<businessAddressProps>();
-  const [error, setError] = useState('');
+  const [packageError, setPackageError] = useState<boolean>(false);
   const [trackerDetailsError, setTrackerDetailsError] = useState('');
   const [hsnCode, setHsnCode] = useState('');
   const [loading, setLoading] = useState(false);
@@ -450,7 +451,7 @@ const RfqOpenSendQuote = (props: any) => {
   // function to handle submit open RFQ send quote form
   const onSubmit = async (values: any) => {
     setTrackerDetailsError('');
-    setError('');
+    setPackageError(false);
 
     // check for package data
     for (const pkg of packages) {
@@ -463,7 +464,7 @@ const RfqOpenSendQuote = (props: any) => {
         !pkg.weight.unit ||
         !pkg.numberOfBoxes
       ) {
-        setError('Package Dimensions/Weight is required');
+        setPackageError(true);
         return;
       }
     }
@@ -1009,7 +1010,8 @@ const RfqOpenSendQuote = (props: any) => {
                                 <div className="row mb-2">
                                   <div className="">
                                     <h5 className="mt-5">
-                                      Package dimension/weight
+                                      Package dimension/weight 
+                                      <span className="text-danger">*</span>
                                     </h5>
                                     {packages.map((packageItem, index) => (
                                       <>
@@ -1241,7 +1243,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                 htmlFor="boxes"
                                                 className="py-2"
                                               >
-                                                # No. of Boxes
+                                               No. of Boxes
                                               </label>
                                               <input
                                                 type="number"
@@ -1284,7 +1286,7 @@ const RfqOpenSendQuote = (props: any) => {
                                             />
                                           </div>
                                           {/* This one is for bigger screens... */}
-                                          <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                                          {index > 0 && <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
                                             <img
                                               src={trash.src}
                                               alt="del icon"
@@ -1293,7 +1295,7 @@ const RfqOpenSendQuote = (props: any) => {
                                               }
                                               className="cursor-pointer"
                                             />
-                                          </div>
+                                          </div>}
                                         </div>
                                       </>
                                     ))}
@@ -1307,10 +1309,10 @@ const RfqOpenSendQuote = (props: any) => {
                                         Add another package
                                       </p>
                                     </div>
+                                  {packageError && (
+                                    <p className="text-danger mb-0">{PACKAGE_DETAILS_REQUIRED}</p>
+                                   )}
                                   </div>
-                                  {error && (
-                                    <p className="text-danger">{error}</p>
-                                  )}
                                 </div>
                               </div>
                             </div>

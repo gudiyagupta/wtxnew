@@ -183,7 +183,7 @@ const page = (props: any) => {
         },
       });
       if (data?.generateQRDataPPD?.success) {
-        toast.success(data?.generateQRDataPPD?.message);
+        toast.success("QR data generated successfully");
         setGenerateData(data?.generateQRDataPPD?.data);
         setShowQr(true);
       } else {
