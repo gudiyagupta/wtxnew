@@ -9,12 +9,12 @@ import toast from 'react-hot-toast';
 import { DeliveryAddress, DeliveryData, PackageDimesions } from './interface';
 import useShipment from './useShipment';
 import ButtonSpinner from 'apps/buyer/components/loader/ButtonSpinner';
+import DeliveryDataComponent from './confirm-shipment/DeliveryDataComponent';
 // api
 import { GET_ORDERS } from 'apps/buyer/graphql/queries';
 import { SAVE_SHIPMENT_API } from 'apps/buyer/graphql/mutation/shipment';
 import { GET_SHIPMENT_BY_ID } from 'apps/buyer/graphql/queries/shipment';
 import { SET_CHOOSE_SHIPMENT_DATA } from 'apps/buyer/app/(store)/constant';
-import DeliveryDataComponent from './confirm-shipment/DeliveryDataComponent';
 import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
 
 // Screen 1

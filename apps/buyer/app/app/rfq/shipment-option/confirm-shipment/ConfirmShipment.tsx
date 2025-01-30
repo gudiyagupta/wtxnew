@@ -20,6 +20,7 @@ import {
   RESET_SELECTED_SHIPMENT_DATA,
 } from 'apps/buyer/app/(store)/constant';
 import { Spinner } from '@wtx/shared/ui';
+import SubPOCard from './SubPOCard';
 // api
 import { FETCH_BANK_LIST, GET_LINK_TOKEN } from 'apps/buyer/graphql/queries';
 import {
@@ -131,9 +132,9 @@ const ConfirmShipment = () => {
   // total price of sub orders
   const totalPrice = shipmentDetails
     ? shipmentDetails?.reduce(
-        (sum: number, item: any) => sum + parseFloat(item?.price || 0),
-        0
-      )
+      (sum: number, item: any) => sum + parseFloat(item?.price || 0),
+      0
+    )
     : 0;
 
   // set input for delivery & sellerPo
@@ -141,26 +142,26 @@ const ConfirmShipment = () => {
     if (selectedShipmentData) {
       const deliveryDataInput = selectedShipmentData
         ? Object?.values(selectedShipmentData)
-            ?.filter((item: any) => item?.sellerIndex)
-            ?.map((item: any) => ({
-              index: item?.sellerIndex,
-              fedexData: {
-                serviceType: item?.serviceType,
-              },
-            }))
+          ?.filter((item: any) => item?.sellerIndex)
+          ?.map((item: any) => ({
+            index: item?.sellerIndex,
+            fedexData: {
+              serviceType: item?.serviceType,
+            },
+          }))
         : [];
 
       setDeliveryDataInput(deliveryDataInput);
 
       const sellerPoInput = selectedShipmentData
         ? Object.values(selectedShipmentData)
-            ?.filter((item: any) => item?.sellerPoId) // Filter only items with sellerPoId
-            ?.map((item: any) => ({
-              sellerPoId: item?.sellerPoId, // Guaranteed to exist after filter
-              fedexData: {
-                serviceType: item?.serviceType || null,
-              },
-            }))
+          ?.filter((item: any) => item?.sellerPoId) // Filter only items with sellerPoId
+          ?.map((item: any) => ({
+            sellerPoId: item?.sellerPoId, // Guaranteed to exist after filter
+            fedexData: {
+              serviceType: item?.serviceType || null,
+            },
+          }))
         : [];
 
       setSubOrderDataInput(sellerPoInput);
@@ -302,41 +303,12 @@ const ConfirmShipment = () => {
               {/* Shipment Details */}
               <div className="shipment-details">
                 {shipmentDetails?.map((detail: any) => (
-                  <div key={detail.id} className="shipment-card">
-                    <div className="header">
-                      <input type="checkbox" defaultChecked disabled />
-                      <span>Sub PO: #{detail?.subPO}</span>
-                    </div>
-                    <p>
-                      <strong>Delivery Address:</strong>{' '}
-                      {detail?.deliveryAddress}
-                    </p>
-                    <p>
-                      <strong>Pickup Address:</strong> {detail?.pickupAddress}
-                    </p>
-                    <p>
-                      <strong>Package Dimensions:</strong> {detail?.dimensions}
-                    </p>
-                    <div className="footer-2">
-                      <span>{detail?.duration}</span>
-                      <div className="d-flex flex-column text-center">
-                        <img
-                          src={detail?.logo}
-                          alt={`${detail?.provider} logo`}
-                          className="shipment-logo"
-                        />
-                        <p>{detail?.provider}</p>
-                      </div>
-                      <span>
-                        {detail?.price} {detail?.currency}
-                      </span>
-                    </div>
-                  </div>
+                  <SubPOCard detail={detail} />
                 ))}
               </div>
 
               {/* Payment Details */}
-              <div className="card rounded shadow-sm  py-10 px-5">
+              < div className="card rounded shadow-sm  py-10 px-5" >
                 <h3 className="detail">Payment Details</h3>
                 <div className="ms-2">
                   {shipmentDetails?.map((detail: any, index: number) => (
@@ -351,7 +323,7 @@ const ConfirmShipment = () => {
                   {totalPrice} {shipmentDetails?.[0]?.currency}
                 </p>
                 {/* Proceed for Payment */}
-                <div className="d-flex justify-content-center border-top border-secondary py-5">
+                < div className="d-flex justify-content-center border-top border-secondary py-5" >
                   <button
                     onClick={() => {
                       addBankHandler();
@@ -404,7 +376,7 @@ const ConfirmShipment = () => {
             setSelectedBank={setSelectedBank}
           />
         )}
-      </Spinner>
+      </Spinner >
     </>
   );
 };
