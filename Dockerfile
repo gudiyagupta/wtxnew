@@ -8,13 +8,13 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 
 # Install dependencies
-RUN npm install --production
+RUN npm install
 
 # Copy the rest of the application code
 COPY . .
 
-# Expose the application port
-EXPOSE 3000
+# Expose the application port (adjust if the app uses a different port)
+EXPOSE 4200
 
 # Start the application
-CMD ["npx", "next", "start"]
+CMD ["npx", "nx", "serve", "buyer"]
