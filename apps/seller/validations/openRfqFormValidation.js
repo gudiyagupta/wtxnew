@@ -41,7 +41,7 @@ const openRfqFormValidation = yup.object().shape({
     ),
   furtherNegotiationPossible: yup
     .string()
-    .required('Further negotiation possible or not is required'),
+    .required('Further negotiation is required'),
 });
 
 export default openRfqFormValidation;

@@ -713,7 +713,6 @@ const Message = () => {
                                     user.receiverUser?.image ||
                                     'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
                                   }
-                                  onClick={() => setOpen(true)}
                                   alt={user.name}
                                   className="avatar rounded-circle me-2"
                                 />
@@ -785,7 +784,6 @@ const Message = () => {
                                 'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
                               }
                               alt="userImage"
-                              onClick={() => setOpen1(true)}
                             />
 
                             <Lightbox

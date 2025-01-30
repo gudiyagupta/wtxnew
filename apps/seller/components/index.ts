@@ -1,5 +1,6 @@
 // custom fields
 export * from './customFields/customComponents'
+export { default as NoDataFound } from './no-data-found/index'
 
 // button
 export {default as PrimaryButton} from './buttons/PrimaryButton'
