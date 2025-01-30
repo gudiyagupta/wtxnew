@@ -13,8 +13,14 @@ RUN npm install
 # Copy the rest of the application code
 COPY . .
 
-# Expose the application port (adjust if the app uses a different port)
+# Build the application for production
+RUN npx nx build buyer --prod
+
+# Set the working directory to the build output directory
+WORKDIR /app/dist/apps/buyer/.next
+
+# Expose the application port (default Next.js port is 3000)
 EXPOSE 4200
 
 # Start the application
-CMD ["npx", "nx", "serve", "buyer"]
+CMD ["npx", "next", "start"]
