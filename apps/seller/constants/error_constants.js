@@ -65,3 +65,6 @@ export const ROUTING_NUMBER_REQUIRED = "Routing number is required";
 
 // create request
 export const SUBJECT_REQUIRED = 'Subject is required'
+
+// RFQ
+export const PACKAGE_DETAILS_REQUIRED = 'Package Dimensions/Weight is required'
