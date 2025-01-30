@@ -48,7 +48,7 @@ const RFDMessageModal = (props: any) => {
       aria-hidden="true"
     >
       <div className="modal-dialog modal-dialog-centered" role="document">
-        <div className="modal-content position-relative">
+        <div className="modal-content position-relative modal-scroll">
           <div
             className="position-absolute"
             style={{ right: '8px', top: '10px' }}
@@ -97,20 +97,20 @@ const RFDMessageModal = (props: any) => {
                       />
                     </div>
                     <div className="d-flex flex-column prod-detail1 position-relative h-100">
-                    <p className="mb-2">
-                          <span className="tit-1">
-                            {item.title ? item.title : 'RFQ ID: '}
-                          </span>
-                          <span
-                            className={`tit-2 ${
-                              item.id ? 'visible' : 'invisible'
-                            }`}
-                          >
-                            {' '}
-                            {item?.id ? item?.id : '#xxxxxx'}
-                          </span>
-                        </p>
-                 
+                      <p className="mb-2">
+                        <span className="tit-1">
+                          {item.title ? item.title : 'RFQ ID: '}
+                        </span>
+                        <span
+                          className={`tit-2 ${
+                            item.id ? 'visible' : 'invisible'
+                          }`}
+                        >
+                          {' '}
+                          {item?.id ? `#${item?.id}` : '#xxxxxx'}
+                        </span>
+                      </p>
+
                       <p className="tit-3 mb-0">
                         {item.productName ? item.productName : 'N/A'}
                       </p>

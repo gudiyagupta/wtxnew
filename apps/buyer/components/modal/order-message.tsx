@@ -47,8 +47,8 @@ const OrderMessageModal = (props: any) => {
       aria-labelledby="exampleModalCenterTitle"
       aria-hidden="true"
     >
-      <div className="modal-dialog modal-dialog-centered" role="document">
-        <div className="modal-content position-relative">
+      <div className="modal-dialog modal-dialog-centered " role="document">
+        <div className="modal-content position-relative modal-scroll">
           <div
             className="position-absolute"
             style={{ right: '8px', top: '10px' }}
@@ -107,7 +107,7 @@ const OrderMessageModal = (props: any) => {
                           }`}
                         >
                           {' '}
-                          {item.id ? item.id : '#xxxxxx'}
+                          {item.id ? `#${item.id}` : '#xxxxxx'}
                         </span>
                       </p>
                       <p className="tit-3 mb-0">

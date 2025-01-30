@@ -116,7 +116,7 @@ const ViewRaisedDetails = () => {
       if (!data?.createOpenRFQ?.success)
         toast.error(data?.createOpenRFQ?.message);
       else {
-        toast.success('Open RFQ Raise Successfully!');
+        toast.success('Open RFQ Raised Successfully!');
         setOpen(true);
       }
       setLoading(false);
@@ -585,8 +585,10 @@ const ViewRaisedDetails = () => {
                 />
               )}
               {showAddressPopUp && (
-                <AddressModal onClose={() => setShowAddressPopup(false)}
-                buyerData={buyerData} />
+                <AddressModal
+                  onClose={() => setShowAddressPopup(false)}
+                  buyerData={buyerData}
+                />
               )}
             </>
           )}
