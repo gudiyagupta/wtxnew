@@ -1558,3 +1558,7 @@ body {
 .dispute-back-content {
   background-color: #eeeeee;
 }
+.modal-scroll{
+  height: 70vh;
+  overflow-y: auto;
+}

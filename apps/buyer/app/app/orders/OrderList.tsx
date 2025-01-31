@@ -65,11 +65,11 @@ const OrderList = () => {
             const matchesSellerName =
               product?.poType === 'Seller'
                 ? product?.seller?.businessName
-                  .toLowerCase()
-                  .includes(searchTerm)
+                    .toLowerCase()
+                    .includes(searchTerm)
                 : product?.poType === 'Ppd'
-                  ? product?.ppd?.businessName.toLowerCase().includes(searchTerm)
-                  : '';
+                ? product?.ppd?.businessName.toLowerCase().includes(searchTerm)
+                : '';
 
             const matchesPOID = product.id?.toLowerCase().includes(searchTerm);
             return matchesName || matchesSellerName || matchesPOID;
@@ -105,16 +105,16 @@ const OrderList = () => {
         return { name: 'On Hold', class: 'status_open' };
       case 'READY_FOR_PICKUP_SELLER':
         return { name: 'Ready for pickup', class: 'status_pickup' };
-        case 'READY_FOR_PICKUP_BUYER':
-          return { name: 'Ready for pickup buyer', class: 'status_pickup' };
+      case 'READY_FOR_PICKUP_BUYER':
+        return { name: 'Ready for pickup buyer', class: 'status_pickup' };
       case 'IN_TRANSIT_PPD':
         return { name: 'In transit ppd', class: 'status_transnit' };
       case 'IN_TRANSIT':
         return { name: 'In transit', class: 'status_transnit' };
       case 'PROCESSING':
         return { name: 'Processing', class: 'status_open' };
-        case 'PROCESS':
-          return { name: 'Process', class: 'status_open' };
+      case 'PROCESS':
+        return { name: 'Process', class: 'status_open' };
       case 'READY_FOR_PICKUP_PPD':
         return { name: 'Ready for pickup', class: 'status_pickup' };
       case 'DELIVERED':
@@ -170,10 +170,11 @@ const OrderList = () => {
                         <th key={column?.name} style={{ width: '5%' }}>
                           <span>{column?.name}</span>
                           <span
-                            className={`${!column?.status && 'd-none '
-                              } cursor-pointer ml-5`}
+                            className={`${
+                              !column?.status && 'd-none'
+                            } cursor-pointer ml-5`}
 
-                          // onClick={() => sortTable(column?.key)}
+                            // onClick={() => sortTable(column?.key)}
                           >
                             {/* <i className="fa fa-fw fa-sort"></i> */}
                           </span>
@@ -187,7 +188,7 @@ const OrderList = () => {
                         return (
                           <tr
                             key={product?.id}
-                            /* onClick={() => routerr.push(`/app/product/${product?.id}`)} */ className="cursor-pointer"
+                            // /* onClick={() => routerr.push(`/app/product/${product?.id}`)} */"
                           >
                             {/* order type */}
                             <td>
@@ -196,33 +197,37 @@ const OrderList = () => {
                                 : 'Main PO'}
                             </td>
                             {/* Order Raised To */}
-                            <td>{
-                              product?.logisticsBy === 'ThirdParty' ? 'Third Party' :
-                                product?.poType === "Transx" ?
-                                  "GoX" : product?.poType
-                            }</td>
+                            <td>
+                              {product?.logisticsBy === 'ThirdParty'
+                                ? 'Third Party'
+                                : product?.poType === 'Transx'
+                                ? 'GoX'
+                                : product?.poType}
+                            </td>
                             {/* Business Name */}
                             <td>
                               {product?.poType === 'Seller'
                                 ? product?.seller?.businessName
                                 : product?.poType === 'Ppd'
-                                  ? product?.ppd?.businessName
-                                  : product?.poType === 'Transx'
-                                    ? product?.transx?.businessName
-                                    : 'N/A'}
+                                ? product?.ppd?.businessName
+                                : product?.poType === 'Transx'
+                                ? product?.transx?.businessName
+                                : 'N/A'}
                             </td>
                             {/* PO ID */}
                             <td>{product?.id || 'N/A'}</td>
                             {/* Product Name */}
                             <td className="text-truncate">
-                              {(product?.item?.name || product?.productName) ?? 'N/A'}
+                              {(product?.item?.name || product?.productName) ??
+                                'N/A'}
                             </td>
                             {/* Transported By */}
                             <td>
-                              {product?.logisticsBy === 'ThirdParty' ? 'Third Party' :
-                                product?.transXOrderType === null
-                                  ? 'Action Needed'
-                                  : product?.transportedBy}
+                              {product?.logisticsBy === 'ThirdParty'
+                                ? 'Third Party'
+                                : product?.transXOrderType === null
+                                ? 'Action Needed'
+                                : product?.transportedBy}
                             </td>
                             {/* Total Amount */}
                             <td> {formatDecimalPrice(product?.total)}</td>
@@ -234,7 +239,7 @@ const OrderList = () => {
                             </td>
                             {/* Action */}
                             <td
-                              className="link_button view-link"
+                              className="link_button view-link cursor-pointer"
                               onClick={() => {
                                 window.location.href = `/app/orders/${product?.id}?PoType=${product?.poType}`;
                                 // GTI
