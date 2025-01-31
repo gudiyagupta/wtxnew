@@ -299,16 +299,27 @@ const ConfirmShipment = () => {
         <div className="container my-5">
           <div className="container-2">
             <h1 className="title">Confirm your Shipment</h1>
-            <div className="grid">
+            {/* payor details */}
+            < div className="d-flex justify-content-end py-5" >
+              <button
+                onClick={() => {
+                  // setOpenPayerDetailModal(true);
+                }}
+                className="btn btn-outline-dark"
+              >
+                Add Payer Details
+              </button>
+            </div>
+            <div className="row">
               {/* Shipment Details */}
-              <div className="shipment-details">
+              <div className="col-8 shipment-details">
                 {shipmentDetails?.map((detail: any) => (
                   <SubPOCard detail={detail} />
                 ))}
               </div>
 
               {/* Payment Details */}
-              < div className="card rounded shadow-sm  py-10 px-5" >
+              < div className="col-4 card rounded shadow-sm  py-10 px-5" >
                 <h3 className="detail">Payment Details</h3>
                 <div className="ms-2">
                   {shipmentDetails?.map((detail: any, index: number) => (

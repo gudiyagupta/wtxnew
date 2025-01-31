@@ -33,6 +33,17 @@ const SubPOCard: React.FC<Props> = ({ detail }) => {
                     {detail?.price} {detail?.currency}
                 </span>
             </div>
+            {/* Additional Package Details */}
+            < div className="d-flex justify-content-end py-5" >
+              <button
+                onClick={() => {
+                  // setOpenPayerDetailModal(true);
+                }}
+                className="btn btn-outline-dark"
+              >
+                Add Additional Package Details
+              </button>
+            </div>
         </div>
     </>)
 }
