@@ -38,9 +38,10 @@ const AuthModal = (props: any) => {
 
             <p className="text-center mt-5">
               {' '}
-               Before raising any Request for Quotation (RFQ). View seller detail 
-              <br />
-              and Reviews. You must be Logged In.To login, please click yes.
+              This action requires an account.
+              <br/>
+               Please log in or sign up to proceed.
+              
             </p>
             <div
               className="modal-body mb-9 mt-3"
