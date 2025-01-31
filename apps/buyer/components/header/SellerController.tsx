@@ -107,7 +107,7 @@ const SellerController = () => {
     if (data) {
       // Auth.signOut()
       window.localStorage.clear();
-      window.location.href = '/login';
+      window.location.href = '/';
     }
   };
 
