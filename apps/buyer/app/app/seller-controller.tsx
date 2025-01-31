@@ -11,7 +11,7 @@ import {
   READ_NOTIFICATION,
 } from '../../graphql/queries';
 import messageIcon from '../../assets/Message.png';
-import notification from '../../assets/notification.png';
+import notification from '../../assets/notification-icon.png';
 import { GET_NOTIFICATIONS } from '../../graphql/queries/index';
 import moment from 'moment';
 import toast from 'react-hot-toast';
@@ -144,14 +144,12 @@ const SellerController = () => {
     }
   };
 
-
   return (
     <div>
       {/* <FcmTokenComp /> */}
       <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
-        
-        <li className='dropdown ms-4 search-size'>
-        <SearchProduct />
+        <li className="dropdown ms-4 search-size">
+          <SearchProduct />
         </li>
         <li className="dropdown ms-4">
           <a
@@ -160,8 +158,8 @@ const SellerController = () => {
             role="button"
             data-bs-toggle="dropdown"
             aria-expanded="false"
-            onClick={()=>{
-              listapi()
+            onClick={() => {
+              listapi();
             }}
           >
             <div className="notification-icon">
