@@ -1010,7 +1010,8 @@ const RfqOpenSendQuote = (props: any) => {
                                 <div className="row mb-2">
                                   <div className="">
                                     <h5 className="mt-5">
-                                      Package dimension/weight
+                                      Package dimension/weight 
+                                      <span className="text-danger">*</span>
                                     </h5>
                                     {packages.map((packageItem, index) => (
                                       <>
@@ -1242,7 +1243,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                 htmlFor="boxes"
                                                 className="py-2"
                                               >
-                                                # No. of Boxes
+                                               No. of Boxes
                                               </label>
                                               <input
                                                 type="number"

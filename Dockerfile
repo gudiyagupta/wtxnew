@@ -8,13 +8,19 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 
 # Install dependencies
-RUN npm install --production
+RUN npm install
 
 # Copy the rest of the application code
 COPY . .
 
-# Expose the application port
-EXPOSE 3000
+# Build the application for production
+RUN npx nx build buyer --prod
+
+# Set the working directory to the build output directory
+WORKDIR /app/dist/apps/buyer/.next
+
+# Expose the application port (default Next.js port is 3000)
+EXPOSE 4200
 
 # Start the application
-CMD ["npm", "start"]
+CMD ["npx", "next", "start"]

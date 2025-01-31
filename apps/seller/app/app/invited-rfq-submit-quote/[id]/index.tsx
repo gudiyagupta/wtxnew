@@ -1329,7 +1329,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                                 htmlFor="boxes"
                                                 className="py-2"
                                               >
-                                                # of Boxes
+                                                No.of Boxes
                                               </label>
                                               <input
                                                 type="number"
