@@ -1501,7 +1501,11 @@ const RaiseRFQ = () => {
                                   : null
                               } // Set selected prop to value in Formik's state
                               onChange={(date) => {
-                                setFieldValue('expiryDate', date); // Update Formik's state with selected date
+                                setInitialValues((prev: any) => ({
+                                  ...prev,
+                                  expiryDate: date,
+                                }));
+                                // setFieldValue('expiryDate', date); // Update Formik's state with selected date
                               }}
                             />
                             {errors.expiryDate &&

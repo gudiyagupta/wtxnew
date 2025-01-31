@@ -54,6 +54,10 @@ const AuctionModal = ({
       setError('Auction start price must be greater than 0.');
       return;
     }
+    if (startingBid.toString().length > 7) {
+      setError('Auction start price must not exceed 7 digits.');
+      return;
+    }
 
     // If no validation errors, set the auction details
     formik.setFieldValue('auctionDetails', {
