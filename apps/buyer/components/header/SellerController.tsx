@@ -13,7 +13,7 @@ import {
   READ_NOTIFICATION,
 } from '../../graphql/queries';
 import messageIcon from '../../assets/Message.png';
-import notification from '../../assets/notification.png';
+import notification from '../../assets/notification-icon.png';
 import toast from 'react-hot-toast';
 import moment from 'moment';
 import SearchProduct from '../search-producet/search-product-variant';
@@ -107,7 +107,7 @@ const SellerController = () => {
     if (data) {
       // Auth.signOut()
       window.localStorage.clear();
-      window.location.href = '/login';
+      window.location.href = '/';
     }
   };
 
@@ -179,10 +179,7 @@ const SellerController = () => {
       'src',
       '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
     );
-    addScript.setAttribute(
-      'id',
-      'google-translate-script'
-    );
+    addScript.setAttribute('id', 'google-translate-script');
     document.body.appendChild(addScript);
 
     // @ts-ignore
@@ -203,10 +200,10 @@ const SellerController = () => {
       // document.body.removeChild(addScript);
 
       // Clear the timeout
-  // const scriptElement = document.getElementById('google-translate-script');
-  // if (scriptElement) {
-  //   document.body.removeChild(scriptElement);
-  // }
+      // const scriptElement = document.getElementById('google-translate-script');
+      // if (scriptElement) {
+      //   document.body.removeChild(scriptElement);
+      // }
       clearTimeout(hideTranslateWidget);
     };
   }, []);
@@ -231,7 +228,6 @@ const SellerController = () => {
               href="#offcanvasExample"
               role="button"
               aria-controls="offcanvasExample"
-             
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -247,7 +243,6 @@ const SellerController = () => {
           </div>
           {/* navbar options */}
           <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
-            
             {pathname.includes('/app') && (
               <li className="dropdown ms-4 search-size">
                 <SearchProduct />
@@ -267,8 +262,8 @@ const SellerController = () => {
                 role="button"
                 data-bs-toggle="dropdown"
                 aria-expanded="false"
-                onClick={()=>{
-                  listapi()
+                onClick={() => {
+                  listapi();
                 }}
               >
                 <div className="notification-icon">

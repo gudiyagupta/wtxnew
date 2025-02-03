@@ -21,6 +21,7 @@ import { PPD_URL, SELLER_URL, TRANSX_URL } from 'apps/buyer/constants/env';
 
 export default function Home() {
   const [name, setName] = useState<any>('');
+
   const getProfile = () => {
     const profile = window.localStorage.getItem('profile');
     if (profile) {
@@ -32,6 +33,7 @@ export default function Home() {
   useEffect(() => {
     getProfile();
   }, []);
+
   return (
     <>
       <div className="position-relative w-100 ratio ratio-16x9 shadow rounded mt-4">
@@ -51,7 +53,7 @@ export default function Home() {
             <HomePageCard
               image={cardImage1}
               title="Buyer"
-              description="Lorem ipsum dolor sit amet consectetur. Nec at suspendisse et eget suscipit velit vivamus."
+              description="Discover fresh and top-quality agricultural products at your fingertips—start sourcing now!"
               buttonText="Become a Buyer"
               buttonLink="/register"
             />
@@ -60,7 +62,7 @@ export default function Home() {
             <HomePageCard
               image={cardImage2}
               title="Seller"
-              description="Lorem ipsum dolor sit amet consectetur. Nec at suspendisse et eget suscipit velit vivamus."
+              description="Expand your reach and grow your business by selling your agricultural goods on our platform today!"
               buttonText="Become a Seller"
               buttonLink={`${SELLER_URL}/register`}
             />
@@ -69,7 +71,7 @@ export default function Home() {
             <HomePageCard
               image={cardImage3}
               title="Packers, Processors & Distributors"
-              description="Lorem ipsum dolor sit amet consectetur. Nec at suspendisse et eget suscipit velit vivamus."
+              description="Be the backbone of the supply chain—process and distribute agricultural products with ease."
               buttonText="Become a PPD"
               buttonLink={`${PPD_URL}/register`}
             />
@@ -78,7 +80,7 @@ export default function Home() {
             <HomePageCard
               image={cardImage4}
               title="Logistics"
-              description="Lorem ipsum dolor sit amet consectetur. Nec at suspendisse et eget suscipit velit vivamus."
+              description="Drive the future of agriculture by delivering products swiftly and reliably—partner with us now!"
               buttonText="Become a Logistics"
               buttonLink={`${TRANSX_URL}/register`}
             />

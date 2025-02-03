@@ -11,6 +11,7 @@ import { toast } from 'react-hot-toast';
 import { getMainDefinition } from '@apollo/client/utilities';
 import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import { createClient } from 'graphql-ws';
+import { useRouter } from 'next/navigation';
 
 // Static imports
 import Footer from '../components/footer/footer';
@@ -29,33 +30,6 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { store, persistor } from './(store)/store';
 
 // Function to handle logout
-const logout = () => {
-  // Perform logout actions: clear tokens, reset local state, etc.
-  window.location.href = '/login';
-  localStorage.clear();
-  toast.error('Session Timeout! Please Login.');
-};
-
-// Create an error link to handle authentication errors
-const errorLink = onError(({ graphQLErrors, networkError }) => {
-  if (graphQLErrors) {
-    graphQLErrors.forEach(({ message, extensions, locations, path }) => {
-      console.log(
-        `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`
-      );
-      message !== 'Authentication token missing' && toast.error(message);
-      // Check if the error is related to authentication
-      if (extensions?.code === 'UNAUTHENTICATED') {
-        // Perform logout when authentication error is detected
-        logout();
-      }
-    });
-  }
-  if (networkError) {
-    // Handle network errors if needed
-    console.log('Network error:', networkError);
-  }
-});
 
 const wsLink = new GraphQLWsLink(
   createClient({
@@ -102,12 +76,7 @@ const link = ApolloLink.split(
   )
 );
 
-const client = new ApolloClient({
-  link: ApolloLink.from([errorLink, authLink, link]),
-  cache: new InMemoryCache({
-    addTypename: false,
-  }),
-});
+
 
 import '@aws-amplify/ui-react/styles.css';
 import 'react-phone-number-input/style.css';
@@ -131,8 +100,47 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter(); // Get router instance
   const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
+  const logout = () => {
+  
+    // Perform logout actions: clear tokens, reset local state, etc.
+    localStorage.clear();
+    router.push('/'); // Redirect without reload
+  };
+  
+  // Create an error link to handle authentication errors
+  const errorLink = onError(({ graphQLErrors, networkError }) => {
+    if (graphQLErrors) {
+      graphQLErrors.forEach(({ message, extensions, locations, path }) => {
+        console.log(
+          `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`
+        );
+        message !== 'Authentication token missing' && toast.error(message);
+        // Check if the error is related to authentication
+        if (extensions?.code === 'UNAUTHENTICATED') {
+          // Perform logout when authentication error is detected
+          if(
+          !pathname.includes('/product')
+          ){
 
+            logout();
+          }
+        }
+      });
+    }
+    if (networkError) {
+      // Handle network errors if needed
+      console.log('Network error:', networkError);
+    }
+  });
+  const client = new ApolloClient({
+    link: ApolloLink.from([errorLink, authLink, link]),
+    cache: new InMemoryCache({
+      addTypename: false,
+    }),
+  });
+  
   useEffect(() => {
     // Check if window is defined (ensuring this code runs only in the browser)
     if (typeof window !== 'undefined') {
@@ -151,6 +159,7 @@ export default function RootLayout({
       return () => window.removeEventListener('resize', handleResize);
     }
   }, []);
+  
   return (
     <html lang="en">
       <head>
