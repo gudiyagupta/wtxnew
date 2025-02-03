@@ -231,12 +231,6 @@ export default function RootLayout({
             }
           >
             <ApolloProvider client={client}>
-              {width < 800 ? (
-                <div className="mobile-warning">
-                  For the best experience with World Trade X, we recommend using
-                  the web view.
-                </div>
-              ) : (
                 <>
                   <Header />
                   {!pathname.includes('/app') &&
@@ -249,7 +243,6 @@ export default function RootLayout({
                   <Toaster containerStyle={{ zIndex: 9999999999 }} />
                   {!pathname.includes('/app') && <Footer />}
                 </>
-              )}
             </ApolloProvider>
           </PersistGate>
         </Provider>
