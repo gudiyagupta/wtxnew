@@ -277,7 +277,7 @@ const SellerController = () => {
                   </span>
                 </div>
 
-                <p className="m-0 ms-2 text-primary d-none d-sm-block">
+                <p className="m-0 ms-2 text-primary d-none d-md-block">
                   Notifications
                 </p>
               </a>
@@ -370,7 +370,7 @@ const SellerController = () => {
                   </span>
                 </div>
 
-                <p className="m-0 ms-2 text-primary d-none d-sm-block">
+                <p className="m-0 ms-2 text-primary d-none d-md-block">
                   Messages
                 </p>
               </a>
