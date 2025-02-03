@@ -41,7 +41,9 @@ export default function SecondaryMarket(props: any) {
             <div className="d-flex mx-3 justify-content-between">
               <h2 className="p-0 mb-5">Secondary Marketplace</h2>
               <a className="text-primary mb-4" href="/secondary-market">
-                <u className="btn btn-outline-dark rounded py-3">View more</u>
+                <u className="btn btn-outline-dark rounded py-1 py-md-3 text-nowrap">
+                  View more
+                </u>
                 {/* <img
                   src="/data/next.png"
                   alt="Grocery Ecommerce Template"
@@ -51,7 +53,7 @@ export default function SecondaryMarket(props: any) {
             </div>
             <div className={`container-fluid ${!props?.limit && 'my-5'}`}>
               {!props?.limit && <h3 className="mb-4">Secondary Marketplace</h3>}
-              <div className="d-flex gap-5 flex-wrap">
+              <div className="d-flex gap-5 flex-wrap justify-content-center justify-content-md-start">
                 {SecondaryList?.slice(
                   0,
                   !props?.limit ? SecondaryList?.length : props?.limit
