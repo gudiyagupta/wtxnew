@@ -97,6 +97,12 @@ const ViewRaisedDetails = () => {
       }
     }
   };
+   // Showing the status of kyc/kyb to user
+  useEffect(() => {
+    if (buyerData && getKycStatus(buyerData.kyc)) {
+      setShowAddressPopup(true);
+    }
+  }, [buyerData]);
   const handleRaiseRequest = async (values: any) => {
     try {
       if (getKycStatus(buyerData?.kyc)) {
