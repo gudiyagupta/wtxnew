@@ -316,7 +316,7 @@ export default function Id({ params }: Props) {
                                     order?.serviceType,
                                     order?.masterTrackingNumber
                                   )
-                                : (window.location.href = `/app/track-order?id=${orderId}`);
+                                : (window.location.href = `/app/orders/track-order?id=${orderId}`);
                             }}
                           >
                             Track Order
@@ -937,7 +937,7 @@ export default function Id({ params }: Props) {
                                                   item?.serviceType,
                                                   item?.masterTrackingNumber
                                                 )
-                                              : (window.location.href = `/app/track-order?id=${orderId}`);
+                                              : (window.location.href = `/app/orders/track-order?id=${item.id}`);
                                           }}
                                         >
                                           Track Order

@@ -16,8 +16,11 @@ const createRequestValidationSchema = yup.object({
       EMAIL_VALID
     )
     .required(EMAIL_REQUIRED),
-  subject: yup.string().required(SUBJECT_REQUIRED),
-  description: yup.string().required(DESCRIPTION_REQUIRED),
+  subject: yup.string().required(SUBJECT_REQUIRED)
+  .matches(/^\S/, "Subject should not start with spaces"),
+  description: yup.string().required(DESCRIPTION_REQUIRED)
+  .matches(/^\S/, "Description should not start with spaces"),
+
 });
 
 export default createRequestValidationSchema;
