@@ -51,6 +51,10 @@ const ViewRaisedDetails = () => {
     setFieldValue: any
   ) => {
     if (e.target.files && e.target.files[0]) {
+      if (e.target.files[0].size === 0) {
+        toast.error('File is empty.');
+        return;
+      }
       if (e.target.files[0].size > 10485760) {
         toast.error('The file is too large.');
         return;
@@ -93,6 +97,12 @@ const ViewRaisedDetails = () => {
       }
     }
   };
+   // Showing the status of kyc/kyb to user
+  useEffect(() => {
+    if (buyerData && getKycStatus(buyerData.kyc)) {
+      setShowAddressPopup(true);
+    }
+  }, [buyerData]);
   const handleRaiseRequest = async (values: any) => {
     try {
       if (getKycStatus(buyerData?.kyc)) {
@@ -116,7 +126,7 @@ const ViewRaisedDetails = () => {
       if (!data?.createOpenRFQ?.success)
         toast.error(data?.createOpenRFQ?.message);
       else {
-        toast.success('Open RFQ Raise Successfully!');
+        toast.success('Open RFQ Raised Successfully!');
         setOpen(true);
       }
       setLoading(false);
@@ -238,6 +248,7 @@ const ViewRaisedDetails = () => {
                               <option value="kilograms">kilograms</option>
                               <option value="meters">meters</option>
                               <option value="units">units</option>
+                              <option value="liters">liters</option>
                             </select>
                           </div>
                         </div>
@@ -585,8 +596,10 @@ const ViewRaisedDetails = () => {
                 />
               )}
               {showAddressPopUp && (
-                <AddressModal onClose={() => setShowAddressPopup(false)}
-                buyerData={buyerData} />
+                <AddressModal
+                  onClose={() => setShowAddressPopup(false)}
+                  buyerData={buyerData}
+                />
               )}
             </>
           )}

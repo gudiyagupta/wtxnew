@@ -47,7 +47,7 @@ const OrderMessageModal = (props: any) => {
       aria-labelledby="exampleModalCenterTitle"
       aria-hidden="true"
     >
-      <div className="modal-dialog modal-dialog-centered" role="document">
+      <div className="modal-dialog modal-dialog-centered " role="document">
         <div className="modal-content position-relative">
           <div
             className="position-absolute"
@@ -83,7 +83,7 @@ const OrderMessageModal = (props: any) => {
 
           {finalList?.length > 0 ? (
             <div className="modal-body modal-fixed-container p-5 py-0">
-              <div className="flex-column d-flex">
+              <div className="flex-column d-flex modal-scroll">
                 {finalList?.map((item: any, index: number) => (
                   <div key={index} className="d-flex align-items-center mb-3">
                     <div>
@@ -107,7 +107,7 @@ const OrderMessageModal = (props: any) => {
                           }`}
                         >
                           {' '}
-                          {item.id ? item.id : '#xxxxxx'}
+                          {item.id ? `#${item.id}` : '#xxxxxx'}
                         </span>
                       </p>
                       <p className="tit-3 mb-0">

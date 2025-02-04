@@ -252,15 +252,15 @@ const Message = () => {
   useEffect(() => {
     const cList: any = data?.searchChats?.items || [];
     if (!cList) return;
-  
+
     const mDetails = window.localStorage.getItem('mDetails');
-    console.log("mDetails:", mDetails);
-  
+    console.log('mDetails:', mDetails);
+
     if (mDetails) {
       const parsedDetails = JSON.parse(mDetails);
-  
+
       // Identify the type of user (buyer, seller, ppd, transx)
-      const newUser = cList?.find((item: any) => 
+      const newUser = cList?.find((item: any) =>
         parsedDetails?.buyerId
           ? item.buyerId === parsedDetails.buyerId
           : parsedDetails?.sellerId
@@ -271,7 +271,7 @@ const Message = () => {
           ? item.transxId === parsedDetails.transxId
           : false
       );
-  
+
       if (
         (parsedDetails?.buyerId && !newUser?.buyerId) ||
         (parsedDetails?.sellerId && !newUser?.sellerId) ||
@@ -305,7 +305,7 @@ const Message = () => {
             transx: 0,
           },
         };
-  
+
         setChatList([newUserFormattedData, ...cList]);
         setSelectedUser(newUserFormattedData);
         setMessageId(parsedDetails);
@@ -323,19 +323,20 @@ const Message = () => {
             ? item.transxId === parsedDetails.transxId
             : false
         );
-  
+
         setChatList(cList);
-        setSelectedUser(cList[matchedUserIndex >= 0 ? matchedUserIndex : activeChatIndex]);
+        setSelectedUser(
+          cList[matchedUserIndex >= 0 ? matchedUserIndex : activeChatIndex]
+        );
       }
-    }
-     else {
+    } else {
       // No `mDetails` present, just initialize with the existing list
       localStorage.removeItem('mDetails');
       setChatList(cList.length ? cList : []);
       setSelectedUser(cList.length ? cList[activeChatIndex] : {});
     }
   }, [data]);
-  
+
   // Function to normalize the date to remove time components
   function normalizeDate(date: any) {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -507,14 +508,12 @@ const Message = () => {
         // toast.success(data?.createChat?.message);
         // refetch();
         return data?.createChat.data.id;
-
       }
     } catch (err: any) {
       console.log(err.message);
       return '';
     }
   };
-
 
   // Create message api call
   const sendMessageHandler = async () => {
@@ -1735,9 +1734,7 @@ const Message = () => {
                                 <label htmlFor="fileUpload">
                                   <img
                                     className="micIcon cursor-pointer"
-                                    src={
-                                      attachFile.src
-                                    }
+                                    src={attachFile.src}
                                     alt="attachement"
                                   />
                                 </label>

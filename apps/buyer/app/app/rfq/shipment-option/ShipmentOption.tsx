@@ -544,7 +544,8 @@ const ShipmentOption = () => {
                           <div>
                             <label className="form-label-custom" htmlFor="name">
                               <span className="form-label-custom fw-medium">
-                                Preferred Logistic Options :
+                                Preferred Logistic Options
+                                <span className="text-danger">*</span> :
                               </span>
                             </label>
                             <div className="mb-3">

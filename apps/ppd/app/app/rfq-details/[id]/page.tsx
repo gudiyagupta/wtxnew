@@ -216,6 +216,12 @@ const RFQDetails = (props: any) => {
       setisLoading(false);
     }
   };
+  // Showing the status of kyc/kyb to user
+  useEffect(() => {
+    if (userData?.getUser?.data && getKycStatus(userData?.getUser?.data)) {
+      setShowKybPopup(true);
+    }
+  }, [userData?.getUser?.data]);
   const acceptRFQHandler = async () => {
     // check for user Kyb is done or not
     if (getKycStatus(userData?.getUser?.data?.kyc)) {

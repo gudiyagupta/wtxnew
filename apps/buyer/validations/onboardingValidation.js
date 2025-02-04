@@ -21,7 +21,9 @@ const registerValidationSchema = yup.object({
     country: yup.string().required('Country is required'),
     state: yup.string().required('State is required'),
     city: yup.string().required('City is required'),
-    zipCode: yup.string().required('Zip Code is required'),
+    zipCode: yup.string()
+     .matches(/^[^\s\W]/, "Zip Code cannot start with a space or special character")
+     .required('Zip Code is required'),
   }),
 });
 

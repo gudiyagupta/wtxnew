@@ -83,7 +83,7 @@ const RFDMessageModal = (props: any) => {
 
           {finalList.length > 0 ? (
             <div className="modal-body modal-fixed-container p-5 py-0">
-              <div className="flex-column d-flex">
+              <div className="flex-column d-flex modal-scroll">
                 {finalList?.map((item: any, index: number) => (
                   <div key={index} className="d-flex align-items-center mb-3">
                     <div>
@@ -97,20 +97,20 @@ const RFDMessageModal = (props: any) => {
                       />
                     </div>
                     <div className="d-flex flex-column prod-detail1 position-relative h-100">
-                    <p className="mb-2">
-                          <span className="tit-1">
-                            {item.title ? item.title : 'RFQ ID: '}
-                          </span>
-                          <span
-                            className={`tit-2 ${
-                              item.id ? 'visible' : 'invisible'
-                            }`}
-                          >
-                            {' '}
-                            {item?.id ? item?.id : '#xxxxxx'}
-                          </span>
-                        </p>
-                 
+                      <p className="mb-2">
+                        <span className="tit-1">
+                          {item.title ? item.title : 'RFQ ID: '}
+                        </span>
+                        <span
+                          className={`tit-2 ${
+                            item.id ? 'visible' : 'invisible'
+                          }`}
+                        >
+                          {' '}
+                          {item?.id ? `#${item?.id}` : '#xxxxxx'}
+                        </span>
+                      </p>
+
                       <p className="tit-3 mb-0">
                         {item.productName ? item.productName : 'N/A'}
                       </p>
