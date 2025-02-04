@@ -501,7 +501,6 @@ const CreateProductLayout = () => {
       router.push('/app/product');
     }, 2000);
   };
-
   const onSubmit = async (e: any) => {
   // check for user Kyb is done or not
    if (getKycStatus(sellerData?.kyc)) {
@@ -817,7 +816,12 @@ const sellerData=profileData?.getSellerDetailsById?.data
       }
     }
   }, [getProductDetails]);
-
+   // Showing the status of kyc/kyb to user
+  useEffect(() => {
+    if (sellerData && getKycStatus(sellerData?.kyc)) {
+      setShowKybPopup(true);
+    }
+  }, [sellerData]);
   const getProductData = () => {
     showSpinner(true);
     try {
