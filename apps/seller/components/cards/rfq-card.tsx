@@ -17,7 +17,6 @@ const RFQCard = (props: any) => {
     onSubmitInvitedQuote,
   } = props;
   const router = useRouter();
-  // console.log("data rfq 🎈", data)
   return (
     <div
       key={key}

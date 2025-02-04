@@ -336,8 +336,7 @@ export default function Id({ params }: Props) {
                         </button>
                       )}
                       {/* Ready For Pickup Buyer */}
-                      {order?.isBST &&
-                        order?.isBuyerToBuyerDelivery &&
+                      {order?.isBuyerToBuyerDelivery &&
                         order?.subDeliveryOrders?.length > 0 &&
                         order?.subDeliveryOrders?.[0]?.orderStatus ===
                           'OPEN' && (
