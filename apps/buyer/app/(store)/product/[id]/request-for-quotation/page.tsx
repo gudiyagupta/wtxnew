@@ -56,6 +56,12 @@ const RequestForQuotation = (props: any) => {
   const product = data ? data.getProduct.data : {};
 
   const router = useRouter();
+  // For showing the kyb/kyc status to user 
+  useEffect(() => {
+    if (buyerData && getKycStatus(buyerData.kyc)) {
+      setShowAddressPopup(true);
+    }
+  }, [buyerData]);
   const handleRaiseRequest = async (values: any) => {
     // handle kyc status logic
     if (getKycStatus(buyerData?.kyc)) {
