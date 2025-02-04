@@ -48,7 +48,7 @@ const RFDMessageModal = (props: any) => {
       aria-hidden="true"
     >
       <div className="modal-dialog modal-dialog-centered" role="document">
-        <div className="modal-content position-relative modal-scroll">
+        <div className="modal-content position-relative">
           <div
             className="position-absolute"
             style={{ right: '8px', top: '10px' }}
@@ -83,7 +83,7 @@ const RFDMessageModal = (props: any) => {
 
           {finalList.length > 0 ? (
             <div className="modal-body modal-fixed-container p-5 py-0">
-              <div className="flex-column d-flex">
+              <div className="flex-column d-flex modal-scroll">
                 {finalList?.map((item: any, index: number) => (
                   <div key={index} className="d-flex align-items-center mb-3">
                     <div>

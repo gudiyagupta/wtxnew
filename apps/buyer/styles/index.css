@@ -1502,10 +1502,10 @@ body {
   ;
 }
 /* restrict mobile view */
-.mobile-warning{
+.mobile-warning {
   position: fixed;
-  top: 0;
-  height: 100%;
+  top: 73px !important;
+  height: 80px;
   width: 100%;
   text-align: center;
   background: white;
@@ -1514,7 +1514,7 @@ body {
   justify-content: center;
   align-items: center;
   padding: 5px;
-  z-index: 11111111;
+  z-index: 1000;
 }
 .cusom-nav-tab {
   justify-content: space-between!important;
@@ -1559,6 +1559,41 @@ body {
   background-color: #eeeeee;
 }
 .modal-scroll{
-  height: 70vh;
+  max-height: 70vh;
   overflow-y: auto;
+}
+
+/* media query to make landing page responsive */
+.responsive-heading {
+  font-size: 1.2rem;
+}
+.responsive-para{
+  font-size: 0.7rem;
+}
+
+@media (min-width: 500px) {
+  .responsive-heading {
+    font-size: 1.2rem;
+  }
+  .responsive-para {
+      font-size: 0.7rem;
+  }
+}
+
+@media (min-width: 800px) {
+  .responsive-heading {
+    font-size: 2.5rem;
+  }
+  .responsive-para {
+      font-size: 1.2rem;
+  }
+}
+/* responsive logo of WTX in header */
+.responsive-logo {
+  width: 120px;
+}
+@media (min-width: 768px) {
+  .responsive-logo {
+    width: 180px;
+  }
 }

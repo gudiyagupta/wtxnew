@@ -76,8 +76,6 @@ const link = ApolloLink.split(
   )
 );
 
-
-
 import '@aws-amplify/ui-react/styles.css';
 import 'react-phone-number-input/style.css';
 import 'react-toastify/dist/ReactToastify.css';
@@ -103,12 +101,11 @@ export default function RootLayout({
   const router = useRouter(); // Get router instance
   const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
   const logout = () => {
-  
     // Perform logout actions: clear tokens, reset local state, etc.
     localStorage.clear();
     router.push('/'); // Redirect without reload
   };
-  
+
   // Create an error link to handle authentication errors
   const errorLink = onError(({ graphQLErrors, networkError }) => {
     if (graphQLErrors) {
@@ -120,10 +117,7 @@ export default function RootLayout({
         // Check if the error is related to authentication
         if (extensions?.code === 'UNAUTHENTICATED') {
           // Perform logout when authentication error is detected
-          if(
-          !pathname.includes('/product')
-          ){
-
+          if (!pathname.includes('/product')) {
             logout();
           }
         }
@@ -140,7 +134,7 @@ export default function RootLayout({
       addTypename: false,
     }),
   });
-  
+
   useEffect(() => {
     // Check if window is defined (ensuring this code runs only in the browser)
     if (typeof window !== 'undefined') {
@@ -159,7 +153,7 @@ export default function RootLayout({
       return () => window.removeEventListener('resize', handleResize);
     }
   }, []);
-  
+
   return (
     <html lang="en">
       <head>
@@ -171,17 +165,17 @@ export default function RootLayout({
         <link
           rel="stylesheet"
           href="https://cdn.worldtradex.com/css/theme.min.css"
-        /> 
+        />
         <link
           rel="stylesheet"
           href="https://cdn.worldtradex.com/css/custom.css"
-          />
+        />
         <link
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
-          />
-          {/* LOCAL WEB File */}
-            {/* <link href="/assets/css/theme.min.css" rel="stylesheet" />
+        />
+        {/* LOCAL WEB File */}
+        {/* <link href="/assets/css/theme.min.css" rel="stylesheet" />
             <link href="/assets/css/custom.css" rel="stylesheet" />
             <link href="/assets/css/bootstrap-icon.css" rel="stylesheet" /> */}
         <link
@@ -231,25 +225,23 @@ export default function RootLayout({
             }
           >
             <ApolloProvider client={client}>
-              {width < 800 ? (
-                <div className="mobile-warning">
-                  For the best experience with World Trade X, we recommend using
-                  the web view.
-                </div>
-              ) : (
-                <>
-                  <Header />
-                  {!pathname.includes('/app') &&
-                    !pathname.includes('/onboarding') && <Menu />}
-                  <main
-                    className={`${pathname.includes('/app') ? 'mt-15' : ''}`}
-                  >
-                    {children}
-                  </main>
-                  <Toaster containerStyle={{ zIndex: 9999999999 }} />
-                  {!pathname.includes('/app') && <Footer />}
-                </>
-              )}
+              <>
+                <Header />
+                {width < 800 && pathname !== '/' && (
+                  <div className="mobile-warning">
+                    For the best experience with [World Trade X], download our
+                    mobile app and enjoy seamless browsing and enhanced
+                    features!
+                  </div>
+                )}
+                {!pathname.includes('/app') &&
+                  !pathname.includes('/onboarding') && <Menu />}
+                <main className={`${pathname.includes('/app') ? 'mt-15' : ''}`}>
+                  {children}
+                </main>
+                <Toaster containerStyle={{ zIndex: 9999999999 }} />
+                {!pathname.includes('/app') && <Footer />}
+              </>
             </ApolloProvider>
           </PersistGate>
         </Provider>

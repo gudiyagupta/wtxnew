@@ -36,7 +36,7 @@ export default function Home() {
 
   return (
     <>
-      <div className="position-relative w-100 ratio ratio-16x9 shadow rounded mt-4">
+      <div className="position-relative w-100 ratio ratio-16x9 shadow rounded mt-14 mt-md-6">
         <iframe
           className="embed-responsive-item"
           loading="lazy"
@@ -173,7 +173,7 @@ export default function Home() {
         <div className="container">
           <div className="d-flex justify-content-between">
             {/* Left Side: Two Cards */}
-            <div className="col-lg-6 d-flex flex-column gap-2">
+            <div className="col-lg-6 d-flex flex-column gap-md-2">
               <div className="card h-100 border-0 position-relative">
                 <img
                   src={takeFactory.src}
@@ -181,7 +181,7 @@ export default function Home() {
                   alt="Take Factory Live Tours"
                 />
                 <div className="card-img-overlay d-flex align-items-end p-3">
-                  <h5 className="text-white fw-bold mb-4 ms-4">
+                  <h5 className="text-white fw-bold mb-4 ms-4 responsive-para">
                     Take Factory Live Tours
                   </h5>
                 </div>
@@ -194,7 +194,7 @@ export default function Home() {
                   alt="Get Samples"
                 />
                 <div className="card-img-overlay d-flex align-items-end p-3">
-                  <h5 className="text-white fw-bold mb-4 ms-4">
+                  <h5 className="text-white fw-bold mb-4 ms-4 responsive-para">
                     {' '}
                     Connect With Top Manufacturers
                   </h5>
@@ -211,7 +211,9 @@ export default function Home() {
                   alt="Connect With Top Manufacturers"
                 />
                 <div className="card-img-overlay d-flex align-items-end p-3">
-                  <h5 className="text-white fw-bold mb-4 ms-4">Get Samples</h5>
+                  <h5 className="text-white fw-bold mb-4 ms-4 responsive-para">
+                    Get Samples
+                  </h5>
                 </div>
               </div>
             </div>
@@ -219,13 +221,13 @@ export default function Home() {
         </div>
       </div>
       <div className="container-fluid bg-light py-5 mt-5 d-flex justify-content-center">
-        <div className="container row align-items-center py-10 d-flex justify-content-between">
+        <div className="container row align-items-center py-10 d-flex justify-content-between gap-2">
           {/* Left Content */}
-          <div className="col-md-7 col-lg-6 ">
+          <div className="col-lg-6">
             <h2 className="fw-bold fs-1">
               Personalise your Agriculture Storefront with curated benefits
             </h2>
-            <p className="mt-3">
+            <p>
               Transforming your agriculture storefront into a personalized oasis
               involves curating a range of benefits that resonate with your
               customers. Showcase a carefully selected range of agricultural
@@ -239,13 +241,18 @@ export default function Home() {
               for your customers, fostering trust, loyalty, and business growth
               in the agricultural industry.
             </p>
-            <a href="/register" className="btn btn-dark mt-3 px-11 py-3">
-              More Stories
-            </a>
+            <div className="d-flex justify-content-center justify-content-lg-start">
+              <a
+                href="/register"
+                className="btn btn-dark mt-3 px-11 py-3 text-center"
+              >
+                More Stories
+              </a>
+            </div>
           </div>
 
           {/* Right Image */}
-          <div className="col-md-5 col-lg-4">
+          <div className="col-lg-4 d-flex justify-content-center">
             <img
               src={image4.src}
               alt="Agriculture Storefront"
@@ -273,8 +280,8 @@ export default function Home() {
             innovation in agricultural practices, and contributing to food
             security.
           </p>
-          <div className="row mt-10 mb-10">
-            <div className="col-4">
+          <div className="d-flex flex-wrap gap-3 mt-10 mb-10">
+            <div className="col-lg-4 col-md-5 col-12">
               <div className="card position-relative p-0">
                 <img
                   className="rounded"
@@ -304,7 +311,7 @@ export default function Home() {
                 </div>
               </div>
             </div>
-            <div className="col-4">
+            <div className="col-lg-4 col-md-5 col-12">
               <div className="card position-relative p-0">
                 <img
                   className="rounded"
@@ -335,7 +342,7 @@ export default function Home() {
                 </div>
               </div>
             </div>
-            <div className="col-4">
+            <div className="col-lg-4 col-md-5 col-12">
               <div className="card position-relative p-0">
                 <img
                   className="rounded"
@@ -371,18 +378,20 @@ export default function Home() {
       <div className="position-relative">
         <div className="">
           <div className="position-relative">
-            <img src={homePageFrame.src} alt="" className="w-100 " />
+            <img src={homePageFrame.src} alt="" className="w-100" />
           </div>
-          <div className="position-absolute  top-50 start-50 translate-middle d-flex text-center flex-column gap-6">
-            <h1 className="text-white fs-1 fw-bold">Ready to get started</h1>
-            <p className="text-white fs-5">
+          <div className="position-absolute top-50 start-50 translate-middle d-flex text-center flex-column gap-md-6 w-75 w-md-auto">
+            <h1 className="text-white fw-bold responsive-heading">
+              Ready to get started
+            </h1>
+            <p className="text-white responsive-para px-2 px-md-0">
               Explore from millions of products from trusted suppliers by
               signing up today
             </p>
             <div>
               <a
                 href="/register"
-                className="btn btn-light px-14 py-3 text-dark fs-5"
+                className="btn btn-light py-1 py-md-3 px-5 px-md-14 text-dark"
               >
                 Sign Up
               </a>

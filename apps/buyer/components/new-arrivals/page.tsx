@@ -27,7 +27,9 @@ export default function NewArrivalProducts(props: any) {
             <div className="d-flex mx-3 justify-content-between">
               <h2 className="p-0 mb-5">New Arrivals</h2>
               <a className="text-primary mb-4" href="/new-arrivals">
-                <u className="btn btn-outline-dark rounded py-3">View more</u>
+                <u className="btn btn-outline-dark rounded py-1 py-md-3">
+                  View more
+                </u>
                 {/* <img
                   src="/data/next.png"
                   alt="Grocery Ecommerce Template"

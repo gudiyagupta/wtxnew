@@ -164,7 +164,7 @@ const DisputeList = () => {
               <div className="card-body pt-2">
                 <div className="table-responsive">
                   <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
-                    <thead className="bg-primary-subtle">
+                    <thead className="bg-primary-subtle text-center">
                       <tr>
                         {disputeListData?.data[
                           disputeListData?.data?.length - 1
@@ -184,7 +184,7 @@ const DisputeList = () => {
                         ))}
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody className="text-center">
                       {currentItems?.length !== 0 ? (
                         currentItems?.map((ticket: any, index: number) => {
                           return (

@@ -449,7 +449,7 @@ export default function RegisterControl() {
                         <span className="form-label-custom">
                           Business Description
                         </span>
-                        <span > (Optional)</span>
+                        <span> (Optional)</span>
                         {/* <span className="form-label-required">*</span> */}
                       </label>
                       <input
@@ -474,6 +474,7 @@ export default function RegisterControl() {
                         className="form-big-label mb-3"
                       >
                         Business Address
+                        <span className="form-label-required">*</span>
                       </label>
                       <div className="mb-3">
                         <input
@@ -634,6 +635,7 @@ export default function RegisterControl() {
                           name={`address.zipCode`}
                           placeholder="22002"
                           value={values?.address?.zipCode}
+                          onBlur={handleBlur}
                           onChange={(e) => {
                             handleChange(e);
 
