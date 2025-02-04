@@ -51,6 +51,10 @@ const ViewRaisedDetails = () => {
     setFieldValue: any
   ) => {
     if (e.target.files && e.target.files[0]) {
+      if (e.target.files[0].size === 0) {
+        toast.error('File is empty.');
+        return;
+      }
       if (e.target.files[0].size > 10485760) {
         toast.error('The file is too large.');
         return;
