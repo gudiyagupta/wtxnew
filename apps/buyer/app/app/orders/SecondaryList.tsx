@@ -57,7 +57,10 @@ const SecondaryList = () => {
     setSecondarysearchloading(true);
     try {
       if (getSecondaryData) {
-        if (SecondaryOrderSearch === '' && !SecondarySelectOrderFilter?.listingType) {
+        if (
+          SecondaryOrderSearch === '' &&
+          !SecondarySelectOrderFilter?.listingType
+        ) {
           setSecondarysearchloading(false);
 
           refetch({
@@ -65,15 +68,16 @@ const SecondaryList = () => {
               asc: false,
             },
           });
-        }
-        else if (SecondaryOrderSearch==="" && SecondarySelectOrderFilter?.listingType){
-         refetch({
-            filter: SecondaryorderFIlter
+        } else if (
+          SecondaryOrderSearch === '' &&
+          SecondarySelectOrderFilter?.listingType
+        ) {
+          refetch({
+            filter: SecondaryorderFIlter,
           });
-          
+
           setSecondarysearchloading(false);
-        }
-         else {
+        } else {
           refetch({
             filter: {
               asc: false,
@@ -93,11 +97,15 @@ const SecondaryList = () => {
     if (getSecondaryData) {
       setSecondaryOrders(getSecondaryData);
     }
-  },[getSecondaryData]);
-    // Called Socket connection and update api data based on different events listener
+  }, [getSecondaryData]);
+  // Called Socket connection and update api data based on different events listener
   useEffect(() => {
     // Initialize socket listeners
-    const cleanup = initializeSocketListeners(socket, 'List', setSecondaryOrders);
+    const cleanup = initializeSocketListeners(
+      socket,
+      'List',
+      setSecondaryOrders
+    );
 
     // Cleanup listeners on unmount or socket change
     return cleanup;
@@ -169,7 +177,7 @@ const SecondaryList = () => {
                     {SecondarycurrentItems?.length !== 0 ? (
                       SecondarycurrentItems?.map((product: any) => {
                         return (
-                          <tr key={product?.id} className="cursor-pointer">
+                          <tr key={product?.id}>
                             <td>
                               {product?.createdBy === userId ? 'Sell' : 'Buy'}
                             </td>
@@ -237,7 +245,7 @@ const SecondaryList = () => {
                                 : product?.status}
                             </td>
                             <td
-                              className="link_button view-link"
+                              className="link_button view-link cursor-pointer"
                               onClick={() => {
                                 window.location.href = `/app/orders/${product?.id}?PoType=Secondary`;
                               }}
