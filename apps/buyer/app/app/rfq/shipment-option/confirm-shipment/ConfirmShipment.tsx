@@ -17,10 +17,14 @@ import BankListModal from '../../../../../components/modal/select-bank';
 import ButtonSpinner from 'apps/buyer/components/loader/ButtonSpinner';
 import {
   RESET_CHOOSE_SHIPMENT_DATA,
+  RESET_PACKAGE_DETAILS_DATA,
   RESET_SELECTED_SHIPMENT_DATA,
 } from 'apps/buyer/app/(store)/constant';
 import { Spinner } from '@wtx/shared/ui';
 import SubPOCard from './SubPOCard';
+import PayerModal from './PayerModal';
+import PackageDetailsModal from './PackageDetailsModal';
+import useConfirmShipment from './useConfirmShipment';
 // api
 import { FETCH_BANK_LIST, GET_LINK_TOKEN } from 'apps/buyer/graphql/queries';
 import {
@@ -38,6 +42,8 @@ const ConfirmShipment = () => {
   const searchParams = useSearchParams();
   const dispatch = useDispatch();
 
+  const { payerDataInput, checkPayerData } = useConfirmShipment();
+
   const ppdPoId = searchParams.get('ppdPoId');
 
   let toastId: any;
@@ -49,6 +55,16 @@ const ConfirmShipment = () => {
   const [deliveryDataInput, setDeliveryDataInput] = useState<any>([]);
   const [subOrderDataInput, setSubOrderDataInput] = useState<any>([]);
   const [isRedirecting, setIsRedirecting] = useState<boolean>(false);
+  // payer modal
+  const [openPayerDetailModal, setOpenPayerDetailModal] = useState<any>({
+    show: false,
+    payerData: null,
+  });
+  // Additional Package Details
+  const [openPackageDetailModal, setOpenPackageDetailModal] = useState<any>({
+    show: false,
+    uuid: '',
+  });
 
   // api - save shipment
   const [shipmentBookingAction, { loading: shipmentBookingLoading }] =
@@ -67,11 +83,7 @@ const ConfirmShipment = () => {
   });
 
   // api - get plaid link token
-  const {
-    loading: linkTokenLoader,
-    data: linkTokenData,
-    refetch,
-  } = useQuery(GET_LINK_TOKEN, {
+  const { data: linkTokenData, refetch } = useQuery(GET_LINK_TOKEN, {
     variables: {
       userType: 'BUYER',
     },
@@ -106,6 +118,35 @@ const ConfirmShipment = () => {
     return fedExLogo?.src;
   };
 
+  // handle open payer modal
+  const handleOpenPayerModal = () => {
+    setOpenPayerDetailModal({
+      show: true,
+      payerData: null,
+    });
+  };
+
+  // handle close payer modal
+  const handleClosePayerModal = () => {
+    setOpenPayerDetailModal({
+      show: false,
+      payerData: null,
+    });
+  };
+
+  // handle close package modal
+  const handleClosePackageModal = () => {
+    setOpenPackageDetailModal({ show: false, uuid: '' });
+  };
+
+  // handle open package modal
+  const handleOpenPackageModal = (uuid:string) => {
+    setOpenPackageDetailModal({
+      show: true,
+      uuid: uuid,
+    });
+  };
+
   // shipment data mapping
   const shipmentDetails =
     selectedShipmentData &&
@@ -114,6 +155,7 @@ const ConfirmShipment = () => {
       return {
         id: key,
         subPO: index + 1,
+        uuid: shipment?.uuid,
         deliveryAddress: formattedAddress(shipment?.deliveryAddress) || 'N/A',
         pickupAddress: formattedAddress(shipment?.pickupAddress) || 'N/A',
         dimensions: formatPackageDimensions(shipment?.packageDimensions?.[0]),
@@ -126,15 +168,16 @@ const ConfirmShipment = () => {
         price:
           shipment?.option?.ratedShipmentDetails?.[0]?.totalNetCharge || 'N/A',
         currency: shipment?.option?.ratedShipmentDetails?.[0]?.currency,
+        isInternationalShipment: shipment?.isInternationalShipment,
       };
     });
 
   // total price of sub orders
   const totalPrice = shipmentDetails
     ? shipmentDetails?.reduce(
-      (sum: number, item: any) => sum + parseFloat(item?.price || 0),
-      0
-    )
+        (sum: number, item: any) => sum + parseFloat(item?.price || 0),
+        0
+      )
     : 0;
 
   // set input for delivery & sellerPo
@@ -142,26 +185,26 @@ const ConfirmShipment = () => {
     if (selectedShipmentData) {
       const deliveryDataInput = selectedShipmentData
         ? Object?.values(selectedShipmentData)
-          ?.filter((item: any) => item?.sellerIndex)
-          ?.map((item: any) => ({
-            index: item?.sellerIndex,
-            fedexData: {
-              serviceType: item?.serviceType,
-            },
-          }))
+            ?.filter((item: any) => item?.sellerIndex)
+            ?.map((item: any) => ({
+              index: item?.sellerIndex,
+              fedexData: {
+                serviceType: item?.serviceType,
+              },
+            }))
         : [];
 
       setDeliveryDataInput(deliveryDataInput);
 
       const sellerPoInput = selectedShipmentData
         ? Object.values(selectedShipmentData)
-          ?.filter((item: any) => item?.sellerPoId) // Filter only items with sellerPoId
-          ?.map((item: any) => ({
-            sellerPoId: item?.sellerPoId, // Guaranteed to exist after filter
-            fedexData: {
-              serviceType: item?.serviceType || null,
-            },
-          }))
+            ?.filter((item: any) => item?.sellerPoId)
+            ?.map((item: any) => ({
+              sellerPoId: item?.sellerPoId,
+              fedexData: {
+                serviceType: item?.serviceType || null,
+              },
+            }))
         : [];
 
       setSubOrderDataInput(sellerPoInput);
@@ -178,9 +221,12 @@ const ConfirmShipment = () => {
           paymentId: paymentId,
           DeliveryData: deliveryDataInput,
           subOrderData: subOrderDataInput,
+          payorData: payerDataInput,
         },
       };
 
+      console.log(inputPayload)
+      return
       // api call - shipment booking
       const { data } = await shipmentBookingAction({
         variables: inputPayload,
@@ -293,18 +339,40 @@ const ConfirmShipment = () => {
     }
   };
 
+  // function to check required details before payment
+  const handleCheckValidation = () => {
+    if (!checkPayerData()) {
+      toast.error('Payer data is missing some fields.');
+      return;
+    } else {
+      toast.success('Payer data is complete!');
+    }
+
+    addBankHandler();
+  };
+
+  useEffect(() => {
+    // console.log("deliveryDataInput",deliveryDataInput)
+    // console.log("subOrderDataInput", subOrderDataInput)
+    console.log('selectedShipmentData', selectedShipmentData);
+  }, [selectedShipmentData]);
+
+  useEffect(()=>{
+    dispatch({
+      type: RESET_PACKAGE_DETAILS_DATA
+    })
+  },[])
+
   return (
     <>
       <Spinner show={isRedirecting}>
         <div className="container my-5">
           <div className="container-2">
             <h1 className="title">Confirm your Shipment</h1>
-            {/* payor details */}
-            < div className="d-flex justify-content-end py-5" >
+            {/* payer details */}
+            <div className="d-flex justify-content-end py-5">
               <button
-                onClick={() => {
-                  // setOpenPayerDetailModal(true);
-                }}
+                onClick={handleOpenPayerModal}
                 className="btn btn-outline-dark"
               >
                 Add Payer Details
@@ -314,12 +382,16 @@ const ConfirmShipment = () => {
               {/* Shipment Details */}
               <div className="col-8 shipment-details">
                 {shipmentDetails?.map((detail: any) => (
-                  <SubPOCard detail={detail} />
+                  <SubPOCard
+                    key={detail?.id}
+                    detail={detail}
+                    handleOpenPackageDetailModal={()=>handleOpenPackageModal(detail?.uuid)}
+                  />
                 ))}
               </div>
 
               {/* Payment Details */}
-              < div className="col-4 card rounded shadow-sm  py-10 px-5" >
+              <div className="col-4 card rounded shadow-sm  py-10 px-5">
                 <h3 className="detail">Payment Details</h3>
                 <div className="ms-2">
                   {shipmentDetails?.map((detail: any, index: number) => (
@@ -334,11 +406,9 @@ const ConfirmShipment = () => {
                   {totalPrice} {shipmentDetails?.[0]?.currency}
                 </p>
                 {/* Proceed for Payment */}
-                < div className="d-flex justify-content-center border-top border-secondary py-5" >
+                <div className="d-flex justify-content-center border-top border-secondary py-5">
                   <button
-                    onClick={() => {
-                      addBankHandler();
-                    }}
+                    onClick={handleCheckValidation}
                     className="btn btn-primary "
                     disabled={shipmentBookingLoading}
                   >
@@ -387,7 +457,21 @@ const ConfirmShipment = () => {
             setSelectedBank={setSelectedBank}
           />
         )}
-      </Spinner >
+
+        {/* payer modal */}
+        {openPayerDetailModal?.show && (
+          <PayerModal handleClose={handleClosePayerModal} />
+        )}
+
+        {/* package detail modal */}
+        {openPackageDetailModal.show && (
+          <PackageDetailsModal
+            handleClose={handleClosePackageModal}
+            uuid={openPackageDetailModal.uuid}
+            currencyType={shipmentDetails?.[0]?.currency}
+          />
+        )}
+      </Spinner>
     </>
   );
 };
