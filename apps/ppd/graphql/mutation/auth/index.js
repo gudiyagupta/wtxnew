@@ -78,8 +78,8 @@ export const SEND_OTP = gql`
 `;
 
 export const RESEND_OTP = gql`
-  mutation ResentMobileOtp($input: ResentOtpInputs!) {
-    resentMobileOtp(input: $input) {
+  mutation ResendOtp($input: ResentOtpInputs!) {
+    resendOtp(input: $input) {
       success
       message
       errors

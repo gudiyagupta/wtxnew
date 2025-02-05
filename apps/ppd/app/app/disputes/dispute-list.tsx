@@ -100,7 +100,6 @@ const DisputeList = () => {
 
       // handle response
       if (data?.createClient?.success) {
-        toast.success(data?.createClient?.message);
         refetchUserDetails();
       } else {
         toast.error(data?.createClient?.message);
