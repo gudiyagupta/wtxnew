@@ -310,6 +310,7 @@ const AdditionalBusinessInfo = (props: any) => {
       <div>
         <label className="form-label-custom" htmlFor="name">
           <span className="form-label-custom">Company Logo</span>
+          <span className="form-label-required">*</span>
         </label>
         <input
           name="image"
