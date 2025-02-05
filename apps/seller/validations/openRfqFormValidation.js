@@ -8,6 +8,7 @@ const openRfqFormValidation = yup.object().shape({
   productQuotePrice: yup
     .number()
     .min(0.1, 'Product quote price can not be zero')
+    .max(9999999, 'Product quote price can not be more than 7 digit')
     .required('Product quote price is required')
     .typeError('Product quote price must be a number'),
   estimatedPreparationTime: yup

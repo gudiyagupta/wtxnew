@@ -73,6 +73,10 @@ const Message = () => {
     mentionedPo: false,
     mentionedRfq: false,
   });
+  const [userName, setUserName] = useState<{
+    name: string;
+    index: number;
+  } | null>(null);
   // Mutations / Queries and Subscriptions
   const [createMessage] = useMutation(CREATE_MESSAGE);
   const [createChat] = useMutation(CREATE_CHAT);
@@ -398,6 +402,7 @@ const Message = () => {
 
   // When user clicks on particular chat
   const handleUserClick = (user: any, index: number) => {
+    setUserName({ name: user.receiverUser?.fullName, index });
     setSelectedUser(user);
     setIsChatOpen(true);
     MarkMessageAsRead(user?.id);
@@ -729,6 +734,11 @@ const Message = () => {
                               handleChange(e);
                               setSearchType('chat');
                             }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                              }
+                            }}
                           />
                         </form>
                         <ul className="custom-list-group">
@@ -852,11 +862,17 @@ const Message = () => {
                             {selectedUser?.status === 'online' && (
                               <div className="online header-online"></div>
                             )}
-                            <div className="">
-                              <h3 className="fs-5">
-                                {' '}
-                                {selectedUser?.receiverUser?.fullName || 'N/A'}
-                              </h3>
+                            <div>
+                              {userName?.name ||
+                              selectedUser?.receiverUser?.fullName ? (
+                                <h3 className="fs-5">
+                                  {userName?.name ||
+                                    selectedUser?.receiverUser?.fullName ||
+                                    'N/A'}
+                                </h3>
+                              ) : (
+                                'N/A'
+                              )}
                               {/* <p className="username">{selectedUser?.username}</p> */}
                             </div>
                           </div>
@@ -888,6 +904,11 @@ const Message = () => {
                                       aria-label="Search"
                                       type="search"
                                       value={searchMessage}
+                                      onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                          e.preventDefault();
+                                        }
+                                      }}
                                       onChange={(e: any) => {
                                         setSearchMessage(e.target.value);
                                         if (e.target.value === '') {
