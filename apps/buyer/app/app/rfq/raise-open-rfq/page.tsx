@@ -97,7 +97,7 @@ const ViewRaisedDetails = () => {
       }
     }
   };
-   // Showing the status of kyc/kyb to user
+  // Showing the status of kyc/kyb to user
   useEffect(() => {
     if (buyerData && getKycStatus(buyerData.kyc)) {
       setShowAddressPopup(true);
@@ -431,11 +431,8 @@ const ViewRaisedDetails = () => {
                                     }}
                                   />
                                 </a>
-                                <p className="mt-2">
-                                  {media?.name || 'Uploaded File'}
-                                </p>
                                 <i
-                                  className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 cursor-pointer"
+                                  className="bi bi-x-circle-fill px-1 bg-white rounded-circle position-absolute top-0 cursor-pointer"
                                   onClick={() => {
                                     const updatedMedias =
                                       values?.attachments?.filter(

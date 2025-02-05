@@ -1,14 +1,17 @@
 import React from 'react';
 import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
-import { handleNameBlur, positionDropdownValues } from 'apps/seller/utils/functions';
+import {
+  handleNameBlur,
+  positionDropdownValues,
+} from 'apps/seller/utils/functions';
 
 const PersonalInfo = (props: any) => {
   const { handleChange, values, touched, errors, setFieldValue, setPersonal } =
     props;
 
   // Id document Upload
-  const handleChangeProfile = async (e: any) => {    
+  const handleChangeProfile = async (e: any) => {
     if (e.target.files && e.target.files[0]) {
       const toastId = toast.loading('Uploading...');
       try {
@@ -74,7 +77,9 @@ const PersonalInfo = (props: any) => {
 
   // Id/Applicant Id document removal
   const handleRemoveImage = (url: any, type: any) => {
-    const updatedFiles = values[`${type}`].filter((item: any) => item.url !== url);    
+    const updatedFiles = values[`${type}`].filter(
+      (item: any) => item.url !== url
+    );
     setFieldValue(type, updatedFiles);
   };
 
@@ -200,18 +205,14 @@ const PersonalInfo = (props: any) => {
                 <i className="fs-5 pe-1 bi bi-upload" />{' '}
               </strong>
             </label>
-            <label
-              htmlFor="profile1"
-              style={{ cursor: 'pointer' }}
-              className="bg-white d-block w-100"
-            >
+            <label htmlFor="profile1" className="bg-white d-block w-10">
               <p className="upload-text">Upload</p>
             </label>
             <div className="d-flex gap-2">
               {values?.applicant_id_document.map((img: any, ind: any) => (
                 <div key={img} className="mx-2 position-relative mb-3">
                   <div className="d-flex gap-2">
-                    <a href={img} target="_blank">
+                    <a href={img.url} target="_blank">
                       <img
                         alt="product_image"
                         src={img.url}
@@ -406,18 +407,14 @@ const PersonalInfo = (props: any) => {
             <i className="fs-5 pe-1 bi bi-upload" />{' '}
           </strong>
         </label>
-        <label
-          htmlFor="profile1"
-          style={{ cursor: 'pointer' }}
-          className="bg-white d-block w-100"
-        >
+        <label htmlFor="profile1" className="bg-white d-block w-10">
           <p className="upload-text">Upload</p>
         </label>
         <div className="d-flex gap-2">
           {values?.id_document?.map((img: any, ind: any) => (
             <div key={img} className="mx-2 position-relative mb-3">
               <div className="d-flex gap-2">
-                <a href={img} target="_blank">
+                <a href={img.url} target="_blank">
                   <img
                     alt="product_image"
                     src={img?.url}

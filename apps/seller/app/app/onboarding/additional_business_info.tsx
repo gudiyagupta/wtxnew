@@ -356,7 +356,7 @@ const AdditionalBusinessInfo = (props: any) => {
               <>
                 <div
                   key={index1}
-                  className="d-flex gap-2 cursor-pointer flex-wrap"
+                  className="d-flex flex-column gap-2 cursor-pointer flex-wrap"
                 >
                   <input
                     id={mainIndex + 'idxt'}
@@ -387,7 +387,6 @@ const AdditionalBusinessInfo = (props: any) => {
                   {item1?.medias?.length < 3 && (
                     <label
                       htmlFor={mainIndex + 'idxt'}
-                      style={{ cursor: 'pointer' }}
                       className="bg-white d-block w-100"
                     >
                       <p className="upload-text">Upload</p>
@@ -557,11 +556,7 @@ const AdditionalBusinessInfo = (props: any) => {
               <i className="fs-5 pe-1 bi bi-upload" />{' '}
             </strong>
           </label>
-          <label
-            htmlFor="profile"
-            style={{ cursor: 'pointer' }}
-            className="bg-white d-block w-100"
-          >
+          <label htmlFor="profile" className="bg-white d-block w-10">
             <p className="upload-text">Upload</p>
           </label>
         </div>
@@ -609,11 +604,7 @@ const AdditionalBusinessInfo = (props: any) => {
               <i className="fs-5 pe-1 bi bi-upload" />{' '}
             </strong>
           </label>
-          <label
-            htmlFor="VideoUpload"
-            style={{ cursor: 'pointer' }}
-            className="bg-white d-block w-100"
-          >
+          <label htmlFor="VideoUpload" className="bg-white d-block w-10">
             <p className="upload-text">Upload</p>
           </label>
         </div>
@@ -705,11 +696,7 @@ const AdditionalBusinessInfo = (props: any) => {
               <i className="fs-5 pe-1 bi bi-upload" />{' '}
             </strong>
           </label>
-          <label
-            htmlFor="fileUpload"
-            style={{ cursor: 'pointer' }}
-            className="bg-white d-block w-100"
-          >
+          <label htmlFor="fileUpload" className="bg-white d-block w-10">
             <p className="upload-text">Upload</p>
           </label>
         </div>
