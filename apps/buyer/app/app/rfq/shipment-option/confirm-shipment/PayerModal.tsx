@@ -1,6 +1,7 @@
 'use client';
 // third party
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDispatch } from 'react-redux';
 import { Field, Formik } from 'formik';
 import PhoneInput, { parsePhoneNumber } from 'react-phone-number-input';
 // custom
@@ -12,31 +13,38 @@ import {
   PrimaryButton,
 } from 'apps/buyer/components';
 import payerDetailValidationSchemaSchema from 'apps/buyer/validations/payerDetailValidation';
+// api
+import { SET_BUYER_DATA } from 'apps/buyer/app/(store)/constant';
 
 interface PayerProps {
   handleClose: () => void;
 }
 
 const PayerModal: React.FC<PayerProps> = ({ handleClose }) => {
-  const { setPayerDataInput } = useConfirmShipment();
+  const dispatch = useDispatch();
 
-  // initial values for form
-  const initialValues = {
-    personName: '',
-    emailAddress: '',
-    phoneNumber: '',
-    phoneExtension: '',
-    payerAddressLine1: '',
-    payerAddressLine2: '',
-    payerCountry: '',
-    payerState: '',
-    payerCity: '',
-    payerZipCode: '',
-    companyName: '',
-    accountNumber: '',
-    tinsNumber: '',
-    tinsType: '',
-  };
+  const { buyerDetails, buyerIdInfo, payerInitialValues } =
+    useConfirmShipment();
+
+  // define payer initial values using useMemo
+  const initialValues = useMemo(() => {
+    return (
+      buyerDetails || {
+        ...payerInitialValues,
+        personName: buyerIdInfo?.fullName ?? '',
+        emailAddress: buyerIdInfo?.email ?? '',
+        phoneNumber: buyerIdInfo?.phone ?? '',
+        phoneExtension: '',
+        payerAddressLine1: buyerIdInfo?.address?.addressLine1 ?? '',
+        payerAddressLine2: buyerIdInfo?.address?.addressLine2 ?? '',
+        payerCountry: buyerIdInfo?.address?.country ?? '',
+        payerState: buyerIdInfo?.address?.state ?? '',
+        payerCity: buyerIdInfo?.address?.city ?? '',
+        payerZipCode: buyerIdInfo?.address?.zipCode ?? '',
+        companyName: buyerIdInfo?.businessName ?? '',
+      }
+    );
+  }, [buyerDetails, buyerIdInfo]);
 
   // manage which address to update
   const payerAddressRef = useRef<HTMLInputElement>(null);
@@ -299,8 +307,17 @@ const PayerModal: React.FC<PayerProps> = ({ handleClose }) => {
   }, []);
 
   // useEffect(() => {
-  //   console.log('formData', formData);
-  // }, [formData]);
+  //   console.log('buyerDetails', buyerDetails);
+  // }, [buyerDetails]);
+
+  // function to save payer data in redux
+  const handleSavePayerData = (values: any) => {
+    dispatch({
+      type: SET_BUYER_DATA,
+      payload: values,
+    });
+    handleClose();
+  };
 
   return (
     <>
@@ -323,28 +340,27 @@ const PayerModal: React.FC<PayerProps> = ({ handleClose }) => {
                 enableReinitialize
                 validationSchema={payerDetailValidationSchemaSchema}
                 onSubmit={(values, { resetForm }) => {
-                  console.log('values', values);
-                  // console.log('formData', formData);
-                  setPayerDataInput({
-                    contact: {
-                      personName: values?.personName,
-                      emailAddress: values?.emailAddress,
-                      phoneNumber: values?.phoneNumber,
-                      phoneExtension: values?.phoneExtension,
-                      companyName: values?.companyName,
-                    },
-                    address: {
-                      // usda: null,
-                      addressLine1: values?.payerAddressLine1,
-                      addressLine2: values?.payerAddressLine2,
-                      city: values?.payerCity,
-                      state: values?.payerState,
-                      country: values?.payerCountry,
-                      zipCode: values?.payerZipCode,
-                      // longitude: null,
-                      // latitude: null,
-                    },
-                  });
+                  handleSavePayerData(values);
+                  // setPayerDataInput({
+                  //   contact: {
+                  //     personName: values?.personName,
+                  //     emailAddress: values?.emailAddress,
+                  //     phoneNumber: values?.phoneNumber,
+                  //     phoneExtension: values?.phoneExtension,
+                  //     companyName: values?.companyName,
+                  //   },
+                  //   address: {
+                  //     // usda: null,
+                  //     addressLine1: values?.payerAddressLine1,
+                  //     addressLine2: values?.payerAddressLine2,
+                  //     city: values?.payerCity,
+                  //     state: values?.payerState,
+                  //     country: values?.payerCountry,
+                  //     zipCode: values?.payerZipCode,
+                  //     // longitude: null,
+                  //     // latitude: null,
+                  //   },
+                  // });
                 }}
               >
                 {({
@@ -417,8 +433,10 @@ const PayerModal: React.FC<PayerProps> = ({ handleClose }) => {
                               }
                             }}
                           />
-                          {errors.phoneNumber && touched.phoneNumber && (
-                            <p className="text-danger">{errors?.phoneNumber}</p>
+                          {errors?.phoneNumber && touched?.phoneNumber && (
+                            <p className="text-danger">
+                              {errors?.phoneNumber as string}
+                            </p>
                           )}
                         </div>
                       </div>

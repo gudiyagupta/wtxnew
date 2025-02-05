@@ -16,6 +16,7 @@ import {
 import BankListModal from '../../../../../components/modal/select-bank';
 import ButtonSpinner from 'apps/buyer/components/loader/ButtonSpinner';
 import {
+  RESET_BUYER_DATA,
   RESET_CHOOSE_SHIPMENT_DATA,
   RESET_PACKAGE_DETAILS_DATA,
   RESET_SELECTED_SHIPMENT_DATA,
@@ -38,11 +39,15 @@ import './confirmshipment.css';
 const ConfirmShipment = () => {
   const [open, setOpen] = useState(false);
   const { fedExLogo } = useShipment();
-  const { selectedShipmentData } = useSelector((state: any) => state);
   const searchParams = useSearchParams();
   const dispatch = useDispatch();
 
-  const { payerDataInput, checkPayerData } = useConfirmShipment();
+  const {
+    payerDataInput,
+    checkPayerData,
+    checkAdditionalData,
+    selectedShipmentData,
+  } = useConfirmShipment();
 
   const ppdPoId = searchParams.get('ppdPoId');
 
@@ -140,7 +145,7 @@ const ConfirmShipment = () => {
   };
 
   // handle open package modal
-  const handleOpenPackageModal = (uuid:string) => {
+  const handleOpenPackageModal = (uuid: string) => {
     setOpenPackageDetailModal({
       show: true,
       uuid: uuid,
@@ -225,8 +230,8 @@ const ConfirmShipment = () => {
         },
       };
 
-      console.log(inputPayload)
-      return
+      console.log(inputPayload);
+      return;
       // api call - shipment booking
       const { data } = await shipmentBookingAction({
         variables: inputPayload,
@@ -344,24 +349,29 @@ const ConfirmShipment = () => {
     if (!checkPayerData()) {
       toast.error('Payer data is missing some fields.');
       return;
+    } else if (!checkAdditionalData()) {
+      toast.error('additional data is missing some fields.');
+      return;
     } else {
       toast.success('Payer data is complete!');
+      // addBankHandler();
     }
-
-    addBankHandler();
   };
 
-  useEffect(() => {
-    // console.log("deliveryDataInput",deliveryDataInput)
-    // console.log("subOrderDataInput", subOrderDataInput)
-    console.log('selectedShipmentData', selectedShipmentData);
-  }, [selectedShipmentData]);
+  // useEffect(() => {
+  //   console.log('selectedShipmentData', selectedShipmentData);
+  // }, [selectedShipmentData]);
 
-  useEffect(()=>{
+  useEffect(() => {
+    // reset package details
     dispatch({
-      type: RESET_PACKAGE_DETAILS_DATA
-    })
-  },[])
+      type: RESET_PACKAGE_DETAILS_DATA,
+    });
+    // reset payer details
+    dispatch({
+      type: RESET_BUYER_DATA,
+    });
+  }, []);
 
   return (
     <>
@@ -385,7 +395,9 @@ const ConfirmShipment = () => {
                   <SubPOCard
                     key={detail?.id}
                     detail={detail}
-                    handleOpenPackageDetailModal={()=>handleOpenPackageModal(detail?.uuid)}
+                    handleOpenPackageDetailModal={() =>
+                      handleOpenPackageModal(detail?.uuid)
+                    }
                   />
                 ))}
               </div>

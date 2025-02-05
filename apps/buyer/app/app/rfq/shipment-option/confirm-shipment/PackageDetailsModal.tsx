@@ -33,10 +33,7 @@ const PackageDetailsModal: React.FC<Props> = ({
 }) => {
   const dispatch = useDispatch();
 
-  const { defaultInitialValues } = useConfirmShipment();
-
-  // extract additional package details stored in redux
-  const { packageDetailsData } = useSelector((state: any) => state);
+  const { defaultInitialValues, packageDetailsData } = useConfirmShipment();
 
   // define package initial values using useMemo
   const packageInitialValues = useMemo(() => {
