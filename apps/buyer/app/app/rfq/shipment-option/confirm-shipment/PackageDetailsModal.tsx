@@ -1,7 +1,9 @@
 'use client';
 // third party
 import { Field, Formik } from 'formik';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import toast from 'react-hot-toast';
 // custom
 import {
   CustomDropdown,
@@ -10,39 +12,41 @@ import {
   PrimaryButton,
 } from 'apps/buyer/components';
 import packageDetailValidationSchema from 'apps/buyer/validations/packageDetailValidation';
-import { quantityUnitsDropdownOption, weightDropdownOption } from 'apps/buyer/utils/constants';
+import {
+  quantityUnitsDropdownOption,
+  weightDropdownOption,
+} from 'apps/buyer/utils/constants';
+import useConfirmShipment from './useConfirmShipment';
+// api
+import { SET_PACKAGE_DETAILS_DATA } from 'apps/buyer/app/(store)/constant';
 
 interface Props {
+  uuid: string;
   handleClose: () => void;
   currencyType: string;
 }
 
 const PackageDetailsModal: React.FC<Props> = ({
+  uuid = '',
   handleClose,
   currencyType = 'USD',
 }) => {
-  // initial values for form
-  const initialValues = {
-    unitPrice: '',
-    additionalMeasures: '',
-    numberOfPieces: '',
-    quantity: '',
-    quantityUnits: '',
-    customsValue: '',
-    countryOfManufacture: '',
-    cIMarksAndNumbers: '',
-    harmonizedCode: '',
-    description: '',
-    name: '',
-    weight: '',
-    partNumber: '',
-    purpose: '',
-    originCriterion: '',
-    totalCustomsValue: '',
-  };
+  const dispatch = useDispatch();
 
+  const { defaultInitialValues } = useConfirmShipment();
+
+  // extract additional package details stored in redux
+  const { packageDetailsData } = useSelector((state: any) => state);
+
+  // define package initial values using useMemo
+  const packageInitialValues = useMemo(() => {
+    return packageDetailsData?.[uuid as any] || defaultInitialValues;
+  }, [packageDetailsData, uuid]);
+
+  // list of countries
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
 
+  // fetching countries
   const fetchData = async () => {
     const requestOptions = {
       method: 'GET',
@@ -72,6 +76,24 @@ const PackageDetailsModal: React.FC<Props> = ({
     fetchData();
   }, []);
 
+  // useEffect(() => {
+  //   console.log('reducer packageDetailsData ', packageDetailsData);
+  // }, [packageDetailsData]);
+
+  // function to store details in redux store
+  const handlePackageDetails = (uuid: string, values: any, resetForm: any) => {
+    if (!uuid) {
+      toast.error('no uuid');
+      return;
+    }
+    dispatch({
+      type: SET_PACKAGE_DETAILS_DATA,
+      payload: { uuid, values },
+    });
+    handleClose();
+    resetForm();
+  };
+
   return (
     <>
       <div>
@@ -92,12 +114,12 @@ const PackageDetailsModal: React.FC<Props> = ({
 
               {/* form */}
               <Formik
-                initialValues={initialValues}
+                initialValues={packageInitialValues}
                 enableReinitialize
                 validationSchema={packageDetailValidationSchema}
                 onSubmit={(values, { resetForm }) => {
-                  // handleSubmitRequest(values, resetForm);
-                  console.log(values);
+                  console.log(uuid, values);
+                  handlePackageDetails(uuid, values, resetForm);
                 }}
               >
                 {({ values, errors, touched, handleChange, handleSubmit }) => (
@@ -164,12 +186,7 @@ const PackageDetailsModal: React.FC<Props> = ({
                         type="number"
                         showLabel
                         options={quantityUnitsDropdownOption}
-                        handleChange={(
-                          e: React.ChangeEvent<HTMLSelectElement>
-                        ) => {
-                          console.log(e?.target?.value);
-                          handleChange(e);
-                        }}
+                        handleChange={handleChange}
                       />
 
                       {/* customsValue - customs value of the item */}
@@ -181,7 +198,6 @@ const PackageDetailsModal: React.FC<Props> = ({
                         type="number"
                         showLabel
                         min={1}
-                        // max={999999}
                         onKeyDown={(e: any) => {
                           if (e.key == '.' || e.key === '-') {
                             e.preventDefault();
@@ -197,12 +213,7 @@ const PackageDetailsModal: React.FC<Props> = ({
                         className="form-control"
                         showLabel
                         options={countriesAndStates}
-                        handleChange={(
-                          e: React.ChangeEvent<HTMLSelectElement>
-                        ) => {
-                          console.log(e?.target?.value);
-                          handleChange(e);
-                        }}
+                        handleChange={handleChange}
                       />
 
                       {/* cIMarksAndNumbers - Commercial invoice marks and numbers */}
@@ -249,7 +260,7 @@ const PackageDetailsModal: React.FC<Props> = ({
                       <Field
                         component={CustomInput}
                         label="Weight of the commodity"
-                        name="weightUnit"
+                        name="weight"
                         className="form-control"
                         type="number"
                         min={1}
@@ -263,12 +274,7 @@ const PackageDetailsModal: React.FC<Props> = ({
                         className="form-control"
                         showLabel
                         options={weightDropdownOption}
-                        handleChange={(
-                          e: React.ChangeEvent<HTMLSelectElement>
-                        ) => {
-                          console.log(e?.target?.value);
-                          handleChange(e);
-                        }}
+                        handleChange={handleChange}
                       />
 
                       {/* partNumber - Manufacturer's part number */}

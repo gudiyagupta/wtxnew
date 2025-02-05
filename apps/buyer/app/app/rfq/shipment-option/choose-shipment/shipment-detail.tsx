@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLazyQuery, useQuery } from '@apollo/client';
+import { v4 as uuidv4 } from 'uuid';
 // custom
 import useShipment from '../useShipment';
 import TableHeader from 'apps/buyer/components/table-header/TableHeader';
@@ -78,6 +79,7 @@ const ChooseShipment = () => {
       } else {
         // If the item is not selected, select it by adding/updating it
         updatedOptions[index] = {
+          uuid: uuidv4(),
           serviceType: option.serviceType,
           mainCompany: item?.serviceType,
           subCompany: option.serviceName,
@@ -87,6 +89,11 @@ const ChooseShipment = () => {
           packageDimensions: item?.packageDimensions,
           sellerPoId: item?.sellerPoId,
           sellerIndex: item?.index,
+          isInternationalShipment:
+          item?.pickupAddress?.country ===
+          item?.deliveryAddress?.country
+            ? false
+            : true,
         };
       }
 
@@ -102,9 +109,7 @@ const ChooseShipment = () => {
 
   // handle show regularities
   const handleRegularitiesModal = (option: any, item: any) => {
-    // console.log("🎈 option", option)
-    // console.log("🎈 item", item)
-
+ 
     const complianceInput = {
       ppdPoId: chooseShipmentData?.poId,
       serviceType: option?.serviceType,
