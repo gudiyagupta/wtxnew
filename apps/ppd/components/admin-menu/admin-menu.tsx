@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import LogoutBtn from "./Logout";
-import items from './../../data/admin_menu.json';
+import items from '../../data/admin_menu';
 
 export function AdminMenu() {
   const pathname = usePathname();
