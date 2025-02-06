@@ -1410,9 +1410,9 @@ export default function Id({ params }: Props) {
                             <div className="col-8">
                               <p className="tit-7 mt-1">
                                 {order?.poDetails?.nftDetails?.nftHolder ===
-                                  'TRANX_DRIVER' ||
+                                  'TRANSX_DRIVER' ||
                                 order?.poDetails?.nftDetails?.nftHolder ===
-                                  'TRANX_Driver'
+                                  'TRANSX_Driver'
                                   ? 'GOX Driver'
                                   : order?.poDetails?.nftDetails?.nftHolder ||
                                     'N/A'}

@@ -91,7 +91,8 @@ const OrderMessageModal = (props: any) => {
                         className="product-img"
                         src={
                           item.productImage ||
-                          'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+                          'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png'
+                          // 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
                         }
                         alt="product"
                       />
