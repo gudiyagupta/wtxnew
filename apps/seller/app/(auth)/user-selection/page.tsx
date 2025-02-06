@@ -151,7 +151,9 @@ export default function RegisterControl() {
                 e.preventDefault();
                 navigateToRegister();
               }}
-              className="btn-custom2 mb-2 mt-4"
+              className={`mb-2 mt-4 btn-custom2 ${
+                selected.length === 0 ? 'cursor-not-allowed' : ''
+              }`}
             >
               Register
             </button>

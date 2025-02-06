@@ -768,7 +768,7 @@ export default function Id({ params }: Props) {
                                 htmlFor="name"
                               >
                                 <span className="form-label-custom">
-                                  # of Boxes
+                                  #No. of Boxes
                                 </span>
                               </label>
                               <input

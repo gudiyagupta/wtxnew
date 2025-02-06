@@ -205,7 +205,7 @@ const PersonalInfo = (props: any) => {
                 <i className="fs-5 pe-1 bi bi-upload" />{' '}
               </strong>
             </label>
-            <label htmlFor="profile1" className="bg-white d-block w-10">
+            <label htmlFor="profile1" className="bg-white d-block w-0">
               <p className="upload-text">Upload</p>
             </label>
             <div className="d-flex gap-2">
@@ -407,7 +407,7 @@ const PersonalInfo = (props: any) => {
             <i className="fs-5 pe-1 bi bi-upload" />{' '}
           </strong>
         </label>
-        <label htmlFor="profile1" className="bg-white d-block w-10">
+        <label htmlFor="profile1" className="bg-white d-block w-0">
           <p className="upload-text">Upload</p>
         </label>
         <div className="d-flex gap-2">

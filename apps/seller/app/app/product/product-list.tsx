@@ -119,7 +119,7 @@ const ProductList = () => {
   useEffect(() => {
     if (currentSellerData) {
       const timer = setTimeout(() => {
-        setItemOffset(0)
+        setItemOffset(0);
         fetchListProducts();
       }, 250);
       return () => clearTimeout(timer);
@@ -192,8 +192,9 @@ const ProductList = () => {
                             <tr
                               key={product?.id}
                               className="cursor-pointer"
-                              onClick={() =>
-                                window.location.href=`/app/product/edit/${product?.id}`
+                              onClick={
+                                () =>
+                                  (window.location.href = `/app/product/${product?.id}`)
                                 // GTI
                                 // routerr.push(`/app/product/edit/${product?.id}`)
                               }
@@ -203,7 +204,7 @@ const ProductList = () => {
                                 onClick={(e) => {
                                   e.preventDefault();
                                   e.stopPropagation();
-                                  window.location.href=`/app/product/${product?.id}`
+                                  window.location.href = `/app/product/${product?.id}`;
                                   // GTI
                                   // routerr.push(`/app/product/${product?.id}`);
                                 }}
@@ -225,11 +226,11 @@ const ProductList = () => {
                               </td>
                               {/* product name */}
                               <td
-                              className='text-reset'
+                                className="text-reset"
                                 onClick={(e) => {
                                   e.preventDefault();
                                   e.stopPropagation();
-                                  window.location.href=`/app/product/${product?.id}`
+                                  window.location.href = `/app/product/${product?.id}`;
                                   // GTI
                                   // routerr.push(`/app/product/${product?.id}`);
                                 }}
@@ -284,13 +285,22 @@ const ProductList = () => {
                                   : 'N/A'}
                               </td>
                               {/* action */}
-                              <td>
-                                <Link
+                              <td
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  window.location.href = `/app/product/edit/${product?.id}`;
+                                  // GTI
+                                  // routerr.push(`/app/product/${product?.id}`);
+                                }}
+                              >
+                                <i className="bi bi-pencil"></i>
+
+                                {/* <Link
                                   href={`/app/product/edit/${product?.id}`}
                                   className="btn bg-light text-dark"
                                 >
-                                  <i className="bi bi-pencil"></i>
-                                </Link>
+                                </Link> */}
                               </td>
                             </tr>
                           );
