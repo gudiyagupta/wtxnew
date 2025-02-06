@@ -295,12 +295,6 @@ const ProductList = () => {
                                 }}
                               >
                                 <i className="bi bi-pencil"></i>
-
-                                {/* <Link
-                                  href={`/app/product/edit/${product?.id}`}
-                                  className="btn bg-light text-dark"
-                                >
-                                </Link> */}
                               </td>
                             </tr>
                           );
