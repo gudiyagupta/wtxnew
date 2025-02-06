@@ -16,10 +16,11 @@ import { LIST_TICKET_API } from 'apps/buyer/graphql/queries/disputes';
 
 const DisputeList = () => {
   // states
-  const [openCreateRequestModal, setOpenCreateRequestModal] = useState<boolean>(false);
+  const [openCreateRequestModal, setOpenCreateRequestModal] =
+    useState<boolean>(false);
   const [currentSeller, setcurrentSeller] = useState<any>(null);
-  const [clientCreated, setClientCreated] = useState<boolean>(false)
-  const [ticketList, setTicketList] = useState<any>([])
+  const [clientCreated, setClientCreated] = useState<boolean>(false);
+  const [ticketList, setTicketList] = useState<any>([]);
   // pagination
   const [sortingParam, setSortingParam] = useState<any>('desc');
   const [itemOffset, setItemOffset] = useState<number>(0);
@@ -32,7 +33,7 @@ const DisputeList = () => {
     : [];
 
   // api - create client
-  const [createClientAction] = useMutation(CREATE_CLIENT_API)
+  const [createClientAction] = useMutation(CREATE_CLIENT_API);
 
   // api - get buyer details by id
   const { data, refetch: refetchUserDetails } = useQuery(GET_PROFILE_INFO, {
@@ -43,35 +44,38 @@ const DisputeList = () => {
   });
 
   // api - get tickets list
-  const { data: ticketListData, loading: ticketListLoading, refetch: refetchTicketList } = useQuery(LIST_TICKET_API, {
+  const {
+    data: ticketListData,
+    loading: ticketListLoading,
+    refetch: refetchTicketList,
+  } = useQuery(LIST_TICKET_API, {
     variables: {
-      sortOrder: sortingParam
+      sortOrder: sortingParam,
     },
     skip: !clientCreated,
-    fetchPolicy: 'network-only'
-  })
+    fetchPolicy: 'network-only',
+  });
 
   // Get details from local storage
   const userEmail =
-    typeof window !== "undefined" && localStorage.getItem("email") !== "null"
-      ? localStorage.getItem("email")
+    typeof window !== 'undefined' && localStorage.getItem('email') !== 'null'
+      ? localStorage.getItem('email')
       : null;
 
   const userName =
-    typeof window !== "undefined" && localStorage.getItem("userName") !== "null"
-      ? localStorage.getItem("userName")
+    typeof window !== 'undefined' && localStorage.getItem('userName') !== 'null'
+      ? localStorage.getItem('userName')
       : null;
-
 
   // function to handle sorting in list
   const sortTable = () => {
-    setSortingParam(sortingParam === "desc" ? 'asc' : 'desc');
+    setSortingParam(sortingParam === 'desc' ? 'asc' : 'desc');
   };
 
   // function to handle request modal
   const handleOpenRequestModal = () => {
     if (!clientCreated) {
-      toast.error("Zendesk client is not created for your account")
+      toast.error('Zendesk client is not created for your account');
     } else {
       setOpenCreateRequestModal(true);
     }
@@ -80,8 +84,8 @@ const DisputeList = () => {
   // function to handle create client of not created
   const handleCreateClient = async () => {
     if (!userEmail || !userName) {
-      toast.error("User name or email not available")
-      return
+      toast.error('User name or email not available');
+      return;
     }
     try {
       // api call - create client
@@ -89,23 +93,21 @@ const DisputeList = () => {
         variables: {
           input: {
             email: userEmail,
-            name: userName
-          }
+            name: userName,
+          },
         },
-      })
+      });
 
       // handle response
       if (data?.createClient?.success) {
-        toast.success(data?.createClient?.message);
-        refetchUserDetails()
+        refetchUserDetails();
       } else {
         toast.error(data?.createClient?.message);
       }
-
     } catch (err: any) {
-      console.log(err?.message)
+      console.log(err?.message);
     }
-  }
+  };
 
   // token to get user details
   useEffect(() => {
@@ -118,25 +120,27 @@ const DisputeList = () => {
   // check if zendesk id is available
   useEffect(() => {
     if (data?.getBuyer?.data) {
-      const zendeskUserId = data?.getBuyer?.data?.zendeskUserId
+      const zendeskUserId = data?.getBuyer?.data?.zendeskUserId;
 
       // if id not available - create client
       if (!zendeskUserId) {
         // api call - create client
-        handleCreateClient()
+        handleCreateClient();
       } else {
-        setClientCreated(true)
+        setClientCreated(true);
       }
-
     }
-  }, [data?.getBuyer?.data])
+  }, [data?.getBuyer?.data]);
 
-  // update ticket list 
+  // update ticket list
   useEffect(() => {
-    if (ticketListData?.listTicket?.data && ticketListData?.listTicket?.data?.tickets?.length) {
-      setTicketList(ticketListData?.listTicket?.data?.tickets)
+    if (
+      ticketListData?.listTicket?.data &&
+      ticketListData?.listTicket?.data?.tickets?.length
+    ) {
+      setTicketList(ticketListData?.listTicket?.data?.tickets);
     }
-  }, [ticketListData])
+  }, [ticketListData]);
 
   return (
     <>
@@ -159,7 +163,7 @@ const DisputeList = () => {
               <div className="card-body pt-2">
                 <div className="table-responsive">
                   <table className="table table-centered table-striped text-nowrap table-borderless mb-0 table-with-checkbox">
-                    <thead className="bg-primary-subtle">
+                    <thead className="bg-primary-subtle text-center">
                       <tr>
                         {disputeListData?.data[
                           disputeListData?.data?.length - 1
@@ -167,42 +171,38 @@ const DisputeList = () => {
                           <th key={column?.name}>
                             <span>{column?.name}</span>
                             <span
-                              className={`${!column?.status && 'd-none'
-                                } cursor-pointer`}
+                              className={`${
+                                !column?.status && 'd-none'
+                              } cursor-pointer`}
                               style={{ marginLeft: '5px' }}
                               onClick={sortTable}
                             >
-                              <i
-                                className="fa fa-fw fa-sort"
-                              ></i>
+                              <i className="fa fa-fw fa-sort"></i>
                             </span>
                           </th>
                         ))}
                       </tr>
                     </thead>
-                    <tbody>
-                      {currentItems?.length !== 0 ?
+                    <tbody className="text-center">
+                      {currentItems?.length !== 0 ? (
                         currentItems?.map((ticket: any, index: number) => {
                           return (
-                            <tr
-                              key={ticket?.id}
-                              className="cursor-pointer"
-                            >
+                            <tr key={ticket?.id} className="cursor-pointer">
                               {/* Ticket ID */}
-                              <td>
-                                {ticket?.id}
-                              </td>
+                              <td>{ticket?.id}</td>
                               {/* Subject */}
-                              <td>
+                              <td className="text-truncate-container">
                                 {ticket?.subject ?? 'N/A'}
                               </td>
                               {/* Description */}
-                              <td>
+                              <td className="text-truncate-container">
                                 {ticket?.description ?? 'N/A'}
                               </td>
                               {/* Status */}
                               <td>
-                                {ticket?.status ? capitalizeString(ticket?.status) : 'N/A'}
+                                {ticket?.status
+                                  ? capitalizeString(ticket?.status)
+                                  : 'N/A'}
                               </td>
                               {/* Created On */}
                               <td>
@@ -221,7 +221,8 @@ const DisputeList = () => {
                               </td>
                             </tr>
                           );
-                        }) :
+                        })
+                      ) : (
                         <tr className="text-center py-15">
                           <td colSpan={10}>
                             <h3 className="m-0 text-muted py-4">
@@ -230,7 +231,7 @@ const DisputeList = () => {
                             </h3>
                           </td>
                         </tr>
-                      }
+                      )}
                     </tbody>
                   </table>
                 </div>

@@ -13,7 +13,7 @@ function Header() {
   const checkLoginStatus = () => {
     if (typeof window !== 'undefined') {
       const token = window.localStorage.getItem('accessToken');
-   
+
       setLoggedIn(token);
     }
   };
@@ -61,7 +61,7 @@ function Header() {
                     <img
                       src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
                       alt="WTX Logo"
-                      width={180}
+                      className="responsive-logo"
                     />
                   </Link>
                   <div className=" w-100 ms-4  d-none d-lg-block ">

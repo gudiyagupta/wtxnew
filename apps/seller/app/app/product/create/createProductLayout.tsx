@@ -228,7 +228,6 @@ const CreateProductLayout = () => {
     },
   ]);
 
-
   const handleAdminProducts = () => {
     const adminProducts = adminProductListData?.listProductAddedByAdmin?.data;
 
@@ -501,13 +500,12 @@ const CreateProductLayout = () => {
       router.push('/app/product');
     }, 2000);
   };
-
   const onSubmit = async (e: any) => {
-  // check for user Kyb is done or not
-   if (getKycStatus(sellerData?.kyc)) {
-    setShowKybPopup(true);
-    return;
-     }
+    // check for user Kyb is done or not
+    if (getKycStatus(sellerData?.kyc)) {
+      setShowKybPopup(true);
+      return;
+    }
     const manufacturedDate = attributes.find(
       (attr) => attr.label === 'manufacturerDate'
     );
@@ -526,11 +524,9 @@ const CreateProductLayout = () => {
     let attributeError = '';
     let valueError = '';
     let hsnError = '';
- 
-    
 
     if (!manufacturedDate || !manufacturedDate.value.trim()) {
-      manufacturerDateError = 'Manufacturer Date is required';
+      manufacturerDateError = 'Manufactured Date is required';
     }
     if (parseInt(formData.discountedPrice) > parseInt(formData.actualPrice)) {
       discountedPriceError =
@@ -544,7 +540,7 @@ const CreateProductLayout = () => {
       expiryDateError = 'Expiry Date is required';
     }
     if (!hsnCode || !hsnCode.value.trim()) {
-      hsnError = 'HsnCode is required';
+      hsnError = 'HSN Code is required';
     }
     if (!keywordsData || keywordsData.length === 0) {
       productKeywordsError = 'Product Keywords are required';
@@ -704,15 +700,13 @@ const CreateProductLayout = () => {
     fetchPolicy: 'network-only',
     skip: !currentSellerId || !id,
   });
-  const {
-    data:profileData,
-  } = useQuery(GET_USER_DETAILS, {
+  const { data: profileData } = useQuery(GET_USER_DETAILS, {
     variables: {
       sellerId: currentSellerId,
     },
     skip: !currentSellerId,
   });
-const sellerData=profileData?.getSellerDetailsById?.data
+  const sellerData = profileData?.getSellerDetailsById?.data;
 
   const { data: productCategoryData } = useQuery(GET_PRODUCT_CATEGORY);
 
@@ -817,7 +811,12 @@ const sellerData=profileData?.getSellerDetailsById?.data
       }
     }
   }, [getProductDetails]);
-
+   // Showing the status of kyc/kyb to user
+  useEffect(() => {
+    if (sellerData && getKycStatus(sellerData?.kyc)) {
+      setShowKybPopup(true);
+    }
+  }, [sellerData]);
   const getProductData = () => {
     showSpinner(true);
     try {
@@ -2116,9 +2115,7 @@ const sellerData=profileData?.getSellerDetailsById?.data
           fetchCity={fetchCity}
         />
       )}
-          {showKybPopup && (
-               <AddressModal onClose={() => setShowKybPopup(false)} />
-             )}
+      {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}
     </>
   );
 };

@@ -25,6 +25,7 @@ import 'primeicons/primeicons.css';
 import 'primeflex/primeflex.css';
 import 'primereact/resources/primereact.css';
 import 'primereact/resources/themes/lara-light-indigo/theme.css';
+import AuthModal from 'apps/buyer/components/integrityTracker/authModal';
 
 interface Props {
   params: { id: string };
@@ -35,10 +36,12 @@ export default function Id(props: Props) {
   const router = useRouter();
   const id = props?.params?.id;
   const [reviewImage, setReviewImage] = useState('');
+    const [buyerToken, setBuyerToken] = useState('');
   const [reviewType, setReviewType] = useState('all');
   const [activeTab, setActiveTab] = useState('product-tab');
   const [itemTotal, setItemTotal] = useState(0);
   const [subTotal, setSubTotal] = useState(0);
+  const [openAuthModal,setOpenAuthModal]=useState(false)
   const [count, setCount] = useState(1);
   const [first, setFirst] = useState(0);
   const [rows, setRows] = useState(10);
@@ -49,17 +52,22 @@ export default function Id(props: Props) {
   const [show, setShow] = useState(false);
 
   const handleClose = () => setShow(false);
+  const getBuyerID = () => {
+    const userID = window.localStorage.getItem('accessToken') || '';
+    setBuyerToken(userID);
+  };
   const handleShow = (image: string) => {
     setShow(true);
     setReviewImage(image);
   };
-
+console.log("buyerToken",buyerToken)
   const onPageChange = (event: PaginatorPageChangeEvent) => {
     setFirst(event.first);
     setRows(event.rows);
   };
 
   useEffect(() => {
+    getBuyerID()
     const handleResize = () => {
       setIsMediumScreen(window.innerWidth >= 768);
     };
@@ -363,6 +371,10 @@ export default function Id(props: Props) {
                     <button
                       className="btn bg-orange text-black"
                       onClick={() => {
+                        if(!buyerToken){
+                          setOpenAuthModal(true)
+                          return;
+                        }
                         if (count < product?.minQuantity)
                           toast.error(
                             'Please add quantity greater than minimum order quantity'
@@ -410,8 +422,8 @@ export default function Id(props: Props) {
               <button
                 // className="nav-link"
                 id="seller-tab"
-                data-bs-toggle="tab"
-                data-bs-target="#seller-tab-pane"
+                data-bs-toggle={buyerToken && "tab"}
+                data-bs-target={buyerToken&&"#seller-tab-pane"}
                 type="button"
                 role="tab"
                 aria-controls="seller-tab-pane"
@@ -420,7 +432,17 @@ export default function Id(props: Props) {
                 className={`nav-link ${
                   activeTab === 'seller-tab' ? 'active' : ''
                 }`}
-                onClick={() => setActiveTab('seller-tab')}
+                onClick={() =>{
+                  if(!buyerToken){
+                    setOpenAuthModal(true)
+                    return;
+                  }
+                  else{
+                    setActiveTab('seller-tab')
+                 
+                  }}
+
+                }
               >
                 <h5>Seller Info</h5>
               </button>
@@ -430,8 +452,8 @@ export default function Id(props: Props) {
               <button
                 // className="nav-link"
                 id="reviews-tab"
-                data-bs-toggle="tab"
-                data-bs-target="#reviews-tab-pane"
+                data-bs-toggle={buyerToken && "tab"}
+                data-bs-target={buyerToken&&"#reviews-tab-pane"}
                 type="button"
                 role="tab"
                 aria-controls="reviews-tab-pane"
@@ -440,7 +462,18 @@ export default function Id(props: Props) {
                 className={`nav-link ${
                   activeTab === 'reviews-tab' ? 'active' : ''
                 }`}
-                onClick={() => setActiveTab('reviews-tab')}
+                onClick={() =>{
+                  if(!buyerToken){
+                    setOpenAuthModal(true)
+                    return;
+                  }
+                  else{
+                    setActiveTab('reviews-tab')
+                 
+                  }}
+
+                }
+             
               >
                 <h5>Reviews</h5>
               </button>
@@ -750,7 +783,12 @@ export default function Id(props: Props) {
       ) : (
         <Loading />
       )}
-
+       {openAuthModal&& (
+                <AuthModal
+                  onClose={() => setOpenAuthModal(false)}
+                
+                />
+              )}
       <Modal size="sm"  centered show={show} onHide={handleClose}>
         <Modal.Header closeButton>
           <Modal.Title>Review</Modal.Title>

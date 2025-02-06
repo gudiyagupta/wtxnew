@@ -28,18 +28,7 @@ const AddressModal = (props: any) => {
               width: '550px',
             }}
           >
-            <div
-              className="position-absolute"
-              style={{ right: '10px', top: '10px' }}
-            >
-              <img
-                src={CloseIcon?.src}
-                alt="close"
-                className="cursor-pointer"
-                onClick={props.onClose}
-              />
-            </div>
-
+            
             <p className="text-center mt-5">
               {' '}
               Please complete your kyc before sending any Request

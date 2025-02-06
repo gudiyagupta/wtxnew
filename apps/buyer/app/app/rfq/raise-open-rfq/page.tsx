@@ -51,6 +51,10 @@ const ViewRaisedDetails = () => {
     setFieldValue: any
   ) => {
     if (e.target.files && e.target.files[0]) {
+      if (e.target.files[0].size === 0) {
+        toast.error('File is empty.');
+        return;
+      }
       if (e.target.files[0].size > 10485760) {
         toast.error('The file is too large.');
         return;
@@ -93,6 +97,12 @@ const ViewRaisedDetails = () => {
       }
     }
   };
+  // Showing the status of kyc/kyb to user
+  useEffect(() => {
+    if (buyerData && getKycStatus(buyerData.kyc)) {
+      setShowAddressPopup(true);
+    }
+  }, [buyerData]);
   const handleRaiseRequest = async (values: any) => {
     try {
       if (getKycStatus(buyerData?.kyc)) {
@@ -116,7 +126,7 @@ const ViewRaisedDetails = () => {
       if (!data?.createOpenRFQ?.success)
         toast.error(data?.createOpenRFQ?.message);
       else {
-        toast.success('Open RFQ Raise Successfully!');
+        toast.success('Open RFQ Raised Successfully!');
         setOpen(true);
       }
       setLoading(false);
@@ -238,6 +248,7 @@ const ViewRaisedDetails = () => {
                               <option value="kilograms">kilograms</option>
                               <option value="meters">meters</option>
                               <option value="units">units</option>
+                              <option value="liters">liters</option>
                             </select>
                           </div>
                         </div>
@@ -399,11 +410,7 @@ const ViewRaisedDetails = () => {
                               <i className="fs-5 bi bi-upload" />{' '}
                             </strong>
                           </label>
-                          <label
-                            htmlFor={'idx_reg'}
-                            style={{ cursor: 'pointer' }}
-                            className="bg-white d-block"
-                          >
+                          <label className="bg-white d-block">
                             <p className="upload-text ms-2">Upload</p>
                           </label>
                         </>
@@ -424,11 +431,8 @@ const ViewRaisedDetails = () => {
                                     }}
                                   />
                                 </a>
-                                <p className="mt-2">
-                                  {media?.name || 'Uploaded File'}
-                                </p>
                                 <i
-                                  className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 cursor-pointer"
+                                  className="bi bi-x-circle-fill px-1 bg-white rounded-circle position-absolute top-0 cursor-pointer"
                                   onClick={() => {
                                     const updatedMedias =
                                       values?.attachments?.filter(
@@ -589,7 +593,10 @@ const ViewRaisedDetails = () => {
                 />
               )}
               {showAddressPopUp && (
-                <AddressModal onClose={() => setShowAddressPopup(false)} />
+                <AddressModal
+                  onClose={() => setShowAddressPopup(false)}
+                  buyerData={buyerData}
+                />
               )}
             </>
           )}

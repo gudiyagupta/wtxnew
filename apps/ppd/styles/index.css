@@ -3495,3 +3495,8 @@ body {
 #unit {
   text-align: left;
 }
+.text-truncate-container {
+  max-width: 200px !important;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}

@@ -49,7 +49,7 @@ const QRCodeModal = (props) => {
     if (result && !scanned) {
       const urlObj = new URL(result?.text);
       setScanned(true);
-      toastId = toast.loading('Qr scanning..');
+      toastId = toast.loading('QR scanning..');
       const params = new URLSearchParams(urlObj.search);
       const senderId = params.get('senderId');
       const poId = params.get('poId');

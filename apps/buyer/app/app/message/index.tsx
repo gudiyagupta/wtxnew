@@ -73,6 +73,10 @@ const Message = () => {
     mentionedPo: false,
     mentionedRfq: false,
   });
+  const [userName, setUserName] = useState<{
+    name: string;
+    index: number;
+  } | null>(null);
   // Mutations / Queries and Subscriptions
   const [createMessage] = useMutation(CREATE_MESSAGE);
   const [createChat] = useMutation(CREATE_CHAT);
@@ -252,15 +256,15 @@ const Message = () => {
   useEffect(() => {
     const cList: any = data?.searchChats?.items || [];
     if (!cList) return;
-  
+
     const mDetails = window.localStorage.getItem('mDetails');
-    console.log("mDetails:", mDetails);
-  
+    console.log('mDetails:', mDetails);
+
     if (mDetails) {
       const parsedDetails = JSON.parse(mDetails);
-  
+
       // Identify the type of user (buyer, seller, ppd, transx)
-      const newUser = cList?.find((item: any) => 
+      const newUser = cList?.find((item: any) =>
         parsedDetails?.buyerId
           ? item.buyerId === parsedDetails.buyerId
           : parsedDetails?.sellerId
@@ -271,7 +275,7 @@ const Message = () => {
           ? item.transxId === parsedDetails.transxId
           : false
       );
-  
+
       if (
         (parsedDetails?.buyerId && !newUser?.buyerId) ||
         (parsedDetails?.sellerId && !newUser?.sellerId) ||
@@ -305,7 +309,7 @@ const Message = () => {
             transx: 0,
           },
         };
-  
+
         setChatList([newUserFormattedData, ...cList]);
         setSelectedUser(newUserFormattedData);
         setMessageId(parsedDetails);
@@ -323,19 +327,20 @@ const Message = () => {
             ? item.transxId === parsedDetails.transxId
             : false
         );
-  
+
         setChatList(cList);
-        setSelectedUser(cList[matchedUserIndex >= 0 ? matchedUserIndex : activeChatIndex]);
+        setSelectedUser(
+          cList[matchedUserIndex >= 0 ? matchedUserIndex : activeChatIndex]
+        );
       }
-    }
-     else {
+    } else {
       // No `mDetails` present, just initialize with the existing list
       localStorage.removeItem('mDetails');
       setChatList(cList.length ? cList : []);
       setSelectedUser(cList.length ? cList[activeChatIndex] : {});
     }
   }, [data]);
-  
+
   // Function to normalize the date to remove time components
   function normalizeDate(date: any) {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -397,6 +402,7 @@ const Message = () => {
 
   // When user clicks on particular chat
   const handleUserClick = (user: any, index: number) => {
+    setUserName({ name: user.receiverUser?.fullName, index });
     setSelectedUser(user);
     setIsChatOpen(true);
     MarkMessageAsRead(user?.id);
@@ -507,14 +513,12 @@ const Message = () => {
         // toast.success(data?.createChat?.message);
         // refetch();
         return data?.createChat.data.id;
-
       }
     } catch (err: any) {
       console.log(err.message);
       return '';
     }
   };
-
 
   // Create message api call
   const sendMessageHandler = async () => {
@@ -730,6 +734,11 @@ const Message = () => {
                               handleChange(e);
                               setSearchType('chat');
                             }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                              }
+                            }}
                           />
                         </form>
                         <ul className="custom-list-group">
@@ -853,11 +862,17 @@ const Message = () => {
                             {selectedUser?.status === 'online' && (
                               <div className="online header-online"></div>
                             )}
-                            <div className="">
-                              <h3 className="fs-5">
-                                {' '}
-                                {selectedUser?.receiverUser?.fullName || 'N/A'}
-                              </h3>
+                            <div>
+                              {userName?.name ||
+                              selectedUser?.receiverUser?.fullName ? (
+                                <h3 className="fs-5">
+                                  {userName?.name ||
+                                    selectedUser?.receiverUser?.fullName ||
+                                    'N/A'}
+                                </h3>
+                              ) : (
+                                'N/A'
+                              )}
                               {/* <p className="username">{selectedUser?.username}</p> */}
                             </div>
                           </div>
@@ -889,6 +904,11 @@ const Message = () => {
                                       aria-label="Search"
                                       type="search"
                                       value={searchMessage}
+                                      onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                          e.preventDefault();
+                                        }
+                                      }}
                                       onChange={(e: any) => {
                                         setSearchMessage(e.target.value);
                                         if (e.target.value === '') {
@@ -1735,9 +1755,7 @@ const Message = () => {
                                 <label htmlFor="fileUpload">
                                   <img
                                     className="micIcon cursor-pointer"
-                                    src={
-                                      attachFile.src
-                                    }
+                                    src={attachFile.src}
                                     alt="attachement"
                                   />
                                 </label>

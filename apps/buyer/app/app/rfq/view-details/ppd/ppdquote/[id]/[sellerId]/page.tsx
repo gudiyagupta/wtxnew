@@ -201,10 +201,10 @@ export default function Id({ params }: Props) {
       });
       if (data?.acceptRFQPPD?.success) {
         toast.success(data?.acceptRFQPPD?.message);
-        // redirect to ppd accepted rfq details 
-        if(data?.acceptRFQPPD?.id){
-          window.location.href = `/app/rfq/view-details/accepted/ppd/received/${data?.acceptRFQPPD?.id}`
-        }else{
+        // redirect to ppd accepted rfq details
+        if (data?.acceptRFQPPD?.id) {
+          window.location.href = `/app/rfq/view-details/accepted/ppd/received/${data?.acceptRFQPPD?.id}`;
+        } else {
           window.location.href = '/app/rfq';
         }
         setAcceptOpen(false);
@@ -426,7 +426,8 @@ export default function Id({ params }: Props) {
                           Packaging Requirements and additional notes
                           <button
                             className={`btn-order-history  viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4 ${
-                              Rfq_Ppd_Quote_Detail?.additionalNotes &&Rfq_Ppd_Quote_Detail?.additionalNotes.length < 300
+                              Rfq_Ppd_Quote_Detail?.additionalNotes &&
+                              Rfq_Ppd_Quote_Detail?.additionalNotes.length < 300
                                 ? 'cursor-not-allowed'
                                 : 'cursor-pointer'
                             }`}
@@ -711,7 +712,7 @@ export default function Id({ params }: Props) {
                                   value={item.height || 'N/A'}
                                   required
                                 />
-                                  <div className="custom-select-dropdown w-100">
+                                <div className="custom-select-dropdown w-100">
                                   <select
                                     className="form-control"
                                     name="weight_unit"
@@ -725,7 +726,6 @@ export default function Id({ params }: Props) {
                                     </option>
                                   </select>
                                 </div>
-                               
                               </div>
                             </div>
                             <div className="col-12 col-sm-3 p-0 m-0 mt-2 mt-sm-0">
@@ -747,7 +747,7 @@ export default function Id({ params }: Props) {
                                   value={item.weight || 'N/A'}
                                   required
                                 />
-                               <div className="custom-select-dropdown w-100">
+                                <div className="custom-select-dropdown w-100">
                                   <select
                                     className="form-control"
                                     name="unit"
@@ -894,7 +894,7 @@ export default function Id({ params }: Props) {
                                   <div className="row w-100 mt-1">
                                     <div className="col-4">
                                       <p className="tit-8">
-                                        Address {index + 1} (Days)
+                                        Expected Delivery Time (Days){' '}
                                       </p>
                                     </div>
                                     <div className="col-8">

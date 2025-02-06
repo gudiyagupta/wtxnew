@@ -530,11 +530,12 @@ export default function Id({ params }: Props) {
                         <div className="d-flex justify-content-between align-items-center mb-0 fw-bold text-dark">
                           Packaging Requirements and additional notes
                           <button
-                              className={`btn-order-history  viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4 ${
-                                Rfq_Ppd_Quote_Detail?.additionalNotes &&Rfq_Ppd_Quote_Detail?.additionalNotes.length < 300
-                                  ? 'cursor-not-allowed'
-                                  : 'cursor-pointer'
-                              }`}
+                            className={`btn-order-history  viewFullScreen-btn btn-sm fs-6 text-end mt-2 mb-4 ${
+                              Rfq_Ppd_Quote_Detail?.additionalNotes &&
+                              Rfq_Ppd_Quote_Detail?.additionalNotes.length < 300
+                                ? 'cursor-not-allowed'
+                                : 'cursor-pointer'
+                            }`}
                             onClick={() => setFullscreenopen(true)}
                             disabled={
                               Rfq_Ppd_Quote_Detail?.additionalNotes?.length <

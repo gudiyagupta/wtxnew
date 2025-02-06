@@ -42,7 +42,7 @@ const Filters = (props: any) => {
           className="modal-dialog filter-modal modal-dialog-centered"
           role="document"
         >
-          <div className="modal-content position-relative">
+          <div className="modal-content position-relative modal-scroll">
             <div
               className="position-absolute"
               style={{ right: '10px', top: '10px' }}

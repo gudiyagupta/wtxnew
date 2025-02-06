@@ -56,6 +56,12 @@ const RequestForQuotation = (props: any) => {
   const product = data ? data.getProduct.data : {};
 
   const router = useRouter();
+  // For showing the kyb/kyc status to user 
+  useEffect(() => {
+    if (buyerData && getKycStatus(buyerData.kyc)) {
+      setShowAddressPopup(true);
+    }
+  }, [buyerData]);
   const handleRaiseRequest = async (values: any) => {
     // handle kyc status logic
     if (getKycStatus(buyerData?.kyc)) {
@@ -320,7 +326,7 @@ const RequestForQuotation = (props: any) => {
                     />
                     <label
                       className="form-check-label-1"
-                      htmlFor="inlineRadio1"
+                      htmlFor="inlineRadio2"
                     >
                       No
                     </label>
@@ -451,7 +457,8 @@ const RequestForQuotation = (props: any) => {
                 />
               )}
               {showAddressPopUp && (
-                <AddressModal onClose={() => setShowAddressPopup(false)} />
+                <AddressModal onClose={() => setShowAddressPopup(false)} 
+                buyerData={buyerData}/>
               )}
             </div>
           </>

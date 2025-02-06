@@ -31,7 +31,7 @@ export default function Id({ params }: Props) {
   const [btnLoading, setbtnLoading] = useState(false);
   const [productIndex, setProductIndex] = useState<string>('');
   const [productName, setProductName] = useState<string>('');
-   const [Poloading, setPoLoading] = useState<boolean>(false);
+  const [Poloading, setPoLoading] = useState<boolean>(false);
   const [orderFIlter, SetOrderFilter] = useState<any>({
     asc: false,
     orderStatus: 'OPEN',
@@ -114,7 +114,7 @@ export default function Id({ params }: Props) {
     }
   };
   return (
-    <Spinner show={loading||Poloading}>
+    <Spinner show={loading || Poloading}>
       <div className="table-tabs rounded rf-det-container position-relative mt-2">
         <div className="d-flex justify-content-between detail-top-box2 ms-2">
           <div
@@ -297,7 +297,7 @@ export default function Id({ params }: Props) {
             <div className="row">
               <div className="col-4 p-0 m-0">
                 <div className="">
-                  <h2 className="table-title1 p-0">Sr No</h2>
+                  <h2 className="table-title1 p-0">Sr. No</h2>
                   <p className="tit-8 m-0">01</p>
                 </div>
               </div>
@@ -636,7 +636,7 @@ export default function Id({ params }: Props) {
                   </div>
                   <div className="col-12 col-sm-2 p-0 m-0 mt-2 mt-sm-0">
                     <label className="form-label-custom" htmlFor="name">
-                      <span className="form-label-custom"># of Boxes</span>
+                      <span className="form-label-custom">#No. of Boxes</span>
                       {/* <span className="form-label-required">*</span> */}
                     </label>
                     <input
