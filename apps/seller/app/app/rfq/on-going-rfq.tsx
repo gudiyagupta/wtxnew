@@ -37,7 +37,7 @@ const OnGoingRfq = (props: any) => {
       id: `${item.id}`,
       title: 'RFQ ID:',
       image:
-        item?.status === 'Open'
+        item?.status === 'Open' && item?.attachments?.length !== 0
           ? item?.attachments[0]?.url
           : item?.productImage ||
             'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',

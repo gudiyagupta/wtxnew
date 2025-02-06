@@ -316,7 +316,7 @@ export default function Id({ params }: Props) {
                                     order?.serviceType,
                                     order?.masterTrackingNumber
                                   )
-                                : (window.location.href = `/app/track-order?id=${orderId}`);
+                                : (window.location.href = `/app/orders/track-order?id=${orderId}`);
                             }}
                           >
                             Track Order
@@ -336,8 +336,7 @@ export default function Id({ params }: Props) {
                         </button>
                       )}
                       {/* Ready For Pickup Buyer */}
-                      {order?.isBST &&
-                        order?.isBuyerToBuyerDelivery &&
+                      {order?.isBuyerToBuyerDelivery &&
                         order?.subDeliveryOrders?.length > 0 &&
                         order?.subDeliveryOrders?.[0]?.orderStatus ===
                           'OPEN' && (
@@ -937,7 +936,7 @@ export default function Id({ params }: Props) {
                                                   item?.serviceType,
                                                   item?.masterTrackingNumber
                                                 )
-                                              : (window.location.href = `/app/track-order?id=${orderId}`);
+                                              : (window.location.href = `/app/orders/track-order?id=${item.id}`);
                                           }}
                                         >
                                           Track Order
@@ -1411,9 +1410,9 @@ export default function Id({ params }: Props) {
                             <div className="col-8">
                               <p className="tit-7 mt-1">
                                 {order?.poDetails?.nftDetails?.nftHolder ===
-                                  'TRANX_DRIVER' ||
+                                  'TRANSX_DRIVER' ||
                                 order?.poDetails?.nftDetails?.nftHolder ===
-                                  'TRANX_Driver'
+                                  'TRANSX_Driver'
                                   ? 'GOX Driver'
                                   : order?.poDetails?.nftDetails?.nftHolder ||
                                     'N/A'}

@@ -138,8 +138,8 @@ const BusinessInfo = (props: any) => {
   };
 
   useEffect(() => {
-    setTimeout(()=>{
-      const autocomplete:any = new google.maps.places.Autocomplete(
+    setTimeout(() => {
+      const autocomplete: any = new google.maps.places.Autocomplete(
         document.getElementById('address_line') as HTMLInputElement
       );
       let state: any;
@@ -153,7 +153,7 @@ const BusinessInfo = (props: any) => {
           method: 'GET',
           redirect: 'follow' as RequestRedirect,
         };
-  
+
         try {
           const response = await fetch(
             'https://countriesnow.space/api/v0.1/countries/states',
@@ -194,7 +194,7 @@ const BusinessInfo = (props: any) => {
               newAdd.push(item?.long_name);
               break;
             }
-  
+
             case 'intersection': {
               newAdd.push(item?.long_name);
               break;
@@ -227,7 +227,7 @@ const BusinessInfo = (props: any) => {
               newAdd.push(item?.long_name);
               break;
             }
-  
+
             case 'country': {
               country = item?.long_name;
               setFieldValue('country', item.long_name);
@@ -235,7 +235,7 @@ const BusinessInfo = (props: any) => {
                 'address_line',
                 newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name
               );
-  
+
               // setLocation((prev) => ({
               //   ...prev,
               //   address1: newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
@@ -264,7 +264,7 @@ const BusinessInfo = (props: any) => {
         let selectedCountryData: any = await temp.find(
           (item: any) => item?.name === country
         );
-  
+
         setStates(selectedCountryData?.states || []);
         getCities(state, country);
         // setFieldValue("address1",address[0].long_name)
@@ -274,10 +274,10 @@ const BusinessInfo = (props: any) => {
         // setFieldValue("city",address[4].long_name)
         // setFieldValue("pincode",address[8].long_name)
       });
-    },1000)
+    }, 1000);
     // autoComplete.addListener("place_changed", handlePlaceSelect)
   }, []);
-  
+
   const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedCountry = e.target.value;
     const selectedCountryData = countriesAndStates.find(
@@ -397,7 +397,7 @@ const BusinessInfo = (props: any) => {
           <p className="text-danger">{errors?.country}</p>
         )}
       </div>
-      
+
       {/* Province/State */}
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
@@ -516,11 +516,7 @@ const BusinessInfo = (props: any) => {
             </label>
           )}
           {values?.reg_certificate?.length < 3 && (
-            <label
-              htmlFor={'idx_reg'}
-              style={{ cursor: 'pointer' }}
-              className="bg-white d-block w-100"
-            >
+            <label htmlFor={'idx_reg'} className="bg-white d-block w-100">
               <p className="upload-text">Upload</p>
             </label>
           )}
@@ -709,11 +705,7 @@ const BusinessInfo = (props: any) => {
                   <i className="fs-5 pe-1 bi bi-upload" />{' '}
                 </strong>
               </label>
-              <label
-                htmlFor={'idxd_vat'}
-                style={{ cursor: 'pointer' }}
-                className="bg-white d-block w-100"
-              >
+              <label htmlFor={'idxd_vat'} className="bg-white d-block w-10">
                 <p className="upload-text">Upload</p>
               </label>
               {values?.gst_certificate?.map((media: any, i: any) => (

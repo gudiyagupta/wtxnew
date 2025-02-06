@@ -34,7 +34,7 @@ const OpenRFQ = (props: any) => {
       image:
         item?.attachments?.length !== 0
           ? item?.attachments?.[0]?.url
-          : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"',
+          : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
       title_value: `${item?.id}`,
       subtitle1: `${item?.productName}`,
       subtitle2: 'Quantity Ordered: ',
