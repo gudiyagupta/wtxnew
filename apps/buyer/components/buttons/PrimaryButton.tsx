@@ -1,4 +1,4 @@
-import ButtonSpinner from "../spinner/ButtonSpinner";
+import ButtonSpinner from "../loader/ButtonSpinner";
 
 // props
 interface buttonProps {

@@ -24,6 +24,7 @@ import BankListModal from '../../../components/modal/bank-list-modal';
 import 'react-toastify/dist/ReactToastify.css';
 import { getKycStatus, GetVerificationStatus, handleRequestKyc, KycStatus } from 'apps/buyer/utils/functions';
 import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
+import { PayXLoginModal } from 'apps/buyer/components';
 
 const BuyerProfile = () => {
   const router = useRouter();
@@ -34,6 +35,10 @@ const BuyerProfile = () => {
   const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
+  const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX')
+  const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false)
+  const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false)
+
   const [RequestKYC] = useMutation(REQUEST_KYC);
 
   const { data, loading } = useQuery(GET_PROFILE_INFO, {
@@ -160,8 +165,7 @@ const BuyerProfile = () => {
     if (e.target.files) {
       const file = e.target.files[0];
       const stored = await Storage.put(
-        `WTX-${Math.random().toString(36).substring(2, 15)}.${
-          file.name.split('.')[1]
+        `WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]
         }`,
         file,
         { contentType: file.type }
@@ -186,6 +190,34 @@ const BuyerProfile = () => {
     }
   };
 
+  // function to handle which payX modal to open
+  const handlePayXModal = () => {
+    // if payxUserId null - login to payX
+    if(payXButtonText === 'Link PayX') 
+      setOpenPayXLoginModal(true)
+    else 
+    setOpenPayXBankList(true)
+    // if payxUserId - update payX
+
+    // 
+  }
+
+  // function to handle PayX Login success & open acc list
+  const handleSuccessPayXLogin = () => {
+    setOpenPayXLoginModal(false)
+    toast.success("Logged in successfully")
+    setTimeout(() => {
+      setOpenPayXBankList(true)
+    }, 1000)
+  }
+
+  // function to handle success link account
+  const handleLinkAccount = () => {
+    setPayXButtonText('Update PayX')
+    toast.success("Bank account linked successfully")
+    setOpenPayXBankList(false)
+  }
+
   return (
     <Spinner show={loading}>
       <div className="container mt-5">
@@ -196,22 +228,32 @@ const BuyerProfile = () => {
             <div className="">
               {/* <h2>Buyer Profile</h2> */}
               <div className="mb-4 d-flex position-relative profile-card card pb-5">
-                <button
-                  type="submit"
-                  onClick={() => {
-                    window.location.href = '/app/profile/edit/company-info';
-                  }}
-                  className="btn-absol  btn-mob-absol btn-save top-10"
-                >
-                  Edit Profile
-                </button>
-                <button
-                  type="submit"
-                  onClick={() => setBankListOpen(true)}
-                  className="btn-absol1 btn-mob-absol btn-save top-10 mb-5 mb-sm-0"
-                >
-                  Manage Account
-                </button>
+                <div className='d-flex justify-content-end gap-2 position-absolute m-0 me-4 end-0'>
+                  <button
+                    type="submit"
+                    onClick={handlePayXModal}
+                    className="btn-filled"
+                  >
+                    {payXButtonText}
+                  </button>
+
+                  <button
+                    type="submit"
+                    onClick={() => setBankListOpen(true)}
+                    className="btn-filled"
+                  >
+                    Manage Account
+                  </button>
+                  <button
+                    type="submit"
+                    onClick={() => {
+                      window.location.href = '/app/profile/edit/company-info';
+                    }}
+                    className="btn-filled"
+                  >
+                    Edit Profile
+                  </button>
+                </div>
                 <div className="d-flex align-items-start">
                   <div className="position-relative">
                     {buyerData?.image || imgUrl.length ? (
@@ -375,40 +417,40 @@ const BuyerProfile = () => {
                     <div className="col-lg-8">
                       <div className="w-100">
                         <h2 className="table-title1 mt-n-15 p-0">
-                        
+
                           {GetVerificationStatus(buyerData?.businessType)} Status
                         </h2>
-                     
+
                         <div className="d-flex align-items-center info-item1">
                           <div className="row w-100">
                             <div className="col-4">
                               <p className="tit-8 mt-2">
 
-                              {GetVerificationStatus(buyerData?.businessType)} Status
-                                 </p>
+                                {GetVerificationStatus(buyerData?.businessType)} Status
+                              </p>
                             </div>
                             <div className="col-4">
                               <p className="tit-7 mt-2">
                                 {KycStatus(buyerData?.kyc?.status)}
-                               
-                             </p>
+
+                              </p>
                             </div>
                             {
                               getKycStatus(buyerData?.kyc) &&
-                            <div className="col-4">
-                          <button
-                            className="btn-filled width-100px"
-                            onClick={() => {
-                            handleRequestKyc(RequestKYC);
-                            }}
-                          >
-                            Verify Profile
-                          </button>
-                            </div>
+                              <div className="col-4">
+                                <button
+                                  className="btn-filled width-100px"
+                                  onClick={() => {
+                                    handleRequestKyc(RequestKYC);
+                                  }}
+                                >
+                                  Verify Profile
+                                </button>
+                              </div>
                             }
                           </div>
                         </div>
-                      
+
                       </div>
                     </div>
                   </div>
@@ -463,13 +505,10 @@ const BuyerProfile = () => {
                             </div>
                             <div className="col-8">
                               <p className="tit-7">
-                                {` ${buyerData?.address?.addressLine1 ?? ''} ${
-                                  buyerData?.address?.addressLine2 ?? ''
-                                }, ${buyerData?.address?.city ?? ''}, ${
-                                  buyerData?.address?.state ?? ''
-                                }, ${buyerData?.address?.zipCode ?? ''}, ${
-                                  buyerData?.address?.country ?? ''
-                                }`}
+                                {` ${buyerData?.address?.addressLine1 ?? ''} ${buyerData?.address?.addressLine2 ?? ''
+                                  }, ${buyerData?.address?.city ?? ''}, ${buyerData?.address?.state ?? ''
+                                  }, ${buyerData?.address?.zipCode ?? ''}, ${buyerData?.address?.country ?? ''
+                                  }`}
                               </p>
                             </div>
                           </div>
@@ -501,6 +540,24 @@ const BuyerProfile = () => {
             }}
           />
         )}
+
+        {/* payX login */}
+        {openPayXLoginModal &&
+          <PayXLoginModal
+            handleSuccess={handleSuccessPayXLogin}
+            handleClose={() => setOpenPayXLoginModal(false)}
+          />}
+
+        {/* payX bank-list */}
+        {openPayXBankList &&
+          <BankListModal
+            banks={[]}
+            btnText="Link Bank Account"
+            handleLinkAccount={handleLinkAccount}
+            onClose={() => setOpenPayXBankList(false)}
+          />
+        }
+
         {bankListOpen && (
           <BankListModal
             banks={bankList}
