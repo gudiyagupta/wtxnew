@@ -537,6 +537,29 @@ const Filters = (props: any) => {
                                 className="form-check-input"
                                 type="radio"
                                 name="orderStatus"
+                                id="inlineRadio111"
+                                checked={
+                                  SelectOrderFilter?.orderStatus === 'ON_HOLD'
+                                }
+                                onChange={() => {
+                                  setSelectOrderFilter({
+                                    ...SelectOrderFilter,
+                                    orderStatus: 'ON_HOLD',
+                                  });
+                                }}
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="inlineRadio11"
+                              >
+                                On hold
+                              </label>
+                            </div>
+                            <div className="form-check form-check-inline mt-2">
+                              <input
+                                className="form-check-input"
+                                type="radio"
+                                name="orderStatus"
                                 id="inlineRadio12"
                                 checked={
                                   SelectOrderFilter?.orderStatus ===
