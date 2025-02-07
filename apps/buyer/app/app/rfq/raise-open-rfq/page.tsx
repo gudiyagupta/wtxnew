@@ -248,7 +248,7 @@ const ViewRaisedDetails = () => {
                               <option value="kilograms">kilograms</option>
                               <option value="meters">meters</option>
                               <option value="units">units</option>
-                              <option value="liters">liters</option>
+                              <option value="liters">litres</option>
                             </select>
                           </div>
                         </div>

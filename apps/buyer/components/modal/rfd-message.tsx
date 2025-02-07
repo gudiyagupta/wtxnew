@@ -82,7 +82,7 @@ const RFDMessageModal = (props: any) => {
           )}
 
           {finalList.length > 0 ? (
-            <div className="modal-body modal-fixed-container p-5 py-0">
+            <div className="modal-body p-5 py-0">
               <div className="flex-column d-flex modal-scroll">
                 {finalList?.map((item: any, index: number) => (
                   <div key={index} className="d-flex align-items-center mb-3">

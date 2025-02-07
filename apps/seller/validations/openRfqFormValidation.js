@@ -8,7 +8,7 @@ const openRfqFormValidation = yup.object().shape({
   productQuotePrice: yup
     .number()
     .min(0.1, 'Product quote price can not be zero')
-    .max(9999999, 'Product quote price can not be more than 7 digit')
+    .max(9999999, 'Product quote price cannot exceed 7 digits')
     .required('Product quote price is required')
     .typeError('Product quote price must be a number'),
   estimatedPreparationTime: yup
@@ -35,7 +35,7 @@ const openRfqFormValidation = yup.object().shape({
   additionalNotes: yup
     .string()
     .required('Additonal Notes are required')
-    .max(256, 'Must be of maximum 256 letters')
+    .max(2000, 'Must be of maximum 256 letters')
     .matches(
       /^[^\s\W\d]/,
       'Additional Notes must not start with a space, special character, or number'

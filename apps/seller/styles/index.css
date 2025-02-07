@@ -450,6 +450,9 @@
     background-color: #183b59a2 !important;
   }
 }
+.btn-custom2.cursor-not-allowed {
+  cursor: not-allowed !important;
+}
 
 .otp-input-box input:focus {
   border: none !important;

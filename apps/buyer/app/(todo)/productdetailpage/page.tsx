@@ -600,8 +600,8 @@ export default function ProductDetailsPage() {
             <RejectInvitedRfq
               title={
                 SecondaryProductDetail?.orderType === 'AUCTION'
-                  ? 'Congratulations! your bid has been placed successfully!'
-                  : 'Congratulations! your payment has been initiated successfully!'
+                  ? 'Congratulations! Your bid has been placed successfully!'
+                  : 'Congratulations! Your payment has been initiated successfully!'
               }
               btnName="Close"
               successHandler={() => {

@@ -488,7 +488,7 @@ const BusinessInfo = (props: any) => {
         </h5>
       </div>
       <div>
-        <div className="d-flex gap-2 cursor-pointer flex-wrap">
+        <div className="d-flex gap-2 flex-wrap flex-column">
           <input
             id={'idx_reg'}
             type="file"
@@ -516,7 +516,7 @@ const BusinessInfo = (props: any) => {
             </label>
           )}
           {values?.reg_certificate?.length < 3 && (
-            <label htmlFor={'idx_reg'} className="bg-white d-block w-100">
+            <label htmlFor={'idx_reg'} className="bg-white d-block w-5">
               <p className="upload-text">Upload</p>
             </label>
           )}
@@ -538,7 +538,7 @@ const BusinessInfo = (props: any) => {
                     />
                   </a>
                   <i
-                    className="bi bi-x-circle-fill p-1 rounded position-absolute top-0 end-0 cursor-pointer"
+                    className="bi bi-x-circle-fill p-1 rounded position-absolute top-0 cursor-pointer"
                     onClick={() => {
                       const updatedMedias = values?.reg_certificate?.filter(
                         (item: any, ind: any) => ind !== i
@@ -565,7 +565,7 @@ const BusinessInfo = (props: any) => {
                     />
                   </a>
                   <i
-                    className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                    className="bi bi-x-circle-fill p-1 position-absolute top-0  cursor-pointer"
                     onClick={() => {
                       const updatedMedias = values?.reg_certificate?.filter(
                         (item: any, ind: any) => ind !== i
