@@ -28,6 +28,7 @@ import { SWITCH_TO_PPD_ACTION } from 'apps/seller/graphql/mutation';
 import { LOGOUTFCMTOEKN } from 'apps/seller/graphql/queries';
 import { PPD_URL } from 'apps/seller/constants/env';
 import { REQUEST_KYC } from 'apps/seller/graphql/mutation/shufti-pro';
+import { PayXLoginModal } from 'apps/seller/components';
 
 const UserProfile = () => {
   const router = useRouter();
@@ -43,6 +44,10 @@ const UserProfile = () => {
     accountNumber: '',
     bankName: '',
   });
+
+  const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX')
+  const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false)
+  const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false)
 
   // api
   const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
@@ -334,6 +339,34 @@ const UserProfile = () => {
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
 
+  // function to handle which payX modal to open
+  const handlePayXModal = () => {
+    // if payxUserId null - login to payX
+    if(payXButtonText === 'Link PayX') 
+      setOpenPayXLoginModal(true)
+    else 
+    setOpenPayXBankList(true)
+    // if payxUserId - update payX
+
+    // 
+  }
+
+  // function to handle PayX Login success & open acc list
+  const handleSuccessPayXLogin = () => {
+    setOpenPayXLoginModal(false)
+    toast.success("Logged in successfully")
+    setTimeout(() => {
+      setOpenPayXBankList(true)
+    }, 1000)
+  }
+
+  // function to handle success link account
+  const handleLinkAccount = () => {
+    setPayXButtonText('Update PayX')
+    toast.success("Bank account linked successfully")
+    setOpenPayXBankList(false)
+  }
+
   return (
     <Spinner show={loading || farmLoading}>
       <section className="">
@@ -384,6 +417,12 @@ const UserProfile = () => {
                                 Switch To PPD
                               </button>
                             )}
+                            <button
+                              className="btn-internal-1 pb-1"
+                              onClick={handlePayXModal}
+                            >
+                              {payXButtonText}
+                            </button>
                             <button
                               className="btn-internal-1 pb-1"
                               onClick={() => setOpenChangePassword(true)}
@@ -1087,6 +1126,23 @@ const UserProfile = () => {
             </Modal.Body>
           </Modal>
         ))}
+
+         {/* payX login */}
+         {openPayXLoginModal &&
+          <PayXLoginModal
+            handleSuccess={handleSuccessPayXLogin}
+            handleClose={() => setOpenPayXLoginModal(false)}
+          />}
+
+        {/* payX bank-list */}
+        {openPayXBankList &&
+          <BankListModal
+            banks={[]}
+            btnText="Link Bank Account"
+            handleLinkAccount={handleLinkAccount}
+            onClose={() => setOpenPayXBankList(false)}
+          />
+        }
     </Spinner>
   );
 };
