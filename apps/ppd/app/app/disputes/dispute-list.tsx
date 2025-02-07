@@ -187,7 +187,7 @@ const DisputeList = () => {
                       {currentItems?.length !== 0 ? (
                         currentItems?.map((ticket: any, index: number) => {
                           return (
-                            <tr key={ticket?.id} className="cursor-pointer">
+                            <tr key={ticket?.id}>
                               {/* Ticket ID */}
                               <td>{ticket?.id}</td>
                               {/* Subject */}
@@ -212,7 +212,7 @@ const DisputeList = () => {
                               </td>
                               {/* action */}
                               <td
-                                className="link_button view-link"
+                                className="link_button view-link cursor-pointer"
                                 onClick={() => {
                                   window.location.href = `/app/disputes/${ticket?.id}`;
                                 }}

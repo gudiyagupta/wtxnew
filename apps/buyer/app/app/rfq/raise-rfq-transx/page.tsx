@@ -429,6 +429,18 @@ const RaiseRFQ = () => {
       .trim()
       .required('Expected Delivery Time is a required field'),
     expiryDate: yup.string().trim().required('Expiry Date is a required field'),
+    addressLine1: yup.mixed().required('Pick Up Address is required'),
+    country: yup.mixed().required('Country is required'),
+    state: yup.mixed().required('State is required'),
+    city: yup.mixed().required('City is required'),
+    zipCode: yup.mixed().required('Zip Code is required'),
+    deliveryAddress: yup.object({
+      addressLine1: yup.mixed().required('Delivery Address is required'),
+      country: yup.mixed().required('Country is required'),
+      state: yup.mixed().required('State is required'),
+      city: yup.mixed().required('City is required'),
+      zipCode: yup.mixed().required('Zip Code is required'),
+    }),
   });
   // Create Raise Rfq PPD api call
   const handleSubmit = async (values: any) => {

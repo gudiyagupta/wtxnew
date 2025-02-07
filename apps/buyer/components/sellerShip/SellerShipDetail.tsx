@@ -476,7 +476,9 @@ const SellerShipmentDetail = (props: any) => {
       <div>
         <div className="mt-5">
           <div className="row  w-50">
-            <h5>Pick Up Address</h5>
+            <h5>
+              Pick Up Address <span className="text-danger">*</span>
+            </h5>
             <div className=" col-12 ">
               <input
                 type="text"
@@ -484,7 +486,7 @@ const SellerShipmentDetail = (props: any) => {
                 className="form-control"
                 placeholder="2 Street"
                 name="addressLine1"
-                disabled={ ID}
+                disabled={ID}
                 value={values?.addressLine1}
                 onChange={(e: any) => {
                   setInitialValues((prev: any) => ({
@@ -507,7 +509,7 @@ const SellerShipmentDetail = (props: any) => {
                 placeholder="Nevada Store"
                 name="addressLine2"
                 value={values?.addressLine2}
-                disabled={ ID}
+                disabled={ID}
                 onChange={(e: any) => {
                   setInitialValues((prev: any) => ({
                     ...prev,
@@ -531,7 +533,7 @@ const SellerShipmentDetail = (props: any) => {
                     }));
                   }}
                   value={values?.country}
-                  disabled={ ID}
+                  disabled={ID}
                 >
                   <option value="">Select</option>
                   {countriesAndStates?.map((item: any, index: number) => (
@@ -561,7 +563,7 @@ const SellerShipmentDetail = (props: any) => {
                     }));
                   }}
                   value={values?.state}
-                  disabled={ ID}
+                  disabled={ID}
                 >
                   <option value="">Select</option>
                   {countriesAndStates
@@ -590,7 +592,7 @@ const SellerShipmentDetail = (props: any) => {
                       city: e.target.value,
                     }));
                   }}
-                  disabled={ ID}
+                  disabled={ID}
                 >
                   <option value="">Select</option>
                   {cities?.map((item: any, index: number) => (
@@ -620,7 +622,7 @@ const SellerShipmentDetail = (props: any) => {
                   }));
                 }}
                 onBlur={handleBlur}
-                disabled={ ID}
+                disabled={ID}
               />
               {touched.zipCode && typeof errors.zipCode === 'string' ? (
                 <div className="text-danger">{errors.zipCode}</div>
@@ -630,7 +632,9 @@ const SellerShipmentDetail = (props: any) => {
         </div>
 
         <div className="row mt-2 w-50">
-          <h5>Delivery Address</h5>
+          <h5>
+            Delivery Address <span className="text-danger">*</span>
+          </h5>
           <div className="col-12 mt-2">
             <input
               type="text"
@@ -651,6 +655,12 @@ const SellerShipmentDetail = (props: any) => {
               onBlur={handleBlur}
               disabled={ID}
             />
+            {touched.deliveryAddress.addressLine1 &&
+            typeof errors.deliveryAddress.addressLine1 === 'string' ? (
+              <div className="text-danger">
+                {errors.deliveryAddress.addressLine1}
+              </div>
+            ) : null}
           </div>
           <div className="col-12 mt-2">
             <input
@@ -700,6 +710,12 @@ const SellerShipmentDetail = (props: any) => {
                   </option>
                 ))}
               </select>
+              {touched.deliveryAddress.country &&
+              typeof errors.deliveryAddress.country === 'string' ? (
+                <div className="text-danger">
+                  {errors.deliveryAddress.country}
+                </div>
+              ) : null}
             </div>
           </div>
           <div className="col-12 mt-2">
@@ -737,6 +753,12 @@ const SellerShipmentDetail = (props: any) => {
                     </option>
                   ))}
               </select>
+              {touched.deliveryAddress.state &&
+              typeof errors.deliveryAddress.state === 'string' ? (
+                <div className="text-danger">
+                  {errors.deliveryAddress.state}
+                </div>
+              ) : null}
             </div>
           </div>
           <div className="col-12 mt-2">
@@ -763,6 +785,10 @@ const SellerShipmentDetail = (props: any) => {
                   </option>
                 ))}
               </select>
+              {touched.deliveryAddress.city &&
+              typeof errors.deliveryAddress.city === 'string' ? (
+                <div className="text-danger">{errors.deliveryAddress.city}</div>
+              ) : null}
             </div>
           </div>
           <div className="col-12 mt-2">
@@ -785,6 +811,12 @@ const SellerShipmentDetail = (props: any) => {
               disabled={ID}
               onBlur={handleBlur}
             />
+            {touched.deliveryAddress.zipCode &&
+            typeof errors.deliveryAddress.zipCode === 'string' ? (
+              <div className="text-danger">
+                {errors.deliveryAddress.zipCode}
+              </div>
+            ) : null}
           </div>
         </div>
       </div>

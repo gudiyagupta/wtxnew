@@ -10,7 +10,10 @@ import PaymentHistory from '../../../components/modal/payment-history';
 import { GET_PAYMENT_DETAILS } from '../../../graphql/queries/payment';
 import TableHeader from '../../../components/table-header/TableHeader';
 import PaginatedItems from '../../../../seller/components/pagination/pagination';
-import { formatDate, removeEmptyKeys } from '../../../../seller/utils/functions';
+import {
+  formatDate,
+  removeEmptyKeys,
+} from '../../../../seller/utils/functions';
 
 const PaymentList = () => {
   const [currentSeller, setCurrentSeller] = useState<any>();
@@ -218,7 +221,7 @@ const PaymentList = () => {
                     {currentItems?.length !== 0 ? (
                       currentItems?.map((paymnet: any) => {
                         return (
-                          <tr key={paymnet?.id} className="cursor-pointer">
+                          <tr key={paymnet?.id}>
                             {/* <td>
                               {paymnet?.user?.name
                                 ? paymnet?.user?.name
