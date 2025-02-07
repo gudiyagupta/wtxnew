@@ -63,11 +63,11 @@ const SecondaryList = () => {
         ) {
           setSecondarysearchloading(false);
 
-          refetch({
-            filter: {
-              asc: false,
-            },
-          });
+          // refetch({
+          //   filter: {
+          //     asc: false,
+          //   },
+          // });
         } else if (
           SecondaryOrderSearch === '' &&
           SecondarySelectOrderFilter?.listingType

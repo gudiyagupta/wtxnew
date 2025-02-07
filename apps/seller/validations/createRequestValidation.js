@@ -18,10 +18,10 @@ const createRequestValidationSchema = yup.object({
     .required(EMAIL_REQUIRED),
   subject: yup.string().required(SUBJECT_REQUIRED)
   .matches(/^\S/, "Subject should not start with spaces")
-  .max(150, "Subject should not exceed 200 characters"),
+  .max(150, "Subject should not exceed 150 characters"),
   description: yup.string().required(DESCRIPTION_REQUIRED)
   .matches(/^\S/, "Description should not start with spaces")
-  .max(2000, "Subject should not exceed 200 characters"),
+  .max(2000, "Subject should not exceed 2000 characters"),
 
 });
 
