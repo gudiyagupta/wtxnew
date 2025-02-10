@@ -811,7 +811,7 @@ const CreateProductLayout = () => {
       }
     }
   }, [getProductDetails]);
-   // Showing the status of kyc/kyb to user
+  // Showing the status of kyc/kyb to user
   useEffect(() => {
     if (sellerData && getKycStatus(sellerData?.kyc)) {
       setShowKybPopup(true);
@@ -1810,12 +1810,13 @@ const CreateProductLayout = () => {
                                         {item?.name === 'Shelf Life'
                                           ? '(days)'
                                           : ' '}{' '}
-                                        {item?.type === 'date' ||
-                                          (item?.label === 'hsnCode' && (
-                                            <span className="text-danger">
-                                              *
-                                            </span>
-                                          ))}{' '}
+                                        {(item?.type === 'date' ||
+                                          item?.label === 'hsnCode' ||
+                                          item?.name === 'Storage Type' ||
+                                          item?.name === 'Manufacture Date' ||
+                                          item?.name === 'Expiry Date') && (
+                                          <span className="text-danger">*</span>
+                                        )}
                                       </label>
                                       {item?.type === 'date' ? (
                                         <>

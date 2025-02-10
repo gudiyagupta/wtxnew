@@ -158,7 +158,7 @@ const ViewRaisedDetails = () => {
             productName: '',
             quantity: '',
             attachments: [],
-            unit: 'tons',
+            unit: '',
             expiryDate: '',
           }}
           enableReinitialize
@@ -241,9 +241,12 @@ const ViewRaisedDetails = () => {
                               className="form-control"
                               name="unit"
                               onChange={handleChange}
-                              value={values.unit}
+                              value={values.unit || ''}
                               required
                             >
+                              <option value="" disabled>
+                                Select Type
+                              </option>
                               <option value="tons">tons</option>
                               <option value="kilograms">kilograms</option>
                               <option value="meters">meters</option>

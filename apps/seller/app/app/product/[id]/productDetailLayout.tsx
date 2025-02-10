@@ -24,6 +24,7 @@ interface Product {
   images?: string | null;
   listPrice?: number | null;
   tierPrice?: string | null;
+  discountedPrice?: string | null;
   unitPrice?: number | null;
   weight?: number | null;
   rating?: number | null;
@@ -31,7 +32,7 @@ interface Product {
   seller?: Seller;
   farmId?: string | null;
   status: any;
-  farmName?: string | null
+  farmName?: string | null;
 }
 interface Attribute {
   name: string;
@@ -71,7 +72,7 @@ interface Rating {
   createdAt: string | null;
   updatedAt: string;
   rating: number;
-  media:any
+  media: any;
 }
 // type Attribute = { name: string | null; value: string };
 
@@ -87,7 +88,7 @@ const ProductDetailLayout = () => {
   const [sellerAddress, setSellerAddress] = useState<Seller>();
   const [sellerRating, setSellerRating] = useState<Rating[]>();
   const [avgRatingValue, setAvgRatingValue] = useState<number>();
-  
+
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const params = useParams();
   const Id = params.id;
@@ -105,14 +106,14 @@ const ProductDetailLayout = () => {
       productId: Id,
     },
     fetchPolicy: 'network-only',
-    skip:!Id || !currentSellerId
+    skip: !Id || !currentSellerId,
   });
 
   const { data: productReviewsData } = useQuery(GET_PRODUCT_REVIEWS, {
     variables: {
       productId: Id,
     },
-    skip:!Id
+    skip: !Id,
   });
 
   const { data: getSellerData } = useQuery(GET_SELLER_DETAIL_FOR_PRODUCT, {
@@ -120,7 +121,7 @@ const ProductDetailLayout = () => {
       // productId: Id,
       productId: Id,
     },
-    skip:!Id
+    skip: !Id,
   });
 
   useEffect(() => {
@@ -132,7 +133,6 @@ const ProductDetailLayout = () => {
   const fetchProduct = async () => {
     setIsLoading(true);
     try {
-      
       const productDetail = productDetailData;
       const res = productDetail?.getProductDetailsById?.data;
       const review_res = productReviewsData;
@@ -286,8 +286,20 @@ const ProductDetailLayout = () => {
                       )}
                     </span>
                   </p>
-                  <h4 className="mt-3">Price:</h4>
-                  <p> $ {product?.unitPrice}</p>
+                  <h4 className="mt-3">
+                    Price:{' '}
+                    {product?.discountedPrice ? (
+                      <del>$ {product?.unitPrice}</del>
+                    ) : (
+                      `$ ${product?.unitPrice}`
+                    )}
+                  </h4>
+
+                  {product?.discountedPrice && (
+                    <h4 className="mt-3">
+                      Discounted Price: $ {product?.discountedPrice}
+                    </h4>
+                  )}
                 </div>
               </div>
             </div>

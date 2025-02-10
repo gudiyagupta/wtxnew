@@ -1519,6 +1519,9 @@
     background-color: #183b59a2 !important;
   }
 }
+.btn-custom2.cursor-not-allowed {
+  cursor: not-allowed !important;
+}
 
 .header-main {
   color: #000000;
