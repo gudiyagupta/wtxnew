@@ -188,11 +188,7 @@ const PersonalInfo = (props: any) => {
                 <i className="fs-5 pe-1 bi bi-upload" />{' '}
               </strong>
             </label>
-            <label
-              htmlFor="profile1"
-              style={{ cursor: 'pointer' }}
-              className="bg-white d-block w-100"
-            >
+            <label htmlFor="profile1" className="bg-white d-block w-0">
               <p className="upload-text">Upload</p>
             </label>
             <div className="d-flex gap-2">
@@ -213,7 +209,7 @@ const PersonalInfo = (props: any) => {
                       />
                     </a>
                     <i
-                      className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                      className="bi bi-x-circle-fill p-1 position-absolute top-0 cursor-pointer"
                       key={ind}
                       onClick={() =>
                         handleRemoveImage(img, 'applicant_id_document')
@@ -267,15 +263,15 @@ const PersonalInfo = (props: any) => {
               >
                 <option value="">Select</option>
                 <option value="">Select</option>
-            <option value="CEO">CEO/Owner</option>
-            <option value="CTO">CTO</option>
-            <option value="Co-Founder">Co-Founder</option>
-            <option value="Director">Director</option>
-            <option value="Manager">Manager</option>
-            <option value="Team Lead">Team Lead</option>
-            <option value="Supervisor">Supervisor</option>
-            <option value="Employee">Employee</option>
-            <option value="Other">Other</option>
+                <option value="CEO">CEO/Owner</option>
+                <option value="CTO">CTO</option>
+                <option value="Co-Founder">Co-Founder</option>
+                <option value="Director">Director</option>
+                <option value="Manager">Manager</option>
+                <option value="Team Lead">Team Lead</option>
+                <option value="Supervisor">Supervisor</option>
+                <option value="Employee">Employee</option>
+                <option value="Other">Other</option>
               </select>
             </div>
             {errors.applicant_position &&
@@ -410,11 +406,7 @@ const PersonalInfo = (props: any) => {
             <i className="fs-5 pe-1 bi bi-upload" />{' '}
           </strong>
         </label>
-        <label
-          htmlFor="profile1"
-          style={{ cursor: 'pointer' }}
-          className="bg-white d-block w-100"
-        >
+        <label htmlFor="profile1" className="bg-white d-block w-0">
           <p className="upload-text">Upload</p>
         </label>
         <div className="d-flex gap-2">

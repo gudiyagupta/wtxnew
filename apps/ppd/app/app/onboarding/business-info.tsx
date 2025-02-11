@@ -8,10 +8,16 @@ import Select from 'react-select';
 import makeAnimated from 'react-select/animated';
 import countriesList from '../../../data/countries.json';
 
-
 const BusinessInfo = (props: any) => {
-  const {data, handleChange, values, touched, errors, setFieldValue, handleBlur } =
-    props;
+  const {
+    data,
+    handleChange,
+    values,
+    touched,
+    errors,
+    setFieldValue,
+    handleBlur,
+  } = props;
   const [isLoading, setIsLoading] = useState(false);
   const animatedComponents = makeAnimated();
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
@@ -150,8 +156,8 @@ const BusinessInfo = (props: any) => {
   };
 
   useEffect(() => {
-    setTimeout(()=>{
-      const autocomplete:any = new google.maps.places.Autocomplete(
+    setTimeout(() => {
+      const autocomplete: any = new google.maps.places.Autocomplete(
         document.getElementById('address_line') as HTMLInputElement
       );
       let state: any;
@@ -165,7 +171,7 @@ const BusinessInfo = (props: any) => {
           method: 'GET',
           redirect: 'follow' as RequestRedirect,
         };
-  
+
         try {
           const response = await fetch(
             'https://countriesnow.space/api/v0.1/countries/states',
@@ -206,7 +212,7 @@ const BusinessInfo = (props: any) => {
               newAdd.push(item?.long_name);
               break;
             }
-  
+
             case 'intersection': {
               newAdd.push(item?.long_name);
               break;
@@ -239,7 +245,7 @@ const BusinessInfo = (props: any) => {
               newAdd.push(item?.long_name);
               break;
             }
-  
+
             case 'country': {
               country = item?.long_name;
               setFieldValue('country', item.long_name);
@@ -247,7 +253,7 @@ const BusinessInfo = (props: any) => {
                 'address_line',
                 newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name
               );
-  
+
               // setLocation((prev) => ({
               //   ...prev,
               //   address1: newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
@@ -276,7 +282,7 @@ const BusinessInfo = (props: any) => {
         let selectedCountryData: any = await temp.find(
           (item: any) => item?.name === country
         );
-  
+
         setStates(selectedCountryData?.states || []);
         getCities(state, country);
         // setFieldValue("address1",address[0].long_name)
@@ -286,7 +292,7 @@ const BusinessInfo = (props: any) => {
         // setFieldValue("city",address[4].long_name)
         // setFieldValue("pincode",address[8].long_name)
       });
-    },2000)
+    }, 2000);
     // autoComplete.addListener("place_changed", handlePlaceSelect)
   }, []);
 
@@ -330,7 +336,7 @@ const BusinessInfo = (props: any) => {
           value={values?.ServiceProvidedIn}
           onChange={(selectedOptions) => {
             setFieldValue('serviceProvidedIn', selectedOptions);
-            setFieldValue('business_name',data?.getUser?.data?.businessName)
+            setFieldValue('business_name', data?.getUser?.data?.businessName);
           }}
           onBlur={handleBlur('serviceProvidedIn')}
         />
@@ -511,7 +517,7 @@ const BusinessInfo = (props: any) => {
         </h5>
       </div>
       <div>
-        <div className="d-flex gap-2 cursor-pointer flex-wrap">
+        <div className="d-flex gap-2 flex-column">
           <input
             id={'idx_reg'}
             type="file"
@@ -542,7 +548,7 @@ const BusinessInfo = (props: any) => {
             <label
               htmlFor={'idx_reg'}
               style={{ cursor: 'pointer' }}
-              className="bg-white d-block w-100"
+              className="bg-white d-block w-0"
             >
               <p className="upload-text">Upload</p>
             </label>
@@ -565,7 +571,7 @@ const BusinessInfo = (props: any) => {
                     />
                   </a>
                   <i
-                    className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"
+                    className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 cursor-pointer"
                     onClick={() => {
                       const updatedMedias = values?.reg_certificate?.filter(
                         (item: any, ind: any) => ind !== i
@@ -592,7 +598,7 @@ const BusinessInfo = (props: any) => {
                     />
                   </a>
                   <i
-                    className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                    className="bi bi-x-circle-fill p-1 position-absolute top-0 cursor-pointer"
                     onClick={() => {
                       const updatedMedias = values?.reg_certificate?.filter(
                         (item: any, ind: any) => ind !== i
@@ -705,7 +711,7 @@ const BusinessInfo = (props: any) => {
             <label className="form-label-custom" htmlFor="name">
               <span className="form-label-custom">VAT/GST Certificate</span>
             </label>
-            <div className="d-flex gap-2 cursor-pointer flex-wrap">
+            <div className="d-flex gap-2 flex-column">
               <input
                 id={'idxd_vat'}
                 type="file"
@@ -733,7 +739,7 @@ const BusinessInfo = (props: any) => {
               <label
                 htmlFor={'idxd_vat'}
                 style={{ cursor: 'pointer' }}
-                className="bg-white d-block w-100"
+                className="bg-white d-block w-0"
               >
                 <p className="upload-text">Upload</p>
               </label>
@@ -755,7 +761,7 @@ const BusinessInfo = (props: any) => {
                         />
                       </a>
                       <i
-                        className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 end-0 cursor-pointer"
+                        className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 cursor-pointer"
                         onClick={() => {
                           const updatedMedias = values?.gst_certificate?.filter(
                             (item: any, ind: any) => ind !== i
@@ -782,7 +788,7 @@ const BusinessInfo = (props: any) => {
                         />
                       </a>
                       <i
-                        className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                        className="bi bi-x-circle-fill p-1 position-absolute top-0 cursor-pointer"
                         onClick={() => {
                           const updatedMedias = values?.gst_certificate?.filter(
                             (item: any, ind: any) => ind !== i
