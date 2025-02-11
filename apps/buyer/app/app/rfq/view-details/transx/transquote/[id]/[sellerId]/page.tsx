@@ -802,28 +802,28 @@ export default function Id({ params }: Props) {
                         </div>
                       </div>
                     </div>
-                    {QuoteDetail?.estimateTime && (
-                      <div className="row">
-                        <div className="col-lg-5">
-                          <div className="w-100">
-                            <div className="d-flex align-items-center info-item1">
-                              <div className="row w-100 mt-1">
-                                <div className="col-4">
-                                  <p className="tit-8">
-                                    Overall Estimated Delivery (Days)
-                                  </p>
-                                </div>
-                                <div className="col-8">
-                                  <p className="tit-7">
-                                    $ {QuoteDetail?.estimateTime || 'N/A'}
-                                  </p>
-                                </div>
+                    <div className="row">
+                      <div className="col-lg-5">
+                        <div className="w-100">
+                          <div className="d-flex align-items-center info-item1">
+                            <div className="row w-100 mt-1">
+                              <div className="col-4">
+                                <p className="tit-8">
+                                  Overall Estimated Delivery (Days)
+                                </p>
+                              </div>
+                              <div className="col-8">
+                                <p className="tit-7">
+                                  {QuoteDetail?.estimateTime
+                                    ? QuoteDetail.estimateTime
+                                    : 'N/A'}
+                                </p>
                               </div>
                             </div>
                           </div>
                         </div>
                       </div>
-                    )}
+                    </div>
                   </div>
 
                   {Rfq_Ppd_Quote_Detail?.isBST && (
