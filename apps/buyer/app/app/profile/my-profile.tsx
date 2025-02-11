@@ -25,20 +25,23 @@ import 'react-toastify/dist/ReactToastify.css';
 import { getKycStatus, GetVerificationStatus, handleRequestKyc, KycStatus } from 'apps/buyer/utils/functions';
 import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 import { PayXLoginModal } from 'apps/buyer/components';
+import { LOGIN_PAYX_USER } from 'apps/buyer/graphql/mutation/payx';
 
 const BuyerProfile = () => {
   const router = useRouter();
   const [updateBuyer] = useMutation(UPDATE_BUYER);
   const [buyerId, setBuyerId] = useState('');
+  const [buyerToken, setbuyerToken] = useState('');
   const [bankListOpen, setBankListOpen] = useState(false);
   const [fetchToken, setFetchToken] = useState('');
   const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
+  const [payxloading, setpayxLoading] = useState(false);
   const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX')
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false)
   const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false)
-
+  const [SignIn] = useMutation(LOGIN_PAYX_USER);
   const [RequestKYC] = useMutation(REQUEST_KYC);
 
   const { data, loading } = useQuery(GET_PROFILE_INFO, {
@@ -56,7 +59,9 @@ const BuyerProfile = () => {
 
   const getBuyerID = () => {
     const userID = window.localStorage.getItem('userId') || '';
+    const token = window.localStorage.getItem('accessToken') || '';
     setBuyerId(userID);
+    setbuyerToken(token)
   };
 
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
@@ -203,9 +208,31 @@ const BuyerProfile = () => {
   }
 
   // function to handle PayX Login success & open acc list
-  const handleSuccessPayXLogin = () => {
+  const handleSuccessPayXLogin = async(values:any) => {
     setOpenPayXLoginModal(false)
-    toast.success("Logged in successfully")
+    try {
+      const { data } = await SignIn({
+        variables: {
+          input: {
+            "email": values?.email,
+            "password": values?.password,
+            "grantType": "PASSWORD",
+             "platformType": "wtx",
+            "wtxUserId": buyerId,
+            "wtxJwtToken": buyerToken
+          },
+        },
+      });
+      if (data?.signIn?.status==="success") {
+        toast.success("Logged in successfully")
+        setpayxLoading(false);
+      } 
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err.message);
+      setpayxLoading(false);
+    }
+  
     setTimeout(() => {
       setOpenPayXBankList(true)
     }, 1000)
@@ -544,8 +571,13 @@ const BuyerProfile = () => {
         {/* payX login */}
         {openPayXLoginModal &&
           <PayXLoginModal
-            handleSuccess={handleSuccessPayXLogin}
             handleClose={() => setOpenPayXLoginModal(false)}
+            handleSuccess={handleSuccessPayXLogin}
+            payxloading={payxloading}
+        
+
+
+          
           />}
 
         {/* payX bank-list */}
