@@ -25,7 +25,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { getKycStatus, GetVerificationStatus, handleRequestKyc, KycStatus } from 'apps/buyer/utils/functions';
 import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 import { PayXLoginModal } from 'apps/buyer/components';
-import { LOGIN_PAYX_USER } from 'apps/buyer/graphql/mutation/payx';
+import { LOGIN_PAYX_USER, VERIFY_PAYX_TOKEN } from 'apps/buyer/graphql/mutation/payx';
 
 const BuyerProfile = () => {
   const router = useRouter();
@@ -41,7 +41,10 @@ const BuyerProfile = () => {
   const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX')
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false)
   const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false)
-  const [SignIn] = useMutation(LOGIN_PAYX_USER);
+  const [SignIn] = useMutation(LOGIN_PAYX_USER, {
+    context: { clientName: 'payx' }, // Set the endpoint context
+  });
+  const [verifyAndLinkPayxAccount] = useMutation(VERIFY_PAYX_TOKEN);
   const [RequestKYC] = useMutation(REQUEST_KYC);
 
   const { data, loading } = useQuery(GET_PROFILE_INFO, {
@@ -151,7 +154,11 @@ const BuyerProfile = () => {
       .catch((error) => console.log('error', error));
     // Get list of countries and states logic end here
   }, []);
-
+useEffect(()=>{
+  if(buyerData?.payxAccountId){
+    setPayXButtonText("Update PayX")
+  }
+},[buyerData])
   const backToSignup = () => {
     setShowVerification(false);
     setOpen(true);
@@ -208,35 +215,67 @@ const BuyerProfile = () => {
   }
 
   // function to handle PayX Login success & open acc list
-  const handleSuccessPayXLogin = async(values:any) => {
-    setOpenPayXLoginModal(false)
+  const handleSuccessPayXLogin = async (values: any) => {
+    setOpenPayXLoginModal(false);
+    setpayxLoading(true);
+  
     try {
       const { data } = await SignIn({
         variables: {
           input: {
-            "email": values?.email,
-            "password": values?.password,
-            "grantType": "PASSWORD",
-             "platformType": "wtx",
-            "wtxUserId": buyerId,
-            "wtxJwtToken": buyerToken
+            email: values?.email,
+            password: values?.password,
+            grantType: "PASSWORD",
+            platformType: "wtx",
+            wtxUserId: buyerId,
+            wtxJwtToken: buyerToken,
           },
         },
       });
-      if (data?.signIn?.status==="success") {
-        toast.success("Logged in successfully")
+  
+      if (data?.signIn?.status === "success") {
+        toast.success(data?.signIn?.message);
+  
+        // Call verifyAndLinkPayxAccount mutation
+        try {
+          const response = await verifyAndLinkPayxAccount({
+            variables: {
+              input: {
+                "token": data?.signIn?.token,
+                "refreshAccessToken":  data?.signIn?.refreshToken,
+                "tokenExpiredIn":  data?.signIn?.tokenExpiredIn,
+                "refreshTokenExpiresIn":  data?.signIn?.refreshTokenExpiresIn,
+              },
+            },
+          });
+  
+          if (response?.data?.verifyAndLinkPayxAccount?.success) {
+            toast.success(response?.data?.verifyAndLinkPayxAccount?.message);
+          } else {
+            toast.error(response?.data?.verifyAndLinkPayxAccount?.message);
+          }
+          setpayxLoading(false);
+        } catch (linkError: any) {
+          console.error("PayX link error:", linkError);
+          toast.error(linkError.message || "Error linking PayX account");
+        }
+  
         setpayxLoading(false);
-      } 
+        setTimeout(() => {
+          setOpenPayXBankList(true);
+        }, 1000);
+      }
+      else{
+        toast.error(data?.signIn?.message);
+        setpayxLoading(false);
+      }
     } catch (err: any) {
       console.log(err);
       toast.error(err.message);
       setpayxLoading(false);
     }
+  };
   
-    setTimeout(() => {
-      setOpenPayXBankList(true)
-    }, 1000)
-  }
 
   // function to handle success link account
   const handleLinkAccount = () => {

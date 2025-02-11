@@ -7,6 +7,7 @@ mutation SignIn($input: SignInInput!) {
     message
     referenceCode
     isFirstLogin
+    status
     token
     tokenExpiredIn
     refreshToken
@@ -20,3 +21,11 @@ mutation SignIn($input: SignInInput!) {
   }
 }
 `;
+export const VERIFY_PAYX_TOKEN=gql`
+mutation VerifyAndLinkPayxAccount($input: verifyAndLinkPayxAccount!) {
+  verifyAndLinkPayxAccount(input: $input) {
+    success
+    message
+  }
+}
+`
