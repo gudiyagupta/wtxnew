@@ -78,6 +78,10 @@ const plaidLink = new HttpLink({
   uri:process.env.NEXT_PUBLIC_PLAID_URL,
 });
 
+const payxLink = new HttpLink({
+  uri:process.env.NEXT_PUBLIC_PAYX_URL,
+});
+
 const link = ApolloLink.split(
   ({ query }) => {
     const definition = getMainDefinition(query);
@@ -88,8 +92,8 @@ const link = ApolloLink.split(
   },
   wsLink,
   ApolloLink.split(
-    (operation) => operation.getContext().clientName === 'plaid',
-    plaidLink,
+    (operation) => operation.getContext().clientName === 'payx',
+    payxLink,
     httpLink
   )
 );

@@ -95,6 +95,7 @@ query GetSellerDetailsById($sellerId: ID!) {
       routingNumber
       generatedFromPPD
       zendeskUserId
+      payxAccountId
     }
     success
     message
