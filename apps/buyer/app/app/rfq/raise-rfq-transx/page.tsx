@@ -8,8 +8,6 @@ import { toast } from 'react-hot-toast';
 import trash from '../../../../assets/trash.png';
 import DatePicker from 'react-datepicker';
 import { useMutation, useQuery } from '@apollo/client';
-import * as yup from 'yup';
-
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
 import ToolTip from '../../../../components/tooltip';
@@ -21,6 +19,7 @@ import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
 import ViewRaiseRFQ from '../raise-rfq-shipment/[id]';
 import SellerShipmentDetail from 'apps/buyer/components/sellerShip/SellerShipDetail';
 import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
+import goXRfqValidation from 'apps/buyer/validations/goXRfqValidation';
 
 const DynamicBundledEditor = dynamic(
   () => import('../../../../components/text-editor/variant'),
@@ -129,6 +128,7 @@ const RaiseRFQ = () => {
   ]);
 
   const [initialValues, setInitialValues] = useState({
+    poSelectionType,
     exceptedAmount: '',
     PoId: '',
     attachments: files,
@@ -410,38 +410,7 @@ const RaiseRFQ = () => {
       setEdit(true);
     }
   }, [TransX_rfq_detail, Id]);
-  const rfqValidation = yup.object({
-    productName: yup
-      .string()
-      .trim()
-      .required('Product Name is a required field'),
-    PoId: yup.string().trim().required('PO ID is a required field'),
-    transportedBy: yup
-      .string()
-      .trim()
-      .required('Transportation is a required field'),
-    exceptedAmount: yup
-      .string()
-      .trim()
-      .required('Expected Price  is a required field'),
-    estimateTime: yup
-      .string()
-      .trim()
-      .required('Expected Delivery Time is a required field'),
-    expiryDate: yup.string().trim().required('Expiry Date is a required field'),
-    addressLine1: yup.mixed().required('Address Line 1 is required'),
-    country: yup.mixed().required('Country is required'),
-    state: yup.mixed().required('State is required'),
-    city: yup.mixed().required('City is required'),
-    zipCode: yup.mixed().required('Zip Code is required'),
-    deliveryAddress: yup.object({
-      addressLine1: yup.mixed().required('Address Line 1 is required'),
-      country: yup.mixed().required('Country is required'),
-      state: yup.mixed().required('State is required'),
-      city: yup.mixed().required('City is required'),
-      zipCode: yup.mixed().required('Zip Code is required'),
-    }),
-  });
+
   // Create Raise Rfq PPD api call
   const handleSubmit = async (values: any) => {
     setLoading(true);
@@ -582,7 +551,7 @@ const RaiseRFQ = () => {
         <Formik
           initialValues={initialValues}
           enableReinitialize
-          validationSchema={rfqValidation}
+          validationSchema={goXRfqValidation(poSelectionType)}
           onSubmit={(values) => {
             handleSubmit(values);
             // routerr.push('/app/rfq');
