@@ -96,6 +96,7 @@ query GetSellerDetailsById($sellerId: ID!) {
       generatedFromPPD
       zendeskUserId
       payxAccountId
+      refreshAccessToken
     }
     success
     message
