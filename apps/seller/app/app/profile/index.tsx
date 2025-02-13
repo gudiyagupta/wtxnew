@@ -370,6 +370,9 @@ const UserProfile = () => {
     if (sellerData?.payxAccountId) {
       setPayxAccountId(sellerData?.payxAccountId)
     }
+    if (sellerData?.refreshAccessToken) {
+      Cookies.set('payxRefreshToken', sellerData?.refreshAccessToken);
+    }
   }, [data?.getSellerDetailsById?.data])
 
   return (
