@@ -26,6 +26,7 @@ import { getKycStatus, GetVerificationStatus, handleRequestKyc, KycStatus } from
 import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 import { PayXLoginModal } from 'apps/buyer/components';
 import { LOGIN_PAYX_USER, VERIFY_PAYX_TOKEN } from 'apps/buyer/graphql/mutation/payx';
+import Cookies from 'js-cookie';
 
 const BuyerProfile = () => {
   const router = useRouter();
@@ -47,7 +48,7 @@ const BuyerProfile = () => {
   const [verifyAndLinkPayxAccount] = useMutation(VERIFY_PAYX_TOKEN);
   const [RequestKYC] = useMutation(REQUEST_KYC);
 
-  const { data, loading } = useQuery(GET_PROFILE_INFO, {
+  const { data, loading,refetch:getprofile} = useQuery(GET_PROFILE_INFO, {
     variables: {
       getBuyerId: buyerId,
     },
@@ -159,6 +160,14 @@ useEffect(()=>{
     setPayXButtonText("Update PayX")
   }
 },[buyerData])
+useEffect(()=>{
+  if(buyerData?.refreshAccessToken){
+    Cookies.set('refreshAccessToken', buyerData?.refreshAccessToken, {
+      expires: 1,
+      secure: true,
+    });
+  }
+},[buyerData])
   const backToSignup = () => {
     setShowVerification(false);
     setOpen(true);
@@ -251,6 +260,8 @@ useEffect(()=>{
   
           if (response?.data?.verifyAndLinkPayxAccount?.success) {
             toast.success(response?.data?.verifyAndLinkPayxAccount?.message);
+            getprofile()
+            
           } else {
             toast.error(response?.data?.verifyAndLinkPayxAccount?.message);
           }
@@ -275,8 +286,6 @@ useEffect(()=>{
       setpayxLoading(false);
     }
   };
-  
-
   // function to handle success link account
   const handleLinkAccount = () => {
     setPayXButtonText('Update PayX')

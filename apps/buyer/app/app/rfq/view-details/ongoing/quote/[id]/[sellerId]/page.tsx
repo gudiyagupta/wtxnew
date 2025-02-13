@@ -4,7 +4,7 @@ import { useQuery, useMutation } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 import { Formik } from 'formik';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 import { toast } from 'react-hot-toast';
@@ -28,12 +28,14 @@ import {
 import BankListModal from '../../../../../../../../components/modal/select-bank';
 import MovingCard from 'apps/buyer/app/(todo)/nft-minting/page';
 import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
+import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 
 type Props = {
   params: { id: string; sellerId: string };
 };
 export default function Id({ params }: Props) {
   const router = useRouter();
+  const pathName = usePathname();
   const [open, setOpen] = useState(false);
   const [show, setShow] = useState(false);
   const [isComponentVisible, setIsComponentVisible] = useState(false);
@@ -54,7 +56,7 @@ export default function Id({ params }: Props) {
   const [markQuoteUnread] = useMutation(MARK_UNREAD);
   const [markQuoteRead] = useMutation(MARK_READ);
   let toastId: any;
-
+  useSocketHook(pathName);
   const RfqId: any = params.sellerId;
   const QuoteId: any = params.id;
   const [acceptRFQ] = useMutation(ACCEPT_RFQ);

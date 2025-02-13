@@ -18,6 +18,7 @@ import getSamples from '../../assets/getSamples.png';
 import image4 from '../../assets/image 4.png';
 import homePageFrame from '../../assets/homePageFrame.png';
 import { PPD_URL, SELLER_URL, TRANSX_URL } from 'apps/buyer/constants/env';
+import Cookies from 'js-cookie';
 
 export default function Home() {
   const [name, setName] = useState<any>('');
@@ -27,6 +28,10 @@ export default function Home() {
     if (profile) {
       const parsedData = JSON.parse(profile);
       setName(parsedData?.fullName);
+      Cookies.set('refreshAccessToken', parsedData?.refreshAccessToken, {
+            expires: 1,
+            secure: true,
+          });
     }
   };
 

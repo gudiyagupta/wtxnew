@@ -1,7 +1,7 @@
 'use client';
 import { useQuery, useMutation } from '@apollo/client';
 import { Formik } from 'formik';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
@@ -28,12 +28,14 @@ import BankListModal from '../../../../../../../../components/modal/select-bank'
 import 'react-datepicker/dist/react-datepicker.css';
 import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import ViewFullScreen from 'apps/buyer/components/view-full-screen';
+import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 
 type Props = {
   params: { id: string; sellerId: string };
 };
 export default function Id({ params }: Props) {
   const router = useRouter();
+  const pathName = usePathname();
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const [Fullscreenopen, setFullscreenopen] = useState<boolean>(false);
@@ -48,7 +50,7 @@ export default function Id({ params }: Props) {
   const [markQuoteUnread] = useMutation(MARK_UNREAD);
   const [markQuoteRead] = useMutation(MARK_READ);
   let toastId: any;
-
+  useSocketHook(pathName);
   const [acceptRFQPPD] = useMutation(ACCEPT_PPD_RFQ);
   const RfqId: any = params.sellerId;
   const QuoteId: any = params.id;
