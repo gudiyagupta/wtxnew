@@ -310,6 +310,7 @@ const UserProfile = () => {
         window.localStorage.clear();
         Cookies.remove('accessToken');
         Cookies.remove('googtrans');
+        Cookies.remove('payxRefreshToken')
 
         toast.success('Redirecting to PPD', {
           id: switchToSellerToast,

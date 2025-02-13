@@ -119,6 +119,7 @@ export const handleGlobalLogout = () => {
     clearUserData();
     Cookies.remove('accessToken');
     Cookies.remove('googtrans');
+    Cookies.remove('payxRefreshToken')
     window.location.href = '/login';
   } catch (err: any) {
     console.log(err);
