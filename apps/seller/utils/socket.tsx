@@ -1,18 +1,33 @@
 'use-client';
+import Cookies from 'js-cookie';
 import io, { Socket } from 'socket.io-client';
 // MAin Dev URl
-const baseURL = process?.env?.NEXT_PUBLIC_SOCKET_URL;
-// Ng rock URL
-// const baseURL = 'https://e3a5-150-129-206-7.ngrok-free.app';
+const baseURL = process?.env?.NEXT_PUBLIC_SOCKET_URL as string;
+// payx socket url
+const payxSocketURL = process?.env?.NEXT_PUBLIC_PAYX_SOCKET_URL as string;
+
 let socket: Socket | undefined = undefined;
-const initiatesocket = (callback: any) => {
-  const token = localStorage.getItem('accessToken');
-  console.log('tokendata', token);
-  socket = io(`${baseURL}/`, {
-    // path: "/connect-socket",
-    // token: token,
+const initiatesocket = (path: string, type: string, callback: any) => {
+  const token = localStorage.getItem('accessToken') as string;
+  const payxRefreshToken = Cookies.get('payxRefreshToken') as string;
+
+  let socketURL: string = ''
+  let socketToken: string = ''
+
+  if (type === 'payx') {
+    socketURL = payxSocketURL
+    socketToken = payxRefreshToken
+  }else {
+    socketURL = baseURL
+    socketToken = token
+  }
+
+  console.log("socketURL", socketURL)
+  console.log("socketToken", socketToken)
+
+  socket = io(`${socketURL}/`, {
     extraHeaders: {
-        token: token!,
+      token: socketToken!,
     },
     rejectUnauthorized: false,
   }).on('connect', () => {
