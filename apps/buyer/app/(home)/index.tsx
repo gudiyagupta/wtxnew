@@ -32,6 +32,10 @@ export default function Home() {
             expires: 1,
             secure: true,
           });
+      Cookies.set('PayxId', parsedData?.payxAccountId, {
+        expires: 1,
+       secure: true,
+      });
     }
   };
 

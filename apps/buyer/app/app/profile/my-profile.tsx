@@ -166,6 +166,10 @@ useEffect(()=>{
       expires: 1,
       secure: true,
     });
+    Cookies.set('PayxId', buyerData?.payxAccountId, {
+      expires: 1,
+      secure: true,
+    });
   }
 },[buyerData])
   const backToSignup = () => {

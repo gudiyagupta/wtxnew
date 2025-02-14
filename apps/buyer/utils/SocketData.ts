@@ -1,3 +1,4 @@
+import { encryptAES256CBC } from './functions';
 import { SOCKET_EVENTS } from './socket';
 
 export const initializeSocketListeners = (
@@ -75,7 +76,18 @@ export const initializeSocketListeners = (
       });
     }
   };
-
+  const erroHandle = (data: any) => {
+  console.log("error data",data)
+  };
+  const handleOrderStatusUpdated = (data: any) => {
+    console.log("handleorderupdated data",data)
+    };
+  const orderData = {
+    "orderId": '123',
+    "amount": '100',
+    "currency": 'USD',
+    "createdAt": '2025-02-14',
+  };
   // Clear existing listeners
   socket.off(SOCKET_EVENTS.CREATE_SECONDARY_ORDER_EVENT, handleNewlyCreate);
   socket.off(SOCKET_EVENTS.AUCTION_EVENT, handleAuction);
@@ -87,6 +99,15 @@ export const initializeSocketListeners = (
   socket.on(SOCKET_EVENTS.AUCTION_EVENT, handleAuction);
   socket.on(SOCKET_EVENTS.DELETE_SECONDARY_ORDER_EVENT, handleDelete);
   socket.on(SOCKET_EVENTS.CONFIRM_SECONDARY_ORDER_EVENT, handleConfirmOrder);
+  socket.emit(SOCKET_EVENTS.ORDER_CREATE, { 
+    "encOrderData": encryptAES256CBC(orderData)?.encryptedData,
+    "requestId": "75698814-b9b6-4d84-9c3d-92ee572abea7",
+});
+  socket.on("error", erroHandle);
+  socket.on("orderStatusUpdated", handleOrderStatusUpdated);
+  // Order create for Payx
+
+
   // Return a cleanup function
   return () => {
     socket.off(SOCKET_EVENTS.CREATE_SECONDARY_ORDER_EVENT);

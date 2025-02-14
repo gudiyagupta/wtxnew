@@ -28,6 +28,8 @@ import {
 import MovingCard from 'apps/buyer/app/(todo)/nft-minting/page';
 import { formatDecimalPrice } from '../../../../accepted-action-needed';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
+import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
+import { socket } from 'apps/buyer/utils/socket';
 
 type Props = {
   params: { id: string };
@@ -44,6 +46,7 @@ export default function Id({ params }: Props) {
   const [fetchToken, setFetchToken] = useState('');
   const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
+
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
   const [isComponentVisible, setIsComponentVisible] = useState(false);
@@ -272,7 +275,6 @@ export default function Id({ params }: Props) {
     toast.dismiss(toastId);
     setTranferLoader(false);
   };
-
   const redirectToRFQ = () => {
     window.location.href = `/app/rfq`;
     // GTI

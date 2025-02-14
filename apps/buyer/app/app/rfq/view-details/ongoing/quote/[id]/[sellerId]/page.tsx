@@ -29,6 +29,8 @@ import BankListModal from '../../../../../../../../components/modal/select-bank'
 import MovingCard from 'apps/buyer/app/(todo)/nft-minting/page';
 import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
+import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
+import { socket } from 'apps/buyer/utils/socket';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -50,6 +52,7 @@ export default function Id({ params }: Props) {
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
   const [countdown, setCountdown] = useState(0);
+    const [SecondaryList,setSecondaryList]=useState<any>([])
   const [showRedirectButton, setShowRedirectButton] = useState(false);
   const [isCardMove, setCardMove] = useState(true);
   const [showNFTCard, setShowNFTCard] = useState(false);
@@ -149,7 +152,12 @@ export default function Id({ params }: Props) {
       existingModal && setBankListOpen(true);
     },
   };
-
+  useEffect(() => {
+    // Initialize socket listeners
+    const cleanup = initializeSocketListeners(socket, 'List',setSecondaryList );
+     // Cleanup listeners on unmount or socket change
+    return cleanup;
+  }, [socket]);
   const { open: openPlaid, ready } = usePlaidLink(config);
 
   const makeTransferApiCall = async () => {
