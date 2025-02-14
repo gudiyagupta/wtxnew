@@ -56,7 +56,7 @@ const RequestForQuotation = (props: any) => {
   const product = data ? data.getProduct.data : {};
 
   const router = useRouter();
-  // For showing the kyb/kyc status to user 
+  // For showing the kyb/kyc status to user
   useEffect(() => {
     if (buyerData && getKycStatus(buyerData.kyc)) {
       setShowAddressPopup(true);
@@ -215,7 +215,7 @@ const RequestForQuotation = (props: any) => {
                           readOnly={false}
                         />
                         <h6 className="d-flex ms-5 me-5 rfq-title3">
-                          USD{' '}
+                          USD
                           {product?.discountedPrice
                             ? parseFloat(
                                 (
@@ -457,8 +457,10 @@ const RequestForQuotation = (props: any) => {
                 />
               )}
               {showAddressPopUp && (
-                <AddressModal onClose={() => setShowAddressPopup(false)} 
-                buyerData={buyerData}/>
+                <AddressModal
+                  onClose={() => setShowAddressPopup(false)}
+                  buyerData={buyerData}
+                />
               )}
             </div>
           </>

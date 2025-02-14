@@ -29,9 +29,8 @@ const openRfqFormValidation = yup.object().shape({
   city: yup.string().required('City is required'),
   state: yup.string().required('State is required'),
   zipCode: yup
-    .number()
-    .required('Zip Code is required')
-    .typeError('Zip code must be a number'),
+    .string()
+    .required('Zip Code is required'),
   additionalNotes: yup
     .string()
     .required('Additonal Notes are required')

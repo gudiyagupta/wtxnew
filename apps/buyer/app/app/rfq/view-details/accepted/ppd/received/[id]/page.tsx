@@ -386,16 +386,17 @@ export default function Id({ params }: Props) {
                               key={item?.name}
                               onClick={() => handleSkipPO(index)}
                               disabled={btnLoading}
+                              className="no-translate"
                               style={{
                                 marginLeft: '10px',
                                 marginBottom: '10px',
                               }}
                             >
                               {item?.isSellerOrderRequired === null
-                                ? 'Skip Po'
+                                ? 'Skip PO'
                                 : item?.isSellerOrderRequired
-                                ? 'Skip Po'
-                                : 'Unskip Po'}
+                                ? 'Skip PO'
+                                : 'Unskip PO'}
                             </button>
                           </div>
                         </div>
