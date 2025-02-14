@@ -1562,6 +1562,9 @@ body {
   max-height: 60vh;
   overflow-y: auto;
 }
+.no-translate{
+  translate: none !important;
+}
 
 /* media query to make landing page responsive */
 .responsive-heading {

@@ -677,7 +677,7 @@ export default function RegisterControl() {
                         <option value="Distributor">Distributor</option>
                         <option value="Reseller">Reseller</option>
                         <option value="Retailer">Retailer</option>
-                        <option value="Trading Company">Trading Company</option>
+                        <option value="Company">Trading Company</option>
                         <option value="Manufacturer">Manufacturer</option>
                         <option value="Individual">Individual</option>
                       </select>

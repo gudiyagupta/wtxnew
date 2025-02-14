@@ -1,9 +1,9 @@
 'use client';
-import React from 'react'
+import React from 'react';
 
 const RFQCard = (props: any) => {
   const { data } = props;
-  
+
   return (
     <div className="row rfq-container">
       <div
@@ -67,7 +67,7 @@ const RFQCard = (props: any) => {
               })}
             </div>
           </div>
-          <p className="tit-3 mb-0 mt-2 mt-sm-0">
+          <p className="tit-3 mb-0 mt-2 mt-sm-0 no-translate">
             {data?.subtitle1 ? data?.subtitle1 : 'Product Name'}
           </p>
 
@@ -121,7 +121,9 @@ const RFQCard = (props: any) => {
             }
           })}
         </div>
-        { data.successText && <p className='active-text text-right'>{data.successText}</p>}
+        {data.successText && (
+          <p className="active-text text-right">{data.successText}</p>
+        )}
         <div className="h-50 info-box w-100">
           {data?.features?.map((item: any) => (
             <div

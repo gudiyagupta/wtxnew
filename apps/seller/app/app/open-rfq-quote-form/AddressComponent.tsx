@@ -212,7 +212,7 @@ const AddressComponent: React.FC<AddressComponentProps> = ({
             </div>
             <div className="">
               <input
-                type="number"
+                type="text"
                 id="zipcode"
                 className="form-control custom-input"
                 name="zipCode"
