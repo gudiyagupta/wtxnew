@@ -20,18 +20,19 @@ const initiatesocket = (path: string, callback: any) => {
   // Get the appropriate baseURL for the path
   const baseURL = getBaseURL(path); 
   const token = localStorage.getItem('accessToken');
-  // const refreshAccessToken = Cookies.get('refreshAccessToken');
-  const refreshAccessToken="v3.public.eyJfaWQiOiI2N2EzMjllYzFhNGU5ZjQzNTJhZTkzMDEiLCJleHAiOiIyMDI1LTAzLTA3VDA2OjM0OjExLjgzMloiLCJpYXQiOiIyMDI1LTAyLTE0VDA2OjM0OjExLjgzMloifdX_yiG1QrF4DLAPcplP1EbGP0pwOuXpkwo08PJ3BT_hv1nD-8tMuosnuK0zgJsuR_MwAih7aNr2uHMN1Wl-t18PIc-LuDqp1VPdcxq_io98Ve0xDIdrEGTWRWMDg6Ji1Q"
-  console.log("refreshAccessToken",refreshAccessToken)
+  const refreshAccessToken = Cookies.get('refreshAccessToken');
   const iv:any = generateIV();
-  console.log("iv",iv); 
+  Cookies.set('iv', iv, {
+    expires: 1,
+    secure: true,
+  });
   socket = io(`${baseURL}/`, {
     extraHeaders: {
       // @ts-ignores
     token: path.startsWith('/app/rfq/view-details')
     ? refreshAccessToken // Pass refresh token for this path
     : token!, // Otherwise, pass the normal token
-    iv: "ee89e9144b4539893d6fa26de9157e76",
+    iv: iv,
      },
     rejectUnauthorized: false,
   }).on('connect', () => {
@@ -54,6 +55,8 @@ const SOCKET_EVENTS = {
   AUCTION_EVENT: 'auction',
   AUCTION_END_EVENT: 'auctionEnd',
   ORDER_CREATE: 'orderCreate',
+  PAYX_ERROR: 'error',
+  PAYX_STATUS:"orderStatusUpdated",
   ERROR: 'Error',
 };
 

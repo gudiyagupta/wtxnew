@@ -226,20 +226,16 @@ export function generateIV(): string  {
 export function ivHexToBuffer(ivHex: string): Buffer {
   return Buffer.from(ivHex, 'hex');
 }
+// Encryption Function for data encryption
 export function encryptAES256CBC( data: any): EncryptionResult {
-  // const payAccountId:any = Cookies.get('refreshAccessToken');
-  const  payAccountId:any="67a329ec1a4e9f4352ae9301"
-  console.log("payAccountId",payAccountId)
+  const payAccountId:any = Cookies.get('PayxId');
+  const iv:any = Cookies.get('iv');
   try {
     // Convert data to JSON string
     const jsonString = JSON.stringify(data);
 
     // Generate key from payAccountId using SHA-256 (matches Dart implementation)
     const keyBytes = crypto.createHash('sha256').update(payAccountId).digest();
-    
-    // Generate random IV (16 bytes)
-    // const iv = crypto.randomBytes(16);
-    const iv="ee89e9144b4539893d6fa26de9157e76"
     const ivbuffer:any=ivHexToBuffer(iv);
     
     // Create cipher with CBC mode
@@ -255,7 +251,6 @@ export function encryptAES256CBC( data: any): EncryptionResult {
       iv: iv
     };
   } catch (e) {
-    console.log("error",e)
     console.error('Encryption Error:', e);
     return {
       success: false,
@@ -269,7 +264,7 @@ export function decryptAES256CBC(
   encrypted: string, 
   ivString: string, 
 ): DecryptionResult {
- const  payAccountId:any="67a329ec1a4e9f4352ae9301"
+  const payAccountId:any = Cookies.get('PayxId');
   try {
     // Generate key from payAccountId using SHA-256
     const keyBytes = crypto.createHash('sha256').update(payAccountId).digest();

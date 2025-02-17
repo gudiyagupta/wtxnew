@@ -29,7 +29,7 @@ import BankListModal from '../../../../../../../../components/modal/select-bank'
 import MovingCard from 'apps/buyer/app/(todo)/nft-minting/page';
 import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
-import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
+import { initializeSocketListeners, PayxSocketListeners } from 'apps/buyer/utils/SocketData';
 import { socket } from 'apps/buyer/utils/socket';
 
 type Props = {
@@ -154,7 +154,7 @@ export default function Id({ params }: Props) {
   };
   useEffect(() => {
     // Initialize socket listeners
-    const cleanup = initializeSocketListeners(socket, 'List',setSecondaryList );
+    const cleanup = PayxSocketListeners(socket,RfqId,"100","2025-02-14");
      // Cleanup listeners on unmount or socket change
     return cleanup;
   }, [socket]);

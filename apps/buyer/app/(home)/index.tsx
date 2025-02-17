@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import GetStarted from '../../components/home/getStarted';
 import TopRanking from '../../components/top-ranking-new/page';
 import NewArrivalProducts from '../../components/new-arrivals/page';
 import SearchProduct from '../../components/search-producet/search-product-variant';
@@ -19,29 +18,38 @@ import image4 from '../../assets/image 4.png';
 import homePageFrame from '../../assets/homePageFrame.png';
 import { PPD_URL, SELLER_URL, TRANSX_URL } from 'apps/buyer/constants/env';
 import Cookies from 'js-cookie';
+import { useQuery } from '@apollo/client';
+import { GET_PROFILE_INFO } from 'apps/buyer/graphql/queries';
 
 export default function Home() {
-  const [name, setName] = useState<any>('');
+    const [buyerId, setBuyerId] = useState('');
+    const getBuyerID = () => {
+      const userID = window.localStorage.getItem('userId') || '';
+      setBuyerId(userID);
+    };
+    const { data: profileData } = useQuery(GET_PROFILE_INFO, {
+      variables: {
+        getBuyerId: buyerId,
+      },
+    });
+    const buyerData = profileData?.getBuyer?.data;
+    useEffect(() => {
+      getBuyerID();
+    }, []);
+useEffect(()=>{
+  if (buyerData) {
+    Cookies.set('refreshAccessToken', buyerData?.refreshAccessToken, {
+     expires: 1,
+     secure: true,
+        });
+     Cookies.set('PayxId', buyerData?.payxAccountId, {
+      expires: 1,
+      secure: true,
+    });
+  }
+},[buyerData])
 
-  const getProfile = () => {
-    const profile = window.localStorage.getItem('profile');
-    if (profile) {
-      const parsedData = JSON.parse(profile);
-      setName(parsedData?.fullName);
-      Cookies.set('refreshAccessToken', parsedData?.refreshAccessToken, {
-            expires: 1,
-            secure: true,
-          });
-      Cookies.set('PayxId', parsedData?.payxAccountId, {
-        expires: 1,
-       secure: true,
-      });
-    }
-  };
-
-  useEffect(() => {
-    getProfile();
-  }, []);
+ 
 
   return (
     <>
