@@ -1,11 +1,9 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import CloseIcon from '../../assets/Close.png';
-// import ToolTip from '../../../../../components/tooltip/variant';
 import PaymentFailed from '../../assets/paymentFailed.gif';
 import PaymentSuccess from '../../assets/paymentSuccess.gif';
 import Tooltip from '../tooltip/variant';
-// import ToolTip from '../../components/tooltip/variant'
 
 type PaymentModalProps = {
   onClose: () => void;

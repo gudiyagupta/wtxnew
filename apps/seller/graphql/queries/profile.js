@@ -95,6 +95,8 @@ query GetSellerDetailsById($sellerId: ID!) {
       routingNumber
       generatedFromPPD
       zendeskUserId
+      payxAccountId
+      refreshAccessToken
     }
     success
     message

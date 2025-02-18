@@ -136,8 +136,7 @@ export const PayxSocketListeners = (
   });
   socket.on(SOCKET_EVENTS.PAYX_ERROR, erroHandle);
   socket.on(SOCKET_EVENTS.PAYX_STATUS, handleOrderStatusUpdated);
-  // Order create for Payx
-
+  
   // Return a cleanup function
   return () => {
     socket.off(SOCKET_EVENTS.PAYX_STATUS);
