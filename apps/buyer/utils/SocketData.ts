@@ -1,4 +1,4 @@
-import { encryptAES256CBC } from './functions';
+import { decryptAES256CBC, encryptAES256CBC } from './functions';
 import { SOCKET_EVENTS } from './socket';
 import * as crypto from 'crypto';
 import { v4 as uuidv4 } from 'uuid';
@@ -114,6 +114,7 @@ export const PayxSocketListeners = (
   };
   const handleOrderStatusUpdated = (data: any) => {
     console.log('handleorderupdated data', data);
+    decryptAES256CBC(data?.data)
   };
   const requestId = uuidv4();
   const orderData = {

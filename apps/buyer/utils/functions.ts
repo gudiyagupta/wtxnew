@@ -259,35 +259,22 @@ export function encryptAES256CBC( data: any): EncryptionResult {
     };
   }
 }
-
-export function decryptAES256CBC(
-  encrypted: string, 
-  ivString: string, 
-): DecryptionResult {
+export const decryptAES256CBC = async (body:string) => {
   const payAccountId:any = Cookies.get('PayxId');
-  try {
-    // Generate key from payAccountId using SHA-256
-    const keyBytes = crypto.createHash('sha256').update(payAccountId).digest();
-    
-    // Convert IV from hex to Buffer
-    const iv = Buffer.from(ivString, 'hex');
-    
-    // Create decipher
-    const decipher = crypto.createDecipheriv(algorithm, keyBytes, iv);
-    
-    // Decrypt the data
-    let decrypted = decipher.update(encrypted, 'hex', 'utf8');
-    decrypted += decipher.final('utf8');
-    
-    return {
-      success: true,
-      data: JSON.parse(decrypted)
-    };
-  } catch (e) {
-    console.error('Decryption Error:', e);
-    return {
-      success: false,
-      data: {}
-    };
-  }
+  const iv:any = Cookies.get('iv');
+ try{
+		if (!payAccountId) {
+			return null
+		}
+		const bufferKey = crypto.createHash('sha256').update(payAccountId).digest();
+		const decipher = crypto.createDecipheriv(algorithm, bufferKey, Buffer.from(iv, 'hex'))
+		let decrypted = decipher.update(body, 'hex', 'utf8')
+		decrypted += decipher.final('utf8')
+    console.log("descryption success",decrypted)
+		return decrypted
+	} catch (error:any) {
+    console.log("descryption error",error)
+		console.error('Decryption failed:', error.message)
+		return null
+	}
 }

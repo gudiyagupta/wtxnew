@@ -29,7 +29,7 @@ import BankListModal from '../../../../../../../../components/modal/select-bank'
 import MovingCard from 'apps/buyer/app/(todo)/nft-minting/page';
 import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
-import { initializeSocketListeners, PayxSocketListeners } from 'apps/buyer/utils/SocketData';
+import { PayxSocketListeners } from 'apps/buyer/utils/SocketData';
 import { socket } from 'apps/buyer/utils/socket';
 import PayxConfirmationModal from 'apps/buyer/components/modal/payx-confirmation';
 import PayXPaymentModal from 'apps/buyer/components/modal/PayX-Payment-Modal';
@@ -123,6 +123,7 @@ export default function Id({ params }: Props) {
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
 
+
   // Plaid logic starts here
 
   const config = {
@@ -156,12 +157,15 @@ export default function Id({ params }: Props) {
       existingModal && setBankListOpen(true);
     },
   };
-  // useEffect(() => {
-  //   // Initialize socket listeners
-  //   const cleanup = PayxSocketListeners(socket,RfqId,"100","2025-02-14");
-  //    // Cleanup listeners on unmount or socket change
-  //   return cleanup;
-  // }, [socket]);
+  useEffect(() => {
+    if (PayxOpen){
+      // Initialize socket listeners
+      const cleanup = PayxSocketListeners(socket,RfqId,"100","2025-02-14");
+       // Cleanup listeners on unmount or socket change
+      return cleanup;
+
+    }
+  }, [socket,PayxOpen]);
   const { open: openPlaid, ready } = usePlaidLink(config);
 
   const makeTransferApiCall = async () => {
@@ -1142,23 +1146,8 @@ export default function Id({ params }: Props) {
               }}
               PayxSuccessHandler={() => {
                 console.log("PayxSuccessHandler triggered!");
-                const cleanup = PayxSocketListeners(socket, RfqId, QuoteDetail?.trackerData?.trackerCost
-                  ? (
-                      parseFloat(QuoteDetail?.trackerData?.trackerCost) +
-                      parseFloat(QuoteDetail?.overallPrice)
-                    ).toFixed(2)
-                  : parseFloat(QuoteDetail?.overallPrice).toFixed(2), moment(Rfq_Quote_Detail?.createdAt)
-                  .local().
-                  format('YYYY-MM-DD').toString());
-              
-                if (typeof cleanup === "function") {
-                  console.log("Cleanup function received, calling cleanup...");
-                  cleanup();
-                } else {
-                  console.log("No cleanup function returned.");
-                }
-              
-                setPAyxOpen(true);
+                 setPAyxOpen(true);
+                setAcceptOpen(false)
               }}
             />
           )}
