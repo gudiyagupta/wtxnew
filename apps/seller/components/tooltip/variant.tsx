@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import { useState } from 'react';
+import { ALERT_ICON } from 'apps/seller/assets';
 // import styles from './Tooltip.module.css'; // Import your CSS file
 
 const Tooltip = ({ text, children }: any) => {
@@ -22,7 +23,7 @@ const Tooltip = ({ text, children }: any) => {
         {children}
       </div>
       <span onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
-        <Image src="/data/alert.png" height={24} width={24} alt="help" />
+        <Image src={ALERT_ICON} height={24} width={24} alt="help" />
       </span>
     </div>
   );

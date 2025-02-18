@@ -109,6 +109,7 @@ const SellerController = () => {
     const sellerData = data?.getSellerDetailsById?.data
     if(sellerData?.refreshAccessToken){
       Cookies.set('payxRefreshToken', sellerData?.refreshAccessToken);
+      Cookies.set('payxAccountId', sellerData?.payxAccountId)
     }
   },[data?.getSellerDetailsById?.data])
 

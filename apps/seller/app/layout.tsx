@@ -94,7 +94,11 @@ const link = ApolloLink.split(
   ApolloLink.split(
     (operation) => operation.getContext().clientName === 'payx',
     payxLink,
-    httpLink
+    ApolloLink.split(
+      (operation) => operation.getContext().clientName === 'plaid',
+      plaidLink,
+      httpLink
+    )
   )
 );
 

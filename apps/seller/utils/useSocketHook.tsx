@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { initiatesocket, socket } from './socket';
+import { initiateSocket, socket } from './socket';
 
 interface Props {
   pathName?: string,
@@ -9,7 +9,7 @@ export const useSocketHook = ({ pathName = '', type = '' }: Props= {}) => {
   useEffect(() => {
     if (!socket) {
       console.log("socket", socket)
-      initiatesocket(pathName, type, () => {
+      initiateSocket(type, () => {
         console.log('connected');
       });
     }

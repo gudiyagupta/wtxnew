@@ -242,7 +242,7 @@ const UserProfile = () => {
       toast.error(err.message);
     }
   };
-  // To emty the value in dropdown of farm
+  // To empty the value in dropdown of farm
   const resetDropdownValue = () => {
     const dropdown = document.getElementById('farmName') as HTMLSelectElement;
     if (dropdown !== null) {
@@ -373,6 +373,7 @@ const UserProfile = () => {
     }
     if (sellerData?.refreshAccessToken) {
       Cookies.set('payxRefreshToken', sellerData?.refreshAccessToken);
+      Cookies.set('payxAccountId', sellerData?.payxAccountId)
     }
   }, [data?.getSellerDetailsById?.data])
 
