@@ -1,7 +1,7 @@
 'use client';
 import { useQuery, useMutation } from '@apollo/client';
 import { Formik } from 'formik';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
@@ -35,12 +35,14 @@ import SubOrderDetails from 'apps/buyer/components/suborderDetail/page';
 import SellerShipmentDetail from 'apps/buyer/components/sellerShip/SellerShipDetail';
 import { initialState } from 'apps/buyer/store/reducer/auth';
 import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
+import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 
 type Props = {
   params: { id: string; sellerId: string };
 };
 export default function Id({ params }: Props) {
   const router = useRouter();
+  const pathName = usePathname();
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const [countries, setCountries] = useState<
@@ -59,6 +61,7 @@ export default function Id({ params }: Props) {
   const [transferLoader, setTranferLoader] = useState(false);
   const [markQuoteUnread] = useMutation(MARK_UNREAD);
   const [markQuoteRead] = useMutation(MARK_READ);
+  useSocketHook(pathName);
   let toastId: any;
   const [initialValues, setInitialValues] = useState({
     addressLine1: '',
@@ -802,28 +805,28 @@ export default function Id({ params }: Props) {
                         </div>
                       </div>
                     </div>
-                    {QuoteDetail?.estimateTime && (
-                      <div className="row">
-                        <div className="col-lg-5">
-                          <div className="w-100">
-                            <div className="d-flex align-items-center info-item1">
-                              <div className="row w-100 mt-1">
-                                <div className="col-4">
-                                  <p className="tit-8">
-                                    Overall Estimated Delivery (Days)
-                                  </p>
-                                </div>
-                                <div className="col-8">
-                                  <p className="tit-7">
-                                    $ {QuoteDetail?.estimateTime || 'N/A'}
-                                  </p>
-                                </div>
+                    <div className="row">
+                      <div className="col-lg-5">
+                        <div className="w-100">
+                          <div className="d-flex align-items-center info-item1">
+                            <div className="row w-100 mt-1">
+                              <div className="col-4">
+                                <p className="tit-8">
+                                  Overall Estimated Delivery (Days)
+                                </p>
+                              </div>
+                              <div className="col-8">
+                                <p className="tit-7">
+                                  {QuoteDetail?.estimateTime
+                                    ? QuoteDetail.estimateTime
+                                    : 'N/A'}
+                                </p>
                               </div>
                             </div>
                           </div>
                         </div>
                       </div>
-                    )}
+                    </div>
                   </div>
 
                   {Rfq_Ppd_Quote_Detail?.isBST && (

@@ -45,6 +45,9 @@ function AuthControl() {
   const handleLogout = async () => {
     clearUserData()
     Cookies.remove('accessToken')
+    Cookies.remove('iv')
+    Cookies.remove('PayxId')
+    Cookies.remove('refreshAccessToken')
     localStorage.clear();
     // await Auth.signOut();
     window.location.href = '/login';

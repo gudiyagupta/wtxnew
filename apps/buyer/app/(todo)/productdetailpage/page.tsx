@@ -570,31 +570,31 @@ export default function ProductDetailsPage() {
             />
           )}
           {bankListOpen && (
-            <PayXPaymentModal
-              onClose={() => {
-                setBankListOpen(false);
-              }}
-            />
-            // <BankListModal
-            //   banks={bankList}
-            //   loading={bankLoader}
-            //   addBank={() => {
-            //     setBankListOpen(false);
-            //     setExistingModal(true);
-            //     ready && fetchToken.length && openPlaid();
-            //   }}
+            // <PayXPaymentModal
             //   onClose={() => {
             //     setBankListOpen(false);
-            //     setExistingModal(false);
             //   }}
-            //   successHandler={() => {
-            //     SecondaryProductDetail?.orderType === 'AUCTION'
-            //       ? handlePlaceBid()
-            //       : handleConfirmOrder();
-            //   }}
-            //   selectedBank={selectedBank}
-            //   setSelectedBank={setSelectedBank}
             // />
+            <BankListModal
+              banks={bankList}
+              loading={bankLoader}
+              addBank={() => {
+                setBankListOpen(false);
+                setExistingModal(true);
+                ready && fetchToken.length && openPlaid();
+              }}
+              onClose={() => {
+                setBankListOpen(false);
+                setExistingModal(false);
+              }}
+              successHandler={() => {
+                SecondaryProductDetail?.orderType === 'AUCTION'
+                  ? handlePlaceBid()
+                  : handleConfirmOrder();
+              }}
+              selectedBank={selectedBank}
+              setSelectedBank={setSelectedBank}
+            />
           )}
           {open && (
             <RejectInvitedRfq

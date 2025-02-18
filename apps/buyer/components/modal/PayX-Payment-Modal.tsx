@@ -139,7 +139,10 @@ const PaymentModal: React.FC<PaymentModalProps> = ({ onClose }) => {
                   className="mb-3"
                 />
                 <h4 className="modal-title mb-2 fs-2">Payment Completed</h4>
-                <button className="btn btn-dark px-10 py-3" onClick={onClose}>
+                <button className="btn btn-dark px-10 py-3" onClick={()=>{
+                     window.location.href="/app/rfq"
+               }}
+               >
                   Back to Home
                 </button>
               </div>

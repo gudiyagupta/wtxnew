@@ -8,11 +8,12 @@ import validationSchema from '../../validations/loginValidation';
 
 // props
 interface requestProps {
-    handleSuccess: () => void;
+    handleSuccess: (data:any) => void;
     handleClose: () => void;
+    payxloading:boolean
 }
 
-const PayXLoginModal: React.FC<requestProps> = ({ handleSuccess, handleClose }) => {
+const PayXLoginModal: React.FC<requestProps> = ({ handleSuccess, handleClose,payxloading }) => {
 
     // initial values for form
     const initialValues = {
@@ -42,7 +43,7 @@ const PayXLoginModal: React.FC<requestProps> = ({ handleSuccess, handleClose }) 
                             validationSchema={validationSchema}
                             onSubmit={(values, { resetForm }) => {
                                 // handleSubmitRequest(values, resetForm);
-                                handleSuccess()
+                                handleSuccess(values)
                             }}
                         >
                             {({ values, errors, touched, handleChange, handleSubmit }) => (
@@ -72,7 +73,7 @@ const PayXLoginModal: React.FC<requestProps> = ({ handleSuccess, handleClose }) 
                                         {/* PayX Login button */}
                                         <PrimaryButton
                                             btnText='Login'
-                                            isLoading={false}
+                                            isLoading={payxloading}
                                         />
                                     </div>
                                 </form>
