@@ -5,13 +5,14 @@ import { toast } from 'react-hot-toast';
 import { useMutation } from '@apollo/client';
 // custom components
 import CloseIcon from '../../assets/Close.png'
-import { DELETE_BANK_ACCOUNT } from 'apps/seller/graphql/mutation/plaid';
+// import { DELETE_BANK_ACCOUNT } from 'apps/seller/graphql/mutation/plaid';
 import ConfirmationModal from './confirmation-modal';
+import { DELETE_BANK } from 'apps/ppd/graphql/mutation/query';
 
 const BankListModal = (props: any) => {
   const [tempList, setTempList] = useState([]);
   const [acceptOpen, setAcceptOpen] = useState(false);
-  const [deleteBank] = useMutation(DELETE_BANK_ACCOUNT);
+  const [deleteBank] = useMutation(DELETE_BANK);
   const [loading, setLoading] = useState(false);
 
   const deleteBankAccountHandler = async () => {
