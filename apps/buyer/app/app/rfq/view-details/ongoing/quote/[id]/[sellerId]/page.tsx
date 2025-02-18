@@ -160,12 +160,20 @@ export default function Id({ params }: Props) {
   useEffect(() => {
     if (PayxOpen){
       // Initialize socket listeners
-      const cleanup = PayxSocketListeners(socket,RfqId,"100","2025-02-14");
+      const cleanup = PayxSocketListeners(socket,RfqId,QuoteDetail?.trackerData?.trackerCost
+        ? (
+            parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+            parseFloat(QuoteDetail?.overallPrice)
+          ).toFixed(2)
+        : parseFloat(QuoteDetail?.overallPrice).toFixed(2), moment(Rfq_Quote_Detail?.createdAt)
+          .local()
+          .format('YYYY-MM-DD')
+          .toString());
        // Cleanup listeners on unmount or socket change
       return cleanup;
 
     }
-  }, [socket,PayxOpen]);
+  }, [socket,PayxOpen,QuoteDetail,Rfq_Quote_Detail]);
   const { open: openPlaid, ready } = usePlaidLink(config);
 
   const makeTransferApiCall = async () => {
