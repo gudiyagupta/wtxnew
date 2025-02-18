@@ -133,12 +133,13 @@ const BankListModal = (props: any) => {
               <div className="w-100 d-flex justify-content-center mb-3">
                 <button
                   onClick={() => {
-                    props?.addBank();
+                    props?.addBank && props?.addBank();
+                    props?.handleLinkAccount && props?.handleLinkAccount()
                   }}
                   className="btn-internal-submit-button mb-4 mt-4"
                   data-dismiss="modal"
                 >
-                  Add New Bank Account
+                  {props?.btnText ? props?.btnText : 'Add New Bank Account'}
                 </button>
               </div>
             </div>

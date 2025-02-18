@@ -25,6 +25,7 @@ import { formatDate } from 'apps/buyer/utils/functions';
 import { socket, SOCKET_EVENTS } from 'apps/buyer/utils/socket';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
+import PayXPaymentModal from 'apps/buyer/components/modal/PayX-Payment-Modal';
 
 const endTime = new Date();
 endTime.setHours(endTime.getHours() + 2);
@@ -569,6 +570,11 @@ export default function ProductDetailsPage() {
             />
           )}
           {bankListOpen && (
+            // <PayXPaymentModal
+            //   onClose={() => {
+            //     setBankListOpen(false);
+            //   }}
+            // />
             <BankListModal
               banks={bankList}
               loading={bankLoader}

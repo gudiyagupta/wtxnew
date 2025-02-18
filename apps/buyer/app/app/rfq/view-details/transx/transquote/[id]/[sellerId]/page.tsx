@@ -1,7 +1,7 @@
 'use client';
 import { useQuery, useMutation } from '@apollo/client';
 import { Formik } from 'formik';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
@@ -35,12 +35,14 @@ import SubOrderDetails from 'apps/buyer/components/suborderDetail/page';
 import SellerShipmentDetail from 'apps/buyer/components/sellerShip/SellerShipDetail';
 import { initialState } from 'apps/buyer/store/reducer/auth';
 import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
+import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 
 type Props = {
   params: { id: string; sellerId: string };
 };
 export default function Id({ params }: Props) {
   const router = useRouter();
+  const pathName = usePathname();
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const [countries, setCountries] = useState<
@@ -59,6 +61,7 @@ export default function Id({ params }: Props) {
   const [transferLoader, setTranferLoader] = useState(false);
   const [markQuoteUnread] = useMutation(MARK_UNREAD);
   const [markQuoteRead] = useMutation(MARK_READ);
+  useSocketHook(pathName);
   let toastId: any;
   const [initialValues, setInitialValues] = useState({
     addressLine1: '',

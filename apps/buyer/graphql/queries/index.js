@@ -1310,6 +1310,8 @@ export const GET_PROFILE_INFO = gql`
         reference
         retries
       }
+        payxAccountId
+        refreshAccessToken
       verified
       active
         businessName

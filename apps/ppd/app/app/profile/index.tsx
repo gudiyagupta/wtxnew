@@ -19,6 +19,7 @@ import {
 import { LOGOUTFCMTOEKN } from 'apps/ppd/graphql/mutation/auth';
 import { getKycStatus, handleRequestKyc, KycStatus } from 'apps/ppd/utils';
 import { REQUEST_KYC } from 'apps/ppd/graphql/mutation/shufti-pro';
+import { BankListModal, PayXLoginModal } from 'apps/ppd/components';
 
 const ProfileControl = () => {
   const router = useRouter();
@@ -46,6 +47,10 @@ const ProfileControl = () => {
       status: false,
     },
   ]);
+
+  const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX')
+  const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false)
+  const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false)
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -115,6 +120,35 @@ const ProfileControl = () => {
     }
   };
 
+  // function to handle which payX modal to open
+  const handlePayXModal = () => {
+    // if payxUserId null - login to payX
+    if (payXButtonText === 'Link PayX')
+      setOpenPayXLoginModal(true)
+    else
+      setOpenPayXBankList(true)
+    // if payxUserId - update payX
+
+    // 
+  }
+
+  // function to handle PayX Login success & open acc list
+  const handleSuccessPayXLogin = () => {
+    setOpenPayXLoginModal(false)
+    toast.success("Logged in successfully")
+    setTimeout(() => {
+      setOpenPayXBankList(true)
+    }, 1000)
+  }
+
+  // function to handle success link account
+  const handleLinkAccount = () => {
+    setPayXButtonText('Update PayX')
+    toast.success("Bank account linked successfully")
+    setOpenPayXBankList(false)
+  }
+
+
   return (
     <>
       <div className="mt-10 me-5 d-flex justify-content-between">
@@ -138,6 +172,15 @@ const ProfileControl = () => {
               </>
             ) : ''}
             {' '}Switch To Seller Profile
+          </button>
+          {/* link payX */}
+          <button
+            id="profile_btn"
+            onClick={handlePayXModal}
+            className="btn-edit edit-profile-btn d-block"
+            style={{ background: '#183B59' }}
+          >
+            {payXButtonText}
           </button>
           {/* edit profile button */}
           <button
@@ -665,6 +708,22 @@ const ProfileControl = () => {
           <Files data={data?.getUser?.data} loading={loading} error={error} />
         )}
         {options[3]?.status && <BankDetails />}
+        {/* payX login */}
+        {openPayXLoginModal &&
+          <PayXLoginModal
+            handleSuccess={handleSuccessPayXLogin}
+            handleClose={() => setOpenPayXLoginModal(false)}
+          />}
+
+        {/* payX bank-list */}
+        {openPayXBankList &&
+          <BankListModal
+            banks={[]}
+            btnText="Link Bank Account"
+            handleLinkAccount={handleLinkAccount}
+            onClose={() => setOpenPayXBankList(false)}
+          />
+        }
       </div>
     </>
   );
