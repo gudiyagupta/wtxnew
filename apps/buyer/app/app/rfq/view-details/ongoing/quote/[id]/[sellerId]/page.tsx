@@ -31,6 +31,8 @@ import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-neede
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 import { initializeSocketListeners, PayxSocketListeners } from 'apps/buyer/utils/SocketData';
 import { socket } from 'apps/buyer/utils/socket';
+import PayxConfirmationModal from 'apps/buyer/components/modal/payx-confirmation';
+import PayXPaymentModal from 'apps/buyer/components/modal/PayX-Payment-Modal';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -43,6 +45,8 @@ export default function Id({ params }: Props) {
   const [isComponentVisible, setIsComponentVisible] = useState(false);
   const [loading, setLoading] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
+  const [PayxOpen, setPAyxOpen] = useState(false);
+  const [optionMethod, setOptionMethod] = useState(false);
   const [acceptOpen, setAcceptOpen] = useState(false);
   const [bankListOpen, setBankListOpen] = useState(false);
   const [fetchToken, setFetchToken] = useState('');
@@ -152,12 +156,12 @@ export default function Id({ params }: Props) {
       existingModal && setBankListOpen(true);
     },
   };
-  useEffect(() => {
-    // Initialize socket listeners
-    const cleanup = PayxSocketListeners(socket,RfqId,"100","2025-02-14");
-     // Cleanup listeners on unmount or socket change
-    return cleanup;
-  }, [socket]);
+  // useEffect(() => {
+  //   // Initialize socket listeners
+  //   const cleanup = PayxSocketListeners(socket,RfqId,"100","2025-02-14");
+  //    // Cleanup listeners on unmount or socket change
+  //   return cleanup;
+  // }, [socket]);
   const { open: openPlaid, ready } = usePlaidLink(config);
 
   const makeTransferApiCall = async () => {
@@ -1116,7 +1120,45 @@ export default function Id({ params }: Props) {
               onClose={() => setAcceptOpen(false)}
               loading={loading}
               successHandler={() => {
+                setOptionMethod(true)
+              
+              }}
+            />
+          )}
+            {optionMethod && (
+            <PayxConfirmationModal
+              title="Payment Options"
+              subtitle="Choose Your Payment Options"
+              btnName1="Plaid"
+              btnName2="Payx"
+              btnName3="Cancel"
+              onClose={() =>{ setOptionMethod(false);
+                setAcceptOpen(false)
+              }
+            }
+              loading={loading}
+              successHandler={() => {
                 addBankHandler();
+              }}
+              PayxSuccessHandler={() => {
+                console.log("PayxSuccessHandler triggered!");
+                const cleanup = PayxSocketListeners(socket, RfqId, QuoteDetail?.trackerData?.trackerCost
+                  ? (
+                      parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+                      parseFloat(QuoteDetail?.overallPrice)
+                    ).toFixed(2)
+                  : parseFloat(QuoteDetail?.overallPrice).toFixed(2), moment(Rfq_Quote_Detail?.createdAt)
+                  .local().
+                  format('YYYY-MM-DD').toString());
+              
+                if (typeof cleanup === "function") {
+                  console.log("Cleanup function received, calling cleanup...");
+                  cleanup();
+                } else {
+                  console.log("No cleanup function returned.");
+                }
+              
+                setPAyxOpen(true);
               }}
             />
           )}
@@ -1139,6 +1181,15 @@ export default function Id({ params }: Props) {
               selectedBank={selectedBank}
               setSelectedBank={setSelectedBank}
             />
+          )}
+            {PayxOpen && (
+            <PayXPaymentModal
+              onClose={() => {
+                setPAyxOpen(false);
+                setOptionMethod(false)
+              }}
+            />
+           
           )}
         </div>
       </Spinner>

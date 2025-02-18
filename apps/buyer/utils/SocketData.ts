@@ -122,6 +122,8 @@ export const PayxSocketListeners = (
     currency: 'USD',
     createdAt: createdAt,
   };
+  console.log("orderData",orderData)
+  console.log("requestId",requestId)
   // Clear existing listeners
   socket.off(SOCKET_EVENTS.PAYX_STATUS);
   socket.off(SOCKET_EVENTS.PAYX_ERROR);
