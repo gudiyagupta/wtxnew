@@ -119,7 +119,7 @@ const RaiseRFQ = () => {
     expiryDate: '',
     productName: '',
     quantity: '',
-    unit: 'tons',
+    unit: '',
   });
   useEffect(() => {
     if (Id && Rfq_Ppd_Quote_Detail?.productName) {
@@ -403,6 +403,10 @@ const RaiseRFQ = () => {
                                 value={values.unit}
                                 disabled={edit}
                               >
+                                {' '}
+                                <option disabled value="">
+                                  Select Type
+                                </option>
                                 <option value="tons">Tons</option>
                                 <option value="kilograms">Kilograms</option>
                                 <option value="meters">Meters</option>
