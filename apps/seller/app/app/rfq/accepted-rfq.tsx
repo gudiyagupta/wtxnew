@@ -470,6 +470,29 @@ const AcceptedRfq = (props: any) => {
     }
   };
 
+  // function to handle payx success 
+  const handlePayxSuccess = () => {
+    setOpenPaymentOptionModal(false);
+    const cleanup = initializeSocketListeners(
+      socket,
+      rfqDetails?.id,
+      productInfo?.trackerData?.trackerCost,
+      moment(rfqDetails?.features?.[1]?.value)
+        .local()
+        .format('YYYY-MM-DD')
+        .toString()
+    );
+
+    if (typeof cleanup === 'function') {
+      console.log('Cleanup function received, calling cleanup...');
+      cleanup();
+    } else {
+      console.log('No cleanup function returned.');
+    }
+
+    setOpenPayxPaymentModal(true);
+  }
+
   // set productInfo & update amount in payment input data
   useEffect(() => {
     if (productData) {
@@ -631,30 +654,7 @@ const AcceptedRfq = (props: any) => {
               setOpenPaymentOptionModal(false);
             }}
             PayxSuccessHandler={() => {
-              setOpenPaymentOptionModal(false);
-              // console.log(
-              //   'PayxSuccessHandler triggered!',
-              //   rfqDetails,
-              //   productInfo
-              // );
-              const cleanup = initializeSocketListeners(
-                socket,
-                rfqDetails?.id,
-                productInfo?.trackerData?.trackerCost,
-                moment(rfqDetails?.features[1].value)
-                  .local()
-                  .format('YYYY-MM-DD')
-                  .toString()
-              );
-
-              if (typeof cleanup === 'function') {
-                console.log('Cleanup function received, calling cleanup...');
-                cleanup();
-              } else {
-                console.log('No cleanup function returned.');
-              }
-
-              setOpenPayxPaymentModal(true);
+              handlePayxSuccess()
             }}
           />
         )}
