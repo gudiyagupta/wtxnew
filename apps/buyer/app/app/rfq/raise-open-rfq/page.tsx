@@ -447,7 +447,8 @@ const ViewRaisedDetails = () => {
                                   }}
                                 ></i>
                               </div>
-                            ) : media?.name?.toLowerCase().includes('docx') ? (
+                            ) : media?.name?.toLowerCase().includes('doc') ||
+                              media?.name?.toLowerCase().includes('docx') ? (
                               <div className="position-relative ">
                                 <a href={media?.url} target="_blank">
                                   <img
