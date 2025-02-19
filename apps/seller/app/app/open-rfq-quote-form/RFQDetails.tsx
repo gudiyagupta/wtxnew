@@ -1,4 +1,8 @@
-import { formatDate, openImageInNewTab } from 'apps/seller/utils/functions';
+import {
+  formatDate,
+  getFileType,
+  openImageInNewTab,
+} from 'apps/seller/utils/functions';
 import { RfqProps, attachmentProps, businessProps } from './interfaces';
 
 import article from '../../../assets/article.png';
@@ -105,49 +109,60 @@ const RFQDetails: React.FC<RFQDetailsProps> = ({
           {attachments && attachments?.length > 0 ? (
             <div className="rfq_attachents">
               <p className="tit-7 ms-0">Attachments</p>
-              {attachments?.map((item: any, index: any) => (
-                <div
-                  key={index}
-                  className="col-lg-3 col-md-4 d-flex mt-2  col-9 cursor-pointer"
-                  onClick={() => openImageInNewTab(item?.url)}
-                >
-                  <div className="d-flex">
-                    {item?.type === 'type' ? (
+              {attachments?.map((item: any, index: any) => {
+                const fileType = getFileType(item?.url);
+                return (
+                  <div
+                    key={index}
+                    className="col-lg-3 col-md-4 d-flex mt-2  col-9 cursor-pointer"
+                    onClick={() => openImageInNewTab(item?.url)}
+                  >
+                    <div className="d-flex">
+                      {item?.type === 'image' ? (
+                        <img
+                          src={galleryBlack.src}
+                          className="rfq_images"
+                          alt="gallery"
+                        />
+                      ) : fileType === 'pdf' ? (
+                        <img
+                          src={pdfPic.src}
+                          className="rfq_images"
+                          alt="gallery"
+                        />
+                      ) : fileType === 'doc' ? (
+                        <img
+                          src={article.src}
+                          className="rfq_images"
+                          alt="gallery"
+                        />
+                      ) : item?.type === 'article' ? (
+                        <img
+                          src={article.src}
+                          className="rfq_images"
+                          alt="gallery"
+                        />
+                      ) : (
+                        <img
+                          src={galleryBlack.src}
+                          className="rfq_images"
+                          alt="gallery"
+                        />
+                      )}
+                    </div>
+                    <div className="d-flex justify-content-between">
+                      <p className="mb-0 ms-2 me-8 product_info">
+                        {item?.name}
+                      </p>
                       <img
-                        src={galleryBlack.src}
-                        className="rfq_images"
+                        src={download.src}
+                        className="rfq_images "
                         alt="gallery"
                       />
-                    ) : item?.type === 'pdf' ? (
-                      <img
-                        src={pdfPic.src}
-                        className="rfq_images"
-                        alt="gallery"
-                      />
-                    ) : item?.type === 'article' ? (
-                      <img
-                        src={article.src}
-                        className="rfq_images"
-                        alt="gallery"
-                      />
-                    ) : (
-                      <img
-                        src={galleryBlack.src}
-                        className="rfq_images"
-                        alt="gallery"
-                      />
-                    )}
+                    </div>
                   </div>
-                  <div className="d-flex justify-content-between">
-                    <p className="mb-0 ms-2 me-8 product_info">{item?.name}</p>
-                    <img
-                      src={download.src}
-                      className="rfq_images "
-                      alt="gallery"
-                    />
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
             ''
@@ -229,7 +244,7 @@ const RFQDetails: React.FC<RFQDetailsProps> = ({
             </div>
 
             {/* Avg orders/year */}
-            <div className="row">
+            {/* <div className="row">
               <div className="col-md-6 col-6">
                 <p className="tit-8">Avg orders/year</p>
               </div>
@@ -238,7 +253,7 @@ const RFQDetails: React.FC<RFQDetailsProps> = ({
                   {rfqDetails?.quantity ? rfqDetails?.quantity : 'N/A'}
                 </p>
               </div>
-            </div>
+            </div> */}
           </div>
         </div>
       </Spinner>

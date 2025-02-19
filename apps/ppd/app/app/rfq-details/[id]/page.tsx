@@ -343,7 +343,7 @@ const RFQDetails = (props: any) => {
             </video>
           </a>
         );
-      case 'application/pdf':
+      case 'application':
         return (
           <a href={item?.url} target="_blank">
             <img
@@ -356,6 +356,7 @@ const RFQDetails = (props: any) => {
               style={{
                 cursor: 'pointer',
                 objectFit: 'contain',
+                mixBlendMode: 'hard-light',
                 borderRadius: 10,
                 border: '1px solid black',
               }}
@@ -427,7 +428,7 @@ const RFQDetails = (props: any) => {
           className={`${
             params?.id === `invited-${ids}` ? '' : 'd-flex'
           }  align-items-center back-arrow-container mt-1 mb-1 cursor-pointer`}
-          onClick={() => router.back()}
+      
         >
           {params?.id === `invited-${ids}` ? (
             ''
@@ -476,7 +477,7 @@ const RFQDetails = (props: any) => {
                       ?.furtherNegotiationPossible && (
                       <button
                         className="btn-assign btn-sm me-3"
-                        onClick={() => handleUpdateQuote()}
+                        onClick={ handleUpdateQuote}
                       >
                         Update Quote
                       </button>
@@ -760,14 +761,14 @@ const RFQDetails = (props: any) => {
                               {data?.getRfqViewDetail?.data?.businessType}
                             </p>
                           </div>
-
+{/* 
                           <div className="d-flex align-items-center justify-content-between">
                             <p>Avg orders/year</p>
                             <p className="fw-bold text-dark">
                               {data?.getRfqViewDetail?.data?.ordersPerYear ??
                                 'N/A'}
                             </p>
-                          </div>
+                          </div> */}
                         </div>
                       </div>
                     </div>
@@ -1304,14 +1305,14 @@ const RFQDetails = (props: any) => {
                               {data?.getRfqViewDetail?.data?.businessType}
                             </p>
                           </div>
-
+{/* 
                           <div className="d-flex align-items-center justify-content-between">
                             <p>Avg orders/year</p>
                             <p className="fw-bold text-dark">
                               {data?.getRfqViewDetail?.data?.ordersPerYear ??
                                 'N/A'}
                             </p>
-                          </div>
+                          </div> */}
                         </div>
                       </div>
                     </div>
@@ -2550,13 +2551,13 @@ const RFQDetails = (props: any) => {
                             </p>
                           </div>
 
-                          <div className="d-flex align-items-center justify-content-between">
+                          {/* <div className="d-flex align-items-center justify-content-between">
                             <p>Avg orders/year</p>
                             <p className="fw-bold text-dark">
                               {data?.getRfqViewDetail?.data?.ordersPerYear ??
                                 'N/A'}
                             </p>
-                          </div>
+                          </div> */}
                         </div>
                       </div>
                     </div>

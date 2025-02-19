@@ -278,3 +278,16 @@ export const decryptAES256CBC = async (body:string) => {
 		return null
 	}
 }
+
+// function to get file Type
+type FileType = 'image' | 'pdf' | 'doc' | 'unknown';
+
+export const getFileType = (url:string):FileType => {
+  const extension = (url.split('.').pop() || '').toLowerCase();
+  const imageExtensions = ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'svg', 'webp'];
+
+  if (imageExtensions.includes(extension)) return 'image';
+  if (['pdf'].includes(extension)) return 'pdf';
+  if (['doc', 'docx'].includes(extension)) return 'doc';
+  return 'unknown';
+};
