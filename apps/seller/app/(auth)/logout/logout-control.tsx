@@ -13,6 +13,8 @@ export default function LogoutControl() {
     }).finally(() => {
       window.localStorage.clear();
       Cookies.remove('authToken')
+      Cookies.remove('iv')
+      Cookies.remove('payxAccountId')
       clearUserData()
       window.location.href = '/';
     })
