@@ -311,6 +311,9 @@ const UserProfile = () => {
         Cookies.remove('accessToken');
         Cookies.remove('googtrans');
         Cookies.remove('payxRefreshToken')
+        Cookies.remove('iv')
+        Cookies.remove('payxAccountId')
+  
 
         toast.success('Redirecting to PPD', {
           id: switchToSellerToast,
