@@ -761,14 +761,14 @@ const RFQDetails = (props: any) => {
                               {data?.getRfqViewDetail?.data?.businessType}
                             </p>
                           </div>
-
+{/* 
                           <div className="d-flex align-items-center justify-content-between">
                             <p>Avg orders/year</p>
                             <p className="fw-bold text-dark">
                               {data?.getRfqViewDetail?.data?.ordersPerYear ??
                                 'N/A'}
                             </p>
-                          </div>
+                          </div> */}
                         </div>
                       </div>
                     </div>
@@ -1305,14 +1305,14 @@ const RFQDetails = (props: any) => {
                               {data?.getRfqViewDetail?.data?.businessType}
                             </p>
                           </div>
-
+{/* 
                           <div className="d-flex align-items-center justify-content-between">
                             <p>Avg orders/year</p>
                             <p className="fw-bold text-dark">
                               {data?.getRfqViewDetail?.data?.ordersPerYear ??
                                 'N/A'}
                             </p>
-                          </div>
+                          </div> */}
                         </div>
                       </div>
                     </div>
@@ -2551,13 +2551,13 @@ const RFQDetails = (props: any) => {
                             </p>
                           </div>
 
-                          <div className="d-flex align-items-center justify-content-between">
+                          {/* <div className="d-flex align-items-center justify-content-between">
                             <p>Avg orders/year</p>
                             <p className="fw-bold text-dark">
                               {data?.getRfqViewDetail?.data?.ordersPerYear ??
                                 'N/A'}
                             </p>
-                          </div>
+                          </div> */}
                         </div>
                       </div>
                     </div>
