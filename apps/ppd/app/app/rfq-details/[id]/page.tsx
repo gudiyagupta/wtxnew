@@ -427,7 +427,7 @@ const RFQDetails = (props: any) => {
           className={`${
             params?.id === `invited-${ids}` ? '' : 'd-flex'
           }  align-items-center back-arrow-container mt-1 mb-1 cursor-pointer`}
-          onClick={() => router.back()}
+      
         >
           {params?.id === `invited-${ids}` ? (
             ''
@@ -476,7 +476,7 @@ const RFQDetails = (props: any) => {
                       ?.furtherNegotiationPossible && (
                       <button
                         className="btn-assign btn-sm me-3"
-                        onClick={() => handleUpdateQuote()}
+                        onClick={ handleUpdateQuote}
                       >
                         Update Quote
                       </button>
