@@ -343,7 +343,7 @@ const RFQDetails = (props: any) => {
             </video>
           </a>
         );
-      case 'application/pdf':
+      case 'application':
         return (
           <a href={item?.url} target="_blank">
             <img
@@ -356,6 +356,7 @@ const RFQDetails = (props: any) => {
               style={{
                 cursor: 'pointer',
                 objectFit: 'contain',
+                mixBlendMode: 'hard-light',
                 borderRadius: 10,
                 border: '1px solid black',
               }}
