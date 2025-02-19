@@ -229,7 +229,7 @@ const RFQDetails: React.FC<RFQDetailsProps> = ({
             </div>
 
             {/* Avg orders/year */}
-            <div className="row">
+            {/* <div className="row">
               <div className="col-md-6 col-6">
                 <p className="tit-8">Avg orders/year</p>
               </div>
@@ -238,7 +238,7 @@ const RFQDetails: React.FC<RFQDetailsProps> = ({
                   {rfqDetails?.quantity ? rfqDetails?.quantity : 'N/A'}
                 </p>
               </div>
-            </div>
+            </div> */}
           </div>
         </div>
       </Spinner>
