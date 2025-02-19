@@ -36,6 +36,10 @@ import SellerShipmentDetail from 'apps/buyer/components/sellerShip/SellerShipDet
 import { initialState } from 'apps/buyer/store/reducer/auth';
 import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
+import PayXPaymentModal from 'apps/buyer/components/modal/PayX-Payment-Modal';
+import { PayxSocketListeners } from 'apps/buyer/utils/SocketData';
+import { socket } from 'apps/buyer/utils/socket';
+import PayxConfirmationModal from 'apps/buyer/components/modal/payx-confirmation';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -54,6 +58,8 @@ export default function Id({ params }: Props) {
   const [requestOpen, setRequestOpen] = useState(false);
   const [acceptOpen, setAcceptOpen] = useState(false);
   const [bankListOpen, setBankListOpen] = useState(false);
+  const [PayxOpen, setPAyxOpen] = useState(false);
+  const [optionMethod, setOptionMethod] = useState(false);
   const [fetchToken, setFetchToken] = useState('');
   const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
@@ -233,7 +239,19 @@ export default function Id({ params }: Props) {
   };
 
   const { open: openPlaid, ready } = usePlaidLink(config);
+  useEffect(() => {
+    if (PayxOpen){
+      // Initialize socket listeners
+      const cleanup = PayxSocketListeners(socket,RfqId,parseFloat(QuoteDetail?.overallPrice).toFixed(2).toString(),
+        moment(Rfq_Ppd_Quote_Detail?.createdAt)
+          .local()
+          .format('YYYY-MM-DD')
+          .toString());
+       // Cleanup listeners on unmount or socket change
+      return cleanup;
 
+    }
+  }, [socket,PayxOpen,QuoteDetail,Rfq_Ppd_Quote_Detail]);
   const makeTransferApiCall = async () => {
     if (selectedBank?.balances?.available < QuoteDetail?.overallPrice) {
       toast.error('Insufficient Funds!');
@@ -653,6 +671,9 @@ export default function Id({ params }: Props) {
                               </div>
                             </div>
                           </div>
+                          {
+                            Rfq_Ppd_Quote_Detail?.estimateTime &&
+                          
                           <div className="d-flex align-items-center info-item1">
                             <div className="row w-100 mt-1">
                               <div className="col-4">
@@ -667,6 +688,7 @@ export default function Id({ params }: Props) {
                               </div>
                             </div>
                           </div>
+}
                         </div>
                       </div>
                     </div>
@@ -805,6 +827,9 @@ export default function Id({ params }: Props) {
                         </div>
                       </div>
                     </div>
+                    {
+                      QuoteDetail?.estimateTime &&
+                    
                     <div className="row">
                       <div className="col-lg-5">
                         <div className="w-100">
@@ -827,6 +852,7 @@ export default function Id({ params }: Props) {
                         </div>
                       </div>
                     </div>
+}
                   </div>
 
                   {Rfq_Ppd_Quote_Detail?.isBST && (
@@ -1313,9 +1339,40 @@ export default function Id({ params }: Props) {
               onClose={() => setAcceptOpen(false)}
               loading={loading}
               successHandler={() => {
-                addBankHandler();
+                setOptionMethod(true)
               }}
             />
+          )}
+               {optionMethod && (
+            <PayxConfirmationModal
+              title="Payment Options"
+              subtitle="Choose Your Payment Options"
+              btnName1="Plaid"
+              btnName2="Payx"
+              btnName3="Cancel"
+              onClose={() =>{ setOptionMethod(false);
+                setAcceptOpen(false)
+              }
+            }
+              loading={loading}
+              successHandler={() => {
+                addBankHandler();
+              }}
+              PayxSuccessHandler={() => {
+                console.log("PayxSuccessHandler triggered!");
+                 setPAyxOpen(true);
+                setAcceptOpen(false)
+              }}
+            />
+          )}
+            {PayxOpen && (
+            <PayXPaymentModal
+              onClose={() => {
+                setPAyxOpen(false);
+                setOptionMethod(false)
+              }}
+            />
+           
           )}
           {bankListOpen && (
             <BankListModal
@@ -1332,6 +1389,8 @@ export default function Id({ params }: Props) {
               }}
               successHandler={() => {
                 makeTransferApiCall();
+                setPAyxOpen(false)
+                setOptionMethod(false)
               }}
               selectedBank={selectedBank}
               setSelectedBank={setSelectedBank}

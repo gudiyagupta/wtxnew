@@ -448,7 +448,7 @@ export default function ProductDetailsPage() {
                       <td>{SecondaryProductDetail?.variety || 'N/A'}</td>
                     </tr>
                     <tr>
-                      <td>Unit</td>
+                      <td>Quantity</td>
                       <td>{SecondaryProductDetail?.unit || 'N/A'}</td>
                     </tr>
                     <tr>
