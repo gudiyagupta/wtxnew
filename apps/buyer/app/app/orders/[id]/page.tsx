@@ -97,8 +97,22 @@ export default function Id({ params }: Props) {
         },
       });
 
-  const [GenerateLabel, { data: labelData, error }] =
-    useLazyQuery(GENERATE_LABEL);
+  // const [GenerateLabel, { data: labelData, error }] =
+  //   useLazyQuery(GENERATE_LABEL);
+  const [GenerateLabel, { data:labelData, error }] = useLazyQuery(GENERATE_LABEL, {
+    onCompleted: (labelData) => {
+      if (labelData?.generateLabel?.success) {
+        toast.success(labelData?.generateLabel?.message);
+      } 
+      else{
+        toast.error(labelData?.generateLabel?.message);
+      }
+      
+    },
+    onError: () => {
+      toast.error("Failed to generate label");
+    },
+  });
   useEffect(() => {
     if (data) {
       setOrder(
