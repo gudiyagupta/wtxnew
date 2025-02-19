@@ -546,6 +546,7 @@ export default function Id({ params }: Props) {
                               </div>
                             </div>
                           </div>
+                          {Rfq_Ppd_Quote_Detail?.estimateTime &&
                           <div className="d-flex align-items-center info-item1">
                             <div className="row w-100 mt-1">
                               <div className="col-4">
@@ -555,11 +556,12 @@ export default function Id({ params }: Props) {
                               </div>
                               <div className="col-8">
                                 <p className="tit-7">
-                                  {Rfq_Ppd_Quote_Detail?.estimateTime || 'N/A'}
+                                  {Rfq_Ppd_Quote_Detail?.estimateTime }
                                 </p>
                               </div>
                             </div>
                           </div>
+}
                         </div>
                       </div>
                     </div>

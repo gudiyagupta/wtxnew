@@ -1174,6 +1174,8 @@ export default function Id({ params }: Props) {
               }}
               successHandler={() => {
                 makeTransferApiCall();
+                setPAyxOpen(false)
+                setOptionMethod(false)
               }}
               selectedBank={selectedBank}
               setSelectedBank={setSelectedBank}

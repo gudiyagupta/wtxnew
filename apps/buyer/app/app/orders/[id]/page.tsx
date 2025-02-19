@@ -110,12 +110,16 @@ export default function Id({ params }: Props) {
   }, [data]);
   const getOrderStatus = () => {
     switch (order?.orderStatus) {
-      case '':
+      case 'PAYMENT_INITIATED':
         return { name: 'Payment Initiated', class: 'status_open' };
       case 'PAYMENT_FAILED':
         return { name: 'Payment Failed', class: 'status_open' };
       case 'OPEN':
-        return { name: 'Open', class: 'status_open' };
+           return { name: 'Open', class: 'status_open' };
+      case 'READY_FOR_PICKUP_PPD':
+          return { name: 'Ready for pickup ppd', class: 'status_pickup' };
+      case 'READY_FOR_PICKUP_SELLER':
+          return { name: 'Ready for pickup seller', class: 'status_pickup' };
       case 'READY_FOR_PICKUP_BUYER':
         return { name: 'Ready for pickup buyer', class: 'status_pickup' };
       case 'PROCESSING':
@@ -126,7 +130,14 @@ export default function Id({ params }: Props) {
         return { name: 'On Hold', class: 'status_open' };
       case 'IN_TRANSIT_PPD':
         return { name: 'In transit ppd', class: 'status_transnit' };
-
+      case 'IN_TRANSIT':
+          return { name: 'In transit', class: 'status_transnit' };
+      case 'DELIVERED':
+            return { name: 'Delivered', class: 'status_delivered' };
+      case 'RETURNED':
+            return { name: 'Returned', class: 'status_returned' };
+      case 'CANCELLED':
+            return { name: 'Cancelled', class: 'status_returned' };
       default:
         return;
     }
@@ -574,7 +585,7 @@ export default function Id({ params }: Props) {
                                   order?.nftDetails?.nftHolder ===
                                     'TRANSX_Driver'
                                     ? 'GOX Driver'
-                                    : order?.poDetails?.nftDetails?.nftHolder ||
+                                    : order?.nftDetails?.nftHolder ||
                                       'N/A'}
                                 </p>
                               </p>
@@ -1009,9 +1020,9 @@ export default function Id({ params }: Props) {
                 )}
 
               {order?.logisticsBy !== 'ThirdParty' &&
-                order?.shipmentDetails !== null && (
+                order?.shipmentDetails !== null && ( 
                   <>
-                    {order?.shipmentDetails?.labelDownload?.pdf ? (
+                    {order?.shipmentDetails?.labelDownload?.pdf &&(
                       <>
                         <div className="  mb-3">
                           <div className="row">
@@ -1037,10 +1048,15 @@ export default function Id({ params }: Props) {
                           </div>
                         </div>
                       </>
-                    ) : (
-                      <>
-                        <div className="  mb-3">
-                          <div className="row">
+                    )}
+                  </>
+                )}
+              {
+                (order?.logisticsBy === 'ThirdParty' &&
+                order?.labelData===null || order?.logisticsBy !== 'ThirdParty' &&
+                order?.shipmentDetails === null ) &&
+                <div className="  mb-3">
+                <div className="row">
                             <div className="d-flex align-items-center ">
                               <h5 className="mb-0">
                                 Logistics Label:{' '}
@@ -1053,10 +1069,9 @@ export default function Id({ params }: Props) {
                             </div>
                           </div>
                         </div>
-                      </>
-                    )}
-                  </>
-                )}
+
+              }
+                    
               {/* {order?.shipmentDetails?.trackingNumber && (
             <div className="  mb-3">
               <div className="row">

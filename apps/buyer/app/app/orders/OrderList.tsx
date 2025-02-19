@@ -104,7 +104,7 @@ const OrderList = () => {
       case 'ON_HOLD':
         return { name: 'On Hold', class: 'status_open' };
       case 'READY_FOR_PICKUP_SELLER':
-        return { name: 'Ready for pickup', class: 'status_pickup' };
+        return { name: 'Ready for pickup seller', class: 'status_pickup' };
       case 'READY_FOR_PICKUP_BUYER':
         return { name: 'Ready for pickup buyer', class: 'status_pickup' };
       case 'IN_TRANSIT_PPD':
@@ -116,7 +116,7 @@ const OrderList = () => {
       case 'PROCESS':
         return { name: 'Process', class: 'status_open' };
       case 'READY_FOR_PICKUP_PPD':
-        return { name: 'Ready for pickup', class: 'status_pickup' };
+        return { name: 'Ready for pickup ppd', class: 'status_pickup' };
       case 'DELIVERED':
         return { name: 'Delivered', class: 'status_delivered' };
       case 'RETURNED':
