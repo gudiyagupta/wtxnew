@@ -9,7 +9,8 @@ const getBaseURL = (path: string): string => {
   if (path.startsWith('/app/orders/track-order')) {
     return process?.env?.NEXT_PUBLIC_SOCKET_URL || '';
   }
-  if (path.startsWith('/app/rfq/view-details')) {
+  if (path.startsWith('/app/rfq/view-details') ||
+    path.startsWith('/app/rfq/shipment-option')) {
     return process?.env?.NEXT_PUBLIC_PAYX_SOCKET_URL || '';
   }
   // Default to main dev URL
