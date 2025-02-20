@@ -142,6 +142,15 @@ export const GET_SHIPMENT_BY_ID = gql`
           estimatePrice
           estimateTime
         }
+        pickupAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
         createdAt
       }
     }
