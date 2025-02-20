@@ -34,7 +34,7 @@ export default function Id({ params }: Props) {
   const [Poloading, setPoLoading] = useState<boolean>(false);
   const [orderFIlter, SetOrderFilter] = useState<any>({
     asc: false,
-    orderStatus: 'OPEN',
+    orderStatus: 'ON_HOLD',
     poType: 'Seller',
   });
   const poId: any = params.id;
