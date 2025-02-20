@@ -3,8 +3,9 @@ import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useMutation, useQuery } from '@apollo/client';
 import { usePlaidLink } from 'react-plaid-link';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
+import moment from 'moment';
 // custom
 import RejectInvitedRfq from 'apps/buyer/components/modal/success-modal';
 import useShipment from '../useShipment';
@@ -20,6 +21,11 @@ import {
   RESET_SELECTED_SHIPMENT_DATA,
 } from 'apps/buyer/app/(store)/constant';
 import { Spinner } from '@wtx/shared/ui';
+import PayxConfirmationModal from 'apps/buyer/components/modal/payx-confirmation';
+import PayXPaymentModal from 'apps/buyer/components/modal/PayX-Payment-Modal';
+import { PayxSocketListeners } from 'apps/buyer/utils/SocketData';
+import { socket } from 'apps/buyer/utils/socket';
+import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 // api
 import { FETCH_BANK_LIST, GET_LINK_TOKEN } from 'apps/buyer/graphql/queries';
 import {
@@ -40,6 +46,8 @@ const ConfirmShipment = () => {
   const ppdPoId = searchParams.get('ppdPoId');
 
   let toastId: any;
+  const pathName = usePathname();
+    
   const [bankListOpen, setBankListOpen] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
@@ -48,7 +56,13 @@ const ConfirmShipment = () => {
   const [deliveryDataInput, setDeliveryDataInput] = useState<any>([]);
   const [subOrderDataInput, setSubOrderDataInput] = useState<any>([]);
   const [isRedirecting, setIsRedirecting] = useState<boolean>(false);
+  // payx payment modal
+  const [openPayxPaymentModal, setOpenPayxPaymentModal] =
+    useState<boolean>(false);
+  const [openPaymentOptionModal, setOpenPaymentOptionModal] =
+    useState<boolean>(false);
 
+  useSocketHook(pathName);
   // api - save shipment
   const [shipmentBookingAction, { loading: shipmentBookingLoading }] =
     useMutation(SHIPMENT_BOOKING_API);
@@ -292,6 +306,31 @@ const ConfirmShipment = () => {
     }
   };
 
+    // function to handle payx success 
+    const handlePayxSuccess = () => {
+      const cleanup = PayxSocketListeners(
+        socket,
+        ppdPoId,
+        totalPrice?.toFixed(2).toString(),
+        // debug for date
+        moment(new Date())
+          .local()
+          .format('YYYY-MM-DD')
+          .toString()
+      );
+  
+      return cleanup;
+    }
+
+    useEffect(()=>{
+      if(openPayxPaymentModal){
+        handlePayxSuccess()
+      }
+    },[socket, openPayxPaymentModal])
+
+    useEffect(()=>{
+      console.log("selectedShipmentData", selectedShipmentData)
+    },[selectedShipmentData])
   return (
     <>
       <Spinner show={isRedirecting}>
@@ -354,7 +393,8 @@ const ConfirmShipment = () => {
                 <div className="d-flex justify-content-center border-top border-secondary py-5">
                   <button
                     onClick={() => {
-                      addBankHandler();
+                      // addBankHandler();
+                      setOpenPaymentOptionModal(true);
                     }}
                     className="btn btn-primary "
                     disabled={shipmentBookingLoading}
@@ -404,6 +444,40 @@ const ConfirmShipment = () => {
             setSelectedBank={setSelectedBank}
           />
         )}
+
+        {/* choose payment option - payx / plaid */}
+        {openPaymentOptionModal && (
+            <PayxConfirmationModal
+              title="Payment Options"
+              subtitle="Choose Your Payment Options"
+              btnName1="Plaid"
+              btnName2="PayX"
+              btnName3="Cancel"
+              onClose={() => {
+                setOpenPaymentOptionModal(false);
+              }}
+              successHandler={() => {
+                setOpenPaymentOptionModal(false);
+                addBankHandler();
+              }}
+              PayxSuccessHandler={() => {
+                console.log("PayxSuccessHandler triggered!");
+                setOpenPaymentOptionModal(false);
+                setOpenPayxPaymentModal(true);
+                // handlePayxSuccess()
+              }}
+            />
+          )}
+
+          {/* payx payment modal */}
+            {openPayxPaymentModal && (
+            <PayXPaymentModal
+              onClose={() => {
+                setOpenPayxPaymentModal(false);
+              }}
+            />
+           
+          )}
       </Spinner>
     </>
   );
