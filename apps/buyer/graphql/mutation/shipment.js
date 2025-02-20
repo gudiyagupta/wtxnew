@@ -12,6 +12,15 @@ export const SAVE_SHIPMENT_API = gql`
         estimateTime
         ppdPoId
         exceptedAmount
+        pickupAddress {
+          addressLine1
+          country
+          zipCode
+          addressLine2
+          state
+          city
+          phone
+        }
         deliveryData {
           deliveryAddress {
             addressLine1
@@ -29,7 +38,6 @@ export const SAVE_SHIPMENT_API = gql`
             width
             measurementUnit
             unit
-            dimensionUnit
           }
         }
         subOrdersData {
@@ -131,15 +139,6 @@ export const SAVE_SHIPMENT_API = gql`
             phone
           }
           paymentMethod
-          pickupAddress {
-            addressLine1
-            country
-            zipCode
-            addressLine2
-            state
-            city
-            phone
-          }
           estimatePrice
           estimateTime
         }
