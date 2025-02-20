@@ -463,7 +463,7 @@ const ShipmentOption = () => {
 
     const newBody = {
       poId: initialValues?.PoId,
-      preferredLogistic: preferredLogistic?.map((logistic:string)=> logistic?.toUpperCase()),
+      preferredLogistic: preferredLogistic,
     };
     // store in redux
     dispatch({ type: SET_CHOOSE_SHIPMENT_DATA, payload: newBody });
@@ -557,7 +557,7 @@ const ShipmentOption = () => {
                                   value="FedEx"
                                   checked={
                                     preferredLogistic &&
-                                    preferredLogistic.includes('FEDEX')
+                                    preferredLogistic.includes('FedEx')
                                   }
                                   id="checkboxFedEx"
                                   onChange={(e) => {

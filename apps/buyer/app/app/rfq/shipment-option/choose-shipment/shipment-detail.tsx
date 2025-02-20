@@ -36,7 +36,7 @@ const ChooseShipment = () => {
       variables: {
         input: {
           ppdPoId: chooseShipmentData?.poId,
-          serviceType: chooseShipmentData?.preferredLogistic,
+          serviceType: chooseShipmentData?.preferredLogistic?.map((logistic:string)=> logistic?.toUpperCase())
           // sortBy: null,
         },
       },
@@ -122,7 +122,7 @@ const ChooseShipment = () => {
       requestedPackageLineItems: [
         {
           weight: {
-            value: (item?.packageDimensions?.[0]?.weight).toString(),
+            value: (item?.packageDimensions?.[0]?.weight)?.toString(),
             units: item?.packageDimensions?.[0]?.unit,
           },
         },

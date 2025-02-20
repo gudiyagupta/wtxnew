@@ -328,9 +328,6 @@ const ConfirmShipment = () => {
       }
     },[socket, openPayxPaymentModal])
 
-    useEffect(()=>{
-      console.log("selectedShipmentData", selectedShipmentData)
-    },[selectedShipmentData])
   return (
     <>
       <Spinner show={isRedirecting}>
