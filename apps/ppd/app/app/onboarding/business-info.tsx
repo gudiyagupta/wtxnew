@@ -33,6 +33,11 @@ const BusinessInfo = (props: any) => {
   // Upload Registration certificate documents
   const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
+      const file = e.target.files[0];
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error('File size should not exceed 5MB.');
+        return;
+      }
       const toastId = toast.loading('Uploading...');
       try {
         setIsLoading(true);

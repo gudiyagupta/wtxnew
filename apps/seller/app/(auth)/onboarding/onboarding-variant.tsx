@@ -2,7 +2,7 @@
 import { Toaster, toast } from 'react-hot-toast';
 import { Formik } from 'formik';
 import { useState, useEffect } from 'react';
-import { useMutation,useQuery } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 
 // Static imports
@@ -49,21 +49,24 @@ export default function RegisterControl() {
   const [step, setStep] = useState(1);
 
   const [currentSeller, setcurrentSeller] = useState<any>(null);
-  const [RequestKYC]=useMutation(REQUEST_KYC)
+  const [RequestKYC] = useMutation(REQUEST_KYC);
   // api call - to get business name pre entered
-  const { data:SellerDetail, refetch: refetchSellerDetails } = useQuery(GET_USER_DETAILS, {
-    variables: {
-      sellerId: currentSeller,
-    },
-    skip: !currentSeller,
-  });
-  
+  const { data: SellerDetail, refetch: refetchSellerDetails } = useQuery(
+    GET_USER_DETAILS,
+    {
+      variables: {
+        sellerId: currentSeller,
+      },
+      skip: !currentSeller,
+    }
+  );
+
   const [initialValues, setInitialValues] = useState({
     // Business Information
     farm_number: '',
     // Registration Information
     business_name: '',
-    country: 'US',
+    country: '',
     address_line: '',
     state: '',
     city: '',
@@ -113,14 +116,15 @@ export default function RegisterControl() {
     }
   }, []);
 
-  // update business name 
-  useEffect(()=>{if(SellerDetail?.getSellerDetailsById?.data?.businessName){
-    setInitialValues({
-      ...initialValues,
-      business_name:SellerDetail?.getSellerDetailsById?.data?.businessName
-    })
-  }
-  },[SellerDetail])
+  // update business name
+  useEffect(() => {
+    if (SellerDetail?.getSellerDetailsById?.data?.businessName) {
+      setInitialValues({
+        ...initialValues,
+        business_name: SellerDetail?.getSellerDetailsById?.data?.businessName,
+      });
+    }
+  }, [SellerDetail]);
 
   // To check whether we or on mobile view or Desktop view
   useEffect(() => {
@@ -264,7 +268,7 @@ export default function RegisterControl() {
         (cert: any) => cert.certificate_number
       );
       const body = {
-        ...farm_number && { usdaNumber: farm_number },
+        ...(farm_number && { usdaNumber: farm_number }),
         images: [
           ...companyLogos,
           ...regCertificates,
