@@ -798,13 +798,14 @@ const ShipmentOption = () => {
                                       ? selectedOrder?.seller?.address?.zipCode
                                       : '',
                                 }));
+                                // pre-filled pickup address
                                 setPickupData((prevData: any) => ({
                                   ...prevData,
                                   addressLine1: selectedOrder?.pickupAddress?.addressLine1,
                                   addressLine2: selectedOrder?.pickupAddress?.addressLine2,
                                   city: selectedOrder?.pickupAddress?.city,
                                   state: selectedOrder?.pickupAddress?.state,
-                                  country: selectedOrder?.pickupAddress?.city,
+                                  country: selectedOrder?.pickupAddress?.country,
                                   zipCode: selectedOrder?.pickupAddress?.zipCode
                                 }));
                              

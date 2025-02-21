@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect } from "react";
+
 interface Props {
   editPickup: boolean;
   pickupData: any;
@@ -31,13 +33,6 @@ const PickupAddressComponent: React.FC<Props> = ({
       ...prevData,
       country: value,
     }));
-
-    const selectedCountryData = countries?.find(
-      (country: any) => country.name === value
-    );
-    const states = selectedCountryData ? selectedCountryData.states : [];
-
-    // setPickupStates(states);
   };
 
   // function to handle state change
@@ -47,11 +42,6 @@ const PickupAddressComponent: React.FC<Props> = ({
       state: value,
     }));
 
-    if (value && country) {
-      getCities(value, country);
-    } else if (value && pickupData?.country) {
-      getCities(value, pickupData.country);
-    }
   };
 
   // function to handle city change
@@ -139,9 +129,11 @@ const PickupAddressComponent: React.FC<Props> = ({
 
       handleCountryChange(addressComponents.country);
       handleStateChange(addressComponents.state);
-      getCities(addressComponents.state, addressComponents.country);
     });
   };
+  useEffect(()=>{
+    getCities(pickupData?.state, pickupData?.country)
+  },[pickupData?.state])
 
   return (
     <>
