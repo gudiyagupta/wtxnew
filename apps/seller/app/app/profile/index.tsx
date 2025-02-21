@@ -19,11 +19,11 @@ import {
 } from '../../../graphql/queries/profile';
 import { formatDate, getKycStatus, handleRequestKyc, KycStatus } from 'apps/seller/utils/functions';
 import BankListModal from 'apps/seller/components/modal/BankListModal';
-// import { STORE_PLAID_CREDS } from 'apps/seller/graphql/mutation/plaid';
-// import {
-//   FETCH_PLAID_DETAILS,
-//   GET_LINK_TOKEN,
-// } from 'apps/seller/graphql/queries/plaid';
+import { STORE_PLAID_CREDS } from 'apps/seller/graphql/mutation/plaid';
+import {
+  FETCH_PLAID_DETAILS,
+  GET_LINK_TOKEN,
+} from 'apps/seller/graphql/queries/plaid';
 import { SWITCH_TO_PPD_ACTION } from 'apps/seller/graphql/mutation';
 import { LOGOUTFCMTOEKN } from 'apps/seller/graphql/queries';
 import { PPD_URL } from 'apps/seller/constants/env';
@@ -56,34 +56,34 @@ const UserProfile = () => {
   const [RequestKYC] = useMutation(REQUEST_KYC);
 
   // store plaid creds
-  // const [storePlaidCreds] = useMutation(STORE_PLAID_CREDS, {
-  //   context: { clientName: 'plaid' }, // Set the endpoint context
-  // });
+  const [storePlaidCreds] = useMutation(STORE_PLAID_CREDS, {
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
 
   // fetch plaid details
-  // const {
-  //   loading: bankLoader,
-  //   data: bankListData,
-  //   refetch: refetchBankList,
-  // } = useQuery(FETCH_PLAID_DETAILS, {
-  //   variables: {
-  //     userType: 'SELLER',
-  //   },
-  //   context: { clientName: 'plaid' }, // Set the endpoint context
-  //   fetchPolicy: 'network-only',
-  // });
+  const {
+    loading: bankLoader,
+    data: bankListData,
+    refetch: refetchBankList,
+  } = useQuery(FETCH_PLAID_DETAILS, {
+    variables: {
+      userType: 'SELLER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+    fetchPolicy: 'network-only',
+  });
 
   // get link token
-  // const {
-  //   loading: linkTokenLoader,
-  //   data: linkTokenData,
-  //   refetch,
-  // } = useQuery(GET_LINK_TOKEN, {
-  //   variables: {
-  //     userType: 'SELLER',
-  //   },
-  //   context: { clientName: 'plaid' }, // Set the endpoint context
-  // });
+  const {
+    loading: linkTokenLoader,
+    data: linkTokenData,
+    refetch,
+  } = useQuery(GET_LINK_TOKEN, {
+    variables: {
+      userType: 'SELLER',
+    },
+    context: { clientName: 'plaid' }, // Set the endpoint context
+  });
 
   // plaid states
   const [openBankListModal, setOpenBankListModal] = useState<boolean>(false);
@@ -129,9 +129,6 @@ const UserProfile = () => {
       skip: !currentSeller,
     }
   );
-  useEffect(() => {
-    console.log('Current Seller:', currentSeller);
-  }, [currentSeller]);
 
   // api - update bank details
   const [updateBankDetails] = useMutation(UPDATE_BANK_DETAILS);
@@ -205,22 +202,22 @@ const UserProfile = () => {
     );
 
   // set bank details on get seller details api
-  // useEffect(() => {
-  //   if (bankListData?.fetchPlaidDetail?.accounts?.length > 0) {
-  //     const bankDetail = bankListData.fetchPlaidDetail.accounts[0];
-  //     setBankDetailsData({
-  //       accountHolderName: bankDetail?.owners[0]?.names[0] || '',
-  //       accountNumber: bankDetail?.mask || '',
-  //       bankName: bankDetail?.name || '',
-  //     });
-  //   } else {
-  //     setBankDetailsData({
-  //       accountHolderName: '',
-  //       accountNumber: '',
-  //       bankName: '',
-  //     });
-  //   }
-  // }, [bankListData]);
+  useEffect(() => {
+    if (bankListData?.fetchPlaidDetail?.accounts?.length > 0) {
+      const bankDetail = bankListData.fetchPlaidDetail.accounts[0];
+      setBankDetailsData({
+        accountHolderName: bankDetail?.owners[0]?.names[0] || '',
+        accountNumber: bankDetail?.mask || '',
+        bankName: bankDetail?.name || '',
+      });
+    } else {
+      setBankDetailsData({
+        accountHolderName: '',
+        accountNumber: '',
+        bankName: '',
+      });
+    }
+  }, [bankListData]);
 
   const deleteFarm = async (FarmId: any) => {
     try {
@@ -255,33 +252,34 @@ const UserProfile = () => {
     resetDropdownValue();
   };
   // Plaid logic starts here
-  // const config = {
-  //   token: fetchToken,
-  //   onSuccess: async (public_token: any, metadata: any) => {
-  //     setFetchToken('');
-  //     refetch();
-  //     try {
-  //       const { data } = await storePlaidCreds({
-  //         variables: {
-  //           publicToken: metadata?.public_token,
-  //           userType: 'SELLER',
-  //         },
-  //       });
-  //       if (data?.storePlaidCredentials?.success) {
-  //         toast.success('Bank account added successfully!');
-  //         refetchBankList();
-  //       } else {
-  //         toast.error(data?.storePlaidCredentials?.message);
-  //       }
-  //     } catch (err: any) {
-  //       console.log(err.message);
-  //     }
-  //   },
-  //   onExit: (error: any, metadata: any) => {
-  //     existingModal && setOpenBankListModal(true);
-  //   },
-  // };
-  // const { open: openPlaid, ready } = usePlaidLink(config);
+  const config = {
+    token: fetchToken,
+    onSuccess: async (public_token: any, metadata: any) => {
+      setFetchToken('');
+      refetch();
+      try {
+        const { data } = await storePlaidCreds({
+          variables: {
+            publicToken: metadata?.public_token,
+            userType: 'SELLER',
+          },
+        });
+        if (data?.storePlaidCredentials?.success) {
+          toast.success('Bank account added successfully!');
+          refetchBankList();
+        } else {
+          toast.error(data?.storePlaidCredentials?.message);
+        }
+      } catch (err: any) {
+        console.log(err.message);
+      }
+    },
+    onExit: (error: any, metadata: any) => {
+      existingModal && setOpenBankListModal(true);
+    },
+  };
+
+  const { open: openPlaid, ready } = usePlaidLink(config);
 
   // function to handle switch seller to PPD profile
   const handleSwitchToPPD = async () => {
@@ -333,15 +331,15 @@ const UserProfile = () => {
     }
   };
 
-  // useEffect(() => {
-  //   if (linkTokenData?.getLinkToken?.token)
-  //     setFetchToken(linkTokenData?.getLinkToken?.token);
-  // }, [linkTokenData]);
+  useEffect(() => {
+    if (linkTokenData?.getLinkToken?.token)
+      setFetchToken(linkTokenData?.getLinkToken?.token);
+  }, [linkTokenData]);
 
-  // useEffect(() => {
-  //   if (bankListData?.fetchPlaidDetail?.accounts)
-  //     setBankList(bankListData?.fetchPlaidDetail?.accounts);
-  // }, [bankListData]);
+  useEffect(() => {
+    if (bankListData?.fetchPlaidDetail?.accounts)
+      setBankList(bankListData?.fetchPlaidDetail?.accounts);
+  }, [bankListData]);
 
   // function to handle which payX modal to open
   const handlePayXModal = () => {
@@ -1106,7 +1104,7 @@ const UserProfile = () => {
           />
         )}
 
-        {/* {openBankListModal && (
+        {openBankListModal && (
           <BankListModal
             banks={bankList}
             loading={bankLoader}
@@ -1126,7 +1124,7 @@ const UserProfile = () => {
             selectedBank={selectedBank}
             setSelectedBank={setSelectedBank}
           />
-        )} */}
+        )}
       </section>
       {reviewImage !== undefined ||
         (reviewImage !== null && (
