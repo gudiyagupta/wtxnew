@@ -496,8 +496,8 @@ const AcceptedRfqViewQuote = (props: any) => {
                                     <div className="col-md-6 col-6">
                                       <p className="tit-2-a">
                                         {rfqDetails?.categoryName
-                                          ? rfqDetails?.categoryName
-                                          : 'N/A'}
+                                          ?? productInfo?.getProductByQuoteID?.data?.categoryName
+                                          ?? 'N/A'}
                                       </p>
                                     </div>
                                   </div>
@@ -510,8 +510,8 @@ const AcceptedRfqViewQuote = (props: any) => {
                                     <div className="col-md-6 col-6">
                                       <p className="tit-1">
                                         {rfqDetails?.subCategoryName
-                                          ? rfqDetails?.subCategoryName
-                                          : 'N/A'}
+                                          ?? productInfo?.getProductByQuoteID?.data?.subCategoryName
+                                          ?? 'N/A'}
                                       </p>
                                     </div>
                                   </div>

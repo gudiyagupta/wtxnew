@@ -30,7 +30,7 @@ const DashboardControl = () => {
     },
     skip: !currentSeller,
   });
-useSocketHook();
+  
   const DashboardDetail: any =
     DashboardData?.getDashboardDataBySellerId?.data?.[0];
   const LineData = DashboardDetail?.ordersPerYearAndMonth[2024];

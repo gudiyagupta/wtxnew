@@ -1010,7 +1010,10 @@ export default function Id({ params }: Props) {
                 </div>
               )}
               {order?.logisticsBy === 'ThirdParty' &&
-                order?.labelData?.[0]?.url && (
+                order?.labelData?.[0]?.url &&
+                order?.orderStatus !=='PAYMENT_INITIATED' &&
+                order?.orderStatus !=='ON_HOLD' &&
+                (
                   <>
                     <div className="  mb-3">
                       <div className="row">
@@ -1034,7 +1037,10 @@ export default function Id({ params }: Props) {
                 )}
 
               {order?.logisticsBy !== 'ThirdParty' &&
-                order?.shipmentDetails !== null && ( 
+                order?.shipmentDetails !== null && 
+                order?.orderStatus !=='PAYMENT_INITIATED' &&
+                order?.orderStatus !=='ON_HOLD' &&
+                ( 
                   <>
                     {order?.shipmentDetails?.labelDownload?.pdf &&(
                       <>
@@ -1068,7 +1074,9 @@ export default function Id({ params }: Props) {
               {
                 (order?.logisticsBy === 'ThirdParty' &&
                 order?.labelData===null || order?.logisticsBy !== 'ThirdParty' &&
-                order?.shipmentDetails === null ) &&
+                order?.shipmentDetails === null ) && 
+                order?.orderStatus !=='PAYMENT_INITIATED' &&
+                order?.orderStatus !=='ON_HOLD' &&
                 <div className="  mb-3">
                 <div className="row">
                             <div className="d-flex align-items-center ">
