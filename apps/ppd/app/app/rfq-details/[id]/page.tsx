@@ -428,7 +428,6 @@ const RFQDetails = (props: any) => {
           className={`${
             params?.id === `invited-${ids}` ? '' : 'd-flex'
           }  align-items-center back-arrow-container mt-1 mb-1 cursor-pointer`}
-      
         >
           {params?.id === `invited-${ids}` ? (
             ''
@@ -437,6 +436,7 @@ const RFQDetails = (props: any) => {
               className="fa fa-angle-left back-arrow"
               style={{ fontSize: '25px', marginRight: '10px', color: '010101' }}
               aria-hidden="true"
+              onClick={() => router.back()}
             ></i>
           )}
 
@@ -477,7 +477,7 @@ const RFQDetails = (props: any) => {
                       ?.furtherNegotiationPossible && (
                       <button
                         className="btn-assign btn-sm me-3"
-                        onClick={ handleUpdateQuote}
+                        onClick={handleUpdateQuote}
                       >
                         Update Quote
                       </button>
@@ -761,7 +761,7 @@ const RFQDetails = (props: any) => {
                               {data?.getRfqViewDetail?.data?.businessType}
                             </p>
                           </div>
-{/* 
+                          {/* 
                           <div className="d-flex align-items-center justify-content-between">
                             <p>Avg orders/year</p>
                             <p className="fw-bold text-dark">
@@ -835,13 +835,13 @@ const RFQDetails = (props: any) => {
                                   <select
                                     className="input-group-text dropdown_small_screen"
                                     id="unit"
-                                    onChange={(e) =>
+                                    onChange={(e) => {
                                       handleWeightChange(
                                         index,
                                         'unit',
                                         e.target.value
-                                      )
-                                    }
+                                      );
+                                    }}
                                   >
                                     <option value="">Select</option>
                                     <option value="tons">Tons</option>
@@ -1305,7 +1305,7 @@ const RFQDetails = (props: any) => {
                               {data?.getRfqViewDetail?.data?.businessType}
                             </p>
                           </div>
-{/* 
+                          {/* 
                           <div className="d-flex align-items-center justify-content-between">
                             <p>Avg orders/year</p>
                             <p className="fw-bold text-dark">
@@ -1404,6 +1404,9 @@ const RFQDetails = (props: any) => {
                                       <option value="meters">Meters</option>
                                       <option value="units">Units</option>
                                       <option value="litres">Litres</option>
+                                      {!edit && (
+                                        <option value="liters">Litres</option>
+                                      )}
                                     </select>
                                   </div>
                                 </div>
