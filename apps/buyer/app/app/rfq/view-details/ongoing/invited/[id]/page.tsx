@@ -29,7 +29,10 @@ import {
 import MovingCard from 'apps/buyer/app/(todo)/nft-minting/page';
 import { formatDecimalPrice } from '../../../../accepted-action-needed';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
-import { initializeSocketListeners, PayxSocketListeners } from 'apps/buyer/utils/SocketData';
+import {
+  initializeSocketListeners,
+  PayxSocketListeners,
+} from 'apps/buyer/utils/SocketData';
 import { socket } from 'apps/buyer/utils/socket';
 import PayxConfirmationModal from 'apps/buyer/components/modal/payx-confirmation';
 
@@ -304,23 +307,28 @@ export default function Id({ params }: Props) {
       toast.error(err.message);
     }
   };
-   useEffect(() => {
-      if (PayxOpen){
-        // Initialize socket listeners
-        const cleanup = PayxSocketListeners(socket,OngoingInviteDetail?.quoteId,QuoteDetail?.trackerData?.trackerCost
+  useEffect(() => {
+    if (PayxOpen) {
+      // Initialize socket listeners
+      const cleanup = PayxSocketListeners(
+        socket,
+        OngoingInviteDetail?.quoteId,
+        QuoteDetail?.trackerData?.trackerCost
           ? (
               parseFloat(QuoteDetail?.trackerData?.trackerCost) +
               parseFloat(QuoteDetail?.overallPrice)
             ).toFixed(2)
-          : parseFloat(QuoteDetail?.overallPrice).toFixed(2), moment(OngoingInviteDetail?.createdAt)
-            .local()
-            .format('YYYY-MM-DD')
-            .toString());
-         // Cleanup listeners on unmount or socket change
-        return cleanup;
-  
-      }
-    }, [socket,PayxOpen,QuoteDetail,OngoingInviteDetail]);
+          : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
+        moment(OngoingInviteDetail?.createdAt)
+          .local()
+          .format('YYYY-MM-DD')
+          .toString()
+      );
+      // Cleanup listeners on unmount or socket change
+      return cleanup;
+    }
+  }, [socket, PayxOpen, QuoteDetail, OngoingInviteDetail]);
+
   const MarkQuoteRead = async () => {
     try {
       const { data } = await markQuoteRead({
@@ -340,11 +348,13 @@ export default function Id({ params }: Props) {
       toast.error(err.message);
     }
   };
+
   useEffect(() => {
-    if (OngoingInviteDetail) {
+    if (OngoingInviteDetail?.quote?.newQuote) {
       MarkQuoteRead();
     }
   }, [OngoingInviteDetail]);
+
   return (
     <>
       <Spinner show={dataLoader}>
@@ -741,7 +751,7 @@ export default function Id({ params }: Props) {
                             required
                           />
                         </div>
-                      
+
                         <div className="mb-3">
                           <input
                             type="text"
@@ -1050,29 +1060,28 @@ export default function Id({ params }: Props) {
               onClose={() => setAcceptOpen(false)}
               loading={loading}
               successHandler={() => {
-                setOptionMethod(true)
-              
+                setOptionMethod(true);
               }}
             />
           )}
-               {optionMethod && (
+          {optionMethod && (
             <PayxConfirmationModal
               title="Payment Options"
               subtitle="Choose Your Payment Options"
               btnName1="Plaid"
               btnName2="Payx"
               btnName3="Cancel"
-              onClose={() =>{ setOptionMethod(false);
-                setAcceptOpen(false)
-              }
-            }
+              onClose={() => {
+                setOptionMethod(false);
+                setAcceptOpen(false);
+              }}
               loading={loading}
               successHandler={() => {
                 addBankHandler();
               }}
               PayxSuccessHandler={() => {
-                 setPAyxOpen(true);
-                setAcceptOpen(false)
+                setPAyxOpen(true);
+                setAcceptOpen(false);
               }}
             />
           )}
@@ -1092,21 +1101,20 @@ export default function Id({ params }: Props) {
               }}
               successHandler={() => {
                 makeTransferApiCall();
-                setPAyxOpen(false)
-                setOptionMethod(false)
+                setPAyxOpen(false);
+                setOptionMethod(false);
               }}
               selectedBank={selectedBank}
               setSelectedBank={setSelectedBank}
             />
           )}
-            {PayxOpen && (
+          {PayxOpen && (
             <PayXPaymentModal
               onClose={() => {
                 setPAyxOpen(false);
-                setOptionMethod(false)
+                setOptionMethod(false);
               }}
             />
-           
           )}
         </div>
 
