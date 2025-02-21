@@ -56,7 +56,7 @@ export default function Id({ params }: Props) {
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
   const [countdown, setCountdown] = useState(0);
-    const [SecondaryList,setSecondaryList]=useState<any>([])
+  const [SecondaryList, setSecondaryList] = useState<any>([]);
   const [showRedirectButton, setShowRedirectButton] = useState(false);
   const [isCardMove, setCardMove] = useState(true);
   const [showNFTCard, setShowNFTCard] = useState(false);
@@ -123,7 +123,6 @@ export default function Id({ params }: Props) {
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
 
-
   // Plaid logic starts here
 
   const config = {
@@ -158,22 +157,26 @@ export default function Id({ params }: Props) {
     },
   };
   useEffect(() => {
-    if (PayxOpen){
+    if (PayxOpen) {
       // Initialize socket listeners
-      const cleanup = PayxSocketListeners(socket,RfqId,QuoteDetail?.trackerData?.trackerCost
-        ? (
-            parseFloat(QuoteDetail?.trackerData?.trackerCost) +
-            parseFloat(QuoteDetail?.overallPrice)
-          ).toFixed(2)
-        : parseFloat(QuoteDetail?.overallPrice).toFixed(2), moment(Rfq_Quote_Detail?.createdAt)
+      const cleanup = PayxSocketListeners(
+        socket,
+        RfqId,
+        QuoteDetail?.trackerData?.trackerCost
+          ? (
+              parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+              parseFloat(QuoteDetail?.overallPrice)
+            ).toFixed(2)
+          : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
+        moment(Rfq_Quote_Detail?.createdAt)
           .local()
           .format('YYYY-MM-DD')
-          .toString());
-       // Cleanup listeners on unmount or socket change
+          .toString()
+      );
+      // Cleanup listeners on unmount or socket change
       return cleanup;
-
     }
-  }, [socket,PayxOpen,QuoteDetail,Rfq_Quote_Detail]);
+  }, [socket, PayxOpen, QuoteDetail, Rfq_Quote_Detail]);
   const { open: openPlaid, ready } = usePlaidLink(config);
 
   const makeTransferApiCall = async () => {
@@ -344,7 +347,7 @@ export default function Id({ params }: Props) {
     }
   };
   useEffect(() => {
-    if (QuoteDetail) {
+    if (QuoteDetail?.newQuote) {
       MarkQuoteRead();
     }
   }, [QuoteDetail]);
@@ -1132,30 +1135,29 @@ export default function Id({ params }: Props) {
               onClose={() => setAcceptOpen(false)}
               loading={loading}
               successHandler={() => {
-                setOptionMethod(true)
-              
+                setOptionMethod(true);
               }}
             />
           )}
-            {optionMethod && (
+          {optionMethod && (
             <PayxConfirmationModal
               title="Payment Options"
               subtitle="Choose Your Payment Options"
               btnName1="Plaid"
               btnName2="Payx"
               btnName3="Cancel"
-              onClose={() =>{ setOptionMethod(false);
-                setAcceptOpen(false)
-              }
-            }
+              onClose={() => {
+                setOptionMethod(false);
+                setAcceptOpen(false);
+              }}
               loading={loading}
               successHandler={() => {
                 addBankHandler();
               }}
               PayxSuccessHandler={() => {
-                console.log("PayxSuccessHandler triggered!");
-                 setPAyxOpen(true);
-                setAcceptOpen(false)
+                console.log('PayxSuccessHandler triggered!');
+                setPAyxOpen(true);
+                setAcceptOpen(false);
               }}
             />
           )}
@@ -1174,21 +1176,20 @@ export default function Id({ params }: Props) {
               }}
               successHandler={() => {
                 makeTransferApiCall();
-                setPAyxOpen(false)
-                setOptionMethod(false)
+                setPAyxOpen(false);
+                setOptionMethod(false);
               }}
               selectedBank={selectedBank}
               setSelectedBank={setSelectedBank}
             />
           )}
-            {PayxOpen && (
+          {PayxOpen && (
             <PayXPaymentModal
               onClose={() => {
                 setPAyxOpen(false);
-                setOptionMethod(false)
+                setOptionMethod(false);
               }}
             />
-           
           )}
         </div>
       </Spinner>

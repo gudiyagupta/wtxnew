@@ -63,7 +63,6 @@ export default function Id({ params }: Props) {
   let toastId: any;
   const [countdown, setCountdown] = useState(0);
   const [showRedirectButton, setShowRedirectButton] = useState(false);
-  const [previousQuoteId, setPreviousQuoteId] = useState<string | null>(null);
 
   const RfqId: any = params?.id;
   const [acceptRFQ] = useMutation(ACCEPT_RFQ);
