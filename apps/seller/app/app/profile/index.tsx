@@ -311,7 +311,7 @@ const UserProfile = () => {
         Cookies.remove('payxRefreshToken')
         Cookies.remove('iv')
         Cookies.remove('payxAccountId')
-  
+
 
         toast.success('Redirecting to PPD', {
           id: switchToSellerToast,
@@ -979,7 +979,14 @@ const UserProfile = () => {
                             <h4>Farms Details</h4>
                             <button
                               className="btn-internal-1 btn_internal_1a"
-                              onClick={() => setShowFarmModal(true)}
+                              onClick={() => {
+                                if (SellerDetail?.kyc?.status === 'verification.accepted') { 
+                                  setShowFarmModal(true)
+                                } else {
+                                  toast.error("Please verify your KYB first")
+                                }
+                              }
+                              }
                             >
                               Add New Farm
                             </button>
