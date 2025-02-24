@@ -673,7 +673,7 @@ const ShipmentOption = () => {
                           <div>
                             <label className="form-label-custom" htmlFor="name">
                               <span className="form-label-custom fw-medium">
-                                Arrange logistics Direct Delivery (Without processing)
+                                Arrange logistics Direct Delivery (Without Processing)
                                 <span className="form-label-required">*</span> :
                               </span>
                             </label>
