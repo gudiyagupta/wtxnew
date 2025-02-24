@@ -173,9 +173,9 @@ const SellerShipmentDetail = (props: any) => {
       let country: any;
       google.maps.event.addListener(autocomplete, 'place_changed', async () => {
         const place = autocomplete.getPlace();
-        let address: any = place.address_components;
-        let newAdd: any = [];
-        let newAdd1: any = [];
+        const address: any = place.address_components;
+        const newAdd: any = [];
+        const newAdd1: any = [];
         let temp: any;
         const requestOptions = {
           method: 'GET',
@@ -303,7 +303,7 @@ const SellerShipmentDetail = (props: any) => {
               break;
           }
         }
-        let selectedCountryData: any = await temp.find(
+        const selectedCountryData: any = await temp.find(
           (item: any) => item?.name === country
         );
 
@@ -321,9 +321,9 @@ const SellerShipmentDetail = (props: any) => {
       let country: any;
       google.maps.event.addListener(autocomplete, 'place_changed', async () => {
         const place = autocomplete.getPlace();
-        let address: any = place.address_components;
-        let newAdd: any = [];
-        let newAdd1: any = [];
+        const address: any = place.address_components;
+        const newAdd: any = [];
+        const newAdd1: any = [];
         let temp: any;
         const requestOptions = {
           method: 'GET',
@@ -462,7 +462,7 @@ const SellerShipmentDetail = (props: any) => {
               break;
           }
         }
-        let selectedCountryData: any = await temp.find(
+        const selectedCountryData: any = await temp.find(
           (item: any) => item?.name === country
         );
 
