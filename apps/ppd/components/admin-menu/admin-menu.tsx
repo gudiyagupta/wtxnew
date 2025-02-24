@@ -1,7 +1,6 @@
 "use client"
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import LogoutBtn from "./Logout";
 import items from '../../data/admin_menu';
 
 export function AdminMenu() {
@@ -33,7 +32,6 @@ export function AdminMenu() {
             )
           })
         }
-        <LogoutBtn />
         </div>
 
    
