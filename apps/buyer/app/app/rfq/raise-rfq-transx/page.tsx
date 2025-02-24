@@ -277,15 +277,15 @@ const RaiseRFQ = () => {
       const place = autocomplete.getPlace();
       if (!place.address_components) return;
 
-      let addressComponents: any = {
+      const addressComponents: any = {
         country: '',
         state: '',
         city: '',
         zipCode: '',
       };
 
-      let newAdd: string[] = [];
-      let newAdd1: string[] = [];
+      const newAdd: string[] = [];
+      const newAdd1: string[] = [];
 
       for (const component of place.address_components) {
         const componentType = component.types[0];
