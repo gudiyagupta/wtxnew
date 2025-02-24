@@ -13,6 +13,7 @@ import { businessAddressProps, businessProps } from './interface';
 import { useSocketHook } from 'apps/seller/utils/useSocketHook';
 import { initializeSocketListeners } from 'apps/seller/utils/socketData';
 import { socket } from 'apps/seller/utils/socket';
+import useRfq from '../../rfq/useRfq';
 // modals
 import IntegrityTracker from 'apps/seller/components/integrityTracker/tracker';
 import AddIntegrityTracker from 'apps/seller/components/integrityTracker/trackerAddDetail';
@@ -20,6 +21,8 @@ import ConfirmTracker from 'apps/seller/components/integrityTracker/confirmTrack
 import useAcceptedRfqDetail from './useAcceptedRfqDetail';
 import PaymentModal from 'apps/seller/components/modal/PayX-Payment-Modal';
 import PaymentOptionModal from 'apps/seller/components/modal/PaymentOptionModal';
+import SelectBankModal from 'apps/seller/components/modal/SelectBankModal';
+import DetailsModal from 'apps/seller/components/modal/DetailsModal';
 // api
 import {
   GET_ACCEPTED_RFQ_LIST,
@@ -29,8 +32,6 @@ import {
   FETCH_PLAID_DETAILS,
   GET_LINK_TOKEN,
 } from 'apps/seller/graphql/queries/plaid';
-import SelectBankModal from 'apps/seller/components/modal/SelectBankModal';
-import DetailsModal from 'apps/seller/components/modal/DetailsModal';
 
 const AcceptedRfqViewQuote = (props: any) => {
   const {
@@ -50,6 +51,8 @@ const AcceptedRfqViewQuote = (props: any) => {
     storePlaidCreds,
   } = useAcceptedRfqDetail();
 
+  const { payxRefreshToken } = useRfq()
+  
   // states
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
   const [businessAddress, setBusinessAddress] =
@@ -320,28 +323,22 @@ const AcceptedRfqViewQuote = (props: any) => {
     }
   };
 
-  // function to handle payx success 
-  const handlePayxSuccess = () => {
-    setOpenPaymentOptionModal(false);
-    const cleanup = initializeSocketListeners(
-      socket,
-      rfqDetails?.id,
-      productInfo?.getProductByQuoteID?.data?.trackerData?.trackerCost,
-      moment(rfqDetails?.features?.[1]?.value)
-        .local()
-        .format('YYYY-MM-DD')
-        .toString()
-    );
-
-    if (typeof cleanup === 'function') {
-      console.log('Cleanup function received, calling cleanup...');
-      cleanup();
-    } else {
-      console.log('No cleanup function returned.');
+    useEffect(() => {
+    if (openPayxPaymentModal) {
+      // initialize socket listeners
+      const cleanup = initializeSocketListeners(
+        socket,
+        rfqDetails?.id,
+        productInfo?.getProductByQuoteID?.data?.trackerData?.trackerCost,
+        moment(rfqDetails?.features?.[1]?.value)
+          .local()
+          .format('YYYY-MM-DD')
+          .toString()
+      );
+      // cleanup listeners on unmount or socket change
+      return cleanup
     }
-
-    setOpenPayxPaymentModal(true);
-  }
+  }, [socket, openPayxPaymentModal])
 
   // update account id in payment input data
   useEffect(() => {
@@ -403,8 +400,8 @@ const AcceptedRfqViewQuote = (props: any) => {
                               <button
                                 type="button"
                                 className={`btn-track-order ${rfqDetails?.trackerData?.isPayed === true || rfqDetails?.trackerData?.trackerOrderStatus === "Payment_Initiated"
-                                    ? 'btn_green'
-                                    : 'btn_red'
+                                  ? 'btn_green'
+                                  : 'btn_red'
                                   }`}
                                 style={{ marginRight: '10px' }}
                                 onClick={() => handlePlaceTrackOrder(rfqDetails)}
@@ -1313,7 +1310,12 @@ const AcceptedRfqViewQuote = (props: any) => {
               setOpenPaymentOptionModal(false);
             }}
             PayxSuccessHandler={() => {
-              handlePayxSuccess()
+              if(payxRefreshToken){
+                setOpenPaymentOptionModal(false);
+                setOpenPayxPaymentModal(true);
+              }else{
+                toast.error("Please link your PayX account")
+              }
             }}
           />
         )}

@@ -24,6 +24,9 @@ import moment from 'moment';
 import { formatDate } from 'apps/seller/utils/functions';
 import RFQCard from '../../../components/cards/rfq-card';
 import { useSocketHook } from 'apps/seller/utils/useSocketHook';
+import { initializeSocketListeners } from 'apps/seller/utils/socketData';
+import { socket } from 'apps/seller/utils/socket';
+import useRfq from './useRfq';
 // modals
 import IntegrityTracker from 'apps/seller/components/integrityTracker/tracker';
 import AddIntegrityTracker from 'apps/seller/components/integrityTracker/trackerAddDetail';
@@ -32,11 +35,10 @@ import DetailsModal from 'apps/seller/components/modal/DetailsModal';
 import SelectBankModal from 'apps/seller/components/modal/SelectBankModal';
 import PaymentModal from 'apps/seller/components/modal/PayX-Payment-Modal';
 import PaymentOptionModal from 'apps/seller/components/modal/PaymentOptionModal';
-import { initializeSocketListeners } from 'apps/seller/utils/socketData';
-import { socket } from 'apps/seller/utils/socket';
 
 const AcceptedRfq = (props: any) => {
   const router = useRouter();
+  const { payxRefreshToken } = useRfq()
   const { Acceptedfilter, currentSeller, acceptedsearchParam } = props;
 
   const [spinner, showSpinner] = useState<boolean>(true);
@@ -470,29 +472,23 @@ const AcceptedRfq = (props: any) => {
     }
   };
 
-  // function to handle payx success 
-  const handlePayxSuccess = () => {
-    setOpenPaymentOptionModal(false);
-    const cleanup = initializeSocketListeners(
-      socket,
-      rfqDetails?.id,
-      productInfo?.trackerData?.trackerCost,
-      moment(rfqDetails?.features?.[1]?.value)
-        .local()
-        .format('YYYY-MM-DD')
-        .toString()
-    );
-
-    if (typeof cleanup === 'function') {
-      console.log('Cleanup function received, calling cleanup...');
-      cleanup();
-    } else {
-      console.log('No cleanup function returned.');
-    }
-
-    setOpenPayxPaymentModal(true);
-  }
-
+    useEffect(() => {
+      if (openPayxPaymentModal) {
+        // initialize socket listeners
+        const cleanup = initializeSocketListeners(
+          socket,
+          rfqDetails?.id,
+          productInfo?.trackerData?.trackerCost,
+          moment(rfqDetails?.features?.[1]?.value)
+            .local()
+            .format('YYYY-MM-DD')
+            .toString()
+        );
+        // cleanup listeners on unmount or socket change
+        return cleanup
+      }
+    }, [socket, openPayxPaymentModal])
+  
   // set productInfo & update amount in payment input data
   useEffect(() => {
     if (productData) {
@@ -654,7 +650,12 @@ const AcceptedRfq = (props: any) => {
               setOpenPaymentOptionModal(false);
             }}
             PayxSuccessHandler={() => {
-              handlePayxSuccess()
+              if(payxRefreshToken){
+                setOpenPaymentOptionModal(false);
+                setOpenPayxPaymentModal(true);
+              }else{
+                toast.error("Please link your PayX account")
+              }
             }}
           />
         )}
