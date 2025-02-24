@@ -133,17 +133,14 @@ const Filters = (props: any) => {
                               id="inlineRadio3"
                               checked={
                                 SelectOrderFilter?.dateFilter?.startDate ===
-                                  isoDateToday &&
+                                isoDateToday?.startDate &&
                                 SelectOrderFilter?.dateFilter?.endDate ===
-                                  isoDateToday
+                                isoDateToday?.endDate
                               }
                               onChange={() => {
                                 setSelectOrderFilter({
                                   ...SelectOrderFilter,
-                                  dateFilter: {
-                                    startDate: isoDateToday,
-                                    endDate: isoDateToday,
-                                  },
+                                  dateFilter: isoDateToday,
                                 });
                                 selectorderCustomSelected(false);
                                 SetCUstomOrderShow(false);
@@ -272,8 +269,8 @@ const Filters = (props: any) => {
                                         />
                                       }
                                       onChange={(e: any) => {
-                                        const formattedDate =
-                                          moment(e).toISOString();
+                                     
+                                          const formattedDate = moment(e).startOf("day").toISOString();
                                         setSelectOrderFilter({
                                           ...SelectOrderFilter,
                                           dateFilter: {
@@ -317,8 +314,8 @@ const Filters = (props: any) => {
                                         />
                                       }
                                       onChange={(e: any) => {
-                                        const formattedDate =
-                                          moment(e).toISOString();
+                                     
+                                          const formattedDate = moment(e).startOf("day").toISOString();
                                         setSelectOrderFilter({
                                           ...SelectOrderFilter,
                                           dateFilter: {

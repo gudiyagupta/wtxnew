@@ -131,18 +131,17 @@ const Filters = (props: any) => {
                             id="inlineRadio1"
                             checked={
                               SelectacceptetPpdFilter?.postedOn?.startDate ===
-                                isoDateToday &&
+                              isoDateToday?.startDate &&
                               SelectacceptetPpdFilter?.postedOn?.endDate ===
-                                isoDateToday
+                              isoDateToday?.endDate
                             }
                             onChange={() => {
                               setSelectacceptedPpdFilter({
                                 ...SelectacceptetPpdFilter,
-                                postedOn: {
-                                  startDate: isoDateToday,
-                                  endDate: isoDateToday,
-                                },
+                                postedOn: isoDateToday,
                               });
+                         
+                          
                               setAcceptedPpdCustomSelected(false);
                               SetCUstomAcceptedShow(false);
                             }}
@@ -271,8 +270,7 @@ const Filters = (props: any) => {
                                       />
                                     }
                                     onChange={(e: any) => {
-                                      const formattedDate =
-                                        moment(e).toISOString();
+                                      const formattedDate = moment(e).startOf("day").toISOString();
                                       setSelectacceptedPpdFilter({
                                         ...SelectacceptetPpdFilter,
                                         postedOn: {
@@ -317,8 +315,7 @@ const Filters = (props: any) => {
                                       />
                                     }
                                     onChange={(e: any) => {
-                                      const formattedDate =
-                                        moment(e).toISOString();
+                                      const formattedDate = moment(e).startOf("day").toISOString();
                                       setSelectacceptedPpdFilter({
                                         ...SelectacceptetPpdFilter,
                                         postedOn: {
