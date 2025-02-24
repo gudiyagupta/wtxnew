@@ -128,14 +128,14 @@ export default function Id({ params }: Props) {
                   <p className="tit-7 m-0 mb-3 mt-1">
                     {` ${
                       Accepted_Seller_Deytail?.pickupAddress?.addressLine1 ?? ''
-                    } ${
+                    }${
                       Accepted_Seller_Deytail?.pickupAddress?.addressLine2 ?? ''
                     }, ${Accepted_Seller_Deytail?.pickupAddress?.city ?? ''}, ${
                       Accepted_Seller_Deytail?.pickupAddress.state ?? ''
                     }, ${
-                      Accepted_Seller_Deytail?.pickupAddress.zipCode ?? ''
+                      Accepted_Seller_Deytail?.pickupAddress.country ?? ''
                     }, ${
-                      Accepted_Seller_Deytail?.pickupAddress?.country ?? ''
+                      Accepted_Seller_Deytail?.pickupAddress?.zipCode ?? ''
                     }`}
                   </p>
                 </div>
@@ -186,9 +186,9 @@ export default function Id({ params }: Props) {
                     }, ${
                       Accepted_Seller_Deytail?.buyer?.address?.state ?? ''
                     }, ${
-                      Accepted_Seller_Deytail?.buyer?.address?.zipCode ?? ''
-                    }, ${
                       Accepted_Seller_Deytail?.buyer?.address?.country ?? ''
+                    }, ${
+                      Accepted_Seller_Deytail?.buyer?.address?.zipCode ?? ''
                     }`}
                   </p>
                 </div>
