@@ -673,7 +673,7 @@ const ShipmentOption = () => {
                           <div>
                             <label className="form-label-custom" htmlFor="name">
                               <span className="form-label-custom fw-medium">
-                                Choose shipment option for
+                                Arrange logistics Direct Delivery (Without processing)
                                 <span className="form-label-required">*</span> :
                               </span>
                             </label>
@@ -703,7 +703,7 @@ const ShipmentOption = () => {
                                   className="form-check-label-1"
                                   htmlFor="inlineRadio1"
                                 >
-                                  Seller
+                                  Yes
                                 </label>
                               </div>
                               <div className="form-check form-check-inline mt-2">
@@ -731,7 +731,7 @@ const ShipmentOption = () => {
                                   className="form-check-label-1"
                                   htmlFor="inlineRadio1"
                                 >
-                                  PPD
+                                  No
                                 </label>
                               </div>
                             </div>
@@ -740,11 +740,7 @@ const ShipmentOption = () => {
                           <div className="col-12">
                             <label className="form-label-custom" htmlFor="name">
                               <span className="form-label-custom">
-                                Select{' '}
-                                {poSelectionType === 'Seller'
-                                  ? 'Seller'
-                                  : 'PPD'}{' '}
-                                PO
+                                Select PO
                               </span>
                               <span className="form-label-required">*</span>
                             </label>
