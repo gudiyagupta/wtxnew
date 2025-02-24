@@ -659,29 +659,35 @@ const RaiseRFQ = () => {
                                   ? selectedOrder?.item?.name
                                   : selectedOrder?.productName,
                                 addressLine1:
-                                  selectedOrder?.orderStatus !== 'DELIVERED'
-                                    ? selectedOrder?.pickupAddress?.addressLine1
-                                    : '',
+                                  selectedOrder?.orderStatus === 'DELIVERED'?
+                                  selectedOrder?.deliveryAddress?.addressLine1
+                                    : selectedOrder?.pickupAddress?.addressLine1
+                                    ,
                                 addressLine2:
-                                  selectedOrder?.orderStatus !== 'DELIVERED'
-                                    ? selectedOrder?.pickupAddress?.addressLine2
-                                    : '',
+                                  selectedOrder?.orderStatus === 'DELIVERED'?
+                                  selectedOrder?.deliveryAddress?.addressLine2
+                                    : selectedOrder?.pickupAddress?.addressLine2
+                                    ,
                                 country:
-                                  selectedOrder?.orderStatus !== 'DELIVERED'
-                                    ? selectedOrder?.pickupAddress?.country
-                                    : '',
+                                  selectedOrder?.orderStatus === 'DELIVERED'?
+                                  selectedOrder?.deliveryAddress?.country
+                                    : selectedOrder?.pickupAddress?.country
+                                    ,
                                 city:
-                                  selectedOrder?.orderStatus !== 'DELIVERED'
-                                    ? selectedOrder?.pickupAddress?.city
-                                    : '',
+                                  selectedOrder?.orderStatus === 'DELIVERED'?
+                                  selectedOrder?.deliveryAddress?.city
+                                    :selectedOrder?.pickupAddress?.city
+                                  ,
                                 state:
-                                  selectedOrder?.orderStatus !== 'DELIVERED'
-                                    ? selectedOrder?.pickupAddress?.state
-                                    : '',
+                                  selectedOrder?.orderStatus === 'DELIVERED'?
+                                  selectedOrder?.deliveryAddress?.state
+                                    : selectedOrder?.pickupAddress?.state
+                                    ,
                                 zipCode:
-                                  selectedOrder?.orderStatus !== 'DELIVERED'
-                                    ? selectedOrder?.pickupAddress?.zipCode
-                                    : '',
+                                  selectedOrder?.orderStatus === 'DELIVERED'?
+                                  selectedOrder?.deliveryAddress?.zipCode
+                                    :selectedOrder?.pickupAddress?.zipCode
+                                    ,
                               }));
                               setSellerStatus(selectedOrder?.orderStatus);
                               setSellerQuantity(selectedOrder?.item?.quantity);
