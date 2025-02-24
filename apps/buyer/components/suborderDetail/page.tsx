@@ -58,17 +58,19 @@ const SubOrderDetails: React.FC<SubOrderDetailsProps> = ({
                   <div className="row">
                     <div className="col-6">
                       <p className="tit-8">
+                      {items?.boxCount}{' '}
+                      {items?.boxCount > 1 ? 'Boxes' : 'Box'}, {' '}
                         {items?.length || 0} x {items?.width || 0} x{' '}
                         {items?.height || 0} {items?.measurementUnit || 'cm'} (
                         {items?.weight || 0} {items?.unit || 'kg'})
                       </p>
                     </div>
-                    <div className="col-4">
+                    {/* <div className="col-4">
                       <p className="titles-7 text-end">
                         {items?.boxCount}{' '}
                         {items?.boxCount > 1 ? 'Boxes' : 'Box'}
                       </p>
-                    </div>
+                    </div> */}
                   </div>
                 </div>
               ))
