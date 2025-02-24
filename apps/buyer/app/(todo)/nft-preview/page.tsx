@@ -71,7 +71,7 @@ const NftCardPreview = (props: any) => {
                               ? order?.ppd?.businessName:
                                 PoType==="Transx"?
                                  order?.transx?.businessName
-                              : ''}
+                              : 'Buyer'}
                         </p>
                       </div>
                       <div className="col-4">
