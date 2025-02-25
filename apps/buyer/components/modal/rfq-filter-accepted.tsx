@@ -314,7 +314,7 @@ const RfqFilters = (props: any) => {
                                       />
                                     }
                                     onChange={(e: any) => {
-                                      const formattedDate = moment(e).startOf("day").toISOString();
+                                          const formattedDate = moment(e).endOf("day").toISOString();
                                       setSelectOngoingFIlter({
                                         ...SelectOngoingFilter,
                                         postedOn: {
