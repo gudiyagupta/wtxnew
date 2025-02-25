@@ -38,7 +38,7 @@ import PaymentOptionModal from 'apps/seller/components/modal/PaymentOptionModal'
 
 const AcceptedRfq = (props: any) => {
   const router = useRouter();
-  const { payxRefreshToken } = useRfq()
+  const { payxRefreshToken } = useRfq();
   const { Acceptedfilter, currentSeller, acceptedsearchParam } = props;
 
   const [spinner, showSpinner] = useState<boolean>(true);
@@ -236,7 +236,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'Send Quotation by: ',
                 value: `${
                   item?.expiryDate
-                    ? formatDate(item?.expiryDate, 'MM/DD/YYYY')
+                    ? formatDate(item?.expiryDate, 'D-MMM-YY, HH:mm')
                     : 'N/A'
                 }`,
               },
@@ -264,7 +264,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'RFQ Posted On',
                 value: `${
                   item?.createdAt
-                    ? formatDate(item.createdAt, 'MM/DD/YYYY')
+                    ? formatDate(item.createdAt, 'D-MMM-YY, HH:mm')
                     : 'N/A'
                 }`,
               },
@@ -272,7 +272,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'RFQ Accepted On',
                 value: `${
                   item?.updatedAt
-                    ? formatDate(item.updatedAt, 'MM/DD/YYYY')
+                    ? formatDate(item.updatedAt, 'D-MMM-YY, HH:mm')
                     : 'N/A'
                 }`,
               },
@@ -282,7 +282,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'RFQ Posted On',
                 value: `${
                   item?.createdAt
-                    ? formatDate(item.createdAt, 'MM/DD/YYYY')
+                    ? formatDate(item.createdAt, 'D-MMM-YY, HH:mm')
                     : 'N/A'
                 }`,
               },
@@ -290,7 +290,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'RFQ Accepted On',
                 value: `${
                   item?.updatedAt
-                    ? formatDate(item.updatedAt, 'MM/DD/YYYY')
+                    ? formatDate(item.updatedAt, 'D-MMM-YY, HH:mm')
                     : 'N/A'
                 }`,
               },
@@ -472,23 +472,23 @@ const AcceptedRfq = (props: any) => {
     }
   };
 
-    useEffect(() => {
-      if (openPayxPaymentModal) {
-        // initialize socket listeners
-        const cleanup = initializeSocketListeners(
-          socket,
-          rfqDetails?.id,
-          productInfo?.trackerData?.trackerCost,
-          moment(rfqDetails?.features?.[1]?.value)
-            .local()
-            .format('YYYY-MM-DD')
-            .toString()
-        );
-        // cleanup listeners on unmount or socket change
-        return cleanup
-      }
-    }, [socket, openPayxPaymentModal])
-  
+  useEffect(() => {
+    if (openPayxPaymentModal) {
+      // initialize socket listeners
+      const cleanup = initializeSocketListeners(
+        socket,
+        rfqDetails?.id,
+        productInfo?.trackerData?.trackerCost,
+        moment(rfqDetails?.features?.[1]?.value)
+          .local()
+          .format('YYYY-MM-DD')
+          .toString()
+      );
+      // cleanup listeners on unmount or socket change
+      return cleanup;
+    }
+  }, [socket, openPayxPaymentModal]);
+
   // set productInfo & update amount in payment input data
   useEffect(() => {
     if (productData) {
@@ -650,11 +650,11 @@ const AcceptedRfq = (props: any) => {
               setOpenPaymentOptionModal(false);
             }}
             PayxSuccessHandler={() => {
-              if(payxRefreshToken){
+              if (payxRefreshToken) {
                 setOpenPaymentOptionModal(false);
                 setOpenPayxPaymentModal(true);
-              }else{
-                toast.error("Please link your PayX account")
+              } else {
+                toast.error('Please link your PayX account');
               }
             }}
           />
