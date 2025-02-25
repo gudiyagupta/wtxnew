@@ -37,17 +37,25 @@ const SubOrderDetails: React.FC<SubOrderDetailsProps> = ({
         <span className="font-semibold">Pick Up Address:</span>{' '}
         {` ${pickUpAddress?.addressLine1 ?? ''} ${
           pickUpAddress?.addressLine2 ?? ''
-        }, ${pickUpAddress?.city ?? ''}, ${pickUpAddress?.state ?? ''}, ${
+        }, ${pickUpAddress?.city ?? ''}, ${pickUpAddress?.state ?? ''},
+        
+        ${pickUpAddress?.country ?? ''},
+         ${
           pickUpAddress?.zipCode ?? ''
-        }, ${pickUpAddress?.country ?? ''}`}
+        }
+        `
+        }
       </div>
       <div className="col-span-2">
         <span className="font-semibold">Delivery Address:</span>{' '}
         {` ${deliveryAddress?.addressLine1 ?? ''} ${
           deliveryAddress?.addressLine2 ?? ''
-        }, ${deliveryAddress?.city ?? ''}, ${deliveryAddress?.state ?? ''}, ${
+        }, ${deliveryAddress?.city ?? ''}, ${deliveryAddress?.state ?? ''},
+        ${deliveryAddress?.country ?? ''},
+         ${
           deliveryAddress?.zipCode ?? ''
-        }, ${deliveryAddress?.country ?? ''}`}
+        }
+        `}
       </div>
       {packagingDetails && (
         <div className="col-span-2">
