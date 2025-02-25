@@ -32,7 +32,7 @@ export default function LogoutBtn() {
     <a className='nav-link' >
       <div className='d-flex align-items-center'>
         <span className='nav-link-icon'>
-          {/* <i className="bi bi-box-arrow-left" /> */}
+          <i className="bi bi-box-arrow-left" />
         </span>
         <span className='nav-link-text'>Logout</span>
       </div>

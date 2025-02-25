@@ -128,14 +128,14 @@ export default function Id({ params }: Props) {
                   <p className="tit-7 m-0 mb-3 mt-1">
                     {` ${
                       Accepted_Seller_Deytail?.pickupAddress?.addressLine1 ?? ''
-                    } ${
+                    }${
                       Accepted_Seller_Deytail?.pickupAddress?.addressLine2 ?? ''
                     }, ${Accepted_Seller_Deytail?.pickupAddress?.city ?? ''}, ${
                       Accepted_Seller_Deytail?.pickupAddress.state ?? ''
                     }, ${
-                      Accepted_Seller_Deytail?.pickupAddress.zipCode ?? ''
+                      Accepted_Seller_Deytail?.pickupAddress.country ?? ''
                     }, ${
-                      Accepted_Seller_Deytail?.pickupAddress?.country ?? ''
+                      Accepted_Seller_Deytail?.pickupAddress?.zipCode ?? ''
                     }`}
                   </p>
                 </div>
@@ -186,9 +186,9 @@ export default function Id({ params }: Props) {
                     }, ${
                       Accepted_Seller_Deytail?.buyer?.address?.state ?? ''
                     }, ${
-                      Accepted_Seller_Deytail?.buyer?.address?.zipCode ?? ''
-                    }, ${
                       Accepted_Seller_Deytail?.buyer?.address?.country ?? ''
+                    }, ${
+                      Accepted_Seller_Deytail?.buyer?.address?.zipCode ?? ''
                     }`}
                   </p>
                 </div>
@@ -270,10 +270,10 @@ export default function Id({ params }: Props) {
                 <h2 className="table-title1 p-0 mt-n-15">Billing Details</h2>
                 <div className="d-flex align-items-center info-item1">
                   <div className="row w-100">
-                    <div className="col-6">
+                    <div className="col-2">
                       <p className="tit-8">Overall Amount Paid*:</p>
                     </div>
-                    <div className="col-6">
+                    <div className="col-2">
                       <p className="tit-7 d-flex justify-content-end">
                         {' '}
                         {formatDecimalPrice(Accepted_Seller_Deytail?.total)}
@@ -283,10 +283,10 @@ export default function Id({ params }: Props) {
                 </div>
                 <div className="d-flex align-items-center info-item1">
                   <div className="row w-100">
-                    <div className="col-6">
+                    <div className="col-2">
                       <p className="tit-8">Total Amount (In Words)</p>
                     </div>
-                    <div className="col-6 d-flex justify-content-end">
+                    <div className="col-2 d-flex justify-content-end">
                       <p className="tit-7 text-right">
                         {Accepted_Seller_Deytail?.total &&
                           convertAmountToWords(

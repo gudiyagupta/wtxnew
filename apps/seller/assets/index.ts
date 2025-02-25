@@ -1,0 +1,1 @@
+export { default as ALERT_ICON } from './alert.png'

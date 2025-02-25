@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import LogoutBtn from './Logout';
-import items from './../../data/admin_menu.json';
+import items from '../../data/admin_menu';
 
 export function AdminMenu() {
   const pathname = usePathname();
@@ -46,10 +46,12 @@ export function AdminMenu() {
                     <Link className="nav-link" href={item.href}>
                       <div className="d-flex align-items-center">
                         <span className="nav-link-icon">
-                          <i
-                            className={`bi bi-${item.icon} ${
-                              pathname === item?.href && 'menu-active'
-                            }`}
+                          <img
+                            src={
+                              pathname === item?.href
+                                ? item.iconBlack.src
+                                : item?.iconBlack.src
+                            }
                           />
                         </span>
                         <span

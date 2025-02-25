@@ -105,6 +105,14 @@ const SellerController = () => {
   });
   const SellerDetail = data?.getSellerDetailsById?.data;
 
+  useEffect(()=>{
+    const sellerData = data?.getSellerDetailsById?.data
+    if(sellerData?.refreshAccessToken){
+      Cookies.set('payxRefreshToken', sellerData?.refreshAccessToken);
+      Cookies.set('payxAccountId', sellerData?.payxAccountId)
+    }
+  },[data?.getSellerDetailsById?.data])
+
   const handleGetPresentSeller = async (data: any) => {
     try {
       const presentSellerData: any = await API.graphql<GraphQLQuery<any>>({

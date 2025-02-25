@@ -24,7 +24,7 @@ const rfqQuoteFormValidation = yup.object().shape({
     state: yup 
     .string()
     .required('State is required'),
-    zipCode:yup.number()
+    zipCode:yup.string()
     .required('Zip Code is required'),
     additionalNotes:yup
     .string()

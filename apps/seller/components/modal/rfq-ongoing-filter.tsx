@@ -243,8 +243,8 @@ const Filters = (props: any) => {
                                     />
                                   }
                                   onChange={(e: any) => {
-                                    const formattedDate =
-                                      moment(e).toISOString();
+                               
+                                      const formattedDate = moment(e).startOf("day").toISOString();
                                     setSelectOngoingFIlter({
                                       ...selectOngoingFIlter,
                                       postedDate: {
@@ -290,8 +290,8 @@ const Filters = (props: any) => {
                                     />
                                   }
                                   onChange={(e: any) => {
-                                    const formattedDate =
-                                      moment(e).toISOString();
+                                  
+                                      const formattedDate = moment(e).startOf("day").toISOString();
                                     setSelectOngoingFIlter({
                                       ...selectOngoingFIlter,
                                       postedDate: {

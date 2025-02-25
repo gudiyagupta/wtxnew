@@ -19,6 +19,7 @@ import {
 import { LOGOUTFCMTOEKN } from 'apps/ppd/graphql/mutation/auth';
 import { getKycStatus, handleRequestKyc, KycStatus } from 'apps/ppd/utils';
 import { REQUEST_KYC } from 'apps/ppd/graphql/mutation/shufti-pro';
+import { BankListModal, PayXLoginModal } from 'apps/ppd/components';
 
 const ProfileControl = () => {
   const router = useRouter();
@@ -26,7 +27,7 @@ const ProfileControl = () => {
   const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
   const [switchToSellerAction, { loading: switchToSellerLoading }] =
     useMutation(SWITCH_TO_SELLER_ACTION);
-    const [RequestKYC] = useMutation(REQUEST_KYC);
+  const [RequestKYC] = useMutation(REQUEST_KYC);
   const [userId, setUserId] = useState<string | null>(null);
   const [options, setOptions] = useState([
     {
@@ -46,6 +47,10 @@ const ProfileControl = () => {
       status: false,
     },
   ]);
+
+  const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX')
+  const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false)
+  const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false)
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -115,6 +120,35 @@ const ProfileControl = () => {
     }
   };
 
+  // function to handle which payX modal to open
+  const handlePayXModal = () => {
+    // if payxUserId null - login to payX
+    if (payXButtonText === 'Link PayX')
+      setOpenPayXLoginModal(true)
+    else
+      setOpenPayXBankList(true)
+    // if payxUserId - update payX
+
+    // 
+  }
+
+  // function to handle PayX Login success & open acc list
+  const handleSuccessPayXLogin = () => {
+    setOpenPayXLoginModal(false)
+    toast.success("Logged in successfully")
+    setTimeout(() => {
+      setOpenPayXBankList(true)
+    }, 1000)
+  }
+
+  // function to handle success link account
+  const handleLinkAccount = () => {
+    setPayXButtonText('Update PayX')
+    toast.success("Bank account linked successfully")
+    setOpenPayXBankList(false)
+  }
+
+
   return (
     <>
       <div className="mt-10 me-5 d-flex justify-content-between">
@@ -124,7 +158,7 @@ const ProfileControl = () => {
           <button
             id="profile_btn"
             onClick={() => handleSwitchToSellerProfile()}
-            className="btn-edit edit-profile-btn d-sm-block"
+            className="btn-edit edit-profile-btn d-block"
             style={{ background: '#183B59' }}
             disabled={switchToSellerLoading}
           >
@@ -136,8 +170,17 @@ const ProfileControl = () => {
                   aria-hidden="true"
                 >{' '}</span>
               </>
-            ): ''}
+            ) : ''}
             {' '}Switch To Seller Profile
+          </button>
+          {/* link payX */}
+          <button
+            id="profile_btn"
+            onClick={handlePayXModal}
+            className="btn-edit edit-profile-btn d-block"
+            style={{ background: '#183B59' }}
+          >
+            {payXButtonText}
           </button>
           {/* edit profile button */}
           <button
@@ -283,44 +326,44 @@ const ProfileControl = () => {
                 </div>
               </div>
               <h2 className='table-title1 mt-7'>
-              KYB Status
-            </h2>
-            <div className='container mb-10'>
-              <div className='row'>
-                <div className='col-lg-6'>
-                  <div className='w-100'>
-                    <div className='d-flex align-items-center info-item1 '>
-                      <div className='row w-100 mt-3'>
-                        <div className='col-4'>
-                          <p className='tit-8'>KYB Status</p>
-                        </div>
-                        <div className='col-4'>
-                        <p className="tit-7 mt-2">
-                                {KycStatus( data?.getUser?.data?.kyc?.status)}
-                               
-                             </p>
-                        </div>
-                        {
-                              getKycStatus( data?.getUser?.data?.kyc) &&
+                KYB Status
+              </h2>
+              <div className='container mb-10'>
+                <div className='row'>
+                  <div className='col-lg-6'>
+                    <div className='w-100'>
+                      <div className='d-flex align-items-center info-item1 '>
+                        <div className='row w-100 mt-3'>
+                          <div className='col-4'>
+                            <p className='tit-8'>KYB Status</p>
+                          </div>
+                          <div className='col-4'>
+                            <p className="tit-7 mt-2">
+                              {KycStatus(data?.getUser?.data?.kyc?.status)}
+
+                            </p>
+                          </div>
+                          {
+                            getKycStatus(data?.getUser?.data?.kyc) &&
                             <div className="col-4">
-                          <button
-                            className="btn-filled width-100px"
-                            onClick={() => {
-                            handleRequestKyc(RequestKYC);
-                            }}
-                          >
-                            Verify Profile
-                          </button>
+                              <button
+                                className="btn-filled width-100px"
+                                onClick={() => {
+                                  handleRequestKyc(RequestKYC);
+                                }}
+                              >
+                                Verify Profile
+                              </button>
                             </div>
-                            }
+                          }
+                        </div>
                       </div>
+
+
                     </div>
-                  
-                 
                   </div>
                 </div>
               </div>
-            </div>
               {data?.getUser?.data?.aboutYouInformation?.email && (
                 <>
                   <h2 className="table-title1 mt-7">Your Information</h2>
@@ -535,7 +578,7 @@ const ProfileControl = () => {
                                     {item}{' '}
                                     {data?.getUser?.data?.serviceProvidedIn
                                       .length ===
-                                    idx + 1
+                                      idx + 1
                                       ? ''
                                       : ','}{' '}
                                   </span>
@@ -629,35 +672,35 @@ const ProfileControl = () => {
               </div>
               {data?.getUser?.data?.taxInformation?.vatGstApplicable !==
                 'NO' && (
-                <>
-                  <h2 className="table-title1 mt-4">Tax Information</h2>
-                  <div className="container">
-                    <div className="row">
-                      <div className="col-lg-6">
-                        <div className="w-100">
-                          <div className="d-flex align-items-center info-item1">
-                            <div className="row w-100">
-                              <div className="col-6">
-                                <p className="tit-8">
-                                  VAT/GST Registration Number
-                                </p>
-                              </div>
-                              <div className="col-6">
-                                <p className="tit-7">
-                                  {
-                                    data?.getUser?.data?.taxInformation
-                                      ?.vatGstRegistrationNo
-                                  }
-                                </p>
+                  <>
+                    <h2 className="table-title1 mt-4">Tax Information</h2>
+                    <div className="container">
+                      <div className="row">
+                        <div className="col-lg-6">
+                          <div className="w-100">
+                            <div className="d-flex align-items-center info-item1">
+                              <div className="row w-100">
+                                <div className="col-6">
+                                  <p className="tit-8">
+                                    VAT/GST Registration Number
+                                  </p>
+                                </div>
+                                <div className="col-6">
+                                  <p className="tit-7">
+                                    {
+                                      data?.getUser?.data?.taxInformation
+                                        ?.vatGstRegistrationNo
+                                    }
+                                  </p>
+                                </div>
                               </div>
                             </div>
                           </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                </>
-              )}
+                  </>
+                )}
             </div>
           </div>
         )}
@@ -665,6 +708,22 @@ const ProfileControl = () => {
           <Files data={data?.getUser?.data} loading={loading} error={error} />
         )}
         {options[3]?.status && <BankDetails />}
+        {/* payX login */}
+        {openPayXLoginModal &&
+          <PayXLoginModal
+            handleSuccess={handleSuccessPayXLogin}
+            handleClose={() => setOpenPayXLoginModal(false)}
+          />}
+
+        {/* payX bank-list */}
+        {openPayXBankList &&
+          <BankListModal
+            banks={[]}
+            btnText="Link Bank Account"
+            handleLinkAccount={handleLinkAccount}
+            onClose={() => setOpenPayXBankList(false)}
+          />
+        }
       </div>
     </>
   );

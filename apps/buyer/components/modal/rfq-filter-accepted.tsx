@@ -128,18 +128,19 @@ const RfqFilters = (props: any) => {
                             id="inlineRadio3"
                             checked={
                               SelectOngoingFilter?.postedOn?.startDate ===
-                                isoDateToday &&
+                              isoDateToday?.startDate &&
                               SelectOngoingFilter?.postedOn?.endDate ===
-                                isoDateToday
+                              isoDateToday?.endDate
                             }
                             onChange={() => {
                               setSelectOngoingFIlter({
                                 ...SelectOngoingFilter,
-                                postedOn: {
-                                  startDate: isoDateToday,
-                                  endDate: isoDateToday,
-                                },
+                                postedOn: isoDateToday,
                               });
+                           
+                            
+                          
+                          
                               setOngoingCustomSelected(false);
                               setShowOngoingCustom(false);
                             }}
@@ -267,8 +268,7 @@ const RfqFilters = (props: any) => {
                                       />
                                     }
                                     onChange={(e: any) => {
-                                      const formattedDate =
-                                        moment(e).toISOString();
+                                      const formattedDate = moment(e).startOf("day").toISOString();
                                       setSelectOngoingFIlter({
                                         ...SelectOngoingFilter,
                                         postedOn: {
@@ -314,8 +314,7 @@ const RfqFilters = (props: any) => {
                                       />
                                     }
                                     onChange={(e: any) => {
-                                      const formattedDate =
-                                        moment(e).toISOString();
+                                      const formattedDate = moment(e).startOf("day").toISOString();
                                       setSelectOngoingFIlter({
                                         ...SelectOngoingFilter,
                                         postedOn: {

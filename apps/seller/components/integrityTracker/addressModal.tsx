@@ -5,7 +5,7 @@ import { useMutation } from '@apollo/client';
 import { REQUEST_KYC } from 'apps/seller/graphql/mutation/shufti-pro';
 
 const AddressModal = (props: any) => {
-  const [RequestKYC]=useMutation(REQUEST_KYC)
+  const [RequestKYC] = useMutation(REQUEST_KYC);
   const { onClose } = props;
   return (
     <div>
@@ -42,9 +42,9 @@ const AddressModal = (props: any) => {
 
             <p className="text-center mt-5">
               {' '}
-              Please complete your kyc before creating any product.
+              Please complete your KYB before creating any product.
               <br />
-               To complete kyc, please click yes.
+              To complete KYB, please click yes.
             </p>
             <div
               className="modal-body mb-9 mt-3"
@@ -63,11 +63,11 @@ const AddressModal = (props: any) => {
                 <button
                   className="btn-internal-5 mb-2 w-25"
                   onClick={() => {
-                    handleRequestKyc(RequestKYC)
+                    handleRequestKyc(RequestKYC);
                     onClose();
                   }}
                 >
-                  yes
+                  Yes
                 </button>
               </div>
             </div>

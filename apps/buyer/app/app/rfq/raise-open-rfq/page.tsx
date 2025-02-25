@@ -97,7 +97,7 @@ const ViewRaisedDetails = () => {
       }
     }
   };
-   // Showing the status of kyc/kyb to user
+  // Showing the status of kyc/kyb to user
   useEffect(() => {
     if (buyerData && getKycStatus(buyerData.kyc)) {
       setShowAddressPopup(true);
@@ -158,7 +158,7 @@ const ViewRaisedDetails = () => {
             productName: '',
             quantity: '',
             attachments: [],
-            unit: 'tons',
+            unit: '',
             expiryDate: '',
           }}
           enableReinitialize
@@ -241,14 +241,17 @@ const ViewRaisedDetails = () => {
                               className="form-control"
                               name="unit"
                               onChange={handleChange}
-                              value={values.unit}
+                              value={values.unit || ''}
                               required
                             >
+                              <option value="" disabled>
+                                Select Type
+                              </option>
                               <option value="tons">tons</option>
                               <option value="kilograms">kilograms</option>
                               <option value="meters">meters</option>
                               <option value="units">units</option>
-                              <option value="liters">liters</option>
+                              <option value="liters">litres</option>
                             </select>
                           </div>
                         </div>
@@ -431,11 +434,8 @@ const ViewRaisedDetails = () => {
                                     }}
                                   />
                                 </a>
-                                <p className="mt-2">
-                                  {media?.name || 'Uploaded File'}
-                                </p>
                                 <i
-                                  className="bi bi-x-circle-fill p-1 bg-white rounded position-absolute top-0 cursor-pointer"
+                                  className="bi bi-x-circle-fill px-1 bg-white rounded-circle position-absolute top-0 cursor-pointer"
                                   onClick={() => {
                                     const updatedMedias =
                                       values?.attachments?.filter(
@@ -447,7 +447,8 @@ const ViewRaisedDetails = () => {
                                   }}
                                 ></i>
                               </div>
-                            ) : media?.name?.toLowerCase().includes('docx') ? (
+                            ) : media?.name?.toLowerCase().includes('doc') ||
+                              media?.name?.toLowerCase().includes('docx') ? (
                               <div className="position-relative ">
                                 <a href={media?.url} target="_blank">
                                   <img

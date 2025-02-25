@@ -5,27 +5,33 @@ import { API, Auth } from 'aws-amplify';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import Cookies from 'js-cookie';
-
+import { useApolloClient, useMutation, useQuery } from '@apollo/client';
+import moment from 'moment';
+// custom
 import messageIcon from '../../../ppd/assets/message-icon.svg';
 import notificationIcon from '../../../ppd/assets/message-icon.svg';
 import Message from './message';
 import { useRouter } from 'next/navigation';
+import { handleDeleteFCM, handleGlobalLogout } from 'apps/ppd/utils/functions';
+// api
 import {
   GET_MSG_UNREAD_COUNT,
   GET_NOTIFICATIONS,
 } from 'apps/ppd/graphql/queries';
-import { useMutation, useQuery } from '@apollo/client';
-import moment from 'moment';
 import { MARK_AS_READ_MUTATION } from 'apps/ppd/graphql/mutation/query';
 
 const SellerController = () => {
+  const router = useRouter();
+  const client = useApolloClient();
+
   const [seller, setSeller] = useState<any>({});
   const [sellers, setSellers] = useState<any>({});
   const [user, setUser] = useState<any>({});
-  const router = useRouter();
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(true);
 
   const { data: unreadCount } = useQuery(GET_MSG_UNREAD_COUNT, {
-    pollInterval: 10000,
+    pollInterval: isLoggedIn ? 10000 : 0,
+    fetchPolicy: 'network-only',
   });
 
   const [markAsReadNotification] = useMutation(MARK_AS_READ_MUTATION);
@@ -159,8 +165,7 @@ const SellerController = () => {
     // clear timeout on unmount
     return () => clearTimeout(hideTranslateWidget);
   }, []);
-const NotificationCount=unreadCount?.unreadCount?.notificationCount 
-console.log("NotificationCount",NotificationCount)
+  const NotificationCount = unreadCount?.unreadCount?.notificationCount
   return (
     <div>
       <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
@@ -201,7 +206,7 @@ console.log("NotificationCount",NotificationCount)
               src={messageIcon.src}
               alt="message"
               height={24}
-              
+
             />
             <div className="msg-count">
               {unreadCount?.unreadCount?.total || 0}
@@ -326,18 +331,19 @@ console.log("NotificationCount",NotificationCount)
                   </>
                 )}
                 <ul className="list-unstyled py-3">
-                  {/* <li>
-                                        <Link className="dropdown-item" style={{ cursor: "pointer" }} href="/app/profile">
-                                            Profile
-                                        </Link>
-                                    </li> */}
                   <li>
                     <button className="dropdown-item" onClick={handleProfile}>
                       My Profile
                     </button>
-                    {/* <button className="dropdown-item" style={{ cursor: "pointer" }} onClick={handleLogout}>
-                                            Logoutssss
-                                        </button> */}
+                  </li>
+                  <li>
+                    <button className="dropdown-item"  onClick={async () => {
+                      setIsLoggedIn(false);
+                      await handleDeleteFCM(client)
+                      handleGlobalLogout();
+                    }}>
+                      Logout
+                    </button>
                   </li>
                 </ul>
               </div>

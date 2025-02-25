@@ -4,7 +4,7 @@ import { useQuery, useMutation } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 import { Formik } from 'formik';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 import { toast } from 'react-hot-toast';
@@ -28,17 +28,25 @@ import {
 import BankListModal from '../../../../../../../../components/modal/select-bank';
 import MovingCard from 'apps/buyer/app/(todo)/nft-minting/page';
 import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
+import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
+import { PayxSocketListeners } from 'apps/buyer/utils/SocketData';
+import { socket } from 'apps/buyer/utils/socket';
+import PayxConfirmationModal from 'apps/buyer/components/modal/payx-confirmation';
+import PayXPaymentModal from 'apps/buyer/components/modal/PayX-Payment-Modal';
 
 type Props = {
   params: { id: string; sellerId: string };
 };
 export default function Id({ params }: Props) {
   const router = useRouter();
+  const pathName = usePathname();
   const [open, setOpen] = useState(false);
   const [show, setShow] = useState(false);
   const [isComponentVisible, setIsComponentVisible] = useState(false);
   const [loading, setLoading] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
+  const [PayxOpen, setPAyxOpen] = useState(false);
+  const [optionMethod, setOptionMethod] = useState(false);
   const [acceptOpen, setAcceptOpen] = useState(false);
   const [bankListOpen, setBankListOpen] = useState(false);
   const [fetchToken, setFetchToken] = useState('');
@@ -48,13 +56,14 @@ export default function Id({ params }: Props) {
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
   const [countdown, setCountdown] = useState(0);
+  const [SecondaryList, setSecondaryList] = useState<any>([]);
   const [showRedirectButton, setShowRedirectButton] = useState(false);
   const [isCardMove, setCardMove] = useState(true);
   const [showNFTCard, setShowNFTCard] = useState(false);
   const [markQuoteUnread] = useMutation(MARK_UNREAD);
   const [markQuoteRead] = useMutation(MARK_READ);
   let toastId: any;
-
+  useSocketHook(pathName);
   const RfqId: any = params.sellerId;
   const QuoteId: any = params.id;
   const [acceptRFQ] = useMutation(ACCEPT_RFQ);
@@ -147,7 +156,27 @@ export default function Id({ params }: Props) {
       existingModal && setBankListOpen(true);
     },
   };
-
+  useEffect(() => {
+    if (PayxOpen) {
+      // Initialize socket listeners
+      const cleanup = PayxSocketListeners(
+        socket,
+        RfqId,
+        QuoteDetail?.trackerData?.trackerCost
+          ? (
+              parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+              parseFloat(QuoteDetail?.overallPrice)
+            ).toFixed(2)
+          : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
+        moment(Rfq_Quote_Detail?.createdAt)
+          .local()
+          .format('YYYY-MM-DD')
+          .toString()
+      );
+      // Cleanup listeners on unmount or socket change
+      return cleanup;
+    }
+  }, [socket, PayxOpen, QuoteDetail, Rfq_Quote_Detail]);
   const { open: openPlaid, ready } = usePlaidLink(config);
 
   const makeTransferApiCall = async () => {
@@ -318,7 +347,7 @@ export default function Id({ params }: Props) {
     }
   };
   useEffect(() => {
-    if (QuoteDetail) {
+    if (QuoteDetail?.newQuote) {
       MarkQuoteRead();
     }
   }, [QuoteDetail]);
@@ -1106,7 +1135,29 @@ export default function Id({ params }: Props) {
               onClose={() => setAcceptOpen(false)}
               loading={loading}
               successHandler={() => {
+                setOptionMethod(true);
+              }}
+            />
+          )}
+          {optionMethod && (
+            <PayxConfirmationModal
+              title="Payment Options"
+              subtitle="Choose Your Payment Options"
+              btnName1="Plaid"
+              btnName2="Payx"
+              btnName3="Cancel"
+              onClose={() => {
+                setOptionMethod(false);
+                setAcceptOpen(false);
+              }}
+              loading={loading}
+              successHandler={() => {
                 addBankHandler();
+              }}
+              PayxSuccessHandler={() => {
+                console.log('PayxSuccessHandler triggered!');
+                setPAyxOpen(true);
+                setAcceptOpen(false);
               }}
             />
           )}
@@ -1125,9 +1176,19 @@ export default function Id({ params }: Props) {
               }}
               successHandler={() => {
                 makeTransferApiCall();
+                setPAyxOpen(false);
+                setOptionMethod(false);
               }}
               selectedBank={selectedBank}
               setSelectedBank={setSelectedBank}
+            />
+          )}
+          {PayxOpen && (
+            <PayXPaymentModal
+              onClose={() => {
+                setPAyxOpen(false);
+                setOptionMethod(false);
+              }}
             />
           )}
         </div>

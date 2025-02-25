@@ -3,15 +3,26 @@
 import React, { useEffect, useState } from 'react';
 import { useQuery, useLazyQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
+import { usePlaidLink } from 'react-plaid-link';
+import toast from 'react-hot-toast';
+import moment from 'moment';
 // static imports
 import backButton from '../../../../assets/Chevron-left.png';
 import { formatDate } from 'apps/seller/utils/functions';
 import { businessAddressProps, businessProps } from './interface';
+import { useSocketHook } from 'apps/seller/utils/useSocketHook';
+import { initializeSocketListeners } from 'apps/seller/utils/socketData';
+import { socket } from 'apps/seller/utils/socket';
+import useRfq from '../../rfq/useRfq';
 // modals
 import IntegrityTracker from 'apps/seller/components/integrityTracker/tracker';
 import AddIntegrityTracker from 'apps/seller/components/integrityTracker/trackerAddDetail';
 import ConfirmTracker from 'apps/seller/components/integrityTracker/confirmTracker';
 import useAcceptedRfqDetail from './useAcceptedRfqDetail';
+import PaymentModal from 'apps/seller/components/modal/PayX-Payment-Modal';
+import PaymentOptionModal from 'apps/seller/components/modal/PaymentOptionModal';
+import SelectBankModal from 'apps/seller/components/modal/SelectBankModal';
+import DetailsModal from 'apps/seller/components/modal/DetailsModal';
 // api
 import {
   GET_ACCEPTED_RFQ_LIST,
@@ -21,10 +32,6 @@ import {
   FETCH_PLAID_DETAILS,
   GET_LINK_TOKEN,
 } from 'apps/seller/graphql/queries/plaid';
-import { usePlaidLink } from 'react-plaid-link';
-import toast from 'react-hot-toast';
-import SelectBankModal from 'apps/seller/components/modal/SelectBankModal';
-import DetailsModal from 'apps/seller/components/modal/DetailsModal';
 
 const AcceptedRfqViewQuote = (props: any) => {
   const {
@@ -44,6 +51,8 @@ const AcceptedRfqViewQuote = (props: any) => {
     storePlaidCreds,
   } = useAcceptedRfqDetail();
 
+  const { payxRefreshToken } = useRfq()
+  
   // states
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
   const [businessAddress, setBusinessAddress] =
@@ -66,6 +75,15 @@ const AcceptedRfqViewQuote = (props: any) => {
   const [transferLoader, setTranferLoader] = useState(false);
   let toastId: any;
 
+  // payx payment modal
+  const [openPayxPaymentModal, setOpenPayxPaymentModal] =
+    useState<boolean>(false);
+  const [openPaymentOptionModal, setOpenPaymentOptionModal] =
+    useState<boolean>(false);
+
+  // call custom socket connection hook based on type
+  useSocketHook({ type: 'payx' });
+
   // api - get RFQ by quote id
   const { data: productInfo, loading: productInfoLoading, refetch: refetchGetProductData } = useQuery(
     RFQ_BY_QUOTE_ID,
@@ -77,7 +95,7 @@ const AcceptedRfqViewQuote = (props: any) => {
       skip: !id || !rfqStatus,
       fetchPolicy: 'network-only',
     }
-    
+
   );
 
   // api - get accepted RFQ list
@@ -217,7 +235,7 @@ const AcceptedRfqViewQuote = (props: any) => {
       if (rfqDetails?.id && rfqDetails?.btn_value) {
 
         refetchGetProductData({
-          rfqId: id,  
+          rfqId: id,
           status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
         });
       }
@@ -305,6 +323,23 @@ const AcceptedRfqViewQuote = (props: any) => {
     }
   };
 
+    useEffect(() => {
+    if (openPayxPaymentModal) {
+      // initialize socket listeners
+      const cleanup = initializeSocketListeners(
+        socket,
+        rfqDetails?.id,
+        productInfo?.getProductByQuoteID?.data?.trackerData?.trackerCost,
+        moment(rfqDetails?.features?.[1]?.value)
+          .local()
+          .format('YYYY-MM-DD')
+          .toString()
+      );
+      // cleanup listeners on unmount or socket change
+      return cleanup
+    }
+  }, [socket, openPayxPaymentModal])
+
   // update account id in payment input data
   useEffect(() => {
     if (selectedBank) {
@@ -333,7 +368,6 @@ const AcceptedRfqViewQuote = (props: any) => {
       fetchProductInfo(productInfo);
     }
   }, [productInfo]);
-
 
   return (
     <section className="">
@@ -365,17 +399,16 @@ const AcceptedRfqViewQuote = (props: any) => {
                             {rfqDetails?.orderStatus === 'OPEN' && (
                               <button
                                 type="button"
-                                className={`btn-track-order ${
-                                  rfqDetails?.trackerData?.isPayed === true || rfqDetails?.trackerData?.trackerOrderStatus==="Payment_Initiated"
-                                    ? 'btn_green'
-                                    : 'btn_red'
-                                }`}
+                                className={`btn-track-order ${rfqDetails?.trackerData?.isPayed === true || rfqDetails?.trackerData?.trackerOrderStatus === "Payment_Initiated"
+                                  ? 'btn_green'
+                                  : 'btn_red'
+                                  }`}
                                 style={{ marginRight: '10px' }}
                                 onClick={() => handlePlaceTrackOrder(rfqDetails)}
                               >
                                 {rfqDetails?.trackerData?.isPayed === true
-                                  ? 'Tracker Order Placed' : rfqDetails?.trackerData?.trackerOrderStatus==="Payment_Initiated" ? "Tracker Payment Initiated"
-                                  : 'Place Tracker Order'}
+                                  ? 'Tracker Order Placed' : rfqDetails?.trackerData?.trackerOrderStatus === "Payment_Initiated" ? "Tracker Payment Initiated"
+                                    : 'Place Tracker Order'}
                               </button>
                             )}
                           </div>
@@ -391,7 +424,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                   <p className="tit-2-a">#{rfqDetails?.id}</p>
                                 </div>
                               </div>
-                              
+
                               {/* Quotation ID */}
                               <div className="row">
                                 <div className="col-md-6 col-6">
@@ -405,7 +438,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                   </p>
                                 </div>
                               </div>
-                                                            
+
                               {/* Purchase Order ID */}
                               <div className="row">
                                 <div className="col-md-6 col-6">
@@ -460,8 +493,8 @@ const AcceptedRfqViewQuote = (props: any) => {
                                     <div className="col-md-6 col-6">
                                       <p className="tit-2-a">
                                         {rfqDetails?.categoryName
-                                          ? rfqDetails?.categoryName
-                                          : 'N/A'}
+                                          ?? productInfo?.getProductByQuoteID?.data?.categoryName
+                                          ?? 'N/A'}
                                       </p>
                                     </div>
                                   </div>
@@ -474,8 +507,8 @@ const AcceptedRfqViewQuote = (props: any) => {
                                     <div className="col-md-6 col-6">
                                       <p className="tit-1">
                                         {rfqDetails?.subCategoryName
-                                          ? rfqDetails?.subCategoryName
-                                          : 'N/A'}
+                                          ?? productInfo?.getProductByQuoteID?.data?.subCategoryName
+                                          ?? 'N/A'}
                                       </p>
                                     </div>
                                   </div>
@@ -522,7 +555,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                         {' '}
                                         {rfqDetails?.integrityTracker
                                           ? 'Yes'
-                                          : 'No' || 'N/A'}
+                                          : 'No'}
                                       </p>
                                     </div>
                                   </div>
@@ -566,12 +599,12 @@ const AcceptedRfqViewQuote = (props: any) => {
                                     <div className="col-md-6 col-6">
                                       <p className="tit-2-a">
                                         {rfqDetails?.productUnitPrice &&
-                                        rfqDetails?.quantity
+                                          rfqDetails?.quantity
                                           ? `$${(
-                                              parseFloat(
-                                                rfqDetails?.productUnitPrice
-                                              ) * parseInt(rfqDetails?.quantity)
-                                            ).toFixed(2)}`
+                                            parseFloat(
+                                              rfqDetails?.productUnitPrice
+                                            ) * parseInt(rfqDetails?.quantity)
+                                          ).toFixed(2)}`
                                           : 'N/A'}
                                       </p>
                                     </div>
@@ -618,7 +651,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                         {' '}
                                         {rfqDetails?.integrityTracker
                                           ? 'Yes'
-                                          : 'No' || 'N/A'}
+                                          : 'No'}
                                       </p>
                                     </div>
                                   </div>
@@ -656,8 +689,8 @@ const AcceptedRfqViewQuote = (props: any) => {
                                     {businessDetails?.name
                                       ? businessDetails?.name
                                       : businessDetails?.fullName
-                                      ? businessDetails?.fullName
-                                      : 'N/A'}
+                                        ? businessDetails?.fullName
+                                        : 'N/A'}
                                   </p>
                                 </div>
                               </div>
@@ -681,9 +714,9 @@ const AcceptedRfqViewQuote = (props: any) => {
                                   <p className="tit-2-a">
                                     {businessDetails?.createdAt
                                       ? formatDate(
-                                          businessDetails?.createdAt,
-                                          'YYYY'
-                                        )
+                                        businessDetails?.createdAt,
+                                        'YYYY'
+                                      )
                                       : 'N/A'}
                                   </p>
                                 </div>
@@ -925,8 +958,8 @@ const AcceptedRfqViewQuote = (props: any) => {
                                                 <option
                                                   value="cm"
                                                   selected={
-                                                    ('CM' || 'cm') ===
-                                                    packageItem.dimension.unit
+                                                    packageItem.dimension.unit === 'cm' ||
+                                                    packageItem.dimension.unit === 'CM'
                                                   }
                                                   className="text-start"
                                                 >
@@ -935,8 +968,8 @@ const AcceptedRfqViewQuote = (props: any) => {
                                                 <option
                                                   value="in"
                                                   selected={
-                                                    ('INCH' || 'in') ===
-                                                    packageItem.dimension.unit
+                                                    packageItem.dimension.unit === 'INCH' ||
+                                                    packageItem.dimension.unit === 'in'
                                                   }
                                                   className="text-start"
                                                 >
@@ -990,7 +1023,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                                       'KG' ===
                                                       packageItem.weight.unit
                                                     }
-                                                    // selected={"KG" === packageItem?.weight?.unit}
+                                                  // selected={"KG" === packageItem?.weight?.unit}
                                                   >
                                                     KG
                                                   </option>
@@ -998,8 +1031,8 @@ const AcceptedRfqViewQuote = (props: any) => {
                                                     value="lbs"
                                                     className="text-start"
                                                     selected={
-                                                      ('GM' || 'lbs') ===
-                                                      packageItem?.weight?.unit
+                                                      packageItem?.weight?.unit === 'GM' ||
+                                                      packageItem?.weight?.unit === 'lbs'
                                                     }
                                                   >
                                                     LBS
@@ -1123,8 +1156,8 @@ const AcceptedRfqViewQuote = (props: any) => {
                                   Total Cost $ ={' '}
                                   {formData?.trackerCost
                                     ? parseFloat(formData?.trackerCost).toFixed(
-                                        2
-                                      )
+                                      2
+                                    )
                                     : '0.00'}
                                 </div>
                               </div>
@@ -1217,7 +1250,8 @@ const AcceptedRfqViewQuote = (props: any) => {
             setOpenTracker={setOpenConfirmTracker}
             productInfo={productInfo?.getProductByQuoteID?.data}
             rfqDetails={rfqDetails}
-            handleConfirmPay={() => setOpenBankListModal(true)}
+            // handleConfirmPay={() => setOpenBankListModal(true)}
+            handleConfirmPay={() => setOpenPaymentOptionModal(true)}
           />
         )}
 
@@ -1252,6 +1286,37 @@ const AcceptedRfqViewQuote = (props: any) => {
             title="Tracker Order Details"
             onClose={() => setOpenViewDetailsModal(false)}
             OrderData={rfqDetails}
+          />
+        )}
+
+        {/* payx payment modal */}
+        {openPayxPaymentModal && (
+          <PaymentModal onClose={() => setOpenPayxPaymentModal(false)} />
+        )}
+
+        {/* choose payment option - payx / plaid */}
+        {openPaymentOptionModal && (
+          <PaymentOptionModal
+            title="Payment Options"
+            subtitle="Choose Your Payment Options"
+            btnName1="Plaid"
+            btnName2="PayX"
+            btnName3="Cancel"
+            onClose={() => {
+              setOpenPaymentOptionModal(false);
+            }}
+            successHandler={() => {
+              setOpenBankListModal(true);
+              setOpenPaymentOptionModal(false);
+            }}
+            PayxSuccessHandler={() => {
+              if(payxRefreshToken){
+                setOpenPaymentOptionModal(false);
+                setOpenPayxPaymentModal(true);
+              }else{
+                toast.error("Please link your PayX account")
+              }
+            }}
           />
         )}
       </div>
