@@ -132,21 +132,23 @@ const Filters = (props: any) => {
                             id="inlineRadio1"
                             checked={
                               SelectCancelledFilter?.postedOn?.startDate ===
-                                isoDateToday &&
+                              isoDateToday?.startDate &&
                               SelectCancelledFilter?.postedOn?.endDate ===
-                                isoDateToday
+                              isoDateToday?.endDate
                             }
                             onChange={() => {
                               setSelectCancelledFilter({
                                 ...SelectCancelledFilter,
-                                postedOn: {
-                                  startDate: isoDateToday,
-                                  endDate: isoDateToday,
-                                },
+                                postedOn: isoDateToday,
                               });
+                           
                               setCancelledCustomSelected(false);
                               SetShowCancelFIlter(false);
                             }}
+                          
+                          
+                             
+                          
                           />
                           <label
                             className="form-check-label-1"
@@ -271,8 +273,7 @@ const Filters = (props: any) => {
                                       />
                                     }
                                     onChange={(e: any) => {
-                                      const formattedDate =
-                                        moment(e).toISOString();
+                                      const formattedDate = moment(e).startOf("day").toISOString();
                                       setSelectCancelledFilter({
                                         ...SelectCancelledFilter,
                                         postedOn: {
@@ -316,8 +317,7 @@ const Filters = (props: any) => {
                                       />
                                     }
                                     onChange={(e: any) => {
-                                      const formattedDate =
-                                        moment(e).toISOString();
+                                       const formattedDate = moment(e).endOf("day").toISOString();
                                       setSelectCancelledFilter({
                                         ...SelectCancelledFilter,
                                         postedOn: {

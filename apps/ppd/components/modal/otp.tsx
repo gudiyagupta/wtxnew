@@ -2,7 +2,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { VERIFY_OTP, SEND_OTP } from '../../graphql/mutation/auth';
+import { VERIFY_OTP, RESEND_OTP } from '../../graphql/mutation/auth';
 import { useMutation } from '@apollo/client';
 import OtpInput from 'react-otp-input';
 import FcmTokenComp from '../firebaseForeground/firebaseForeground';
@@ -19,7 +19,7 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
   const [verifyOtp] = useMutation(VERIFY_OTP, {
     errorPolicy: 'all',
   });
-  const [sendOtp] = useMutation(SEND_OTP, {
+  const [sendOtp] = useMutation(RESEND_OTP, {
     errorPolicy: 'all',
   });
   const [fcmCalled, setFCMCalled] = useState(false);
@@ -31,8 +31,6 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
   const [isTimerActive, setIsTimerActive] = useState(false);
 
   const resendOtp = async () => {
-    console.log('here opt');
-
     const { data } = await sendOtp({
       variables: {
         input: {

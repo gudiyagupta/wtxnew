@@ -23,15 +23,19 @@ const OpenRFQ = (props: any) => {
   apiData?.forEach((item: any, index: number) => {
     const newItem = {
       title: 'RFQ ID:',
-      image: `${item?.attachments?.[0]?.url ?? ''}`,
+      image: `${
+        item?.attachments?.[0]?.type === 'image'
+          ? item?.attachments?.[0]?.url
+          : ''
+      }`,
       title_value: item?.id,
       id: item?.id,
       subtitle1: `${item?.productName}`,
       subtitle2: 'Quantity Ordered: ',
       subtitle2_value: `${item?.quantity} ${item?.unit}`,
-      buyerId:item?.buyerId,
-      buyerName:item?.buyerName,
-      buyerImage:'',
+      buyerId: item?.buyerId,
+      buyerName: item?.buyerName,
+      buyerImage: '',
       items: [
         {
           key: 'RFQ Posted By: ',
@@ -84,7 +88,7 @@ const OpenRFQ = (props: any) => {
                 index={index}
                 id={item.title_value}
                 onView={() => {
-                  window.location.href=`/app/rfq-details/open-rfq-${item.id}/`
+                  window.location.href = `/app/rfq-details/open-rfq-${item.id}/`;
                   // router.push(`/app/rfq-details/open-rfq-${item.id}/`);
                 }}
               />

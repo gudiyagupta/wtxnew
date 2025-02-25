@@ -1,4 +1,4 @@
-import { FieldInputProps, FieldProps, FormikProps } from 'formik';
+import { FieldInputProps, FormikProps } from 'formik';
 
 export interface customInputProp {
   label?: string;
@@ -26,4 +26,3 @@ export interface CustomDropdownProps {
   isRequired?: boolean;
   handleChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
 }
-

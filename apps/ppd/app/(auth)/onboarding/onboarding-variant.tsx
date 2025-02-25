@@ -31,7 +31,7 @@ export default function RegisterControl() {
   const [personal, setPersonal] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const [additionalDocuments, setAdditionalDocuments] = useState([]);
-  const [RequestKYC]=useMutation(REQUEST_KYC)
+  const [RequestKYC] = useMutation(REQUEST_KYC);
   const [additionalDetails, setAdditionalDetails] = useState([
     {
       additional_certificate: '',
@@ -50,7 +50,7 @@ export default function RegisterControl() {
   const [step, setStep] = useState(1);
   const [userId, setUserId] = useState<string | null>(null);
 
-  const {data:userData, error } = useQuery(GET_USER_DATA, {
+  const { data: userData, error } = useQuery(GET_USER_DATA, {
     variables: {
       getUserId: userId,
     },
@@ -58,18 +58,17 @@ export default function RegisterControl() {
     errorPolicy: 'all',
   });
 
-  
   const [initialValues, setInitialValues] = useState({
     // Business Information
     businessAssociationNumber: '',
     // Registration Information
     business_name: userData?.getUser?.data?.businessName,
-    country: 'US',
+    country: '',
     address_line: '',
     state: '',
     city: '',
     zipcode: '',
-    serviceProvidedIn:[],
+    serviceProvidedIn: [],
     reg_certificate: [],
     reg_number: '',
     // Tax Information
@@ -108,7 +107,6 @@ export default function RegisterControl() {
     applicant_id_document_number: '',
   });
 
-
   useEffect(() => {
     if (typeof window !== 'undefined') {
       setUserId(window.localStorage.getItem('userId'));
@@ -121,11 +119,11 @@ export default function RegisterControl() {
       setIsMobile(window.innerWidth < 600); // Adjust the threshold based on your design
     };
     if (window && document) {
-      const script = document.createElement('script')
-      const body = document.getElementsByTagName('body')[0]
-      script.src = 'https://maps.googleapis.com/maps/api/js?key=AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4&v=3.exp@sensor=false&libraries=places'
-      body.appendChild(script)
-      
+      const script = document.createElement('script');
+      const body = document.getElementsByTagName('body')[0];
+      script.src =
+        'https://maps.googleapis.com/maps/api/js?key=AIzaSyC1U6s_cNHlar4BQQP17PDbwx93m8kRkp4&v=3.exp@sensor=false&libraries=places';
+      body.appendChild(script);
     }
     // Initial check on component mount
     handleResize();
@@ -279,7 +277,9 @@ export default function RegisterControl() {
           zipcode: zipcode.toString(),
           businessRegistrationNo: reg_number,
         },
-        serviceProvidedIn: values.serviceProvidedIn.map((item:any)=>item.label),
+        serviceProvidedIn: values.serviceProvidedIn.map(
+          (item: any) => item.label
+        ),
         taxInformation,
         additionalBusinessInformation: {
           typeOfBusiness: business_type,
@@ -321,7 +321,6 @@ export default function RegisterControl() {
         toast.success(data?.ppdOnboarding?.message);
         handleRequestKyc(RequestKYC);
         router.push('/app/dashboard');
-       
       }
       setLoading(false);
     } catch (err: any) {
@@ -342,8 +341,8 @@ export default function RegisterControl() {
     //     return true;
     //   else return false;
     // });
-    console.log("VALUES",values);
-    
+    console.log('VALUES', values);
+
     if (values?.representative_yes === 'False') {
       delete values.aboutYouInformation;
     }
@@ -402,7 +401,7 @@ export default function RegisterControl() {
                 enableReinitialize
                 validationSchema={validationSchema}
                 onSubmit={(values, { setSubmitting }) => {
-                    validateAdditionalCertificates(values);
+                  validateAdditionalCertificates(values);
                 }}
               >
                 {({

@@ -119,6 +119,10 @@ export const handleGlobalLogout = () => {
     clearUserData();
     Cookies.remove('accessToken');
     Cookies.remove('googtrans');
+    Cookies.remove('payxRefreshToken')
+    Cookies.remove('iv')
+    Cookies.remove('payxAccountId')
+
     window.location.href = '/login';
   } catch (err: any) {
     console.log(err);
@@ -213,4 +217,17 @@ export const KycStatus = (status: string): string => {
   else {
     return "Not Verified"
   }
+};
+
+// function to get file Type
+type FileType = 'image' | 'pdf' | 'doc' | 'unknown';
+
+export const getFileType = (url:string):FileType => {
+  const extension = (url.split('.').pop() || '').toLowerCase();
+  const imageExtensions = ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'svg', 'webp'];
+
+  if (imageExtensions.includes(extension)) return 'image';
+  if (['pdf'].includes(extension)) return 'pdf';
+  if (['doc', 'docx'].includes(extension)) return 'doc';
+  return 'unknown';
 };

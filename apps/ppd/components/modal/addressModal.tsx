@@ -5,7 +5,7 @@ import { useMutation } from '@apollo/client';
 import { REQUEST_KYC } from 'apps/ppd/graphql/mutation/shufti-pro';
 
 const AddressModal = (props: any) => {
-  const [RequestKYC]=useMutation(REQUEST_KYC)
+  const [RequestKYC] = useMutation(REQUEST_KYC);
   const { onClose } = props;
   return (
     <div>
@@ -28,23 +28,11 @@ const AddressModal = (props: any) => {
               width: '550px',
             }}
           >
-            <div
-              className="position-absolute"
-              style={{ right: '10px', top: '10px' }}
-            >
-              <img
-                src={CloseIcon?.src}
-                alt="close"
-                className="cursor-pointer"
-                onClick={props.onClose}
-              />
-            </div>
-
             <p className="text-center mt-5">
               {' '}
-              Please complete your kyc before sending any Request
+              Please complete your KYB before sending any Request
               <br />
-              for Quotation (RFQ). To complete kyc, please click yes.
+              for Quotation (RFQ). To complete KYB, please click yes.
             </p>
             <div
               className="modal-body mb-9 mt-3"
@@ -63,7 +51,7 @@ const AddressModal = (props: any) => {
                 <button
                   className="btn-internal-5 mb-2 w-25"
                   onClick={() => {
-                    handleRequestKyc(RequestKYC)
+                    handleRequestKyc(RequestKYC);
                     onClose();
                   }}
                 >

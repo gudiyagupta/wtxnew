@@ -29,7 +29,7 @@ const ChooseShipment = () => {
   const { fedExLogo, DHLlogo, UPSLogo } = useShipment();
   const { chooseShipmentData } = useSelector((state: any) => state);
   const [ratesDataList, setRatesDataList] = useState<any>([]);
-
+  
   // api - get rates
   const { loading: ratesDataLoading, data: ratesData } = useQuery(
     GET_RATES_API,
@@ -37,7 +37,7 @@ const ChooseShipment = () => {
       variables: {
         input: {
           ppdPoId: chooseShipmentData?.poId,
-          // serviceType: null,
+          serviceType: chooseShipmentData?.preferredLogistic?.map((logistic:string)=> logistic?.toUpperCase())
           // sortBy: null,
         },
       },
@@ -127,7 +127,7 @@ const ChooseShipment = () => {
       requestedPackageLineItems: [
         {
           weight: {
-            value: (item?.packageDimensions?.[0]?.weight).toString(),
+            value: (item?.packageDimensions?.[0]?.weight)?.toString(),
             units: item?.packageDimensions?.[0]?.unit,
           },
         },

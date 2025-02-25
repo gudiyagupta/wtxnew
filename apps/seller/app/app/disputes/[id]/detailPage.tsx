@@ -107,7 +107,9 @@ const DetailPage = () => {
           {/* ticket details */}
           <div className="d-flex justify-content-between py-3">
             <h5>Ticket ID : {ticketDetails?.id}</h5>
-            <h5>Subject : {ticketDetails?.subject}</h5>
+            <h5 className="text-truncate-container">
+              Subject : {ticketDetails?.subject}
+            </h5>
             <h5>Status : {capitalizeString(ticketDetails?.status)}</h5>
           </div>
           {/* comments */}

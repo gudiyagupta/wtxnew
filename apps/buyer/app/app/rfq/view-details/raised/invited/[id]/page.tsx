@@ -42,6 +42,7 @@ export default function Id({ params }: Props) {
   const initialState = {
     quantity: RaisedOpenDetail?.estimateTime || 'N/A',
     details: RaisedOpenDetail?.additionalNotes || 'N/A',
+    integrity_tracker: RaisedOpenDetail?.integrityTracker,
     date: moment(RaisedOpenDetail?.expiryDate)
       .local()
       .format('MM/DD/YYYY HH:mm')
@@ -179,6 +180,43 @@ export default function Id({ params }: Props) {
                       onChange={handleChange}
                     />
                   </div>
+                  <label className="form-small-label" htmlFor="textInput">
+                        Integrity Tracker
+                      </label>
+                      <div className="mb-3">
+                        <div className="form-check form-check-inline mt-2">
+                          <input
+                            className="form-check-input"
+                            type="radio"
+                            name="integrity_tracker"
+                            disabled
+                            checked={values.integrity_tracker === true} // Check if the value matches 'Yes'
+                            id="inlineRadio1"
+                          />
+                          <label
+                            className="form-check-label-1"
+                            htmlFor="inlineRadio1"
+                          >
+                            Yes
+                          </label>
+                        </div>
+                        <div className="form-check form-check-inline mt-2">
+                          <input
+                            className="form-check-input"
+                            type="radio"
+                            disabled
+                            name="integrity_tracker"
+                            id="inlineRadio2"
+                            checked={values.integrity_tracker === false} // Check if the value matches 'No'
+                          />
+                          <label
+                            className="form-check-label-1"
+                            htmlFor="inlineRadio1"
+                          >
+                            No
+                          </label>
+                        </div>
+                      </div>
                   <div className="container w-100 p-0 m-0">
                     <div className="row w-100 p-0 m-0">
                       <div className="col-12 col-sm-5 m-0 p-0">

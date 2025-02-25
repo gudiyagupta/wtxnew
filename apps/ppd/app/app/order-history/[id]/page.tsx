@@ -269,7 +269,10 @@ const page = (props: any) => {
           <div className="row">
             <div className="col d-flex align-items-center justify-content-between">
               <div className="d-flex align-items-center">
-                <h2 className="mb-0">PO ID: {apiData?.id}</h2>
+            
+                <h2 className="mb-0">PO ID:</h2>
+                <h2 className="mb-0">{apiData?.id}</h2>
+               
                 <p className="mb-0 status-box">{apiData?.orderStatus}</p>
               </div>
               <div>

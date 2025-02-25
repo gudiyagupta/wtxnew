@@ -107,6 +107,10 @@ const SellerController = () => {
     if (data) {
       // Auth.signOut()
       window.localStorage.clear();
+          Cookies.remove('accessToken')
+          Cookies.remove('iv')
+          Cookies.remove('PayxId')
+          Cookies.remove('refreshAccessToken')
       window.location.href = '/';
     }
   };

@@ -899,6 +899,7 @@ const RfqOpenSendQuote = (props: any) => {
                                           productQuotePrice: e.target.value,
                                         }));
                                       }}
+                                      onBlur={handleBlur}
                                       onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.productQuotePrice &&
@@ -1010,7 +1011,7 @@ const RfqOpenSendQuote = (props: any) => {
                                 <div className="row mb-2">
                                   <div className="">
                                     <h5 className="mt-5">
-                                      Package dimension/weight 
+                                      Package dimension/weight
                                       <span className="text-danger">*</span>
                                     </h5>
                                     {packages.map((packageItem, index) => (
@@ -1243,7 +1244,7 @@ const RfqOpenSendQuote = (props: any) => {
                                                 htmlFor="boxes"
                                                 className="py-2"
                                               >
-                                               No. of Boxes
+                                                No. of Boxes
                                               </label>
                                               <input
                                                 type="number"
@@ -1286,16 +1287,18 @@ const RfqOpenSendQuote = (props: any) => {
                                             />
                                           </div>
                                           {/* This one is for bigger screens... */}
-                                          {index > 0 && <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
-                                            <img
-                                              src={trash.src}
-                                              alt="del icon"
-                                              onClick={() =>
-                                                removePackage(index)
-                                              }
-                                              className="cursor-pointer"
-                                            />
-                                          </div>}
+                                          {index > 0 && (
+                                            <div className="col-md-1 mt-8 d-none d-md-flex align-items-start justify-content-start p-0 m-0">
+                                              <img
+                                                src={trash.src}
+                                                alt="del icon"
+                                                onClick={() =>
+                                                  removePackage(index)
+                                                }
+                                                className="cursor-pointer"
+                                              />
+                                            </div>
+                                          )}
                                         </div>
                                       </>
                                     ))}
@@ -1309,9 +1312,11 @@ const RfqOpenSendQuote = (props: any) => {
                                         Add another package
                                       </p>
                                     </div>
-                                  {packageError && (
-                                    <p className="text-danger mb-0">{PACKAGE_DETAILS_REQUIRED}</p>
-                                   )}
+                                    {packageError && (
+                                      <p className="text-danger mb-0">
+                                        {PACKAGE_DETAILS_REQUIRED}
+                                      </p>
+                                    )}
                                   </div>
                                 </div>
                               </div>
