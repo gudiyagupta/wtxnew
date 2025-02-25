@@ -369,6 +369,19 @@ const ConfirmShipment = () => {
     } else {
       toast.success('Payer data is complete!');
       // addBankHandler();
+      const inputPayload = {
+        input: {
+          ppdPoId: ppdPoId,
+          paymentId: 'paymentId',
+          DeliveryData: deliveryDataInput,
+          subOrderData: subOrderDataInput,
+          payorData: payerDataInput,
+        },
+      };
+
+      console.log(inputPayload);
+      return;
+      setOpenPaymentOptionModal(true);
     }
   };
 
@@ -455,11 +468,11 @@ const ConfirmShipment = () => {
                 {/* Proceed for Payment */}
                 <div className="d-flex justify-content-center border-top border-secondary py-5">
                   <button
-                    // onClick={handleCheckValidation}
-                    onClick={() => {
-                      // addBankHandler();
-                      setOpenPaymentOptionModal(true);
-                    }}
+                    onClick={handleCheckValidation}
+                    // onClick={() => {
+                    //   // addBankHandler();
+                    //   setOpenPaymentOptionModal(true);
+                    // }}
                     className="btn btn-primary "
                     disabled={shipmentBookingLoading}
                   >
@@ -538,10 +551,8 @@ const ConfirmShipment = () => {
                 addBankHandler();
               }}
               PayxSuccessHandler={() => {
-                console.log("PayxSuccessHandler triggered!");
                 setOpenPaymentOptionModal(false);
                 setOpenPayxPaymentModal(true);
-                // handlePayxSuccess()
               }}
             />
           )}
