@@ -9,6 +9,19 @@ const PersonalInfo = (props: any) => {
   // Id document Upload
   const handleChangeProfile = async (e: any) => {
     if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+
+      // Check if the total number of attachments exceeds the limit (6)
+      if (values.id_document.length >= 6) {
+        toast.error('You can only upload up to 6 attachments.');
+        return;
+      }
+
+      // Check if the file size exceeds 10MB (10 * 1024 * 1024 bytes)
+      if (file.size > 10 * 1024 * 1024) {
+        toast.error('File size should not exceed 10MB.');
+        return;
+      }
       const toastId = toast.loading('Uploading...');
       try {
         e.preventDefault();
@@ -409,7 +422,7 @@ const PersonalInfo = (props: any) => {
         <label htmlFor="profile1" className="bg-white d-block w-0">
           <p className="upload-text">Upload</p>
         </label>
-        <div className="d-flex gap-2">
+        <div className="d-flex gap-2 flex-wrap">
           {values?.id_document?.map((img: any, ind: any) => (
             <div key={img} className="mx-2 position-relative mb-3">
               <div className="d-flex gap-2">
