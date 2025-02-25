@@ -221,7 +221,7 @@ const OrderList = () => {
                               {(product?.item?.name || product?.productName) ??
                                 'N/A'}
                             </td>
-                            {/* Transported By */}
+                            {/* Transported By */} 
                             <td>
                               {product?.logisticsBy === 'ThirdParty'
                                 ? 'Third Party'
