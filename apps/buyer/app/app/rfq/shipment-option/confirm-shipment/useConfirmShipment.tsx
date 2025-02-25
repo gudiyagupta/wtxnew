@@ -74,9 +74,9 @@ const useConfirmShipment = () => {
     getBuyerID();
   }, []);
 
-  // useEffect(() => {
-  //   console.log('payerDataInput', payerDataInput);
-  // }, [payerDataInput]);
+  useEffect(() => {
+    console.log('payerDataInput', payerDataInput);
+  }, [payerDataInput]);
 
 // function to check if payer data filled
 const checkPayerData = () => {

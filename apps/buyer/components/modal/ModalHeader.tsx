@@ -20,9 +20,9 @@ const ModalHeader: React.FC<ModalHeaderProps> = ({ title, handleClose }) => {
       </div>
       {/* modal title */}
       <div className="modal-header p-0 justify-content-center border-0">
-        <h5 className="" id="exampleModalLongTitle ">
+        <h4 className="" id="exampleModalLongTitle ">
           {title}
-        </h5>
+        </h4>
       </div>
     </div>
   );

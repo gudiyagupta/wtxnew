@@ -369,6 +369,19 @@ const ConfirmShipment = () => {
     } else {
       toast.success('Payer data is complete!');
       // addBankHandler();
+      const inputPayload = {
+        input: {
+          ppdPoId: ppdPoId,
+          paymentId: 'paymentId',
+          DeliveryData: deliveryDataInput,
+          subOrderData: subOrderDataInput,
+          payorData: payerDataInput,
+        },
+      };
+
+      console.log(inputPayload);
+      return;
+      setOpenPaymentOptionModal(true);
     }
   };
 
@@ -538,10 +551,8 @@ const ConfirmShipment = () => {
                 addBankHandler();
               }}
               PayxSuccessHandler={() => {
-                console.log("PayxSuccessHandler triggered!");
                 setOpenPaymentOptionModal(false);
                 setOpenPayxPaymentModal(true);
-                // handlePayxSuccess()
               }}
             />
           )}

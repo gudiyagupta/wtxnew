@@ -73,9 +73,9 @@ const PackageDetailsModal: React.FC<Props> = ({
     fetchData();
   }, []);
 
-  // useEffect(() => {
-  //   console.log('reducer packageDetailsData ', packageDetailsData);
-  // }, [packageDetailsData]);
+  useEffect(() => {
+    console.log('reducer packageDetailsData ', packageDetailsData);
+  }, [packageDetailsData]);
 
   // function to store details in redux store
   const handlePackageDetails = (uuid: string, values: any, resetForm: any) => {
