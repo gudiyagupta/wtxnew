@@ -1,0 +1,30 @@
+export const SOCKET_EVENTS = {
+    SUCCESSFULLY_SUBSCRIBE: 'successfullySubscribe', 
+    SUCCESSFULLY_SUBSCRIBE_TO_SUMMARIZE: 'successfullySubscribeToSummarize', 
+    SUCCESSFULLY_SUBSCIBE_TO_LOCATION_UPDATE:
+      'successfullySubscribeToLocationUpdate', 
+    UPDATED_LOCATION: 'UpdatedLocations',
+    LIVE_TRACKER_DATA: 'liveTrackerData',
+    LAST_UPDATED_CALLED: 'lastUpdateCalled',
+    RECORDED_UPDATED: 'RecordUpdated',
+    CREATE_SECONDARY_ORDER_EVENT: 'newlyCreateSecondaryMarketplaceOrder',
+    DELETE_SECONDARY_ORDER_EVENT: 'deleteSecondaryMarketplace',
+    CONFIRM_SECONDARY_ORDER_EVENT: 'confirmSecondaryMarketplaceOrder',
+    AUCTION_EVENT: 'auction',
+    AUCTION_END_EVENT: 'auctionEnd',
+    ORDER_CREATE: 'orderCreate',
+    PAYX_ERROR: 'error',
+    PAYX_STATUS:"orderStatusUpdated",
+    ERROR: 'Error',
+    // Message Emits
+    SEARCH_CHAT:"searchChats",
+    LIST_CHAT:"listChat",
+    CREATE_CHAT:"createChat",
+    CREATE_MESSAGE:"createMessage",
+    NEW_MESSAGE:"newMessage",
+    CLEAR_CHAT:"createChat",
+    UNREAD_COUNT:"unReadCount",
+    MUTE_CHAT:"muteChat",
+    USER_MESSAGE:"userMessages",
+    JOIN_GROUP:"joinGroup"
+  };

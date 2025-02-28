@@ -4,7 +4,7 @@ import { useQuery, useMutation, useSubscription } from '@apollo/client';
 import { toast } from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
 import moment from 'moment';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import DatePicker from 'react-datepicker';
 
 // Static imports
@@ -39,12 +39,15 @@ import {
   CREATE_CHAT_SUBSCRIPTION,
 } from '../../../graphql/subscription/index';
 import { formatDate } from 'apps/buyer/utils/functions';
+import { useMessageSocketHook } from 'apps/buyer/utils/useMessageSocketHook';
+import { Messagesocket } from 'apps/buyer/utils/messageSocket';
+import { MessageSocketListener } from 'apps/buyer/utils/SocketData';
 
 const Message = () => {
+  const pathName = usePathname();
   const searchRef = useRef<any>(null);
   const chatContainerRef = useRef<any>(null);
   const router = useRouter();
-
   // States
   const [messageId, setMessageId] = useState('');
   const [activeChatIndex, setActiveChatIndex] = useState(0);
@@ -84,6 +87,7 @@ const Message = () => {
   const [markMessagesAsRead] = useMutation(MESSAGE_MARK_AS_READ);
   const [muteChat] = useMutation(MUTE_CHAT);
   const [deleteChat] = useMutation(DELETE_CHAT);
+  useMessageSocketHook();
   const { data, loading, refetch } = useQuery(GET_CHATS, {
     fetchPolicy: 'network-only',
   });
@@ -99,24 +103,36 @@ const Message = () => {
     fetchPolicy: 'network-only',
   });
   const intervalRef = useRef<any>();
+  const CreateChatBody={
+    ...(selectedUser?.ppdId && { ppdId: selectedUser?.ppdId }),
+    ...(selectedUser?.sellerId && { sellerId: selectedUser?.sellerId }),
+    ...(selectedUser?.transxId && { transxId: selectedUser?.transxId }),
+  }
 
   useEffect(() => {
-    if (selectedUser?.id) {
-      intervalRef.current = setInterval(() => {
-        refetchMessages();
-        MarkMessageAsRead(selectedUser?.id);
-      }, 10000); // 10 seconds
+     // Initialize socket listeners
+      const cleanup = MessageSocketListener(Messagesocket,setChatList,CreateChatBody);
+      // Cleanup listeners on unmount or socket change
+      return cleanup;
+  }, [Messagesocket,isChatOpen]);
+console.log("chatList",chatList)
+  // useEffect(() => {
+  //   if (selectedUser?.id) {
+  //     intervalRef.current = setInterval(() => {
+  //       refetchMessages();
+  //       MarkMessageAsRead(selectedUser?.id);
+  //     }, 10000); // 10 seconds
 
-      return () => clearInterval(intervalRef.current);
-    }
-  }, [selectedUser, refetchMessages]);
-  useEffect(() => {
-    const interval = setInterval(() => {
-      refetch();
-    }, 10000);
+  //     return () => clearInterval(intervalRef.current);
+  //   }
+  // }, [selectedUser, refetchMessages]);
+  // useEffect(() => {
+  //   const interval = setInterval(() => {
+  //     refetch();
+  //   }, 10000);
 
-    return () => clearInterval(interval);
-  }, [refetch]);
+  //   return () => clearInterval(interval);
+  // }, [refetch]);
 
   const { data: poData, loading: poLoader } = useQuery(MENTION_PO, {
     variables: {
@@ -494,6 +510,7 @@ const Message = () => {
     }
   };
   // Create chat api call
+
   const createChatHandler = async () => {
     try {
       const { data } = await createChat({

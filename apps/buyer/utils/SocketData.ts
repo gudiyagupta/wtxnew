@@ -1,7 +1,7 @@
 import { decryptAES256CBC, encryptAES256CBC } from './functions';
-import { SOCKET_EVENTS } from './socket';
-import * as crypto from 'crypto';
+import { SOCKET_EVENTS } from '../constants/socket_constant';
 import { v4 as uuidv4 } from 'uuid';
+
 
 
 export const initializeSocketListeners = (
@@ -141,5 +141,45 @@ export const PayxSocketListeners = (
   return () => {
     socket.off(SOCKET_EVENTS.PAYX_STATUS);
     socket.off(SOCKET_EVENTS.PAYX_ERROR);
+  };
+};
+export const MessageSocketListener = (
+  socket: any,
+  setChatList:any,
+  CreateChatBody:any
+) => {
+  if (!socket) return;
+  const handleListChat = (data: any) => {
+    setChatList(data)
+    console.log('List', data);
+  };
+  const handleUserMessage = (data: any) => {
+    console.log('user message', data);
+  };
+  const handleUnreadCount = (data: any) => {
+    console.log('unreadcount', data);
+  };
+  const handleNewMessage = (data: any) => {
+    console.log('New Message', data);
+  };
+  // socket.off(SOCKET_EVENTS.LIST_CHAT);
+  // socket.off(SOCKET_EVENTS.PAYX_ERROR);
+
+  // Attach listeners
+  console.log("socket",socket)
+  console.log("CreateChatBody",CreateChatBody)
+  socket.emit(SOCKET_EVENTS.SEARCH_CHAT);
+  socket.emit(SOCKET_EVENTS.JOIN_GROUP,{
+    chatId:"10882074-f44f-41fb-a4d0-8a7aa8669cd2"
+  });
+  // socket.emit(SOCKET_EVENTS.CREATE_CHAT, CreateChatBody);
+  socket.on(SOCKET_EVENTS.LIST_CHAT, handleListChat);
+  socket.on(SOCKET_EVENTS.USER_MESSAGE, handleUserMessage);
+  socket.on(SOCKET_EVENTS.UNREAD_COUNT, handleUnreadCount);
+  socket.on(SOCKET_EVENTS.NEW_MESSAGE, handleNewMessage);
+  
+  // Return a cleanup function
+  return () => {
+    // socket.off(SOCKET_EVENTS.LIST_CHAT);
   };
 };
