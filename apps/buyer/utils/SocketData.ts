@@ -1,5 +1,5 @@
 import { decryptAES256CBC, encryptAES256CBC } from './functions';
-import { SOCKET_EVENTS } from '../constants/socket_constant';
+import { SOCKET_EVENTS, SOCKET_MESSAGE_EVENTS } from '../constants/socket_constant';
 import { v4 as uuidv4 } from 'uuid';
 
 
@@ -178,15 +178,15 @@ export const MessageSocketListener = (
 
   // Attach listeners
   console.log("socket",socket)
-  socket.emit(SOCKET_EVENTS.SEARCH_CHAT);
-  socket.emit(SOCKET_EVENTS.JOIN_GROUP,{
+  socket.emit(SOCKET_MESSAGE_EVENTS.SEARCH_CHAT);
+  socket.emit(SOCKET_MESSAGE_EVENTS.JOIN_GROUP,{
     chatId:"10882074-f44f-41fb-a4d0-8a7aa8669cd2"
   });
   // socket.emit(SOCKET_EVENTS.CREATE_CHAT, CreateChatBody);
-  socket.on(SOCKET_EVENTS.LIST_CHAT, handleListChat);
-  socket.on(SOCKET_EVENTS.USER_MESSAGE, handleUserMessage);
-  socket.on(SOCKET_EVENTS.UNREAD_COUNT, handleUnreadCount);
-  socket.on(SOCKET_EVENTS.NEW_MESSAGE, handleNewMessage);
+  socket.on(SOCKET_MESSAGE_EVENTS.LIST_CHAT, handleListChat);
+  socket.on(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, handleUserMessage);
+  socket.on(SOCKET_MESSAGE_EVENTS.UNREAD_COUNT, handleUnreadCount);
+  socket.on(SOCKET_MESSAGE_EVENTS.NEW_MESSAGE, handleNewMessage);
   
   // Return a cleanup function
   return () => {

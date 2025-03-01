@@ -16,19 +16,22 @@ export const SOCKET_EVENTS = {
     PAYX_ERROR: 'error',
     PAYX_STATUS:"orderStatusUpdated",
     ERROR: 'Error',
-    // Message Emits
-    SEARCH_CHAT:"searchChats",
-    LIST_CHAT:"listChat",
-    CREATE_CHAT:"createChat",
-    CREATE_MESSAGE:"createMessage",
-    NEW_MESSAGE:"newMessage",
-    CLEAR_CHAT:"createChat",
-    CLEAR_CHAT_RESPONSE:"clearChatResponse",
-    MUTE_CHAT_RESPONSE:"muteChatResponse",
-    UNREAD_COUNT:"unReadCount",
-    DELETE_CHAT:"deleteChat",
-    DELETE_CHAT_RESPONSE:"deleteCHatResponse",
-    MUTE_CHAT:"muteChat",
-    USER_MESSAGE:"userMessages",
-    JOIN_GROUP:"joinGroup"
   };
+  export const SOCKET_MESSAGE_EVENTS = {
+     SEARCH_CHAT:"searchChats",
+     LIST_CHAT:"listChat",
+     CREATE_CHAT:"createChat",
+     CREATE_MESSAGE:"createMessage",
+     READ_MESSAGE:"readMessage",
+     READ_MESSAGE_RESPONSE:"readMessageResponse",
+     NEW_MESSAGE:"newMessage",
+     CLEAR_CHAT:"createChat",
+     CLEAR_CHAT_RESPONSE:"clearChatResponse",
+     MUTE_CHAT_RESPONSE:"muteChatResponse",
+     UNREAD_COUNT:"unReadCount",
+     DELETE_CHAT:"deleteChat",
+     DELETE_CHAT_RESPONSE:"deleteCHatResponse",
+     MUTE_CHAT:"muteChat",
+     USER_MESSAGE:"userMessages",
+     JOIN_GROUP:"joinGroup"
+  }

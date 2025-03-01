@@ -14,7 +14,6 @@ type ChatHeaderProps = {
   SetStartDate: (date: string) => void;
   SetEndDate: (date: string) => void;
   setCustomSelected: (selected: boolean) => void;
-  setFilters: (filters: { mentionedPo: boolean; mentionedRfq: boolean }) => void;
   clearChatHandler: () => void;
   muteUnMuteChatHandler: (status: boolean) => void;
 };
@@ -33,7 +32,6 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   SetStartDate,
   SetEndDate,
   setCustomSelected,
-  setFilters,
   clearChatHandler,
   muteUnMuteChatHandler,
 }) => {
@@ -50,10 +48,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
       SetStartDate('');
       SetEndDate('');
       setCustomSelected(false);
-    } else {
-      setFilters({ mentionedPo: false, mentionedRfq: false });
-    }
-
+    } 
     setSearchMessageList(
       messageList?.filter((item) =>
         item?.content?.text.toLowerCase().includes(value.toLowerCase())
