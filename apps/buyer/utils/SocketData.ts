@@ -146,16 +146,27 @@ export const PayxSocketListeners = (
 export const MessageSocketListener = (
   socket: any,
   setChatList:any,
-  CreateChatBody:any
+  setMessageList:any,
 ) => {
   if (!socket) return;
   const handleListChat = (data: any) => {
-    setChatList(data)
-    console.log('List', data);
+    const updatedList = [...(data?.items || [])].sort((a: any, b: any) => {
+      const dateA = new Date(a.lastMessage?.createdAt || 0).getTime();
+      const dateB = new Date(b.lastMessage?.createdAt || 0).getTime();
+      return dateB - dateA; // Sort descending (latest first)
+    });
+  
+    setChatList(updatedList||[]);
   };
   const handleUserMessage = (data: any) => {
+    const updatedList = [...(data?.items || [])]?.sort(
+        (a: any, b: any) =>
+          new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()
+      );
+    setMessageList(updatedList||[])
     console.log('user message', data);
   };
+  
   const handleUnreadCount = (data: any) => {
     console.log('unreadcount', data);
   };
@@ -167,7 +178,6 @@ export const MessageSocketListener = (
 
   // Attach listeners
   console.log("socket",socket)
-  console.log("CreateChatBody",CreateChatBody)
   socket.emit(SOCKET_EVENTS.SEARCH_CHAT);
   socket.emit(SOCKET_EVENTS.JOIN_GROUP,{
     chatId:"10882074-f44f-41fb-a4d0-8a7aa8669cd2"

@@ -14,38 +14,33 @@ import sendIcon from '../../../assets/sendIcon.png';
 import mentionIcon from '../../../assets/Mention.png';
 import backIcon from '../../../assets/Chevron-left.png';
 import attachFile from '../../../assets/fileAttach.png';
-// import { Mention } from 'primereact/mention';
+
 import RFDMessageModal from '../../../components/modal/rfd-message';
 import OrderMessageModal from '../../../components/modal/order-message';
 import datePickerImage from '../../../assets/datepicker.png';
 
 import {
-  GET_CHATS,
   GET_MESSAGES,
   MENTION_PO,
   MENTION_RFQ,
 } from '../../../graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
 import {
-  CREATE_MESSAGE,
-  CREATE_CHAT,
-  CLEAR_CHAT,
-  MUTE_CHAT,
-  DELETE_CHAT,
   MESSAGE_MARK_AS_READ,
 } from '../../../graphql/mutation/index';
 import {
-  CREATE_MESSAGE_SUBSCRIPTION,
-  CREATE_CHAT_SUBSCRIPTION,
-} from '../../../graphql/subscription/index';
-import { formatDate } from 'apps/buyer/utils/functions';
+  findCommonDates,
+  formatChatDate,
+  formatDate,
+} from 'apps/buyer/utils/functions';
 import { useMessageSocketHook } from 'apps/buyer/utils/useMessageSocketHook';
 import { Messagesocket } from 'apps/buyer/utils/messageSocket';
 import { MessageSocketListener } from 'apps/buyer/utils/SocketData';
+import ChatSidebar from 'apps/buyer/components/message/chat-sidebar';
+import ChatHeader from 'apps/buyer/components/message/chat-header';
+import { SOCKET_EVENTS } from 'apps/buyer/constants/socket_constant';
 
 const Message = () => {
-  const pathName = usePathname();
-  const searchRef = useRef<any>(null);
   const chatContainerRef = useRef<any>(null);
   const router = useRouter();
   // States
@@ -63,7 +58,6 @@ const Message = () => {
   const [openRFD, setOpenRFD] = useState<boolean>(false);
   const [openMessageOrder, setOpenMessageOrder] = useState<boolean>(false);
   const [value, setValue] = useState<string>('');
-  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [chatList, setChatList] = useState<any>([]);
   const [messageList, setMessageList] = useState<any>([]);
   const mainChatList = searchChat.length > 0 ? searchChatList : chatList;
@@ -81,16 +75,8 @@ const Message = () => {
     index: number;
   } | null>(null);
   // Mutations / Queries and Subscriptions
-  const [createMessage] = useMutation(CREATE_MESSAGE);
-  const [createChat] = useMutation(CREATE_CHAT);
-  const [clearChat] = useMutation(CLEAR_CHAT);
   const [markMessagesAsRead] = useMutation(MESSAGE_MARK_AS_READ);
-  const [muteChat] = useMutation(MUTE_CHAT);
-  const [deleteChat] = useMutation(DELETE_CHAT);
   useMessageSocketHook();
-  const { data, loading, refetch } = useQuery(GET_CHATS, {
-    fetchPolicy: 'network-only',
-  });
   const {
     data: messageData,
     loading: messageLoader,
@@ -102,37 +88,19 @@ const Message = () => {
     skip: !selectedUser?.id,
     fetchPolicy: 'network-only',
   });
-  const intervalRef = useRef<any>();
-  const CreateChatBody={
-    ...(selectedUser?.ppdId && { ppdId: selectedUser?.ppdId }),
-    ...(selectedUser?.sellerId && { sellerId: selectedUser?.sellerId }),
-    ...(selectedUser?.transxId && { transxId: selectedUser?.transxId }),
-  }
+ 
 
   useEffect(() => {
-     // Initialize socket listeners
-      const cleanup = MessageSocketListener(Messagesocket,setChatList,CreateChatBody);
-      // Cleanup listeners on unmount or socket change
-      return cleanup;
-  }, [Messagesocket,isChatOpen]);
-console.log("chatList",chatList)
-  // useEffect(() => {
-  //   if (selectedUser?.id) {
-  //     intervalRef.current = setInterval(() => {
-  //       refetchMessages();
-  //       MarkMessageAsRead(selectedUser?.id);
-  //     }, 10000); // 10 seconds
-
-  //     return () => clearInterval(intervalRef.current);
-  //   }
-  // }, [selectedUser, refetchMessages]);
-  // useEffect(() => {
-  //   const interval = setInterval(() => {
-  //     refetch();
-  //   }, 10000);
-
-  //   return () => clearInterval(interval);
-  // }, [refetch]);
+    // Initialize socket listeners
+    const cleanup = MessageSocketListener(
+      Messagesocket,
+      setChatList,
+      setMessageList,
+    );
+    // Cleanup listeners on unmount or socket change
+    return cleanup;
+  }, [Messagesocket, isChatOpen]);
+  console.log('chatList', chatList);
 
   const { data: poData, loading: poLoader } = useQuery(MENTION_PO, {
     variables: {
@@ -145,22 +113,6 @@ console.log("chatList",chatList)
       chatId: selectedUser?.id,
     },
     skip: !selectedUser?.id,
-  });
-
-  // Subscribe to new messages
-  useSubscription(CREATE_MESSAGE_SUBSCRIPTION, {
-    onSubscriptionData: ({ subscriptionData }) => {
-      console.log('data from socket', subscriptionData);
-      // chatId
-      // messageId
-    },
-  });
-
-  // Subscribe to new chats
-  useSubscription(CREATE_CHAT_SUBSCRIPTION, {
-    onSubscriptionData: ({ subscriptionData }) => {
-      console.log('data from socket', subscriptionData);
-    },
   });
 
   // Scroll to the bottom of the chat container when component mounts or when chatContainerRef changes
@@ -201,161 +153,136 @@ console.log("chatList",chatList)
       }
     }
   }, [selectedUser, messageData]);
+  useEffect(() => {
+    const mDetails = localStorage.getItem('mDetails');
+    if (!mDetails) {
+      setSelectedUser(chatList.length ? chatList[activeChatIndex] : {});
+      return;
+    }
 
-  // Updating chatlist with new chats
+    const parsedDetails = JSON.parse(mDetails);
+    const { buyerId, sellerId, ppdId, transxId, image, name } = parsedDetails;
+
+    const findUser = (item: any) =>
+      (buyerId && item.buyerId === buyerId) ||
+      (sellerId && item.sellerId === sellerId) ||
+      (ppdId && item.ppdId === ppdId) ||
+      (transxId && item.transxId === transxId);
+
+    const existingUser = chatList.find(findUser);
+
+    if (!existingUser) {
+      // Create a new user object
+      const newUser = {
+        id: '',
+        buyerId: buyerId || null,
+        sellerId: sellerId || null,
+        ppdId: ppdId || null,
+        transxId: transxId || null,
+        updatedAt: '',
+        chatMessageId: '',
+        receiverUser: { image, fullName: name },
+        muted: { buyer: false, seller: false, ppd: false, transx: false },
+        lastMessage: {},
+        unreadCount: { buyer: 0, seller: 0, ppd: 0, transx: 0 },
+      };
+
+      setChatList([newUser, ...chatList]);
+      setSelectedUser(newUser);
+      setMessageId(parsedDetails);
+    } else {
+      setChatList(chatList);
+      setSelectedUser(existingUser);
+    }
+  }, [chatList]);
+
   // useEffect(() => {
-  //   const cList: any = data?.searchChats?.items || null;
-  //   if (cList) {
-  //     const mDetails = window.localStorage.getItem('mDetails');
-  //     // If trying to chat with new user for the first time
-  //     if (mDetails) {
-  //       const parsedDetails = JSON.parse(mDetails);
-  //       {
-  //         /* Need Atttention */
-  //       }
-  //       const newUser = cList.find((item: any) =>
-  //         parsedDetails?.sellerId
-  //           ? item.sellerId === parsedDetails?.sellerId
-  //           : item.ppdId
-  //           ? item.ppdId === parsedDetails?.ppdId
-  //           : item.transxId === parsedDetails?.transxId
-  //       );
-  //      if (
-  //         (parsedDetails?.sellerId && !newUser?.sellerId) ||
-  //         (parsedDetails?.ppdId && !newUser?.ppdId) ||
-  //         (parsedDetails?.transxId && !newUser?.transxId)
-  //       ) {
-  //         {
-  //           /* Need Atttention */
-  //         }
-  //         const newUserFormattedData = {
-  //           id: '',
-  //           sellerId: parsedDetails?.sellerId ? parsedDetails?.sellerId : null, // Need attention
-  //           ppdId: parsedDetails?.ppdId ? parsedDetails?.ppdId : null, // Need attentio
-  //           transxId: parsedDetails?.transxId ? parsedDetails?.transxId : null, // Need attentio
-  //           updatedAt: '',
-  //           chatMessageId: '',
-  //           receiverUser: {
-  //             image: parsedDetails?.image,
-  //             fullName: parsedDetails?.name,
-  //           },
-  //           muted: {
-  //             buyer: false,
-  //             seller: false,
-  //             ppd: false,
-  //           },
-  //           lastMessage: {},
-  //           unreadCount: {
-  //             buyer: 0,
-  //             seller: 0,
-  //             ppd: 0,
-  //             transx: 0
-  //           },
-  //         };
+  //   const cList: any = data?.searchChats?.items || [];
+  //   if (!cList) return;
 
-  //         setChatList([newUserFormattedData, ...cList]);
-  //         setSelectedUser(newUserFormattedData);
-  //         setMessageId(parsedDetails);
-  //         localStorage.removeItem('mDetails');
-  //       } else {
-  //         setChatList(cList);
-  //         setSelectedUser(cList[activeChatIndex]);
-  //       }
+  //   const mDetails = window.localStorage.getItem('mDetails');
+  //   console.log('mDetails:', mDetails);
+
+  //   if (mDetails) {
+  //     const parsedDetails = JSON.parse(mDetails);
+
+  //     // Identify the type of user (buyer, seller, ppd, transx)
+  //     const newUser = cList?.find((item: any) =>
+  //       parsedDetails?.buyerId
+  //         ? item.buyerId === parsedDetails.buyerId
+  //         : parsedDetails?.sellerId
+  //         ? item.sellerId === parsedDetails.sellerId
+  //         : parsedDetails?.ppdId
+  //         ? item.ppdId === parsedDetails.ppdId
+  //         : parsedDetails?.transxId
+  //         ? item.transxId === parsedDetails.transxId
+  //         : false
+  //     );
+
+  //     if (
+  //       (parsedDetails?.buyerId && !newUser?.buyerId) ||
+  //       (parsedDetails?.sellerId && !newUser?.sellerId) ||
+  //       (parsedDetails?.ppdId && !newUser?.ppdId) ||
+  //       (parsedDetails?.transxId && !newUser?.transxId)
+  //     ) {
+  //       // Create a new user object if they don't exist in the current list
+  //       const newUserFormattedData = {
+  //         id: '',
+  //         buyerId: parsedDetails?.buyerId || null,
+  //         sellerId: parsedDetails?.sellerId || null,
+  //         ppdId: parsedDetails?.ppdId || null,
+  //         transxId: parsedDetails?.transxId || null,
+  //         updatedAt: '',
+  //         chatMessageId: '',
+  //         receiverUser: {
+  //           image: parsedDetails?.image,
+  //           fullName: parsedDetails?.name,
+  //         },
+  //         muted: {
+  //           buyer: false,
+  //           seller: false,
+  //           ppd: false,
+  //           transx: false,
+  //         },
+  //         lastMessage: {},
+  //         unreadCount: {
+  //           buyer: 0,
+  //           seller: 0,
+  //           ppd: 0,
+  //           transx: 0,
+  //         },
+  //       };
+
+  //       setChatList([newUserFormattedData, ...cList]);
+  //       setSelectedUser(newUserFormattedData);
+  //       setMessageId(parsedDetails);
+  //       // localStorage.removeItem('mDetails');
   //     } else {
-  //       localStorage.removeItem('mDetails');
-  //       setChatList(cList?.length ? cList : []);
-  //       setSelectedUser(cList?.length ? cList[activeChatIndex] : {});
+  //       // Select the existing user from the list
+  //       const matchedUserIndex = cList.findIndex((item: any) =>
+  //         parsedDetails?.buyerId
+  //           ? item.buyerId === parsedDetails.buyerId
+  //           : parsedDetails?.sellerId
+  //           ? item.sellerId === parsedDetails.sellerId
+  //           : parsedDetails?.ppdId
+  //           ? item.ppdId === parsedDetails.ppdId
+  //           : parsedDetails?.transxId
+  //           ? item.transxId === parsedDetails.transxId
+  //           : false
+  //       );
+
+  //       setChatList(cList);
+  //       setSelectedUser(
+  //         cList[matchedUserIndex >= 0 ? matchedUserIndex : activeChatIndex]
+  //       );
   //     }
+  //   } else {
+  //     // No `mDetails` present, just initialize with the existing list
+  //     localStorage.removeItem('mDetails');
+  //     setChatList(cList.length ? cList : []);
+  //     setSelectedUser(cList.length ? cList[activeChatIndex] : {});
   //   }
   // }, [data]);
-
-  useEffect(() => {
-    const cList: any = data?.searchChats?.items || [];
-    if (!cList) return;
-
-    const mDetails = window.localStorage.getItem('mDetails');
-    console.log('mDetails:', mDetails);
-
-    if (mDetails) {
-      const parsedDetails = JSON.parse(mDetails);
-
-      // Identify the type of user (buyer, seller, ppd, transx)
-      const newUser = cList?.find((item: any) =>
-        parsedDetails?.buyerId
-          ? item.buyerId === parsedDetails.buyerId
-          : parsedDetails?.sellerId
-          ? item.sellerId === parsedDetails.sellerId
-          : parsedDetails?.ppdId
-          ? item.ppdId === parsedDetails.ppdId
-          : parsedDetails?.transxId
-          ? item.transxId === parsedDetails.transxId
-          : false
-      );
-
-      if (
-        (parsedDetails?.buyerId && !newUser?.buyerId) ||
-        (parsedDetails?.sellerId && !newUser?.sellerId) ||
-        (parsedDetails?.ppdId && !newUser?.ppdId) ||
-        (parsedDetails?.transxId && !newUser?.transxId)
-      ) {
-        // Create a new user object if they don't exist in the current list
-        const newUserFormattedData = {
-          id: '',
-          buyerId: parsedDetails?.buyerId || null,
-          sellerId: parsedDetails?.sellerId || null,
-          ppdId: parsedDetails?.ppdId || null,
-          transxId: parsedDetails?.transxId || null,
-          updatedAt: '',
-          chatMessageId: '',
-          receiverUser: {
-            image: parsedDetails?.image,
-            fullName: parsedDetails?.name,
-          },
-          muted: {
-            buyer: false,
-            seller: false,
-            ppd: false,
-            transx: false,
-          },
-          lastMessage: {},
-          unreadCount: {
-            buyer: 0,
-            seller: 0,
-            ppd: 0,
-            transx: 0,
-          },
-        };
-
-        setChatList([newUserFormattedData, ...cList]);
-        setSelectedUser(newUserFormattedData);
-        setMessageId(parsedDetails);
-        // localStorage.removeItem('mDetails');
-      } else {
-        // Select the existing user from the list
-        const matchedUserIndex = cList.findIndex((item: any) =>
-          parsedDetails?.buyerId
-            ? item.buyerId === parsedDetails.buyerId
-            : parsedDetails?.sellerId
-            ? item.sellerId === parsedDetails.sellerId
-            : parsedDetails?.ppdId
-            ? item.ppdId === parsedDetails.ppdId
-            : parsedDetails?.transxId
-            ? item.transxId === parsedDetails.transxId
-            : false
-        );
-
-        setChatList(cList);
-        setSelectedUser(
-          cList[matchedUserIndex >= 0 ? matchedUserIndex : activeChatIndex]
-        );
-      }
-    } else {
-      // No `mDetails` present, just initialize with the existing list
-      localStorage.removeItem('mDetails');
-      setChatList(cList.length ? cList : []);
-      setSelectedUser(cList.length ? cList[activeChatIndex] : {});
-    }
-  }, [data]);
 
   // Function to normalize the date to remove time components
   function normalizeDate(date: any) {
@@ -377,16 +304,6 @@ console.log("chatList",chatList)
     });
     return messagesByDate;
   };
-  // Function to find common dates
-  const findCommonDates = (messagesByDate: any) => {
-    const commonDates = [];
-    for (const date in messagesByDate) {
-      if (messagesByDate[date].length >= 1) {
-        commonDates.push(date);
-      }
-    }
-    return commonDates;
-  };
 
   // Group messages by updatedAt date
   const messagesByDate = groupMessagesByDate();
@@ -398,23 +315,6 @@ console.log("chatList",chatList)
   commonDates.forEach((date) => {
     commonMessages[date] = messagesByDate[date];
   });
-
-  // Function to format date
-  const formatChatDate = (date: any) => {
-    const today = moment().format('YYYY-MM-DD');
-    const yesterday = moment().subtract(1, 'day').format('YYYY-MM-DD');
-    if (date === today) {
-      return 'Today';
-    } else if (date === yesterday) {
-      return 'Yesterday';
-    } else {
-      return moment(date).format('YYYY-MM-DD');
-    }
-  };
-
-  const handleButtonClick = () => {
-    setIsSearchOpen(true);
-  };
 
   // When user clicks on particular chat
   const handleUserClick = (user: any, index: number) => {
@@ -433,65 +333,124 @@ console.log("chatList",chatList)
   };
 
   // Clear chat api call
+
   const clearChatHandler = async () => {
     try {
-      const { data } = await clearChat({
-        variables: {
-          chatId: selectedUser?.id,
-        },
+      Messagesocket.emit(SOCKET_EVENTS.CLEAR_CHAT, {
+        chatId: selectedUser?.id,
       });
-      if (!data?.clearChat?.success) {
-        toast.error(data?.clearChat?.message);
-      } else {
-        toast.success(data?.clearChat?.message);
-        refetchMessages();
-        // refetch();
-      }
+
+      Messagesocket.on(SOCKET_EVENTS.CLEAR_CHAT_RESPONSE, (response: any) => {
+        if (!response?.success) {
+          toast.error(response?.message);
+        } else {
+          toast.success(response?.message);
+          refetchMessages(); // Ensure UI updates after clearing chat
+        }
+      });
     } catch (err: any) {
       console.log(err.message);
     }
   };
+  const createChatHandler=async()=>{
+    const CreateChatBody = {
+      ...(selectedUser?.ppdId && { ppdId: selectedUser?.ppdId }),
+      ...(selectedUser?.sellerId && { sellerId: selectedUser?.sellerId }),
+      ...(selectedUser?.transxId && { transxId: selectedUser?.transxId }),
+    };
+    try {
+      Messagesocket.emit(SOCKET_EVENTS.CREATE_CHAT,CreateChatBody
+      );
+      
+      Messagesocket.on(SOCKET_EVENTS.CLEAR_CHAT_RESPONSE, (response: any) => {
+        if (!response?.success) {
+          toast.error(response?.message);
+        } else {
+          toast.success(response?.message);
 
-  // Mute chat api call
+        }
+      });
+    } catch (err: any) {
+      console.log(err.message);
+    }
+  };
+  const createMessageHandler=async()=>{
+    const CreateMessageBody=   
+    {
+     chatId: selectedUser?.id,
+     ...(value?.length && {
+       content: {
+         text: value,
+         type: 'text',
+       },
+     }),
+     ...(media?.length > 0 && { media }),
+     ...(mentionedPoList?.length > 0 && {
+       mentionedPOs: mentionedPoList,
+     }),
+     ...(mentionedRfqList?.length > 0 && {
+       mentionedRFQs: mentionedRfqList,
+     }),
+   }
+    try {
+      Messagesocket.emit(SOCKET_EVENTS.CREATE_CHAT,CreateMessageBody
+      );
+      
+      Messagesocket.on(SOCKET_EVENTS.CLEAR_CHAT_RESPONSE, (response: any) => {
+        if (!response?.success) {
+          toast.error(response?.message);
+        } else {
+          toast.success(response?.message);
+
+        }
+      });
+    } catch (err: any) {
+      console.log(err.message);
+    }
+  };
+  //
   const muteUnMuteChatHandler = async (mute: boolean) => {
     try {
-      const { data } = await muteChat({
-        variables: {
-          chatId: selectedUser?.id,
-          muteSeller: selectedUser?.sellerId ? mute : false,
-          mutePpd: selectedUser?.ppdId ? mute : false,
-          muteTransx: selectedUser?.transxId ? mute : false,
-        },
+      Messagesocket.emit(SOCKET_EVENTS.MUTE_CHAT, {
+        chatId: selectedUser?.id,
+        muteSeller: selectedUser?.sellerId ? mute : false,
+        mutePpd: selectedUser?.ppdId ? mute : false,
+        muteTransx: selectedUser?.transxId ? mute : false,
       });
-      if (!data?.muteChat?.success) {
-        toast.error(data?.muteChat?.message);
-      } else {
-        toast.success(data?.muteChat?.message);
-        refetch();
-      }
+
+      Messagesocket.on(SOCKET_EVENTS.MUTE_CHAT_RESPONSE, (response: any) => {
+        if (!response?.success) {
+          toast.error(response?.message);
+        } else {
+          toast.success(response?.message);
+        }
+      });
+    } catch (err: any) {
+      console.log(err.message);
+    }
+  };
+  // Delete chat api call
+  const deleteChatHandler = async (mute: boolean) => {
+    try {
+      Messagesocket.emit(SOCKET_EVENTS.DELETE_CHAT, {
+        chatId: selectedUser?.id,
+        muteSeller: selectedUser?.sellerId ? mute : false,
+        mutePpd: selectedUser?.ppdId ? mute : false,
+        muteTransx: selectedUser?.transxId ? mute : false,
+      });
+
+      Messagesocket.on(SOCKET_EVENTS.DELETE_CHAT_RESPONSE, (response: any) => {
+        if (!response?.success) {
+          toast.error(response?.message);
+        } else {
+          toast.success(response?.message);
+        }
+      });
     } catch (err: any) {
       console.log(err.message);
     }
   };
 
-  // Delete chat api call
-  const deleteChatHandler = async () => {
-    try {
-      const { data } = await deleteChat({
-        variables: {
-          chatId: selectedUser?.id,
-        },
-      });
-      if (!data?.deleteChat?.success) {
-        toast.error(data?.deleteChat?.message);
-      } else {
-        toast.success(data?.deleteChat?.message);
-        refetch();
-      }
-    } catch (err: any) {
-      console.log(err.message);
-    }
-  };
   const MarkMessageAsRead = async (chatUserId: any) => {
     try {
       const { data } = await markMessagesAsRead({
@@ -511,31 +470,31 @@ console.log("chatList",chatList)
   };
   // Create chat api call
 
-  const createChatHandler = async () => {
-    try {
-      const { data } = await createChat({
-        variables: {
-          input: {
-            // Need attention
-            ...(selectedUser?.ppdId && { ppdId: selectedUser?.ppdId }),
-            ...(selectedUser?.sellerId && { sellerId: selectedUser?.sellerId }),
-            ...(selectedUser?.transxId && { transxId: selectedUser?.transxId }),
-          },
-        },
-      });
-      if (!data?.createChat?.success) {
-        toast.error(data?.createChat?.message);
-        return '';
-      } else {
-        // toast.success(data?.createChat?.message);
-        // refetch();
-        return data?.createChat.data.id;
-      }
-    } catch (err: any) {
-      console.log(err.message);
-      return '';
-    }
-  };
+  // const createChatHandler = async () => {
+  //   try {
+  //     const { data } = await createChat({
+  //       variables: {
+  //         input: {
+  //           // Need attention
+  //           ...(selectedUser?.ppdId && { ppdId: selectedUser?.ppdId }),
+  //           ...(selectedUser?.sellerId && { sellerId: selectedUser?.sellerId }),
+  //           ...(selectedUser?.transxId && { transxId: selectedUser?.transxId }),
+  //         },
+  //       },
+  //     });
+  //     if (!data?.createChat?.success) {
+  //       toast.error(data?.createChat?.message);
+  //       return '';
+  //     } else {
+  //       // toast.success(data?.createChat?.message);
+  //       // refetch();
+  //       return data?.createChat.data.id;
+  //     }
+  //   } catch (err: any) {
+  //     console.log(err.message);
+  //     return '';
+  //   }
+  // };
 
   // Create message api call
   const sendMessageHandler = async () => {
@@ -544,40 +503,9 @@ console.log("chatList",chatList)
       if (!chatId) {
         chatId = await createChatHandler();
       }
-      console.log('chatCreated', chatId);
-
       if (chatId?.length) {
-        const { data } = await createMessage({
-          variables: {
-            input: {
-              chatId: chatId,
-              ...(value?.length && {
-                content: {
-                  text: value,
-                  type: 'text',
-                },
-              }),
-              ...(media?.length > 0 && { media }),
-              ...(mentionedPoList?.length > 0 && {
-                mentionedPOs: mentionedPoList,
-              }),
-              ...(mentionedRfqList?.length > 0 && {
-                mentionedRFQs: mentionedRfqList,
-              }),
-            },
-          },
-        });
-        if (!data?.createMessage?.success) {
-          toast.error(data?.createMessage?.message);
-        } else {
-          toast.success('Message sent successfully');
-          // setMessageList([...messageList, data?.createMessage?.data]);
-          refetchMessages({
-            variables: {
-              chatId,
-            },
-          });
-          refetch();
+        createMessageHandler()
+          // refetch();
           setActiveChatIndex(0);
           setValue('');
           setMedia([]);
@@ -588,9 +516,10 @@ console.log("chatList",chatList)
           }
         }
       }
-    } catch (err: any) {
-      console.log(err.message);
+    catch{
+      console.log("error")
     }
+   
   };
 
   // Upload attachements
@@ -721,8 +650,9 @@ console.log("chatList",chatList)
       // router.push(`/app/rfq/view-details/accepted/ppd/raised/${item?.id}`);
     }
   };
+  console.log('messageList', messageList);
   return (
-    <Spinner show={(loading || messageLoader) && chatList.length == 0}>
+    <Spinner show={messageLoader && chatList.length == 0}>
       {chatList?.length > 0 ? (
         <div className="container">
           <div className="row h-100">
@@ -732,6 +662,7 @@ console.log("chatList",chatList)
                   <div className="container-fluid h-100">
                     <div className="row h-100">
                       {/* Sidebar */}
+
                       <div
                         className={`col-md-12 col-lg-3 bg-white sidebar chat-fixed-height ${
                           isChatOpen ? 'd-none d-lg-block' : 'd-block'
@@ -758,96 +689,14 @@ console.log("chatList",chatList)
                             }}
                           />
                         </form>
-                        <ul className="custom-list-group">
-                          {[...mainChatList] // Spread operator to create a shallow copy
-                            .sort((a: any, b: any) => {
-                              const dateA = new Date(
-                                a.lastMessage?.createdAt || 0
-                              ).getTime();
-                              const dateB = new Date(
-                                b.lastMessage?.createdAt || 0
-                              ).getTime();
-                              return dateB - dateA; // Sort in descending order
-                            })
-                            .map((user: any, index: number) => (
-                              <li
-                                key={user.id}
-                                className={`list-group-item d-flex align-items-center ${
-                                  user.id === selectedUser?.id
-                                    ? 'active selected-user'
-                                    : ''
-                                } ${
-                                  user.id === hoveredUser?.id
-                                    ? 'selected-user'
-                                    : ''
-                                }`}
-                                onMouseEnter={() => setHoveredUser(user)}
-                                onMouseLeave={() => setHoveredUser(null)}
-                                onClick={() => handleUserClick(user, index)}
-                                style={{
-                                  cursor: 'pointer',
-                                  justifyContent: 'space-between',
-                                }}
-                              >
-                                <div className="d-flex align-items-center">
-                                  <img
-                                    src={
-                                      user.receiverUser?.image ||
-                                      'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
-                                    }
-                                    alt={user.name}
-                                    className="avatar rounded-circle me-2"
-                                  />
-                                  {/* {selectedUser?.status === 'online' ? (
-                                <div className="online-sidebar"></div>
-                              ) : (
-                                <div className="offline"></div>
-                              )} */}
-                                  <div className="ms-0">
-                                    <p className="mb-0 text-black">
-                                      {user.receiverUser?.fullName || 'N/A'}
-                                    </p>
-                                    <p className="greeting-text">
-                                      {user?.lastMessage?.content?.text
-                                        ?.length > 50
-                                        ? user?.lastMessage?.content?.text?.slice(
-                                            0,
-                                            50
-                                          ) + '....'
-                                        : user?.lastMessage?.content?.text ||
-                                          ''}
-                                    </p>
-                                  </div>
-                                </div>
-                                <div className="d-flex flex-column justify-space-between align-items-end">
-                                  <small className="align-self-baseline">
-                                    {user?.lastMessage?.createdAt
-                                      ? formatDate(
-                                          user?.lastMessage?.createdAt,
-                                          'hh:mm A'
-                                        )
-                                      : ''}
-                                  </small>
-                                  {/* Need Atttention */}
-                                  {(user?.ppdId && !user?.muted?.ppd) ||
-                                    (user?.sellerId && !user?.muted?.seller) ||
-                                    (user?.transxId && !user?.muted?.transx && (
-                                      <small
-                                        className={`message-count ${
-                                          // Need attention - unreadCount.[userType]
-                                          user?.unreadCount?.buyer > 0
-                                            ? 'visible'
-                                            : 'invisible'
-                                        }`}
-                                      >
-                                        {/* Need attention - unreadCount.[userType] */}
-                                        {user?.unreadCount?.buyer}
-                                      </small>
-                                    ))}
-                                </div>
-                              </li>
-                            ))}
-                        </ul>
+                        <ChatSidebar
+                          mainChatList={mainChatList}
+                          selectedUser={selectedUser}
+                          hoveredUser={hoveredUser}
+                          setHoveredUser={setHoveredUser}
+                          handleUserClick={handleUserClick}
+                          formatDate={formatDate}
+                        />
                       </div>
                       {/* Main Chat */}
                       <div
@@ -855,181 +704,25 @@ console.log("chatList",chatList)
                           !isChatOpen ? 'd-none d-lg-block' : 'd-block'
                         }`}
                       >
-                        <div className="chat-header d-flex align-items-md-center flex-column flex-md-row">
-                          <div className="avatar-container d-flex flex-row align-items-center">
-                            <button
-                              className="input-group-buttons d-block d-lg-none"
-                              onClick={handleBackClick}
-                            >
-                              <img
-                                src={backIcon.src}
-                                alt="backBtn"
-                                width={28}
-                                height={28}
-                              />
-                            </button>
-                            <img
-                              className="avatar rounded-circle me-2"
-                              src={
-                                selectedUser?.receiverUser?.image ||
-                                'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
-                              }
-                              alt="userImage"
-                            />
-                            {selectedUser?.status === 'online' && (
-                              <div className="online header-online"></div>
-                            )}
-                            <div>
-                              {userName?.name ||
-                              selectedUser?.receiverUser?.fullName ? (
-                                <h3 className="fs-5">
-                                  {userName?.name ||
-                                    selectedUser?.receiverUser?.fullName ||
-                                    'N/A'}
-                                </h3>
-                              ) : (
-                                'N/A'
-                              )}
-                              {/* <p className="username">{selectedUser?.username}</p> */}
-                            </div>
-                          </div>
-                          <div className="chat-usersection d-flex justify-content-end justify-lg-content-between align-items-center flex-grow-1 mt-2 mt-md-0">
-                            <div className="d-flex align-items-center">
-                              <div className="search-container" ref={searchRef}>
-                                {!isSearchOpen ? (
-                                  <button
-                                    className="input-group-buttons"
-                                    type="button"
-                                    onClick={handleButtonClick}
-                                  >
-                                    <img
-                                      src={searchIcon.src}
-                                      alt=""
-                                      width={26}
-                                      height={26}
-                                      className="object-fit-contain me-1"
-                                    />
-                                  </button>
-                                ) : (
-                                  <form
-                                    className="d-flex align-items-center"
-                                    role="search"
-                                  >
-                                    <input
-                                      className="form-control custom-search-width"
-                                      placeholder="Search your message here"
-                                      aria-label="Search"
-                                      type="search"
-                                      value={searchMessage}
-                                      onKeyDown={(e) => {
-                                        if (e.key === 'Enter') {
-                                          e.preventDefault();
-                                        }
-                                      }}
-                                      onChange={(e: any) => {
-                                        setSearchMessage(e.target.value);
-                                        if (e.target.value === '') {
-                                          SetStartDate('');
-                                          SetEndDate('');
-                                          setCustomSelected(false);
-                                        }
-                                        if (e.target.value) {
-                                          setFilters({
-                                            mentionedPo: false,
-                                            mentionedRfq: false,
-                                          });
-                                        }
-                                        const updatedMessageList =
-                                          messageList?.filter((item: any) =>
-                                            item?.content?.text
-                                              .toLowerCase()
-                                              .includes(
-                                                e.target.value.toLowerCase()
-                                              )
-                                          );
-                                        setSearchMessageList(
-                                          updatedMessageList
-                                        );
-                                      }}
-                                    />
-                                  </form>
-                                )}
-                              </div>
-
-                              <button
-                                className="input-group-buttons dropdown-toggle"
-                                type="button"
-                                id="dropdownMenuButton1"
-                                data-bs-toggle="dropdown"
-                                aria-expanded="false"
-                              >
-                                <img
-                                  src={moreIcon.src}
-                                  alt=""
-                                  width={28}
-                                  height={28}
-                                  className="object-fit-contain"
-                                />
-                                <div className="shadow-sm">
-                                  <ul
-                                    className="dropdown-menu message-dropdown-menu"
-                                    aria-labelledby="dropdownMenuButton1"
-                                  >
-                                    <li>
-                                      <a
-                                        className="dropdown-item"
-                                        onClick={() => clearChatHandler()}
-                                      >
-                                        <p className="user-option-text">
-                                          Clear Chat
-                                        </p>
-                                      </a>
-                                    </li>
-                                    <li>
-                                      <a
-                                        className="dropdown-item"
-                                        onClick={() => {
-                                          {
-                                            /* Need Atttention */
-                                          }
-                                          muteUnMuteChatHandler(
-                                            selectedUser?.ppdId
-                                              ? !selectedUser?.muted?.ppd
-                                              : selectedUser?.sellerId
-                                              ? !selectedUser?.muted?.seller
-                                              : !selectedUser?.muted?.transx
-                                          );
-                                        }}
-                                      >
-                                        <p className="user-option-text">
-                                          {/* Need Atttention */}
-                                          {(selectedUser?.ppdId &&
-                                            selectedUser?.muted?.ppd) ||
-                                          (selectedUser?.sellerId &&
-                                            selectedUser?.muted?.seller) ||
-                                          (selectedUser?.transxId &&
-                                            selectedUser?.muted?.transx)
-                                            ? 'Unmute User'
-                                            : 'Mute User'}
-                                        </p>
-                                      </a>
-                                    </li>
-                                    {/* <li>
-                                      <a
-                                        className="dropdown-item"
-                                        onClick={() => deleteChatHandler()}
-                                      >
-                                        <p className="delete-text">
-                                          Delete Chat
-                                        </p>
-                                      </a>
-                                    </li> */}
-                                  </ul>
-                                </div>
-                              </button>
-                            </div>
-                          </div>
-                        </div>
+                        {/* chat header */}
+                        <ChatHeader
+                          selectedUser={selectedUser}
+                          userName={userName}
+                          handleBackClick={handleBackClick}
+                          searchIcon={searchIcon}
+                          moreIcon={moreIcon}
+                          backIcon={backIcon}
+                          searchMessage={searchMessage}
+                          setSearchMessage={setSearchMessage}
+                          messageList={messageList}
+                          setSearchMessageList={setSearchMessageList}
+                          SetStartDate={SetStartDate}
+                          SetEndDate={SetEndDate}
+                          setCustomSelected={setCustomSelected}
+                          setFilters={setFilters}
+                          clearChatHandler={clearChatHandler}
+                          muteUnMuteChatHandler={muteUnMuteChatHandler}
+                        />
 
                         <div
                           className={`${
@@ -1051,65 +744,6 @@ console.log("chatList",chatList)
                                   className="d-flex"
                                   style={{ marginTop: '0px !important' }}
                                 >
-                                  <div className="custom-select-dropdown w-25">
-                                    {/* <select
-                                      className="form-control selectpicker"
-                                      name="unit"
-                                      onChange={(e: any) => {
-                                        const dateFilter = e.target.value;
-                                        let date = '';
-                                        switch (dateFilter) {
-                                          case 'Older Than Week':
-                                            date = ThisNextWeekDate.endDate;
-                                            setCustomSelected(false);
-                                            return;
-                                          case 'Older than Month':
-                                            date = ThisPrevMonth.endDate;
-                                            setCustomSelected(false);
-                                            return;
-                                          case 'Older than 6 Month':
-                                            date = ThisPrev6Month.endDate;
-                                            setCustomSelected(false);
-                                            return;
-                                          case 'Older than a Year':
-                                            date = ThisPrevYear.endDate;
-                                            setCustomSelected(false);
-                                            return;
-                                          case 'Custom Date':
-                                            setCustomSelected(true);
-                                            return;
-                                        }
-                                        const updatedMessageList =
-                                          messageList?.filter(
-                                            (item: any) =>
-                                              new Date(item.updatedAt) >
-                                              new Date(date)
-                                          );
-                                        setSearchMessageList(
-                                          updatedMessageList
-                                        );
-                                      }}
-                                    
-                                      required
-                                    >
-                                      <option value="">Date</option>
-                                      <option value="Older Than Week">
-                                        Older Than Week
-                                      </option>
-                                      <option value="Older than Month">
-                                        Older than Month
-                                      </option>
-                                      <option value="Older than 6 Month">
-                                        Older than 6 Month
-                                      </option>
-                                      <option value="Older than a Year">
-                                        Older than a Year
-                                      </option>
-                                      <option value="Custom Date">
-                                        Custom Date
-                                      </option>
-                                    </select> */}
-                                  </div>
                                   {customSelected && (
                                     <>
                                       <div className="p-0 add-vehicle w-20 ms-2">
@@ -1170,120 +804,8 @@ console.log("chatList",chatList)
                                           />
                                         </label>
                                       </div>
-                                      {/* <div className="p-0 w-20 p-md-1  add-vehicle pt-1 pt-lg-0 pt-md-0">
-                                        <label className="w-100">
-                                          <DatePicker
-                                            showIcon
-                                            value={
-                                              endDate
-                                                ? moment(endDate)?.format('l')
-                                                : ''
-                                            }
-                                            autoComplete="off"
-                                            placeholderText="To"
-                                            maxDate={moment().toDate()}
-                                            // minDate={startDate ? moment(startDate).toISOString() : ""}
-                                            name="endDate"
-                                            icon={
-                                              <img
-                                                src={datePickerImage.src}
-                                                alt="datePciker"
-                                                className="cursor-pointer"
-                                              />
-                                            }
-                                            onChange={(e: any) => {
-                                              console.log(
-                                                'aa',
-                                                new Date(e),
-                                                new Date(startDate),
-                                                messageList
-                                              );
-
-                                              const currentDateStart =
-                                                normalizeDate(
-                                                  new Date(startDate)
-                                                );
-
-                                              // Step 2: Create another date for comparison and normalize it
-                                              const currentDateEnd =
-                                                normalizeDate(new Date(e));
-
-                                              const updatedMessageList =
-                                                messageList?.filter(
-                                                  (item: any) =>
-                                                    normalizeDate(
-                                                      new Date(item.updatedAt)
-                                                    ) <= currentDateEnd &&
-                                                    normalizeDate(
-                                                      new Date(item.updatedAt)
-                                                    ) >= currentDateStart
-                                                );
-                                              setSearchMessageList(
-                                                updatedMessageList
-                                              );
-                                              SetEndDate(e);
-                                            }}
-                                          />
-                                        </label>
-                                      </div> */}
                                     </>
                                   )}
-                                  {/* <button
-                                    onClick={() => {
-                                      setFilters({
-                                        ...filters,
-                                        mentionedRfq: !filters.mentionedRfq,
-                                      });
-                                      const updatedMessageList =
-                                        !filters.mentionedRfq
-                                          ? messageList?.filter(
-                                              (item: any) => item?.mentionedRFQs
-                                            )
-                                          : messageList?.filter((item: any) =>
-                                              item?.content?.text
-                                                .toLowerCase()
-                                                .includes(
-                                                  searchMessage?.toLowerCase()
-                                                )
-                                            );
-                                      setSearchMessageList(updatedMessageList);
-                                    }}
-                                    className={`btn-contained ms-2 ${
-                                      filters.mentionedRfq
-                                        ? 'btn-filled'
-                                        : 'btn-contained'
-                                    }`}
-                                  >
-                                    Mentioned RFQ
-                                  </button> */}
-                                  {/* <button
-                                    onClick={() => {
-                                      setFilters({
-                                        ...filters,
-                                        mentionedPo: !filters.mentionedPo,
-                                      });
-                                      const updatedMessageList =
-                                        !filters.mentionedPo
-                                          ? messageList?.filter(
-                                              (item: any) => item?.mentionedPOs
-                                            )
-                                          : messageList?.filter((item: any) =>
-                                              item?.content?.text
-                                                .toLowerCase()
-                                                .includes(
-                                                  searchMessage?.toLowerCase()
-                                                )
-                                            );
-                                      setSearchMessageList(updatedMessageList);
-                                    }}
-                                    className={`btn-contained ms-2 ${
-                                      filters.mentionedPo
-                                        ? 'btn-filled'
-                                        : 'btn-contained'
-                                    }`}
-                                  >
-                                    Mentioned PO
-                                  </button> */}
                                 </div>
                               )}
                               <div
@@ -1542,13 +1064,6 @@ console.log("chatList",chatList)
                         </div>
                         <div>
                           <div className="input-group chat-box chat-box-expanded mb-3 ps-5 d-flex flex-column">
-                            {/* <button className="input-group-buttons">
-                            <img
-                              src={addIcon.src}
-                              alt="add"
-                              className="add-icon"
-                            />
-                          </button> */}
                             {media?.length > 0 && (
                               <div className="d-flex pb-5 w-100  overflow-x-scroll">
                                 {media?.map((item: any, index: any) => (

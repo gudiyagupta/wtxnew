@@ -1,10 +1,11 @@
 'use-client';
 import io, { Socket } from 'socket.io-client';
 
-let Messagesocket: Socket | undefined = undefined;
+let Messagesocket: Socket | any = undefined;
 const getBaseURL = (): string => {
   // Default to main dev URL
-  return process?.env?.NEXT_PUBLIC_MESSAGE_SOCKET_URL || '';
+  // return process?.env?.NEXT_PUBLIC_MESSAGE_SOCKET_URL || '';
+   return process?.env?.NEXT_PUBLIC_SOCKET_URL || '';
 };
 
 const messageInitiatesocket = (callback: any) => {
