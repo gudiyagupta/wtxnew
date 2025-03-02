@@ -146,10 +146,12 @@ export const PayxSocketListeners = (
 export const MessageSocketListener = (
   socket: any,
   setChatList:any,
+  setloading:any,
   setMessageList:any,
 ) => {
   if (!socket) return;
   const handleListChat = (data: any) => {
+    setloading(true)
     const updatedList = [...(data?.items || [])].sort((a: any, b: any) => {
       const dateA = new Date(a.lastMessage?.createdAt || 0).getTime();
       const dateB = new Date(b.lastMessage?.createdAt || 0).getTime();
@@ -157,6 +159,7 @@ export const MessageSocketListener = (
     });
   
     setChatList(updatedList||[]);
+    setloading(false)
   };
   const handleUserMessage = (data: any) => {
     const updatedList = [...(data?.items || [])]?.sort(

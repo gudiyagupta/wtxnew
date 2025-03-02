@@ -28,6 +28,7 @@ export const SOCKET_EVENTS = {
      CLEAR_CHAT:"createChat",
      CLEAR_CHAT_RESPONSE:"clearChatResponse",
      MUTE_CHAT_RESPONSE:"muteChatResponse",
+     JOIN_GROUP_RESPONSE:"joinGroupResponse",
      UNREAD_COUNT:"unReadCount",
      DELETE_CHAT:"deleteChat",
      DELETE_CHAT_RESPONSE:"deleteCHatResponse",

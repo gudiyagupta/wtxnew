@@ -1,8 +1,8 @@
-import React from "react";
-import moment from "moment";
-import DatePicker from "react-datepicker";
-import toast from "react-hot-toast";
-import { findCommonDates } from "apps/buyer/utils/functions";
+import React from 'react';
+import moment from 'moment';
+import DatePicker from 'react-datepicker';
+import toast from 'react-hot-toast';
+import { findCommonDates } from 'apps/buyer/utils/functions';
 
 interface ChatComponentProps {
   media: any[];
@@ -10,15 +10,15 @@ interface ChatComponentProps {
   mentionedPoList: any[];
   mentionedRfqList: any[];
   startDate: any;
-  endDate: any ;
+  endDate: any;
   customSelected: boolean;
   messageList: any[];
   chatContainerRef: React.RefObject<HTMLDivElement>;
   setSearchMessageList: (messages: any[]) => void;
   SetStartDate: (date: Date) => void;
-  rfqdata:any,
-  searchMessageList:any,
-  router:any,
+  rfqdata: any;
+  searchMessageList: any;
+  router: any;
 }
 
 const ChatComponent: React.FC<ChatComponentProps> = ({
@@ -35,17 +35,17 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
   SetStartDate,
   searchMessageList,
   rfqdata,
-  router
+  router,
 }) => {
   const getMessageClass = () => {
-    if (media?.length > 0) return "message-fixed-height1";
-    if (searchMessage?.length > 0) return "";
+    if (media?.length > 0) return 'message-fixed-height1';
+    if (searchMessage?.length > 0) return '';
     if (mentionedPoList?.length || mentionedRfqList?.length)
-      return "message-fixed-height2";
-    return "message-fixed-height";
+      return 'message-fixed-height2';
+    return 'message-fixed-height';
   };
 
-  const normalizeDate = (date: Date) => moment(date).startOf("day").valueOf();
+  const normalizeDate = (date: Date) => moment(date).startOf('day').valueOf();
   const groupMessagesByDate = () => {
     const messagesByDate: any = {};
     const list = searchMessage?.length ? searchMessageList : messageList;
@@ -82,11 +82,9 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
         );
       else {
         window.location.href = `/app/rfq/view-details/ongoing/open/${item?.id}`;
-        // router.push(`/app/rfq/view-details/ongoing/open/${item?.id}`);
       }
     } else {
       window.location.href = `/app/rfq/view-details/accepted/ppd/raised/${item?.id}`;
-      // router.push(`/app/rfq/view-details/accepted/ppd/raised/${item?.id}`);
     }
   };
   return (
@@ -94,23 +92,27 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
       <div className="mt-0">
         <div className="pt-2 ms-1 chat-container">
           {searchMessage?.length > 0 && (
-            <div className="d-flex" style={{ marginTop: "0px !important" }}>
+            <div className="d-flex" style={{ marginTop: '0px !important' }}>
               {customSelected && (
                 <div className="p-0 add-vehicle w-20 ms-2">
                   <label className="w-100">
                     <DatePicker
                       showIcon
-                      value={startDate ? moment(startDate)?.format("l") : ""}
+                      value={startDate ? moment(startDate)?.format('l') : ''}
                       placeholderText="From"
                       autoComplete="off"
                       name="startDate"
                       onChange={(e: any) => {
                         if (endDate) {
                           const currentDateStart = normalizeDate(new Date(e));
-                          const currentDateEnd = normalizeDate(new Date(endDate));
+                          const currentDateEnd = normalizeDate(
+                            new Date(endDate)
+                          );
 
                           if (currentDateStart < currentDateEnd) {
-                            toast.error("Start date cannot be less than End date");
+                            toast.error(
+                              'Start date cannot be less than End date'
+                            );
                             return;
                           }
 
@@ -132,22 +134,28 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
             </div>
           )}
 
-          <div className={`${searchMessage?.length ? "chat-content-height" : "chat-content"}`}>
+          <div
+            className={`${
+              searchMessage?.length ? 'chat-content-height' : 'chat-content'
+            }`}
+          >
             {commonDates?.map((date: any) => (
               <div key={date}>
                 <small className="d-block pt-1 me-1 text-center text-black mt-1">
-                  {moment(date).format("DD/MM/YYYY")}
+                  {moment(date).format('DD/MM/YYYY')}
                 </small>
                 {commonMessages[date]?.map((message: any) => (
                   <div
                     key={message?.id}
                     className={`chat-container d-flex flex-column ${
-                      message?.sender === "buyer" ? "align-items-end" : "align-items-start"
+                      message?.sender === 'buyer'
+                        ? 'align-items-end'
+                        : 'align-items-start'
                     }`}
                   >
                     {message?.media?.map((item: any, index: number) => (
                       <div key={index} className="mx-2 position-relative">
-                        {item?.type === "image" ? (
+                        {item?.type === 'image' ? (
                           <a href={item?.url} target="_blank">
                             <img
                               alt="product_image"
@@ -155,15 +163,28 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                               height={100}
                               width={160}
                               style={{
-                                cursor: "pointer",
-                                objectFit: "cover",
+                                cursor: 'pointer',
+                                objectFit: 'cover',
                                 borderRadius: 7,
                               }}
                             />
                           </a>
-                        ) : item?.type === "video" ? (
-                          <a href={item?.url} target="_blank" className="d-flex gap-2 mb-2">
-                            <video autoPlay muted loop style={{ width: "160px", height: "100px", borderRadius: "10px" }}>
+                        ) : item?.type === 'video' ? (
+                          <a
+                            href={item?.url}
+                            target="_blank"
+                            className="d-flex gap-2 mb-2"
+                          >
+                            <video
+                              autoPlay
+                              muted
+                              loop
+                              style={{
+                                width: '160px',
+                                height: '100px',
+                                borderRadius: '10px',
+                              }}
+                            >
                               <source src={item?.url} type="video/mp4" />
                             </video>
                           </a>
@@ -172,15 +193,15 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                             <img
                               alt="product_image"
                               src={
-                                item?.type.includes("word")
-                                  ? "https://cdn-icons-png.flaticon.com/512/3997/3997559.png"
-                                  : "https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"
+                                item?.type.includes('word')
+                                  ? 'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'
+                                  : 'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
                               }
                               height={100}
                               width={100}
                               style={{
-                                cursor: "pointer",
-                                objectFit: "contain",
+                                cursor: 'pointer',
+                                objectFit: 'contain',
                                 borderRadius: 7,
                               }}
                             />
@@ -191,20 +212,25 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
 
                     {message.media?.length && !message?.content?.text && (
                       <p className="mb-0 text-right">
-                        {(message?.mentionedPOs?.length > 0 || message?.mentionedRFQs?.length > 0) && (
+                        {(message?.mentionedPOs?.length > 0 ||
+                          message?.mentionedRFQs?.length > 0) && (
                           <div>
-                            <span className="mb-0 text-primary font-size-10 fw-bold">Mentions - </span>
+                            <span className="mb-0 text-primary font-size-10 fw-bold">
+                              Mentions -{' '}
+                            </span>
                             {message?.mentionedPOs?.map((item: any) => (
                               <span
                                 key={item?.id}
                                 onClick={() => {
                                   window.location.href = `/app/rfq/view-details/accepted/${
-                                    item?.type === "Seller" ? "seller" : "ppd/received"
+                                    item?.type === 'Seller'
+                                      ? 'seller'
+                                      : 'ppd/received'
                                   }/${item?.id}`;
                                 }}
                                 className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
                               >
-                                @PO_ID_{item?.id}{" "}
+                                @PO_ID_{item?.id}{' '}
                               </span>
                             ))}
                             {message?.mentionedRFQs?.map((item: any) => (
@@ -213,7 +239,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                                 onClick={() => handleRFqRedirection(item)}
                                 className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
                               >
-                                @RFQ_ID_{item?.id}{" "}
+                                @RFQ_ID_{item?.id}{' '}
                               </span>
                             ))}
                           </div>
@@ -227,7 +253,9 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                       </div>
                     )}
 
-                    <small className="d-block pt-0 me-1">{moment(message?.updatedAt).format("h:mm A")}</small>
+                    <small className="d-block pt-0 me-1">
+                      {moment(message?.updatedAt).format('h:mm A')}
+                    </small>
                   </div>
                 ))}
               </div>

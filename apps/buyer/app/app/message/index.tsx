@@ -4,10 +4,6 @@ import { useQuery } from '@apollo/client';
 import { toast } from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 // Static imports
-import searchIcon from '../../../assets/searchIcon.png';
-import moreIcon from '../../../assets/moreIcon.png';
-import backIcon from '../../../assets/Chevron-left.png';
-
 import RFDMessageModal from '../../../components/modal/rfd-message';
 import OrderMessageModal from '../../../components/modal/order-message';
 
@@ -27,9 +23,11 @@ import { SOCKET_MESSAGE_EVENTS } from 'apps/buyer/constants/socket_constant';
 import ChatSidebarSearch from 'apps/buyer/components/message/chat-sidebar-search';
 import ChatBox from 'apps/buyer/components/message/chat-box';
 import ChatComponent from 'apps/buyer/components/message/chat-message';
+import ChatNotFound from 'apps/buyer/components/message/chat-not-found';
 
 const Message = () => {
   const router = useRouter();
+  const [loading, setloading] = useState<boolean>(false);
   const chatContainerRef = useRef<any>(null);
   const [messageId, setMessageId] = useState('');
   const [activeChatIndex, setActiveChatIndex] = useState(0);
@@ -73,11 +71,12 @@ const Message = () => {
     const cleanup = MessageSocketListener(
       Messagesocket,
       setChatList,
+      setloading,
       setMessageList
     );
     // Cleanup listeners on unmount or socket change
     return cleanup;
-  }, [Messagesocket, isChatOpen]);
+  }, [Messagesocket]);
   console.log('chatList', chatList);
 
   const { data: poData } = useQuery(MENTION_PO, {
@@ -131,6 +130,7 @@ const Message = () => {
       }
     }
   }, [selectedUser, messageData]);
+  // Listen Socket on Chat List event Data
   useEffect(() => {
     const mDetails = localStorage.getItem('mDetails');
     if (!mDetails) {
@@ -186,12 +186,7 @@ const Message = () => {
     setValue('');
   };
 
-  const handleBackClick = () => {
-    setIsChatOpen(false);
-  };
-
-  // Clear chat api call
-
+  //  Clear chat socket Emit
   const clearChatHandler = async () => {
     try {
       Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CLEAR_CHAT, {
@@ -213,6 +208,7 @@ const Message = () => {
       console.log(err.message);
     }
   };
+  // Create chat Socket Emit
   const createChatHandler = async () => {
     const CreateChatBody = {
       ...(selectedUser?.ppdId && { ppdId: selectedUser?.ppdId }),
@@ -236,6 +232,28 @@ const Message = () => {
       console.log(err.message);
     }
   };
+  // Join Group Chat Socket Emit
+  const joinGroupHandler = async () => {
+    try {
+      Messagesocket.emit(SOCKET_MESSAGE_EVENTS.JOIN_GROUP, {
+        chatId: selectedUser?.id,
+      });
+
+      Messagesocket.on(
+        SOCKET_MESSAGE_EVENTS.JOIN_GROUP_RESPONSE,
+        (response: any) => {
+          if (!response?.success) {
+            toast.error(response?.message);
+          } else {
+            toast.success(response?.message);
+          }
+        }
+      );
+    } catch (err: any) {
+      console.log(err.message);
+    }
+  };
+  // Create Message Socket Emit
   const createMessageHandler = async () => {
     const CreateMessageBody = {
       chatId: selectedUser?.id,
@@ -270,7 +288,7 @@ const Message = () => {
       console.log(err.message);
     }
   };
-  //
+  // Mute Unmute chat socket emit
   const muteUnMuteChatHandler = async (mute: boolean) => {
     try {
       Messagesocket.emit(SOCKET_MESSAGE_EVENTS.MUTE_CHAT, {
@@ -294,7 +312,7 @@ const Message = () => {
       console.log(err.message);
     }
   };
-  // Delete chat api call
+  // Delete chat Socket Emit
   const deleteChatHandler = async (mute: boolean) => {
     try {
       Messagesocket.emit(SOCKET_MESSAGE_EVENTS.DELETE_CHAT, {
@@ -318,7 +336,7 @@ const Message = () => {
       console.log(err.message);
     }
   };
-
+  //  Mark Message Read socket emit
   const MarkMessageAsRead = async (chatUserId: any) => {
     try {
       Messagesocket.emit(SOCKET_MESSAGE_EVENTS.READ_MESSAGE, {
@@ -339,9 +357,7 @@ const Message = () => {
       console.log(err.message);
     }
   };
-  // Create chat api call
-
-  // Create message api call
+  // Create Message & Create Chat socket emit function call based on chat Id Existence
   const sendMessageHandler = async () => {
     try {
       let chatId = selectedUser?.id;
@@ -366,7 +382,7 @@ const Message = () => {
   };
 
   return (
-    <Spinner show={messageLoader && chatList.length == 0}>
+    <Spinner show={loading || messageLoader}>
       {chatList?.length > 0 ? (
         <div className="container">
           <div className="row h-100">
@@ -375,17 +391,17 @@ const Message = () => {
                 <div className="card-body">
                   <div className="container-fluid h-100">
                     <div className="row h-100">
-                      {/* Sidebar */}
-
                       <div
                         className={`col-md-12 col-lg-3 bg-white sidebar chat-fixed-height ${
                           isChatOpen ? 'd-none d-lg-block' : 'd-block'
                         }`}
                       >
+                        {/* Chat Sidebar Search */}
                         <ChatSidebarSearch
                           chatList={chatList}
                           setSearchChatList={setSearchChatList}
                         />
+                        {/* Chat side bar */}
                         <ChatSidebar
                           mainChatList={mainChatList}
                           selectedUser={selectedUser}
@@ -395,20 +411,16 @@ const Message = () => {
                           formatDate={formatDate}
                         />
                       </div>
-                      {/* Main Chat */}
+
                       <div
                         className={`col-md-12 col-lg-9 chat chat-fixed-height ${
                           !isChatOpen ? 'd-none d-lg-block' : 'd-block'
                         }`}
                       >
-                        {/* chat header */}
+                        {/* Main Chat Header*/}
                         <ChatHeader
                           selectedUser={selectedUser}
                           userName={userName}
-                          handleBackClick={handleBackClick}
-                          searchIcon={searchIcon}
-                          moreIcon={moreIcon}
-                          backIcon={backIcon}
                           searchMessage={searchMessage}
                           setSearchMessage={setSearchMessage}
                           messageList={messageList}
@@ -418,8 +430,9 @@ const Message = () => {
                           setCustomSelected={setCustomSelected}
                           clearChatHandler={clearChatHandler}
                           muteUnMuteChatHandler={muteUnMuteChatHandler}
+                          setIsChatOpen={setIsChatOpen}
                         />
-
+                        {/* Main Chat Component */}
                         <ChatComponent
                           media={media}
                           searchMessage={searchMessage}
@@ -438,7 +451,7 @@ const Message = () => {
                         />
 
                         <div>
-                          {/* chatbox */}
+                          {/* Main Chat Box Bottom */}
                           <ChatBox
                             media={media}
                             mentionedPoList={mentionedPoList}
@@ -477,11 +490,7 @@ const Message = () => {
           </div>
         </div>
       ) : (
-        chatList && (
-          <div className="d-flex h-50-custom justify-content-center align-items-center">
-            <h2>No Messages found !</h2>
-          </div>
-        )
+        <ChatNotFound />
       )}
     </Spinner>
   );
