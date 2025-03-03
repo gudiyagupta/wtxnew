@@ -107,10 +107,10 @@ const SellerController = () => {
     if (data) {
       // Auth.signOut()
       window.localStorage.clear();
-          Cookies.remove('accessToken')
-          Cookies.remove('iv')
-          Cookies.remove('PayxId')
-          Cookies.remove('refreshAccessToken')
+      Cookies.remove('accessToken');
+      Cookies.remove('iv');
+      Cookies.remove('PayxId');
+      Cookies.remove('refreshAccessToken');
       window.location.href = '/';
     }
   };
@@ -421,7 +421,7 @@ const SellerController = () => {
                             borderBottom: '1px solid #dfe2e1',
                           }}
                         >
-                          Hi{' '}
+                          Hi&nbsp;
                           {`${profileName?.slice(0, 20)}${
                             profileName?.length > 20 ? '...' : ''
                           }`}
