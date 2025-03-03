@@ -10,3 +10,10 @@ export const quantityUnitsDropdownOption = [
   { label: 'Units', value: 'units' },
   { label: 'Liters', value: 'liters' },
 ];
+
+export const originCriterionOption = [
+  { label: 'A', value: 'A' },
+  { label: 'B', value: 'B' },
+  { label: 'C', value: 'C' },
+  { label: 'D', value: 'D' },
+]

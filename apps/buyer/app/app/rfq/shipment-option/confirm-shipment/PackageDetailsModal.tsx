@@ -13,6 +13,7 @@ import {
 } from 'apps/buyer/components';
 import packageDetailValidationSchema from 'apps/buyer/validations/packageDetailValidation';
 import {
+  originCriterionOption,
   quantityUnitsDropdownOption,
   weightDropdownOption,
 } from 'apps/buyer/utils/constants';
@@ -296,12 +297,13 @@ const PackageDetailsModal: React.FC<Props> = ({
 
                       {/* usmcaDetail.originCriterion - USMCA trade agreement origin criterion */}
                       <Field
-                        component={CustomInput}
+                        component={CustomDropdown}
                         label="USMCA trade agreement origin criterion"
                         name="originCriterion"
                         className="form-control"
-                        type="text"
                         showLabel
+                        options={originCriterionOption}
+                        handleChange={handleChange}
                       />
 
                       {/* totalCustomsValue - Total customs value for the shipment */}
