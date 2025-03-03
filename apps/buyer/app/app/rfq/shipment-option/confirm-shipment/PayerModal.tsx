@@ -306,9 +306,6 @@ const PayerModal: React.FC<PayerProps> = ({ handleClose }) => {
     fetchData();
   }, []);
 
-  // useEffect(() => {
-  //   console.log('buyerDetails', buyerDetails);
-  // }, [buyerDetails]);
 
   // function to save payer data in redux
   const handleSavePayerData = (values: any) => {

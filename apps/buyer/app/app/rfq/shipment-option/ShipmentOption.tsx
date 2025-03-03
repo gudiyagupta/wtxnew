@@ -82,6 +82,7 @@ const ShipmentOption = () => {
   const [initialValues, setInitialValues] = useState({
     exceptedAmount: '',
     PoId: '',
+    createdAt: '',
     // productId: '',
     attachments: files,
     estimateTime: '',
@@ -478,6 +479,7 @@ const ShipmentOption = () => {
 
     const newBody = {
       poId: initialValues?.PoId,
+      createdAt: initialValues?.createdAt ?? '',
       preferredLogistic: preferredLogistic,
     };
     // store in redux
@@ -546,9 +548,7 @@ const ShipmentOption = () => {
             handleChange,
             handleBlur,
             handleSubmit,
-            setFieldValue,
-          }: /* and other goodies */
-          any) => {
+          }) => {
             return (
               <>
                 <form onSubmit={handleSubmit} className="p-2">
@@ -763,6 +763,7 @@ const ShipmentOption = () => {
                                 setInitialValues((prev: any) => ({
                                   ...prev,
                                   PoId: selectedId,
+                                  createdAt : selectedOrder?.createdAt,
                                   // productId: '',
                                   productName: selectedOrder?.item?.name
                                     ? selectedOrder?.item?.name

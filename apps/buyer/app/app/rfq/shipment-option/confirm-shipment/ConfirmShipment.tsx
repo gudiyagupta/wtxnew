@@ -53,13 +53,16 @@ const ConfirmShipment = () => {
     checkPayerData,
     checkAdditionalData,
     selectedShipmentData,
+    buyerDetails,
+    chooseShipmentData,
+    appendPackageDetails,
   } = useConfirmShipment();
 
   const ppdPoId = searchParams.get('ppdPoId');
 
   let toastId: any;
   const pathName = usePathname();
-    
+
   const [bankListOpen, setBankListOpen] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
@@ -210,6 +213,43 @@ const ConfirmShipment = () => {
               fedexData: {
                 serviceType: item?.serviceType,
               },
+              ...(item?.isInternationalShipment && {
+                extraParams: {
+                  totalCustomsValue: item?.packageAdditionalDetails?.totalCustomsValue?.toString(),
+                  commodities: [
+                    {
+                      unitPrice: item?.packageAdditionalDetails?.unitPrice?.toString(),
+                      additionalMeasures:
+                        item?.packageAdditionalDetails?.additionalMeasures,
+                      numberOfPieces:
+                      item?.packageAdditionalDetails?.numberOfPieces?.toString(),
+                      quantity: parseFloat(item?.packageAdditionalDetails?.quantity),
+                      quantityUnits:
+                        item?.packageAdditionalDetails?.quantityUnits,
+                      customsValue:
+                      item?.packageAdditionalDetails?.customsValue?.toString(),
+                      countryOfManufacture:
+                        item?.packageAdditionalDetails?.countryOfManufacture,
+                      cIMarksAndNumbers:
+                        item?.packageAdditionalDetails?.cIMarksAndNumbers,
+                      harmonizedCode:
+                        item?.packageAdditionalDetails?.harmonizedCode,
+                      description: item?.packageAdditionalDetails?.description,
+                      name: item?.packageAdditionalDetails?.name,
+                      weight: {
+                        units: item?.packageAdditionalDetails?.weightUnit,
+                        value: parseFloat(item?.packageAdditionalDetails?.weight).toString(),
+                      },
+                      partNumber: item?.packageAdditionalDetails?.partNumber,
+                      purpose: item?.packageAdditionalDetails?.purpose,
+                      usmcaDetail: {
+                        originCriterion:
+                          item?.packageAdditionalDetails?.originCriterion,
+                      },
+                    },
+                  ],
+                },
+              }),
             }))
         : [];
 
@@ -223,6 +263,43 @@ const ConfirmShipment = () => {
               fedexData: {
                 serviceType: item?.serviceType || null,
               },
+              ...(item?.isInternationalShipment && {
+                extraParams: {
+                  totalCustomsValue: item?.packageAdditionalDetails?.totalCustomsValue?.toString(),
+                  commodities: [
+                    {
+                      unitPrice: item?.packageAdditionalDetails?.unitPrice?.toString(),
+                      additionalMeasures:
+                        item?.packageAdditionalDetails?.additionalMeasures,
+                      numberOfPieces:
+                      item?.packageAdditionalDetails?.numberOfPieces?.toString(),
+                      quantity: parseFloat(item?.packageAdditionalDetails?.quantity),
+                      quantityUnits:
+                        item?.packageAdditionalDetails?.quantityUnits,
+                      customsValue:
+                      item?.packageAdditionalDetails?.customsValue?.toString(),
+                      countryOfManufacture:
+                        item?.packageAdditionalDetails?.countryOfManufacture,
+                      cIMarksAndNumbers:
+                        item?.packageAdditionalDetails?.cIMarksAndNumbers,
+                      harmonizedCode:
+                        item?.packageAdditionalDetails?.harmonizedCode,
+                      description: item?.packageAdditionalDetails?.description,
+                      name: item?.packageAdditionalDetails?.name,
+                      weight: {
+                        units: item?.packageAdditionalDetails?.weightUnit,
+                        value: parseFloat(item?.packageAdditionalDetails?.weight).toString(),
+                      },
+                      partNumber: item?.packageAdditionalDetails?.partNumber,
+                      purpose: item?.packageAdditionalDetails?.purpose,
+                      usmcaDetail: {
+                        originCriterion:
+                          item?.packageAdditionalDetails?.originCriterion,
+                      },
+                    },
+                  ],
+                },
+              }),
             }))
         : [];
 
@@ -240,12 +317,37 @@ const ConfirmShipment = () => {
           paymentId: paymentId,
           DeliveryData: deliveryDataInput,
           subOrderData: subOrderDataInput,
-          payorData: payerDataInput,
+          ...(buyerDetails && {
+            payorData: {
+              address: {
+                // "usda": null,
+                addressLine1: buyerDetails?.payerAddressLine1,
+                addressLine2: buyerDetails?.payerAddressLine2,
+                city: buyerDetails?.payerCity,
+                state: buyerDetails?.payerState,
+                country: buyerDetails?.payerCountry,
+                zipCode: buyerDetails?.payerZipCode,
+                // "longitude": null,
+                // "latitude": null
+              },
+              contact: {
+                personName: buyerDetails?.personName,
+                emailAddress: buyerDetails?.emailAddress,
+                phoneNumber: buyerDetails?.phoneNumber,
+                phoneExtension: buyerDetails?.phoneExtension,
+                companyName: buyerDetails?.companyName,
+              },
+              tins: [
+                {
+                  number: buyerDetails?.tinsNumber,
+                  type: buyerDetails?.tinsType,
+                },
+              ],
+            },
+          }),
         },
       };
 
-      console.log(inputPayload);
-      return;
       // api call - shipment booking
       const { data } = await shipmentBookingAction({
         variables: inputPayload,
@@ -367,27 +469,10 @@ const ConfirmShipment = () => {
       toast.error('additional data is missing some fields.');
       return;
     } else {
-      toast.success('Payer data is complete!');
-      // addBankHandler();
-      const inputPayload = {
-        input: {
-          ppdPoId: ppdPoId,
-          paymentId: 'paymentId',
-          DeliveryData: deliveryDataInput,
-          subOrderData: subOrderDataInput,
-          payorData: payerDataInput,
-        },
-      };
-
-      console.log(inputPayload);
-      return;
+      appendPackageDetails();
       setOpenPaymentOptionModal(true);
     }
   };
-
-  // useEffect(() => {
-  //   console.log('selectedShipmentData', selectedShipmentData);
-  // }, [selectedShipmentData]);
 
   useEffect(() => {
     // reset package details
@@ -399,27 +484,28 @@ const ConfirmShipment = () => {
       type: RESET_BUYER_DATA,
     });
   }, []);
-    // function to handle payx success 
-    const handlePayxSuccess = () => {
-      const cleanup = PayxSocketListeners(
-        socket,
-        ppdPoId,
-        totalPrice?.toFixed(2).toString(),
-        // debug for date
-        moment(new Date())
-          .local()
-          .format('YYYY-MM-DD')
-          .toString()
-      );
-  
-      return cleanup;
-    }
 
-    useEffect(()=>{
-      if(openPayxPaymentModal){
-        handlePayxSuccess()
-      }
-    },[socket, openPayxPaymentModal])
+  // function to handle payx success
+  const handlePayxSuccess = () => {
+    const cleanup = PayxSocketListeners(
+      socket,
+      ppdPoId,
+      totalPrice?.toFixed(2).toString(),
+      // debug for date
+      moment(chooseShipmentData?.createdAt)
+        .local()
+        .format('YYYY-MM-DD')
+        .toString()
+    );
+
+    return cleanup;
+  };
+
+  useEffect(() => {
+    if (openPayxPaymentModal) {
+      handlePayxSuccess();
+    }
+  }, [socket, openPayxPaymentModal]);
 
   return (
     <>
@@ -469,10 +555,6 @@ const ConfirmShipment = () => {
                 <div className="d-flex justify-content-center border-top border-secondary py-5">
                   <button
                     onClick={handleCheckValidation}
-                    // onClick={() => {
-                    //   // addBankHandler();
-                    //   setOpenPaymentOptionModal(true);
-                    // }}
                     className="btn btn-primary "
                     disabled={shipmentBookingLoading}
                   >
@@ -537,35 +619,34 @@ const ConfirmShipment = () => {
         )}
         {/* choose payment option - payx / plaid */}
         {openPaymentOptionModal && (
-            <PayxConfirmationModal
-              title="Payment Options"
-              subtitle="Choose Your Payment Options"
-              btnName1="Plaid"
-              btnName2="PayX"
-              btnName3="Cancel"
-              onClose={() => {
-                setOpenPaymentOptionModal(false);
-              }}
-              successHandler={() => {
-                setOpenPaymentOptionModal(false);
-                addBankHandler();
-              }}
-              PayxSuccessHandler={() => {
-                setOpenPaymentOptionModal(false);
-                setOpenPayxPaymentModal(true);
-              }}
-            />
-          )}
+          <PayxConfirmationModal
+            title="Payment Options"
+            subtitle="Choose Your Payment Options"
+            btnName1="Plaid"
+            btnName2="PayX"
+            btnName3="Cancel"
+            onClose={() => {
+              setOpenPaymentOptionModal(false);
+            }}
+            successHandler={() => {
+              setOpenPaymentOptionModal(false);
+              addBankHandler();
+            }}
+            PayxSuccessHandler={() => {
+              setOpenPaymentOptionModal(false);
+              setOpenPayxPaymentModal(true);
+            }}
+          />
+        )}
 
-          {/* payx payment modal */}
-            {openPayxPaymentModal && (
-            <PayXPaymentModal
-              onClose={() => {
-                setOpenPayxPaymentModal(false);
-              }}
-            />
-           
-          )}
+        {/* payx payment modal */}
+        {openPayxPaymentModal && (
+          <PayXPaymentModal
+            onClose={() => {
+              setOpenPayxPaymentModal(false);
+            }}
+          />
+        )}
       </Spinner>
     </>
   );

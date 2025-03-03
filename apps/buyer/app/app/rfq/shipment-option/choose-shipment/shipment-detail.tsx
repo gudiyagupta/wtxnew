@@ -293,10 +293,8 @@ const ChooseShipment = () => {
               <div key={1} className="mt-5 d-flex justify-content-center mb-4">
                 <button
                   className={`btn btn-dark-info`}
-                  // type="submit"
                   disabled={!allSelected || loading}
                   onClick={() => {
-                    // console.log('selectedPoOptions ', selectedPoOptions);
                     // store in redux
                     dispatch({
                       type: SET_SELECTED_SHIPMENT_DATA,

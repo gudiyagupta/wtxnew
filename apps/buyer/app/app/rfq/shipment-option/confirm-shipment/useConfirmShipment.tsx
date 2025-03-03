@@ -8,7 +8,12 @@ import { useSelector } from 'react-redux';
 import { GET_PROFILE_INFO } from 'apps/buyer/graphql/queries';
 
 const useConfirmShipment = () => {
-  const { buyerDetails, packageDetailsData, selectedShipmentData } = useSelector((state: any) => state);
+  const {
+    chooseShipmentData,
+    buyerDetails,
+    packageDetailsData,
+    selectedShipmentData,
+  } = useSelector((state: any) => state);
 
   const [buyerId, setBuyerId] = useState('');
   const [buyerIdInfo, setBuyerIdInfo] = useState<any>(null);
@@ -61,7 +66,7 @@ const useConfirmShipment = () => {
     },
     skip: !buyerId,
     onCompleted: () => {
-      setBuyerIdInfo(profileData?.getBuyer?.data)
+      setBuyerIdInfo(profileData?.getBuyer?.data);
     },
   });
 
@@ -74,32 +79,28 @@ const useConfirmShipment = () => {
     getBuyerID();
   }, []);
 
-  useEffect(() => {
-    console.log('payerDataInput', payerDataInput);
-  }, [payerDataInput]);
+  // function to check if payer data filled
+  const checkPayerData = () => {
+    if (!buyerDetails) return false;
 
-// function to check if payer data filled
-const checkPayerData = () => {
-  if (!buyerDetails) return false;
+    // Define required fields (ignoring payerAddressLine2)
+    const requiredFields = [
+      buyerDetails.personName,
+      buyerDetails.emailAddress,
+      buyerDetails.phoneNumber,
+      buyerDetails.companyName,
+      buyerDetails.payerAddressLine1,
+      buyerDetails.payerCity,
+      buyerDetails.payerState,
+      buyerDetails.payerCountry,
+      buyerDetails.payerZipCode,
+    ];
 
-  // Define required fields (ignoring payerAddressLine2)
-  const requiredFields = [
-    buyerDetails.personName,
-    buyerDetails.emailAddress,
-    buyerDetails.phoneNumber,
-    buyerDetails.companyName,
-    buyerDetails.payerAddressLine1,
-    buyerDetails.payerCity,
-    buyerDetails.payerState,
-    buyerDetails.payerCountry,
-    buyerDetails.payerZipCode,
-  ];
-
-  // Check if any required field is missing
-  return requiredFields?.every(
-    (field) => field !== undefined && field !== ''
-  );
-};
+    // Check if any required field is missing
+    return requiredFields?.every(
+      (field) => field !== undefined && field !== ''
+    );
+  };
 
   // function to check if additional data filled
   const validateAdditionalData = () => {
@@ -108,17 +109,19 @@ const checkPayerData = () => {
       const shipment = selectedShipmentData[key];
       const shipmentUUID = shipment.uuid; // Access the UUID for the current shipment
       const isInternational = shipment.isInternationalShipment;
-  
+
       // Check if the shipment is international
       if (isInternational) {
         // Check if the UUID exists in packageDetailsData
         if (!packageDetailsData[shipmentUUID]) {
-          throw new Error(`Error: Package details for UUID ${shipmentUUID} do not exist.`);
+          throw new Error(
+            `Error: Package details for UUID ${shipmentUUID} do not exist.`
+          );
         }
-  
+
         // Get the package details for the specific UUID
         const packageDetails = packageDetailsData[shipmentUUID];
-  
+
         // Check all key-value pairs in packageDetails
         const requiredFields = [
           'unitPrice',
@@ -136,29 +139,44 @@ const checkPayerData = () => {
           'partNumber',
           'purpose',
           'originCriterion',
-          'totalCustomsValue'
+          'totalCustomsValue',
         ];
-  
+
         for (const field of requiredFields) {
-          if (packageDetails[field] === undefined || packageDetails[field] === '') {
-            toast.error(`Error: Missing data for field "${field}" in package details for UUID ${shipmentUUID}.`);
+          if (
+            packageDetails[field] === undefined ||
+            packageDetails[field] === ''
+          ) {
+            toast.error(
+              `Error: Missing data for field "${field}" in package details for UUID ${shipmentUUID}.`
+            );
           }
         }
       }
     }
   };
-  
-  // Usage
+
+  // Usage - validate extra package details
   const checkAdditionalData = () => {
     try {
       validateAdditionalData();
       return true; // Validation passed
-    } catch (error:any) {
+    } catch (error: any) {
       console.error(error?.message as string);
       return false; // Validation failed
     }
-  }
-  
+  };
+
+  const appendPackageDetails = () => {
+    const updatedShipmentData = { ...selectedShipmentData };
+
+    Object.values(updatedShipmentData).forEach((shipment: any) => {
+      const uuid = shipment.uuid;
+      if (packageDetailsData[uuid]) {
+        shipment.packageAdditionalDetails = packageDetailsData[uuid];
+      }
+    });
+  };
   return {
     buyerDetails,
     buyerIdInfo,
@@ -171,7 +189,9 @@ const checkPayerData = () => {
     packageDetailsInput,
     setPackageDetailsInput,
     packageDetailsData,
-    selectedShipmentData
+    selectedShipmentData,
+    chooseShipmentData,
+    appendPackageDetails,
   };
 };
 
