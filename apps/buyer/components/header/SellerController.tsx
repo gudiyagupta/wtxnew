@@ -35,14 +35,14 @@ const SellerController = () => {
     fetchPolicy: 'network-only',
   });
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      refetch();
-      // listapi();
-    }, 10000);
+  // useEffect(() => {
+  //   const interval = setInterval(() => {
+  //     refetch();
+  //     // listapi();
+  //   }, 10000);
 
-    return () => clearInterval(interval);
-  }, [refetch]);
+  //   return () => clearInterval(interval);
+  // }, [refetch]);
 
   useEffect(() => {
     if (data && data.unreadCount) {
