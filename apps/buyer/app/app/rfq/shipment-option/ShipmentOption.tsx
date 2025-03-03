@@ -901,6 +901,7 @@ const ShipmentOption = () => {
                   </div>
 
                   {/* pickup address */}
+                  {poSelectionType === 'Seller' && 
                   <PickupAddressComponent
                     editPickup={SellerStatus !== 'DELIVERED'}
                     pickupData={pickupData}
@@ -913,7 +914,7 @@ const ShipmentOption = () => {
                     handleCountryChange={values}
                     pickupCities={pickupCities}
                     setPickupCities={setPickupCities}
-                  />
+                  />}
 
                   {/* Delivery Data */}
                   <div className="row">
