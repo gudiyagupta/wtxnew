@@ -113,7 +113,6 @@ export const PayxSocketListeners = (
     console.log('error data', data);
   };
   const handleOrderStatusUpdated = (data: any) => {
-    console.log('handleorderupdated data', data);
     decryptAES256CBC(data?.data)
   };
   const requestId = uuidv4();
@@ -123,8 +122,6 @@ export const PayxSocketListeners = (
     currency: 'USD',
     createdAt: createdAt,
   };
-  console.log("orderData",orderData)
-  console.log("requestId",requestId)
   // Clear existing listeners
   socket.off(SOCKET_EVENTS.PAYX_STATUS);
   socket.off(SOCKET_EVENTS.PAYX_ERROR);
@@ -147,9 +144,10 @@ export const MessageSocketListener = (
   socket: any,
   setChatList:any,
   setloading:any,
-  setMessageList:any,
+  setMessageList:any
 ) => {
   if (!socket) return;
+  // Function to handle list chat event
   const handleListChat = (data: any) => {
     setloading(true)
     const updatedList = [...(data?.items || [])].sort((a: any, b: any) => {
@@ -161,38 +159,41 @@ export const MessageSocketListener = (
     setChatList(updatedList||[]);
     setloading(false)
   };
-  const handleUserMessage = (data: any) => {
-    const updatedList = [...(data?.items || [])]?.sort(
-        (a: any, b: any) =>
-          new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()
-      );
-    setMessageList(updatedList||[])
-    console.log('user message', data);
+    // Function to handle New Message event
+  const handleNewMessae = (data: any) => {
+    console.log("New Message data",data)
+    setMessageList((prevMessages: any) => [
+      ...prevMessages,
+      data,
+    ]);
   };
-  
-  const handleUnreadCount = (data: any) => {
-    console.log('unreadcount', data);
-  };
-  const handleNewMessage = (data: any) => {
-    console.log('New Message', data);
-  };
-  // socket.off(SOCKET_EVENTS.LIST_CHAT);
-  // socket.off(SOCKET_EVENTS.PAYX_ERROR);
-
   // Attach listeners
-  console.log("socket",socket)
   socket.emit(SOCKET_MESSAGE_EVENTS.SEARCH_CHAT);
-  socket.emit(SOCKET_MESSAGE_EVENTS.JOIN_GROUP,{
-    chatId:"10882074-f44f-41fb-a4d0-8a7aa8669cd2"
-  });
-  // socket.emit(SOCKET_EVENTS.CREATE_CHAT, CreateChatBody);
   socket.on(SOCKET_MESSAGE_EVENTS.LIST_CHAT, handleListChat);
-  socket.on(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, handleUserMessage);
-  socket.on(SOCKET_MESSAGE_EVENTS.UNREAD_COUNT, handleUnreadCount);
-  socket.on(SOCKET_MESSAGE_EVENTS.NEW_MESSAGE, handleNewMessage);
+  socket.on(SOCKET_MESSAGE_EVENTS.NEW_MESSAGE, handleNewMessae);
   
   // Return a cleanup function
   return () => {
-    // socket.off(SOCKET_EVENTS.LIST_CHAT);
+    socket.off(SOCKET_MESSAGE_EVENTS.LIST_CHAT, handleListChat);
+    socket.off(SOCKET_MESSAGE_EVENTS.NEW_MESSAGE, handleNewMessae);
+  };
+};
+export const UnReadCountListener = (
+  socket: any,
+  setUnreadCount:any
+) => {
+  if (!socket) return;
+  console.log("unread socket connected",socket)
+ //function to handle Unread COunt
+  const handleUnReadCount = (data: any) => {
+    console.log("Unread count data",data)
+    if(data?.success){
+     setUnreadCount(data?.total)
+    }
+   };
+  socket.on(SOCKET_MESSAGE_EVENTS.UNREAD_COUNT, handleUnReadCount);
+  // Return a cleanup function
+  return () => {
+    socket.off(SOCKET_MESSAGE_EVENTS.UNREAD_COUNT, handleUnReadCount);
   };
 };
