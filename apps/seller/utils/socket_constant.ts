@@ -10,25 +10,23 @@ export const SOCKET_EVENTS = {
   ERROR: 'Error',
   ORDER_CREATE: 'orderCreate',
   PAYX_ERROR: 'error',
-  PAYX_STATUS: "orderStatusUpdated",
+  PAYX_STATUS: 'orderStatusUpdated',
 };
 
 export const SOCKET_MESSAGE_EVENTS = {
-  SEARCH_CHAT: "searchChats",
-  LIST_CHAT: "listChat",
-  CREATE_CHAT: "createChat",
-  CREATE_MESSAGE: "createMessage",
-  READ_MESSAGE: "readMessage",
-  READ_MESSAGE_RESPONSE: "readMessageResponse",
-  NEW_MESSAGE: "newMessage",
-  CLEAR_CHAT: "createChat",
-  CLEAR_CHAT_RESPONSE: "clearChatResponse",
-  MUTE_CHAT_RESPONSE: "muteChatResponse",
-  JOIN_GROUP_RESPONSE: "joinGroupResponse",
-  UNREAD_COUNT: "unReadCount",
-  DELETE_CHAT: "deleteChat",
-  DELETE_CHAT_RESPONSE: "deleteCHatResponse",
-  MUTE_CHAT: "muteChat",
-  USER_MESSAGE: "userMessages",
-  JOIN_GROUP: "joinGroup"
-}
+  // Listener
+  LIST_CHAT: 'listChat',
+  NEW_MESSAGE: 'newMessage',
+  USER_MESSAGE: 'userMessages',
+  UNREAD_COUNT: 'unReadCount',
+  MESSAGE_SUCCESS: 'success',
+  MESSAGE_ERROR: 'Error',
+  //  Emits
+  SEARCH_CHAT: 'searchChats',
+  JOIN_GROUP: 'joinGroup',
+  CREATE_CHAT: 'createChat',
+  CREATE_MESSAGE: 'createMessage',
+  CLEAR_CHAT: 'clearChat',
+  MUTE_CHAT: 'muteChat',
+  DELETE_CHAT: 'deleteChat',
+};

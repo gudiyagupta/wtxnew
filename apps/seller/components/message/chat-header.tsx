@@ -1,4 +1,6 @@
+// third-party
 import React, { useState, useRef } from 'react';
+// static
 import searchIcon from '../../assets/searchIcon.png';
 import moreIcon from '../../assets/moreIcon.png';
 import backIcon from '../../assets/Chevron-left.png';

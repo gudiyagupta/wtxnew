@@ -1,9 +1,10 @@
-// import React from 'react';
+// third-party
+import toast from 'react-hot-toast';
+import { Storage } from 'aws-amplify';
+// custom
 import attachFile from '../../assets/fileAttach.png';
 import sendIcon from '../../assets/sendIcon.png';
 import mentionIcon from '../../assets/Mention.png';
-import toast from 'react-hot-toast';
-import { Storage } from 'aws-amplify';
 
 interface MediaItem {
   id?: string;
