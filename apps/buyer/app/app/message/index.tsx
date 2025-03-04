@@ -73,6 +73,7 @@ const Message = () => {
     );
     return cleanup;
   }, [Messagesocket]);
+  console.log("messageList",messageList)
 
   // Scroll to the bottom of the chat container when component mounts or when chatContainerRef changes
   useEffect(() => {
@@ -151,6 +152,7 @@ const Message = () => {
 
   // Handle Message Response
   const handleMessageResponse = (response: any) => {
+    console.log("response",response)
     if (!response?.success) {
       toast.error(response?.message);
     } else {
@@ -249,6 +251,7 @@ const Message = () => {
   // };
   // Create chat Socket Emit
   const createChatHandler = async () => {
+    console.log("create chat")
     const CreateChatBody = {
       ...(selectedUser?.ppdId && { ppdId: selectedUser?.ppdId }),
       ...(selectedUser?.sellerId && { sellerId: selectedUser?.sellerId }),
@@ -276,6 +279,7 @@ const Message = () => {
 
   // Create Message Socket Emit
   const createMessageHandler = async (Id?:any) => {
+    console.log("createmessage handler")
     const CreateMessageBody = {
       chatId: Id?Id:selectedUser?.id,
       ...(value?.length && {
@@ -312,8 +316,8 @@ const Message = () => {
       );
       Messagesocket.on(
         SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS,
+
         (serverMessage: any) => {
-     
           if (serverMessage?.success) {
             setMessageList((prevMessages: any) => [
               ...prevMessages,

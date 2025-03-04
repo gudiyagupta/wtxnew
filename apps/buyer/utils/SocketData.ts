@@ -167,21 +167,33 @@ export const MessageSocketListener = (
       data,
     ]);
   };
-  // Function to handle Unread COunt
-  const handleUnReadCount = (data: any) => {
-    console.log("Unread count data",data)
-   };
   // Attach listeners
   socket.emit(SOCKET_MESSAGE_EVENTS.SEARCH_CHAT);
   socket.on(SOCKET_MESSAGE_EVENTS.LIST_CHAT, handleListChat);
-  socket.on(SOCKET_MESSAGE_EVENTS.UNREAD_COUNT, handleUnReadCount);
   socket.on(SOCKET_MESSAGE_EVENTS.NEW_MESSAGE, handleNewMessae);
   
   // Return a cleanup function
   return () => {
-    // socket.off(SOCKET_EVENTS.LIST_CHAT);
     socket.off(SOCKET_MESSAGE_EVENTS.LIST_CHAT, handleListChat);
     socket.off(SOCKET_MESSAGE_EVENTS.NEW_MESSAGE, handleNewMessae);
+  };
+};
+export const UnReadCountListener = (
+  socket: any,
+  setUnreadCount:any
+) => {
+  if (!socket) return;
+  console.log("unread socket connected",socket)
+ //function to handle Unread COunt
+  const handleUnReadCount = (data: any) => {
+    console.log("Unread count data",data)
+    if(data?.success){
+     setUnreadCount(data?.total)
+    }
+   };
+  socket.on(SOCKET_MESSAGE_EVENTS.UNREAD_COUNT, handleUnReadCount);
+  // Return a cleanup function
+  return () => {
     socket.off(SOCKET_MESSAGE_EVENTS.UNREAD_COUNT, handleUnReadCount);
   };
 };

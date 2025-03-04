@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 import {
   GET_MSG_UNREAD_COUNT,
@@ -16,9 +16,12 @@ import { GET_NOTIFICATIONS } from '../../graphql/queries/index';
 import moment from 'moment';
 import toast from 'react-hot-toast';
 import SearchProduct from 'apps/buyer/components/search-producet/search-product-variant';
+import { useMessageSocketHook } from 'apps/buyer/utils/useMessageSocketHook';
+import { UnReadCountListener } from 'apps/buyer/utils/SocketData';
 // import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 
 const SellerController = () => {
+  const pathname=usePathname()
   const router = useRouter();
   const [buyerId, setBuyerId] = useState('');
   const [list, setList] = useState<any>([]);
@@ -30,18 +33,16 @@ const SellerController = () => {
   const [markNotificationAsRead] = useMutation(READ_NOTIFICATION);
 
   const [unreadCount, setUnreadCount] = useState(0);
-  const { data, refetch } = useQuery(GET_MSG_UNREAD_COUNT, {
+  const { data } = useQuery(GET_MSG_UNREAD_COUNT, {
     fetchPolicy: 'network-only',
   });
-
-  // useEffect(() => {
-  //   const interval = setInterval(() => {
-  //     refetch();
-  //     // listapi();
-  //   }, 10000);
-
-  //   return () => clearInterval(interval);
-  // }, [refetch, listapi]);
+    const Messagesocket = pathname !== "/app/message" ? useMessageSocketHook() : null;
+      useEffect(() => {
+        if (!Messagesocket) return;
+    
+        const cleanup = UnReadCountListener(Messagesocket,setUnreadCount);
+        return cleanup;
+      }, [Messagesocket]);
 
   useEffect(() => {
     if (data && data.unreadCount) {
@@ -53,7 +54,6 @@ const SellerController = () => {
       setList(notificationData?.listNotifications?.notificationList);
     }
   }, [notificationData]);
-  // const CountNumber = Number(notificationData?.listNotifications?.unreadCount);
   const CountNumber = Number(data?.unreadCount?.notificationCount);
   const { data: profileData, loading: profileLoader } = useQuery(
     GET_PROFILE_INFO,

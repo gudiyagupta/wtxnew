@@ -17,6 +17,9 @@ import notification from '../../assets/notification-icon.png';
 import toast from 'react-hot-toast';
 import moment from 'moment';
 import SearchProduct from '../search-producet/search-product-variant';
+import { useMessageSocketHook } from 'apps/buyer/utils/useMessageSocketHook';
+import { UnReadCountListener } from 'apps/buyer/utils/SocketData';
+import { Messagesocket } from 'apps/buyer/utils/messageSocket';
 
 const SellerController = () => {
   const router = useRouter();
@@ -31,18 +34,17 @@ const SellerController = () => {
   const [deleteUserDevice] = useMutation(LOGOUTFCMTOEKN);
   const [markNotificationAsRead] = useMutation(READ_NOTIFICATION);
   const [unreadCount, setUnreadCount] = useState(0);
-  const { data, refetch } = useQuery(GET_MSG_UNREAD_COUNT, {
+  const { data } = useQuery(GET_MSG_UNREAD_COUNT, {
     fetchPolicy: 'network-only',
   });
-
-  // useEffect(() => {
-  //   const interval = setInterval(() => {
-  //     refetch();
-  //     // listapi();
-  //   }, 10000);
-
-  //   return () => clearInterval(interval);
-  // }, [refetch]);
+    // Call useMessageSocketHook only when pathname is NOT "/message"
+  const Messagesocket = pathname !== "/app/message" ? useMessageSocketHook() : null;
+  useEffect(() => {
+      if (!Messagesocket) return;
+  
+      const cleanup = UnReadCountListener(Messagesocket,setUnreadCount);
+      return cleanup;
+    }, [Messagesocket]);
 
   useEffect(() => {
     if (data && data.unreadCount) {
@@ -54,7 +56,6 @@ const SellerController = () => {
       setList(notificationData?.listNotifications?.notificationList);
     }
   }, [notificationData]);
-  // const CountNumber = Number(notificationData?.listNotifications?.unreadCount);
   const CountNumber = Number(data?.unreadCount?.notificationCount);
   const { data: profileData, loading: profileLoader } = useQuery(
     GET_PROFILE_INFO,

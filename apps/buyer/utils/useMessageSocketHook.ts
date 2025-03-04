@@ -10,5 +10,5 @@ export const useMessageSocketHook = () => {
       });
     }
   }, [Messagesocket]);
-  return null;
+  return Messagesocket;
 };
