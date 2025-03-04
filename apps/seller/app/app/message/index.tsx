@@ -1,61 +1,31 @@
 'use client';
+// third party imports
 import React, { useEffect, useRef, useState } from 'react';
-import { useQuery, useMutation } from '@apollo/client';
+import { useQuery } from '@apollo/client';
 import { toast } from 'react-hot-toast';
-import { Storage } from 'aws-amplify';
-import moment from 'moment';
 import { useRouter } from 'next/navigation';
-
-import './index.css';
-
-// Static imports
-import searchIcon from '../../../assets/searchIcon.png';
-import moreIcon from '../../../assets/moreIcon.png';
-import sendIcon from '../../../assets/sendIcon.png';
-import mentionIcon from '../../../assets/Mention.png';
-import backIcon from '../../../assets/Chevron-left.png';
-import attachFile from '../../../assets/fileAttach.png';
-// import { Mention } from 'primereact/mention';
-import RFDMessageModal from '../../../components/modal/rfd-message';
-import OrderMessageModal from '../../../components/modal/order-message';
+// static imports
+import { Spinner } from '@wtx/shared/ui';
+import { ChatBox, ChatComponent, ChatHeader, ChatNotFound, ChatSidebar, ChatSidebarSearch, OrderMessageModal, RFDMessageModal } from 'apps/seller/components';
+import { Messagesocket, MessageSocketListener, SOCKET_MESSAGE_EVENTS, useMessageSocketHook } from 'apps/seller/utils';
+// api
 import {
-  GET_CHATS,
   GET_MESSAGES,
   MENTION_PO,
   MENTION_RFQ,
 } from '../../../graphql/queries/index';
-import { Spinner } from '@wtx/shared/ui';
-import {
-  CREATE_MESSAGE,
-  CREATE_CHAT,
-  CLEAR_CHAT,
-  MUTE_CHAT,
-  DELETE_CHAT,
-  MARK_AS_READ_CHAT,
-} from '../../../graphql/mutation/index';
-// import {
-//   CREATE_MESSAGE_SUBSCRIPTION,
-//   CREATE_CHAT_SUBSCRIPTION,
-// } from '../../../graphql/subscription/index';
-import Lightbox from 'yet-another-react-lightbox';
-import Zoom from 'yet-another-react-lightbox/plugins/zoom';
-import { formatDate } from 'apps/seller/utils/functions';
 // css
-import 'yet-another-react-lightbox/styles.css';
+import './index.css';
 
 const Message = () => {
-  const searchRef = useRef<any>(null);
-  const chatContainerRef = useRef<any>(null);
   const router = useRouter();
-
-  // States
+  const [loading, setloading] = useState<boolean>(false);
+  const chatContainerRef = useRef<any>(null);
   const [messageId, setMessageId] = useState('');
   const [activeChatIndex, setActiveChatIndex] = useState(0);
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [media, setMedia] = useState<any>([]);
-  const [searchChat, setSearchChat] = useState('');
-  const [searchType, setSearchType] = useState('');
-  const [searchMessage, setSearchMessage] = useState('');
+  const [searchMessage, setSearchMessage] = useState<any>('');
   const [searchChatList, setSearchChatList] = useState<any>([]);
   const [searchMessageList, setSearchMessageList] = useState<any>([]);
   const [hoveredUser, setHoveredUser] = useState<any>(null);
@@ -63,32 +33,20 @@ const Message = () => {
   const [openRFD, setOpenRFD] = useState<boolean>(false);
   const [openMessageOrder, setOpenMessageOrder] = useState<boolean>(false);
   const [value, setValue] = useState<string>('');
-  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [chatList, setChatList] = useState<any>([]);
   const [messageList, setMessageList] = useState<any>([]);
-  const mainChatList = searchChat.length > 0 ? searchChatList : chatList;
+  const mainChatList = searchChatList?.length > 0 ? searchChatList : chatList;
   const [mentionedPoList, setMentionedPoList] = useState<any>([]);
   const [mentionedRfqList, setMentionedRfqList] = useState<any>([]);
   const [customSelected, setCustomSelected] = useState<any>(false);
-  const [startDate, SetStartDate] = useState('');
+  const [startDate, SetStartDate] = useState<any>('');
   const [endDate, SetEndDate] = useState('');
-  const [filters, setFilters] = useState({
-    mentionedPo: false,
-    mentionedRfq: false,
-  });
+  const [userName, setUserName] = useState<{
+    name: string;
+    index: number;
+  } | null>(null);
 
-  // - checkkkk - States for Image Open and Close
-  const [open, setOpen] = useState<boolean>(false);
-  const [open1, setOpen1] = useState<boolean>(false);
-
-  // Mutations / Queries and Subscriptions
-  const [createMessage] = useMutation(CREATE_MESSAGE);
-  const [createChat] = useMutation(CREATE_CHAT);
-  const [clearChat] = useMutation(CLEAR_CHAT);
-  const [muteChat] = useMutation(MUTE_CHAT);
-  const [deleteChat] = useMutation(DELETE_CHAT);
-  const [markAsReadChat] = useMutation(MARK_AS_READ_CHAT);
-  const { data, loading, refetch } = useQuery(GET_CHATS);
+  useMessageSocketHook();
   const {
     data: messageData,
     loading: messageLoader,
@@ -98,56 +56,35 @@ const Message = () => {
       chatId: selectedUser?.id,
     },
     skip: !selectedUser?.id,
+    fetchPolicy: 'network-only',
   });
-  const { data: poData, loading: poLoader } = useQuery(MENTION_PO, {
+
+  useEffect(() => {
+    // Initialize socket listeners
+    const cleanup = MessageSocketListener(
+      Messagesocket,
+      setChatList,
+      setloading,
+      setMessageList
+    );
+    // Cleanup listeners on unmount or socket change
+    return cleanup;
+  }, [Messagesocket]);
+
+  console.log('chatList', chatList);
+
+  const { data: poData } = useQuery(MENTION_PO, {
     variables: {
       chatId: selectedUser?.id,
     },
     skip: !selectedUser?.id,
   });
-  const { data: rfqdata, loading: rfqLoader } = useQuery(MENTION_RFQ, {
+  const { data: rfqdata } = useQuery(MENTION_RFQ, {
     variables: {
       chatId: selectedUser?.id,
     },
     skip: !selectedUser?.id,
   });
-  const intervalRef = useRef<any>();
-
-  useEffect(() => {
-    if (selectedUser?.id) {
-      intervalRef.current = setInterval(() => {
-        refetchMessages();
-        // mark as read api call
-        markAsReadHandler();
-      }, 10000); // 10 seconds
-
-      return () => clearInterval(intervalRef.current);
-    }
-  }, [selectedUser, refetchMessages]);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      refetch();
-    }, 10000);
-
-    return () => clearInterval(interval);
-  }, [refetch]);
-
-  // Subscribe to new messages
-  // useSubscription(CREATE_MESSAGE_SUBSCRIPTION, {
-  //   onSubscriptionData: ({ subscriptionData }) => {
-  //     console.log('data from socket', subscriptionData);
-  //     // chatId
-  //     // messageId
-  //   },
-  // });
-
-  // Subscribe to new chats
-  // useSubscription(CREATE_CHAT_SUBSCRIPTION, {
-  //   onSubscriptionData: ({ subscriptionData }) => {
-  //     console.log('data from socket', subscriptionData);
-  //   },
-  // });
 
   // Scroll to the bottom of the chat container when component mounts or when chatContainerRef changes
   useEffect(() => {
@@ -187,455 +124,259 @@ const Message = () => {
       }
     }
   }, [selectedUser, messageData]);
-
-  // Updating chatlist with new chats
+  // Listen Socket on Chat List event Data
   useEffect(() => {
-    const cList: any = data?.searchChats?.items || null;
-
-    if (cList) {
-      const mDetails = localStorage.getItem('mDetails');
-      // If trying to chat with new user for the first time
-      if (mDetails) {
-        const parsedDetails = JSON.parse(mDetails);
-        {
-          /* Need Atttention */
-        }
-
-        // check if chat already exist with the buyer
-        const newUser = cList.find((item: any) =>
-          parsedDetails?.buyerId
-            ? item.buyerId === parsedDetails?.buyerId
-            : item.ppdId === parsedDetails?.ppdId
-        );
-
-        if (newUser) {
-          const existingUserFormattedData = {
-            id: '',
-            buyerId: parsedDetails?.buyerId ? parsedDetails?.buyerId : null, // Need attention
-            ppdId: parsedDetails?.ppdId ? parsedDetails?.ppdId : null, // Need attentio
-            updatedAt: '',
-            chatMessageId: '',
-            receiverUser: {
-              image: parsedDetails?.image,
-              fullName: parsedDetails?.name,
-            },
-            muted: {
-              buyer: false,
-              seller: false,
-              ppd: false,
-            },
-            lastMessage: {},
-            unreadCount: {
-              buyer: 0,
-              seller: 0,
-              ppd: 0,
-            },
-          };
-          setChatList([existingUserFormattedData, ...cList]);
-          setSelectedUser(existingUserFormattedData);
-        }
-
-        {
-          /* Need Atttention */
-        }
-        if (
-          (parsedDetails?.buyerId && !newUser?.buyerId) ||
-          (parsedDetails?.ppdId && !newUser?.ppdId)
-        ) {
-          {
-            /* Need Atttention */
-          }
-
-          const newUserFormattedData = {
-            id: '',
-            buyerId: parsedDetails?.buyerId ? parsedDetails?.buyerId : null, // Need attention
-            ppdId: parsedDetails?.ppdId ? parsedDetails?.ppdId : null, // Need attentio
-            updatedAt: '',
-            chatMessageId: '',
-            receiverUser: {
-              image: parsedDetails?.image,
-              fullName: parsedDetails?.name,
-            },
-            muted: {
-              buyer: false,
-              seller: false,
-              ppd: false,
-            },
-            lastMessage: {},
-            unreadCount: {
-              buyer: 0,
-              seller: 0,
-              ppd: 0,
-            },
-          };
-          setChatList([newUserFormattedData, ...cList]);
-          setSelectedUser(newUserFormattedData);
-          setMessageId(parsedDetails);
-          // localStorage.removeItem('mDetails');
-        } else {
-          setChatList(cList);
-          setSelectedUser(cList[activeChatIndex]);
-        }
-      } else {
-        localStorage.removeItem('mDetails');
-        setChatList(cList?.length ? cList : []);
-        setSelectedUser(cList?.length ? cList[activeChatIndex] : {});
-      }
+    const mDetails = localStorage.getItem('mDetails');
+    if (!mDetails) {
+      setSelectedUser(chatList.length ? chatList[activeChatIndex] : {});
+      return;
     }
-  }, [data]);
 
-  // Function to normalize the date to remove time components
-  function normalizeDate(date: any) {
-    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  }
+    const parsedDetails = JSON.parse(mDetails);
+    const { buyerId, sellerId, ppdId, transxId, image, name } = parsedDetails;
 
-  // Making mesage List as per our requirement i.e on basis of dates - show the messages with time
+    const findUser = (item: any) =>
+      (buyerId && item.buyerId === buyerId) ||
+      (sellerId && item.sellerId === sellerId) ||
+      (ppdId && item.ppdId === ppdId) ||
+      (transxId && item.transxId === transxId);
 
-  // Function to group messages by updatedAt date
-  const groupMessagesByDate = () => {
-    const messagesByDate: any = {};
-    const list = searchMessage?.length ? searchMessageList : messageList;
-    list?.forEach((message: any) => {
-      const updatedAtDate = message.updatedAt.split('T')[0];
-      if (!messagesByDate[updatedAtDate]) {
-        messagesByDate[updatedAtDate] = [];
-      }
-      messagesByDate[updatedAtDate].push(message);
-    });
-    return messagesByDate;
-  };
+    const existingUser = chatList.find(findUser);
 
-  // Function to find common dates
-  const findCommonDates = (messagesByDate: any) => {
-    const commonDates = [];
-    for (const date in messagesByDate) {
-      if (messagesByDate[date].length >= 1) {
-        commonDates.push(date);
-      }
-    }
-    return commonDates;
-  };
+    if (!existingUser) {
+      // Create a new user object
+      const newUser = {
+        id: '',
+        buyerId: buyerId || null,
+        sellerId: sellerId || null,
+        ppdId: ppdId || null,
+        transxId: transxId || null,
+        updatedAt: '',
+        chatMessageId: '',
+        receiverUser: { image, fullName: name },
+        muted: { buyer: false, seller: false, ppd: false, transx: false },
+        lastMessage: {},
+        unreadCount: { buyer: 0, seller: 0, ppd: 0, transx: 0 },
+      };
 
-  // Group messages by updatedAt date
-  const messagesByDate = groupMessagesByDate();
-
-  // Find common dates
-  const commonDates = findCommonDates(messagesByDate);
-
-  // Create an array of messages for each common date
-  const commonMessages: any = {};
-  commonDates.forEach((date) => {
-    commonMessages[date] = messagesByDate[date];
-  });
-
-  // Function to format date
-  const formatChatDate = (date: any) => {
-    const today = moment().format('YYYY-MM-DD');
-    const yesterday = moment().subtract(1, 'day').format('YYYY-MM-DD');
-    if (date === today) {
-      return 'Today';
-    } else if (date === yesterday) {
-      return 'Yesterday';
+      setChatList([newUser, ...chatList]);
+      setSelectedUser(newUser);
+      setMessageId(parsedDetails);
     } else {
-      return moment(date).format('YYYY-MM-DD');
+      setChatList(chatList);
+      setSelectedUser(existingUser);
     }
-  };
-
-  const handleButtonClick = () => {
-    setIsSearchOpen(true);
-  };
+  }, [chatList]);
 
   // When user clicks on particular chat
   const handleUserClick = (user: any, index: number) => {
+    setUserName({ name: user.receiverUser?.fullName, index });
     setSelectedUser(user);
     setIsChatOpen(true);
+    MarkMessageAsRead(user?.id);
     setActiveChatIndex(index);
     setMentionedPoList([]);
     setMentionedRfqList([]);
     setValue('');
-    // mark as read api call
-    markAsReadHandler();
   };
 
-  const handleBackClick = () => {
-    setIsChatOpen(false);
-  };
-
-  // Clear chat api call
+  //  Clear chat socket Emit
   const clearChatHandler = async () => {
     try {
-      const { data } = await clearChat({
-        variables: {
-          chatId: selectedUser?.id,
-        },
+      Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CLEAR_CHAT, {
+        chatId: selectedUser?.id,
       });
-      if (!data?.clearChat?.success) {
-        toast.error(data?.clearChat?.message);
-      } else {
-        toast.success(data?.clearChat?.message);
-        refetchMessages();
-        refetch();
-        // refetch();
-      }
-    } catch (err: any) {
-      console.log(err.message);
-    }
-  };
 
-  // mark as read chat
-  const markAsReadHandler = async () => {
-    try {
-      const { data } = await markAsReadChat({
-        variables: {
-          chatId: selectedUser?.id,
-        },
-      });
-      if (!data?.markMessagesAsRead?.success) {
-        // toast.error(data?.markMessagesAsRead?.message);
-      } else {
-        // toast.success(data?.markMessagesAsRead?.message);
-        refetch();
-        refetchMessages();
-      }
-    } catch (err: any) {
-      console.log(err.message);
-    }
-  };
-
-  // Mute chat api call
-  const muteUnMuteChatHandler = async (mute: boolean) => {
-    try {
-      const { data } = await muteChat({
-        variables: {
-          chatId: selectedUser?.id,
-          muteBuyer: mute,
-          mutePpd: false,
-        },
-      });
-      if (!data?.muteChat?.success) {
-        toast.error(data?.muteChat?.message);
-      } else {
-        toast.success(data?.muteChat?.message);
-        refetch();
-      }
-    } catch (err: any) {
-      console.log(err.message);
-    }
-  };
-
-  // Delete chat api call
-  const deleteChatHandler = async () => {
-    try {
-      const { data } = await deleteChat({
-        variables: {
-          chatId: selectedUser?.id,
-        },
-      });
-      if (!data?.deleteChat?.success) {
-        toast.error(data?.deleteChat?.message);
-      } else {
-        toast.success(data?.deleteChat?.message);
-        refetch();
-        refetchMessages();
-      }
-    } catch (err: any) {
-      console.log(err.message);
-    }
-  };
-
-  // Create chat api call
-  const createChatHandler = async () => {
-    try {
-      const { data } = await createChat({
-        variables: {
-          input: {
-            // Need attention
-            ...(selectedUser?.ppdId && { ppdId: selectedUser?.ppdId }),
-            ...(selectedUser?.buyerId && { buyerId: selectedUser?.buyerId }),
-          },
-        },
-      });
-      if (!data?.createChat?.success) {
-        toast.error(data?.createChat?.message);
-        return '';
-      } else {
-        toast.success(data?.createChat?.message);
-        // refetch();
-        return data?.createChat.data.id;
-      }
-    } catch (err: any) {
-      console.log(err.message);
-      return '';
-    }
-  };
-
-  // Create message api call
-  const sendMessageHandler = async () => {
-    try {
-      let chatId = messageId ? '' : selectedUser?.id;
-      if (messageId) {
-        chatId = await createChatHandler();
-      }
-      console.log('chatCreated', chatId);
-
-      if (chatId?.length) {
-        const { data } = await createMessage({
-          variables: {
-            input: {
-              chatId: chatId,
-              ...(value?.length && {
-                content: {
-                  text: value,
-                  type: 'text',
-                },
-              }),
-              ...(media?.length > 0 && { media }),
-              ...(mentionedPoList?.length > 0 && {
-                mentionedPOs: mentionedPoList,
-              }),
-              ...(mentionedRfqList?.length > 0 && {
-                mentionedRFQs: mentionedRfqList,
-              }),
-            },
-          },
-        });
-        if (!data?.createMessage?.success) {
-          toast.error(data?.createMessage?.message);
-        } else {
-          // setMessageList([...messageList, data?.createMessage?.data]);
-          refetchMessages({
-            variables: {
-              chatId,
-            },
-          });
-          refetch();
-          setActiveChatIndex(0);
-          setValue('');
-          setMedia([]);
-          setMentionedPoList([]);
-          setMentionedRfqList([]);
-          if (messageId) {
-            setMessageId('');
+      Messagesocket.on(
+        SOCKET_MESSAGE_EVENTS.CLEAR_CHAT_RESPONSE,
+        (response: any) => {
+          if (!response?.success) {
+            toast.error(response?.message);
+          } else {
+            toast.success(response?.message);
+            refetchMessages(); // Ensure UI updates after clearing chat
           }
         }
-      }
+      );
     } catch (err: any) {
       console.log(err.message);
     }
   };
-
-  // Upload attachements
-  const handleUploadImg = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-    state: any,
-    setState: any
-  ) => {
-    const toastId = toast.loading('Uploading...');
+  // Create chat Socket Emit
+  const createChatHandler = async () => {
+    const CreateChatBody = {
+      ...(selectedUser?.ppdId && { ppdId: selectedUser?.ppdId }),
+      ...(selectedUser?.sellerId && { sellerId: selectedUser?.sellerId }),
+      ...(selectedUser?.transxId && { transxId: selectedUser?.transxId }),
+    };
     try {
-      e.preventDefault();
+      Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, CreateChatBody);
 
-      if (e?.target?.files && e?.target?.files?.length > 0) {
-        const uploadPromises = Array.from(e?.target?.files).map(
-          async (item: any) => {
-            const file = item;
-            const result: any = await Storage.put(
-              `WTX-${Math.random().toString(36).substring(2, 15)}.${
-                file.name.split('.')[1]
-              }`,
-              file,
-              { contentType: file.type }
-            );
-            const url = await Storage.get(result.key, { level: 'public' });
-            const ImageUrl = url.split('?')[0];
-
-            return {
-              id: result.key,
-              desc: result.key,
-              name: result.key,
-              type: file?.type.includes('application')
-                ? file.type
-                : file?.type.substring(0, file?.type.indexOf('/')),
-              url: ImageUrl,
-            };
+      Messagesocket.on(
+        SOCKET_MESSAGE_EVENTS.CLEAR_CHAT_RESPONSE,
+        (response: any) => {
+          if (!response?.success) {
+            toast.error(response?.message);
+          } else {
+            toast.success(response?.message);
           }
-        );
-
-        const uploadResults = await Promise.all(uploadPromises);
-        const newState = [...state, ...uploadResults];
-        setState(newState);
-        toast.success('Uploaded');
-      }
-    } catch (error: any) {
-      console.log('err', error);
-      toast.error(error?.message);
-    } finally {
-      toast.dismiss(toastId);
+        }
+      );
+    } catch (err: any) {
+      console.log(err.message);
     }
   };
+  // Join Group Chat Socket Emit
+  const joinGroupHandler = async () => {
+    try {
+      Messagesocket.emit(SOCKET_MESSAGE_EVENTS.JOIN_GROUP, {
+        chatId: selectedUser?.id,
+      });
 
-  // Remove attachements
-  const handleRemoveImage = (url: any, setState: any) => {
-    setState((prev: any) => prev.filter((item: any) => item?.url !== url));
+      Messagesocket.on(
+        SOCKET_MESSAGE_EVENTS.JOIN_GROUP_RESPONSE,
+        (response: any) => {
+          if (!response?.success) {
+            toast.error(response?.message);
+          } else {
+            toast.success(response?.message);
+          }
+        }
+      );
+    } catch (err: any) {
+      console.log(err.message);
+    }
   };
-
-  // Search chat logics
-
-  // Function to search chat data based on receiverUser.fullName
-  function searchChats(query: any) {
-    console.log('i m reached');
-    if (searchType === 'chat')
-      return chatList.filter(
-        (chat: any) =>
-          chat.receiverUser &&
-          chat.receiverUser.fullName.toLowerCase().includes(query.toLowerCase())
-      );
-    else
-      return chatList.filter(
-        (chat: any) =>
-          chat.receiverUser &&
-          chat.receiverUser.fullName.toLowerCase().includes(query.toLowerCase())
-      );
-  }
-
-  // Function to simulate search delay
-  function simulateSearchDelay(query: any, delay: any) {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        resolve(searchChats(query));
-      }, delay);
-    });
-  }
-
-  // Debounce function
-  function debounce(func: any, delay: any) {
-    let timeoutId: any;
-    return function (...args: any) {
-      clearTimeout(timeoutId);
-      timeoutId = setTimeout(() => {
-        func.apply(this, args);
-      }, delay);
+  // Create Message Socket Emit
+  const createMessageHandler = async () => {
+    const CreateMessageBody = {
+      chatId: selectedUser?.id,
+      ...(value?.length && {
+        content: {
+          text: value,
+          type: 'text',
+        },
+      }),
+      ...(media?.length > 0 && { media }),
+      ...(mentionedPoList?.length > 0 && {
+        mentionedPOs: mentionedPoList,
+      }),
+      ...(mentionedRfqList?.length > 0 && {
+        mentionedRFQs: mentionedRfqList,
+      }),
     };
-  }
+    try {
+      Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, CreateMessageBody);
 
-  // Function to update search results in state
-  const updateSearchResults = async (query: any) => {
-    const searchResults = await simulateSearchDelay(query, 300); // Adjust the delay time as needed
-    // Update state with search results
-    setSearchChatList(searchResults);
+      Messagesocket.on(
+        SOCKET_MESSAGE_EVENTS.CLEAR_CHAT_RESPONSE,
+        (response: any) => {
+          if (!response?.success) {
+            toast.error(response?.message);
+          } else {
+            toast.success(response?.message);
+          }
+        }
+      );
+    } catch (err: any) {
+      console.log(err.message);
+    }
   };
+  // Mute Unmute chat socket emit
+  const muteUnMuteChatHandler = async (mute: boolean) => {
+    try {
+      Messagesocket.emit(SOCKET_MESSAGE_EVENTS.MUTE_CHAT, {
+        chatId: selectedUser?.id,
+        muteSeller: selectedUser?.sellerId ? mute : false,
+        mutePpd: selectedUser?.ppdId ? mute : false,
+        muteTransx: selectedUser?.transxId ? mute : false,
+      });
 
-  // Debounced search function
-  const debouncedSearch = debounce(updateSearchResults, 300); // Adjust the debounce delay time as needed
+      Messagesocket.on(
+        SOCKET_MESSAGE_EVENTS.MUTE_CHAT_RESPONSE,
+        (response: any) => {
+          if (!response?.success) {
+            toast.error(response?.message);
+          } else {
+            toast.success(response?.message);
+          }
+        }
+      );
+    } catch (err: any) {
+      console.log(err.message);
+    }
+  };
+  // Delete chat Socket Emit
+  const deleteChatHandler = async (mute: boolean) => {
+    try {
+      Messagesocket.emit(SOCKET_MESSAGE_EVENTS.DELETE_CHAT, {
+        chatId: selectedUser?.id,
+        muteSeller: selectedUser?.sellerId ? mute : false,
+        mutePpd: selectedUser?.ppdId ? mute : false,
+        muteTransx: selectedUser?.transxId ? mute : false,
+      });
 
-  // Function to handle input change
-  const handleChange = (event: any) => {
-    setSearchChat(event.target.value);
-    // Call search function with a debounce delay
-    debouncedSearch(event.target.value);
+      Messagesocket.on(
+        SOCKET_MESSAGE_EVENTS.DELETE_CHAT_RESPONSE,
+        (response: any) => {
+          if (!response?.success) {
+            toast.error(response?.message);
+          } else {
+            toast.success(response?.message);
+          }
+        }
+      );
+    } catch (err: any) {
+      console.log(err.message);
+    }
+  };
+  //  Mark Message Read socket emit
+  const MarkMessageAsRead = async (chatUserId: any) => {
+    try {
+      Messagesocket.emit(SOCKET_MESSAGE_EVENTS.READ_MESSAGE, {
+        chatId: chatUserId,
+      });
+
+      Messagesocket.on(
+        SOCKET_MESSAGE_EVENTS.READ_MESSAGE_RESPONSE,
+        (response: any) => {
+          if (!response?.success) {
+            toast.error(response?.message);
+          } else {
+            toast.success(response?.message);
+          }
+        }
+      );
+    } catch (err: any) {
+      console.log(err.message);
+    }
+  };
+  // Create Message & Create Chat socket emit function call based on chat Id Existence
+  const sendMessageHandler = async () => {
+    try {
+      let chatId = selectedUser?.id;
+      if (!chatId) {
+        chatId = await createChatHandler();
+      }
+      if (chatId?.length) {
+        createMessageHandler();
+        // refetch();
+        setActiveChatIndex(0);
+        setValue('');
+        setMedia([]);
+        setMentionedPoList([]);
+        setMentionedRfqList([]);
+        if (messageId) {
+          setMessageId('');
+        }
+      }
+    } catch {
+      console.log('error');
+    }
   };
 
   return (
-    <Spinner show={(loading || messageLoader) && chatList.length == 0}>
+    <Spinner show={loading || messageLoader}>
       {chatList?.length > 0 ? (
         <div className="container">
           <div className="row h-100">
@@ -644,1008 +385,78 @@ const Message = () => {
                 <div className="card-body">
                   <div className="container-fluid h-100">
                     <div className="row h-100">
-                      {/* Sidebar */}
                       <div
                         className={`col-md-12 col-lg-3 bg-white sidebar chat-fixed-height ${
                           isChatOpen ? 'd-none d-lg-block' : 'd-block'
                         }`}
                       >
-                        <form
-                          className="d-flex align-items-center mb-3"
-                          role="search"
-                        >
-                          <input
-                            className="form-control pe-1 ps-2"
-                            placeholder="Search"
-                            aria-label="Search"
-                            type="search"
-                            value={searchChat}
-                            onChange={(e: any) => {
-                              handleChange(e);
-                              setSearchType('chat');
-                            }}
-                          />
-                        </form>
-                        <ul className="custom-list-group">
-                          {mainChatList?.map((user: any, index: number) => (
-                            <li
-                              key={index}
-                              className={`list-group-item d-flex align-items-center ${
-                                user.id === selectedUser?.id
-                                  ? 'active selected-user'
-                                  : ''
-                              } ${
-                                user.id === hoveredUser?.id
-                                  ? 'selected-user'
-                                  : ''
-                              }`}
-                              onMouseEnter={() => setHoveredUser(user)}
-                              onMouseLeave={() => setHoveredUser(null)}
-                              onClick={() => handleUserClick(user, index)}
-                              style={{
-                                cursor: 'pointer',
-                                justifyContent: 'space-between',
-                              }}
-                            >
-                              <Lightbox
-                                open={open}
-                                close={() => setOpen(false)}
-                                plugins={[Zoom]}
-                                render={{
-                                  buttonPrev: () => {
-                                    return null;
-                                  },
-                                  buttonNext: () => {
-                                    return null;
-                                  },
-                                }}
-                                slides={[
-                                  {
-                                    src:
-                                      user?.receiverUser?.image ||
-                                      'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png',
-                                  },
-                                ]}
-                              />
-                              <div className="d-flex align-items-center">
-                                <img
-                                  src={
-                                    user.receiverUser?.image ||
-                                    'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
-                                  }
-                                  alt={user.name}
-                                  className="avatar rounded-circle me-2"
-                                />
-                                {/* {selectedUser?.status === 'online' ? (
-                                <div className="online-sidebar"></div>
-                              ) : (
-                                <div className="offline"></div>
-                              )} */}
-                                <div className="ms-0">
-                                  <p className="mb-0 text-dark">
-                                    {user.receiverUser?.fullName || 'N/A'}
-                                  </p>
-                                  <p className="greeting-text">
-                                    {user?.lastMessage?.content?.text || ''}
-                                  </p>
-                                </div>
-                              </div>
-                              <div className="d-flex flex-column justify-space-between align-items-end">
-                                <small className="align-self-baseline">
-                                {user?.lastMessage?.createdAt
-                                    ? formatDate(user?.lastMessage?.createdAt, "hh:mm A")
-                                      : ''}
-                                </small>
-                                {/* Need Atttention */}
-
-                                {(user?.ppdId && !user?.muted?.ppdId) ||
-                                  (user?.buyerId && !user?.muted?.buyerId && (
-                                    <small
-                                      className={`message-count ${
-                                        // Need attention - unreadCount.[userType]
-                                        user?.unreadCount?.seller > 0
-                                          ? 'visible'
-                                          : 'invisible'
-                                      }`}
-                                    >
-                                      {/* Need attention - unreadCount.[userType] */}
-                                      {user?.unreadCount?.seller}
-                                    </small>
-                                  ))}
-                              </div>
-                            </li>
-                          ))}
-                        </ul>
+                        {/* Chat Sidebar Search */}
+                        <ChatSidebarSearch
+                          chatList={chatList}
+                          setSearchChatList={setSearchChatList}
+                        />
+                        {/* Chat side bar */}
+                        <ChatSidebar
+                          mainChatList={mainChatList}
+                          selectedUser={selectedUser}
+                          hoveredUser={hoveredUser}
+                          setHoveredUser={setHoveredUser}
+                          handleUserClick={handleUserClick}
+                          // formatDate={formatDate}
+                        />
                       </div>
 
-                      {/* Main Chat */}
                       <div
                         className={`col-md-12 col-lg-9 chat chat-fixed-height ${
                           !isChatOpen ? 'd-none d-lg-block' : 'd-block'
                         }`}
                       >
-                        <div className="chat-header d-flex align-items-md-center flex-column flex-md-row">
-                          <div className="avatar-container d-flex flex-row align-items-center">
-                            <button
-                              className="input-group-buttons d-block d-lg-none"
-                              onClick={handleBackClick}
-                            >
-                              <img
-                                src={backIcon.src}
-                                alt="backBtn"
-                                width={28}
-                                height={28}
-                              />
-                            </button>
-                            <img
-                              className="avatar rounded-circle me-2 cursor-pointer"
-                              src={
-                                selectedUser?.receiverUser?.image ||
-                                'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
-                              }
-                              alt="userImage"
-                            />
+                        {/* Main Chat Header*/}
+                        <ChatHeader
+                          selectedUser={selectedUser}
+                          userName={userName}
+                          searchMessage={searchMessage}
+                          setSearchMessage={setSearchMessage}
+                          messageList={messageList}
+                          setSearchMessageList={setSearchMessageList}
+                          SetStartDate={SetStartDate}
+                          SetEndDate={SetEndDate}
+                          setCustomSelected={setCustomSelected}
+                          clearChatHandler={clearChatHandler}
+                          muteUnMuteChatHandler={muteUnMuteChatHandler}
+                          setIsChatOpen={setIsChatOpen}
+                        />
+                        {/* Main Chat Component */}
+                        <ChatComponent
+                          media={media}
+                          searchMessage={searchMessage}
+                          mentionedPoList={mentionedPoList}
+                          mentionedRfqList={mentionedRfqList}
+                          startDate={startDate}
+                          endDate={endDate}
+                          searchMessageList={searchMessageList}
+                          customSelected={customSelected}
+                          messageList={messageList}
+                          chatContainerRef={chatContainerRef}
+                          setSearchMessageList={setSearchMessageList}
+                          SetStartDate={SetStartDate}
+                          rfqdata={rfqdata}
+                          router={router}
+                        />
 
-                            <Lightbox
-                              open={open1}
-                              close={() => setOpen1(false)}
-                              plugins={[Zoom]}
-                              render={{
-                                buttonPrev: () => {
-                                  return null;
-                                },
-                                buttonNext: () => {
-                                  return null;
-                                },
-                              }}
-                              slides={[
-                                {
-                                  src:
-                                    selectedUser?.receiverUser?.image ||
-                                    'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png',
-                                },
-                              ]}
-                            />
-
-                            {selectedUser?.status === 'online' && (
-                              <div className="online header-online"></div>
-                            )}
-                            <div className="">
-                              <h3 className="fs-5">
-                                {' '}
-                                {selectedUser?.receiverUser?.fullName || 'N/A'}
-                              </h3>
-                              {/* <p className="username">{selectedUser?.username}</p> */}
-                            </div>
-                          </div>
-                          <div className="chat-usersection d-flex justify-content-end justify-lg-content-between align-items-center flex-grow-1 mt-2 mt-md-0">
-                            <div className="d-flex align-items-center">
-                              <div className="search-container" ref={searchRef}>
-                                {!isSearchOpen ? (
-                                  <button
-                                    className="input-group-buttons"
-                                    type="button"
-                                    onClick={handleButtonClick}
-                                  >
-                                    <img
-                                      src={searchIcon.src}
-                                      alt=""
-                                      width={26}
-                                      height={26}
-                                      className="object-fit-contain me-1"
-                                    />
-                                  </button>
-                                ) : (
-                                  <form
-                                    className="d-flex align-items-center"
-                                    role="search"
-                                  >
-                                    <input
-                                      className="form-control custom-search-width"
-                                      placeholder="Search your message here"
-                                      aria-label="Search"
-                                      type="search"
-                                      value={searchMessage}
-                                      onChange={(e: any) => {
-                                        setSearchMessage(e.target.value);
-                                        if (e.target.value === '') {
-                                          SetStartDate('');
-                                          SetEndDate('');
-                                          setCustomSelected(false);
-                                        }
-                                        if (e.target.value) {
-                                          setFilters({
-                                            mentionedPo: false,
-                                            mentionedRfq: false,
-                                          });
-                                        }
-                                        const updatedMessageList =
-                                          messageList?.filter((item: any) =>
-                                            item?.content?.text
-                                              .toLowerCase()
-                                              .includes(
-                                                e.target.value.toLowerCase()
-                                              )
-                                          );
-                                        setSearchMessageList(
-                                          updatedMessageList
-                                        );
-                                      }}
-                                    />
-                                  </form>
-                                )}
-                              </div>
-
-                              <button
-                                className="input-group-buttons dropdown-toggle"
-                                type="button"
-                                id="dropdownMenuButton1"
-                                data-bs-toggle="dropdown"
-                                aria-expanded="false"
-                              >
-                                <img
-                                  src={moreIcon.src}
-                                  alt=""
-                                  width={28}
-                                  height={28}
-                                  className="object-fit-contain"
-                                />
-                                <div className="shadow-sm">
-                                  <ul
-                                    className="dropdown-menu message-dropdown-menu"
-                                    aria-labelledby="dropdownMenuButton1"
-                                  >
-                                    <li>
-                                      <a
-                                        className="dropdown-item"
-                                        onClick={() => clearChatHandler()}
-                                      >
-                                        <p className="user-option-text">
-                                          Clear Chat
-                                        </p>
-                                      </a>
-                                    </li>
-                                    <li>
-                                      <a
-                                        className="dropdown-item"
-                                        onClick={() => {
-                                          {
-                                            /* Need Atttention */
-                                          }
-                                          muteUnMuteChatHandler(
-                                            selectedUser?.ppdId
-                                              ? !selectedUser?.muted?.ppd
-                                              : !selectedUser?.muted?.buyer
-                                          );
-                                        }}
-                                      >
-                                        <p className="user-option-text">
-                                          {/* Need Atttention */}
-                                          {(selectedUser?.ppdId &&
-                                            selectedUser?.muted?.ppd) ||
-                                          (selectedUser?.buyerId &&
-                                            selectedUser?.muted?.buyer)
-                                            ? 'Unmute User'
-                                            : 'Mute User'}
-                                        </p>
-                                      </a>
-                                    </li>
-                                    {/* <li>
-                                      <a
-                                        className="dropdown-item"
-                                        onClick={() => deleteChatHandler()}
-                                      >
-                                        <p className="delete-text">
-                                          Delete Chat
-                                        </p>
-                                      </a>
-                                    </li> */}
-                                  </ul>
-                                </div>
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div
-                          className={`${
-                            media?.length > 0
-                              ? 'message-fixed-height1'
-                              : searchMessage?.length > 0
-                              ? ''
-                              : mentionedPoList?.length ||
-                                mentionedRfqList?.length
-                              ? 'message-fixed-height2'
-                              : 'message-fixed-height'
-                          } pb-2`}
-                          ref={chatContainerRef}
-                        >
-                          <div className="mt-0">
-                            <div className="pt-2 ms-1 chat-container">
-                              {/* {searchMessage?.length > 0 && (
-                                <div
-                                  className=""
-                                  style={{ marginTop: '0px !important' }}
-                                >
-                                  <div className="custom-select-dropdown w-25">
-                                    <select
-                                      className="form-control selectpicker"
-                                      name="unit"
-                                      onChange={(e: any) => {
-                                        const dateFilter = e.target.value;
-                                        let date = '';
-                                        switch (dateFilter) {
-                                          case 'Older Than Week':
-                                            date = ThisNextWeekDate.endDate;
-                                            setCustomSelected(false);
-                                            return;
-                                          case 'Older than Month':
-                                            date = ThisPrevMonth.endDate;
-                                            setCustomSelected(false);
-                                            return;
-                                          case 'Older than 6 Month':
-                                            date = ThisPrev6Month.endDate;
-                                            setCustomSelected(false);
-                                            return;
-                                          case 'Older than a Year':
-                                            date = ThisPrevYear.endDate;
-                                            setCustomSelected(false);
-                                            return;
-                                        }
-                                        const updatedMessageList =
-                                          messageList?.filter(
-                                            (item: any) =>
-                                              new Date(item.updatedAt) >
-                                              new Date(date)
-                                          );
-                                        setSearchMessageList(
-                                          updatedMessageList
-                                        );
-                                      }}
-                                      // value={values.unit}
-                                      required
-                                    >
-                                      <option value="">Date</option>
-                                      <option value="Older Than Week">
-                                        Older Than Week
-                                      </option>
-                                      <option value="Older than Month">
-                                        Older than Month
-                                      </option>
-                                      <option value="Older than 6 Month">
-                                        Older than 6 Month
-                                      </option>
-                                      <option value="Older than a Year">
-                                        Older than a Year
-                                      </option>
-                                    </select>
-                                  </div>
-                                  <button
-                                    onClick={() => {
-                                      setFilters({
-                                        ...filters,
-                                        mentionedRfq: !filters.mentionedRfq,
-                                      });
-                                      const updatedMessageList =
-                                        !filters.mentionedRfq
-                                          ? messageList?.filter(
-                                              (item: any) => item?.mentionedRFQs
-                                            )
-                                          : messageList?.filter((item: any) =>
-                                              item?.content?.text
-                                                .toLowerCase()
-                                                .includes(
-                                                  searchMessage?.toLowerCase()
-                                                )
-                                            );
-                                      setSearchMessageList(updatedMessageList);
-                                    }}
-                                    className={`btn-contained ms-2 ${
-                                      filters.mentionedRfq
-                                        ? 'btn-filled'
-                                        : 'btn-contained'
-                                    }`}
-                                  >
-                                    Mentioned RFQ
-                                  </button>
-                                  <button
-                                    onClick={() => {
-                                      setFilters({
-                                        ...filters,
-                                        mentionedPo: !filters.mentionedPo,
-                                      });
-                                      const updatedMessageList =
-                                        !filters.mentionedPo
-                                          ? messageList?.filter(
-                                              (item: any) => item?.mentionedPOs
-                                            )
-                                          : messageList?.filter((item: any) =>
-                                              item?.content?.text
-                                                .toLowerCase()
-                                                .includes(
-                                                  searchMessage?.toLowerCase()
-                                                )
-                                            );
-                                      setSearchMessageList(updatedMessageList);
-                                    }}
-                                    className={`btn-contained ms-2 ${
-                                      filters.mentionedPo
-                                        ? 'btn-filled'
-                                        : 'btn-contained'
-                                    }`}
-                                  >
-                                    Mentioned PO
-                                  </button>
-                                </div>
-                              )} */}
-                              <div
-                                className={`${
-                                  searchMessage?.length
-                                    ? 'chat-content-height'
-                                    : 'chat-content'
-                                }`}
-                              >
-                                {commonDates?.map(
-                                  (date: any, index: number) => (
-                                    <div key={index}>
-                                      <small
-                                        className={`d-block pt-1 me-1 text-center text-dark mt-1`}
-                                      >
-                                        {formatChatDate(date)}
-                                      </small>
-                                      {commonMessages[date]?.map(
-                                        (message: any) => (
-                                          <div
-                                            key={message?.id}
-                                            className={`chat-container d-flex flex-column ${
-                                              message?.sender !== 'buyer'
-                                                ? 'align-items-end'
-                                                : 'align-items-start'
-                                            }`}
-                                          >
-                                            {message?.media?.map(
-                                              (item: any, index: any) => (
-                                                <div
-                                                  key={index}
-                                                  className="mx-2 position-relative"
-                                                >
-                                                  {item?.type === 'image' ? (
-                                                    <div className="d-flex gap-2 mb-2">
-                                                      <a
-                                                        href={item?.url}
-                                                        target="_blank"
-                                                      >
-                                                        <img
-                                                          alt="product_image"
-                                                          src={item?.url}
-                                                          height={100}
-                                                          width={160}
-                                                          style={{
-                                                            cursor: 'pointer',
-                                                            objectFit: 'cover',
-                                                            borderRadius: 7,
-                                                          }}
-                                                        />
-                                                      </a>
-                                                    </div>
-                                                  ) : item?.type === 'video' ? (
-                                                    <a
-                                                      href={item?.url}
-                                                      target="_blank"
-                                                      className="d-flex gap-2 mb-2 mx-2 position-relative bg-light rounded-2 text-dark"
-                                                      key={index}
-                                                    >
-                                                      <video
-                                                        autoPlay
-                                                        muted
-                                                        loop
-                                                        className="d-block "
-                                                        style={{
-                                                          width: '160px',
-                                                          height: '100px',
-                                                          borderRadius: '10px',
-                                                        }}
-                                                      >
-                                                        <source
-                                                          src={item?.url}
-                                                          type="video/mp4"
-                                                        />
-                                                      </video>
-                                                    </a>
-                                                  ) : item?.type ===
-                                                      'application/msword' ||
-                                                    item?.type ==
-                                                      'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ? (
-                                                    <div className="d-flex gap-2">
-                                                      <a
-                                                        href={item?.url}
-                                                        target="_blank"
-                                                        className="mb-2"
-                                                      >
-                                                        <img
-                                                          alt="product_image"
-                                                          src={
-                                                            'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'
-                                                          }
-                                                          height={100}
-                                                          width={100}
-                                                          style={{
-                                                            cursor: 'pointer',
-                                                            objectFit:
-                                                              'contain',
-                                                            borderRadius: 7,
-                                                          }}
-                                                        />
-                                                      </a>
-                                                    </div>
-                                                  ) : (
-                                                    <div className="d-flex gap-2">
-                                                      <a
-                                                        href={item?.url}
-                                                        target="_blank"
-                                                      >
-                                                        <img
-                                                          alt="product_image"
-                                                          src={
-                                                            'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                                                          }
-                                                          height={100}
-                                                          width={100}
-                                                          style={{
-                                                            cursor: 'pointer',
-                                                            objectFit:
-                                                              'contain',
-                                                            borderRadius: 7,
-                                                          }}
-                                                        />
-                                                      </a>
-                                                    </div>
-                                                  )}
-                                                </div>
-                                              )
-                                            )}
-                                            {message.media?.length &&
-                                              !message?.content?.text && (
-                                                <p className="mb-0 text-right">
-                                                  {(message?.mentionedPOs
-                                                    ?.length > 0 ||
-                                                    message?.mentionedRFQs
-                                                      ?.length > 0) && (
-                                                    <div className="">
-                                                      <span className="mb-0 text-primary font-size-10 fw-bold">
-                                                        Mentions -{' '}
-                                                      </span>
-                                                      {message?.mentionedPOs?.map(
-                                                        (
-                                                          item: any,
-                                                          index: number
-                                                        ) => (
-                                                          <span
-                                                            key={index}
-                                                            onClick={() => {
-                                                              if (
-                                                                // item?.type ===
-                                                                //   'Seller' &&
-                                                                item?.rfqId
-                                                              ) {
-                                                                window.location.href=    `/app/accepted-rfq-view-quote/${item?.rfqId}`
-                                                                // router.push(
-                                                                //   `/app/accepted-rfq-view-quote/${item?.rfqId}`
-                                                                // );
-                                                              } else {
-                                                                toast.error(
-                                                                  'RFQ ID not available'
-                                                                );
-                                                              }
-                                                            }}
-                                                            className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
-                                                          >
-                                                            @PO_ID_{item?.id}{' '}
-                                                          </span>
-                                                        )
-                                                      )}
-                                                      {message?.mentionedRFQs?.map(
-                                                        (
-                                                          item: any,
-                                                          index: number
-                                                        ) => (
-                                                          <span
-                                                            key={index}
-                                                            onClick={() => {
-                                                              if (
-                                                                item?.status ===
-                                                                'Ongoing_Discussion'
-                                                              ) {
-                                                                window.location.href=   `/app/onGoing-rfq-view-quote/${item?.id}`
-                                                                // router.push(
-                                                                //   `/app/onGoing-rfq-view-quote/${item?.id}`
-                                                                // );
-                                                              } else if (
-                                                                item?.status ===
-                                                                'Accepted'
-                                                              ) {
-                                                                window.location.href=  `/app/accepted-rfq-view-quote/${item?.id}`
-                                                                // router.push(
-                                                                //   `/app/accepted-rfq-view-quote/${item?.id}`
-                                                                // );
-                                                              } else {
-                                                                toast.error(
-                                                                  'Status not available'
-                                                                );
-                                                              }
-                                                            }}
-                                                            className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
-                                                          >
-                                                            @RFQ_ID_{item?.id}{' '}
-                                                          </span>
-                                                        )
-                                                      )}
-                                                    </div>
-                                                  )}
-                                                </p>
-                                              )}
-                                            {message?.content?.text && (
-                                              <div
-                                                className={`chat-bubble mb-2`}
-                                              >
-                                                <p className="mb-0 text-right">
-                                                  {message?.content?.text}
-                                                  {(message?.mentionedPOs
-                                                    ?.length > 0 ||
-                                                    message?.mentionedRFQs
-                                                      ?.length > 0) && (
-                                                    <div className="">
-                                                      <span className="mb-0 text-primary font-size-10 fw-bold">
-                                                        Mentions -{' '}
-                                                      </span>
-
-                                                      {message?.mentionedPOs?.map(
-                                                        (
-                                                          item: any,
-                                                          index: number
-                                                        ) => (
-                                                          <span
-                                                            key={index}
-                                                            onClick={() => {
-                                                              if (
-                                                                // item?.type ===
-                                                                //   'Seller' &&
-                                                                item?.rfqId
-                                                              ) {
-                                                                window.location.href=  `/app/accepted-rfq-view-quote/${item?.rfqId}`
-                                                                // router.push(
-                                                                //   `/app/accepted-rfq-view-quote/${item?.rfqId}`
-                                                                // );
-                                                              } else {
-                                                                toast.error(
-                                                                  'RFQ ID not available'
-                                                                );
-                                                              }
-                                                            }}
-                                                            className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
-                                                          >
-                                                            @PO_ID_{item?.id}{' '}
-                                                          </span>
-                                                        )
-                                                      )}
-                                                      {message?.mentionedRFQs?.map(
-                                                        (
-                                                          item: any,
-                                                          index: number
-                                                        ) => (
-                                                          <span
-                                                            key={index}
-                                                            onClick={() => {
-                                                              if (
-                                                                item?.status ===
-                                                                'Ongoing_Discussion'
-                                                              ) {
-                                                                window.location.href=   `/app/onGoing-rfq-view-quote/${item?.id}`
-                                                                // router.push(
-                                                                //   `/app/onGoing-rfq-view-quote/${item?.id}`
-                                                                // );
-                                                              } else if (
-                                                                item?.status ===
-                                                                'Accepted'
-                                                              ) {
-                                                                window.location.href=   `/app/accepted-rfq-view-quote/${item?.id}`
-                                                                // router.push(
-                                                                //   `/app/accepted-rfq-view-quote/${item?.id}`
-                                                                // );
-                                                              } else {
-                                                                toast.error(
-                                                                  'Status not available'
-                                                                );
-                                                              }
-                                                            }}
-                                                            className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
-                                                          >
-                                                            @RFQ_ID_{item?.id}{' '}
-                                                          </span>
-                                                        )
-                                                      )}
-                                                    </div>
-                                                  )}
-                                                </p>
-                                              </div>
-                                            )}
-                                            <small
-                                              className={`d-block pt-0 me-1`}
-                                            >
-                                              {moment(
-                                                message?.updatedAt
-                                              ).format('h:mm A')}
-                                            </small>
-                                          </div>
-                                        )
-                                      )}
-                                    </div>
-                                  )
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
                         <div>
-                          <div className="input-group chat-box chat-box-expanded mb-3 ps-5 d-flex flex-column">
-                            {/* <button className="input-group-buttons">
-                            <img
-                              src={addIcon.src}
-                              alt="add"
-                              className="add-icon"
-                            />
-                          </button> */}
-                            {media?.length > 0 && (
-                              <div className="d-flex pb-5 w-100 overflow-auto">
-                                {media?.map((item: any, index: any) => (
-                                  <div
-                                    key={index}
-                                    className="mx-2 position-relative"
-                                  >
-                                    {item?.type === 'image' ? (
-                                      <div className="d-flex gap-2">
-                                        <a href={item?.url} target="_blank">
-                                          <img
-                                            alt="product_image"
-                                            src={item?.url}
-                                            height={100}
-                                            width={160}
-                                            style={{
-                                              cursor: 'pointer',
-                                              objectFit: 'cover',
-                                              borderRadius: 7,
-                                            }}
-                                          />
-                                        </a>
-                                        <i
-                                          className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                          key={item?.id}
-                                          onClick={() =>
-                                            handleRemoveImage(
-                                              item?.url,
-                                              setMedia
-                                            )
-                                          }
-                                        ></i>
-                                      </div>
-                                    ) : item?.type === 'video' ? (
-                                      <a
-                                        href={item?.url}
-                                        target="_blank"
-                                        className="d-flex gap-2 mx-2 position-relative bg-light rounded-2 text-dark"
-                                        key={index}
-                                      >
-                                        <video
-                                          autoPlay
-                                          muted
-                                          loop
-                                          className="d-block "
-                                          style={{
-                                            width: '160px',
-                                            height: '100px',
-                                            borderRadius: '10px',
-                                          }}
-                                        >
-                                          <source
-                                            src={item?.url}
-                                            type="video/mp4"
-                                          />
-                                        </video>
-                                        <i
-                                          className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                          key={item?.url}
-                                          onClick={() =>
-                                            handleRemoveImage(
-                                              item?.url,
-                                              setMedia
-                                            )
-                                          }
-                                        ></i>
-                                      </a>
-                                    ) : item?.type === 'application/msword' ||
-                                      item?.type ==
-                                        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ? (
-                                      <div className="d-flex gap-2">
-                                        <a href={item?.url} target="_blank">
-                                          <img
-                                            alt="product_image"
-                                            src={
-                                              'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'
-                                            }
-                                            height={100}
-                                            width={100}
-                                            style={{
-                                              cursor: 'pointer',
-                                              objectFit: 'contain',
-                                              borderRadius: 7,
-                                            }}
-                                          />
-                                        </a>
-                                        <i
-                                          className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                          key={item?.id}
-                                          onClick={() =>
-                                            handleRemoveImage(
-                                              item?.url,
-                                              setMedia
-                                            )
-                                          }
-                                        ></i>
-                                      </div>
-                                    ) : (
-                                      <div className="d-flex gap-2">
-                                        <a href={item?.url} target="_blank">
-                                          <img
-                                            alt="product_image"
-                                            src={
-                                              'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                                            }
-                                            height={100}
-                                            width={100}
-                                            style={{
-                                              cursor: 'pointer',
-                                              objectFit: 'contain',
-                                              borderRadius: 7,
-                                            }}
-                                          />
-                                        </a>
-                                        <i
-                                          className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
-                                          key={item?.id}
-                                          onClick={() =>
-                                            handleRemoveImage(
-                                              item?.url,
-                                              setMedia
-                                            )
-                                          }
-                                        ></i>
-                                      </div>
-                                    )}
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                            {(mentionedPoList.length > 0 ||
-                              mentionedRfqList?.length > 0) && (
-                              <div className="mb-3">
-                                <span className="mb-0 text-black ">
-                                  Mentions -{' '}
-                                </span>
-                                {mentionedPoList?.map(
-                                  (item: any, index: number) => (
-                                    <span
-                                      key={index}
-                                      className="text-info m-0 p-0 me-2"
-                                    >
-                                      @PO_ID_{item?.id}{' '}
-                                    </span>
-                                  )
-                                )}
-                                {mentionedRfqList?.map(
-                                  (item: any, index: number) => (
-                                    <span
-                                      key={index}
-                                      className="text-info m-0 p-0 me-2"
-                                    >
-                                      @RFQ_ID_{item?.id}{' '}
-                                    </span>
-                                  )
-                                )}
-                              </div>
-                            )}
-                            <div className="d-flex">
-                              <input
-                                type="text"
-                                className=" card flex justify-content-center form-control chat-textbox mention_class"
-                                value={value}
-                                // onInput={handleInputChange}
-                                onChange={(e: any) => setValue(e.target.value)}
-                                placeholder="Write a message..."
-                                onKeyUp={(event: any) => {
-                                  if (event.key === 'Enter') {
-                                    sendMessageHandler();
-                                  }
-                                }}
-                              />
-                              <button
-                                className="mic-button"
-                                // onClick={() => setOpenRFD(true)}
-                                id="dropdownRFQ"
-                                data-bs-toggle="dropdown"
-                                aria-expanded="false"
-                              >
-                                <img
-                                  className="mentionIcon top-0"
-                                  src={mentionIcon.src}
-                                  alt="mention"
-                                />
-                              </button>
-
-                              {/* mention */}
-                              <div className="shadow-sm">
-                                <ul
-                                  className="dropdown-menu message-dropdown-menu"
-                                  aria-labelledby="dropdownRFQ"
-                                >
-                                  <li>
-                                    <a
-                                      className="dropdown-item cursor-pointer"
-                                      onClick={() => setOpenMessageOrder(true)}
-                                    >
-                                      <p className="user-option-text">
-                                        Mention PO
-                                      </p>
-                                    </a>
-                                  </li>
-                                  <li>
-                                    <a
-                                      onClick={() => setOpenRFD(true)}
-                                      className="dropdown-item cursor-pointer"
-                                    >
-                                      <p className="user-option-text">
-                                        Mention RFQ
-                                      </p>
-                                    </a>
-                                  </li>
-                                </ul>
-                              </div>
-
-                              {/* upload button */}
-                              <button className="mic-button">
-                                <input
-                                  id="fileUpload"
-                                  type="file"
-                                  style={{ display: 'none' }}
-                                  multiple
-                                  accept="image/*, .pdf, .doc, .docx, .mp4"
-                                  onChange={(e) =>
-                                    handleUploadImg(e, media, setMedia)
-                                  }
-                                />
-                                <label htmlFor="fileUpload">
-                                  <img
-                                    className="micIcon cursor-pointer"
-                                    src={
-                                      attachFile.src
-                                    }
-                                    alt="attachement"
-                                  />
-                                </label>
-                              </button>
-
-                              {/* send button */}
-                              <button
-                                className="input-group-buttons object-fit-contain"
-                                onClick={sendMessageHandler}
-                              >
-                                <img
-                                  className="send-button"
-                                  src={sendIcon.src}
-                                  alt="sendIcon"
-                                />
-                              </button>
-                            </div>
-                          </div>
+                          {/* Main Chat Box Bottom */}
+                          <ChatBox
+                            media={media}
+                            mentionedPoList={mentionedPoList}
+                            mentionedRfqList={mentionedRfqList}
+                            value={value}
+                            setValue={setValue}
+                            sendMessageHandler={sendMessageHandler}
+                            setOpenMessageOrder={setOpenMessageOrder}
+                            setOpenRFD={setOpenRFD}
+                            setMedia={setMedia}
+                          />
                         </div>
                       </div>
                     </div>
@@ -1654,35 +465,26 @@ const Message = () => {
               </div>
             </div>
 
-            {/* mention RFQ  */}
             {openRFD && (
               <RFDMessageModal
                 data={rfqdata}
                 setMentionedRfqList={setMentionedRfqList}
                 mentionedRfqList={mentionedRfqList}
                 onClose={() => setOpenRFD(false)}
-                rfqLoader={rfqLoader}
               />
             )}
-
-            {/* mention PO */}
             {openMessageOrder && (
               <OrderMessageModal
                 mentionedPoList={mentionedPoList}
                 setMentionedPoList={setMentionedPoList}
                 data={poData}
                 onClose={() => setOpenMessageOrder(false)}
-                poLoader={poLoader}
               />
             )}
           </div>
         </div>
       ) : (
-        chatList && (
-          <div className="d-flex h-50-custom justify-content-center align-items-center">
-            <h2>No Messages found !</h2>
-          </div>
-        )
+        <ChatNotFound />
       )}
     </Spinner>
   );
