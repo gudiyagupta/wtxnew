@@ -32,7 +32,7 @@ const SellerController = () => {
 
   // api - msg unread count
   const { data: unreadCount,refetch: refetchCount } = useQuery(GET_MSG_UNREAD_COUNT, {
-    pollInterval: isLoggedIn ? 10000 : 0,
+    // pollInterval: isLoggedIn ? 10000 : 0,
     fetchPolicy: 'network-only',
   });
 

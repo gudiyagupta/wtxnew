@@ -1,4 +1,5 @@
-import React from "react";
+// custom
+import { formatDate } from "apps/seller/utils";
 
 interface ChatUser {
   id: string;
@@ -18,7 +19,6 @@ interface ChatListProps {
   hoveredUser: ChatUser | null;
   setHoveredUser: (user: ChatUser | null) => void;
   handleUserClick: (user: ChatUser, index: number) => void;
-  formatDate: (date: string, format: string) => string;
 }
 
 const ChatSidebar: React.FC<ChatListProps> = ({
@@ -27,7 +27,6 @@ const ChatSidebar: React.FC<ChatListProps> = ({
   hoveredUser,
   setHoveredUser,
   handleUserClick,
-  formatDate,
 }) => {
   return (
     <ul className="custom-list-group">
