@@ -466,7 +466,7 @@ export default function Id({ params }: Props) {
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
-                            {Rfq_Quote_Detail?.quantity}
+                            {Rfq_Quote_Detail?.quantity}&nbsp;
                             {Rfq_Quote_Detail?.unit}
                           </p>
                         </div>
