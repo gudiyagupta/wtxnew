@@ -210,42 +210,40 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                       </div>
                     ))}
 
-                    {message.media?.length && !message?.content?.text && (
-                      <p className="mb-0 text-right">
-                        {(message?.mentionedPOs?.length > 0 ||
-                          message?.mentionedRFQs?.length > 0) && (
-                          <div>
-                            <span className="mb-0 text-primary font-size-10 fw-bold">
-                              Mentions -{' '}
+                    <p className="mb-0 text-right">
+                      {(message?.mentionedPOs?.length > 0 ||
+                        message?.mentionedRFQs?.length > 0) && (
+                        <div>
+                          <span className="mb-0 text-primary font-size-10 fw-bold">
+                            Mentions -{' '}
+                          </span>
+                          {message?.mentionedPOs?.map((item: any) => (
+                            <span
+                              key={item?.id}
+                              onClick={() => {
+                                window.location.href = `/app/rfq/view-details/accepted/${
+                                  item?.type === 'Seller'
+                                    ? 'seller'
+                                    : 'ppd/received'
+                                }/${item?.id}`;
+                              }}
+                              className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
+                            >
+                              @PO_ID_{item?.id}{' '}
                             </span>
-                            {message?.mentionedPOs?.map((item: any) => (
-                              <span
-                                key={item?.id}
-                                onClick={() => {
-                                  window.location.href = `/app/rfq/view-details/accepted/${
-                                    item?.type === 'Seller'
-                                      ? 'seller'
-                                      : 'ppd/received'
-                                  }/${item?.id}`;
-                                }}
-                                className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
-                              >
-                                @PO_ID_{item?.id}{' '}
-                              </span>
-                            ))}
-                            {message?.mentionedRFQs?.map((item: any) => (
-                              <span
-                                key={item?.id}
-                                onClick={() => handleRFqRedirection(item)}
-                                className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
-                              >
-                                @RFQ_ID_{item?.id}{' '}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </p>
-                    )}
+                          ))}
+                          {message?.mentionedRFQs?.map((item: any) => (
+                            <span
+                              key={item?.id}
+                              onClick={() => handleRFqRedirection(item)}
+                              className="text-info m-0 p-0 me-2 font-size-10 cursor-pointer"
+                            >
+                              @RFQ_ID_{item?.id}{' '}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </p>
 
                     {message?.content?.text && (
                       <div className="chat-bubble mb-2">

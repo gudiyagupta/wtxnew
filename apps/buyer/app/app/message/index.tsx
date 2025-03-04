@@ -315,9 +315,14 @@ const Message = () => {
         CreateMessageBody
       );
       Messagesocket.on(
+        SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR,
+        handleMessageResponse
+      );
+      Messagesocket.on(
         SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS,
 
         (serverMessage: any) => {
+          console.log("create message response",serverMessage)
           if (serverMessage?.success) {
             setMessageList((prevMessages: any) => [
               ...prevMessages,
