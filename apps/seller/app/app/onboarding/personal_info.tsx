@@ -13,6 +13,16 @@ const PersonalInfo = (props: any) => {
   // Id document Upload
   const handleChangeProfile = async (e: any) => {
     if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+
+      if (values.id_document.length >= 6) {
+        toast.error('You can only upload up to 6 attachments.');
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        toast.error('File size should not exceed 10MB.');
+        return;
+      }
       const toastId = toast.loading('Uploading...');
       try {
         e.preventDefault();

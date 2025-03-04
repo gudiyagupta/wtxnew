@@ -99,20 +99,21 @@ export default function Id({ params }: Props) {
 
   // const [GenerateLabel, { data: labelData, error }] =
   //   useLazyQuery(GENERATE_LABEL);
-  const [GenerateLabel, { data:labelData, error }] = useLazyQuery(GENERATE_LABEL, {
-    onCompleted: (labelData) => {
-      if (labelData?.generateLabel?.success) {
-        toast.success(labelData?.generateLabel?.message);
-      } 
-      else{
-        toast.error(labelData?.generateLabel?.message);
-      }
-      
-    },
-    onError: () => {
-      toast.error("Failed to generate label");
-    },
-  });
+  const [GenerateLabel, { data: labelData, error }] = useLazyQuery(
+    GENERATE_LABEL,
+    {
+      onCompleted: (labelData) => {
+        if (labelData?.generateLabel?.success) {
+          toast.success(labelData?.generateLabel?.message);
+        } else {
+          toast.error(labelData?.generateLabel?.message);
+        }
+      },
+      onError: () => {
+        toast.error('Failed to generate label');
+      },
+    }
+  );
   useEffect(() => {
     if (data) {
       setOrder(
@@ -129,11 +130,11 @@ export default function Id({ params }: Props) {
       case 'PAYMENT_FAILED':
         return { name: 'Payment Failed', class: 'status_open' };
       case 'OPEN':
-           return { name: 'Open', class: 'status_open' };
+        return { name: 'Open', class: 'status_open' };
       case 'READY_FOR_PICKUP_PPD':
-          return { name: 'Ready for pickup ppd', class: 'status_pickup' };
+        return { name: 'Ready for pickup ppd', class: 'status_pickup' };
       case 'READY_FOR_PICKUP_SELLER':
-          return { name: 'Ready for pickup seller', class: 'status_pickup' };
+        return { name: 'Ready for pickup seller', class: 'status_pickup' };
       case 'READY_FOR_PICKUP_BUYER':
         return { name: 'Ready for pickup buyer', class: 'status_pickup' };
       case 'PROCESSING':
@@ -145,13 +146,13 @@ export default function Id({ params }: Props) {
       case 'IN_TRANSIT_PPD':
         return { name: 'In transit ppd', class: 'status_transnit' };
       case 'IN_TRANSIT':
-          return { name: 'In transit', class: 'status_transnit' };
+        return { name: 'In transit', class: 'status_transnit' };
       case 'DELIVERED':
-            return { name: 'Delivered', class: 'status_delivered' };
+        return { name: 'Delivered', class: 'status_delivered' };
       case 'RETURNED':
-            return { name: 'Returned', class: 'status_returned' };
+        return { name: 'Returned', class: 'status_returned' };
       case 'CANCELLED':
-            return { name: 'Cancelled', class: 'status_returned' };
+        return { name: 'Cancelled', class: 'status_returned' };
       default:
         return;
     }
@@ -599,8 +600,7 @@ export default function Id({ params }: Props) {
                                   order?.nftDetails?.nftHolder ===
                                     'TRANSX_Driver'
                                     ? 'GOX Driver'
-                                    : order?.nftDetails?.nftHolder ||
-                                      'N/A'}
+                                    : order?.nftDetails?.nftHolder || 'N/A'}
                                 </p>
                               </p>
                             </div>
@@ -976,7 +976,7 @@ export default function Id({ params }: Props) {
                                         </button>
                                       ) : (
                                         'Action Needed'
-                                      )} 
+                                      )}
                                     </td>
                                     {/* action */}
                                     <td>
@@ -1011,9 +1011,8 @@ export default function Id({ params }: Props) {
               )}
               {order?.logisticsBy === 'ThirdParty' &&
                 order?.labelData?.[0]?.url &&
-                order?.orderStatus !=='PAYMENT_INITIATED' &&
-                order?.orderStatus !=='ON_HOLD' &&
-                (
+                order?.orderStatus !== 'PAYMENT_INITIATED' &&
+                order?.orderStatus !== 'ON_HOLD' && (
                   <>
                     <div className="  mb-3">
                       <div className="row">
@@ -1037,12 +1036,11 @@ export default function Id({ params }: Props) {
                 )}
 
               {order?.logisticsBy !== 'ThirdParty' &&
-                order?.shipmentDetails !== null && 
-                order?.orderStatus !=='PAYMENT_INITIATED' &&
-                order?.orderStatus !=='ON_HOLD' &&
-                ( 
+                order?.shipmentDetails !== null &&
+                order?.orderStatus !== 'PAYMENT_INITIATED' &&
+                order?.orderStatus !== 'ON_HOLD' && (
                   <>
-                    {order?.shipmentDetails?.labelDownload?.pdf &&(
+                    {order?.shipmentDetails?.labelDownload?.pdf && (
                       <>
                         <div className="  mb-3">
                           <div className="row">
@@ -1071,29 +1069,28 @@ export default function Id({ params }: Props) {
                     )}
                   </>
                 )}
-              {
-                (order?.logisticsBy === 'ThirdParty' &&
-                order?.labelData===null || order?.logisticsBy !== 'ThirdParty' &&
-                order?.shipmentDetails === null ) && 
-                order?.orderStatus !=='PAYMENT_INITIATED' &&
-                order?.orderStatus !=='ON_HOLD' &&
-                <div className="  mb-3">
-                <div className="row">
-                            <div className="d-flex align-items-center ">
-                              <h5 className="mb-0">
-                                Logistics Label:{' '}
-                                <span onClick={handleGenerateLabel}>
-                                  <a className="fs-6 order-history-link ml-5 cursor-pointer">
-                                    Generate Label
-                                  </a>
-                                </span>
-                              </h5>
-                            </div>
-                          </div>
-                        </div>
+              {((order?.logisticsBy === 'ThirdParty' &&
+                order?.labelData === null) ||
+                (order?.logisticsBy !== 'ThirdParty' &&
+                  order?.shipmentDetails === null)) &&
+                order?.orderStatus !== 'PAYMENT_INITIATED' &&
+                order?.orderStatus !== 'ON_HOLD' && (
+                  <div className="  mb-3">
+                    <div className="row">
+                      <div className="d-flex align-items-center ">
+                        <h5 className="mb-0">
+                          Logistics Label:{' '}
+                          <span onClick={handleGenerateLabel}>
+                            <a className="fs-6 order-history-link ml-5 cursor-pointer">
+                              Generate Label
+                            </a>
+                          </span>
+                        </h5>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
-              }
-                    
               {/* {order?.shipmentDetails?.trackingNumber && (
             <div className="  mb-3">
               <div className="row">
