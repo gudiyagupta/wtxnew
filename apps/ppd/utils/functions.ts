@@ -5,6 +5,7 @@ import Cookies from "js-cookie";
 import { signOut } from "firebase/auth";
 import { auth } from "../firebase";
 import { LOGOUTFCMTOEKN } from "../graphql/mutation/auth";
+import moment from "moment";
 
 export const clearUserData = async () =>{
     try {
@@ -46,4 +47,24 @@ export const handleDeleteFCM = async (client: ApolloClient<any>) => {
     }
   };
   
-  
+   export  const formatChatDate = (date: any) => {
+    const today = moment().format('YYYY-MM-DD');
+    const yesterday = moment().subtract(1, 'day').format('YYYY-MM-DD');
+    if (date === today) {
+      return 'Today';
+    } else if (date === yesterday) {
+      return 'Yesterday';
+    } else {
+      return moment(date).format('YYYY-MM-DD');
+    }
+  };
+   // Function to find common dates
+  export const findCommonDates = (messagesByDate: any) => {
+    const commonDates = [];
+    for (const date in messagesByDate) {
+      if (messagesByDate[date].length >= 1) {
+        commonDates.push(date);
+      }
+    }
+    return commonDates;
+  };
