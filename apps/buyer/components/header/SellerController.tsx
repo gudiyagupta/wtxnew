@@ -38,13 +38,14 @@ const SellerController = () => {
     fetchPolicy: 'network-only',
   });
     // Call useMessageSocketHook only when pathname is NOT "/message"
-  const Messagesocket = pathname !== "/app/message" ? useMessageSocketHook() : null;
-  useEffect(() => {
-      if (!Messagesocket) return;
+    const Messagesocket = useMessageSocketHook(); // Always call the hook
+
+    useEffect(() => {
+      if (pathname === '/app/message' || !Messagesocket) return;
   
-      const cleanup = UnReadCountListener(Messagesocket,setUnreadCount);
+      const cleanup = UnReadCountListener(Messagesocket, setUnreadCount);
       return cleanup;
-    }, [Messagesocket]);
+    }, [Messagesocket, pathname]);
 
   useEffect(() => {
     if (data && data.unreadCount) {
