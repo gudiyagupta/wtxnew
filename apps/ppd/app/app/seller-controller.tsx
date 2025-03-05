@@ -11,8 +11,10 @@ import moment from 'moment';
 import messageIcon from '../../../ppd/assets/message-icon.svg';
 import notificationIcon from '../../../ppd/assets/message-icon.svg';
 import Message from './message';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { handleDeleteFCM, handleGlobalLogout } from 'apps/ppd/utils/functions';
+import { useMessageSocketHook } from 'apps/ppd/utils/useMessageSocketHook';
+import { UnReadCountListener } from 'apps/ppd/utils/messageSocket';
 // api
 import {
   GET_MSG_UNREAD_COUNT,
@@ -21,6 +23,7 @@ import {
 import { MARK_AS_READ_MUTATION } from 'apps/ppd/graphql/mutation/query';
 
 const SellerController = () => {
+  const pathname = usePathname();
   const router = useRouter();
   const client = useApolloClient();
 
@@ -28,15 +31,19 @@ const SellerController = () => {
   const [sellers, setSellers] = useState<any>({});
   const [user, setUser] = useState<any>({});
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(true);
+  const [unreadCount, setUnreadCount] = useState(0);
 
-  const { data: unreadCount } = useQuery(GET_MSG_UNREAD_COUNT, {
-    pollInterval: isLoggedIn ? 10000 : 0,
+  const { data } = useQuery(GET_MSG_UNREAD_COUNT, {
     fetchPolicy: 'network-only',
   });
 
   const [markAsReadNotification] = useMutation(MARK_AS_READ_MUTATION);
-  const { data, loading, refetch: listApi } = useQuery(GET_NOTIFICATIONS);
-  const list = data?.listNotifications?.notificationList;
+  const {
+    data: notificationData,
+    loading,
+    refetch: listApi,
+  } = useQuery(GET_NOTIFICATIONS);
+  const list = notificationData?.listNotifications?.notificationList;
 
   // useEffect(() => {
   //     try {
@@ -70,6 +77,20 @@ const SellerController = () => {
   //     window.location.href = '/';
   //   }
   // }
+  const Messagesocket = useMessageSocketHook(); // Always call the hook
+
+  useEffect(() => {
+    if (pathname === '/app/message' || !Messagesocket) return;
+
+    const cleanup = UnReadCountListener(Messagesocket, setUnreadCount);
+    return cleanup;
+  }, [Messagesocket, pathname]);
+
+  useEffect(() => {
+    if (data && data.unreadCount) {
+      setUnreadCount(data.unreadCount.total);
+    }
+  }, [data]);
 
   const handleGetPresentSeller = async (data: any) => {
     try {
@@ -165,7 +186,7 @@ const SellerController = () => {
     // clear timeout on unmount
     return () => clearTimeout(hideTranslateWidget);
   }, []);
-  const NotificationCount = unreadCount?.unreadCount?.notificationCount
+  const NotificationCount = notificationData?.listNotifications?.unreadCount;
   return (
     <div>
       <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
@@ -192,9 +213,7 @@ const SellerController = () => {
               height={24}
               width={24}
             />
-            <div className="msg-count">
-              {NotificationCount || 0}
-            </div>
+            <div className="msg-count">{NotificationCount || 0}</div>
           </a>
           <Link
             href="/app/message"
@@ -206,11 +225,8 @@ const SellerController = () => {
               src={messageIcon.src}
               alt="message"
               height={24}
-
             />
-            <div className="msg-count">
-              {unreadCount?.unreadCount?.total || 0}
-            </div>
+            <div className="msg-count">{unreadCount || 0}</div>
           </Link>
           <div
             className="dropdown-menu dropdown-menu-end p-0 nots-menu"
@@ -337,11 +353,14 @@ const SellerController = () => {
                     </button>
                   </li>
                   <li>
-                    <button className="dropdown-item"  onClick={async () => {
-                      setIsLoggedIn(false);
-                      await handleDeleteFCM(client)
-                      handleGlobalLogout();
-                    }}>
+                    <button
+                      className="dropdown-item"
+                      onClick={async () => {
+                        setIsLoggedIn(false);
+                        await handleDeleteFCM(client);
+                        handleGlobalLogout();
+                      }}
+                    >
                       Logout
                     </button>
                   </li>
