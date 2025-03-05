@@ -17,6 +17,9 @@ import notification from '../../assets/notification-icon.png';
 import toast from 'react-hot-toast';
 import moment from 'moment';
 import SearchProduct from '../search-producet/search-product-variant';
+import { useMessageSocketHook } from 'apps/buyer/utils/useMessageSocketHook';
+import { UnReadCountListener } from 'apps/buyer/utils/SocketData';
+import { Messagesocket } from 'apps/buyer/utils/messageSocket';
 
 const SellerController = () => {
   const router = useRouter();
@@ -31,18 +34,18 @@ const SellerController = () => {
   const [deleteUserDevice] = useMutation(LOGOUTFCMTOEKN);
   const [markNotificationAsRead] = useMutation(READ_NOTIFICATION);
   const [unreadCount, setUnreadCount] = useState(0);
-  const { data, refetch } = useQuery(GET_MSG_UNREAD_COUNT, {
+  const { data } = useQuery(GET_MSG_UNREAD_COUNT, {
     fetchPolicy: 'network-only',
   });
+    // Call useMessageSocketHook only when pathname is NOT "/message"
+    const Messagesocket = useMessageSocketHook(); // Always call the hook
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      refetch();
-      // listapi();
-    }, 10000);
-
-    return () => clearInterval(interval);
-  }, [refetch]);
+    useEffect(() => {
+      if (pathname === '/app/message' || !Messagesocket) return;
+  
+      const cleanup = UnReadCountListener(Messagesocket, setUnreadCount);
+      return cleanup;
+    }, [Messagesocket, pathname]);
 
   useEffect(() => {
     if (data && data.unreadCount) {
@@ -54,7 +57,6 @@ const SellerController = () => {
       setList(notificationData?.listNotifications?.notificationList);
     }
   }, [notificationData]);
-  // const CountNumber = Number(notificationData?.listNotifications?.unreadCount);
   const CountNumber = Number(data?.unreadCount?.notificationCount);
   const { data: profileData, loading: profileLoader } = useQuery(
     GET_PROFILE_INFO,
@@ -107,10 +109,10 @@ const SellerController = () => {
     if (data) {
       // Auth.signOut()
       window.localStorage.clear();
-          Cookies.remove('accessToken')
-          Cookies.remove('iv')
-          Cookies.remove('PayxId')
-          Cookies.remove('refreshAccessToken')
+      Cookies.remove('accessToken');
+      Cookies.remove('iv');
+      Cookies.remove('PayxId');
+      Cookies.remove('refreshAccessToken');
       window.location.href = '/';
     }
   };
@@ -272,13 +274,11 @@ const SellerController = () => {
               >
                 <div className="notification-icon">
                   <img src={notification.src} alt="bell" />
-                  <span className="notification-count">
-                    {CountNumber > 0 && CountNumber < 98
-                      ? CountNumber
-                      : CountNumber > 99
-                      ? '99+'
-                      : 0}
-                  </span>
+                  {CountNumber > 0 && (
+                    <span className="notification-count">
+                      {CountNumber > 99 ? '99+' : CountNumber}
+                    </span>
+                  )}
                 </div>
 
                 <p className="m-0 ms-2 text-primary d-none d-md-block">
@@ -365,13 +365,11 @@ const SellerController = () => {
               >
                 <div className="notification-icon">
                   <img src={messageIcon.src} alt="bell" />
-                  <span className="notification-count">
-                    {unreadCount > 0 && unreadCount < 98
-                      ? unreadCount
-                      : unreadCount > 99
-                      ? '99+'
-                      : 0}
-                  </span>
+                  {unreadCount > 0 && (
+                    <span className="notification-count">
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </span>
+                  )}
                 </div>
 
                 <p className="m-0 ms-2 text-primary d-none d-md-block">
@@ -421,7 +419,7 @@ const SellerController = () => {
                             borderBottom: '1px solid #dfe2e1',
                           }}
                         >
-                          Hi{' '}
+                          Hi&nbsp;
                           {`${profileName?.slice(0, 20)}${
                             profileName?.length > 20 ? '...' : ''
                           }`}

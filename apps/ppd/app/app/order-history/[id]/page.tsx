@@ -183,7 +183,7 @@ const page = (props: any) => {
         },
       });
       if (data?.generateQRDataPPD?.success) {
-        toast.success("QR data generated successfully");
+        toast.success('QR data generated successfully');
         setGenerateData(data?.generateQRDataPPD?.data);
         setShowQr(true);
       } else {
@@ -219,30 +219,32 @@ const page = (props: any) => {
     refetch();
     vehicleRefetch();
   };
-   const getOrderActionButton = (item:any) => {
-  switch (item?.orderStatus) {
-    case 'IN_TRANSIT':
-    case 'PROCESSING':
-    case 'READY_FOR_PICKUP_PPD':
-    case 'DELIVERED':
-    case 'IN_TRANSIT_PPD':
-      return (
-        <button
-        className="btn-filled width-160px ms-1 p-2"
-       
-          onClick={() => {
-            item?.logisticsBy === 'ThirdParty'
-              ? window.open(`${FEDEX_URL}${item?.masterTrackingNumber}`, '_blank')
-              : (window.location.href = `/app/track-order?id=${item?.id}`);
-          }}
-        >
-          Track Order
-        </button>
-      );
-    default:
-      return 'Action Needed';
-  }
-};
+  const getOrderActionButton = (item: any) => {
+    switch (item?.orderStatus) {
+      case 'IN_TRANSIT':
+      case 'PROCESSING':
+      case 'READY_FOR_PICKUP_PPD':
+      case 'DELIVERED':
+      case 'IN_TRANSIT_PPD':
+        return (
+          <button
+            className="btn-filled width-160px ms-1 p-2"
+            onClick={() => {
+              item?.logisticsBy === 'ThirdParty'
+                ? window.open(
+                    `${FEDEX_URL}${item?.masterTrackingNumber}`,
+                    '_blank'
+                  )
+                : (window.location.href = `/app/track-order?id=${item?.id}`);
+            }}
+          >
+            Track Order
+          </button>
+        );
+      default:
+        return 'Action Needed';
+    }
+  };
 
   return (
     <Spinner show={loading}>
@@ -269,10 +271,9 @@ const page = (props: any) => {
           <div className="row">
             <div className="col d-flex align-items-center justify-content-between">
               <div className="d-flex align-items-center">
-            
                 <h2 className="mb-0">PO ID:</h2>
                 <h2 className="mb-0">{apiData?.id}</h2>
-               
+
                 <p className="mb-0 status-box">{apiData?.orderStatus}</p>
               </div>
               <div>
@@ -492,10 +493,7 @@ const page = (props: any) => {
                                   'Action Needed'
                                 )}
                               </td>
-                            
-                              <td>
-                                {getOrderActionButton(item)}
-                              </td>
+                              <td>{getOrderActionButton(item)}</td>
                               <td>
                                 <div
                                   onClick={() =>
@@ -581,10 +579,7 @@ const page = (props: any) => {
                               <td>
                                 {item?.serviceType ? item?.serviceType : 'N/A'}
                               </td>
-                            
-                                <td>
-                                {getOrderActionButton(item)}
-                              </td>
+                              <td>{getOrderActionButton(item)}</td>
                               <td>
                                 <div
                                   onClick={() =>
@@ -647,9 +642,8 @@ const page = (props: any) => {
                           <span>
                             <Link
                               href={
-                                apiData?.shipmentDetails?.labelDownload?.pdf
-                      ||
-                                   ''
+                                apiData?.shipmentDetails?.labelDownload?.pdf ||
+                                ''
                               }
                               className="fs-6 order-history-link"
                               target="_black"
@@ -676,11 +670,7 @@ const page = (props: any) => {
                         Logistics Label:{' '}
                         <span>
                           <Link
-                            href={
-                        
-                                 apiData?.labelData?.[0]?.url
-                              || ''
-                            }
+                            href={apiData?.labelData?.[0]?.url || ''}
                             className="fs-6 order-history-link"
                             target="_blank"
                           >
