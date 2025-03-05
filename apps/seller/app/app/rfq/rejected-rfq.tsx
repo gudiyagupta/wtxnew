@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-  
+
 import RFQCard from '../../../components/cards/rfq-card';
 import { GET_REJECTED_RFQ_LIST } from '../../../graphql/queries/rfq';
 import { useQuery } from '@apollo/client';
@@ -9,8 +9,6 @@ import { Spinner } from '@wtx/shared/ui';
 import ViewDetailsModal from '../../../components/modal/view-detail-modal';
 import { formatDate } from 'apps/seller/utils/functions';
 const RejectedRfq = (props: any) => {
-
-
   const [spinner, showSpinner] = useState<boolean>(true);
   const [newArray, setNewArray] = useState<any[]>([]);
   const { Rejectedfilter, currentSeller, cancelsearchParam } = props;
@@ -55,12 +53,11 @@ const RejectedRfq = (props: any) => {
               : 'N/A'
           }`,
         },
-        !item?.openRFQ &&
-        {
+        !item?.openRFQ && {
           key: 'Send Quotation by: ',
           value: `${
             item?.expiryDate
-              ? formatDate(item?.expiryDate,'MM/DD/YYYY')
+              ? formatDate(item?.expiryDate, 'D-MMM-YY, HH:mm')
               : 'N/A'
           }`,
         },
@@ -72,13 +69,15 @@ const RejectedRfq = (props: any) => {
         },
         {
           key: 'RFQ Posted On',
-          value: item.createdAt ? formatDate(item.createdAt,'MM/DD/YYYY') : "N/A",
+          value: item.createdAt
+            ? formatDate(item.createdAt, 'D-MMM-YY, HH:mm')
+            : 'N/A',
         },
         {
           key: 'RFQ Rejected On',
           value: `${
             item?.updatedAt
-              ? formatDate(item?.updatedAt,'MM/DD/YYYY')
+              ? formatDate(item?.updatedAt, 'D-MMM-YY, HH:mm')
               : 'N/A'
           }`,
         },

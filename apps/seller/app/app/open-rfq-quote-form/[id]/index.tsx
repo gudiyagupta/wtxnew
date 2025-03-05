@@ -972,6 +972,7 @@ const RfqOpenSendQuote = (props: any) => {
                                             e.target.value,
                                         }));
                                       }}
+                                      onBlur={handleBlur}
                                       onWheel={(e) => e.currentTarget.blur()}
                                     />
                                     {errors.estimatedInvoiceAmount &&

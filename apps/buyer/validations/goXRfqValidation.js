@@ -14,6 +14,7 @@ const goXRfqValidation = (poSelectionType) => {
       exceptedAmount: yup
         .string()
         .trim()
+        .max(7,'Expected Price cannnot exceed 7 digit')
         .required('Expected Price  is a required field'),
       estimateTime: yup
         .string()
