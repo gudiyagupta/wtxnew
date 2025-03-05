@@ -35,17 +35,6 @@ const SellerController = () => {
     }
   }, []);
 
-  // Call useMessageSocketHook only when pathname is NOT "/message"
-  // const Messagesocket =
-  //   pathname !== '/app/message' ? useMessageSocketHook() : null;
-
-  // useEffect(() => {
-  //   if (!Messagesocket)
-  //     return;
-  //   const cleanup = UnReadCountListener(Messagesocket, setUnreadCount);
-  //   return cleanup;
-  // }, [Messagesocket]);
-
   const Messagesocket = useMessageSocketHook(); // Always call the hook
 
   useEffect(() => {

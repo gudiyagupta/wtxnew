@@ -36,13 +36,14 @@ const SellerController = () => {
   const { data } = useQuery(GET_MSG_UNREAD_COUNT, {
     fetchPolicy: 'network-only',
   });
-    const Messagesocket = pathname !== "/app/message" ? useMessageSocketHook() : null;
-      useEffect(() => {
-        if (!Messagesocket) return;
-    
-        const cleanup = UnReadCountListener(Messagesocket,setUnreadCount);
-        return cleanup;
-      }, [Messagesocket]);
+  const Messagesocket = useMessageSocketHook(); // Always call the hook
+
+  useEffect(() => {
+    if (pathname === '/app/message' || !Messagesocket) return;
+
+    const cleanup = UnReadCountListener(Messagesocket, setUnreadCount);
+    return cleanup;
+  }, [Messagesocket, pathname]);
 
   useEffect(() => {
     if (data && data.unreadCount) {
