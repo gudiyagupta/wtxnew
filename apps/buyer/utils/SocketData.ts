@@ -1,7 +1,7 @@
 import { decryptAES256CBC, encryptAES256CBC } from './functions';
-import { SOCKET_EVENTS } from './socket';
-import * as crypto from 'crypto';
+import { SOCKET_EVENTS, SOCKET_MESSAGE_EVENTS } from '../constants/socket_constant';
 import { v4 as uuidv4 } from 'uuid';
+
 
 
 export const initializeSocketListeners = (
@@ -113,7 +113,6 @@ export const PayxSocketListeners = (
     console.log('error data', data);
   };
   const handleOrderStatusUpdated = (data: any) => {
-    console.log('handleorderupdated data', data);
     decryptAES256CBC(data?.data)
   };
   const requestId = uuidv4();
@@ -123,8 +122,6 @@ export const PayxSocketListeners = (
     currency: 'USD',
     createdAt: createdAt,
   };
-  console.log("orderData",orderData)
-  console.log("requestId",requestId)
   // Clear existing listeners
   socket.off(SOCKET_EVENTS.PAYX_STATUS);
   socket.off(SOCKET_EVENTS.PAYX_ERROR);
@@ -141,5 +138,62 @@ export const PayxSocketListeners = (
   return () => {
     socket.off(SOCKET_EVENTS.PAYX_STATUS);
     socket.off(SOCKET_EVENTS.PAYX_ERROR);
+  };
+};
+export const MessageSocketListener = (
+  socket: any,
+  setChatList:any,
+  setloading:any,
+  setMessageList:any
+) => {
+  if (!socket) return;
+  // Function to handle list chat event
+  const handleListChat = (data: any) => {
+    setloading(true)
+    const updatedList = [...(data?.items || [])].sort((a: any, b: any) => {
+      const dateA = new Date(a.lastMessage?.createdAt || 0).getTime();
+      const dateB = new Date(b.lastMessage?.createdAt || 0).getTime();
+      return dateB - dateA; // Sort descending (latest first)
+    });
+  
+    setChatList(updatedList||[]);
+    setloading(false)
+  };
+    // Function to handle New Message event
+  const handleNewMessae = (data: any) => {
+    console.log("New Message data",data)
+    setMessageList((prevMessages: any) => [
+      ...prevMessages,
+      data,
+    ]);
+  };
+  // Attach listeners
+  socket.emit(SOCKET_MESSAGE_EVENTS.SEARCH_CHAT);
+  socket.on(SOCKET_MESSAGE_EVENTS.LIST_CHAT, handleListChat);
+  socket.on(SOCKET_MESSAGE_EVENTS.NEW_MESSAGE, handleNewMessae);
+  
+  // Return a cleanup function
+  return () => {
+    socket.off(SOCKET_MESSAGE_EVENTS.LIST_CHAT, handleListChat);
+    socket.off(SOCKET_MESSAGE_EVENTS.NEW_MESSAGE, handleNewMessae);
+  };
+};
+export const UnReadCountListener = (
+  socket: any,
+  setUnreadCount:any
+) => {
+  if (!socket) return;
+  console.log("unread socket connected",socket)
+ //function to handle Unread COunt
+  const handleUnReadCount = (data: any) => {
+    console.log("Unread count data",data)
+    if(data?.success){
+     setUnreadCount(data?.total)
+    }
+   };
+  socket.on(SOCKET_MESSAGE_EVENTS.UNREAD_COUNT, handleUnReadCount);
+  // Return a cleanup function
+  return () => {
+    socket.off(SOCKET_MESSAGE_EVENTS.UNREAD_COUNT, handleUnReadCount);
   };
 };

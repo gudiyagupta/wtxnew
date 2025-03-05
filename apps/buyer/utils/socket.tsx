@@ -41,24 +41,6 @@ const initiatesocket = (path: string, callback: any) => {
   });
 };
 // Listener Constant Based On different Usecases
-const SOCKET_EVENTS = {
-  SUCCESSFULLY_SUBSCRIBE: 'successfullySubscribe', 
-  SUCCESSFULLY_SUBSCRIBE_TO_SUMMARIZE: 'successfullySubscribeToSummarize', 
-  SUCCESSFULLY_SUBSCIBE_TO_LOCATION_UPDATE:
-    'successfullySubscribeToLocationUpdate', 
-  UPDATED_LOCATION: 'UpdatedLocations',
-  LIVE_TRACKER_DATA: 'liveTrackerData',
-  LAST_UPDATED_CALLED: 'lastUpdateCalled',
-  RECORDED_UPDATED: 'RecordUpdated',
-  CREATE_SECONDARY_ORDER_EVENT: 'newlyCreateSecondaryMarketplaceOrder',
-  DELETE_SECONDARY_ORDER_EVENT: 'deleteSecondaryMarketplace',
-  CONFIRM_SECONDARY_ORDER_EVENT: 'confirmSecondaryMarketplaceOrder',
-  AUCTION_EVENT: 'auction',
-  AUCTION_END_EVENT: 'auctionEnd',
-  ORDER_CREATE: 'orderCreate',
-  PAYX_ERROR: 'error',
-  PAYX_STATUS:"orderStatusUpdated",
-  ERROR: 'Error',
-};
 
-export { SOCKET_EVENTS, socket, initiatesocket };
+
+export { socket, initiatesocket };
