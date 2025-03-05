@@ -274,13 +274,11 @@ const SellerController = () => {
               >
                 <div className="notification-icon">
                   <img src={notification.src} alt="bell" />
-                  <span className="notification-count">
-                    {CountNumber > 0 && CountNumber < 98
-                      ? CountNumber
-                      : CountNumber > 99
-                      ? '99+'
-                      : 0}
-                  </span>
+                  {CountNumber > 0 && (
+                    <span className="notification-count">
+                      {CountNumber > 99 ? '99+' : CountNumber}
+                    </span>
+                  )}
                 </div>
 
                 <p className="m-0 ms-2 text-primary d-none d-md-block">
@@ -367,13 +365,11 @@ const SellerController = () => {
               >
                 <div className="notification-icon">
                   <img src={messageIcon.src} alt="bell" />
-                  <span className="notification-count">
-                    {unreadCount > 0 && unreadCount < 98
-                      ? unreadCount
-                      : unreadCount > 99
-                      ? '99+'
-                      : 0}
-                  </span>
+                  {unreadCount > 0 && (
+                    <span className="notification-count">
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </span>
+                  )}
                 </div>
 
                 <p className="m-0 ms-2 text-primary d-none d-md-block">

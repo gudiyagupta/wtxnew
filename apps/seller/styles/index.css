@@ -1013,7 +1013,7 @@
 .mentionIcon{
   position: absolute;
   right: 40px;
-  width: 24px;
+  width: auto;
   height: 24px;
   bottom: -6px;
 }
@@ -1036,7 +1036,7 @@
 .micIcon {
   position: absolute;
   right: -2px;
-  width: 14px;
+  width: auto;
   height: 24px;
   bottom: 0px;
 }

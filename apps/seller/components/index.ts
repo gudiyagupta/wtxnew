@@ -12,6 +12,16 @@ export { default as ButtonSpinner } from './spinner/ButtonSpinner';
 export { default as ModalHeader } from './modal/ModalHeader'
 export { default as ReplyModal } from './modal/replyModal'
 export { default as PayXLoginModal } from './modal/PayXLoginModal'
+export { default as RFDMessageModal } from './modal/rfd-message';
+export { default as OrderMessageModal } from './modal/order-message';
 
 // cards
 export { default as DisputeMessageCard } from './cards/dispute-message-card'
+
+// message
+export { default as ChatBox } from './message/chat-box'
+export { default as ChatHeader } from './message/chat-header'
+export { default as ChatComponent } from './message/chat-message'
+export { default as ChatNotFound } from './message/chat-not-found'
+export { default as ChatSidebar } from './message/chat-sidebar'
+export { default as ChatSidebarSearch } from './message/chat-sidebar-search'

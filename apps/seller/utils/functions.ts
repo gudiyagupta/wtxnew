@@ -231,3 +231,26 @@ export const getFileType = (url:string):FileType => {
   if (['doc', 'docx'].includes(extension)) return 'doc';
   return 'unknown';
 };
+
+// Function to format date
+export  const formatChatDate = (date: any) => {
+  const today = moment().format('YYYY-MM-DD');
+  const yesterday = moment().subtract(1, 'day').format('YYYY-MM-DD');
+  if (date === today) {
+    return 'Today';
+  } else if (date === yesterday) {
+    return 'Yesterday';
+  } else {
+    return moment(date).format('YYYY-MM-DD');
+  }
+};
+ // Function to find common dates
+export const findCommonDates = (messagesByDate: any) => {
+  const commonDates = [];
+  for (const date in messagesByDate) {
+    if (messagesByDate[date].length >= 1) {
+      commonDates.push(date);
+    }
+  }
+  return commonDates;
+};

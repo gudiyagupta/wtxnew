@@ -45,19 +45,5 @@ const initiateSocket = (type: string, callback: any) => {
     callback();
   });
 };
-const SOCKET_EVENTS = {
-  SUCCESSFULLY_SUBSCRIBE: 'successfullySubscribe', //emit
-  SUCCESSFULLY_SUBSCRIBE_TO_SUMMARIZE: 'successfullySubscribeToSummarize', //emit
-  SUCCESSFULLY_SUBSCIBE_TO_LOCATION_UPDATE:
-    'successfullySubscribeToLocationUpdate', //emit
-  UPDATED_LOCATION: 'UpdatedLocations',
-  LIVE_TRACKER_DATA: 'liveTrackerData',
-  LAST_UPDATED_CALLED: 'lastUpdateCalled',
-  RECORDED_UPDATED: 'RecordUpdated',
-  ERROR: 'Error',
-  ORDER_CREATE: 'orderCreate',
-  PAYX_ERROR: 'error',
-  PAYX_STATUS:"orderStatusUpdated",
-};
 
-export { SOCKET_EVENTS, socket, initiateSocket };
+export { socket, initiateSocket };
