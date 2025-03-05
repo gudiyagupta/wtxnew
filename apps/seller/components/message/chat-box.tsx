@@ -1,10 +1,10 @@
 // third-party
 import toast from 'react-hot-toast';
 import { Storage } from 'aws-amplify';
+import Image from 'next/image';
 // custom
-import attachFile from '../../assets/fileAttach.png';
 import sendIcon from '../../assets/sendIcon.png';
-import mentionIcon from '../../assets/Mention.png';
+import { AT_ICON, LINK_ICON } from 'apps/seller/assets';
 
 interface MediaItem {
   id?: string;
@@ -152,7 +152,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         </div>
       )}
 
-      <div className="d-flex">
+      <div className="d-flex align-items-center">
         <input
           type="text"
           className="form-control chat-textbox mention_class"
@@ -162,8 +162,12 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           onKeyUp={(event) => event.key === 'Enter' && sendMessageHandler()}
         />
 
-        <button className="mic-button" data-bs-toggle="dropdown">
-          <img className="mentionIcon" src={mentionIcon.src} alt="mention" />
+        <button className="mic-button mt-0" data-bs-toggle="dropdown">
+          <Image
+            className="mentionIcon h-30"
+            src={AT_ICON}
+            alt="mention"
+          />
         </button>
         <ul className="dropdown-menu">
           <li>
@@ -194,10 +198,11 @@ const ChatBox: React.FC<ChatBoxProps> = ({
             onChange={handleUploadImg}
           />
           <label htmlFor="fileUpload">
-            <img
-              className="micIcon cursor-pointer"
-              src={attachFile.src}
+            <Image
+              className="micIcon mt-0 cursor-pointer end-0"
+              src={LINK_ICON}
               alt="attachment"
+              width={24}
             />
           </label>
         </button>

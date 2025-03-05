@@ -449,6 +449,7 @@ const Message = () => {
               </div>
             </div>
 
+            {/* mention RFQ */}
             {openRFD && (
               <RFDMessageModal
                 data={rfqdata}
@@ -457,6 +458,8 @@ const Message = () => {
                 onClose={() => setOpenRFD(false)}
               />
             )}
+
+            {/* mention PO */}
             {openMessageOrder && (
               <OrderMessageModal
                 mentionedPoList={mentionedPoList}
