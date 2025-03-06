@@ -2,13 +2,24 @@ import Link from 'next/link';
 import footer from '../../data/footer.json';
 
 function Footer() {
+  const token = localStorage.getItem('accessToken');
+  const modifiedFooter = footer?.map((section:any) => ({
+    ...section,
+    links: section?.links?.map((link:any) => ({
+      ...link,
+      url:
+        ["/app/disputes", "/app/orders"]?.includes(link.url) && !token
+          ? "/login"
+          : link.url,
+    })),
+  }));
   return (
     <footer className="footer">
       <div className="container">
         <div className="row justify-content-lg-center g-4 py-4">
           {/* <div className='col-12 col-md-1 col-lg-1'>
           </div> */}
-          {footer.map((data: any, index: number) => (
+          {modifiedFooter?.map((data: any, index: number) => (
             <div
               className="col-6 col-sm-6 col-md-4 col-sm-4 col-lg-2"
               key={index}
