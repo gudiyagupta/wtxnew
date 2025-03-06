@@ -249,11 +249,11 @@ const SellerController = () => {
           </div>
           {/* navbar options */}
           <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
-            {pathname.includes('/app') && (
+            {/* {pathname.includes('/app') && ( */}
               <li className="dropdown ms-4 search-size">
                 <SearchProduct />
               </li>
-            )}
+            {/* )} */}
 
             {/* google translate */}
             <li>
