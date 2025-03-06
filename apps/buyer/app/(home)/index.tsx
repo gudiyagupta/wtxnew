@@ -106,7 +106,7 @@ useEffect(()=>{
         </div>
       </div>
       <div>
-        <div className="container-fluid">
+        {/* <div className="container-fluid">
           <div className="mt-10 container" id="new-arrivals">
             <div className="mx-3 ">
               <div className="w-100 d-flex justify-content-center search-container1">
@@ -119,7 +119,7 @@ useEffect(()=>{
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
       </div>
       <div className="container-fluid">
         <div className="mt-7 container" id="top-ranking">
