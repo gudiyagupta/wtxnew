@@ -20,6 +20,7 @@ import {
 import './styles.css';
 // validation
 import listOrderValidationSchema from 'apps/buyer/validations/listOrderValidation';
+import { GET_PRODUCT } from 'apps/buyer/graphql/queries';
 
 const ListOrder = () => {
   const [showPopup, setShowPopup] = useState(false);
@@ -36,6 +37,7 @@ const ListOrder = () => {
   const [Category, SetCategory] = useState('');
   const [Subcategory, SetsubCategory] = useState('');
   const [Quantity, SetQuantity] = useState('');
+  const [productId,setProductId]=useState("")
   const [Poid, setPoid] = useState('');
   const [Unit, SetUnit] = useState('');
   const [createSecondaryOrder] = useMutation(CREATE_SECONDARY_ORDER);
@@ -51,6 +53,12 @@ const ListOrder = () => {
     },
     skip: !UserId,
   });
+  const { data: productData, refetch } = useQuery(GET_PRODUCT, {
+    variables: { getProductId: productId },
+    skip: !productId, // Skip query execution if productId is null
+  });
+  const ProductDetail=productData?.getProduct?.data
+  
 
   const Secondary_Po_List = OrderList?.searchOrders;
 
@@ -128,7 +136,19 @@ const ListOrder = () => {
       }
     },
   });
-
+  useEffect(() => {
+    if (ProductDetail) {
+      formik.setValues((prevValues:any) => ({
+        ...prevValues,
+        brand: ProductDetail?.attributes?.brand || '',
+        productType: ProductDetail?.attributes?.productType || '',
+        shelfLife:ProductDetail?.attributes?.shelfLife || '',
+        sku:ProductDetail?.attributes?.sku || '',
+        variety:ProductDetail?.attributes?.variety || '',
+        unit:`${ProductDetail?.stock} ${ProductDetail?.unitType}` || '',
+      }));
+    }
+  }, [ProductDetail]);
   const handleAddDetails = async () => {
     const errors = await formik.validateForm();
 
@@ -192,6 +212,7 @@ const ListOrder = () => {
                       (order: any) => order.id === selectedOrderId
                     );
                     setPoid(selectedOrderId);
+                    setProductId(selectedOrder?.item?.id)
                     if (selectedOrder) {
                       formik.setFieldValue(
                         'productName',
@@ -277,12 +298,13 @@ const ListOrder = () => {
               <h2 className="form-title">Basic Information</h2>
               <div className="form-section">
                 <div className="form-group">
-                  <label>Unit</label>
+                  <label>Quantity</label>
                   <input
                     type="text"
                     name="unit"
                     value={formik?.values.unit}
                     onChange={formik.handleChange}
+                    disabled
                     onBlur={formik.handleBlur}
                   ></input>
                   {formik.errors.unit && formik.touched.unit && (
@@ -296,6 +318,7 @@ const ListOrder = () => {
                   <input
                     type="text"
                     name="sku"
+                    disabled
                     value={formik?.values.sku}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
@@ -311,6 +334,7 @@ const ListOrder = () => {
                   <input
                     type="text"
                     name="brand"
+                    disabled
                     value={formik?.values.brand}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
@@ -326,6 +350,7 @@ const ListOrder = () => {
                   <input
                     type="text"
                     name="productType"
+                    disabled
                     value={formik?.values.productType}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
@@ -342,6 +367,7 @@ const ListOrder = () => {
                     type="text"
                     name="shelfLife"
                     value={formik?.values.shelfLife}
+                    disabled
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                   />
@@ -356,6 +382,7 @@ const ListOrder = () => {
                   <input
                     type="text"
                     name="variety"
+                    disabled
                     value={formik?.values.variety}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}

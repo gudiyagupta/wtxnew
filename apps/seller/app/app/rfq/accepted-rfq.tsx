@@ -6,22 +6,39 @@ import { usePlaidLink } from 'react-plaid-link';
 import { Spinner } from '@wtx/shared/ui';
 import toast from 'react-hot-toast';
 // api
-import { GET_ACCEPTED_RFQ_LIST, RFQ_BY_QUOTE_ID } from '../../../graphql/queries/rfq';
-import { MAKE_PAYMENT, STORE_PLAID_CREDS } from 'apps/seller/graphql/mutation/plaid';
-import { FETCH_PLAID_DETAILS, GET_LINK_TOKEN } from 'apps/seller/graphql/queries/plaid';
+import {
+  GET_ACCEPTED_RFQ_LIST,
+  RFQ_BY_QUOTE_ID,
+} from '../../../graphql/queries/rfq';
+import {
+  MAKE_PAYMENT,
+  STORE_PLAID_CREDS,
+} from 'apps/seller/graphql/mutation/plaid';
+import {
+  FETCH_PLAID_DETAILS,
+  GET_LINK_TOKEN,
+} from 'apps/seller/graphql/queries/plaid';
 import { ADD_ORDER_FOR_TRACKER } from 'apps/seller/graphql/mutation/rfq';
+import moment from 'moment';
 // components
 import { formatDate } from 'apps/seller/utils/functions';
 import RFQCard from '../../../components/cards/rfq-card';
+import { useSocketHook } from 'apps/seller/utils/useSocketHook';
+import { initializeSocketListeners } from 'apps/seller/utils/socketData';
+import { socket } from 'apps/seller/utils/socket';
+import useRfq from './useRfq';
 // modals
 import IntegrityTracker from 'apps/seller/components/integrityTracker/tracker';
 import AddIntegrityTracker from 'apps/seller/components/integrityTracker/trackerAddDetail';
 import ConfirmTracker from 'apps/seller/components/integrityTracker/confirmTracker';
 import DetailsModal from 'apps/seller/components/modal/DetailsModal';
 import SelectBankModal from 'apps/seller/components/modal/SelectBankModal';
+import PaymentModal from 'apps/seller/components/modal/PayX-Payment-Modal';
+import PaymentOptionModal from 'apps/seller/components/modal/PaymentOptionModal';
 
 const AcceptedRfq = (props: any) => {
   const router = useRouter();
+  const { payxRefreshToken } = useRfq();
   const { Acceptedfilter, currentSeller, acceptedsearchParam } = props;
 
   const [spinner, showSpinner] = useState<boolean>(true);
@@ -30,8 +47,13 @@ const AcceptedRfq = (props: any) => {
   const [openAddTracker, setOpenAddTracker] = useState<boolean>(false);
   const [openConfirmTracker, setOpenConfirmTracker] = useState<boolean>(false);
   const [openViewDetailsModal, setOpenViewDetailsModal] = useState(false);
-  const [productInfo, setProductInfo] = useState({});
+  const [productInfo, setProductInfo] = useState<any>({});
   const [rfqDetails, setRfqDetails] = useState<any>({});
+  // payx payment modal
+  const [openPayxPaymentModal, setOpenPayxPaymentModal] =
+    useState<boolean>(false);
+  const [openPaymentOptionModal, setOpenPaymentOptionModal] =
+    useState<boolean>(false);
 
   // plaid states
   const [openBankListModal, setOpenBankListModal] = useState<boolean>(false);
@@ -43,7 +65,11 @@ const AcceptedRfq = (props: any) => {
   let toastId: any;
 
   // api to get accepted RFQ list
-  const { data, loading, refetch: refetchAcceptedList } = useQuery(GET_ACCEPTED_RFQ_LIST, {
+  const {
+    data,
+    loading,
+    refetch: refetchAcceptedList,
+  } = useQuery(GET_ACCEPTED_RFQ_LIST, {
     variables: {
       filter: Acceptedfilter,
       sellerId: currentSeller,
@@ -70,7 +96,10 @@ const AcceptedRfq = (props: any) => {
   });
 
   // api - add tracker data for tracker
-  const [addOrderForTracker] = useMutation(ADD_ORDER_FOR_TRACKER)
+  const [addOrderForTracker] = useMutation(ADD_ORDER_FOR_TRACKER);
+
+  // call custom socket connection hook based on type
+  useSocketHook({ type: 'payx' });
 
   // store plaid creds
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDS, {
@@ -106,9 +135,9 @@ const AcceptedRfq = (props: any) => {
   const [paymentInputData, setPaymentInputData] = useState({
     accountId: '',
     amount: '',
-    receipientName: 'WTX',
-    receipientEmail: 'vani@yopmail.com',
-    receipientType: 'ADMIN',
+    receipientName: 'WTX', // do not send in payx
+    receipientEmail: 'vani@yopmail.com', // do not send in payx
+    receipientType: 'ADMIN', // do not send in payx
     quoteId: '',
     orderId: '',
     paymentType: 'TRACKER',
@@ -207,7 +236,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'Send Quotation by: ',
                 value: `${
                   item?.expiryDate
-                    ? formatDate(item?.expiryDate, 'MM/DD/YYYY')
+                    ? formatDate(item?.expiryDate, 'D-MMM-YY, HH:mm')
                     : 'N/A'
                 }`,
               },
@@ -235,7 +264,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'RFQ Posted On',
                 value: `${
                   item?.createdAt
-                    ? formatDate(item.createdAt, 'MM/DD/YYYY')
+                    ? formatDate(item.createdAt, 'D-MMM-YY, HH:mm')
                     : 'N/A'
                 }`,
               },
@@ -243,7 +272,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'RFQ Accepted On',
                 value: `${
                   item?.updatedAt
-                    ? formatDate(item.updatedAt, 'MM/DD/YYYY')
+                    ? formatDate(item.updatedAt, 'D-MMM-YY, HH:mm')
                     : 'N/A'
                 }`,
               },
@@ -253,7 +282,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'RFQ Posted On',
                 value: `${
                   item?.createdAt
-                    ? formatDate(item.createdAt, 'MM/DD/YYYY')
+                    ? formatDate(item.createdAt, 'D-MMM-YY, HH:mm')
                     : 'N/A'
                 }`,
               },
@@ -261,7 +290,7 @@ const AcceptedRfq = (props: any) => {
                 key: 'RFQ Accepted On',
                 value: `${
                   item?.updatedAt
-                    ? formatDate(item.updatedAt, 'MM/DD/YYYY')
+                    ? formatDate(item.updatedAt, 'D-MMM-YY, HH:mm')
                     : 'N/A'
                 }`,
               },
@@ -326,7 +355,6 @@ const AcceptedRfq = (props: any) => {
         toast.success(data?.makeTransfer?.message);
         // refetch accepted list
         refetchAcceptedList();
-        
       } else {
         toast.error(data?.makeTransfer?.message);
       }
@@ -345,7 +373,7 @@ const AcceptedRfq = (props: any) => {
       ...paymentInputData,
       amount: parseFloat(values?.trackerCost).toFixed(2),
     });
-    
+
     // api call - add tracker details in order
     const { data } = await addOrderForTracker({
       variables: {
@@ -365,14 +393,12 @@ const AcceptedRfq = (props: any) => {
       toast.success(data?.addOrderForTracker?.message);
 
       // call api - to refetch product data
-    if (rfqDetails?.id && rfqDetails?.btn_value) {
-    
-      refetchGetProductData({
-        rfqId: rfqDetails?.id,
+      if (rfqDetails?.id && rfqDetails?.btn_value) {
+        refetchGetProductData({
+          rfqId: rfqDetails?.id,
           status: rfqDetails?.btn_value === 'Open' ? 'OPEN' : 'INVITE',
-      })
-
-    }
+        });
+      }
       // call accepted api again
       refetchAcceptedList();
 
@@ -381,29 +407,28 @@ const AcceptedRfq = (props: any) => {
 
       // on success open continue to pay modal
       setOpenConfirmTracker(true);
-
     }
   };
 
   // function to check if seller has already added data when tracker is false
-  const handleAddIntegrity = () =>{
-    if(rfqDetails){
+  const handleAddIntegrity = () => {
+    if (rfqDetails) {
       // check if seller has added tracker data
-      if(rfqDetails?.trackerData){
+      if (rfqDetails?.trackerData) {
         // open continue to pay modal
-        setOpenConfirmTracker(true)
+        setOpenConfirmTracker(true);
         setPaymentInputData({
           ...paymentInputData,
           amount: parseFloat(rfqDetails?.trackerData?.trackerCost).toFixed(2),
           quoteId: rfqDetails?.quoteId,
-          orderId: rfqDetails?.sellerPoId
+          orderId: rfqDetails?.sellerPoId,
         });
-      }else{
+      } else {
         // open add tracker modal
-        setOpenAddTracker(true)
+        setOpenAddTracker(true);
       }
     }
-  }
+  };
 
   // function to handle place tracker order button
   const handlePlaceTrackOrder = async (item: any) => {
@@ -446,6 +471,23 @@ const AcceptedRfq = (props: any) => {
       setOpenConfirmTracker(true);
     }
   };
+
+  useEffect(() => {
+    if (openPayxPaymentModal) {
+      // initialize socket listeners
+      const cleanup = initializeSocketListeners(
+        socket,
+        rfqDetails?.id,
+        productInfo?.trackerData?.trackerCost,
+        moment(rfqDetails?.features?.[1]?.value)
+          .local()
+          .format('YYYY-MM-DD')
+          .toString()
+      );
+      // cleanup listeners on unmount or socket change
+      return cleanup;
+    }
+  }, [socket, openPayxPaymentModal]);
 
   // set productInfo & update amount in payment input data
   useEffect(() => {
@@ -548,7 +590,8 @@ const AcceptedRfq = (props: any) => {
             setOpenTracker={setOpenConfirmTracker}
             productInfo={productInfo}
             rfqDetails={rfqDetails}
-            handleConfirmPay={() => setOpenBankListModal(true)}
+            // handleConfirmPay={() => setOpenBankListModal(true)}
+            handleConfirmPay={() => setOpenPaymentOptionModal(true)}
           />
         )}
 
@@ -586,6 +629,36 @@ const AcceptedRfq = (props: any) => {
           />
         )}
 
+        {/* payx payment modal */}
+        {openPayxPaymentModal && (
+          <PaymentModal onClose={() => setOpenPayxPaymentModal(false)} />
+        )}
+
+        {/* choose payment option - payx / plaid */}
+        {openPaymentOptionModal && (
+          <PaymentOptionModal
+            title="Payment Options"
+            subtitle="Choose Your Payment Options"
+            btnName1="Plaid"
+            btnName2="PayX"
+            btnName3="Cancel"
+            onClose={() => {
+              setOpenPaymentOptionModal(false);
+            }}
+            successHandler={() => {
+              setOpenBankListModal(true);
+              setOpenPaymentOptionModal(false);
+            }}
+            PayxSuccessHandler={() => {
+              if (payxRefreshToken) {
+                setOpenPaymentOptionModal(false);
+                setOpenPayxPaymentModal(true);
+              } else {
+                toast.error('Please link your PayX account');
+              }
+            }}
+          />
+        )}
       </div>
     </div>
   );

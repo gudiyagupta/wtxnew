@@ -22,9 +22,12 @@ import {
 } from 'apps/buyer/graphql/mutation/secondary-market';
 import CountTimer from 'apps/buyer/components/timer/timer';
 import { formatDate } from 'apps/buyer/utils/functions';
-import { socket, SOCKET_EVENTS } from 'apps/buyer/utils/socket';
+import { socket } from 'apps/buyer/utils/socket';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
-import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
+import { initializeSocketListeners, PayxSocketListeners } from 'apps/buyer/utils/SocketData';
+import PayXPaymentModal from 'apps/buyer/components/modal/PayX-Payment-Modal';
+import PayxConfirmationModal from 'apps/buyer/components/modal/payx-confirmation';
+import moment from 'moment';
 
 const endTime = new Date();
 endTime.setHours(endTime.getHours() + 2);
@@ -37,6 +40,8 @@ export default function ProductDetailsPage() {
   const [fetchToken, setFetchToken] = useState('');
   const [existingModal, setExistingModal] = useState(false);
   const [acceptOpen, setAcceptOpen] = useState(false);
+  const [PayxOpen, setPAyxOpen] = useState(false);
+  const [optionMethod, setOptionMethod] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
   const [time, setTime] = useState<any>(null);
@@ -224,6 +229,7 @@ export default function ProductDetailsPage() {
       setTranferLoader(false);
     }
   };
+
   const addBankHandler = () => {
     if (ready && fetchToken.length) {
       setAcceptOpen(false);
@@ -231,6 +237,24 @@ export default function ProductDetailsPage() {
       else openPlaid();
     }
   };
+  useEffect(() => {
+    if (PayxOpen){
+      const price =
+      SecondaryProductDetail?.orderType === "AUCTION"
+        ? SecondaryProductDetail?.highestBid === "0"
+          ? SecondaryProductDetail?.auctionDetails?.startingBid
+          : SecondaryProductDetail?.highestBid 
+        : SecondaryProductDetail?.fixedPriceDetails?.price;
+      // Initialize socket listeners
+      const cleanup = PayxSocketListeners(socket,id,price, moment( SecondaryProductDetail?.poDetails?.createdAt)
+          .local()
+          .format('YYYY-MM-DD')
+          .toString());
+       // Cleanup listeners on unmount or socket change
+      return cleanup;
+
+    }
+  }, [socket,PayxOpen,SecondaryProductDetail]);
   // Using Socket Function and Update APi Data based on different Event
   useEffect(() => {
     // Initialize socket listeners
@@ -447,7 +471,7 @@ export default function ProductDetailsPage() {
                       <td>{SecondaryProductDetail?.variety || 'N/A'}</td>
                     </tr>
                     <tr>
-                      <td>Unit</td>
+                      <td>Quantity</td>
                       <td>{SecondaryProductDetail?.unit || 'N/A'}</td>
                     </tr>
                     <tr>
@@ -564,9 +588,41 @@ export default function ProductDetailsPage() {
               onClose={() => setAcceptOpen(false)}
               loading={loading}
               successHandler={() => {
-                addBankHandler();
+                setOptionMethod(true)
+                // addBankHandler();
               }}
             />
+          )}
+              {optionMethod && (
+            <PayxConfirmationModal
+              title="Payment Options"
+              subtitle="Choose Your Payment Options"
+              btnName1="Plaid"
+              btnName2="Payx"
+              btnName3="Cancel"
+              onClose={() =>{ setOptionMethod(false);
+                setAcceptOpen(false)
+              }
+            }
+              loading={loading}
+              successHandler={() => {
+                addBankHandler();
+              }}
+              PayxSuccessHandler={() => {
+                console.log("PayxSuccessHandler triggered!");
+                 setPAyxOpen(true);
+                setAcceptOpen(false)
+              }}
+            />
+          )}
+   {PayxOpen && (
+            <PayXPaymentModal
+              onClose={() => {
+                setPAyxOpen(false);
+                setOptionMethod(false)
+              }}
+            />
+           
           )}
           {bankListOpen && (
             <BankListModal
@@ -585,6 +641,8 @@ export default function ProductDetailsPage() {
                 SecondaryProductDetail?.orderType === 'AUCTION'
                   ? handlePlaceBid()
                   : handleConfirmOrder();
+                  setPAyxOpen(false)
+                  setOptionMethod(false)
               }}
               selectedBank={selectedBank}
               setSelectedBank={setSelectedBank}
@@ -594,8 +652,8 @@ export default function ProductDetailsPage() {
             <RejectInvitedRfq
               title={
                 SecondaryProductDetail?.orderType === 'AUCTION'
-                  ? 'Congratulations! your bid has been placed successfully!'
-                  : 'Congratulations! your payment has been initiated successfully!'
+                  ? 'Congratulations! Your bid has been placed successfully!'
+                  : 'Congratulations! Your payment has been initiated successfully!'
               }
               btnName="Close"
               successHandler={() => {

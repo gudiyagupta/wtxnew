@@ -472,15 +472,15 @@ const RejectedRfqViewQuote = (props: any) => {
                                   : 'N/A'}</p>
                             </div>
                           </div>
-                          <div className="row">
+                          {/* <div className="row">
                             <div className="col-md-6 col-6">
                               <p className="tit-8">Avg orders/year</p>
                             </div>
-                            {/* static data */}
+                        
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">25</p>
                             </div>
-                          </div>
+                          </div> */}
                         </div>
                       </div>
                       <h3 className="mb-2 mt-4">Enter details for Quote</h3>

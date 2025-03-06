@@ -13,6 +13,12 @@ const BusinessInfo = (props: any) => {
   // Upload Registration certificate documents
   const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error('File size should not exceed 10MB.');
+        return;
+      }
       const toastId = toast.loading('Uploading...');
       try {
         setIsLoading(true);
@@ -138,8 +144,8 @@ const BusinessInfo = (props: any) => {
   };
 
   useEffect(() => {
-    setTimeout(()=>{
-      const autocomplete:any = new google.maps.places.Autocomplete(
+    setTimeout(() => {
+      const autocomplete: any = new google.maps.places.Autocomplete(
         document.getElementById('address_line') as HTMLInputElement
       );
       let state: any;
@@ -153,7 +159,7 @@ const BusinessInfo = (props: any) => {
           method: 'GET',
           redirect: 'follow' as RequestRedirect,
         };
-  
+
         try {
           const response = await fetch(
             'https://countriesnow.space/api/v0.1/countries/states',
@@ -194,7 +200,7 @@ const BusinessInfo = (props: any) => {
               newAdd.push(item?.long_name);
               break;
             }
-  
+
             case 'intersection': {
               newAdd.push(item?.long_name);
               break;
@@ -227,7 +233,7 @@ const BusinessInfo = (props: any) => {
               newAdd.push(item?.long_name);
               break;
             }
-  
+
             case 'country': {
               country = item?.long_name;
               setFieldValue('country', item.long_name);
@@ -235,7 +241,7 @@ const BusinessInfo = (props: any) => {
                 'address_line',
                 newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name
               );
-  
+
               // setLocation((prev) => ({
               //   ...prev,
               //   address1: newAdd.length > 0 ? newAdd.join(' ') : address[0].long_name,
@@ -264,7 +270,7 @@ const BusinessInfo = (props: any) => {
         let selectedCountryData: any = await temp.find(
           (item: any) => item?.name === country
         );
-  
+
         setStates(selectedCountryData?.states || []);
         getCities(state, country);
         // setFieldValue("address1",address[0].long_name)
@@ -274,10 +280,10 @@ const BusinessInfo = (props: any) => {
         // setFieldValue("city",address[4].long_name)
         // setFieldValue("pincode",address[8].long_name)
       });
-    },1000)
+    }, 1000);
     // autoComplete.addListener("place_changed", handlePlaceSelect)
   }, []);
-  
+
   const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedCountry = e.target.value;
     const selectedCountryData = countriesAndStates.find(
@@ -397,7 +403,7 @@ const BusinessInfo = (props: any) => {
           <p className="text-danger">{errors?.country}</p>
         )}
       </div>
-      
+
       {/* Province/State */}
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
@@ -488,7 +494,7 @@ const BusinessInfo = (props: any) => {
         </h5>
       </div>
       <div>
-        <div className="d-flex gap-2 cursor-pointer flex-wrap">
+        <div className="d-flex gap-2 flex-wrap flex-column">
           <input
             id={'idx_reg'}
             type="file"
@@ -516,11 +522,7 @@ const BusinessInfo = (props: any) => {
             </label>
           )}
           {values?.reg_certificate?.length < 3 && (
-            <label
-              htmlFor={'idx_reg'}
-              style={{ cursor: 'pointer' }}
-              className="bg-white d-block w-100"
-            >
+            <label htmlFor={'idx_reg'} className="bg-white d-block w-5">
               <p className="upload-text">Upload</p>
             </label>
           )}
@@ -542,7 +544,7 @@ const BusinessInfo = (props: any) => {
                     />
                   </a>
                   <i
-                    className="bi bi-x-circle-fill p-1 rounded position-absolute top-0 end-0 cursor-pointer"
+                    className="bi bi-x-circle-fill p-1 rounded position-absolute top-0 cursor-pointer"
                     onClick={() => {
                       const updatedMedias = values?.reg_certificate?.filter(
                         (item: any, ind: any) => ind !== i
@@ -569,7 +571,7 @@ const BusinessInfo = (props: any) => {
                     />
                   </a>
                   <i
-                    className="bi bi-x-circle-fill p-1 position-absolute top-0 end-0 cursor-pointer"
+                    className="bi bi-x-circle-fill p-1 position-absolute top-0  cursor-pointer"
                     onClick={() => {
                       const updatedMedias = values?.reg_certificate?.filter(
                         (item: any, ind: any) => ind !== i
@@ -709,11 +711,7 @@ const BusinessInfo = (props: any) => {
                   <i className="fs-5 pe-1 bi bi-upload" />{' '}
                 </strong>
               </label>
-              <label
-                htmlFor={'idxd_vat'}
-                style={{ cursor: 'pointer' }}
-                className="bg-white d-block w-100"
-              >
+              <label htmlFor={'idxd_vat'} className="bg-white d-block w-10">
                 <p className="upload-text">Upload</p>
               </label>
               {values?.gst_certificate?.map((media: any, i: any) => (

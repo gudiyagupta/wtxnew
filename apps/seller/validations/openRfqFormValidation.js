@@ -8,6 +8,7 @@ const openRfqFormValidation = yup.object().shape({
   productQuotePrice: yup
     .number()
     .min(0.1, 'Product quote price can not be zero')
+    .max(9999999, 'Product quote price cannot exceed 7 digits')
     .required('Product quote price is required')
     .typeError('Product quote price must be a number'),
   estimatedPreparationTime: yup
@@ -20,6 +21,7 @@ const openRfqFormValidation = yup.object().shape({
   estimatedInvoiceAmount: yup
     .number()
     .min(0.1, 'Estimation amount can not be zero')
+    .max(9999999, 'Overall Estimated Invoice amount cannot exceed 7 digits')
     .required('Estimation amount is required')
     .typeError('Estimation amount must be a number'),
   addressLine1: yup.string().required('AddressLine 1  is required'),
@@ -28,13 +30,12 @@ const openRfqFormValidation = yup.object().shape({
   city: yup.string().required('City is required'),
   state: yup.string().required('State is required'),
   zipCode: yup
-    .number()
-    .required('Zip Code is required')
-    .typeError('Zip code must be a number'),
+    .string()
+    .required('Zip Code is required'),
   additionalNotes: yup
     .string()
     .required('Additonal Notes are required')
-    .max(256, 'Must be of maximum 256 letters')
+    .max(2000, 'Must not exceed 2000 characters')
     .matches(
       /^[^\s\W\d]/,
       'Additional Notes must not start with a space, special character, or number'

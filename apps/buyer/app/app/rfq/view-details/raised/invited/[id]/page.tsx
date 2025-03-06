@@ -42,6 +42,7 @@ export default function Id({ params }: Props) {
   const initialState = {
     quantity: RaisedOpenDetail?.estimateTime || 'N/A',
     details: RaisedOpenDetail?.additionalNotes || 'N/A',
+    integrity_tracker: RaisedOpenDetail?.integrityTracker,
     date: moment(RaisedOpenDetail?.expiryDate)
       .local()
       .format('MM/DD/YYYY HH:mm')
@@ -126,10 +127,10 @@ export default function Id({ params }: Props) {
                         <div className="col-md-4 p-0 m-0"></div>
                         <div className="col-md-8 p-0 m-0 d-flex align-items-center justify-space-between flex-column flex-sm-row">
                           <h6 className="d-flex me-5 rfq-title3">
-                            USD{' '}
-                            {formatDecimalPrice(   RaisedOpenDetail?.productUnitPrice 
-                                )}
-                           
+                            USD&nbsp;
+                            {formatDecimalPrice(
+                              RaisedOpenDetail?.productUnitPrice
+                            )}
                             /
                             <p className="rfq-title1 m-0">
                               {RaisedOpenDetail?.unit || 'N/A'}
@@ -151,14 +152,13 @@ export default function Id({ params }: Props) {
                             ProductID={RfqId}
                             
                           /> */}
-                          <div className='counter-value'>
-                            {count}
-                          </div>
+                          <div className="counter-value">{count}</div>
                           <h6 className="d-flex ms-5 me-5 rfq-title3">
                             USD{' '}
-                                {formatDecimalPrice( RaisedOpenDetail?.productUnitPrice *
-                                RaisedOpenDetail?.quantity)}
-                             
+                            {formatDecimalPrice(
+                              RaisedOpenDetail?.productUnitPrice *
+                                RaisedOpenDetail?.quantity
+                            )}
                           </h6>
                         </div>
                       </div>
@@ -178,6 +178,43 @@ export default function Id({ params }: Props) {
                       value={values.details}
                       onChange={handleChange}
                     />
+                  </div>
+                  <label className="form-small-label" htmlFor="textInput">
+                    Integrity Tracker
+                  </label>
+                  <div className="mb-3">
+                    <div className="form-check form-check-inline mt-2">
+                      <input
+                        className="form-check-input"
+                        type="radio"
+                        name="integrity_tracker"
+                        disabled
+                        checked={values.integrity_tracker === true} // Check if the value matches 'Yes'
+                        id="inlineRadio1"
+                      />
+                      <label
+                        className="form-check-label-1"
+                        htmlFor="inlineRadio1"
+                      >
+                        Yes
+                      </label>
+                    </div>
+                    <div className="form-check form-check-inline mt-2">
+                      <input
+                        className="form-check-input"
+                        type="radio"
+                        disabled
+                        name="integrity_tracker"
+                        id="inlineRadio2"
+                        checked={values.integrity_tracker === false} // Check if the value matches 'No'
+                      />
+                      <label
+                        className="form-check-label-1"
+                        htmlFor="inlineRadio1"
+                      >
+                        No
+                      </label>
+                    </div>
                   </div>
                   <div className="container w-100 p-0 m-0">
                     <div className="row w-100 p-0 m-0">

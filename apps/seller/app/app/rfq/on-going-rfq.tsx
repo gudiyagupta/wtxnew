@@ -37,7 +37,7 @@ const OnGoingRfq = (props: any) => {
       id: `${item.id}`,
       title: 'RFQ ID:',
       image:
-        item?.status === 'Open'
+        item?.status === 'Open' && item?.attachments?.length !== 0
           ? item?.attachments[0]?.url
           : item?.productImage ||
             'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
@@ -61,7 +61,7 @@ const OnGoingRfq = (props: any) => {
                 // static data
                 value: `${
                   item?.expiryDate
-                    ? formatDate(item?.expiryDate, 'MM/DD/YYYY')
+                    ? formatDate(item?.expiryDate, 'D-MMM-YY, HH:mm')
                     : 'N/A'
                 }`,
               },
@@ -82,7 +82,7 @@ const OnGoingRfq = (props: any) => {
               {
                 key: 'RFQ Posted On',
                 value: item.createdAt
-                  ? formatDate(item.createdAt, 'MM/DD/YYYY')
+                  ? formatDate(item.createdAt, 'D-MMM-YY, HH:mm')
                   : 'N/A',
               },
             ]
@@ -90,7 +90,7 @@ const OnGoingRfq = (props: any) => {
               {
                 key: 'RFQ Posted On',
                 value: item.createdAt
-                  ? formatDate(item.createdAt, 'MM/DD/YYYY')
+                  ? formatDate(item.createdAt, 'D-MMM-YY, HH:mm')
                   : 'N/A',
               },
             ],

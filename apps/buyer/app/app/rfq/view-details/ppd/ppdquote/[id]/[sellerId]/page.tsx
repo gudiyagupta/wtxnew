@@ -1,7 +1,7 @@
 'use client';
 import { useQuery, useMutation } from '@apollo/client';
 import { Formik } from 'formik';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
@@ -28,18 +28,26 @@ import BankListModal from '../../../../../../../../components/modal/select-bank'
 import 'react-datepicker/dist/react-datepicker.css';
 import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import ViewFullScreen from 'apps/buyer/components/view-full-screen';
+import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
+import PayXPaymentModal from 'apps/buyer/components/modal/PayX-Payment-Modal';
+import { PayxSocketListeners } from 'apps/buyer/utils/SocketData';
+import { socket } from 'apps/buyer/utils/socket';
+import PayxConfirmationModal from 'apps/buyer/components/modal/payx-confirmation';
 
 type Props = {
   params: { id: string; sellerId: string };
 };
 export default function Id({ params }: Props) {
   const router = useRouter();
+  const pathName = usePathname();
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const [Fullscreenopen, setFullscreenopen] = useState<boolean>(false);
   const [requestOpen, setRequestOpen] = useState(false);
   const [acceptOpen, setAcceptOpen] = useState(false);
   const [bankListOpen, setBankListOpen] = useState(false);
+  const [PayxOpen, setPAyxOpen] = useState(false);
+  const [optionMethod, setOptionMethod] = useState(false);
   const [fetchToken, setFetchToken] = useState('');
   const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
@@ -48,7 +56,7 @@ export default function Id({ params }: Props) {
   const [markQuoteUnread] = useMutation(MARK_UNREAD);
   const [markQuoteRead] = useMutation(MARK_READ);
   let toastId: any;
-
+  useSocketHook(pathName);
   const [acceptRFQPPD] = useMutation(ACCEPT_PPD_RFQ);
   const RfqId: any = params.sellerId;
   const QuoteId: any = params.id;
@@ -181,6 +189,19 @@ export default function Id({ params }: Props) {
       setTranferLoader(false);
     }
   };
+  useEffect(() => {
+    if (PayxOpen){
+      // Initialize socket listeners
+      const cleanup = PayxSocketListeners(socket,RfqId,parseFloat(QuoteDetail?.overallPrice).toFixed(2).toString(),
+        moment(Rfq_Ppd_Quote_Detail?.createdAt)
+          .local()
+          .format('YYYY-MM-DD')
+          .toString());
+       // Cleanup listeners on unmount or socket change
+      return cleanup;
+
+    }
+  }, [socket,PayxOpen,QuoteDetail,Rfq_Ppd_Quote_Detail]);
 
   const addBankHandler = () => {
     if (ready && fetchToken.length) {
@@ -544,6 +565,7 @@ export default function Id({ params }: Props) {
                               </div>
                             </div>
                           </div>
+                          {Rfq_Ppd_Quote_Detail?.estimateTime &&
                           <div className="d-flex align-items-center info-item1">
                             <div className="row w-100 mt-1">
                               <div className="col-4">
@@ -553,11 +575,12 @@ export default function Id({ params }: Props) {
                               </div>
                               <div className="col-8">
                                 <p className="tit-7">
-                                  {Rfq_Ppd_Quote_Detail?.estimateTime || 'N/A'}
+                                  {Rfq_Ppd_Quote_Detail?.estimateTime }
                                 </p>
                               </div>
                             </div>
                           </div>
+}
                         </div>
                       </div>
                     </div>
@@ -768,7 +791,7 @@ export default function Id({ params }: Props) {
                                 htmlFor="name"
                               >
                                 <span className="form-label-custom">
-                                  # of Boxes
+                                  #No. of Boxes
                                 </span>
                               </label>
                               <input
@@ -972,9 +995,39 @@ export default function Id({ params }: Props) {
               onClose={() => setAcceptOpen(false)}
               loading={loading}
               successHandler={() => {
-                addBankHandler();
+                setOptionMethod(true)
               }}
             />
+          )}
+               {optionMethod && (
+            <PayxConfirmationModal
+              title="Payment Options"
+              subtitle="Choose Your Payment Options"
+              btnName1="Plaid"
+              btnName2="Payx"
+              btnName3="Cancel"
+              onClose={() =>{ setOptionMethod(false);
+                setAcceptOpen(false)
+              }
+            }
+              loading={loading}
+              successHandler={() => {
+                addBankHandler();
+              }}
+              PayxSuccessHandler={() => {
+                 setPAyxOpen(true);
+                setAcceptOpen(false)
+              }}
+            />
+          )}
+            {PayxOpen && (
+            <PayXPaymentModal
+              onClose={() => {
+                setPAyxOpen(false);
+                setOptionMethod(false)
+              }}
+            />
+           
           )}
           {bankListOpen && (
             <BankListModal
@@ -991,6 +1044,8 @@ export default function Id({ params }: Props) {
               }}
               successHandler={() => {
                 makeTransferApiCall();
+                setPAyxOpen(false)
+                setOptionMethod(false)
               }}
               selectedBank={selectedBank}
               setSelectedBank={setSelectedBank}

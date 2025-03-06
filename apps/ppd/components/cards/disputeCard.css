@@ -4,6 +4,8 @@
     border-radius: 8px;
     margin-bottom: 1rem;
     background-color: white;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 .message-header {
     display: flex;

@@ -261,8 +261,8 @@ const Filters = (props: any) => {
                                     />
                                   }
                                   onChange={(e: any) => {
-                                    const formattedDate =
-                                      moment(e).toISOString();
+                                  
+                                      const formattedDate = moment(e).startOf("day").toISOString();
                                     setSelectRejectedFIlter({
                                       ...selectRejectedFIlter,
                                       postedDate: {
@@ -308,8 +308,9 @@ const Filters = (props: any) => {
                                     />
                                   }
                                   onChange={(e: any) => {
-                                    const formattedDate =
-                                      moment(e).toISOString();
+                                 
+                                   
+                                    const formattedDate = moment(e).endOf("day").toISOString();
                                     setSelectRejectedFIlter({
                                       ...selectRejectedFIlter,
                                       postedDate: {

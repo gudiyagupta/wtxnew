@@ -206,7 +206,7 @@ function OrderList() {
       setDebouncedSearchParam(searchParam);
     }, 1000);
 
-    setItemOffset(0)
+    setItemOffset(0);
     return () => {
       clearTimeout(handler);
     };
@@ -268,29 +268,9 @@ function OrderList() {
                   <tbody>
                     {currentItems && currentItems?.length !== 0 ? (
                       currentItems!.map((order: Orders) => (
-                        <tr
-                          key={order.code}
-                          onClick={() =>{
-                            window.location.href=`/app/order/${order?.id}`
-                          } 
-                          // GTI
-                          // routerr.push(`/app/order/${order?.id}`)
-                        }
-                          style={{ cursor: 'pointer' }}
-                        >
+                        <tr key={order.code}>
                           {/* Order Number */}
-                          <td
-                            className="text-reset"
-                            onClick={() =>
-                            {
-window.location.href=`/app/order/${order?.id}`
-// GTI
-                              // routerr.push(`/app/order/${order?.id}`)
-                            }
-                            }
-                          >
-                            {order.id}
-                          </td>
+                          <td className="text-reset">{order.id}</td>
                           {/* Buyer Name */}
                           <td>{order?.buyer?.fullName || 'N/A'}</td>
                           {/* Product Name */}
@@ -327,8 +307,9 @@ window.location.href=`/app/order/${order?.id}`
                           <td>
                             <i
                               className="bi bi-eye btn bg-light text-dark"
-                              onClick={() =>
-                                window.location.href=`/app/order/${order?.id}`
+                              onClick={
+                                () =>
+                                  (window.location.href = `/app/order/${order?.id}`)
                                 // GTI
                                 // routerr.push(`/app/order/${order?.id}`)
                               }

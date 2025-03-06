@@ -636,7 +636,7 @@ const AddFarm = (props: any) => {
                         </div>
                         <div className="col-6">
                           <input
-                            type="number"
+                            type="text"
                             id="zipCode"
                             className="form-control"
                             name="location.zipCode"

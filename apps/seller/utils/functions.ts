@@ -119,6 +119,10 @@ export const handleGlobalLogout = () => {
     clearUserData();
     Cookies.remove('accessToken');
     Cookies.remove('googtrans');
+    Cookies.remove('payxRefreshToken')
+    Cookies.remove('iv')
+    Cookies.remove('payxAccountId')
+
     window.location.href = '/login';
   } catch (err: any) {
     console.log(err);
@@ -213,4 +217,40 @@ export const KycStatus = (status: string): string => {
   else {
     return "Not Verified"
   }
+};
+
+// function to get file Type
+type FileType = 'image' | 'pdf' | 'doc' | 'unknown';
+
+export const getFileType = (url:string):FileType => {
+  const extension = (url.split('.').pop() || '').toLowerCase();
+  const imageExtensions = ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'svg', 'webp'];
+
+  if (imageExtensions.includes(extension)) return 'image';
+  if (['pdf'].includes(extension)) return 'pdf';
+  if (['doc', 'docx'].includes(extension)) return 'doc';
+  return 'unknown';
+};
+
+// Function to format date
+export  const formatChatDate = (date: any) => {
+  const today = moment().format('YYYY-MM-DD');
+  const yesterday = moment().subtract(1, 'day').format('YYYY-MM-DD');
+  if (date === today) {
+    return 'Today';
+  } else if (date === yesterday) {
+    return 'Yesterday';
+  } else {
+    return moment(date).format('YYYY-MM-DD');
+  }
+};
+ // Function to find common dates
+export const findCommonDates = (messagesByDate: any) => {
+  const commonDates = [];
+  for (const date in messagesByDate) {
+    if (messagesByDate[date].length >= 1) {
+      commonDates.push(date);
+    }
+  }
+  return commonDates;
 };

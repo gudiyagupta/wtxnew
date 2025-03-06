@@ -133,12 +133,13 @@ const SelectBankAccounts = (props: any) => {
                   onClick={() => {
                     //   props?.successHandler();
                     //   props.onClose();
-                    props?.addBank();
+                    props?.addBank && props?.addBank();
+                    props?.handleLinkAccount && props?.handleLinkAccount()
                   }}
                   className="btn-internal-submit-button mb-4 mt-4"
                   data-dismiss="modal"
                 >
-                  Add New Bank Account
+                  {props?.btnText ? props?.btnText : 'Add New Bank Account'}
                 </button>
               </div>
             </div>

@@ -777,7 +777,7 @@ export default function Id({ params }: Props) {
                             Billing Details
                           </h2>
                           <div className="d-flex align-items-center info-item1">
-                            <div className="row w-100">
+                            <div className="row w-25">
                               <div className="col-6">
                                 <p className="tit-8">Overall Amount Paid*:</p>
                               </div>
@@ -792,7 +792,7 @@ export default function Id({ params }: Props) {
                             </div>
                           </div>
                           <div className="d-flex align-items-center info-item1">
-                            <div className="row w-100">
+                            <div className="row w-25">
                               <div className="col-6">
                                 <p className="tit-8">Total Amount (In Words)</p>
                               </div>

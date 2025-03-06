@@ -7,6 +7,7 @@ import { Spinner } from '@wtx/shared/ui';
 
 import RFQCard from '../../../components/cards/rfq-card';
 import { GET_OPEN_RFQ_LIST } from '../../../../seller/graphql/queries/rfq';
+import { formatDate } from 'apps/seller/utils/functions';
 
 const OpenRFQ = (props: any) => {
   const router = useRouter();
@@ -34,7 +35,7 @@ const OpenRFQ = (props: any) => {
       image:
         item?.attachments?.length !== 0
           ? item?.attachments?.[0]?.url
-          : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"',
+          : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
       title_value: `${item?.id}`,
       subtitle1: `${item?.productName}`,
       subtitle2: 'Quantity Ordered: ',
@@ -60,7 +61,7 @@ const OpenRFQ = (props: any) => {
         },
         {
           key: 'RFQ Posted On',
-          value: moment(item.createdAt).format('MM/DD/YYYY'),
+          value: formatDate(item.createdAt, 'D-MMM-YY, HH:mm'),
         },
       ],
     }));

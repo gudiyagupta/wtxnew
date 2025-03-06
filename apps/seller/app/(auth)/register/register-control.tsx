@@ -19,6 +19,8 @@ export default function RegisterControl() {
         clearUserData();
 
         Cookies.remove('authToken');
+        Cookies.remove('iv')
+        Cookies.remove('payxAccountId')
       });
       showSpinner(false);
     }, []);

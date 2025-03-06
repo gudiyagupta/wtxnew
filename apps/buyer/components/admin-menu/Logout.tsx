@@ -10,6 +10,9 @@ export default function LogoutBtn() {
         Auth.signOut()
         clearUserData()
         Cookies.remove('accessToken')
+            Cookies.remove('iv')
+            Cookies.remove('PayxId')
+            Cookies.remove('refreshAccessToken')
         window.localStorage.clear()
         window.location.href = "/"
     }}>

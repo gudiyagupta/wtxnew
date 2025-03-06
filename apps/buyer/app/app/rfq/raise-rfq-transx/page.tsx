@@ -8,8 +8,6 @@ import { toast } from 'react-hot-toast';
 import trash from '../../../../assets/trash.png';
 import DatePicker from 'react-datepicker';
 import { useMutation, useQuery } from '@apollo/client';
-import * as yup from 'yup';
-
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
 import ToolTip from '../../../../components/tooltip';
@@ -21,6 +19,7 @@ import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
 import ViewRaiseRFQ from '../raise-rfq-shipment/[id]';
 import SellerShipmentDetail from 'apps/buyer/components/sellerShip/SellerShipDetail';
 import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
+import goXRfqValidation from 'apps/buyer/validations/goXRfqValidation';
 
 const DynamicBundledEditor = dynamic(
   () => import('../../../../components/text-editor/variant'),
@@ -129,6 +128,7 @@ const RaiseRFQ = () => {
   ]);
 
   const [initialValues, setInitialValues] = useState({
+    poSelectionType,
     exceptedAmount: '',
     PoId: '',
     attachments: files,
@@ -277,15 +277,15 @@ const RaiseRFQ = () => {
       const place = autocomplete.getPlace();
       if (!place.address_components) return;
 
-      let addressComponents: any = {
+      const addressComponents: any = {
         country: '',
         state: '',
         city: '',
         zipCode: '',
       };
 
-      let newAdd: string[] = [];
-      let newAdd1: string[] = [];
+      const newAdd: string[] = [];
+      const newAdd1: string[] = [];
 
       for (const component of place.address_components) {
         const componentType = component.types[0];
@@ -410,26 +410,7 @@ const RaiseRFQ = () => {
       setEdit(true);
     }
   }, [TransX_rfq_detail, Id]);
-  const rfqValidation = yup.object({
-    productName: yup
-      .string()
-      .trim()
-      .required('Product Name is a required field'),
-    PoId: yup.string().trim().required('PO ID is a required field'),
-    transportedBy: yup
-      .string()
-      .trim()
-      .required('Transportation is a required field'),
-    exceptedAmount: yup
-      .string()
-      .trim()
-      .required('Expected Price  is a required field'),
-    estimateTime: yup
-      .string()
-      .trim()
-      .required('Expected Delivery Time is a required field'),
-    expiryDate: yup.string().trim().required('Expiry Date is a required field'),
-  });
+
   // Create Raise Rfq PPD api call
   const handleSubmit = async (values: any) => {
     setLoading(true);
@@ -514,6 +495,10 @@ const RaiseRFQ = () => {
         toast.error('The file is too large.');
         return;
       }
+      if (values?.attachments?.length >= 6) {
+        toast.error('You cannot upload more than 6 files.');
+        return;
+      }
       if (e.target.files[0].type === 'application/msword') {
         toast.error('File type not supported');
         return;
@@ -570,7 +555,7 @@ const RaiseRFQ = () => {
         <Formik
           initialValues={initialValues}
           enableReinitialize
-          validationSchema={rfqValidation}
+          validationSchema={goXRfqValidation(poSelectionType)}
           onSubmit={(values) => {
             handleSubmit(values);
             // routerr.push('/app/rfq');
@@ -678,29 +663,33 @@ const RaiseRFQ = () => {
                                   ? selectedOrder?.item?.name
                                   : selectedOrder?.productName,
                                 addressLine1:
-                                  selectedOrder?.orderStatus !== 'DELIVERED'
-                                    ? selectedOrder?.pickupAddress?.addressLine1
-                                    : '',
+                                  selectedOrder?.orderStatus === 'DELIVERED'
+                                    ? selectedOrder?.deliveryAddress
+                                        ?.addressLine1
+                                    : selectedOrder?.pickupAddress
+                                        ?.addressLine1,
                                 addressLine2:
-                                  selectedOrder?.orderStatus !== 'DELIVERED'
-                                    ? selectedOrder?.pickupAddress?.addressLine2
-                                    : '',
+                                  selectedOrder?.orderStatus === 'DELIVERED'
+                                    ? selectedOrder?.deliveryAddress
+                                        ?.addressLine2
+                                    : selectedOrder?.pickupAddress
+                                        ?.addressLine2,
                                 country:
-                                  selectedOrder?.orderStatus !== 'DELIVERED'
-                                    ? selectedOrder?.pickupAddress?.country
-                                    : '',
+                                  selectedOrder?.orderStatus === 'DELIVERED'
+                                    ? selectedOrder?.deliveryAddress?.country
+                                    : selectedOrder?.pickupAddress?.country,
                                 city:
-                                  selectedOrder?.orderStatus !== 'DELIVERED'
-                                    ? selectedOrder?.pickupAddress?.city
-                                    : '',
+                                  selectedOrder?.orderStatus === 'DELIVERED'
+                                    ? selectedOrder?.deliveryAddress?.city
+                                    : selectedOrder?.pickupAddress?.city,
                                 state:
-                                  selectedOrder?.orderStatus !== 'DELIVERED'
-                                    ? selectedOrder?.pickupAddress?.state
-                                    : '',
+                                  selectedOrder?.orderStatus === 'DELIVERED'
+                                    ? selectedOrder?.deliveryAddress?.state
+                                    : selectedOrder?.pickupAddress?.state,
                                 zipCode:
-                                  selectedOrder?.orderStatus !== 'DELIVERED'
-                                    ? selectedOrder?.pickupAddress?.zipCode
-                                    : '',
+                                  selectedOrder?.orderStatus === 'DELIVERED'
+                                    ? selectedOrder?.deliveryAddress?.zipCode
+                                    : selectedOrder?.pickupAddress?.zipCode,
                               }));
                               setSellerStatus(selectedOrder?.orderStatus);
                               setSellerQuantity(selectedOrder?.item?.quantity);
@@ -1377,6 +1366,7 @@ const RaiseRFQ = () => {
                           name="exceptedAmount"
                           disabled={edit}
                           // onChange={handleChange}
+                          onBlur={handleBlur}
                           value={values.exceptedAmount}
                           onChange={(e) => {
                             let inputValue = e.target.value;

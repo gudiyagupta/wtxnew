@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import NoDataFound from '../../../components/no-data-found';
 import Loader from '../../../components/Loader';
 import { SecondaryMarketCard } from 'apps/buyer/components/cards/secondaryMarket-card';
-import { socket, SOCKET_EVENTS } from 'apps/buyer/utils/socket';
+import { socket } from 'apps/buyer/utils/socket';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';

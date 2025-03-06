@@ -1,22 +1,27 @@
 'use client';
+// third party
+import { useEffect, useState } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
 import { useQuery, useMutation, useApolloClient } from '@apollo/client';
 import { GraphQLQuery } from '@aws-amplify/api';
-import { API, Auth } from 'aws-amplify';
-import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useRouter } from 'next/navigation';
-
+import { API } from 'aws-amplify';
+import Cookies from 'js-cookie';
+// custom
 import messageIcon from '../../../seller/assets/Message.png';
-import { formatDate, handleDeleteFCM, handleGlobalLogout } from 'apps/seller/utils/functions';
+import { formatDate, handleDeleteFCM, handleGlobalLogout, UnReadCountListener, useMessageSocketHook } from 'apps/seller/utils';
+// api
 import { GET_NOTIFICATION_LIST } from 'apps/seller/graphql/queries/notifications';
 import { MARK_AS_READ_NOTIFICATION } from 'apps/seller/graphql/mutation/notifications';
 import { GET_USER_DETAILS } from '../../graphql/queries/profile';
 import { GET_MSG_UNREAD_COUNT } from 'apps/seller/graphql/queries';
-import Cookies from 'js-cookie';
 
 const SellerController = () => {
   const router = useRouter();
   const client = useApolloClient();
+  const pathname = usePathname();
+  // message count
+  const [unreadCount, setUnreadCount] = useState<number>(0);
 
   const [currentSeller, setcurrentSeller] = useState<any>(null);
   const [seller, setSeller] = useState<any>({});
@@ -30,22 +35,41 @@ const SellerController = () => {
     }
   }, []);
 
-  // api - msg unread count
-  const { data: unreadCount,refetch: refetchCount } = useQuery(GET_MSG_UNREAD_COUNT, {
-    pollInterval: isLoggedIn ? 10000 : 0,
-    fetchPolicy: 'network-only',
-  });
+  const Messagesocket = useMessageSocketHook(); // Always call the hook
 
+  useEffect(() => {
+    if (pathname === '/app/message' || !Messagesocket) return;
+
+    const cleanup = UnReadCountListener(Messagesocket, setUnreadCount);
+    return cleanup;
+  }, [Messagesocket, pathname]);
+
+  // api - msg unread count
+  const { data: unreadCountData, refetch: refetchCount } = useQuery(
+    GET_MSG_UNREAD_COUNT,
+    {
+      // pollInterval: isLoggedIn ? 10000 : 0,
+      fetchPolicy: 'network-only',
+    }
+  );
+  useEffect(() => {
+    if (unreadCountData && unreadCountData?.unreadCount) {
+      setUnreadCount(unreadCountData?.unreadCount?.total);
+    }
+  }, [unreadCountData]);
+
+  // notification count
+  const CountNumber = Number(unreadCountData?.unreadCount?.notificationCount);
+  
   // api - get notification list
   const {
     data: notificationData,
     loading: notificationListLoading,
     refetch: refetchNotification,
-  } = useQuery(GET_NOTIFICATION_LIST,{
+  } = useQuery(GET_NOTIFICATION_LIST, {
     fetchPolicy: 'network-only',
   });
 
-  
   const notificationList =
     notificationData?.listNotifications?.notificationList;
 
@@ -85,7 +109,7 @@ const SellerController = () => {
       case 'PRODUCT':
         return '/app/product';
       default:
-        return window.location.href='/app/notifications';
+        return (window.location.href = '/app/notifications');
     }
   };
 
@@ -104,6 +128,14 @@ const SellerController = () => {
     skip: !currentSeller,
   });
   const SellerDetail = data?.getSellerDetailsById?.data;
+
+  useEffect(() => {
+    const sellerData = data?.getSellerDetailsById?.data;
+    if (sellerData?.refreshAccessToken) {
+      Cookies.set('payxRefreshToken', sellerData?.refreshAccessToken);
+      Cookies.set('payxAccountId', sellerData?.payxAccountId);
+    }
+  }, [data?.getSellerDetailsById?.data]);
 
   const handleGetPresentSeller = async (data: any) => {
     try {
@@ -130,28 +162,28 @@ const SellerController = () => {
     new window.google.translate.TranslateElement(
       {
         // pageLanguage: "en",
-        autoDisplay: false
+        autoDisplay: false,
       },
-      "google_translate_element"
+      'google_translate_element'
     );
   };
-  
+
   useEffect(() => {
-    
-      var addScript = document.createElement("script");
-      
-      addScript.setAttribute(
-        "src",
-        "//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
-      );
-      document.body.appendChild(addScript);
+    var addScript = document.createElement('script');
 
-      // @ts-ignore
-      window.googleTranslateElementInit = googleTranslateElementInit;
+    addScript.setAttribute(
+      'src',
+      '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
+    );
+    document.body.appendChild(addScript);
 
-       // hide default Google Translate widget after 2 seconds
+    // @ts-ignore
+    window.googleTranslateElementInit = googleTranslateElementInit;
+
+    // hide default Google Translate widget after 2 seconds
     const hideTranslateWidget = setTimeout(() => {
-      const skipTranslateDiv = document.getElementsByClassName('skiptranslate')[0];
+      const skipTranslateDiv =
+        document.getElementsByClassName('skiptranslate')[0];
       if (skipTranslateDiv) {
         // @ts-ignore
         skipTranslateDiv.childNodes[0].style.visibility = 'hidden';
@@ -160,15 +192,15 @@ const SellerController = () => {
 
     // clear timeout on unmount
     return () => clearTimeout(hideTranslateWidget);
-    
   }, []);
-
 
   return (
     <div>
       <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
         {/* google translate */}
-        <li><div id="google_translate_element" ></div> </li>
+        <li>
+          <div id="google_translate_element"></div>{' '}
+        </li>
         {/* notification */}
         <li className="dropdown ms-4">
           <a
@@ -183,12 +215,13 @@ const SellerController = () => {
               alt="bell"
             />
             {/* unread count */}
-            {unreadCount?.unreadCount?.notificationCount > 0 && (
-                <span className="notification-count text-center d-flex align-items-center justify-content-center">
-                  {unreadCount?.unreadCount?.notificationCount > 99 ? "99+" :  parseInt(unreadCount?.unreadCount?.notificationCount)}
-                  
-                </span>
-              )}
+            {CountNumber > 0 && (
+              <span className="notification-count text-center d-flex align-items-center justify-content-center">
+                {CountNumber > 99
+                  ? '99+'
+                  : CountNumber}
+              </span>
+            )}
           </a>
           <div
             className="dropdown-menu dropdown-menu-end p-0 nots-menu"
@@ -259,7 +292,11 @@ const SellerController = () => {
               </div>
               {/* see all */}
               {notificationList && notificationList?.length > 5 && (
-                <div onClick={() => {window.location.href='/app/notifications'}}>
+                <div
+                  onClick={() => {
+                    window.location.href = '/app/notifications';
+                  }}
+                >
                   <p className="mb-0 p-2 see-all">See all</p>
                 </div>
               )}
@@ -271,10 +308,12 @@ const SellerController = () => {
         <li className="dropdown ms-4">
           <a href="/app/message" className="d-flex align-items-center w-auto">
             <div className="notification-icon">
-              <img src={messageIcon.src} alt="bell" height={32} width={32} />
-              {unreadCount?.unreadCount?.total > 0 && (
+              <img src={messageIcon?.src} alt="bell" height={32} width={32} />
+              {unreadCount > 0 && (
                 <span className="notification-count text-center d-flex align-items-center justify-content-center">
-                  {unreadCount?.unreadCount?.total}
+                  {unreadCount > 99
+                  ? '99+'
+                  : unreadCount}
                 </span>
               )}
             </div>
@@ -341,7 +380,7 @@ const SellerController = () => {
                       style={{ cursor: 'pointer' }}
                       onClick={async () => {
                         setIsLoggedIn(false);
-                        await handleDeleteFCM(client)
+                        await handleDeleteFCM(client);
                         handleGlobalLogout();
                       }}
                     >

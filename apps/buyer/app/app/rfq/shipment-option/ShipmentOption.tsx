@@ -9,17 +9,18 @@ import toast from 'react-hot-toast';
 import { DeliveryAddress, DeliveryData, PackageDimesions } from './interface';
 import useShipment from './useShipment';
 import ButtonSpinner from 'apps/buyer/components/loader/ButtonSpinner';
+import DeliveryDataComponent from './confirm-shipment/DeliveryDataComponent';
+import PickupAddressComponent from './PickupAddressComponent';
 // api
 import { GET_ORDERS } from 'apps/buyer/graphql/queries';
 import { SAVE_SHIPMENT_API } from 'apps/buyer/graphql/mutation/shipment';
 import { GET_SHIPMENT_BY_ID } from 'apps/buyer/graphql/queries/shipment';
 import { SET_CHOOSE_SHIPMENT_DATA } from 'apps/buyer/app/(store)/constant';
-import DeliveryDataComponent from './confirm-shipment/DeliveryDataComponent';
 import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
 
 // Screen 1
 const ShipmentOption = () => {
-  const { rfqValidation, deliveryAddr } = useShipment();
+  const { rfqValidation, deliveryAddr, pickupAddr } = useShipment();
   const router = useRouter();
   const dispatch = useDispatch();
   const [files, setFiles] = useState<any>([]);
@@ -49,8 +50,8 @@ const ShipmentOption = () => {
   const [countries, setCountries] = useState<
     { name: string; states: string[] }[]
   >([]);
-  const [selectedStates, setSelectedStates] = useState<any>([]);
-  const [selectedCities, setSelectedCities] = useState<any>([]);
+  const [pickupCities, setPickupCities] = useState<any>([]);
+
   const searchParams = useSearchParams();
   const Id = searchParams.get('id');
 
@@ -75,6 +76,8 @@ const ShipmentOption = () => {
   const OrderListData = OrderList?.searchOrders?.items;
   const [deliveryData, setDeliveryData] =
     useState<DeliveryData[]>(deliveryAddr);
+
+  const [pickupData, setPickupData] = useState<DeliveryAddress>(pickupAddr)
 
   const [initialValues, setInitialValues] = useState({
     exceptedAmount: '',
@@ -435,6 +438,18 @@ const ShipmentOption = () => {
       return;
     }
 
+    // Validate pickupData
+    const hasInvalidPickupData = !pickupData?.addressLine1 ||
+      !pickupData?.city ||
+      !pickupData?.state ||
+      !pickupData?.country ||
+      !pickupData?.zipCode;
+
+    if (hasInvalidPickupData) {
+      toast.error('Please ensure all required fields in pickup address are filled');
+      return;
+    }
+
     // validate deliveryData
     const hasInvalidDeliveryData = deliveryData?.some((data) => {
       const { deliveryAddress, PackageDimesions } = data;
@@ -473,6 +488,7 @@ const ShipmentOption = () => {
       quantity: sellerQuantity || '',
       ppdPoId: initialValues?.PoId,
       deliveryData,
+      pickupAddress: pickupData
     };
 
     // console.log('🚀 ~ handleSaveShipment ~ input:', input);
@@ -657,7 +673,7 @@ const ShipmentOption = () => {
                           <div>
                             <label className="form-label-custom" htmlFor="name">
                               <span className="form-label-custom fw-medium">
-                                Choose shipment option for
+                                Arrange logistics Direct Delivery (Without Processing)
                                 <span className="form-label-required">*</span> :
                               </span>
                             </label>
@@ -687,7 +703,7 @@ const ShipmentOption = () => {
                                   className="form-check-label-1"
                                   htmlFor="inlineRadio1"
                                 >
-                                  Seller
+                                  Yes
                                 </label>
                               </div>
                               <div className="form-check form-check-inline mt-2">
@@ -715,7 +731,7 @@ const ShipmentOption = () => {
                                   className="form-check-label-1"
                                   htmlFor="inlineRadio1"
                                 >
-                                  PPD
+                                  No
                                 </label>
                               </div>
                             </div>
@@ -724,11 +740,7 @@ const ShipmentOption = () => {
                           <div className="col-12">
                             <label className="form-label-custom" htmlFor="name">
                               <span className="form-label-custom">
-                                Select{' '}
-                                {poSelectionType === 'Seller'
-                                  ? 'Seller'
-                                  : 'PPD'}{' '}
-                                PO
+                                Select PO
                               </span>
                               <span className="form-label-required">*</span>
                             </label>
@@ -782,6 +794,17 @@ const ShipmentOption = () => {
                                       ? selectedOrder?.seller?.address?.zipCode
                                       : '',
                                 }));
+                                // pre-filled pickup address
+                                setPickupData((prevData: any) => ({
+                                  ...prevData,
+                                  addressLine1: selectedOrder?.pickupAddress?.addressLine1,
+                                  addressLine2: selectedOrder?.pickupAddress?.addressLine2,
+                                  city: selectedOrder?.pickupAddress?.city,
+                                  state: selectedOrder?.pickupAddress?.state,
+                                  country: selectedOrder?.pickupAddress?.country,
+                                  zipCode: selectedOrder?.pickupAddress?.zipCode
+                                }));
+                             
                                 setSellerStatus(selectedOrder?.orderStatus);
                                 setSellerQuantity(
                                   selectedOrder?.item?.quantity
@@ -877,11 +900,28 @@ const ShipmentOption = () => {
                     </div>
                   </div>
 
+                  {/* pickup address */}
+                  {poSelectionType === 'Seller' && 
+                  <PickupAddressComponent
+                    editPickup={SellerStatus !== 'DELIVERED'}
+                    pickupData={pickupData}
+                    handleBlur={handleBlur}
+                    setPickupData={setPickupData}
+                    countries={countries}
+                    handleChange={handleChange}
+                    touched={touched}
+                    errors={errors}
+                    handleCountryChange={values}
+                    pickupCities={pickupCities}
+                    setPickupCities={setPickupCities}
+                  />}
+
+                  {/* Delivery Data */}
                   <div className="row">
                     <div className="col-12 col-md-12 col-lg-12 mt-3">
                       <div className="row mb-2">
                         <div className="">
-                          <h5 className="mt-5">Delivery Data</h5>
+                          <h5 className="mt-5">Delivery Data <span className="form-label-required">*</span></h5>
                           <div>
                             {deliveryData?.map((data, index) => (
                               <DeliveryDataComponent
@@ -889,10 +929,8 @@ const ShipmentOption = () => {
                                 index={index}
                                 data={data}
                                 countries={countries}
-                                // selectedStates={selectedStates}
                                 states={dropdownStates[index] || []}
                                 cities={dropdownCities[index] || []}
-                                // selectedCities={selectedCities}
                                 poSelectionType={poSelectionType}
                                 handleAddressChange={handleAddressChange}
                                 handleCountryChange={handleCountryChange}

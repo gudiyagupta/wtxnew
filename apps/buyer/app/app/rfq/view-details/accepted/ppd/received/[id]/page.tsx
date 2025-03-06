@@ -34,7 +34,7 @@ export default function Id({ params }: Props) {
   const [Poloading, setPoLoading] = useState<boolean>(false);
   const [orderFIlter, SetOrderFilter] = useState<any>({
     asc: false,
-    orderStatus: 'OPEN',
+    orderStatus: 'ON_HOLD',
     poType: 'Seller',
   });
   const poId: any = params.id;
@@ -386,16 +386,17 @@ export default function Id({ params }: Props) {
                               key={item?.name}
                               onClick={() => handleSkipPO(index)}
                               disabled={btnLoading}
+                              className="no-translate"
                               style={{
                                 marginLeft: '10px',
                                 marginBottom: '10px',
                               }}
                             >
                               {item?.isSellerOrderRequired === null
-                                ? 'Skip Po'
+                                ? 'Skip PO'
                                 : item?.isSellerOrderRequired
-                                ? 'Skip Po'
-                                : 'Unskip Po'}
+                                ? 'Skip PO'
+                                : 'Unskip PO'}
                             </button>
                           </div>
                         </div>
@@ -412,10 +413,10 @@ export default function Id({ params }: Props) {
                 <h2 className="table-title1 p-0 mt-n-15">Billing Details</h2>
                 <div className="d-flex align-items-center info-item1">
                   <div className="row w-100">
-                    <div className="col-6">
+                    <div className="col-2">
                       <p className="tit-8">Overall Amount Paid*:</p>
                     </div>
-                    <div className="col-6">
+                    <div className="col-2">
                       <p className="tit-7 d-flex justify-content-end">
                         {' '}
                         {formatDecimalPrice(Accepted_Ppd_Po_Detail?.total)}
@@ -425,10 +426,10 @@ export default function Id({ params }: Props) {
                 </div>
                 <div className="d-flex align-items-center info-item1">
                   <div className="row w-100">
-                    <div className="col-6">
+                    <div className="col-2">
                       <p className="tit-8">Total Amount (In Words)</p>
                     </div>
-                    <div className="col-6 d-flex justify-content-end">
+                    <div className="col-2 d-flex justify-content-end">
                       <p className="tit-7 text-right">
                         {Accepted_Ppd_Po_Detail?.total &&
                           convertAmountToWords(

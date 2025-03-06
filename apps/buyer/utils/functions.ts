@@ -3,7 +3,8 @@ import moment from "moment";
 import { auth } from "../firebase";
 import { FEDEX_TRACKING_URL } from "../constants/env";
 import toast from "react-hot-toast";
-
+import * as crypto from 'crypto';
+import Cookies from 'js-cookie';
 export const formatDate = (dateValue: any, format?: any) => {
   const dateFormat = format ? format : 'MM/DD/YYYY, HH:mm';
   return dateValue ? moment(dateValue).format(dateFormat) : 'N/A';
@@ -69,7 +70,30 @@ export const formattedAddress = (addressVal: any): string => {
 
   return [formattedAddr, formattedPostal].filter(Boolean).join(' - ');
 }
-
+  // Function to format date
+ export  const formatChatDate = (date: any) => {
+    const today = moment().format('YYYY-MM-DD');
+    const yesterday = moment().subtract(1, 'day').format('YYYY-MM-DD');
+    if (date === today) {
+      return 'Today';
+    } else if (date === yesterday) {
+      return 'Yesterday';
+    } else {
+      return moment(date).format('YYYY-MM-DD');
+    }
+  };
+   // Function to find common dates
+  export const findCommonDates = (messagesByDate: any) => {
+    const commonDates = [];
+    for (const date in messagesByDate) {
+      if (messagesByDate[date].length >= 1) {
+        commonDates.push(date);
+      }
+    }
+    return commonDates;
+  };
+  // Handle FIle Upload
+  
 export const formatPackageDimensions = (packageObj: any) => {
   if (!packageObj) return "No package information available";
 
@@ -178,3 +202,115 @@ export const capitalizeString = (str: string) => {
   if (!str) return '';
   return str.charAt(0).toUpperCase() + str.slice(1); 
 }
+
+const algorithm = 'aes-256-cbc';
+// Encrypt function
+// export function encrypt(data:any) {
+//   const key = Buffer.from('674ea384b5bfe62d970936cb674ea384', 'hex'); // 32-byte key
+//     const iv = crypto.randomBytes(16); // Generate random IV
+//     const cipher = crypto.createCipheriv(algorithm, key, iv);
+
+//     let encrypted = cipher.update(JSON.stringify(data), 'utf8', 'hex');
+//     encrypted += cipher.final('hex');
+
+//     return {
+//         encOrderData: encrypted,
+//         iv: iv.toString('hex'), // IV needs to be sent separately
+//     };
+// }
+
+// Decrypt function
+// export function decrypt(encryptedText:any, iv:any) {
+//     const decipher = crypto.createDecipheriv(algorithm, key, Buffer.from(iv, 'hex'));
+//     let decrypted = decipher.update(encryptedText, 'hex', 'utf8');
+//     decrypted += decipher.final('utf8');
+//     return JSON.parse(decrypted);
+// }
+
+
+interface EncryptionResult {
+  success: boolean;
+  encryptedData: string;
+  iv: string;
+}
+
+interface DecryptionResult {
+  success: boolean;
+  data: any;
+}
+function bytesToHex(bytes: Buffer): string {
+  return bytes.toString('hex');
+}
+export function generateIV(): string  {
+  const ivBytes = crypto.randomBytes(16);
+  const ivString = bytesToHex(ivBytes);
+  return ivString ;
+}
+export function ivHexToBuffer(ivHex: string): Buffer {
+  return Buffer.from(ivHex, 'hex');
+}
+// Encryption Function for data encryption
+export function encryptAES256CBC( data: any): EncryptionResult {
+  const payAccountId:any = Cookies.get('PayxId');
+  const iv:any = Cookies.get('iv');
+  try {
+    // Convert data to JSON string
+    const jsonString = JSON.stringify(data);
+
+    // Generate key from payAccountId using SHA-256 (matches Dart implementation)
+    const keyBytes = crypto.createHash('sha256').update(payAccountId).digest();
+    const ivbuffer:any=ivHexToBuffer(iv);
+    
+    // Create cipher with CBC mode
+    const cipher = crypto.createCipheriv(algorithm, keyBytes, ivbuffer);
+    
+    // Encrypt the data (PKCS7 padding is automatic in Node.js)
+    let encrypted = cipher.update(jsonString, 'utf8', 'hex');
+    encrypted += cipher.final('hex');
+
+    return {
+      success: true,
+      encryptedData: encrypted,
+      iv: iv
+    };
+  } catch (e) {
+    console.error('Encryption Error:', e);
+    return {
+      success: false,
+      encryptedData: '',
+      iv: ''
+    };
+  }
+}
+export const decryptAES256CBC = async (body:string) => {
+  const payAccountId:any = Cookies.get('PayxId');
+  const iv:any = Cookies.get('iv');
+ try{
+		if (!payAccountId) {
+			return null
+		}
+		const bufferKey = crypto.createHash('sha256').update(payAccountId).digest();
+		const decipher = crypto.createDecipheriv(algorithm, bufferKey, Buffer.from(iv, 'hex'))
+		let decrypted = decipher.update(body, 'hex', 'utf8')
+		decrypted += decipher.final('utf8')
+    console.log("descryption success",decrypted)
+		return decrypted
+	} catch (error:any) {
+    console.log("descryption error",error)
+		console.error('Decryption failed:', error.message)
+		return null
+	}
+}
+
+// function to get file Type
+type FileType = 'image' | 'pdf' | 'doc' | 'unknown';
+
+export const getFileType = (url:string):FileType => {
+  const extension = (url.split('.').pop() || '').toLowerCase();
+  const imageExtensions = ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'svg', 'webp'];
+
+  if (imageExtensions.includes(extension)) return 'image';
+  if (['pdf'].includes(extension)) return 'pdf';
+  if (['doc', 'docx'].includes(extension)) return 'doc';
+  return 'unknown';
+};

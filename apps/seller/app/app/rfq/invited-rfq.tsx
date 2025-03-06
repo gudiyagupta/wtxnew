@@ -53,7 +53,7 @@ const InvitedRfq = (props: any) => {
           key: 'Send Quotation by: ',
           value: `${
             item?.expiryDate
-              ? formatDate(item?.expiryDate, 'MM/DD/YYYY')
+              ? formatDate(item?.expiryDate, 'D-MMM-YY, HH:mm')
               : 'N/A'
           }`,
         },
@@ -66,7 +66,7 @@ const InvitedRfq = (props: any) => {
         {
           key: 'RFQ Posted On',
           value: item?.createdAt
-            ? formatDate(item?.createdAt, 'MM/DD/YYYY')
+            ? formatDate(item?.createdAt, 'D-MMM-YY, HH:mm')
             : 'N/A',
         },
       ],

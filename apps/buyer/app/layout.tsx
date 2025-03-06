@@ -59,7 +59,9 @@ const httpLink = new HttpLink({
 const plaidLink = new HttpLink({
   uri: process.env.NEXT_PUBLIC_PLAID_URL,
 });
-
+const payxLink = new HttpLink({
+  uri: 'https://dev-payx-api.worldtradex.com/graphql',
+});
 const link = ApolloLink.split(
   ({ query }) => {
     const definition = getMainDefinition(query);
@@ -72,7 +74,11 @@ const link = ApolloLink.split(
   ApolloLink.split(
     (operation) => operation.getContext().clientName === 'plaid',
     plaidLink,
+    ApolloLink.split(
+      (operation) => operation.getContext().clientName === 'payx',
+      payxLink,
     httpLink
+    )
   )
 );
 
@@ -84,6 +90,7 @@ import '../styles/index-a.css';
 import '../styles/index1.css';
 
 import '../assets/custom.css';
+import Cookies from 'js-cookie';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -103,6 +110,10 @@ export default function RootLayout({
   const logout = () => {
     // Perform logout actions: clear tokens, reset local state, etc.
     localStorage.clear();
+  Cookies.remove('accessToken')
+  Cookies.remove('iv')
+  Cookies.remove('PayxId')
+  Cookies.remove('refreshAccessToken')
     router.push('/'); // Redirect without reload
   };
 
