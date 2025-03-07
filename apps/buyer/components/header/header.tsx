@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import AuthControl from '../auth-control/auth-control';
 import { usePathname } from 'next/navigation';
 import Sidebar from '../sidebar/Sidebar';
+import SearchProduct from '../search-producet/search-product-variant';
+import Menu from '../menu/menu-variant';
 
 function Header() {
   const [loggedIn, setLoggedIn] = useState<string | null>(null);
@@ -81,6 +83,16 @@ function Header() {
               </div>
             </div>
           </div>
+          <div
+            className={`d-block ${
+              loggedIn ? 'd-lg-none' : 'd-md-none'
+            } px-3 mt-2`}
+          >
+            <SearchProduct />
+          </div>
+          {/* {!pathname.includes('/app') && !pathname.includes('/onboarding') && (
+            <Menu />
+          )} */}
         </header>
       </div>
     </div>
