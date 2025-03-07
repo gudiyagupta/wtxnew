@@ -29,18 +29,18 @@ export function Menu() {
 
   return (
     <nav
-      className="navbar navbar-expand-lg navbar-light navbar-default py-0 py-lg-4 "
-      aria-label="Offcanvas navbar large"
+      className="navbar navbar-expand-lg navbar-light navbar-default py-0"
+      aria-label="Offcanvas navbar large "
     >
-      <div className="container-fluid">
+      <div className="container-fluid ">
         <div
           className="offcanvas offcanvas-start"
           tabIndex={-1}
-          id="navbar-default"
-          aria-labelledby="navbar-defaultLabel"
+          id="navbar-default "
+          aria-labelledby="navbar-defaultLabel "
         >
-          <div className="offcanvas-body gap-2">
-            <li className="dropdown me-3 d-none d-lg-block">
+          <div className="offcanvas-body gap-2 justify-content-center ">
+            <li className="dropdown me-3 ">
               <button
                 className="btn btn-dark "
                 type="button"
@@ -62,10 +62,10 @@ export function Menu() {
                 </svg>
                 All Categories
               </button>
-              <ul className="dropdown-menu dropdown-menu-lg">
-                {categories?.slice(0,25)?.map((category: any, index: any) => (
+              <ul className="dropdown-menu dropdown-menu-lg ">
+                {categories?.slice(0, 25)?.map((category: any, index: any) => (
                   <li
-                    className="dropdown-menu-list"
+                    className="dropdown-menu-list "
                     onMouseOver={() => setCategoryId(category.id)}
                     key={index}
                   >
@@ -85,26 +85,31 @@ export function Menu() {
                         <i className="feather-icon icon-chevron-right" />
                       </div>
                     </a>
-                    <div className="dropdown-menu-list-submenu">
+                    <div className="dropdown-menu-list-submenu ">
                       <div>
                         <ul className="list-unstyled">
-                          {!loading ? subCategoriesData?.productSubCategoriesByProductCategoryId?.items?.map(
-                            (subcategory: any, index: any) => (
-                              <li key={index}>
-                                <a
-                                  href={`/sub-category/${subcategory?.id}`}
-                                  // href={'/register'}
-                                  className="dropdown-item"
-                                >
-                                  {subcategory?.name}
-                                </a>
-                              </li>
-                            )
-                          ) : "Loading...."}
+                          {!loading
+                            ? subCategoriesData?.productSubCategoriesByProductCategoryId?.items?.map(
+                                (subcategory: any, index: any) => (
+                                  <li key={index}>
+                                    <a
+                                      href={`/sub-category/${subcategory?.id}`}
+                                      // href={'/register'}
+                                      className="dropdown-item"
+                                    >
+                                      {subcategory?.name}
+                                    </a>
+                                  </li>
+                                )
+                              )
+                            : 'Loading....'}
                         </ul>
                         {!subCategoriesData
                           ?.productSubCategoriesByProductCategoryId?.items
-                          ?.length && !loading && <div className='py-2'>No sub categories found!</div>}
+                          ?.length &&
+                          !loading && (
+                            <div className="py-2">No sub categories found!</div>
+                          )}
                       </div>
                       <div></div>
                     </div>
@@ -114,9 +119,9 @@ export function Menu() {
             </li>
             <div>
               <ul className="navbar-nav align-items-center ">
-                <li className="nav-item dropdown w-100 w-lg-auto dropdown-fullwidth">
+                <li className="nav-item dropdown w-100 w-lg-auto dropdown-fullwidth ">
                   <a
-                    className="nav-link dropdown-toggle text-primary"
+                    className="nav-link dropdown-toggle text-primary "
                     // href='#'
                     href="/register"
                     role="button"
@@ -125,7 +130,7 @@ export function Menu() {
                   >
                     Featured Sections
                   </a>
-                  <div className=" dropdown-menu pb-0">
+                  <div className=" dropdown-menu pb-0 ">
                     <div className="row p-2 p-lg-4">
                       <div className="col-lg-9 col-md-9">
                         <div className="row">
@@ -199,9 +204,9 @@ export function Menu() {
                     </div>
                   </div>
                 </li>
-                <li className="nav-item dropdown w-100 w-lg-auto dropdown-fullwidth">
+                <li className="nav-item dropdown w-100 w-lg-auto dropdown-fullwidth ">
                   <a
-                    className="nav-link dropdown-toggle text-primary"
+                    className="nav-link dropdown-toggle text-primary  "
                     // href='/trade-assurance'
                     href="/register"
                     role="button"
@@ -210,7 +215,7 @@ export function Menu() {
                   >
                     Trade Assurance
                   </a>
-                  <div className=" dropdown-menu pb-0">
+                  <div className=" dropdown-menu pb-0   ">
                     <div className="row p-2 p-lg-4">
                       <div className="col-lg-6 col-md-6 py-6">
                         <div className="d-flex align-items-center gap-3 mb-3">
@@ -310,7 +315,7 @@ export function Menu() {
                     </div>
                   </div>
                 </li>
-                <li className="nav-item dropdown w-100 w-lg-auto dropdown-fullwidth">
+                <li className="nav-item dropdown w-100 w-lg-auto dropdown-fullwidth ">
                   <a
                     className="nav-link dropdown-toggle text-primary"
                     // href='#'
@@ -321,7 +326,7 @@ export function Menu() {
                   >
                     Buyer Central
                   </a>
-                  <div className=" dropdown-menu pb-0">
+                  <div className=" dropdown-menu pb-0 ">
                     <div className="row p-2 p-lg-4">
                       <div className="col-lg-1 col-6 mb-4 mb-lg-0"></div>
                       <div className="col-lg-2 col-6 mb-4 mb-lg-0">
@@ -334,7 +339,7 @@ export function Menu() {
                           What is WorldTradeX
                         </a>
                       </div>
-                      <div className="col-lg-2 col-6 mb-4 mb-lg-0">
+                      <div className="col-lg-2 col-6 mb-4 mb-lg-0  ">
                         <h6 className="text-primary ps-3">Why World Trade X</h6>
                         <a
                           className="dropdown-item"

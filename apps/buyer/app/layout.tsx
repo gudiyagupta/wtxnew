@@ -77,7 +77,7 @@ const link = ApolloLink.split(
     ApolloLink.split(
       (operation) => operation.getContext().clientName === 'payx',
       payxLink,
-    httpLink
+      httpLink
     )
   )
 );
@@ -110,10 +110,10 @@ export default function RootLayout({
   const logout = () => {
     // Perform logout actions: clear tokens, reset local state, etc.
     localStorage.clear();
-  Cookies.remove('accessToken')
-  Cookies.remove('iv')
-  Cookies.remove('PayxId')
-  Cookies.remove('refreshAccessToken')
+    Cookies.remove('accessToken');
+    Cookies.remove('iv');
+    Cookies.remove('PayxId');
+    Cookies.remove('refreshAccessToken');
     router.push('/'); // Redirect without reload
   };
 
@@ -245,8 +245,8 @@ export default function RootLayout({
                     features!
                   </div>
                 )}
-                {!pathname.includes('/app') &&
-                  !pathname.includes('/onboarding') && <Menu />}
+                {/* {!pathname.includes('/app') &&
+                  !pathname.includes('/onboarding') && <Menu />} */}
                 <main className={`${pathname.includes('/app') ? 'mt-15' : ''}`}>
                   {children}
                 </main>

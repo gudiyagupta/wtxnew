@@ -6,6 +6,7 @@ import Cookies from 'js-cookie';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import SearchProduct from '../search-producet/search-product-variant';
 
 function AuthControl() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -30,6 +31,45 @@ function AuthControl() {
       console.log(error);
     }
   }
+  const googleTranslateElementInit = () => {
+    Cookies.set('googtrans', '/en/en');
+    // @ts-ignore
+    new window.google.translate.TranslateElement(
+      {
+        // pageLanguage: "en",
+        autoDisplay: false,
+      },
+      'google_translate_element'
+    );
+  };
+
+  useEffect(() => {
+    var addScript = document.createElement('script');
+
+    addScript.setAttribute(
+      'src',
+      '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
+    );
+    addScript.setAttribute('id', 'google-translate-script');
+    document.body.appendChild(addScript);
+
+    // @ts-ignore
+    window.googleTranslateElementInit = googleTranslateElementInit;
+
+    // hide default Google Translate widget after 2 seconds
+    const hideTranslateWidget = setTimeout(() => {
+      const skipTranslateDiv =
+        document.getElementsByClassName('skiptranslate')[0];
+      if (skipTranslateDiv) {
+        // @ts-ignore
+        skipTranslateDiv.childNodes[0].style.visibility = 'hidden';
+      }
+    }, 2000);
+
+    return () => {
+      clearTimeout(hideTranslateWidget);
+    };
+  }, []);
 
   const getCurrentUser = async () => {
     try {
@@ -43,18 +83,18 @@ function AuthControl() {
   };
 
   const handleLogout = async () => {
-    clearUserData()
-    Cookies.remove('accessToken')
-    Cookies.remove('iv')
-    Cookies.remove('PayxId')
-    Cookies.remove('refreshAccessToken')
+    clearUserData();
+    Cookies.remove('accessToken');
+    Cookies.remove('iv');
+    Cookies.remove('PayxId');
+    Cookies.remove('refreshAccessToken');
     localStorage.clear();
     // await Auth.signOut();
     window.location.href = '/login';
   };
 
   return (
-    <div className="btn-hover-box auth_button d-flex justify-content-end">
+    <div className="btn-hover-box auth_button ">
       {loggedIn ? (
         <>
           <Link className="btn btn-outline-dark me-2" href="/app/dashboard">
@@ -84,14 +124,28 @@ function AuthControl() {
       ) : (
         <>
           {/* {!pathname.includes('/onboarding') && ( */}
-            <>
-              <Link className="btn btn-dark me-3" href="/login">
-                Sign In
-              </Link>
-              <Link className="btn btn-outline-dark" href="/user-selection">
-                Sign Up
-              </Link>
-            </>
+          <>
+            <div className="d-flex align-items-center justify-content-end justify-content-lg-between">
+              <div className="d-none d-md-block ms-4 w-50 ms-lg-18 px-2">
+                <SearchProduct />
+              </div>
+              <div className="d-flex align-items-center">
+                <div className="mx-1">
+                  <div id="google_translate_element"></div>{' '}
+                </div>
+
+                <Link className="btn btn-dark me-2 text-nowrap" href="/login">
+                  Sign In
+                </Link>
+                <Link
+                  className="btn btn-outline-dark text-nowrap"
+                  href="/user-selection"
+                >
+                  Sign Up
+                </Link>
+              </div>
+            </div>
+          </>
           {/* )} */}
         </>
       )}

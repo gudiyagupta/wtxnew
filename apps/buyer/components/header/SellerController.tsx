@@ -37,15 +37,15 @@ const SellerController = () => {
   const { data } = useQuery(GET_MSG_UNREAD_COUNT, {
     fetchPolicy: 'network-only',
   });
-    // Call useMessageSocketHook only when pathname is NOT "/message"
-    const Messagesocket = useMessageSocketHook(); // Always call the hook
+  // Call useMessageSocketHook only when pathname is NOT "/message"
+  const Messagesocket = useMessageSocketHook(); // Always call the hook
 
-    useEffect(() => {
-      if (pathname === '/app/message' || !Messagesocket) return;
-  
-      const cleanup = UnReadCountListener(Messagesocket, setUnreadCount);
-      return cleanup;
-    }, [Messagesocket, pathname]);
+  useEffect(() => {
+    if (pathname === '/app/message' || !Messagesocket) return;
+
+    const cleanup = UnReadCountListener(Messagesocket, setUnreadCount);
+    return cleanup;
+  }, [Messagesocket, pathname]);
 
   useEffect(() => {
     if (data && data.unreadCount) {
@@ -215,291 +215,305 @@ const SellerController = () => {
   }, []);
 
   return (
-    <div>
-      {!pathname.includes('/onboarding') && (
-        <div
-          className={`d-flex ${
-            pathname.includes('/app') ? 'justify_navbar' : 'justify-content-end'
-          }`}
-        >
-          {/* navbar icon */}
-          <div
-            className={`d-flex align-items-center display_navbar ${
-              pathname.includes('/app') ? 'd-block' : 'd-none'
-            }`}
-          >
-            <a
-              className="text-inherit d-block d-xl-none me-4"
-              data-bs-toggle="offcanvas"
-              href="#offcanvasExample"
-              role="button"
-              aria-controls="offcanvasExample"
+    <>
+      <div>
+        {!pathname.includes('/onboarding') && (
+          <>
+            <div
+              className={`d-flex ${
+                pathname.includes('/app')
+                  ? 'justify_navbar align-items-center'
+                  : 'justify-content-end align-items-center'
+              }`}
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="32"
-                height="32"
-                fill="currentColor"
-                className="bi bi-text-indent-right"
-                viewBox="0 0 16 16"
-              >
-                <path d="M2 3.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5zm10.646 2.146a.5.5 0 0 1 .708.708L11.707 8l1.647 1.646a.5.5 0 0 1-.708.708l-2-2a.5.5 0 0 1 0-.708l2-2zM2 6.5a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5z"></path>
-              </svg>
-            </a>
-          </div>
-          {/* navbar options */}
-          <ul className="list-unstyled d-flex align-items-center mb-0 ms-5 ms-lg-0">
-            {/* {pathname.includes('/app') && ( */}
-              <li className="dropdown ms-4 search-size">
-                <SearchProduct />
-              </li>
-            {/* )} */}
-
-            {/* google translate */}
-            <li>
-              <div id="google_translate_element"></div>{' '}
-            </li>
-
-            {/* notifications */}
-            <li className="dropdown ms-4">
-              <a
-                className="d-flex align-items-center w-auto cursor-pointer"
-                href=""
-                role="button"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-                onClick={() => {
-                  listapi();
-                }}
-              >
-                <div className="notification-icon">
-                  <img src={notification.src} alt="bell" />
-                  {CountNumber > 0 && (
-                    <span className="notification-count">
-                      {CountNumber > 99 ? '99+' : CountNumber}
-                    </span>
-                  )}
-                </div>
-
-                <p className="m-0 ms-2 text-primary d-none d-md-block">
-                  Notifications
-                </p>
-              </a>
+              {/* navbar icon */}
               <div
-                className="dropdown-menu dropdown-menu-end p-0 nots-menu"
-                style={{
-                  boxShadow: '0px 4px 4px 0px #0000001A',
-                  height: '410px',
-                  width: '590px',
-                  overflowY: 'scroll',
-                }}
+                className={`d-flex align-items-center display_navbar ${
+                  pathname.includes('/app') ? 'd-block' : 'd-none'
+                }`}
               >
-                {list?.length > 0 ? (
-                  <div className="border-top px-2 py-1">
-                    <div className="p-2 d-flex align-items-center justify-content-between">
-                      <h2 className="header-main-2">Notifications</h2>
-                      <div
-                        onClick={() => MarkNotificationRead('allread')}
-                        className="cursor-pointer "
-                      >
-                        <span>
-                          <img
-                            src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-kouc5tc75p.png"
-                            alt="tick"
-                          />
-                        </span>
-                        <span> Mark as all read</span>
-                      </div>
-                    </div>
-                    {list?.slice(0, 10)?.map?.((item: any) => (
-                      <div
-                        key={item?.typeId}
-                        className="d-flex justify-content-between cursor-pointer nots-container"
-                      >
-                        <div
-                          className="d-flex w-100"
-                          onClick={() =>
-                            MarkNotificationRead(
-                              'read',
-                              item?.index,
-                              item?.read,
-                              item?.typeId,
-                              item?.type
-                            )
-                          }
-                        >
-                          {item?.read ? (
-                            <span className="read-dot"></span>
-                          ) : (
-                            <span className="message-dot"></span>
-                          )}
-
-                          <h2 className="header-main-1-a">{item?.content}</h2>
-                        </div>
-                        <div className="w-15">
-                          <span>{moment(item?.createdAt)?.format('lll')}</span>
-                        </div>
-                      </div>
-                    ))}
-
-                    <div
-                      onClick={(e: any) => {
-                        e.preventDefault();
-                        router.push('/app/notification');
-                      }}
-                    >
-                      <p className="see-all">See all</p>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="text-center mt-4"> No Notification Found</div>
-                )}
+                <a
+                  className="text-inherit d-block d-xl-none me-4"
+                  data-bs-toggle="offcanvas"
+                  href="#offcanvasExample"
+                  role="button"
+                  aria-controls="offcanvasExample"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="32"
+                    height="32"
+                    fill="currentColor"
+                    className="bi bi-text-indent-right"
+                    viewBox="0 0 16 16"
+                  >
+                    <path d="M2 3.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5zm10.646 2.146a.5.5 0 0 1 .708.708L11.707 8l1.647 1.646a.5.5 0 0 1-.708.708l-2-2a.5.5 0 0 1 0-.708l2-2zM2 6.5a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5z"></path>
+                  </svg>
+                </a>
               </div>
-            </li>
+              <div className="d-none d-lg-block d-flex align-items-center w-50 px-2">
+                <SearchProduct />
+              </div>
+              {/* navbar options */}
+              <ul className="list-unstyled d-flex align-items-center mb-0 ms-2 ms-lg-0">
+                {/* {pathname.includes('/app') && ( */}
 
-            {/* messages */}
-            <li className="dropdown ms-4">
-              <a
-                href="/app/message"
-                className="d-flex align-items-center w-auto"
-              >
-                <div className="notification-icon">
-                  <img src={messageIcon.src} alt="bell" />
-                  {unreadCount > 0 && (
-                    <span className="notification-count">
-                      {unreadCount > 99 ? '99+' : unreadCount}
-                    </span>
-                  )}
-                </div>
+                {/* )} */}
 
-                <p className="m-0 ms-2 text-primary d-none d-md-block">
-                  Messages
-                </p>
-              </a>
-            </li>
+                {/* google translate */}
+                <li>
+                  <div id="google_translate_element"></div>{' '}
+                </li>
 
-            {/* profile */}
-            <li className="dropdown ms-4">
-              <a
-                href=""
-                className="d-block w-auto"
-                role="button"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-              >
-                <div className="d-flex align-items-center">
-                  <img
-                    src={
-                      buyerData?.image ||
-                      'https://wtx-cdn.s3.amazonaws.com/img/profile.png'
-                    }
-                    width={200}
-                    alt=""
-                    className="avatar avatar-md rounded-circle"
-                  />
-                  {profileName?.length > 0 && (
-                    <p className="m-0 ms-2 text-primary d-none d-sm-block">
-                      {`${profileName?.slice(0, 20)}${
-                        profileName?.length > 20 ? '...' : ''
-                      }`}
+                {/* notifications */}
+                <li className="dropdown ms-2">
+                  <a
+                    className="d-flex align-items-center w-auto cursor-pointer"
+                    href=""
+                    role="button"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                    onClick={() => {
+                      listapi();
+                    }}
+                  >
+                    <div className="notification-icon">
+                      <img src={notification.src} alt="bell" />
+                      {CountNumber > 0 && (
+                        <span className="notification-count">
+                          {CountNumber > 99 ? '99+' : CountNumber}
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="m-0 ms-2 text-primary d-none d-md-block">
+                      Notifications
                     </p>
-                  )}
-                </div>
-              </a>
-              {/* dropdown */}
-              <div className="dropdown-menu dropdown-menu-end p-0">
-                <div className="border-top px-1 py-1">
-                  <div>
-                    <ul className="list-unstyled py-3">
-                      <li>
-                        <p
-                          className="dropdown-item m-0"
-                          style={{
-                            cursor: 'pointer',
-                            borderBottom: '1px solid #dfe2e1',
+                  </a>
+                  <div
+                    className="dropdown-menu dropdown-menu-end p-0 nots-menu"
+                    style={{
+                      boxShadow: '0px 4px 4px 0px #0000001A',
+                      height: '410px',
+                      width: '590px',
+                      overflowY: 'scroll',
+                    }}
+                  >
+                    {list?.length > 0 ? (
+                      <div className="border-top px-2 py-1">
+                        <div className="p-2 d-flex align-items-center justify-content-between">
+                          <h2 className="header-main-2">Notifications</h2>
+                          <div
+                            onClick={() => MarkNotificationRead('allread')}
+                            className="cursor-pointer "
+                          >
+                            <span>
+                              <img
+                                src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-kouc5tc75p.png"
+                                alt="tick"
+                              />
+                            </span>
+                            <span> Mark as all read</span>
+                          </div>
+                        </div>
+                        {list?.slice(0, 10)?.map?.((item: any) => (
+                          <div
+                            key={item?.typeId}
+                            className="d-flex justify-content-between cursor-pointer nots-container"
+                          >
+                            <div
+                              className="d-flex w-100"
+                              onClick={() =>
+                                MarkNotificationRead(
+                                  'read',
+                                  item?.index,
+                                  item?.read,
+                                  item?.typeId,
+                                  item?.type
+                                )
+                              }
+                            >
+                              {item?.read ? (
+                                <span className="read-dot"></span>
+                              ) : (
+                                <span className="message-dot"></span>
+                              )}
+
+                              <h2 className="header-main-1-a">
+                                {item?.content}
+                              </h2>
+                            </div>
+                            <div className="w-15">
+                              <span>
+                                {moment(item?.createdAt)?.format('lll')}
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+
+                        <div
+                          onClick={(e: any) => {
+                            e.preventDefault();
+                            router.push('/app/notification');
                           }}
                         >
-                          Hi&nbsp;
+                          <p className="see-all">See all</p>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="text-center mt-4">
+                        {' '}
+                        No Notification Found
+                      </div>
+                    )}
+                  </div>
+                </li>
+
+                {/* messages */}
+                <li className="dropdown ms-4">
+                  <a
+                    href="/app/message"
+                    className="d-flex align-items-center w-auto"
+                  >
+                    <div className="notification-icon">
+                      <img src={messageIcon.src} alt="bell" />
+                      {unreadCount > 0 && (
+                        <span className="notification-count">
+                          {unreadCount > 99 ? '99+' : unreadCount}
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="m-0 ms-2 text-primary d-none d-md-block">
+                      Messages
+                    </p>
+                  </a>
+                </li>
+
+                {/* profile */}
+                <li className="dropdown ms-4">
+                  <a
+                    href=""
+                    className="d-block w-auto"
+                    role="button"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                  >
+                    <div className="d-flex align-items-center">
+                      <img
+                        src={
+                          buyerData?.image ||
+                          'https://wtx-cdn.s3.amazonaws.com/img/profile.png'
+                        }
+                        width={200}
+                        alt=""
+                        className="avatar avatar-md rounded-circle"
+                      />
+                      {profileName?.length > 0 && (
+                        <p className="m-0 ms-2 text-primary d-none d-sm-block">
                           {`${profileName?.slice(0, 20)}${
                             profileName?.length > 20 ? '...' : ''
                           }`}
                         </p>
-                      </li>
-                      <li>
-                        <Link
-                          className="dropdown-item"
-                          style={{ cursor: 'pointer' }}
-                          href="#"
-                        >
-                          Explore WorldTradeX
-                        </Link>
-                      </li>
-                      <li>
-                        <Link
-                          className="dropdown-item"
-                          style={{ cursor: 'pointer' }}
-                          href="/app/dashboard"
-                        >
-                          My WorldTradeX
-                        </Link>
-                      </li>
-                      <li>
-                        <Link
-                          className="dropdown-item"
-                          style={{ cursor: 'pointer' }}
-                          href="/app/orders"
-                        >
-                          Orders
-                        </Link>
-                      </li>
-                      <li>
-                        <Link
-                          className="dropdown-item"
-                          style={{ cursor: 'pointer' }}
-                          href="/app/message"
-                        >
-                          Messages
-                        </Link>
-                      </li>
-                      <li>
-                        <Link
-                          className="dropdown-item"
-                          style={{ cursor: 'pointer' }}
-                          href="/app/rfq"
-                        >
-                          RFQ & PO
-                        </Link>
-                      </li>
-                      <li>
-                        <Link
-                          className="dropdown-item"
-                          style={{ cursor: 'pointer' }}
-                          href="/app/profile"
-                        >
-                          My Profile
-                        </Link>
-                      </li>
-                      <li>
-                        <button
-                          className="dropdown-item"
-                          style={{
-                            cursor: 'pointer',
-                            borderTop: '1px solid #dfe2e1',
-                          }}
-                          onClick={handleLogout}
-                        >
-                          Sign Out
-                        </button>
-                      </li>
-                    </ul>
+                      )}
+                    </div>
+                  </a>
+                  {/* dropdown */}
+                  <div className="dropdown-menu dropdown-menu-end p-0">
+                    <div className="border-top px-1 py-1">
+                      <div>
+                        <ul className="list-unstyled py-3">
+                          <li>
+                            <p
+                              className="dropdown-item m-0"
+                              style={{
+                                cursor: 'pointer',
+                                borderBottom: '1px solid #dfe2e1',
+                              }}
+                            >
+                              Hi&nbsp;
+                              {`${profileName?.slice(0, 20)}${
+                                profileName?.length > 20 ? '...' : ''
+                              }`}
+                            </p>
+                          </li>
+                          <li>
+                            <Link
+                              className="dropdown-item"
+                              style={{ cursor: 'pointer' }}
+                              href="#"
+                            >
+                              Explore WorldTradeX
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              className="dropdown-item"
+                              style={{ cursor: 'pointer' }}
+                              href="/app/dashboard"
+                            >
+                              My WorldTradeX
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              className="dropdown-item"
+                              style={{ cursor: 'pointer' }}
+                              href="/app/orders"
+                            >
+                              Orders
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              className="dropdown-item"
+                              style={{ cursor: 'pointer' }}
+                              href="/app/message"
+                            >
+                              Messages
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              className="dropdown-item"
+                              style={{ cursor: 'pointer' }}
+                              href="/app/rfq"
+                            >
+                              RFQ & PO
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              className="dropdown-item"
+                              style={{ cursor: 'pointer' }}
+                              href="/app/profile"
+                            >
+                              My Profile
+                            </Link>
+                          </li>
+                          <li>
+                            <button
+                              className="dropdown-item"
+                              style={{
+                                cursor: 'pointer',
+                                borderTop: '1px solid #dfe2e1',
+                              }}
+                              onClick={handleLogout}
+                            >
+                              Sign Out
+                            </button>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-            </li>
-          </ul>
-        </div>
-      )}
-    </div>
+                </li>
+              </ul>
+            </div>
+          </>
+        )}
+      </div>
+    </>
   );
 };
 
