@@ -109,7 +109,7 @@ export default function Home() {
               buttonLink={`${TRANSX_URL}/register`}
             />
           </div>
-          {/* </div> */}
+       
         </div>
       </div>
       <div>
