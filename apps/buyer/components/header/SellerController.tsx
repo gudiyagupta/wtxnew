@@ -251,7 +251,7 @@ const SellerController = () => {
                   </svg>
                 </a>
               </div>
-              <div className="d-none d-lg-block d-flex align-items-center w-50 px-2">
+              <div className="d-none d-md-block d-flex align-items-center w-50 px-2">
                 <SearchProduct />
               </div>
               {/* navbar options */}
@@ -286,7 +286,7 @@ const SellerController = () => {
                       )}
                     </div>
 
-                    <p className="m-0 ms-2 text-primary d-none d-md-block">
+                    <p className="m-0 ms-2 text-primary d-none d-lg-block">
                       Notifications
                     </p>
                   </a>
@@ -384,7 +384,7 @@ const SellerController = () => {
                       )}
                     </div>
 
-                    <p className="m-0 ms-2 text-primary d-none d-md-block">
+                    <p className="m-0 ms-2 text-primary d-none d-lg-block">
                       Messages
                     </p>
                   </a>

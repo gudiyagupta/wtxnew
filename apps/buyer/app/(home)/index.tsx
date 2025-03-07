@@ -57,7 +57,7 @@ export default function Home() {
       <div
         className={`position-relative w-100 ratio ratio-16x9 shadow rounded  ${
           !pathname.includes('/app') && !pathname.includes('/onboarding')
-            ? 'mt-16 mt-md-14 '
+            ? 'mt-18 mt-md-15 '
             : 'mt-16 mt-md-6'
         }  `}
       >
