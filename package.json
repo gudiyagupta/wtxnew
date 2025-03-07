@@ -17,6 +17,7 @@
     "@stripe/stripe-js": "^2.1.11",
     "@types/react-places-autocomplete": "^7.2.12",
     "algoliasearch": "^4.20.0",
+    "apollo-upload-client": "^18.0.1",
     "aws-amplify": "^5.3.11",
     "chart.js": "^4.4.2",
     "codemirror": "^5.65.16",
