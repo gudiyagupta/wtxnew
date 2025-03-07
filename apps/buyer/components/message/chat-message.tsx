@@ -50,7 +50,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
     const messagesByDate: any = {};
     const list = searchMessage?.length ? searchMessageList : messageList;
     list?.forEach((message: any) => {
-      const updatedAtDate = message.updatedAt.split('T')[0];
+      const updatedAtDate = message?.updatedAt?.split('T')[0];
       if (!messagesByDate[updatedAtDate]) {
         messagesByDate[updatedAtDate] = [];
       }
