@@ -457,6 +457,9 @@
   text-align: center;
   color: #000000;
 }
+html,body{
+  overflow-x: hidden;
+}
 
 .order-body-container {
   padding-top: 70px;
@@ -1574,6 +1577,8 @@ body {
   font-size: 0.7rem;
 }
 
+
+
 @media (min-width: 500px) {
   .responsive-heading {
     font-size: 1.2rem;
@@ -1600,3 +1605,16 @@ body {
     width: 180px;
   }
 }
+
+@media (max-width: 499px) {
+  #google_translate_element select {
+    width: 96px;
+
+  }
+  #google_translate_element{
+    width: 96px;
+  }
+}
+
+
+ 
