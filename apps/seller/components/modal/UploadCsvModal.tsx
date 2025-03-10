@@ -1,23 +1,16 @@
 'use client';
 // third party
 import { Field, Formik } from 'formik';
-import { Storage } from 'aws-amplify';
 import toast from 'react-hot-toast';
+import { useMutation } from '@apollo/client';
+import { useState } from 'react';
 // custom
 import ModalHeader from './ModalHeader';
 import PrimaryButton from '../buttons/PrimaryButton';
 import { CustomFileInput } from '../customFields/customComponents';
-import { ApolloClient, InMemoryCache, useMutation } from '@apollo/client';
 import { UPLOAD_CSV_ACTION } from 'apps/seller/graphql';
-import { useState } from 'react';
-import { createUploadLink } from 'apollo-upload-client';
-
-const client = new ApolloClient({
-  link: createUploadLink({
-    uri: process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV, // Replace with your GraphQL API URL
-  }),
-  cache: new InMemoryCache(),
-});
+import { CSV_TEMPLATE } from 'apps/seller/constants/env';
+import { handleDownload } from 'apps/seller/utils';
 
 // props
 interface Props {
@@ -32,47 +25,29 @@ const UploadCsvModal: React.FC<Props> = ({ handleClose }) => {
   const [csvFile, setCsvFile] = useState<any>(null);
 
   // api - upload csv
-  const [uploadCsvAction] = useMutation(UPLOAD_CSV_ACTION);
+  const [uploadCsvAction, {loading: uploadCsvLoading}] = useMutation(UPLOAD_CSV_ACTION);
 
-
-  const handleUploadCSV = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-    setFieldValue: any
-  ) => {
+  // function to handle upload csv
+  const handleUploadCSV = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      console.log('🎈 handleUploadCSV', e.target.files?.[0]);
-      //   setFieldValue('productCSV', e?.target?.files?.[0]);
-
-      const xyz = e.target.files[0];
-    //   setFieldValue('productCSV', uploadedFile);
-      setCsvFile(xyz);
-
+      const fileData = e?.target?.files?.[0];
+      setCsvFile(fileData);
     }
   };
 
   // api call - upload CSV
   const handleSubmit = async (values: any) => {
     try {
-        console.log("csvFile ",csvFile)
-        if(!csvFile) return
-
-        // Create FormData
-      const formData = new FormData();
-      formData.append('doc', csvFile);
-
-      console.log("formData",typeof formData)
-      console.log("csvFile",typeof csvFile)
-    //   return
+      // call api - upload csv
       const { data } = await uploadCsvAction({
         variables: {
-            doc: csvFile,
+          doc: csvFile,
         },
-
       });
       // handle success
       if (data?.uploadCSV?.success) {
         toast.success(data?.uploadCSV?.message);
-        // handleClose()
+        handleClose();
       } else {
         toast.error(data?.uploadCSV?.message);
       }
@@ -99,18 +74,11 @@ const UploadCsvModal: React.FC<Props> = ({ handleClose }) => {
             <Formik
               initialValues={initialValues}
               enableReinitialize
-              // validationSchema={validationSchema}
               onSubmit={(values, { resetForm }) => {
-                console.log('🎈 values', values);
                 handleSubmit(values);
-                // handlePayxLogin(values, resetForm);
               }}
             >
               {({
-                values,
-                errors,
-                touched,
-                handleChange,
                 setFieldValue,
                 handleSubmit,
               }) => (
@@ -125,50 +93,44 @@ const UploadCsvModal: React.FC<Props> = ({ handleClose }) => {
                       acceptance="text/csv, .csv"
                       showLabel
                       setFieldValue={setFieldValue}
-                      onChange={(e: any) => handleUploadCSV(e, setFieldValue)}
+                      onChange={(e: any) => handleUploadCSV(e)}
                     />
 
-                    {/* <input
-                      name="productCSV"
-                      className="form-control"
-                      accept="text/csv, .csv"
-                      width={100}
-                      type="file"
-                      id="profile13"
-                      onChange={(e) =>
-                        handleCompanyLogo(e, setFieldValue, values)
-                      }
-                    /> */}
-                    {/* {values.productCSV &&
-                      typeof values.productCSV === 'object' && (
-                        <div className="mx-2 position-relative mb-3">
-                          <div className="d-flex gap-2 align-items-center">
-                            <a
-                              href={values?.productCSV?.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-decoration-none"
-                            >
-                              <div className="d-flex align-items-center">
-                                <i className="bi bi-file-earmark-text fs-4 me-2"></i>
-                                <span
-                                  className="text-truncate"
-                                  style={{ maxWidth: 150 }}
-                                >
-                                  {values?.productCSV?.name || 'Uploaded CSV'}
-                                </span>
-                              </div>
-                            </a>
-                            <i
-                              className="bi bi-x-circle-fill text-danger p-1 cursor-pointer"
-                              onClick={() => setFieldValue('productCSV', null)}
-                            ></i>
-                          </div>
-                        </div>
-                      )} */}
+                    {/* download template */}
+                    <div>
+                      Download a
+                      <span
+                        className="text-info cursor-pointer ms-1 me-1"
+                        onClick={() =>
+                          handleDownload(CSV_TEMPLATE, 'CSV_template')
+                        }
+                      >
+                        sample CSV template
+                      </span>
+                      to see an example of the format required.
+                    </div>
+
+                    {/* note */}
+                    <div className="mt-5 text-dark">
+                      Note :
+                      <ol>
+                        <li>
+                          Ensure fields match the standard format and all
+                          dropdowns are selected.
+                        </li>
+                        <li>
+                          Farm name and address must match the default address
+                          in the account.
+                        </li>
+                      </ol>
+                    </div>
 
                     {/* PayX Login button */}
-                    <PrimaryButton btnText="Upload CSV" isLoading={false} />
+                    <PrimaryButton
+                      btnText="Upload CSV"
+                      isLoading={uploadCsvLoading}
+                      isDisable={!csvFile}
+                    />
                   </div>
                 </form>
               )}

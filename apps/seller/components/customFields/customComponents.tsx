@@ -125,7 +125,7 @@ export const CustomFileInput: React.FC<CustomFileInputProps> = ({
           // {...field}
           {...props}
         />
-        <label
+        {/* <label
           htmlFor={name}
           style={{
             height: 60,
@@ -147,7 +147,7 @@ export const CustomFileInput: React.FC<CustomFileInputProps> = ({
           className="bg-white d-block w-100"
         >
           <p className="upload-text">Upload</p>
-        </label>
+        </label> */}
 
         {showError && error && touch && <p className="text-danger">{error}</p>}
       </div>
