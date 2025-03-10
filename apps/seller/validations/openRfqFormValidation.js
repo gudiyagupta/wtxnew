@@ -21,6 +21,7 @@ const openRfqFormValidation = yup.object().shape({
   estimatedInvoiceAmount: yup
     .number()
     .min(0.1, 'Estimation amount can not be zero')
+    .max(9999999, 'Overall Estimated Invoice amount cannot exceed 7 digits')
     .required('Estimation amount is required')
     .typeError('Estimation amount must be a number'),
   addressLine1: yup.string().required('AddressLine 1  is required'),

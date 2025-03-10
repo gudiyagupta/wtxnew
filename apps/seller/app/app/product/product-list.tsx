@@ -1,15 +1,16 @@
 'use client';
+// third party
 import moment from 'moment';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AdminPageHeader, Spinner } from '@wtx/shared/ui';
-import Link from 'next/link';
 import { useQuery } from '@apollo/client';
-
+// custom
 import productListData from '../../../data/product_list.json';
 import TableHeader from '../../../components/table-header/TableHeader';
 import { GET_PRODUCTS } from '../../../graphql/queries/product';
 import PaginatedItems from '../../../../seller/components/pagination/pagination';
-import { capitalizeString, formatDate } from 'apps/seller/utils/functions';
+import { capitalizeString, formatDate } from 'apps/seller/utils';
+import { UploadCsvModal } from 'apps/seller/components';
 
 const ProductList = () => {
   const [currentSeller, setcurrentSeller] = useState<any>(null);
@@ -36,6 +37,9 @@ const ProductList = () => {
   let productInput: any = {
     sellerId: currentSeller,
   };
+
+  // csv modal
+  const [openUploadCSVModal, setOpenUploadCSVModal] = useState<boolean>(false);
 
   const sortTable = (keyName: string) => {
     const params = {
@@ -132,11 +136,17 @@ const ProductList = () => {
     ? productList!.slice(indexOfFirstItem, indexOfLastItem)
     : [];
 
+  const handleUploadBulkProduct = () => {
+    setOpenUploadCSVModal(true);
+  };
+
   return (
     <>
       <AdminPageHeader
         name="Products"
         buttonName={'Create Product'}
+        subButton="Upload Bulk Product"
+        handleSubButton={handleUploadBulkProduct}
         link="/app/product/create"
       />
       <div className="row ">
@@ -326,6 +336,10 @@ const ProductList = () => {
           </div>
         </div>
       </div>
+
+      {openUploadCSVModal && (
+        <UploadCsvModal handleClose={() => setOpenUploadCSVModal(false)} />
+      )}
     </>
   );
 };

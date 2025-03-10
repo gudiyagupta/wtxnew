@@ -3,8 +3,9 @@
     "title": "Get Support",
     "links": [
       { "text": "Help Center", "url": "/help-center" },
+      { "text": "Online Service Center", "url": "/app/disputes" },
       { "text": "Live Chat", "url": "/live" },
-      { "text": "Check Order Status", "url": "#!" },
+      { "text": "Check Order Status", "url": "/app/orders" },
       { "text": "Refund", "url": "#!" }
     ]
   },

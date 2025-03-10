@@ -4,6 +4,9 @@ import { useState, useEffect } from 'react';
 import AuthControl from '../auth-control/auth-control';
 import { usePathname } from 'next/navigation';
 import Sidebar from '../sidebar/Sidebar';
+import SearchProduct from '../search-producet/search-product-variant';
+import Menu from '../menu/menu-variant';
+import HeaderMenu from '../header-menu/HeaderMenu';
 
 function Header() {
   const [loggedIn, setLoggedIn] = useState<string | null>(null);
@@ -44,7 +47,11 @@ function Header() {
       {pathname.includes('/app') && <Sidebar />}
 
       <div className="border-bottom common_navbar">
-        <header className="py-lg-5 py-4 border-bottom border-bottom-lg-0">
+        <header
+          className={`${
+            pathname === '/' ? 'pt-lg-4' : 'py-lg-4'
+          } pt-4 border-bottom border-bottom-lg-0`}
+        >
           <div className="container-fluid">
             <div
               className={`d-flex align-items-center gx-3 ${
@@ -81,6 +88,13 @@ function Header() {
               </div>
             </div>
           </div>
+          <div className={`d-block d-md-none px-3 mt-2`}>
+            <SearchProduct />
+          </div>
+          {/* {!pathname.includes('/app') && !pathname.includes('/onboarding') && (
+            <HeaderMenu />
+          )} */}
+          {pathname === '/' && <HeaderMenu />}
         </header>
       </div>
     </div>

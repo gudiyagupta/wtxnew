@@ -20,40 +20,47 @@ import { PPD_URL, SELLER_URL, TRANSX_URL } from 'apps/buyer/constants/env';
 import Cookies from 'js-cookie';
 import { useQuery } from '@apollo/client';
 import { GET_PROFILE_INFO } from 'apps/buyer/graphql/queries';
+import { usePathname } from 'next/navigation';
 
 export default function Home() {
-    const [buyerId, setBuyerId] = useState('');
-    const getBuyerID = () => {
-      const userID = window.localStorage.getItem('userId') || '';
-      setBuyerId(userID);
-    };
-    const { data: profileData } = useQuery(GET_PROFILE_INFO, {
-      variables: {
-        getBuyerId: buyerId,
-      },
-    });
-    const buyerData = profileData?.getBuyer?.data;
-    useEffect(() => {
-      getBuyerID();
-    }, []);
-useEffect(()=>{
-  if (buyerData) {
-    Cookies.set('refreshAccessToken', buyerData?.refreshAccessToken, {
-     expires: 1,
-     secure: true,
-        });
-     Cookies.set('PayxId', buyerData?.payxAccountId, {
-      expires: 1,
-      secure: true,
-    });
-  }
-},[buyerData])
+  const pathname = usePathname();
 
- 
+  const [buyerId, setBuyerId] = useState('');
+  const getBuyerID = () => {
+    const userID = window.localStorage.getItem('userId') || '';
+    setBuyerId(userID);
+  };
+  const { data: profileData } = useQuery(GET_PROFILE_INFO, {
+    variables: {
+      getBuyerId: buyerId,
+    },
+  });
+  const buyerData = profileData?.getBuyer?.data;
+  useEffect(() => {
+    getBuyerID();
+  }, []);
+  useEffect(() => {
+    if (buyerData) {
+      Cookies.set('refreshAccessToken', buyerData?.refreshAccessToken, {
+        expires: 1,
+        secure: true,
+      });
+      Cookies.set('PayxId', buyerData?.payxAccountId, {
+        expires: 1,
+        secure: true,
+      });
+    }
+  }, [buyerData]);
 
   return (
     <>
-      <div className="position-relative w-100 ratio ratio-16x9 shadow rounded mt-14 mt-md-6">
+      <div
+        className={`position-relative w-100 ratio ratio-16x9 shadow rounded  ${
+          !pathname.includes('/app') && !pathname.includes('/onboarding')
+            ? 'mt-18 mt-md-15 '
+            : 'mt-16 mt-md-6'
+        }  `}
+      >
         <iframe
           className="embed-responsive-item"
           loading="lazy"
@@ -102,11 +109,11 @@ useEffect(()=>{
               buttonLink={`${TRANSX_URL}/register`}
             />
           </div>
-          {/* </div> */}
+       
         </div>
       </div>
       <div>
-        <div className="container-fluid">
+        {/* <div className="container-fluid">
           <div className="mt-10 container" id="new-arrivals">
             <div className="mx-3 ">
               <div className="w-100 d-flex justify-content-center search-container1">
@@ -119,7 +126,7 @@ useEffect(()=>{
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
       </div>
       <div className="container-fluid">
         <div className="mt-7 container" id="top-ranking">

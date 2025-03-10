@@ -7,6 +7,8 @@ export const ADMIN_URL = process.env.NX_BASE_URL_ADMIN
 export const LOGISTICS_URL = process.env.NEXT_PUBLIC_BASE_URL_LOGISTICS
 export const PPD_URL = process.env.NEXT_PUBLIC_BASE_URL_PPD
 export const TRANSX_URL = process.env.NEXT_PUBLIC_BASE_URL_TRANSX
+export const GRAPHQL_DEV_URL = process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_DEV
+export const GRAPHQL_PROD_URL = process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD
 // payment 
 export const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL
 export const PLAID_URL= process.env.NEXT_PUBLIC_PLAID_URL
@@ -25,3 +27,6 @@ export const FIREBASE_APP_ID = process.env.NEXT_PUBLIC_FIREBASE_APP_ID;
 export const FIREBASE_MEASURMENTID =
   process.env.NEXT_PUBLIC_FIREBASE_MEASURMENTID;
 export const FIREBASR_VAPID_KEY = process.env.NEXT_PUBLIC_FIREBASR_VAPID_KEY;
+
+// CSV template
+export const CSV_TEMPLATE = process.env.NEXT_PUBLIC_CSV_TEMPLATE

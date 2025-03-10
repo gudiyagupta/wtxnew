@@ -495,6 +495,10 @@ const RaiseRFQ = () => {
         toast.error('The file is too large.');
         return;
       }
+      if (values?.attachments?.length >= 6) {
+        toast.error('You cannot upload more than 6 files.');
+        return;
+      }
       if (e.target.files[0].type === 'application/msword') {
         toast.error('File type not supported');
         return;
@@ -659,35 +663,33 @@ const RaiseRFQ = () => {
                                   ? selectedOrder?.item?.name
                                   : selectedOrder?.productName,
                                 addressLine1:
-                                  selectedOrder?.orderStatus === 'DELIVERED'?
-                                  selectedOrder?.deliveryAddress?.addressLine1
-                                    : selectedOrder?.pickupAddress?.addressLine1
-                                    ,
+                                  selectedOrder?.orderStatus === 'DELIVERED'
+                                    ? selectedOrder?.deliveryAddress
+                                        ?.addressLine1
+                                    : selectedOrder?.pickupAddress
+                                        ?.addressLine1,
                                 addressLine2:
-                                  selectedOrder?.orderStatus === 'DELIVERED'?
-                                  selectedOrder?.deliveryAddress?.addressLine2
-                                    : selectedOrder?.pickupAddress?.addressLine2
-                                    ,
+                                  selectedOrder?.orderStatus === 'DELIVERED'
+                                    ? selectedOrder?.deliveryAddress
+                                        ?.addressLine2
+                                    : selectedOrder?.pickupAddress
+                                        ?.addressLine2,
                                 country:
-                                  selectedOrder?.orderStatus === 'DELIVERED'?
-                                  selectedOrder?.deliveryAddress?.country
-                                    : selectedOrder?.pickupAddress?.country
-                                    ,
+                                  selectedOrder?.orderStatus === 'DELIVERED'
+                                    ? selectedOrder?.deliveryAddress?.country
+                                    : selectedOrder?.pickupAddress?.country,
                                 city:
-                                  selectedOrder?.orderStatus === 'DELIVERED'?
-                                  selectedOrder?.deliveryAddress?.city
-                                    :selectedOrder?.pickupAddress?.city
-                                  ,
+                                  selectedOrder?.orderStatus === 'DELIVERED'
+                                    ? selectedOrder?.deliveryAddress?.city
+                                    : selectedOrder?.pickupAddress?.city,
                                 state:
-                                  selectedOrder?.orderStatus === 'DELIVERED'?
-                                  selectedOrder?.deliveryAddress?.state
-                                    : selectedOrder?.pickupAddress?.state
-                                    ,
+                                  selectedOrder?.orderStatus === 'DELIVERED'
+                                    ? selectedOrder?.deliveryAddress?.state
+                                    : selectedOrder?.pickupAddress?.state,
                                 zipCode:
-                                  selectedOrder?.orderStatus === 'DELIVERED'?
-                                  selectedOrder?.deliveryAddress?.zipCode
-                                    :selectedOrder?.pickupAddress?.zipCode
-                                    ,
+                                  selectedOrder?.orderStatus === 'DELIVERED'
+                                    ? selectedOrder?.deliveryAddress?.zipCode
+                                    : selectedOrder?.pickupAddress?.zipCode,
                               }));
                               setSellerStatus(selectedOrder?.orderStatus);
                               setSellerQuantity(selectedOrder?.item?.quantity);
@@ -1364,6 +1366,7 @@ const RaiseRFQ = () => {
                           name="exceptedAmount"
                           disabled={edit}
                           // onChange={handleChange}
+                          onBlur={handleBlur}
                           value={values.exceptedAmount}
                           onChange={(e) => {
                             let inputValue = e.target.value;
