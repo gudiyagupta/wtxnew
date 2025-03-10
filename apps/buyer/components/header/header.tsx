@@ -7,6 +7,7 @@ import Sidebar from '../sidebar/Sidebar';
 import SearchProduct from '../search-producet/search-product-variant';
 import Menu from '../menu/menu-variant';
 import HeaderMenu from '../header-menu/HeaderMenu';
+import wtxlogo from '../../assets/wtx-logo.png';
 
 function Header() {
   const [loggedIn, setLoggedIn] = useState<string | null>(null);
@@ -64,11 +65,18 @@ function Header() {
                     pathname.includes('/app') ? 'wtx_logo' : ''
                   }`}
                 >
-                  <Link className="navbar-brand d-lg-block" href="/">
+                  <Link className="navbar-brand d-none d-md-block" href="/">
                     <img
                       src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
                       alt="WTX Logo"
                       className="responsive-logo"
+                    />
+                  </Link>
+                  <Link className="d-block d-md-none" href="/">
+                    <img
+                      src={wtxlogo.src}
+                      alt="WTX Logo"
+                      className="header-logo-small"
                     />
                   </Link>
                   <div className=" w-100 ms-4  d-none d-lg-block ">
