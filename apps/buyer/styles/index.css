@@ -1779,4 +1779,52 @@ body {
     top: 130px !important;
   }
 }
+
+.main-category-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1000;
+  min-width: 250px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.subcategory-dropdown {
+  position: absolute;
+  left: 185%;
+  top: 192%;
+  min-width: 200px;
+  max-height: 80vh;
+  overflow-y: auto;
+  background-color: white;
+  border-radius: 0.5rem;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(0, 0, 0, .15);
+  z-index: 10001;
+  margin-left: -1px;
+  display: block;
+}
+
+.dropdown-item:hover {
+  background-color: #f8f9fa;
+}
+
+.custom-start {
+  left: 100%;
+}
+
+.show {
+  display: block;
+}
+
+.subcat-dropdown .dropdown-menu {
+  position: absolute;
+}
+
+.subcat-dropdown .dropdown-menu .dropdown-menu {
+  left: 100%;
+  top: 0;
+  margin-left: 0;
+}
  
