@@ -6,6 +6,7 @@ export interface AdminPageHeaderProps {
   buttonName?: string
   link?: string
   subButton?: string
+  handleSubButton?: () => void
 }
 
 export function AdminPageHeader(props: AdminPageHeaderProps) {
@@ -18,8 +19,8 @@ export function AdminPageHeader(props: AdminPageHeaderProps) {
           </div>
           <div className='d-flex'>
           {
-            props.subButton && <div className='mx-5'>
-              <button className="btn btn-outline-secondary sub_button">{props.subButton}</button>
+            props?.subButton && <div className='mx-5 cursor-pointer'>
+              <button className="btn btn-outline-secondary sub_button cursor-pointer" onClick={props?.handleSubButton}>{props?.subButton}</button>
             </div>
           }
           {
