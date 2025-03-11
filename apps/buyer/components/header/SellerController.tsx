@@ -19,7 +19,6 @@ import moment from 'moment';
 import SearchProduct from '../search-producet/search-product-variant';
 import { useMessageSocketHook } from 'apps/buyer/utils/useMessageSocketHook';
 import { UnReadCountListener } from 'apps/buyer/utils/SocketData';
-import { Messagesocket } from 'apps/buyer/utils/messageSocket';
 
 const SellerController = () => {
   const router = useRouter();
@@ -112,6 +111,7 @@ const SellerController = () => {
       Cookies.remove('accessToken');
       Cookies.remove('iv');
       Cookies.remove('PayxId');
+         Cookies.remove('googtrans');
       Cookies.remove('refreshAccessToken');
       window.location.href = '/';
     }
@@ -166,53 +166,113 @@ const SellerController = () => {
     }
   };
 
-  const googleTranslateElementInit = () => {
-    Cookies.set('googtrans', '/en/en');
-    // @ts-ignore
-    new window.google.translate.TranslateElement(
-      {
-        // pageLanguage: "en",
-        autoDisplay: false,
-      },
-      'google_translate_element'
-    );
-  };
+  // const googleTranslateElementInit = () => {
+  //   Cookies.set('googtrans', '/en/en');
+  //   // @ts-ignore
+  //   new window.google.translate.TranslateElement(
+  //     {
+  //       // pageLanguage: "en",
+  //       autoDisplay: false,
+  //     },
+  //     'google_translate_element'
+  //   );
+  // };
 
+  // useEffect(() => {
+  //   var addScript = document.createElement('script');
+
+  //   addScript.setAttribute(
+  //     'src',
+  //     '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
+  //   );
+  //   addScript.setAttribute('id', 'google-translate-script');
+  //   document.body.appendChild(addScript);
+
+  //   // @ts-ignore
+  //   window.googleTranslateElementInit = googleTranslateElementInit;
+
+  //   // hide default Google Translate widget after 2 seconds
+  //   const hideTranslateWidget = setTimeout(() => {
+  //     const skipTranslateDiv =
+  //       document.getElementsByClassName('skiptranslate')[0];
+  //     if (skipTranslateDiv) {
+  //       // @ts-ignore
+  //       skipTranslateDiv.childNodes[0].style.visibility = 'hidden';
+  //     }
+  //   }, 2000);
+
+  //   return () => {
+  //     // Remove the script element from the DOM
+  //     // document.body.removeChild(addScript);
+
+  //     // Clear the timeout
+  //     // const scriptElement = document.getElementById('google-translate-script');
+  //     // if (scriptElement) {
+  //     //   document.body.removeChild(scriptElement);
+  //     // }
+  //     clearTimeout(hideTranslateWidget);
+  //   };
+  // }, []);
   useEffect(() => {
-    var addScript = document.createElement('script');
-
+    // Avoid adding script more than once
+    // if (document.getElementById('google-translate-script')) return;
+  
+    // Attach init to window before script loads
+    // @ts-ignore
+    window.googleTranslateElementInit = () => {
+      // Clear any previously added widgets
+      const element = document.getElementById('google_translate_element');
+      if (element) {
+        element.innerHTML = '';
+      }
+  
+      // Set cookie
+      Cookies.set('googtrans', '/en/en');
+  
+      // Initialize Google Translate
+      // @ts-ignore
+      new window.google.translate.TranslateElement(
+        {
+          autoDisplay: false,
+        },
+        'google_translate_element'
+      );
+    };
+  
+    // Load Google Translate script
+    const addScript = document.createElement('script');
     addScript.setAttribute(
       'src',
       '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
     );
     addScript.setAttribute('id', 'google-translate-script');
     document.body.appendChild(addScript);
-
-    // @ts-ignore
-    window.googleTranslateElementInit = googleTranslateElementInit;
-
-    // hide default Google Translate widget after 2 seconds
+  
+    // Hide the widget visually after load
     const hideTranslateWidget = setTimeout(() => {
-      const skipTranslateDiv =
-        document.getElementsByClassName('skiptranslate')[0];
+      const skipTranslateDiv = document.getElementsByClassName('skiptranslate')[0];
       if (skipTranslateDiv) {
         // @ts-ignore
         skipTranslateDiv.childNodes[0].style.visibility = 'hidden';
       }
     }, 2000);
-
+  
     return () => {
-      // Remove the script element from the DOM
-      // document.body.removeChild(addScript);
-
-      // Clear the timeout
+      // Clean up script and timeout on unmount
+      clearTimeout(hideTranslateWidget);
+  
       // const scriptElement = document.getElementById('google-translate-script');
       // if (scriptElement) {
       //   document.body.removeChild(scriptElement);
       // }
-      clearTimeout(hideTranslateWidget);
+  
+      const element = document.getElementById('google_translate_element');
+      if (element) {
+        element.innerHTML = '';
+      }
     };
   }, []);
+  
 
   return (
     <>
@@ -262,6 +322,7 @@ const SellerController = () => {
 
                 {/* google translate */}
                 <li>
+             
                   <div id="google_translate_element"></div>{' '}
                 </li>
 
