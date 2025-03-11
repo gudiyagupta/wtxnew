@@ -185,6 +185,12 @@
   line-height: 48px;
 }
 
+.header-logo-small{
+  width: 48px;
+  height: 46px;
+  filter: invert(1);
+}
+
 .custom-input {
   padding: 10px !important;
 }
@@ -1827,4 +1833,5 @@ body {
   top: 0;
   margin-left: 0;
 }
+
  

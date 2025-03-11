@@ -16,7 +16,7 @@ const BusinessInfo = (props: any) => {
       const file = e.target.files[0];
 
       if (file.size > 5 * 1024 * 1024) {
-        toast.error('File size should not exceed 10MB.');
+        toast.error('File size should not exceed 5MB.');
         return;
       }
       const toastId = toast.loading('Uploading...');

@@ -59,6 +59,10 @@ const ViewRaisedDetails = () => {
         toast.error('The file is too large.');
         return;
       }
+      if (values.attachments.length >= 6) {
+        toast.error('You can only upload up to 6 attachments.');
+        return;
+      }
       console.log('e.target.files', e.target.files[0]);
       if (e.target.files[0].type === 'video/mp4') {
         toast.error('File type not supported');
