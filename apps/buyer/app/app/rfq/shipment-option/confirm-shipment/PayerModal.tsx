@@ -15,6 +15,7 @@ import {
 import payerDetailValidationSchemaSchema from 'apps/buyer/validations/payerDetailValidation';
 // api
 import { SET_BUYER_DATA } from 'apps/buyer/app/(store)/constant';
+import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
 
 interface PayerProps {
   handleClose: () => void;
@@ -63,15 +64,10 @@ const PayerModal: React.FC<PayerProps> = ({ handleClose }) => {
   });
 
   const fetchData = async () => {
-    const requestOptions = {
-      method: 'GET',
-      redirect: 'follow' as RequestRedirect,
-    };
 
     try {
       const response = await fetch(
-        'https://countriesnow.space/api/v0.1/countries/states',
-        requestOptions
+        COUNTRIES_STATES_API as string
       );
       const result = await response.json();
 
