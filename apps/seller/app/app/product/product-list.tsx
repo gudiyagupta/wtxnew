@@ -73,7 +73,7 @@ const ProductList = () => {
     };
   }
 
-  const { loading: productLoading, data } = useQuery(GET_PRODUCTS, {
+  const { loading: productLoading, data, refetch: refetchProductList } = useQuery(GET_PRODUCTS, {
     variables: productInput,
     skip: !productInput?.sellerId,
     fetchPolicy: 'network-only',
@@ -338,7 +338,10 @@ const ProductList = () => {
       </div>
 
       {openUploadCSVModal && (
-        <UploadCsvModal handleClose={() => setOpenUploadCSVModal(false)} />
+        <UploadCsvModal 
+          handleSuccess={()=> refetchProductList()}
+          handleClose={() => setOpenUploadCSVModal(false)} 
+        />
       )}
     </>
   );
