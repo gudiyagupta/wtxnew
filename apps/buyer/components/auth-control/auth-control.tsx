@@ -87,6 +87,7 @@ function AuthControl() {
     Cookies.remove('accessToken');
     Cookies.remove('iv');
     Cookies.remove('PayxId');
+    Cookies.remove('googtrans');
     Cookies.remove('refreshAccessToken');
     localStorage.clear();
     // await Auth.signOut();
