@@ -240,18 +240,21 @@ export default function Id({ params }: Props) {
 
   const { open: openPlaid, ready } = usePlaidLink(config);
   useEffect(() => {
-    if (PayxOpen){
+    if (PayxOpen) {
       // Initialize socket listeners
-      const cleanup = PayxSocketListeners(socket,RfqId,parseFloat(QuoteDetail?.overallPrice).toFixed(2).toString(),
+      const cleanup = PayxSocketListeners(
+        socket,
+        RfqId,
+        parseFloat(QuoteDetail?.overallPrice).toFixed(2).toString(),
         moment(Rfq_Ppd_Quote_Detail?.createdAt)
           .local()
           .format('YYYY-MM-DD')
-          .toString());
-       // Cleanup listeners on unmount or socket change
+          .toString()
+      );
+      // Cleanup listeners on unmount or socket change
       return cleanup;
-
     }
-  }, [socket,PayxOpen,QuoteDetail,Rfq_Ppd_Quote_Detail]);
+  }, [socket, PayxOpen, QuoteDetail, Rfq_Ppd_Quote_Detail]);
   const makeTransferApiCall = async () => {
     if (selectedBank?.balances?.available < QuoteDetail?.overallPrice) {
       toast.error('Insufficient Funds!');
@@ -671,24 +674,23 @@ export default function Id({ params }: Props) {
                               </div>
                             </div>
                           </div>
-                          {
-                            Rfq_Ppd_Quote_Detail?.estimateTime &&
-                          
-                          <div className="d-flex align-items-center info-item1">
-                            <div className="row w-100 mt-1">
-                              <div className="col-4">
-                                <p className="tit-8">
-                                  Expected Delivery Time (Days)
-                                </p>
-                              </div>
-                              <div className="col-8">
-                                <p className="tit-7">
-                                  {Rfq_Ppd_Quote_Detail?.estimateTime || 'N/A'}
-                                </p>
+                          {Rfq_Ppd_Quote_Detail?.estimateTime && (
+                            <div className="d-flex align-items-center info-item1">
+                              <div className="row w-100 mt-1">
+                                <div className="col-4">
+                                  <p className="tit-8">
+                                    Expected Delivery Time (Days)
+                                  </p>
+                                </div>
+                                <div className="col-8">
+                                  <p className="tit-7">
+                                    {Rfq_Ppd_Quote_Detail?.estimateTime ||
+                                      'N/A'}
+                                  </p>
+                                </div>
                               </div>
                             </div>
-                          </div>
-}
+                          )}
                         </div>
                       </div>
                     </div>
@@ -827,32 +829,30 @@ export default function Id({ params }: Props) {
                         </div>
                       </div>
                     </div>
-                    {
-                      QuoteDetail?.estimateTime &&
-                    
-                    <div className="row">
-                      <div className="col-lg-5">
-                        <div className="w-100">
-                          <div className="d-flex align-items-center info-item1">
-                            <div className="row w-100 mt-1">
-                              <div className="col-4">
-                                <p className="tit-8">
-                                  Overall Estimated Delivery (Days)
-                                </p>
-                              </div>
-                              <div className="col-8">
-                                <p className="tit-7">
-                                  {QuoteDetail?.estimateTime
-                                    ? QuoteDetail.estimateTime
-                                    : 'N/A'}
-                                </p>
+                    {QuoteDetail?.estimateTime && (
+                      <div className="row">
+                        <div className="col-lg-5">
+                          <div className="w-100">
+                            <div className="d-flex align-items-center info-item1">
+                              <div className="row w-100 mt-1">
+                                <div className="col-4">
+                                  <p className="tit-8">
+                                    Overall Estimated Delivery (Days)
+                                  </p>
+                                </div>
+                                <div className="col-8">
+                                  <p className="tit-7">
+                                    {QuoteDetail?.estimateTime
+                                      ? QuoteDetail.estimateTime
+                                      : 'N/A'}
+                                  </p>
+                                </div>
                               </div>
                             </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-}
+                    )}
                   </div>
 
                   {Rfq_Ppd_Quote_Detail?.isBST && (
@@ -1304,7 +1304,7 @@ export default function Id({ params }: Props) {
               }}
               type="reject"
               rfqType="Invited"
-              quoteType="ppd"
+              quoteType="transx"
               rfqId={QuoteId}
               onClose={() => setOpen(false)}
               onOpen={() => {
@@ -1339,40 +1339,39 @@ export default function Id({ params }: Props) {
               onClose={() => setAcceptOpen(false)}
               loading={loading}
               successHandler={() => {
-                setOptionMethod(true)
+                setOptionMethod(true);
               }}
             />
           )}
-               {optionMethod && (
+          {optionMethod && (
             <PayxConfirmationModal
               title="Payment Options"
               subtitle="Choose Your Payment Options"
               btnName1="Plaid"
               btnName2="Payx"
               btnName3="Cancel"
-              onClose={() =>{ setOptionMethod(false);
-                setAcceptOpen(false)
-              }
-            }
+              onClose={() => {
+                setOptionMethod(false);
+                setAcceptOpen(false);
+              }}
               loading={loading}
               successHandler={() => {
                 addBankHandler();
               }}
               PayxSuccessHandler={() => {
-                console.log("PayxSuccessHandler triggered!");
-                 setPAyxOpen(true);
-                setAcceptOpen(false)
+                console.log('PayxSuccessHandler triggered!');
+                setPAyxOpen(true);
+                setAcceptOpen(false);
               }}
             />
           )}
-            {PayxOpen && (
+          {PayxOpen && (
             <PayXPaymentModal
               onClose={() => {
                 setPAyxOpen(false);
-                setOptionMethod(false)
+                setOptionMethod(false);
               }}
             />
-           
           )}
           {bankListOpen && (
             <BankListModal
@@ -1389,8 +1388,8 @@ export default function Id({ params }: Props) {
               }}
               successHandler={() => {
                 makeTransferApiCall();
-                setPAyxOpen(false)
-                setOptionMethod(false)
+                setPAyxOpen(false);
+                setOptionMethod(false);
               }}
               selectedBank={selectedBank}
               setSelectedBank={setSelectedBank}

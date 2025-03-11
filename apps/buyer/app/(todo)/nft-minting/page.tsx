@@ -149,7 +149,7 @@ const MovingCard = (props: any) => {
                   <div className="container mt-2">
                     <div className="row">
                       <div className="col-8">
-                        <p className="nft-subtitle-1">
+                        <p className="nft-subtitle-1 text-nowrap">
                           Quantity:{OngoingInviteDetail?.quantity}&nbsp;
                           {OngoingInviteDetail?.unit}
                         </p>
