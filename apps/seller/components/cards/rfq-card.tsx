@@ -288,7 +288,7 @@ const RFQCard = (props: any) => {
               style={{ marginRight: '10px' }}
               onClick={() => onSendQuote(1)}
             >
-              View Quote
+              View Details
             </button>
           </div>
         )}
@@ -411,7 +411,7 @@ const RFQCard = (props: any) => {
               style={{ marginRight: '10px' }}
               onClick={() => onSendQuote(1)}
             >
-              View Quote
+              View Details
             </button>
           </div>
         )}
