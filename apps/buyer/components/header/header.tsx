@@ -6,6 +6,8 @@ import { usePathname } from 'next/navigation';
 import Sidebar from '../sidebar/Sidebar';
 import SearchProduct from '../search-producet/search-product-variant';
 import Menu from '../menu/menu-variant';
+import HeaderMenu from '../header-menu/HeaderMenu';
+import wtxlogo from '../../assets/wtx-logo.png';
 
 function Header() {
   const [loggedIn, setLoggedIn] = useState<string | null>(null);
@@ -46,7 +48,11 @@ function Header() {
       {pathname.includes('/app') && <Sidebar />}
 
       <div className="border-bottom common_navbar">
-        <header className="py-lg-5 py-4 border-bottom border-bottom-lg-0">
+        <header
+          className={`${
+            pathname === '/' ? 'pt-lg-4' : 'py-lg-4'
+          } pt-4 border-bottom border-bottom-lg-0`}
+        >
           <div className="container-fluid">
             <div
               className={`d-flex align-items-center gx-3 ${
@@ -59,11 +65,18 @@ function Header() {
                     pathname.includes('/app') ? 'wtx_logo' : ''
                   }`}
                 >
-                  <Link className="navbar-brand d-lg-block" href="/">
+                  <Link className="navbar-brand d-none d-md-block" href="/">
                     <img
                       src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
                       alt="WTX Logo"
                       className="responsive-logo"
+                    />
+                  </Link>
+                  <Link className="d-block d-md-none" href="/">
+                    <img
+                      src={wtxlogo.src}
+                      alt="WTX Logo"
+                      className="header-logo-small"
                     />
                   </Link>
                   <div className=" w-100 ms-4  d-none d-lg-block ">
@@ -83,16 +96,13 @@ function Header() {
               </div>
             </div>
           </div>
-          <div
-            className={`d-block ${
-              loggedIn ? 'd-lg-none' : 'd-md-none'
-            } px-3 mt-2`}
-          >
+          <div className={`d-block d-md-none px-3 mt-2`}>
             <SearchProduct />
           </div>
           {/* {!pathname.includes('/app') && !pathname.includes('/onboarding') && (
-            <Menu />
+            <HeaderMenu />
           )} */}
+          {pathname === '/' && <HeaderMenu />}
         </header>
       </div>
     </div>

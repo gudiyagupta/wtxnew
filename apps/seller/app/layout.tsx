@@ -18,6 +18,9 @@ import { onError } from '@apollo/client/link/error';
 import { getMainDefinition } from '@apollo/client/utilities';
 import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import { createClient } from 'graphql-ws';
+import createUploadLink from "apollo-upload-client/createUploadLink.mjs";
+
+import { GRAPHQL_DEV_URL, GRAPHQL_PROD_URL } from '../constants/env';
 
 // Function to handle logout
 const logout = () => {
@@ -74,6 +77,17 @@ const httpLink = new HttpLink({
       : process.env.NEXT_PUBLIC_GRAPHQL_END_POINT_URL_PROD,
 });
 
+// Create Upload Link (Supports File Uploads)
+const uploadLink = createUploadLink({
+  uri:
+    process.env.NODE_ENV === 'development'
+      ? GRAPHQL_DEV_URL
+      : GRAPHQL_PROD_URL,
+  headers: {
+    'keep-alive': 'true', // Optional for keeping connections open
+  },
+});
+
 const plaidLink = new HttpLink({
   uri:process.env.NEXT_PUBLIC_PLAID_URL,
 });
@@ -82,22 +96,33 @@ const payxLink = new HttpLink({
   uri:process.env.NEXT_PUBLIC_PAYX_URL,
 });
 
+// Determine which link to use
 const link = ApolloLink.split(
   ({ query }) => {
     const definition = getMainDefinition(query);
-    return (
-      definition.kind === 'OperationDefinition' &&
-      definition.operation === 'subscription'
-    );
+    return definition.kind === "OperationDefinition" && definition.operation === "subscription";
   },
-  wsLink,
+  wsLink, // Use WebSocket for subscriptions
   ApolloLink.split(
-    (operation) => operation.getContext().clientName === 'payx',
+    (operation) => operation.getContext().clientName === "payx",
     payxLink,
     ApolloLink.split(
-      (operation) => operation.getContext().clientName === 'plaid',
+      (operation) => operation.getContext().clientName === "plaid",
       plaidLink,
-      httpLink
+      ApolloLink.split(
+        ({ query }) => {
+          const definition = getMainDefinition(query);
+          return (
+            definition.kind === "OperationDefinition" &&
+            definition.operation === "mutation" &&
+            query.definitions.some((def:any) =>
+              "name" in def && def.name?.value.toLowerCase().includes("upload")
+            )
+          );
+        },
+        uploadLink, // Use uploadLink for file uploads
+        httpLink // Default to normal HTTP link
+      )
     )
   )
 );

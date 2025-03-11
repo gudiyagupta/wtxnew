@@ -16,7 +16,6 @@ import { useRouter } from 'next/navigation';
 // Static imports
 import Footer from '../components/footer/footer';
 import Header from '../components/header/header';
-import Menu from '../components/menu/menu-variant';
 import {
   ApolloClient,
   InMemoryCache,
@@ -111,6 +110,7 @@ export default function RootLayout({
     // Perform logout actions: clear tokens, reset local state, etc.
     localStorage.clear();
     Cookies.remove('accessToken');
+    Cookies.remove('googtrans');
     Cookies.remove('iv');
     Cookies.remove('PayxId');
     Cookies.remove('refreshAccessToken');
@@ -245,8 +245,6 @@ export default function RootLayout({
                     features!
                   </div>
                 )}
-                {/* {!pathname.includes('/app') &&
-                  !pathname.includes('/onboarding') && <Menu />} */}
                 <main className={`${pathname.includes('/app') ? 'mt-15' : ''}`}>
                   {children}
                 </main>

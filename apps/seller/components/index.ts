@@ -14,6 +14,7 @@ export { default as ReplyModal } from './modal/replyModal'
 export { default as PayXLoginModal } from './modal/PayXLoginModal'
 export { default as RFDMessageModal } from './modal/rfd-message';
 export { default as OrderMessageModal } from './modal/order-message';
+export { default as UploadCsvModal } from './modal/UploadCsvModal'
 
 // cards
 export { default as DisputeMessageCard } from './cards/dispute-message-card'
