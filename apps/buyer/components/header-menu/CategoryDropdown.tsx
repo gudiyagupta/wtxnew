@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import {
   LIST_PRODUCT_CATEGORIES,
@@ -13,7 +13,11 @@ interface CategoryDropdownProps {
 
 export function CategoryDropdown({ isOpen, onToggle }: CategoryDropdownProps) {
   const [categoryId, setCategoryId] = useState<string | null>(null);
-  const [showSubcategories, setShowSubcategories] = useState(false);
+  const [subCategoryPosition, setSubCategoryPosition] = useState<{
+    top: number;
+  } | null>(null);
+
+  const categoryRef = useRef<HTMLLIElement | null>(null);
 
   // Fetch categories
   const { data: productCategories, loading: categoriesLoading } = useQuery(
@@ -40,16 +44,25 @@ export function CategoryDropdown({ isOpen, onToggle }: CategoryDropdownProps) {
   useEffect(() => {
     if (categoryId) {
       refetch();
-      setShowSubcategories(true);
     }
   }, [categoryId, refetch]);
 
   useEffect(() => {
     if (!isOpen) {
       setCategoryId(null);
-      setShowSubcategories(false);
+      setSubCategoryPosition(null);
     }
   }, [isOpen]);
+
+  const handleMouseEnter = (category: any, event: React.MouseEvent) => {
+    setCategoryId(category.id);
+    if (categoryRef.current) {
+      const rect = (event.target as HTMLElement).getBoundingClientRect();
+      setSubCategoryPosition({
+        top: rect.top - 88,
+      });
+    }
+  };
 
   return (
     <div className="dropdown category-dropdown-container">
@@ -74,7 +87,9 @@ export function CategoryDropdown({ isOpen, onToggle }: CategoryDropdownProps) {
                     <li
                       key={category.id}
                       className="dropdown-item d-flex justify-content-between align-items-center"
-                      onMouseEnter={() => setCategoryId(category.id)}
+                      // onMouseEnter={() => setCategoryId(category.id)}
+                      onMouseEnter={(e) => handleMouseEnter(category, e)}
+                      ref={categoryRef}
                     >
                       <span>{category.name}</span>
                     </li>
@@ -84,8 +99,14 @@ export function CategoryDropdown({ isOpen, onToggle }: CategoryDropdownProps) {
             </ul>
           </div>
 
-          {categoryId && showSubcategories && (
-            <div className="subcategory-dropdown show">
+          {categoryId && subCategoryPosition && (
+            <div
+              className="subcategory-dropdown show"
+              style={{
+                top: `${subCategoryPosition.top}px`,
+                position: 'absolute',
+              }}
+            >
               <ul className="list-unstyled m-0">
                 {subcategoriesLoading ? (
                   <li className="dropdown-item text-wrap">Loading...</li>
