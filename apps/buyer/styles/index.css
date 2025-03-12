@@ -1651,7 +1651,7 @@ body {
     min-width: 100%;
   }
   .dropdown-item{
-    width: 50% !important;
+    width: 20% !important;
   }
 
   /* .navbar .subcat-dropdown>.dropdown-menu:first-of-type{
@@ -1792,16 +1792,14 @@ body {
   left: 0;
   z-index: 1000;
   min-width: 250px;
-  max-height: 80vh;
+  max-height: 50vh;
   overflow-y: auto;
 }
 
 .subcategory-dropdown {
-  position: absolute;
   left: 185%;
-  top: 192%;
   min-width: 200px;
-  max-height: 80vh;
+  max-height: 30vh;
   overflow-y: auto;
   background-color: white;
   border-radius: 0.5rem;
