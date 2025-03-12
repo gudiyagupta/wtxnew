@@ -16,7 +16,7 @@ export default function TopRanking(props: any) {
 
   const { data, loading } = useQuery(TopRankings, {
     variables: {
-      categoryId: selectedCategory ? selectedCategory : '',   
+      categoryId: selectedCategory ? selectedCategory : '',
     },
   });
 
@@ -64,18 +64,17 @@ export default function TopRanking(props: any) {
       if (subcategorySearch === '') {
         setListData(data?.topRankingProducts?.items);
       } else {
-        const filteredData =
-        data?.topRankingProducts?.items?.filter(
-            (product: any) => {
-              const searchTerm = subcategorySearch.toLowerCase();
+        const filteredData = data?.topRankingProducts?.items?.filter(
+          (product: any) => {
+            const searchTerm = subcategorySearch.toLowerCase();
 
-              const matchesName = product.subcategoryName
-                .toLowerCase()
-                .includes(searchTerm);
+            const matchesName = product.subcategoryName
+              .toLowerCase()
+              .includes(searchTerm);
 
-              return matchesName;
-            }
-          );
+            return matchesName;
+          }
+        );
         setListData(filteredData);
       }
     }
@@ -124,7 +123,7 @@ export default function TopRanking(props: any) {
         <div className="overflow-hidden">
           <Tabs options={options} updateState={updateOptions} />
         </div>
-        {listData?.length>0 ? (
+        {listData?.length > 0 ? (
           <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
             <div className="row p-0">
               {listData?.map((item: any) => {
@@ -187,11 +186,13 @@ export default function TopRanking(props: any) {
                                     : 'N/A'}
                                 </p>
                                 <p
-                                  className=""
+                                  className="text-nowrap"
                                   style={{ fontSize: '14px', color: 'inherit' }}
                                 >
                                   Min Order :{' '}
-                                  {item1?.minQuantity ? item1?.minQuantity+" "+item1?.unitType : '0'}
+                                  {item1?.minQuantity
+                                    ? item1?.minQuantity + ' ' + item1?.unitType
+                                    : '0'}
                                 </p>
                               </div>
                             </a>
