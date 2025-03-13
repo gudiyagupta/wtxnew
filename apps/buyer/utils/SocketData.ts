@@ -147,7 +147,8 @@ export const MessageSocketListener = (
   setMessageList:any
 ) => {
   if (!socket) return;
-  // Function to handle list chat event
+  
+   // Function to handle list chat event
   const handleListChat = (data: any) => {
     setloading(true)
     const updatedList = [...(data?.items || [])].sort((a: any, b: any) => {
@@ -156,7 +157,7 @@ export const MessageSocketListener = (
       return dateB - dateA; // Sort descending (latest first)
     });
   
-    setChatList(updatedList||[]);
+    setChatList(updatedList);
     setloading(false)
   };
     // Function to handle New Message event
