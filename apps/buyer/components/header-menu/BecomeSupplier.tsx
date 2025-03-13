@@ -24,7 +24,7 @@ export function BecomeSupplier({ isOpen, onToggle }: BecomeSupplierProps) {
       >
         <div className="container-fluid p-3">
           <div className="row g-3 justify-content-center">
-            <div className="col-12 col-md-4">
+            <div className="col-12 col-md-5">
               <a href="/register" className="text-decoration-none">
                 <div className="card text-center p-3 h-100">
                   <div className="d-flex justify-content-center mb-3">
@@ -40,7 +40,7 @@ export function BecomeSupplier({ isOpen, onToggle }: BecomeSupplierProps) {
               </a>
             </div>
 
-            <div className="col-12 col-md-4">
+            <div className="col-12 col-md-5">
               <a href="/register" className="text-decoration-none">
                 <div className="card text-center p-3 h-100">
                   <div className="d-flex justify-content-center mb-3">
@@ -56,7 +56,7 @@ export function BecomeSupplier({ isOpen, onToggle }: BecomeSupplierProps) {
               </a>
             </div>
 
-            <div className="col-12 col-md-4">
+            <div className="col-12 col-md-5">
               <a href="/register" className="text-decoration-none">
                 <div className="card text-center p-3 h-100">
                   <div className="d-flex justify-content-center mb-3">

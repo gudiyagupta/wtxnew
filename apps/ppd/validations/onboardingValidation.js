@@ -55,7 +55,7 @@ const registerValidationSchema = yup.object({
     .string()
     .required('Industry type is required')
     .matches(/^\S.*$/, 'Industry Type cannot start with a space')
-    .max(150, 'Industry Type cannot exceed 1000 character'),
+    .max(150, 'Industry Type cannot exceed 150 character'),
   business_email: yup
     .string()
     .matches(
@@ -89,10 +89,10 @@ const registerValidationSchema = yup.object({
   representative_no: yup.string(),
   full_name: yup
     .string()
-    .required('Full name is required')
+    .required('Full name is required').max(150, 'Full Name cannot exceed 150 character')
     .matches(/^\S.*$/, 'Full name cannot start with a space')
-    .matches(/^[A-Za-z\s]+$/, 'Full name can only contain letters and spaces')
-    .max(150, 'Full Name cannot exceed 150 character'),
+    .matches(/^[A-Za-z\s]+$/, 'Full name can only contain letters and spaces'),
+ 
   position: yup.string().required('Position is required'),
   email_address: yup
     .string()

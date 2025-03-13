@@ -11,7 +11,7 @@ import QR from '../../../assets/qr.png';
 const NftCardPreview = (props: any) => {
   const router = useRouter();
   const [isFlipped, setIsFlipped] = useState(false);
-  const { order, onClose, handleQRClick ,PoType} = props;
+  const { order, onClose, handleQRClick, PoType } = props;
 
   return (
     <div className="modal-wrapper">
@@ -65,13 +65,14 @@ const NftCardPreview = (props: any) => {
                           Quantity: {order?.item?.quantity} {order?.item?.unit}
                         </p>
                         <p className="nft-subtitle">
-                          Sold By: {PoType === 'Seller'
-                              ? order?.seller?.businessName || 'N/A'
-                              : PoType === 'Ppd'
-                              ? order?.ppd?.businessName:
-                                PoType==="Transx"?
-                                 order?.transx?.businessName
-                              : 'Buyer'}
+                          Sold By:{' '}
+                          {PoType === 'Seller'
+                            ? order?.seller?.businessName || 'N/A'
+                            : PoType === 'Ppd'
+                            ? order?.ppd?.businessName
+                            : PoType === 'Transx'
+                            ? order?.transx?.businessName
+                            : 'Buyer'}
                         </p>
                       </div>
                       <div className="col-4">
@@ -144,29 +145,26 @@ const NftCardPreview = (props: any) => {
                         .toString()}{' '}
                     </div>
                   </div>
-                  {
-                    order?.deliveryAddress?.[0]?.addressLine1 &&
-                  
-                  <div className="mt-3">
-                    <div className="nft-subtitle"> Delivery Address</div>
-                    <div>
-                      {` ${order?.deliveryAddress?.[0]?.addressLine1 ?? ''} ${
-                        order?.deliveryAddress?.[0]?.addressLine2 ?? ''
-                      }, ${order?.deliveryAddress?.[0]?.city ?? ''}, ${
-                        order?.deliveryAddress?.[0]?.state ?? ''
-                      }, ${order?.deliveryAddress?.[0]?.zipCode ?? ''}, ${
-                        order?.deliveryAddress?.[0]?.country ?? ''
-                      }`}{' '}
+                  {order?.deliveryAddress?.[0]?.addressLine1 && (
+                    <div className="mt-3">
+                      <div className="nft-subtitle"> Delivery Address</div>
+                      <div>
+                        {` ${order?.deliveryAddress?.[0]?.addressLine1 ?? ''} ${
+                          order?.deliveryAddress?.[0]?.addressLine2 ?? ''
+                        }, ${order?.deliveryAddress?.[0]?.city ?? ''}, ${
+                          order?.deliveryAddress?.[0]?.state ?? ''
+                        }, ${order?.deliveryAddress?.[0]?.zipCode ?? ''}, ${
+                          order?.deliveryAddress?.[0]?.country ?? ''
+                        }`}{' '}
+                      </div>
                     </div>
-                  </div>
-}
+                  )}
                   <div className="mt-3">
                     <div className="nft-subtitle"> Order Details</div>
                     <div>Product Name: {order?.item?.name} </div>
-                    {order?.item?.id &&
-
-                    <div>Product Id: {order?.item?.id} </div>
-}
+                    {order?.item?.id && (
+                      <div>Product Id: {order?.item?.id} </div>
+                    )}
                   </div>
                   <div className="mt-3">
                     <div className="nft-subtitle"> Payment Details</div>
@@ -178,7 +176,8 @@ const NftCardPreview = (props: any) => {
                         order?.orderStatus === 'OPEN' ||
                         order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
                         order?.orderStatus === 'PAYMENT_INITIATED' ||
-                        order?.orderStatus === 'PAYMENT_FAILED'
+                        order?.orderStatus === 'PAYMENT_FAILED' ||
+                        order?.orderStatus === 'ON_HOLD'
                           ? 'animate-button cursor-not'
                           : 'animate-button cursor-pointer'
                       }
@@ -186,10 +185,11 @@ const NftCardPreview = (props: any) => {
                         order?.orderStatus === 'OPEN' ||
                         order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
                         order?.orderStatus === 'PAYMENT_INITIATED' ||
-                        order?.orderStatus === 'PAYMENT_FAILED'
+                        order?.orderStatus === 'PAYMENT_FAILED' ||
+                        order?.orderStatus === 'ON_HOLD'
                       }
                       onClick={() => {
-                        window.location.href=`/app/orders/track-order/${order?.id}`
+                        window.location.href = `/app/orders/track-order/${order?.id}`;
                         // GTI
                         // routerr.push(`/app/orders/track-order/${order?.id}`);
                       }}
@@ -210,15 +210,14 @@ const NftCardPreview = (props: any) => {
                         }
                         disabled={
                           order?.orderStatus === 'OPEN' ||
-                        order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
-                        order?.orderStatus === 'PAYMENT_INITIATED' ||
-                        order?.orderStatus === 'PAYMENT_FAILED'
+                          order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+                          order?.orderStatus === 'PAYMENT_INITIATED' ||
+                          order?.orderStatus === 'PAYMENT_FAILED'
                         }
                         onClick={() => {
-                          window.location.href=`/app/orders/track-order/${order?.id}`
+                          window.location.href = `/app/orders/track-order/${order?.id}`;
                           // GTI
                           // routerr.push(`/app/orders/track-order/${order?.id}`);
-                         
                         }}
                       >
                         View Integrity Tracker record

@@ -39,6 +39,7 @@ const ChatSidebar: React.FC<ChatListProps> = ({
   handleUserClick,
   formatDate,
 }) => {
+  console.log("mainChatList",mainChatList)
   return (
     <ul className="custom-list-group">
       {mainChatList.map((user, index) => {

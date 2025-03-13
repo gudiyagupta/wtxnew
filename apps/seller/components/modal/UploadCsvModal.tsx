@@ -14,10 +14,11 @@ import { handleDownload } from 'apps/seller/utils';
 
 // props
 interface Props {
+  handleSuccess: () => void;
   handleClose: () => void;
 }
 
-const UploadCsvModal: React.FC<Props> = ({ handleClose }) => {
+const UploadCsvModal: React.FC<Props> = ({ handleSuccess, handleClose }) => {
   const initialValues = {
     productCSV: null,
   };
@@ -47,6 +48,7 @@ const UploadCsvModal: React.FC<Props> = ({ handleClose }) => {
       // handle success
       if (data?.uploadCSV?.success) {
         toast.success(data?.uploadCSV?.message);
+        handleSuccess();
         handleClose();
       } else {
         toast.error(data?.uploadCSV?.message);

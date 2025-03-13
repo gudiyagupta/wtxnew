@@ -30,24 +30,24 @@ const RejectedRfq = (props: any) => {
   // map updated list
   const getUpdatedList = (listData: any) => {
     const updatedArray = listData?.map((item: any) => ({
-      id: `${item.id}`,
+      id: `${item?.id}`,
       title: 'RFQ ID:',
-      image: `${item.productImage ?? ''}`,
-      title_value: `${item.id}`,
+      image: `${item?.productImage ?? ''}`,
+      title_value: `${item?.id}`,
       btn_value: item?.openRFQ ? 'Open' : 'Invited',
-      subtitle1: `${item.productName}`,
+      subtitle1: `${item?.productName}`,
       subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: `${item.quantity} ${item.unit}`,
+      subtitle2_value: `${item?.quantity} ${item?.unit}`,
       subtitle3: 'Amount:',
-      subtitle3_value: item.overallPrice
-        ? ` $${item.overallPrice.toFixed(2)}`
+      subtitle3_value: item?.overallPrice
+        ? ` $${item?.overallPrice?.toFixed(2)}`
         : ' N/A',
       items: [
         {
           key: 'RFQ Posted By: ',
           value: `${
-            item.buyerData?.name
-              ? item.buyerData?.name
+            item?.buyerData?.name
+              ? item?.buyerData?.name
               : item?.buyerName
               ? item?.buyerName
               : 'N/A'
@@ -65,12 +65,12 @@ const RejectedRfq = (props: any) => {
       features: [
         {
           key: 'Expected Ready for pick up',
-          value: item?.estimateTime ? `${item.estimateTime} days` : 'N/A',
+          value: item?.estimateTime ? `${item?.estimateTime} days` : 'N/A',
         },
         {
           key: 'RFQ Posted On',
-          value: item.createdAt
-            ? formatDate(item.createdAt, 'D-MMM-YY, HH:mm')
+          value: item?.createdAt
+            ? formatDate(item?.createdAt, 'D-MMM-YY, HH:mm')
             : 'N/A',
         },
         {
@@ -102,15 +102,15 @@ const RejectedRfq = (props: any) => {
         } else {
           // filter the result
           const filtered = rejectedListData?.filter((item: any) => {
-            const searchTerm = cancelsearchParam.toLowerCase();
+            const searchTerm = cancelsearchParam?.toLowerCase();
 
             // based on product name
-            const matchesName = item.productName
-              .toLowerCase()
-              .includes(searchTerm);
+            const matchesName = item?.productName
+              ?.toLowerCase()
+              ?.includes(searchTerm);
 
             // based on rfq id
-            const matchesRFQID = item.id?.toLowerCase().includes(searchTerm);
+            const matchesRFQID = item.id?.toLowerCase()?.includes(searchTerm);
             return matchesName || matchesRFQID;
           });
 
@@ -147,7 +147,7 @@ const RejectedRfq = (props: any) => {
   }, [cancelsearchParam, Rejectedfilter, rejectedListData]);
 
   return (
-    <div>
+    <>
       <div className="container rfq-container1 p-0 m-0">
         <Spinner show={spinner || loading}>
           {newArray?.length > 0 ? (
@@ -156,7 +156,7 @@ const RejectedRfq = (props: any) => {
                 <RFQCard
                   data={item}
                   type="rejected-rfq"
-                  key={item}
+                  key={item?.id}
                   index={index}
                   onSendQuote={() => handleDetail(item?.id)}
                 />
@@ -175,7 +175,7 @@ const RejectedRfq = (props: any) => {
 
       {/* view details popup */}
       {open && <ViewDetailsModal detail={detail} setOpen={setOpen} />}
-    </div>
+    </>
   );
 };
 
