@@ -249,17 +249,17 @@ const SellerController = () => {
     document.body.appendChild(addScript);
   
     // Hide the widget visually after load
-    const hideTranslateWidget = setTimeout(() => {
-      const skipTranslateDiv = document.getElementsByClassName('skiptranslate')[0];
-      if (skipTranslateDiv) {
-        // @ts-ignore
-        skipTranslateDiv.childNodes[0].style.visibility = 'hidden';
-      }
-    }, 2000);
+    // const hideTranslateWidget = setTimeout(() => {
+    //   const skipTranslateDiv = document.getElementsByClassName('skiptranslate')[0];
+    //   if (skipTranslateDiv) {
+    //     // @ts-ignore
+    //     skipTranslateDiv.childNodes[0].style.visibility = 'hidden';
+    //   }
+    // }, 2000);
   
     return () => {
       // Clean up script and timeout on unmount
-      clearTimeout(hideTranslateWidget);
+      // clearTimeout(hideTranslateWidget);
   
       // const scriptElement = document.getElementById('google-translate-script');
       // if (scriptElement) {

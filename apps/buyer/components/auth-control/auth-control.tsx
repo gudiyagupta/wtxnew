@@ -57,18 +57,18 @@ function AuthControl() {
     window.googleTranslateElementInit = googleTranslateElementInit;
 
     // hide default Google Translate widget after 2 seconds
-    const hideTranslateWidget = setTimeout(() => {
-      const skipTranslateDiv =
-        document.getElementsByClassName('skiptranslate')[0];
-      if (skipTranslateDiv) {
-        // @ts-ignore
-        skipTranslateDiv.childNodes[0].style.visibility = 'hidden';
-      }
-    }, 2000);
+    // const hideTranslateWidget = setTimeout(() => {
+    //   const skipTranslateDiv =
+    //     document.getElementsByClassName('skiptranslate')[0];
+    //   if (skipTranslateDiv) {
+    //     // @ts-ignore
+    //     skipTranslateDiv.childNodes[0].style.visibility = 'hidden';
+    //   }
+    // }, 2000);
 
-    return () => {
-      clearTimeout(hideTranslateWidget);
-    };
+    // return () => {
+    //   // clearTimeout(hideTranslateWidget);
+    // };
   }, []);
 
   const getCurrentUser = async () => {
