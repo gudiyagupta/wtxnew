@@ -234,6 +234,10 @@ const RaiseRFQ = () => {
         toast.error('File type not supported');
         return;
       }
+      if (values.attachments.length >= 6) {
+        toast.error('You can only upload up to 6 attachments.');
+        return;
+      }
       console.log('e.target.files', e.target.files[0]);
       const toastId = toast.loading('Uploading...');
       try {

@@ -93,12 +93,11 @@ export default function OrderDetails({ params }: any) {
   const [updateOrderStatus] = useMutation(UPDATE_ORDER_STATUS);
   const [isflyDown, setFlyDown] = useState(true);
   const [isflyUp, setFlyUp] = useState(true);
-  const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false)
+  const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
   const [openViewDetailsModal, setOpenViewDetailsModal] = useState(false);
-  const [showAlertModal, setShowAlertModal] = useState(false)
+  const [showAlertModal, setShowAlertModal] = useState(false);
   // const [GenerateLabel, { data: labelData, error }] =
   // useLazyQuery(GENERATE_LABEL);
-
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -221,13 +220,13 @@ export default function OrderDetails({ params }: any) {
     }
   }, []);
 
-  useEffect(()=>{
-    if(orderDetails && orderDetails?.orderStatus === 'OPEN'){
+  useEffect(() => {
+    if (orderDetails && orderDetails?.orderStatus === 'OPEN') {
       setTimeout(() => {
-        setShowAlertModal(true)
+        setShowAlertModal(true);
       }, 1000);
     }
-  },[orderDetails])
+  }, [orderDetails]);
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -270,13 +269,13 @@ export default function OrderDetails({ params }: any) {
     }
   };
 
-  const handleUpdate =()=>{
-    setshowNftReceivedCard(false)
-    refetchOrderDetails()
-   }
+  const handleUpdate = () => {
+    setshowNftReceivedCard(false);
+    refetchOrderDetails();
+  };
 
   // function to handle view card preview
-   const handleViewCardClick = () => {
+  const handleViewCardClick = () => {
     if (isLoadingFirst) {
       const toastId = toast.loading('Loading..');
       setTimeout(() => {
@@ -291,9 +290,9 @@ export default function OrderDetails({ params }: any) {
 
   // function to handle view details of tracker
   const handleViewDetailsClick = () => {
-    setOpenViewDetailsModal(true)
-  }
-  
+    setOpenViewDetailsModal(true);
+  };
+
   useEffect(() => {
     if (
       OrderStatusCheckInfo?.orderStatus === 'IN_TRANSIT_PPD' ||
@@ -302,15 +301,15 @@ export default function OrderDetails({ params }: any) {
       // close QR modal
       if (showQr) handleClose();
 
-      // show card animation 
-      setFlyDown(false)      
+      // show card animation
+      setFlyDown(false);
       setshowNftReceivedCard(true);
-      setFlyUp(true)
-      setTimeout(()=>{
-      setFlyUp(false)
-      setshowNftReceivedCard(false);
-      refetchOrderDetails()
-      },500)
+      setFlyUp(true);
+      setTimeout(() => {
+        setFlyUp(false);
+        setshowNftReceivedCard(false);
+        refetchOrderDetails();
+      }, 500);
     }
   }, [OrderStatusCheckInfo]);
   // const handleGenerateLabel = () => {
@@ -332,7 +331,7 @@ export default function OrderDetails({ params }: any) {
           <button
             className="btn btn-outline-dark sub_button mx-4"
             onClick={() => {
-              window.location.href=`/app/order/track-order/${id}`
+              window.location.href = `/app/order/track-order/${id}`;
               // GTI
               // routerr.push(`/app/order/track-order/${id}`);
             }}
@@ -437,25 +436,26 @@ export default function OrderDetails({ params }: any) {
                         </button>
                       )}
 
-                      {OrderData?.trackerData && OrderData?.trackerData?.isPayed===true &&
-                      <>
-                      {/* Tracker Order Button */}
-                       <button
-                        className="btn btn-outline-dark sub_button pb-2 mb-2 cursor-default opacity-100"
-                        disabled
-                      >
-                        Tracker Order Placed
-                      </button>
+                      {OrderData?.trackerData &&
+                        OrderData?.trackerData?.isPayed === true && (
+                          <>
+                            {/* Tracker Order Button */}
+                            <button
+                              className="btn btn-outline-dark sub_button pb-2 mb-2 cursor-default opacity-100"
+                              disabled
+                            >
+                              Tracker Order Placed
+                            </button>
 
-                      {/* View Details  */}
-                      <div
-                        className="link_button view-link cursor-pointer"
-                        onClick={handleViewDetailsClick}
-                        >
-                        View Details
-                      </div>
-                        </>
-                      }
+                            {/* View Details  */}
+                            <div
+                              className="link_button view-link cursor-pointer"
+                              onClick={handleViewDetailsClick}
+                            >
+                              View Details
+                            </div>
+                          </>
+                        )}
                     </div>
                   </div>
                   <div className="mt-8">
@@ -573,40 +573,40 @@ export default function OrderDetails({ params }: any) {
                   </div>
 
                   {/* Logistics Label */}
-                   
-             {orderDetails?.shipmentDetails !== null && (
-            <>
-              {orderDetails?.shipmentDetails?.labelDownload?.pdf && (
-                <>
-                  <div className="  mb-3">
-                    <div className="row">
-                      <div className="d-flex align-items-center ">
-                        <h5 className="mb-0">
-                          Logistics Label:{' '}
-                          <span>
-                            <Link
-                              href={
-                                orderDetails?.shipmentDetails?.labelDownload?.pdf
-                                  ? orderDetails?.shipmentDetails?.labelDownload?.pdf
-                                  : ''
-                              }
-                              className="fs-6 order-history-link"
-                              target="_black"
-                            >
-                              Click here to view
-                            </Link>
-                          </span>
-                        </h5>
-                      </div>
-                    </div>
-                  </div>
-                </>
-              ) 
-               
-              }
-            </>
-          )}
-{/* 
+
+                  {orderDetails?.shipmentDetails !== null && (
+                    <>
+                      {orderDetails?.shipmentDetails?.labelDownload?.pdf && (
+                        <>
+                          <div className="  mb-3">
+                            <div className="row">
+                              <div className="d-flex align-items-center ">
+                                <h5 className="mb-0">
+                                  Logistics Label:{' '}
+                                  <span>
+                                    <Link
+                                      href={
+                                        orderDetails?.shipmentDetails
+                                          ?.labelDownload?.pdf
+                                          ? orderDetails?.shipmentDetails
+                                              ?.labelDownload?.pdf
+                                          : ''
+                                      }
+                                      className="fs-6 order-history-link"
+                                      target="_black"
+                                    >
+                                      Click here to view
+                                    </Link>
+                                  </span>
+                                </h5>
+                              </div>
+                            </div>
+                          </div>
+                        </>
+                      )}
+                    </>
+                  )}
+                  {/* 
                   {/* Tracking Link */}
                   {/* need to check link address once data added from backend */}
                   {/* {orderDetails?.shipmentDetails?.trackingNumber &&
@@ -632,7 +632,7 @@ export default function OrderDetails({ params }: any) {
                         </div>
                       </div>
                     )} */}
-                
+
                   <div className="row align-items-center">
                     <div className="card_link col-4">
                       {/* NFT Card */}
@@ -651,31 +651,33 @@ export default function OrderDetails({ params }: any) {
                     <div className="col-4">
                       <h6 className="m-auto">
                         Current Owner -{' '}
-                        {
-                           orderDetails?.nftDetails?.nftHolder === 'PPD_Driver'
-                            ? 'PPD Driver':
-                            orderDetails?.nftDetails?.nftHolder==="TRANSX_DRIVER"||
-                            orderDetails?.nftDetails?.nftHolder==="TRANSX_Driver"?
-                            "GOX Driver":
-                             orderDetails?.nftDetails?.nftHolder||'N/A'
-                           }
+                        {orderDetails?.nftDetails?.nftHolder === 'PPD_Driver'
+                          ? 'PPD Driver'
+                          : orderDetails?.nftDetails?.nftHolder ===
+                              'TRANSX_DRIVER' ||
+                            orderDetails?.nftDetails?.nftHolder ===
+                              'TRANSX_Driver'
+                          ? 'GOX Driver'
+                          : orderDetails?.nftDetails?.nftHolder || 'N/A'}
                       </h6>
                     </div>
 
                     {/* Tracker Order Button */}
-                    {OrderData?.trackerData && OrderData?.trackerData?.isPayed===true && 
-                    <div className="col-4">
-                      <button
-                        className="btn btn-outline-dark sub_button pb-2 mb-2 "
-                        onClick={() => {
-                          toast.error(
-                            'Please switch to mobile app to assign trackers'
-                          );
-                        }}
-                      >
-                        Assign Trackers
-                      </button>
-                    </div>}
+                    {OrderData?.trackerData &&
+                      OrderData?.trackerData?.isPayed === true && (
+                        <div className="col-4">
+                          <button
+                            className="btn btn-outline-dark sub_button pb-2 mb-2 "
+                            onClick={() => {
+                              toast.error(
+                                'Please switch to mobile app to assign trackers'
+                              );
+                            }}
+                          >
+                            Assign Trackers
+                          </button>
+                        </div>
+                      )}
                   </div>
                 </>
               </div>
@@ -758,9 +760,9 @@ export default function OrderDetails({ params }: any) {
                                     </>
                                   )}
                                 </button>
-                                <button className="btn btn-secondary pb-2 mx-2">
+                                {/* <button className="btn btn-secondary pb-2 mx-2">
                                   Use NFT to pickup
-                                </button>
+                                </button> */}
                               </>
                             )}
                           </td>
@@ -887,15 +889,17 @@ export default function OrderDetails({ params }: any) {
         )}
 
         {/* alert modal for open order */}
-        {showAlertModal &&
+        {showAlertModal && (
           <AlertModal
-            successHandler={() => { setShowAlertModal(false) }}
+            successHandler={() => {
+              setShowAlertModal(false);
+            }}
             title="Attention"
             subtitle={`The Order Status for Order ID ${orderDetails?.id} is "OPEN". Please turn it to "Ready For Pick Up" to enter the supply chain flow.`}
             note="Note: You need to assign the Trackers before you update the order status if Trackers are required in this order."
             btnName="I understand"
           />
-        }
+        )}
       </Spinner>
     </>
   );

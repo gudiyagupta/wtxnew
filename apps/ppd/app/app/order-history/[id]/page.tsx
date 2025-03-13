@@ -219,7 +219,7 @@ const page = (props: any) => {
     refetch();
     vehicleRefetch();
   };
-  const getOrderActionButton = (item: any) => {
+  const getOrderActionButton = (item: any,type?:any) => {
     switch (item?.orderStatus) {
       case 'IN_TRANSIT':
       case 'PROCESSING':
@@ -230,12 +230,12 @@ const page = (props: any) => {
           <button
             className="btn-filled width-160px ms-1 p-2"
             onClick={() => {
-              item?.logisticsBy === 'ThirdParty'
-                ? window.open(
-                    `${FEDEX_URL}${item?.masterTrackingNumber}`,
-                    '_blank'
-                  )
-                : (window.location.href = `/app/track-order?id=${item?.id}`);
+              if (item?.logisticsBy === 'ThirdParty') {
+                window.open(`${FEDEX_URL}${item?.masterTrackingNumber}`, '_blank');
+              } else {
+                const idParam = type === 'sub-pickup' ? `id=${item?.sellerPoId}` : `id=${item?.id}`;
+                window.location.href = `/app/track-order?${idParam}`;
+              }
             }}
           >
             Track Order
@@ -579,7 +579,7 @@ const page = (props: any) => {
                               <td>
                                 {item?.serviceType ? item?.serviceType : 'N/A'}
                               </td>
-                              <td>{getOrderActionButton(item)}</td>
+                              <td>{getOrderActionButton(item,"sub-pickup")}</td>
                               <td>
                                 <div
                                   onClick={() =>

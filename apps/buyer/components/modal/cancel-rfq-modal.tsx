@@ -74,6 +74,9 @@ const CancelOpenRfq = (props: any) => {
           } else if (props?.quoteType === 'ppd') {
             window.location.href = `/app/rfq/view-details/accepted/ppd/raised/${props?.rfqId}`;
             window.localStorage.setItem('rfqTabIndex', '2');
+          } else if (props?.quoteType === 'transx') {
+            window.location.href = `/app/rfq`;
+            window.localStorage.setItem('rfqTabIndex', '1');
           } else {
             window.location.href = `/app/rfq/`;
             window.localStorage.setItem('rfqTabIndex', '1');
