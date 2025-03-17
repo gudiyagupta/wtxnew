@@ -30,7 +30,7 @@ const Training = () => {
         <div className="w-100">
           <div className="d-flex justify-content-between align-items-center w-100">
             <div>
-              <div className="tb-title">Training Management</div>
+              <div className="tb-title">Training Resources</div>
             </div>
 
             <div className="w-100 w-sm-75">
