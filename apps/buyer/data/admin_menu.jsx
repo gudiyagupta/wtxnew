@@ -29,7 +29,7 @@ const items = [
     href: '/app/orders',
   },
   {
-    name: 'Training Management',
+    name: 'Training Resources',
     iconBlack: rfqBlack,
     iconWhite: rfqWhite,
     href: '/app/training',

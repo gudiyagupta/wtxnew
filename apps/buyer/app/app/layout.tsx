@@ -49,7 +49,7 @@ export default function RootLayout({
                   <img
                     src="https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png"
                     width={200}
-                    alt=""
+                    alt="wtx-logo"
                   />
                 </Link>
               </div>
