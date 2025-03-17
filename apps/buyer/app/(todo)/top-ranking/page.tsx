@@ -84,7 +84,7 @@ export default function TopRanking(props: any) {
   return (
     <>
       <div
-        className={`container-fluid custom-tab-container ${
+        className={`container-fluid custom-tab-container mt-15 ${
           !props?.limit && 'my-5'
         } px-7`}
       >
