@@ -165,7 +165,7 @@ export const MessageSocketListener = (
     console.log("New Message data",data)
     setMessageList((prevMessages: any) => [
       ...prevMessages,
-      data,
+      data?.data,
     ]);
   };
   // Attach listeners
