@@ -32,7 +32,7 @@ const Message = () => {
   const chatContainerRef = useRef<any>(null);
   const messageSender = 'seller';
 
-  const [loading, setloading] = useState<boolean>(false);
+  const [loading, setloading] = useState<boolean>(true);
   const [messsageLoading, setmesssageLoading] = useState<boolean>(false);
   const [messageId, setMessageId] = useState('');
   const [activeChatIndex, setActiveChatIndex] = useState(0);
@@ -57,7 +57,7 @@ const Message = () => {
     name: string;
     index: number;
   } | null>(null);
-  
+
   const mainChatList = searchChatList?.length > 0 ? searchChatList : chatList;
 
   // api - mention PO
@@ -247,7 +247,7 @@ const Message = () => {
       console.log(err.message);
     }
   };
-  
+
   // Create chat Socket Emit
   const createChatHandler = async () => {
     console.log('create chat');
@@ -321,7 +321,7 @@ const Message = () => {
       Messagesocket.on(
         SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS,
         (serverMessage: any) => {
-          console.log("create message response",serverMessage)
+          console.log('create message response', serverMessage);
           if (serverMessage?.success) {
             setMessageList((prevMessages: any) => [
               ...prevMessages,
@@ -362,7 +362,7 @@ const Message = () => {
 
   return (
     <Spinner show={loading || messsageLoading}>
-      {chatList?.length > 0 ? (
+      {!loading && chatList?.length > 0 ? (
         <div className="container">
           <div className="row h-100">
             <div className="col-sm-12 col-md-12 mt-5 h-100">
