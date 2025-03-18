@@ -8,6 +8,7 @@ import orderBlack from '../assets/orderBlack.png';
 import orderWhite from '../assets/orderWhite.png';
 import rfqBlack from '../assets/rfqBlack.png';
 import rfqWhite from '../assets/rfqWhite.png';
+import { SEARCH_ICON } from '../assets';
 
 const items = [
   {
@@ -21,6 +22,12 @@ const items = [
     iconBlack: rfqBlack,
     iconWhite: rfqWhite,
     href: '/app/rfq',
+  },
+  {
+    name: 'Search products',
+    iconBlack: SEARCH_ICON,
+    iconWhite: SEARCH_ICON,
+    href: '/search-page',
   },
   {
     name: 'Order History',

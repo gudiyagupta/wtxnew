@@ -65,7 +65,6 @@ const TrackOrder = () => {
   const { id } = useParams();
   const [MaxTemp, setMaxTemp] = useState('');
   const [MinTemp, setMinTemp] = useState('');
-  const NUMBER_OF_STEPS = 7;
   const [isloading, setisloading] = useState<boolean>(false);
   Chart.register(CategoryScale);
   const [setAlert] = useMutation(SET_TEMPERATURE_ALERT);
@@ -507,7 +506,7 @@ const TrackOrder = () => {
             <div className="custom-stepper">
               <Stepper
                 currentStep={TrackOrderDetail?.changeLog?.length - 1}
-                numberOfSteps={NUMBER_OF_STEPS}
+                
                 Detail={TrackOrderDetail || []}
                 data={TrackOrderDetail?.changeLog || []}
               />

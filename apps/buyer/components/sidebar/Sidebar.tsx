@@ -69,7 +69,7 @@ const Sidebar = () => {
           {/* <SellerController /> */}
 
     <div className="main-wrapper overflow-x-hidden">
-      <nav className="navbar-vertical-nav d-none d-xl-block ">
+      {/* <nav className="navbar-vertical-nav d-none d-xl-block ">
         <div className="navbar-vertical">
           <div className="px-4 py-5">
             <Link href="/" className="navbar-brand">
@@ -128,6 +128,7 @@ const Sidebar = () => {
           </div>
         </div>
       </nav>
+      */}
 
       <nav
         className="navbar-vertical-nav offcanvas offcanvas-start navbar-offcanvac"

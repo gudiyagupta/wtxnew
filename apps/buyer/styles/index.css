@@ -1808,3 +1808,14 @@ body {
 .VIpgJd-ZVi9od-ORHb-OEVmcd{
   visibility: hidden!important;
 }
+
+.input-wrapper{
+  background: transparent;
+  z-index: 2;
+  pointer-events: auto;
+}
+
+.input-placeholder{
+  pointer-events: none;
+  z-index: 1
+}
