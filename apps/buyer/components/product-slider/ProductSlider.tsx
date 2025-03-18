@@ -60,14 +60,15 @@ export default function ProductSlider() {
 
   return (
     <>
-      {products.map((product, index) => (
-        <div
-          key={product}
-          className={`product ${index === currentIndex ? 'animate' : ''}`}
-        >
-          {product}
-        </div>
-      ))}
+      {products?.length > 0 &&
+        products.map((product, index) => (
+          <div
+            key={product}
+            className={`product ${index === currentIndex ? 'animate' : ''}`}
+          >
+            {product}
+          </div>
+        ))}
     </>
   );
 }
