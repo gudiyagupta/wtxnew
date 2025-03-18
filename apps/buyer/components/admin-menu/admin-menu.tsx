@@ -47,6 +47,7 @@ export function AdminMenu() {
                       <div className="d-flex align-items-center">
                         <span className="nav-link-icon">
                           <img
+                            height={24}
                             src={
                               pathname === item?.href
                                 ? item.iconBlack.src

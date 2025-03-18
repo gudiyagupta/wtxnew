@@ -51,7 +51,7 @@ export const MessageSocketListener = (
   // Function to handle New Message event
   const handleNewMessae = (data: any) => {
     console.log('New Message data', data);
-    setMessageList((prevMessages: any) => [...prevMessages, data]);
+    setMessageList((prevMessages: any) => [...prevMessages, data?.data]);
   };
   // Function to handle Unread COunt
   const handleUnReadCount = (data: any) => {
