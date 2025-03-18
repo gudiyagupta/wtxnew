@@ -37,12 +37,9 @@ export default function ProductSlider() {
           (hit: any) => hit._source.name
         );
 
-        setProducts(
-          fetchedProducts.length > 0 ? fetchedProducts : ['No Products Found']
-        );
+        setProducts(fetchedProducts.length > 0 ? fetchedProducts : []);
       } catch (error) {
         console.error('Error fetching products', error);
-        setProducts(['Error fetching products']);
       } finally {
         setLoading(false);
       }
@@ -52,11 +49,13 @@ export default function ProductSlider() {
   }, []);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % products.length);
-    }, 3000);
+    if (products.length > 1) {
+      const interval = setInterval(() => {
+        setCurrentIndex((prev) => (prev + 1) % products.length);
+      }, 3000);
 
-    return () => clearInterval(interval);
+      return () => clearInterval(interval);
+    }
   }, [products]);
 
   return (
@@ -66,7 +65,7 @@ export default function ProductSlider() {
           key={product}
           className={`product ${index === currentIndex ? 'animate' : ''}`}
         >
-          {product.length > 15 ? `${product.slice(0, 15)}...` : product}
+          {product}
         </div>
       ))}
     </>
