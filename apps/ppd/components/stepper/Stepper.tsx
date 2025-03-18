@@ -1,82 +1,75 @@
-import React, { useEffect, useState } from 'react';
-import moment from 'moment';
+import React from 'react';
 import rightVerified from '../../assets/check.png';
 import info from '../../assets/pending-status-icon.png';
+import { formatDate } from 'apps/ppd/utils';
 
-const Stepper = (props: any) => {
-  const [label, setLabel] = useState<any>([]);
-  const { currentStep, numberOfSteps, data } = props;
+interface StepperProps {
+  currentStep: number;
+  data: { timestamp: string }[];
+  Detail: {
+    transXOrderType: string;
+    transxPo?: {
+      isBST?: boolean;
+      isBuyerToBuyerDelivery?: boolean;
+    };
+  };
+}
+
+const Stepper: React.FC<StepperProps> = ({ currentStep, data, Detail }) => {
   const activeColor = (index: number) =>
     currentStep >= index ? 'bar-green' : 'bar-yellow';
-  const isFinalStep = (index: number,data:any) => {
-    let step = data?.isPPD ? 1 : 4
-   return index === numberOfSteps - Number(step)
+
+  const getLabels = (): string[] => {
+    const { transXOrderType, transxPo } = Detail || {};
+    const isBST = transxPo?.isBST;
+    const isB2B = transxPo?.isBuyerToBuyerDelivery;
+
+    switch (true) {
+      case transXOrderType === 'Transx_Pickup' && isBST === false:
+        return ['OPEN', 'READY_FOR_PICKUP_SELLER', 'IN_TRANSIT_PPD', 'DELIVERED'];
+      case transXOrderType === 'Transx_Delivery' && isB2B === true:
+        return ['OPEN', 'READY_FOR_PICKUP_BUYER', 'IN_TRANSIT', 'DELIVERED'];
+      case transXOrderType === 'Transx_Delivery' && isBST === false && !isB2B:
+        return ['OPEN', 'READY_FOR_PICKUP_PPD', 'IN_TRANSIT', 'DELIVERED'];
+      case transXOrderType === 'Transx_Delivery' && isBST === true:
+        return ['OPEN', 'READY_FOR_PICKUP_SELLER', 'IN_TRANSIT', 'DELIVERED'];
+      case transXOrderType === 'Transx_Main' && !isBST && !isB2B:
+        return [
+          'OPEN',
+          'PROCESSING',
+          'IN_TRANSIT_PPD',
+          'READY_FOR_PICKUP_PPD',
+          'IN_TRANSIT',
+          'DELIVERED',
+        ];
+      case transXOrderType === 'Transx_Main' && (isBST || isB2B):
+        return ['OPEN', 'IN_TRANSIT', 'DELIVERED'];
+      default:
+        return ['OPEN', 'READY_FOR_PICKUP',"IN_TRANSIT", 'DELIVERED'];
+    }
   };
 
-  const ppdlabel = [
-    {
-      name: 'Open',
-    },
-    {
-      name: 'Ready for Pickup (Seller)',
-    },
-    {
-      name: 'In Transit (PPD)',
-    },
-    {
-      name: 'Processing',
-    },
-    {
-      name: 'Ready for Pickup (PPD)',
-    },
-    {
-      name: 'In Transit',
-    },
-    {
-      name: 'Delivered',
-    },
-  ];
-  const otherlabel = [
-    {
-      name: 'Open',
-    },
-    {
-      name: 'Ready for Pickup (Seller)',
-    },
-    {
-      name: 'In Transit',
-    },
-    {
-      name: 'Delivered',
-    },
-  ];
-
-  useEffect(() => {
-    if (data?.isPPD) {
-      setLabel(ppdlabel);
-    } else {
-      setLabel(otherlabel);
-    }
-  }, [data]);
+  const steps = getLabels();
+  const isFinalStep = (index: number) => index === steps?.length - 1;
   return (
     <div className="d-flex align-items-center justify-content-center">
-      { label.map((_: any, index: number) => (
+      {steps?.map((step, index) => (
         <React.Fragment key={index}>
-          <div className={`w-6 h-6 rounded-full stepper-title`}>
+          <div className="w-6 h-6 rounded-full stepper-title">
             <img
-              src={currentStep >= index? rightVerified?.src : info?.src}
+              src={currentStep >= index ? rightVerified?.src : info?.src}
               height={18}
               width={18}
+              alt="step"
             />
             <div className="stepper-label">
-              {_.name} <br></br>
-              {index < data?.changeLog?.length &&
-                moment(data?.changeLog[index]?.timestamp).format(
-                  'MM/DD/YYYY, HH:MM'
-                )}
+              {step}
+              <br />
+              {data?.[index]?.timestamp &&
+                formatDate(data[index]?.timestamp, 'MM/DD/YY, HH:mm')}
             </div>
           </div>
-          {isFinalStep(index,data) ? null : (
+          {!isFinalStep(index) && (
             <div className={`w-12 h-1 ${activeColor(index)}`}></div>
           )}
         </React.Fragment>
@@ -84,4 +77,5 @@ const Stepper = (props: any) => {
     </div>
   );
 };
+
 export default Stepper;
