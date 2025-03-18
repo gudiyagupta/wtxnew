@@ -4,3 +4,6 @@ export { default as GOX_BANNER } from './GOX_BANNER.png'
 export { default as PPD_BANNER } from './cardImage3.png'
 // icons
 export { default as TRASH_ICON } from './trash.png'
+export { default as SELLER_TAB_ICON } from './seller_tab_icon.png'
+export { default as PPD_TAB_ICON } from './ppd_tab_icon.png'
+export { default as GOX_TAB_ICON } from './gox_tab_icon.png'
