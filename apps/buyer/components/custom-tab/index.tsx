@@ -1,4 +1,4 @@
-import React from 'react';
+import Image from 'next/image';
 
 const Tabs = (props: any) => {
   const { options, updateState, selectedTab, selectedTabPO, type } = props;
@@ -31,6 +31,14 @@ const Tabs = (props: any) => {
               aria-current="page"
               onClick={() => updateState(index)}
             >
+              {item?.imgUrl && (
+                <Image
+                  alt="tab-icon"
+                  src={item?.imgUrl}
+                  height={20}
+                  className="me-1"
+                />
+              )}
               {item?.name}
             </a>
           </li>

@@ -11,7 +11,7 @@ export function HelpCenter({ isOpen, onToggle }: HelpCenterProps) {
     <div className="dropdown">
       <button
         onClick={onToggle}
-        className="btn btn-link text-primary dropdown-toggle px-2 py-2 text-decoration-none"
+        className="btn btn-link text-primary dropdown-toggle px-2 py-2 text-decoration-none fw-normal"
         type="button"
         data-bs-toggle="dropdown"
         aria-expanded={isOpen ? 'true' : 'false'}

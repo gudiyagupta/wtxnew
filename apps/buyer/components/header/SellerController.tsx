@@ -502,9 +502,9 @@ const SellerController = () => {
                             <Link
                               className="dropdown-item"
                               style={{ cursor: 'pointer' }}
-                              href="#"
+                              href="/search-page"
                             >
-                              Explore WorldTradeX
+                              Search Products
                             </Link>
                           </li>
                           <li>
