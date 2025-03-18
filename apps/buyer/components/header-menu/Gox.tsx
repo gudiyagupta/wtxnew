@@ -11,7 +11,7 @@ const Gox = ({ isOpen, onToggle }: Props) => {
         onClick={() => {
           return
         }}
-        className="btn btn-link text-primary dropdown-toggle px-2 py-2 text-decoration-none"
+        className="btn btn-link text-primary dropdown-toggle px-2 py-2 text-decoration-none fw-normal"
         type="button"
       >
         GoX
