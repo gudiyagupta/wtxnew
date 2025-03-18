@@ -7,7 +7,7 @@ export default function ProductSlider() {
   const SearchUrl = `${process.env.NEXT_PUBLIC_PRODUCT_ELASTIC_SEARCH_BASE_URL}`;
 
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [products, setProducts] = useState<string[]>([]);
+  const [products, setProducts] = useState<{ id: string; name: string }[]>([]);
   const [loading, setLoading] = useState(false);
 
   const token = Buffer.from(
@@ -33,9 +33,10 @@ export default function ProductSlider() {
         };
 
         const response = await axios.post(SearchUrl, requestData, config);
-        const fetchedProducts = response.data.hits.hits.map(
-          (hit: any) => hit._source.name
-        );
+        const fetchedProducts = response.data.hits.hits.map((hit: any) => ({
+          id: hit._id,
+          name: hit._source.name,
+        }));
 
         setProducts(fetchedProducts.length > 0 ? fetchedProducts : []);
       } catch (error) {
@@ -63,10 +64,10 @@ export default function ProductSlider() {
       {products?.length > 0 &&
         products.map((product, index) => (
           <div
-            key={product}
+            key={product?.id}
             className={`product ${index === currentIndex ? 'animate' : ''}`}
           >
-            {product}
+            {product?.name}
           </div>
         ))}
     </>
