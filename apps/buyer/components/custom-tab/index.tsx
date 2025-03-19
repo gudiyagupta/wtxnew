@@ -36,7 +36,11 @@ const Tabs = (props: any) => {
                   alt="tab-icon"
                   src={item?.imgUrl}
                   height={20}
-                  className="me-1"
+                  className={`me-1 ${
+                    selectedTab === index.toString() || item?.status
+                      ? 'invert-img'
+                      : ''
+                  }`}
                 />
               )}
               {item?.name}

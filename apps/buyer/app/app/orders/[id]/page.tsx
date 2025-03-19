@@ -646,7 +646,7 @@ export default function Id({ params }: Props) {
                     <tbody>
                       <tr className="cursor-pointer">
                         <td>{order?.item?.name || 'N/A'}</td>
-                        <td>${order?.item?.price || 'N/A'}</td>
+                        <td>${order?.item?.price || order?.total || 'N/A'}</td>
                         <td>
                           {order?.item?.quantity} {order?.item?.unit}
                         </td>

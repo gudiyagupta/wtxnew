@@ -1583,7 +1583,9 @@ body {
   font-size: 0.7rem;
 }
 
-
+.invert-img{
+  filter: invert(1);
+}
 
 @media (min-width: 500px) {
   .responsive-heading {

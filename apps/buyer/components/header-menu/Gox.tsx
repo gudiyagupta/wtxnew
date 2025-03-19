@@ -8,10 +8,10 @@ const Gox = ({ isOpen, onToggle }: Props) => {
   return (
     <div>
       <button
-        onClick={() => {
-          return
-        }}
-        className="btn btn-link text-primary dropdown-toggle px-2 py-2 text-decoration-none fw-normal"
+        onClick={onToggle}
+        className={`btn ${
+          isOpen ? 'btn-dark' : 'text-dark'
+        } dropdown-toggle px-2 py-1 fw-normal fs-6`}
         type="button"
       >
         GoX
