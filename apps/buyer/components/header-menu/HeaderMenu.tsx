@@ -40,11 +40,12 @@ export function HeaderMenu() {
           className="d-flex align-items-center justify-content-center w-100"
           ref={menuRef}
         >
-          <div className="me-3 category-dropdown-container">
-            <CategoryDropdown
-              isOpen={activeDropdown === 'category'}
-              onToggle={() => handleDropdownToggle('category')}
-            />
+          <div
+            className="me-3 category-dropdown-container"
+            onMouseEnter={() => setActiveDropdown('category')}
+            onMouseLeave={() => setActiveDropdown(null)}
+          >
+            <CategoryDropdown isOpen={activeDropdown === 'category'} />
           </div>
 
           <div className="d-flex flex-row menu-items-container">
