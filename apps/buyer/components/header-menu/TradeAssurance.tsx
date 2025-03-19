@@ -10,7 +10,9 @@ export function TradeAssurance({ isOpen, onToggle }: TradeAssuranceProps) {
     <div className="dropdown">
       <button
         onClick={onToggle}
-        className="btn btn-link text-primary dropdown-toggle fw-normal px-2 py-1 text-decoration-none"
+        className={`btn ${
+          isOpen ? 'btn-dark' : 'text-dark'
+        } dropdown-toggle fw-normal fs-6 px-2 py-1`}
         type="button"
         data-bs-toggle="dropdown"
         aria-expanded={isOpen ? 'true' : 'false'}

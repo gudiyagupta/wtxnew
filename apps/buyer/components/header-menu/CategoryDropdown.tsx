@@ -8,9 +8,10 @@ import {
 
 interface CategoryDropdownProps {
   isOpen: boolean;
+  onToggle: () => void;
 }
 
-export function CategoryDropdown({ isOpen }: CategoryDropdownProps) {
+export function CategoryDropdown({ isOpen, onToggle }: CategoryDropdownProps) {
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [subCategoryPosition, setSubCategoryPosition] = useState<{
     top: number;
@@ -66,7 +67,10 @@ export function CategoryDropdown({ isOpen }: CategoryDropdownProps) {
   return (
     <div className="dropdown category-dropdown-container">
       <button
-        className="btn btn-dark d-flex align-items-center fw-medium"
+        onClick={onToggle}
+        className={`btn ${
+          isOpen ? 'btn-dark' : 'text-dark'
+        } fw-medium dropdown-toggle fs-6 px-3 py-2`}
         type="button"
         aria-expanded={isOpen ? 'true' : 'false'}
       >
