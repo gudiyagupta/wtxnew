@@ -173,7 +173,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
         {/* CDN WEB LINK */}
-        <link
+        {/* <link
           rel="stylesheet"
           href="https://cdn.worldtradex.com/css/theme.min.css"
         />
@@ -184,11 +184,11 @@ export default function RootLayout({
         <link
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
-        />
+        /> */}
         {/* LOCAL WEB File */}
-        {/* <link href="/assets/css/theme.min.css" rel="stylesheet" />
-            <link href="/assets/css/custom.css" rel="stylesheet" />
-            <link href="/assets/css/bootstrap-icon.css" rel="stylesheet" /> */}
+        <link href="/assets/css/theme.min.css" rel="stylesheet" />
+        <link href="/assets/css/custom.css" rel="stylesheet" />
+        <link href="/assets/css/bootstrap-icon.css" rel="stylesheet" />
         <link
           rel="stylesheet"
           href="https://wtx-cdn.s3.amazonaws.com/css/feather-icons.css"
