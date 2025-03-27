@@ -1,14 +1,19 @@
 'use client';
+
+import { useRouter } from "next/navigation";
+
 interface Props {
   isOpen: boolean;
-  onToggle: () => void;
 }
 
-const Payx = ({ isOpen, onToggle }: Props) => {
+const Payx = ({ isOpen }: Props) => {
+  const router=useRouter()
   return (
     <div>
       <button
-        onClick={onToggle}
+        onClick={()=>{
+       router.push("/payx")
+        }}
         className={`btn ${
           isOpen ? 'btn-dark' : 'text-dark'
         } dropdown-toggle px-2 py-1 fw-normal fs-6`}
