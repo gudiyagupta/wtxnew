@@ -1,10 +1,11 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['./apps/**/*.{js,ts,jsx,tsx}',
+  darkMode: ["class"],
+  content: [
+    "./apps/buyer/**/*.{js,ts,jsx,tsx}",  // Add buyer folder
+    "./apps/buyer/app/static/payx/**/*.{js,ts,jsx,tsx,html}",  // Include static files
+    "./apps/buyer/components/**/*.{js,ts,jsx,tsx}",  // Include components
   ],
-  theme: {
-    extend: {},
-  },
   theme: {
 		container: {
 			center: true,
@@ -146,6 +147,6 @@ module.exports = {
 			}
 		}
 	},
-  plugins: [require("tailwindcss-animate")],
-}
+  plugins: [],
+};
 

@@ -42,7 +42,7 @@ const CrossBorderExpertiseSection = () => {
           >
             <motion.img 
               variants={itemVariants}
-              src="/lovable-uploads/59162bda-5cc6-409d-8f2a-2f0f3babda83.png" 
+              src="/data/payx/gold.png" 
               alt="Global trade map showing cross-border transactions" 
               className="w-full h-auto"
             />
@@ -56,7 +56,7 @@ const CrossBorderExpertiseSection = () => {
           >
             <motion.h2 
               variants={itemVariants} 
-              className="text-3xl md:text-4xl font-bold mb-6"
+              className="text-3xl md:text-4xl font-bold mb-6 text-white"
             >
               Expertise and proven track record in cross-border trade
             </motion.h2>

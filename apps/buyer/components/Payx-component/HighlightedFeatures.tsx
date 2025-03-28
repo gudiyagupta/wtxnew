@@ -32,7 +32,7 @@ const HighlightedFeatures = () => {
           description="Integrate PayX SDK to accept payments across various platforms. Enable recurring payments and QR code transactions for a seamless checkout experience for your customers."
           icon={CreditCard}
           colorClass="bg-white"
-          imageSrc="/lovable-uploads/3c4cea30-fa17-4e16-be1c-f809ee416563.png"
+          imageSrc="/data/payx/payx-mobile-1.png"
         />
         
         <AnimatedFeature
@@ -41,7 +41,7 @@ const HighlightedFeatures = () => {
           icon={Globe}
           colorClass="bg-white"
           reverse={true}
-          imageSrc="/lovable-uploads/110d905f-7cee-455a-aedc-77b9037c80d3.png"
+           imageSrc="/data/payx/payx-mobile-3.png"
         />
         
         <AnimatedFeature
@@ -49,7 +49,7 @@ const HighlightedFeatures = () => {
           description="Rest easy knowing your transactions are protected by industry-leading security measures, including Two-Factor Authentication and advanced encryption protocols."
           icon={Lock}
           colorClass="bg-white"
-          imageSrc="/lovable-uploads/b1e2a393-fe85-425b-b74c-73ce1cba87dc.png"
+          imageSrc="/data/payx/payx-mobile-2.png"
         />
       </div>
     </section>

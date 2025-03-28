@@ -90,7 +90,8 @@ const UniqueFeatureSection = () => {
                   rotateZ: { repeat: Infinity, duration: 8, repeatType: "reverse" }
                 }}
               >
-                <feature.icon size={80} className={feature.textColor} />
+{/* <Lock size={80} className={feature.textColor}/> */}
+                <feature.icon size={80} />
                 
                 {/* Animated ring around the icon */}
                 <motion.div 

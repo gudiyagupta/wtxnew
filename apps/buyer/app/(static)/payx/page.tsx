@@ -11,7 +11,7 @@ import SecuritySection from 'apps/buyer/components/Payx-component/SecuritySectio
 import UniqueFeatureSection from 'apps/buyer/components/Payx-component/UniqueFeatureSection';
 import WorldTradeXSection from 'apps/buyer/components/Payx-component/WorldTradexSection';
 import React, { useEffect } from 'react';
-import "./tailwind.css"
+import '../../../styles/tailwind.css'
 
 const Payx = () => {
   useEffect(() => {
@@ -26,7 +26,6 @@ const Payx = () => {
       document.body.style.color = '';
     };
   }, []);
-
   return (
     <div className="overflow-x-hidden bg-black text-white">
       <HeroSection />

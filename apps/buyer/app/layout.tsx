@@ -189,6 +189,8 @@ export default function RootLayout({
         <link href="/assets/css/theme.min.css" rel="stylesheet" />
         <link href="/assets/css/custom.css" rel="stylesheet" />
         <link href="/assets/css/bootstrap-icon.css" rel="stylesheet" />
+        {/* tailwind */}
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
         <link
           rel="stylesheet"
           href="https://wtx-cdn.s3.amazonaws.com/css/feather-icons.css"

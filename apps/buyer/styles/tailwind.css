@@ -1,9 +1,10 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* @import "tailwindcss"; */
+/* @import "tailwindcss/preflight"; */
+ /* @tailwind base;
+ @tailwind components; 
+@tailwind utilities; */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap');
-
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -274,7 +275,81 @@
   border-radius: 4px;
   z-index: 10;
 }
+.text-green-400 {
+  --tw-text-opacity: 1!important;
+  color: rgb(74 222 128 / var(--tw-text-opacity))!important;
+}
+.font-bold {
+  font-weight: 700!important;
+}
+.font-bold {
+    font-weight: 700!important;
+}
+.text-blue-400 {
+  --tw-text-opacity: 1!important;
+  color: rgb(96 165 250 / var(--tw-text-opacity))!important;
+}
+.text-blue-400 {
+  --tw-text-opacity: 1;
+  color: rgb(96 165 250 / var(--tw-text-opacity));
+}
+.text-teal-400 {
+  --tw-text-opacity: 1!important;
+  color: rgb(45 212 191 / var(--tw-text-opacity))!important;
+}
 
+.text-3xl {
+  font-size: 1.875rem!important;
+  line-height: 2.25rem!important;
+}
+.text-gray-300 {
+  --tw-text-opacity: 1!important;
+  color: rgb(209 213 219 / var(--tw-text-opacity))!important;
+}
+.w-10 {
+  width: 2.5rem!important;
+}
+.h-10 {
+  height: 2.5rem!important;
+}
+img, svg, video, canvas, audio, iframe, embed, object {
+  display: block!important;
+  vertical-align: middle!important;
+}
+.bg-primary\/20 {
+  background-color: #0003!important;
+}
+.text-primary {
+  --tw-text-opacity: 1!important;
+  color: rgb(0 0 0 / var(--tw-text-opacity))!important;
+}
+.text-secondary {
+  --tw-text-opacity: 1!important;
+  color: rgb(255 255 255 / var(--tw-text-opacity))!important;
+}
+.rounded-full {
+  border-radius: 9999px!important;
+}
+.text-white {
+  --tw-text-opacity: 1!important;
+  color: rgb(255 255 255 / var(--tw-text-opacity))!important;
+}
+.bg-accent {
+  --tw-bg-opacity: 1!important;
+  background-color: rgb(10 132 255 / var(--tw-bg-opacity))!important;
+}
+.text-accent {
+  --tw-text-opacity: 1!important;
+  color: rgb(10 132 255 / var(--tw-text-opacity))!important;
+}
+.border-gray-800 {
+  --tw-border-opacity: 1!important;
+  border-color: rgb(31 41 55 / var(--tw-border-opacity))!important;
+}
+.text-white {
+  --tw-text-opacity: 1!important;
+  color: rgb(255 255 255 / var(--tw-text-opacity))!important;
+}
 .confetti {
   position: absolute;
   width: 10px;

@@ -21,7 +21,7 @@ const CtaSection = () => {
           transition={{ duration: 0.6 }}
           className="text-center mb-12"
         >
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Get Started Today!</h2>
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">Get Started Today!</h2>
           <p className="text-gray-400 text-lg md:max-w-2xl mx-auto">
             Download PayX and start making payments effortlessly. Available on iOS and Android.
           </p>
@@ -35,7 +35,7 @@ const CtaSection = () => {
           >
             <a href="#" className="block">
               <img 
-                src="/lovable-uploads/e868225a-9412-4997-8af0-9d8c5c95fea2.png" 
+                 src="/data/payx/app-store.png" 
                 alt="Download on the App Store" 
                 className="h-14"
               />
@@ -49,7 +49,7 @@ const CtaSection = () => {
           >
             <a href="#" className="block">
               <img 
-                src="/lovable-uploads/c26bbe57-3794-4a99-b1ed-86c5d4fe35d4.png" 
+                 src="/data/payx/google-store.png" 
                 alt="Get it on Google Play" 
                 className="h-14"
               />
@@ -63,7 +63,7 @@ const CtaSection = () => {
           transition={{ duration: 0.8, delay: 0.4 }}
           className="bg-white/5 backdrop-blur-lg rounded-2xl p-8 text-center max-w-3xl mx-auto border border-white/10"
         >
-          <h3 className="text-2xl font-bold mb-6">Ready to transform your payment experience?</h3>
+          <h3 className="text-2xl font-bold mb-6 text-white">Ready to transform your payment experience?</h3>
           <p className="text-gray-400 mb-8">
             Join millions of satisfied users and businesses who trust PayX for their payment needs. Sign up now and receive special offers for new users!
           </p>

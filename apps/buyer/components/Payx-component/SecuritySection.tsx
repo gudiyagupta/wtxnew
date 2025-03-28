@@ -58,7 +58,7 @@ const SecuritySection = () => {
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Robust Security & Compliance</h2>
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">Robust Security & Compliance</h2>
           <p className="text-gray-300 text-lg md:max-w-2xl mx-auto">
             Your security is our top priority. PayX employs industry-leading security measures to keep your data and funds safe.
           </p>
@@ -77,9 +77,9 @@ const SecuritySection = () => {
               className="bg-gray-800 rounded-xl p-6 hover:bg-gray-700 transition-colors"
             >
               <div className="mb-4 p-3 bg-primary/20 rounded-full inline-block">
-                <feature.icon className="w-7 h-7 text-primary" />
+                <feature.icon className="w-7 h-7 text-white" />
               </div>
-              <h3 className="text-xl font-semibold mb-3">{feature.title}</h3>
+              <h3 className="text-xl font-semibold mb-3 text-white">{feature.title}</h3>
               <p className="text-gray-400">{feature.description}</p>
             </motion.div>
           ))}
@@ -94,7 +94,7 @@ const SecuritySection = () => {
           <div className="flex justify-center mb-6">
             <Shield className="w-16 h-16 text-secondary" />
           </div>
-          <h3 className="text-2xl font-bold mb-4">Compliance with Global Standards</h3>
+          <h3 className="text-2xl font-bold mb-4 text-white">Compliance with Global Standards</h3>
           <p className="text-gray-300 md:max-w-2xl mx-auto">
             PayX is fully compliant with international financial regulations and standards, ensuring your transactions are legal and protected across borders.
           </p>

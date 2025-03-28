@@ -18,7 +18,7 @@ const HeroSection = () => {
           >
             <div className="mb-6">
               <img 
-                src="/lovable-uploads/adb09877-0343-49ca-89e1-9210047968d2.png" 
+                src="/data/payx/payx-logo.png" 
                 alt="PayX Logo" 
                 className="h-16"
               />
@@ -46,7 +46,8 @@ const HeroSection = () => {
                 whileTap={{ scale: 0.95 }}
               >
                 <img 
-                  src="/lovable-uploads/e868225a-9412-4997-8af0-9d8c5c95fea2.png" 
+                 
+                 src="/data/payx/app-store.png" 
                   alt="Download on the App Store" 
                   className="h-12"
                 />
@@ -59,7 +60,7 @@ const HeroSection = () => {
                 whileTap={{ scale: 0.95 }}
               >
                 <img 
-                  src="/lovable-uploads/c26bbe57-3794-4a99-b1ed-86c5d4fe35d4.png" 
+                 src="/data/payx/google-store.png" 
                   alt="Get it on Google Play" 
                   className="h-12"
                 />
@@ -109,7 +110,7 @@ const HeroSection = () => {
                     {/* iPhone screen content */}
                     <div className="iphone-screen">
                       <img 
-                        src="/lovable-uploads/3c4cea30-fa17-4e16-be1c-f809ee416563.png" 
+                        src="/data/payx/payx-mobile-1.png" 
                         alt="PayX Mobile App" 
                         className="w-full h-full object-cover rounded-[32px]"
                       />
@@ -141,7 +142,7 @@ const HeroSection = () => {
                     {/* iPhone screen content */}
                     <div className="iphone-screen">
                       <img 
-                        src="/lovable-uploads/b1e2a393-fe85-425b-b74c-73ce1cba87dc.png" 
+                          src="/data/payx/payx-mobile-2.png" 
                         alt="PayX Mobile App" 
                         className="w-full h-full object-cover rounded-[32px]"
                       />
@@ -173,7 +174,7 @@ const HeroSection = () => {
                     {/* iPhone screen content */}
                     <div className="iphone-screen">
                       <img 
-                        src="/lovable-uploads/110d905f-7cee-455a-aedc-77b9037c80d3.png" 
+                        src="/data/payx/payx-mobile-3.png" 
                         alt="PayX Mobile App" 
                         className="w-full h-full object-cover rounded-[32px]"
                       />

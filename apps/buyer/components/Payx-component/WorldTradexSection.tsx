@@ -41,10 +41,10 @@ const WorldTradeXSection = () => {
           animate={inView ? "visible" : "hidden"}
           className="text-center mb-12"
         >
-          <motion.h2 variants={itemVariants} className="text-3xl md:text-4xl font-bold mb-6">
+          <motion.h2 variants={itemVariants} className="text-3xl md:text-4xl font-bold mb-6 text-white">
             Powering Farmers, Manufacturers & Suppliers with PayX & WorldTradeX
           </motion.h2>
-          <motion.p variants={itemVariants} className="text-gray-300 max-w-3xl mx-auto">
+          <motion.p variants={itemVariants} className="text-gray-300 max-w-3xl mx-auto text-white">
             At PayX, we are transforming payment processing for farmers, manufacturers, and suppliers within the WorldTradeX ecosystem, ensuring seamless transactions that drive efficiency and growth. By integrating with WorldTradeX, we enable a smooth, secure, and automated financial flow across the entire supply chain.
           </motion.p>
         </motion.div>
@@ -57,7 +57,7 @@ const WorldTradeXSection = () => {
         >
           <motion.div variants={itemVariants} className="flex flex-col">
             <img 
-              src="/lovable-uploads/8768d6c2-6825-4681-8239-b3ca93ae8e54.png" 
+             src="/data/payx/farmer.png"
               alt="PayX and WorldTradeX ecosystem" 
               className="rounded-lg shadow-xl w-full mb-8"
             />
@@ -102,7 +102,7 @@ const WorldTradeXSection = () => {
             </Card>
             
             <div className="bg-gray-800 rounded-lg p-8 text-center flex-1 flex flex-col justify-center items-center">
-              <h3 className="text-2xl font-bold mb-4">By combining the power of WorldTradeX and PayX</h3>
+              <h3 className="text-2xl font-bold mb-4 text-white">By combining the power of WorldTradeX and PayX</h3>
               <p className="text-gray-300 mb-6">
                 We are eliminating financial bottlenecks and boosting global trade efficiency—so farmers, manufacturers, and suppliers can focus on growth, not payments! 🚀
               </p>

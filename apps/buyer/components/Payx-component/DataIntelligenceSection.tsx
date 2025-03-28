@@ -41,7 +41,7 @@ const DataIntelligenceSection = () => {
           >
             <motion.h2 
               variants={itemVariants} 
-              className="text-3xl md:text-4xl font-bold mb-6"
+              className="text-3xl md:text-4xl font-bold mb-6 text-white"
             >
               Leveraging cutting-edge data intelligence
             </motion.h2>
@@ -86,7 +86,7 @@ const DataIntelligenceSection = () => {
           >
             <motion.img 
               variants={itemVariants}
-              src="/lovable-uploads/653d3719-0988-4344-af03-57c4f62b7fee.png" 
+              src="/data/payx/transaction.png" 
               alt="Transaction Explorer interface showing product data" 
               className="w-full h-auto"
             />

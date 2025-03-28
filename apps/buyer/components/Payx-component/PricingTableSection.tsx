@@ -48,7 +48,7 @@ const PricingTableSection = () => {
           animate={inView ? "visible" : "hidden"}
           className="text-center mb-12"
         >
-          <motion.h2 variants={itemVariants} className="text-4xl font-bold mb-6">
+          <motion.h2 variants={itemVariants} className="text-4xl font-bold mb-6 text-white">
             Low cost, no hidden fees
           </motion.h2>
           <motion.p variants={itemVariants} className="text-lg text-gray-300 max-w-3xl mx-auto">
@@ -97,10 +97,10 @@ const PricingTableSection = () => {
                     Affordable for B2B
                     <div className="text-sm text-gray-400">(Base fee as of the total transaction amount, adjusted upon client credit rating)</div>
                   </TableCell>
-                  <TableCell className="py-4 px-4 text-center border-x border-accent bg-gray-900 font-bold">0.7%</TableCell>
-                  <TableCell className="py-4 px-4 text-center">2~3%</TableCell>
-                  <TableCell className="py-4 px-4 text-center">1%</TableCell>
-                  <TableCell className="py-4 px-4 text-center">Fixed transfer fee</TableCell>
+                  <TableCell className="py-4 px-4 text-center border-x border-accent bg-gray-900 font-bold text-white">0.7%</TableCell>
+                  <TableCell className="py-4 px-4 text-center text-white">2~3%</TableCell>
+                  <TableCell className="py-4 px-4 text-center text-white">1%</TableCell>
+                  <TableCell className="py-4 px-4 text-center text-white">Fixed transfer fee</TableCell>
                 </TableRow>
                 <TableRow className="border-b border-gray-800">
                   <TableCell className="py-4 px-4 text-white">No cumbersome paperwork</TableCell>
@@ -133,7 +133,7 @@ const PricingTableSection = () => {
           <motion.div variants={itemVariants}>
             <Card className="bg-gray-800 border-gray-700 text-white h-full">
               <CardContent className="p-6">
-                <h3 className="text-2xl font-bold mb-4">Tailored Solutions for Import Export Transactions</h3>
+                <h3 className="text-2xl font-bold mb-4 text-white">Tailored Solutions for Import Export Transactions</h3>
                 <p className="text-gray-300 mb-4">
                   PayX offers customized payment solutions specifically designed for international trade. Our platform adapts to the unique requirements of cross-border transactions, providing flexible payment terms and conditions that meet the specific needs of importers and exporters.
                 </p>
@@ -158,7 +158,7 @@ const PricingTableSection = () => {
           <motion.div variants={itemVariants}>
             <Card className="bg-gray-800 border-gray-700 text-white h-full">
               <CardContent className="p-6">
-                <h3 className="text-2xl font-bold mb-4">Robust Escrow Security Measures</h3>
+                <h3 className="text-2xl font-bold mb-4 text-white">Robust Escrow Security Measures</h3>
                 <p className="text-gray-300 mb-4">
                   Our escrow service provides bank-level security for all transactions, holding funds securely until all agreed-upon conditions are met. This creates a safe environment for both buyers and sellers to conduct business with confidence.
                 </p>

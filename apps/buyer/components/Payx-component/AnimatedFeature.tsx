@@ -55,7 +55,7 @@ const AnimatedFeature = ({
       <div className="w-full md:w-1/2">
         <motion.div variants={itemVariants} className="mb-8">
           <div className={`inline-flex items-center justify-center p-4 rounded-full ${colorClass} text-black`}>
-            <Icon className="w-10 h-10" />
+            <Icon/>
           </div>
         </motion.div>
         
