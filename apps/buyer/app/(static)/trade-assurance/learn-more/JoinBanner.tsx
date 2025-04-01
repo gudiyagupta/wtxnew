@@ -1,13 +1,13 @@
-import { TRASH_COVER2 } from "apps/buyer/assets";
+// third party
 import Image from "next/image";
-import React from "react";
-// import { Button } from "@/components/ui/button";
+// custom
+import { TRADE_COVER2 } from "apps/buyer/assets";
 
 const JoinBanner: React.FC = () => {
   return (
     <section className="relative w-full">
       <Image
-        src={TRASH_COVER2}
+        src={TRADE_COVER2}
         alt="Agricultural produce market"
         className="w-full h-[300px] object-cover"
       />
