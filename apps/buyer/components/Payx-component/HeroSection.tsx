@@ -20,7 +20,7 @@ const HeroSection = () => {
               <img 
                 src="/data/payx/payx-logo.png" 
                 alt="PayX Logo" 
-                className="h-16"
+                style={{height:"160px",width:"210px"}}
               />
             </div>
             
