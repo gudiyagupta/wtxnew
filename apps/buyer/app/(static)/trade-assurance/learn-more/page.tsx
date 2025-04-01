@@ -9,7 +9,7 @@ import CoverageSection from './CoverageSection';
 import JoinBanner from './JoinBanner';
 
 import { TRADE_COVER } from 'apps/buyer/assets';
-import useLearnMore from './useLearnMore';
+import useLearnMore from '../useLearnMore';
 
 export const metadata: Metadata = {
   title: `Trade Assurance - ${PAGE_TITLE}`,
@@ -33,7 +33,7 @@ function LearnMore() {
 
         {/* what is covered */}
         <CoverageSection title="What is covered" coverageData={coverageData} />
-        
+
         {/* footer banner */}
         <JoinBanner />
       </div>
