@@ -110,5 +110,3 @@ export { default as Fronge} from './categories/fronge.png'
 export { default as Seasonal} from './categories/seasonal.png'
 export { default as BANK_ICON } from './manual.png';
 export { default as PAYX_ICON } from './payx.png';
-
-

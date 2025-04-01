@@ -2,8 +2,7 @@
 import { Metadata } from 'next';
 // custom
 import { PAGE_TITLE } from '@wtx/helper';
-import JoinBanner from '../trade-assurance/learn-more/JoinBanner';
-import { GET_STARTED_COVER, GET_STARTED_COVER2 } from 'apps/buyer/assets';
+import { GET_STARTED_COVER } from 'apps/buyer/assets';
 import SourcingGuide from './SourcingGuide';
 import Banner from '../trade-assurance/learn-more/Banner';
 import IntroSection from './IntroSection';
