@@ -8,7 +8,7 @@ import SafeguardProcess from './SafeguardProcess';
 import CoverageSection from './CoverageSection';
 import JoinBanner from './JoinBanner';
 
-import { TRADE_COVER } from 'apps/buyer/assets';
+import { TRADE_COVER, TRADE_COVER2 } from 'apps/buyer/assets';
 import useLearnMore from '../useLearnMore';
 
 export const metadata: Metadata = {
@@ -29,13 +29,19 @@ function LearnMore() {
         />
 
         <ProtectionOverview />
+        
         <SafeguardProcess />
 
         {/* what is covered */}
         <CoverageSection title="What is covered" coverageData={coverageData} />
 
         {/* footer banner */}
-        <JoinBanner />
+        <JoinBanner
+          imageUrl={TRADE_COVER2}
+          title="Join Thousands of Buyers Benefiting from WorldTradeX Protection!"
+          subTitle="Grow your agribusiness with confidence"
+          btnText="Explore Secure Purchasing Today!"
+        />
       </div>
     </>
   );
