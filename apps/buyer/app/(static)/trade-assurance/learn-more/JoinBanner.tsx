@@ -15,19 +15,22 @@ const JoinBanner: React.FC<JoinBannerProps> = ({
   btnText,
 }) => {
   return (
-    <section className="relative w-full">
+    <section className="position-relative w-100">
       <Image
         src={imageUrl}
         alt="Agricultural produce market"
-        className="w-full h-[300px] object-cover"
+        className="w-100 h-300 object-fit-cover"
+        style={{ height: "300px" }}
       />
-      <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center text-white text-center px-4">
-        <h2 className="text-white text-4xl font-bold max-w-3xl leading-tight mb-2">
+      <div className="position-absolute top-0 start-0 bottom-0 end-0 d-flex flex-column align-items-center justify-content-center text-white text-center px-4" 
+           style={{ backgroundColor: "rgba(0, 0, 0, 0.4)" }}>
+        <h2 className="fw-bold mx-auto mb-2 text-white" style={{ maxWidth: "768px" }}>
           {title}
         </h2>
-        <p className="text-xl mb-8">{subTitle}</p>
+        <p className="fs-4 mb-4">{subTitle}</p>
         <button
-          className="bg-white text-[#011E2B] hover:bg-gray-100 rounded p-2 border-0"
+          className="bg-white text-dark hover-bg-light rounded border-0"
+          style={{ color: "#011E2B" }}
           //   size="lg"
         >
           {btnText}
