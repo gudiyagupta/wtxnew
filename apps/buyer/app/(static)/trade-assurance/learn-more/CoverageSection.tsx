@@ -13,18 +13,10 @@ const CoverageCard: React.FC<CoverageCardProps> = ({
   description,
 }) => {
   return (
-    <article className="border-1 self-stretch flex min-w-60 flex-col flex-1 shrink basis-[0%] my-auto p-6 rounded-[10px] border-[#183B59] border-solid max-md:max-w-full max-md:px-5">
-      <Image
-        src={iconSrc}
-        alt={`${title} icon`}
-        className="aspect-[1] object-contain w-[70px]"
-      />
-      <h3 className="w-[330px] max-w-full text-xl text-[rgba(37,61,78,1)] font-bold mt-5">
-        {title}
-      </h3>
-      <p className="text-[rgba(138,138,138,1)] text-lg font-semibold leading-7 self-stretch mt-5 max-md:max-w-full">
-        {description}
-      </p>
+    <article className="border p-4 rounded-3 flex-fill d-flex flex-column align-items-start">
+      <Image src={iconSrc} alt={`${title} icon`} width={70} height={70} className="mb-3" />
+      <h3 className="fs-5 text-primary fw-bold">{title}</h3>
+      <p className="text-left text-secondary fw-semibold mt-2">{description}</p>
     </article>
   );
 };
@@ -36,11 +28,12 @@ interface CoverageSectionProps {
 
 const CoverageSection: React.FC<CoverageSectionProps> = ({ title='', subTitle='', coverageData }) => {
   return (
-    <section className="bg-[rgba(242,249,255,1)] w-full px-[142px] py-20 max-md:max-w-full max-md:px-5">
-      <h2 className="text-[rgba(37,61,78,1)] text-4xl font-bold leading-loose text-center max-md:max-w-full">
+    <section style={{ backgroundColor: "#F2F9FF" }} className="py-12 px-18 text-center">
+      <h2 className="text-primary fs-3 fw-bold">
         {title}
       </h2>
-      <div className="flex w-full items-center gap-[40px_50px] flex-wrap mt-[47px] max-md:max-w-full max-md:mt-10">
+      {subTitle && <p className="text-secondary fs-5 fw-semibold mt-2">{subTitle}</p>}
+      <div className="d-flex justify-content-center gap-4 mt-10">
       {coverageData?.map((item, index:number) => (
           <CoverageCard
             key={index}

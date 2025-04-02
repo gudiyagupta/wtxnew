@@ -13,17 +13,17 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   subText = '',
 }) => {
   return (
-    <header className="flex flex-col relative min-h-[356px] w-full overflow-hidden text-[50px] text-white font-bold justify-center px-20 py-[87px] max-md:max-w-full max-md:text-[40px] max-md:px-5">
+    <header className="d-flex flex-column position-relative min-vh-50 w-100 overflow-hidden text-white fw-bold justify-content-center px-5 py-5">
       <Image
         src={imageUrl}
         alt="Hero background"
-        className="absolute h-full w-full object-cover inset-0"
+        className="position-absolute h-100 w-100 object-cover top-0 start-0"
       />
-      <h1 className="text-white relative w-[790px] max-w-full px-6 max-md:max-w-full max-md:text-[40px] max-md:px-5">
+      <h1 className="text-white position-relative w-75 max-w-100 px-3 fs-1">
         {headingText}
       </h1>
       {subText && (
-        <p className="text-[#D2D2D2] relative w-[790px] max-w-full px-6 max-md:max-w-full max-md:px-5 text-base">
+        <p className="text-secondary position-relative w-75 max-w-100 px-3 fs-6">
           {subText}
         </p>
       )}
