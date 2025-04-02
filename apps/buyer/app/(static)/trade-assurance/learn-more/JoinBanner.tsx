@@ -29,7 +29,7 @@ const JoinBanner: React.FC<JoinBannerProps> = ({
         </h2>
         <p className="fs-4 mb-4">{subTitle}</p>
         <button
-          className="bg-white text-dark hover-bg-light rounded border-0"
+          className="bg-white text-dark hover-bg-light rounded border-0 px-4 py-2"
           style={{ color: "#011E2B" }}
           //   size="lg"
         >
