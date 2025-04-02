@@ -14,6 +14,13 @@ export { default as STEP1_ICON } from './step1-icon.png';
 export { default as STEP2_ICON } from './step2-icon.png';
 export { default as STEP3_ICON } from './step3-icon.png';
 
+// green white step
+export { default as STEP1_GREEN_ICON } from './step1_green.png';
+export { default as STEP2_GREEN_ICON } from './step2_green.png';
+export { default as STEP3_GREEN_ICON } from './step3_green.png';
+export { default as STEP4_GREEN_ICON } from './step4_green.png';
+export { default as STEP5_GREEN_ICON } from './step5_green.png';
+
 // trade assurance - learn more
 export { default as TRADE_COVER } from './trade-assurance/trade-cover-img.png';
 export { default as TRADE_COVER2 } from './trade-assurance/trade-cover-2.png';

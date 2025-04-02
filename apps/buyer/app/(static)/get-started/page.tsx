@@ -19,6 +19,10 @@ const page = () => {
         headingText="Source, Purchase, and Deliver Your Agricultural Products with Ease on WorldTradeX"
       />
 
+      {/* What is WorldTradeX? */}
+
+      {/* New to Sourcing on WorldTradeX? */}
+
       {/* footer banner */}
       <JoinBanner
         imageUrl={GET_STARTED_COVER2}
