@@ -8,7 +8,7 @@ const WhyUs = () => {
       <header
         className="container-fluid py-5 mt-15"
         style={{
-          backgroundImage: "url('/data/get-know-hero.png')",
+          backgroundImage: "url('/data/howsourcing.png')",
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           height: '400px',

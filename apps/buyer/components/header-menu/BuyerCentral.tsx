@@ -42,7 +42,7 @@ export function BuyerCentral({ isOpen, onToggle }: BuyerCentralProps) {
               <h6 className="text-primary fw-bold mb-3 small">Why Us</h6>
               <div className="d-flex flex-column gap-2">
                 <a
-                  href="/register"
+                  href="/why-us"
                   className="dropdown-item py-1 small text-dark"
                 >
                   How sourcing works

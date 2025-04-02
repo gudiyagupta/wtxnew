@@ -75,7 +75,7 @@ export function HeaderMenu() {
             <div className="nav-item mx-1">
               <Gox
                 isOpen={activeDropdown === 'gox'}
-                onToggle={() => handleDropdownToggle('gox')}
+                // onToggle={() => handleDropdownToggle('gox')}
               />
             </div>
             <div className="nav-item mx-1">
