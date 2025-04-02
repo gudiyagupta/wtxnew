@@ -21,7 +21,7 @@ const StatItem: React.FC<{ value: string; label: string }> = ({
 
 const ProtectionOverview: React.FC = () => {
   return (
-    <section className="py-5" style={{ backgroundColor: "#F2F9FF" }}>
+    <section className="py-12" style={{ backgroundColor: "#F2F9FF" }}>
       <div className="container">
         <div className="row">
           <div className="col-lg-6 mb-4 mb-lg-0">
