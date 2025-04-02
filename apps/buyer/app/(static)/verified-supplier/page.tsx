@@ -5,11 +5,18 @@ import ProductQuality from 'apps/buyer/components/verified-supplier/ProductQuali
 import OrderProcessSection from 'apps/buyer/components/verified-supplier/OrderProcessSection';
 import TopRanking from 'apps/buyer/components/top-ranking-new/page';
 import { features } from 'apps/buyer/data/features';
+import Banner from 'apps/buyer/components/banner/Banner';
+import { BOTTOM_BANNER, VERIFIED_SUPPLIER_BANNER } from 'apps/buyer/assets';
+import BottomBanner from 'apps/buyer/components/banner/BottomBaner';
 
 const VerifiedSupplier: React.FC = () => {
   return (
     <>
-      <section className="feature-bg py-14 mt-16">
+      <Banner
+        imageUrl={VERIFIED_SUPPLIER_BANNER}
+        text="The leading B2B e-commerce platform for global agricultural trade"
+      />
+      <section className="feature-bg py-14 ">
         <div className="container py-4 px-10">
           <div className="d-flex justify-content-between flex-wrap">
             {features.map((feature, index) => (
@@ -34,12 +41,26 @@ const VerifiedSupplier: React.FC = () => {
           <TopRanking limit={4} />
         </div>
       </section>
+      <div className="container text-center mt-2 mb-14">
+        <h1>New Products Added Daily</h1>
+        <p>
+          Over 85,000+ new agricultural products are listed each week from
+          verified suppliers.
+        </p>
+      </div>
       <section className="mt-14">
         <ProductQuality />
       </section>
       <section className="mt-2">
         <OrderProcessSection />
       </section>
+      <BottomBanner
+        imageUrl={BOTTOM_BANNER}
+        heading="Ready to grow your agricultural business?"
+        description="Sign up today and start sourcing high-quality farm products from verified suppliers worldwide!"
+        buttonText="Sign Up Now"
+        buttonLink="/register"
+      />
     </>
   );
 };

@@ -284,3 +284,10 @@
     margin: auto 0;
     border-radius: 8px;
 }
+
+.banner-start{
+    left: 35%;
+}
+.banner-text{
+    font-size: 50px;
+}
