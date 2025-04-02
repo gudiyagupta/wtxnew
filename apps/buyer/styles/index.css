@@ -1825,3 +1825,11 @@ body {
 .feature-bg{
   background-color: rgba(242, 249, 255, 1)
 }
+
+.banner-start{
+  left: 35%;
+}
+
+.banner-text{
+  font-size: 50px;
+}

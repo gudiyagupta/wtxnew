@@ -3,11 +3,11 @@ import FeatureCard from '../../../components/verified-supplier/ui/FeatureCard';
 import IndustryCategory from 'apps/buyer/components/verified-supplier/IndustryCategory';
 import ProductQuality from 'apps/buyer/components/verified-supplier/ProductQuality';
 import OrderProcessSection from 'apps/buyer/components/verified-supplier/OrderProcessSection';
-import TopRanking from 'apps/buyer/components/top-ranking-new/page';
 import { features } from 'apps/buyer/data/features';
 import Banner from 'apps/buyer/components/banner/Banner';
 import { BOTTOM_BANNER, VERIFIED_SUPPLIER_BANNER } from 'apps/buyer/assets';
 import BottomBanner from 'apps/buyer/components/banner/BottomBaner';
+import TrendingProducts from 'apps/buyer/components/verified-supplier/TrendingProducts';
 
 const VerifiedSupplier: React.FC = () => {
   return (
@@ -37,8 +37,8 @@ const VerifiedSupplier: React.FC = () => {
         </div>
       </section>
       <section>
-        <div className="mt-7 container" id="top-ranking">
-          <TopRanking limit={4} />
+        <div className="mt-7" id="top-ranking">
+          <TrendingProducts />
         </div>
       </section>
       <div className="container text-center mt-2 mb-14">

@@ -13,3 +13,6 @@ export { default as SEARCH_ICON } from './searchIcon.png'
 // verified supplier
 export { default as VERIFIED_SUPPLIER_BANNER } from './verified-supplier cover.png'
 export { default as BOTTOM_BANNER } from './bottom cover.png'
+export { default as ONION} from './onion.png'
+export { default as ORANGE} from './orange.png'
+export { default as GRAPES} from './grapes.png'
