@@ -5,13 +5,15 @@ const StatItem: React.FC<{ value: string; label: string }> = ({
   label,
 }) => {
   return (
-    <div className="flex items-center">
-      <div className="w-1 bg-green-500 h-20 mr-6"></div>
-      <div className="self-stretch min-h-[95px] min-w-60 my-auto">
-        <div className="min-h-14 text-[56px] whitespace-nowrap leading-none max-md:text-[40px]">
+    <div className="d-flex align-items-center mb-4">
+      <div className="me-3" style={{ width: "4px", height: "80px", backgroundColor: "#63cc63" }}></div>
+      <div>
+        <div style={{ fontSize: "3.5rem", fontWeight: "bold", lineHeight: "1", color: "#011E2B" }}>
           {value}
         </div>
-        <div className="text-xl leading-none mt-[11px]">{label}</div>
+        <div style={{ fontSize: "1.1rem", color: "#011E2B" }}>
+          {label}
+        </div>
       </div>
     </div>
   );
@@ -19,42 +21,51 @@ const StatItem: React.FC<{ value: string; label: string }> = ({
 
 const ProtectionOverview: React.FC = () => {
   return (
-    <section className="bg-[rgba(242,249,255,1)] flex w-full flex-col items-center justify-center px-[70px] py-[79px] max-md:max-w-full max-md:px-5">
-      <div className="flex w-full max-w-[1156px] items-center gap-[18px] justify-between flex-wrap max-md:max-w-full">
-        <article className="self-stretch flex min-w-60 flex-col items-stretch font-semibold w-[526px] my-auto max-md:max-w-full">
-          <h2 className="w-full text-4xl text-[rgba(1,30,43,1)] font-bold leading-[48px] max-md:max-w-full">
-            WorldTradeX Protection ensures a smooth and safe buying experience
-          </h2>
-          <p className="text-[rgba(138,138,138,1)] text-base leading-[26px] mt-4 max-md:max-w-full">
-            We provide farmers, agribusinesses, and distributors with a secure
-            way to purchase agricultural products, ensuring protection against
-            unexpected issues like product quality concerns or shipping delays.
-            With WorldTradeX Protection, we mediate between buyers and suppliers
-            to guarantee a hassle-free purchasing journey.
-            <br />
-          </p>
-          <a
-            href="#"
-            className="flex min-h-[21px] text-sm text-[#011E2B] text-center underline leading-none mt-4"
-            aria-label="Learn more about WorldTradeX Protection"
-          >
-            Click here to learn more
-          </a>
-        </article>
-
-        <div className="self-stretch flex min-w-60 flex-col items-stretch text-[rgba(1,30,43,1)] font-bold w-[612px] my-auto max-md:max-w-full">
-          <h3 className="text-[32px] leading-[48px] max-md:max-w-full">
-            Trusted by Thousands in the Agriculture Industry
-          </h3>
-
-          <div className="flex w-full items-center gap-10 mt-[46px] max-md:max-w-full max-md:mt-10">
-            <StatItem value="120M+" label="Secured Orders" />
-            <StatItem value="50M+" label="Agricultural Products Purchased" />
+    <section className="py-5" style={{ backgroundColor: "#F2F9FF" }}>
+      <div className="container">
+        <div className="row">
+          <div className="col-lg-6 mb-4 mb-lg-0">
+            <h2 className="mb-4" style={{ fontSize: "2.2rem", fontWeight: "bold", color: "#011E2B", lineHeight: "1.2" }}>
+              WorldTradeX Protection ensures a smooth and safe buying experience
+            </h2>
+            <p style={{ color: "#6c757d", fontSize: "1rem", lineHeight: "1.6" }}>
+              We provide farmers, agribusinesses, and distributors with a secure
+              way to purchase agricultural products, ensuring protection against
+              unexpected issues like product quality concerns or shipping delays.
+              With WorldTradeX Protection, we mediate between buyers and suppliers
+              to guarantee a hassle-free purchasing journey.
+            </p>
+            <a
+              href="#"
+              className="text-decoration-underline mt-3 d-inline-block"
+              style={{ color: "#011E2B", fontSize: "0.9rem" }}
+            >
+              Click here to learn more
+            </a>
           </div>
-
-          <div className="flex items-center gap-10  mt-[46px] max-md:max-w-full max-md:mt-10">
-            <StatItem value="180K+" label="Verified Suppliers" />
-            <StatItem value="250M+" label="Products Available" />
+          
+          <div className="col-lg-6">
+            <h3 className="mb-4" style={{ fontSize: "2.2rem", fontWeight: "bold", color: "#011E2B", lineHeight: "1.2" }}>
+              Trusted by Thousands in the Agriculture Industry
+            </h3>
+            
+            <div className="row">
+              <div className="col-md-6">
+                <StatItem value="120M+" label="Secured Orders" />
+              </div>
+              <div className="col-md-6">
+                <StatItem value="50M+" label="Agricultural Products Purchased" />
+              </div>
+            </div>
+            
+            <div className="row">
+              <div className="col-md-6">
+                <StatItem value="180K+" label="Verified Suppliers" />
+              </div>
+              <div className="col-md-6">
+                <StatItem value="250M+" label="Products Available" />
+              </div>
+            </div>
           </div>
         </div>
       </div>
