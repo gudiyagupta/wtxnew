@@ -16,7 +16,7 @@ export const TradeSection: React.FC<FeatureCardProps> = ({
     }}>
       <div className="container">
         <h2 className="text-center fw-bold fs-1 mb-5">{title}</h2>
-        <p className="text-secondary mt-2">{description}</p>
+        <p className="text-secondary mt-2 text-center">{description}</p>
          {sections.map((section: any, index: any) => (
           <div className="row mb-5" key={index}>
             <div className={`col-md-6 d-flex align-items-center justify-content-center ${index % 2 !== 0 ? 'order-md-2' : ''}`}>
