@@ -35,14 +35,14 @@
       { "text": "Start Selling", "url": "https://seller.worldtradex.com/signup" },
       { "text": "Seller Central", "url": "https://seller.worldtradex.com/signup" },
       { "text": "Become a Verified Supplier", "url": "/verified-supplier" },
-      { "text": "Partnerships", "url": "/partnership" },
+      { "text": "Partnerships", "url": "/contact-us" },
       { "text": "Download the app for suppliers", "url": "https://appdistribution.firebase.dev/i/4f8391a88051acde" }
     ]
   },
   {
     "title": "Get to know us",
     "links": [
-      { "text": "About WorldTradeX", "url": "/about-us" },
+      { "text": "About WorldTradeX", "url": "/get-to-know-us" },
       { "text": "Corporate responsibility", "url": "https://worldtradex.com/" },
       { "text": "News center", "url": "/news-center" },
       { "text": "Careers", "url": "/career" }
