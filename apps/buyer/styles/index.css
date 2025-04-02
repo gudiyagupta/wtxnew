@@ -1821,3 +1821,7 @@ body {
   pointer-events: none;
   z-index: 1
 }
+
+.feature-bg{
+  background-color: rgba(242, 249, 255, 1)
+}
