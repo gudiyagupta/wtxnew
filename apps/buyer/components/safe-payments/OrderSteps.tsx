@@ -3,35 +3,35 @@ import StepIndicator from './ui/StepIndicator';
 import { StepContent } from './ui/StepContent';
 import './safePayments.css';
 
-export const OrderSteps: React.FC = () => {
+interface OrderStepsProps {
+  title: string;
+  steps: {
+    number: string;
+    title: string;
+    description: string;
+  }[];
+}
+
+export const OrderSteps: React.FC<OrderStepsProps> = ({ title, steps }) => {
   return (
     <section className="order-steps-section">
       <div className="container">
         <div className="row">
           <div className="col-12">
-            <h2>How to Order & Pay</h2>
+          <h2>{title}</h2>
           </div>
         </div>
 
         <div className="step-indicator-container">
-          <StepIndicator number="01" />
-          <StepIndicator number="02" />
-          <StepIndicator number="03" isLast={true} />
+        {steps.map((step, index) => (
+            <StepIndicator key={index} number={step.number} isLast={index === steps.length - 1} />
+          ))}
         </div>
 
         <div className="row mt-4">
-          <StepContent
-            title="Find a Verified Supplier"
-            description="Look for suppliers that offer payment protection."
-          />
-          <StepContent
-            title="Confirm Your Order Details"
-            description='Either select "Buy Now" for ready-to-ship items or negotiate custom orders.'
-          />
-          <StepContent
-            title="Choose Your Payment Method"
-            description="Pay securely using any of the supported options."
-          />
+        {steps.map((step, index) => (
+            <StepContent key={index} title={step.title} description={step.description} />
+          ))}
         </div>
       </div>
     </section>
