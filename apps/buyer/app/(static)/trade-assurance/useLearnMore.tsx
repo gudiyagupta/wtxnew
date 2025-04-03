@@ -5,6 +5,7 @@ import {
   SHIPPING_ICON,
   TAILORED_SOLUTION,
 } from 'apps/buyer/assets';
+import { number } from 'yup';
 
 const useLearnMore = () => {
   // data - what is covered
@@ -62,25 +63,68 @@ const useLearnMore = () => {
   ];
 
   // shipping - how it works
-  const howShippingWorks = [
-    {
-      iconSrc: PRICING,
-      title: 'Find Products',
-      description: 'Find the best product as your requirement',
-    },
-    {
-      iconSrc: PRICING,
-      title: 'Find Products',
-      description: 'Find the best product as your requirement',
-    },
-    {
-      iconSrc: PRICING,
-      title: 'Pay Securely on WorldTradeX',
-      description:
-        'Either select "Buy Now" for ready-to-ship items or negotiate custom orders.',
-    },
-  ];
-  return { coverageData, deliveryGuaranteeData, logisticsData, howShippingWorks };
+  const howShippingWorks = {
+    title: 'How It Works',
+    steps: [
+      {
+        // iconSrc: PRICING,
+        number: '01',
+        title: 'Find Products',
+        description: 'Find the best product as your requirement',
+      },
+      {
+        // iconSrc: PRICING,
+        number: '02',
+        title: 'Find Products',
+        description: 'Find the best product as your requirement',
+      },
+      {
+        // iconSrc: PRICING,
+        number: '03',
+        title: 'Pay Securely on WorldTradeX',
+        description:
+          'Either select "Buy Now" for ready-to-ship items or negotiate custom orders.',
+      },
+    ],
+  };
+
+  const shippingSolutionData = {
+    title: 'Explore Shipping Solutions',
+    helpCards: [
+      {
+        iconSrc:
+          'https://cdn.builder.io/api/v1/image/assets/d46e4fd8dd794490be3f09a0e5fce590/66ba6ae1e30065a1c64f8b12ae5466fdf9dde1ca?placeholderIfAbsent=true',
+        title: 'Terms & Conditions',
+        linkText: 'Read More',
+      },
+      {
+        iconSrc:
+          'https://cdn.builder.io/api/v1/image/assets/d46e4fd8dd794490be3f09a0e5fce590/66ba6ae1e30065a1c64f8b12ae5466fdf9dde1ca?placeholderIfAbsent=true',
+        title: 'Trade Assurance guide',
+        linkText: 'Download',
+      },
+      {
+        iconSrc:
+          'https://cdn.builder.io/api/v1/image/assets/d46e4fd8dd794490be3f09a0e5fce590/54a4789e9204e619d6530916d47954bc868fc683?placeholderIfAbsent=true',
+        title: 'Customer Service',
+        linkText: 'Get Assistance',
+      },
+      {
+        iconSrc:
+          'https://cdn.builder.io/api/v1/image/assets/d46e4fd8dd794490be3f09a0e5fce590/a7d8632cb2ad1b57fcd84d0ae338076f38060b50?placeholderIfAbsent=true',
+        title: 'Video Tutorials',
+        linkText: 'Learn How to Order',
+      },
+    ],
+  };
+
+  return {
+    coverageData,
+    deliveryGuaranteeData,
+    logisticsData,
+    howShippingWorks,
+    shippingSolutionData,
+  };
 };
 
 export default useLearnMore;

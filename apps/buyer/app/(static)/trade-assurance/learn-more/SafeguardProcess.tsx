@@ -61,7 +61,7 @@ const SafeguardProcess: React.FC = () => {
         </div>
       </div>
       
-      <div className="d-flex gap-3 align-items-start mt-4 w-50">
+      <div className="d-flex gap-3 align-items-start mt-4 ">
         <Image src={STEP3_ICON} alt="Funds Held in Escrow icon" className="rounded-circle" width={54} height={54} />
         <div>
           <h3 className="text-dark fs-4 fw-bold">Funds Held in Escrow</h3>

@@ -34,7 +34,11 @@ function LearnMore() {
         <SafeguardProcess />
 
         {/* what is covered */}
-        <CoverageSection title="What is covered" coverageData={coverageData} />
+        <CoverageSection
+          title="What is covered"
+          coverageData={coverageData}
+          titleClassName="text-center"
+        />
 
         {/* footer banner */}
         <JoinBanner

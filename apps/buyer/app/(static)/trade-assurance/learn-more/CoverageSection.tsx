@@ -23,12 +23,13 @@ const CoverageCard: React.FC<CoverageCardProps> = ({
 interface CoverageSectionProps {
   title: string;
   subTitle?: string;
+  titleClassName?: string;
   coverageData: CoverageCardProps[];
 }
 
-const CoverageSection: React.FC<CoverageSectionProps> = ({ title='', subTitle='', coverageData }) => {
+const CoverageSection: React.FC<CoverageSectionProps> = ({ title='', subTitle='', titleClassName='', coverageData }) => {
   return (
-    <section style={{ backgroundColor: "#F2F9FF" }} className="py-12 px-18 text-center">
+    <section style={{ backgroundColor: "#F2F9FF" }} className={`py-12 px-18  ${titleClassName}`}>
       <h2 className="text-primary fs-3 fw-bold">
         {title}
       </h2>

@@ -34,6 +34,27 @@ const helpData = {
   ],
 };
 
+const orderStepsData = {
+  title: "How to Order & Pay",
+  steps: [
+    {
+      number: "01",
+      title: "Find a Verified Supplier",
+      description: "Look for suppliers that offer payment protection."
+    },
+    {
+      number: "02",
+      title: "Confirm Your Order Details",
+      description: 'Either select "Buy Now" for ready-to-ship items or negotiate custom orders.'
+    },
+    {
+      number: "03",
+      title: "Choose Your Payment Method",
+      description: "Pay securely using any of the supported options."
+    }
+  ]
+};
+
 function SafeAndEasyPayments() {
   return (
     <>
@@ -44,7 +65,7 @@ function SafeAndEasyPayments() {
       />
       <Transaction />
       <PaymentOption />
-      <OrderSteps />
+      <OrderSteps title={orderStepsData.title} steps={orderStepsData.steps} />
       <HelpSection {...helpData}  />
     </>
   );

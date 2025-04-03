@@ -3,7 +3,7 @@ import './safePayments.css';
 
 interface HelpSectionProps {
   title: string;
-  bottomText: string;
+  bottomText?: string;
   helpCards: {
     iconSrc: string;
     title: string;
