@@ -30,7 +30,7 @@ export function BuyerCentral({ isOpen, onToggle }: BuyerCentralProps) {
               <h6 className="text-primary fw-bold mb-3 small">Get Started</h6>
               <div className="d-flex flex-column gap-2">
                 <a
-                  href="/register"
+                  href="/get-started"
                   className="dropdown-item py-1 small text-dark"
                 >
                   Why Trade X
