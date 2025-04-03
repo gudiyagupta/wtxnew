@@ -1,5 +1,5 @@
 import { PAGE_TITLE } from '@wtx/helper';
-import { VERIFIED_SUPPLIER_BANNER } from 'apps/buyer/assets';
+import { ALL_PRODUCTS_COVER } from 'apps/buyer/assets';
 import Banner from 'apps/buyer/components/banner/Banner';
 import { HelpSection } from 'apps/buyer/components/safe-payments/HelpSection';
 import { OrderSteps } from 'apps/buyer/components/safe-payments/OrderSteps';
@@ -59,7 +59,7 @@ function SafeAndEasyPayments() {
   return (
     <>
       <Banner
-        imageUrl={VERIFIED_SUPPLIER_BANNER}
+        imageUrl={ALL_PRODUCTS_COVER}
         text="All About Payments"
         description="Secure & Convenient Payments for Your Agricultural Needs"
       />

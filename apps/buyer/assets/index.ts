@@ -46,3 +46,6 @@ export { default as BOTTOM_BANNER } from './bottom cover.png'
 export { default as ONION} from './onion.png'
 export { default as ORANGE} from './orange.png'
 export { default as GRAPES} from './grapes.png'
+
+// safe-and-easy-payments
+export { default as ALL_PRODUCTS_COVER } from './all-product.png' 
