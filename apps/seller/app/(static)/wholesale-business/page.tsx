@@ -2,8 +2,8 @@ import { FeatureCard } from 'apps/seller/components/cards/wholesale-feature-card
 import { CtaSection } from 'apps/seller/components/Page-component/cta-section';
 import { ExplorerSection } from 'apps/seller/components/Page-component/explorer-section';
 import { HeroSection } from 'apps/seller/components/Page-component/hero-section';
-import { TestimonialSection } from 'apps/seller/components/Page-component/testimonial';
 import { TradeSection } from 'apps/seller/components/Page-component/trade-section';
+import { TestimonialSection } from 'apps/seller/components/testimonial/TestimonialSection';
 
 const WholesaleBusiness = () => {
   const sectionsData = [
@@ -115,7 +115,8 @@ const WholesaleBusiness = () => {
         title="Innovative digital tools that transform the agricultural wholesale experience"
         description="WorldTradeX is equipped with all the digital tools necessary for success as an online agricultural wholesaler."
       />
-      <TestimonialSection/>
+      <TestimonialSection title="Hear from successful worldtradex.com sellers" />
+
       <CtaSection
         title="Are You Prepared to Expand Your Farming Enterprise?"
         description=""
