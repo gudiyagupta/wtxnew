@@ -45,15 +45,15 @@
     "items": [
       {
         "name": "B2B and wholesale business",
-        "href": "/b2b-ecommerce"
+        "href": "/ecommerce"
       },
       {
         "name": "Wholesale ecommerce",
-        "href": "/wholesale-ecommerce"
+        "href": "/wholesale-business"
       },
       {
         "name": "International trade",
-        "href": "/international-trade"
+        "href": "/international-b2b-trade"
       },
       {
         "name": "Global buy, global sell",

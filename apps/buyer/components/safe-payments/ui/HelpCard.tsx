@@ -1,5 +1,6 @@
 import React from 'react';
 import '../safePayments.css';
+import Image, { StaticImageData } from 'next/image';
 
 interface HelpCardProps {
   iconSrc: string;
