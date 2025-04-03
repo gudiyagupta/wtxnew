@@ -11,7 +11,7 @@ export const CtaSection: React.FC<FeatureCardProps> = ({
   return (
     <>
       <section
-        className="container-fluid py-10 mb-2"
+        className="container-fluid py-10 "
         style={{ backgroundColor: '#011E2B' }}
       >
         <div className="row justify-content-center">
