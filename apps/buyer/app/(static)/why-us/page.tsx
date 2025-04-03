@@ -6,7 +6,7 @@ const WhyUs = () => {
   return (
     <>
       <header
-        className="container-fluid py-5 mt-15"
+        className="container-fluid py-5 mt-16"
         style={{
           backgroundImage: "url('/data/howsourcing.png')",
           backgroundSize: 'cover',
@@ -14,11 +14,11 @@ const WhyUs = () => {
           height: '400px',
         }}
       >
-        <div className="container mt-15">
+        <div className="container mt-14">
           <div className="row">
             <div className="col-md-10 col-lg-8">
               <div className="py-2">
-                <h1 className="display-5 fw-bold text-white">
+                <h1 className="display-6 fw-bold text-white">
                   How Farm-to-Business Sourcing
                   <br />
                   Works on WorldTradeX

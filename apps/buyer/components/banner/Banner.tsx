@@ -7,7 +7,7 @@ interface Banner {
 
 const Banner: React.FC<Banner> = ({ imageUrl, text, description }) => {
   return (
-    <div className="position-relative text-white mt-14">
+    <div className="position-relative text-white mt-16">
       <img src={imageUrl.src} alt="Banner" className="img-fluid w-100" />
       <div className="position-absolute top-50 banner-start translate-middle mt-4 w-50">
         <h2 className="text-white banner-text">{text}</h2>

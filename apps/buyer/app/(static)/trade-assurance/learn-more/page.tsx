@@ -22,7 +22,7 @@ function LearnMore() {
 
   return (
     <>
-      <div className="mt-14">
+      <div className="mt-16">
         {/* banner image */}
         <Banner
           imageUrl={TRADE_COVER}

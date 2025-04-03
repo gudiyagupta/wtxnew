@@ -15,8 +15,7 @@ export const metadata: Metadata = {
 
 const page = () => {
   return (
-    <div className="mt-14">
-
+    <div className="mt-16">
       <Banner
         imageUrl={GET_STARTED_COVER}
         text="Source, Purchase, and Deliver Your Agricultural Products with Ease on WorldTradeX"

@@ -16,10 +16,15 @@ export const metadata: Metadata = {
 };
 
 function Shipping() {
-  const { deliveryGuaranteeData, logisticsData, shippingSolutionData, howShippingWorks } = useLearnMore();
+  const {
+    deliveryGuaranteeData,
+    logisticsData,
+    shippingSolutionData,
+    howShippingWorks,
+  } = useLearnMore();
   return (
     <>
-      <div className="mt-14">
+      <div className="mt-16">
         <Banner
           imageUrl={TRADE_SHIPPING_COVER}
           text="Shipping & Logistics Solutions with WorldTradeX"
@@ -35,7 +40,10 @@ function Shipping() {
         />
 
         {/* How It Works */}
-        <OrderSteps title={howShippingWorks.title} steps={howShippingWorks.steps} />
+        <OrderSteps
+          title={howShippingWorks.title}
+          steps={howShippingWorks.steps}
+        />
 
         {/* WorldTradeX Logistics */}
         <CoverageSection
@@ -46,7 +54,7 @@ function Shipping() {
         />
 
         {/* Explore Shipping Solutions */}
-        <HelpSection {...shippingSolutionData}  />
+        <HelpSection {...shippingSolutionData} />
       </div>
     </>
   );
