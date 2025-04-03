@@ -2,9 +2,11 @@
 import { Metadata } from 'next';
 // custom
 import { PAGE_TITLE } from '@wtx/helper';
-import HeroSection from '../trade-assurance/learn-more/HeroSection';
 import JoinBanner from '../trade-assurance/learn-more/JoinBanner';
 import { GET_STARTED_COVER, GET_STARTED_COVER2 } from 'apps/buyer/assets';
+import SourcingGuide from './SourcingGuide';
+import Banner from '../trade-assurance/learn-more/Banner';
+import IntroSection from './IntroSection';
 
 export const metadata: Metadata = {
   title: `Get Started - ${PAGE_TITLE}`,
@@ -14,14 +16,17 @@ export const metadata: Metadata = {
 const page = () => {
   return (
     <div className="mt-14">
-      <HeroSection
+
+      <Banner
         imageUrl={GET_STARTED_COVER}
-        headingText="Source, Purchase, and Deliver Your Agricultural Products with Ease on WorldTradeX"
+        text="Source, Purchase, and Deliver Your Agricultural Products with Ease on WorldTradeX"
       />
 
       {/* What is WorldTradeX? */}
+      <IntroSection />
 
       {/* New to Sourcing on WorldTradeX? */}
+      <SourcingGuide />
 
       {/* footer banner */}
       <JoinBanner
