@@ -27,12 +27,12 @@ export const HeroSection: React.FC<FeatureCardProps> = ({
           <div className="row">
             <div className="col-md-10 col-lg-8">
               <div className="py-2 mt-10">
-                <h1 className="display-5 fw-bold text-white">
+                <h1 className="display-6 fw-bold text-white">
                   {title1}
                   <br />
                   {title2}
                 </h1>
-                <p className="lead fw-semibold" style={{ color: '#D2D2D2' }}>
+                <p className="lead " style={{ color: '#D2D2D2' }}>
                   {description}
                 </p>
               </div>
