@@ -11,6 +11,7 @@
     "@apollo/client": "^3.9.5",
     "@aws-amplify/ui-react": "^5.3.1",
     "@nx/next": "16.5.5",
+    "@radix-ui/react-scroll-area": "^1.2.3",
     "@react-google-maps/api": "^2.19.3",
     "@reduxjs/toolkit": "^2.2.7",
     "@stripe/react-stripe-js": "^2.3.2",
