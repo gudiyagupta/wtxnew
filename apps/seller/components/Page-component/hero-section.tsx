@@ -25,7 +25,7 @@ export const HeroSection: React.FC<FeatureCardProps> = ({
       >
         <div className="container">
           <div className="row">
-            <div className="col-md-10 col-lg-8">
+            <div className="col-md-8 ">
               <div className="py-2 mt-10">
                 <h1 className="display-6 fw-bold text-white">
                   {title1}
