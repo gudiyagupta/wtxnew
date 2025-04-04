@@ -44,7 +44,6 @@ import './confirmshipment.css';
 
 const ConfirmShipment = () => {
   const [open, setOpen] = useState(false);
-  const { fedExLogo } = useShipment();
   const searchParams = useSearchParams();
   const dispatch = useDispatch();
 
@@ -56,6 +55,7 @@ const ConfirmShipment = () => {
     buyerDetails,
     chooseShipmentData,
     appendPackageDetails,
+    getProviderLogo
   } = useConfirmShipment();
 
   const ppdPoId = searchParams.get('ppdPoId');
@@ -132,14 +132,6 @@ const ConfirmShipment = () => {
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
 
-  // function for logo (need to replace once DHL & UPS integrated)
-  const getProviderLogo = (serviceType: string) => {
-    const logos = {
-      FEDEX_INTERNATIONAL_CONNECT_PLUS: '/path/to/fedex-logo.png',
-    };
-    return fedExLogo?.src;
-  };
-
   // handle open payer modal
   const handleOpenPayerModal = () => {
     setOpenPayerDetailModal({
@@ -181,15 +173,15 @@ const ConfirmShipment = () => {
         deliveryAddress: formattedAddress(shipment?.deliveryAddress) || 'N/A',
         pickupAddress: formattedAddress(shipment?.pickupAddress) || 'N/A',
         dimensions: formatPackageDimensions(shipment?.packageDimensions?.[0]),
-        duration: formatDate(
+        duration: shipment?.option?.operationalDetail?.deliveryDate ? formatDate(
           shipment?.option?.operationalDetail?.deliveryDate,
           'MM/DD/YYYY'
-        ),
-        logo: getProviderLogo(shipment?.serviceType),
-        provider: shipment?.subCompany || 'N/A',
+        ) : formatDate(shipment?.option?.date, 'MM/DD/YYYY') || "N/A",
+        logo: getProviderLogo(shipment?.mainCompany),
+        provider: shipment?.subCompany ?? shipment?.serviceType ?? 'N/A',
         price:
-          shipment?.option?.ratedShipmentDetails?.[0]?.totalNetCharge || 'N/A',
-        currency: shipment?.option?.ratedShipmentDetails?.[0]?.currency,
+          shipment?.option?.ratedShipmentDetails?.[0]?.totalNetCharge ?? shipment?.option?.price ?? 'N/A',
+        currency: shipment?.option?.ratedShipmentDetails?.[0]?.currency || 'USD',
         isInternationalShipment: shipment?.isInternationalShipment,
       };
     });
