@@ -17,11 +17,11 @@
     "subMenu": [
       {
         "label": "Global e-Commerce Markets",
-        "link": "/international-trade"
+        "link": "/ecommerce"
       },
       {
         "label": "B2B and Wholesale Business",
-        "link": "/b2b-ecommerce"
+        "link": "/wholesale-business"
       },
       {
         "label": "Verified Supplier",
@@ -34,7 +34,7 @@
     "subMenu": [
       {
         "label": "Explore Product Features",
-        "link": "/features"
+        "link": "/b2b-tools"
       },
       {
         "label": "Open your Online Store",

@@ -10,7 +10,9 @@ export function TradeAssurance({ isOpen, onToggle }: TradeAssuranceProps) {
     <div className="dropdown">
       <button
         onClick={onToggle}
-        className="btn btn-link text-primary dropdown-toggle fw-normal px-2 py-1 text-decoration-none"
+        className={`btn ${
+          isOpen ? 'btn-dark' : 'text-dark'
+        } dropdown-toggle fw-normal fs-6 px-2 py-1`}
         type="button"
         data-bs-toggle="dropdown"
         aria-expanded={isOpen ? 'true' : 'false'}
@@ -35,7 +37,7 @@ export function TradeAssurance({ isOpen, onToggle }: TradeAssuranceProps) {
                 <h5 className="mb-0">Trade Assurance</h5>
               </div>
               <p className="mb-3">Enjoy protection from payment to delivery.</p>
-              <a href="/register" className="btn btn-dark btn-sm">
+              <a href="/trade-assurance/learn-more" className="btn btn-dark btn-sm">
                 Learn More
               </a>
             </div>
@@ -43,7 +45,7 @@ export function TradeAssurance({ isOpen, onToggle }: TradeAssuranceProps) {
             <div className="col-12">
               <div className="row g-2">
                 <div className="col-12 col-md-6">
-                  <a href="/register" className="text-decoration-none">
+                  <a href="/safe-and-easy-payments" className="text-decoration-none">
                     <div className="card bg-light mb-2">
                       <div className="card-body p-2 d-flex align-items-center">
                         <img
@@ -75,7 +77,7 @@ export function TradeAssurance({ isOpen, onToggle }: TradeAssuranceProps) {
                 </div>
 
                 <div className="col-12 col-md-6">
-                  <a href="/register" className="text-decoration-none">
+                  <a href="/trade-assurance/shipping" className="text-decoration-none">
                     <div className="card bg-light mb-2">
                       <div className="card-body p-2 d-flex align-items-center">
                         <img

@@ -56,7 +56,6 @@ const TrackOrder = () => {
   const [longitude, setlongitude] = useState(0);
   const [MaxTemp, setMaxTemp] = useState('');
   const [MinTemp, setMinTemp] = useState('');
-  const NUMBER_OF_STEPS = 7;
   const [isloading, setisloading] = useState<boolean>(false);
   Chart.register(CategoryScale);
   const token = window.localStorage.getItem('accessToken');
@@ -457,7 +456,7 @@ const TrackOrder = () => {
             <div className="custom-stepper">
               <Stepper
                 currentStep={TrackOrderDetail?.changeLog?.length - 1}
-                numberOfSteps={NUMBER_OF_STEPS}
+            
                 Detail={TrackOrderDetail || []}
                 data={TrackOrderDetail?.changeLog || []}
               />

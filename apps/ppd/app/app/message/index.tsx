@@ -26,7 +26,7 @@ import ChatNotFound from 'apps/ppd/components/message/chat-not-found';
 
 const Message = () => {
   const router = useRouter();
-  const [loading, setloading] = useState<boolean>(false);
+  const [loading, setloading] = useState<boolean>(true);
   const [messsageLoading, setmesssageLoading] = useState<boolean>(false);
   const chatContainerRef = useRef<any>(null);
   const [messageId, setMessageId] = useState('');
@@ -345,7 +345,7 @@ const Message = () => {
 
   return (
     <Spinner show={loading || messsageLoading}>
-      {chatList?.length > 0 ? (
+      {!loading && chatList?.length > 0 ? (
         <div className="container">
           <div className="row h-100">
             <div className="col-sm-12 col-md-12 mt-5 h-100">

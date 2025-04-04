@@ -80,7 +80,7 @@ const Detail = () => {
         <h3 className="pt-2">{tutorialData?.title}</h3>
         <Breadcrumb
           items={[
-            { label: 'Training Management', href: '/app/training' },
+            { label: 'Training Resources', href: '/app/training' },
             { label: 'View Detail' },
           ]}
         />

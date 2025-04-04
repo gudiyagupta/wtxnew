@@ -328,7 +328,7 @@ const SellerController = () => {
                       style={{ cursor: 'pointer' }}
                       href="/app/dashboard"
                     >
-                      My WorldTradeX
+                      Dashboard
                     </Link>
                   </li>
                   <li>

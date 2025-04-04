@@ -7,10 +7,6 @@ import SearchProduct from '../../components/search-producet/search-product-varia
 import ViewBrowsingHistory from '../../components/browsing-history/page';
 import SecondaryMarket from 'apps/buyer/components/secondary-market/page';
 import HomePageCard from 'apps/buyer/components/cards/homePage-card';
-import cardImage1 from '../../assets/cardImage-1.png';
-import cardImage2 from '../../assets/cardImage2.png';
-import cardImage3 from '../../assets/cardImage3.png';
-import cardImage4 from '../../assets/cardImage4.png';
 import takeFactory from '../../assets/takeFactory.png';
 import manufacture from '../../assets/manufacturerImg.png';
 import getSamples from '../../assets/getSamples.png';
@@ -21,6 +17,7 @@ import Cookies from 'js-cookie';
 import { useQuery } from '@apollo/client';
 import { GET_PROFILE_INFO } from 'apps/buyer/graphql/queries';
 import { usePathname } from 'next/navigation';
+import { BUYER_BANNER, GOX_BANNER, PPD_BANNER, SELLER_BANNER } from 'apps/buyer/assets';
 
 export default function Home() {
   const pathname = usePathname();
@@ -75,7 +72,7 @@ export default function Home() {
         <div className="container d-flex flex-wrap justify-content-center gap-8">
           <div className="col-lg-5">
             <HomePageCard
-              image={cardImage1}
+              image={BUYER_BANNER}
               title="Buyer"
               description="Discover fresh and top-quality agricultural products at your fingertips—start sourcing now!"
               buttonText="Become a Buyer"
@@ -84,7 +81,7 @@ export default function Home() {
           </div>
           <div className="col-lg-5">
             <HomePageCard
-              image={cardImage2}
+              image={SELLER_BANNER}
               title="Seller"
               description="Expand your reach and grow your business by selling your agricultural goods on our platform today!"
               buttonText="Become a Seller"
@@ -93,7 +90,7 @@ export default function Home() {
           </div>
           <div className="col-lg-5">
             <HomePageCard
-              image={cardImage3}
+              image={PPD_BANNER}
               title="Packers, Processors & Distributors"
               description="Be the backbone of the supply chain—process and distribute agricultural products with ease."
               buttonText="Become a PPD"
@@ -102,7 +99,7 @@ export default function Home() {
           </div>
           <div className="col-lg-5">
             <HomePageCard
-              image={cardImage4}
+              image={GOX_BANNER}
               title="Logistics"
               description="Drive the future of agriculture by delivering products swiftly and reliably—partner with us now!"
               buttonText="Become a Logistics"

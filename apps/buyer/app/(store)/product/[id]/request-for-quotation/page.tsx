@@ -103,7 +103,7 @@ const RequestForQuotation = (props: any) => {
   };
 
   return (
-    <div className={`container-fluid custom-tab-container px-0 px-lg-7 py-5`}>
+    <div className={`container-fluid custom-tab-container mt-15 px-0 px-lg-7 py-5`}>
       <div className="container p-0 m-0 max-width-none">
         <div className="row p-0 m-0">
           <div className="col-lg-12 col-md-12 col-12 pl-2 p-lg-0 d-flex align-items-center">
@@ -192,7 +192,7 @@ const RequestForQuotation = (props: any) => {
                         </div>
                         <div className="col-md-7 p-0 m-0 d-flex align-items-center justify-space-between flex-column flex-sm-row">
                           <h6 className="d-flex align-items-center me-5 rfq-title3">
-                            USD{' '}
+                            USD&nbsp;
                             {product?.discountedPrice
                               ? product?.discountedPrice
                               : product?.unitPrice}{' '}
@@ -217,7 +217,7 @@ const RequestForQuotation = (props: any) => {
                             readOnly={false}
                           />
                           <h6 className="d-flex ms-5 me-5 rfq-title3">
-                            USD
+                            USD&nbsp;
                             {product?.discountedPrice
                               ? parseFloat(
                                   (

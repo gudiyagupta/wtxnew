@@ -23,7 +23,7 @@ import ChatNotFound from 'apps/buyer/components/message/chat-not-found';
 
 const Message = () => {
   const router = useRouter();
-  const [loading, setloading] = useState<boolean>(false);
+  const [loading, setloading] = useState<boolean>(true);
   const [messsageLoading, setmesssageLoading] = useState<boolean>(false);
   const chatContainerRef = useRef<any>(null);
   const [messageId, setMessageId] = useState('');
@@ -62,7 +62,7 @@ const Message = () => {
     },
     skip: !selectedUser?.id,
   });
-// Message Socket Initilization
+  // Message Socket Initilization
   useMessageSocketHook();
   useEffect(() => {
     const cleanup = MessageSocketListener(
@@ -73,7 +73,7 @@ const Message = () => {
     );
     return cleanup;
   }, [Messagesocket]);
-  console.log("messageList",messageList)
+  console.log('messageList', messageList);
 
   // Scroll to the bottom of the chat container when component mounts or when chatContainerRef changes
   useEffect(() => {
@@ -152,7 +152,7 @@ const Message = () => {
 
   // Handle Message Response
   const handleMessageResponse = (response: any) => {
-    console.log("response",response)
+    console.log('response', response);
     if (!response?.success) {
       toast.error(response?.message);
     } else {
@@ -162,21 +162,20 @@ const Message = () => {
     Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR);
   };
   // Join Group Chat Socket Emit
-  const joinGroupHandler = async (Id:any) => {
+  const joinGroupHandler = async (Id: any) => {
     try {
       Messagesocket.emit(SOCKET_MESSAGE_EVENTS.JOIN_GROUP, {
-        chatId:Id,
+        chatId: Id,
       });
-      setmesssageLoading(true)
-      Messagesocket.on(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, (data:any)=>{
-
+      setmesssageLoading(true);
+      Messagesocket.on(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, (data: any) => {
         const updatedList = [...(data?.items || [])]?.sort(
           (a: any, b: any) =>
             new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()
         );
-      setMessageList(updatedList||[])
-      setmesssageLoading(false)
-      Messagesocket.off(SOCKET_MESSAGE_EVENTS.USER_MESSAGE)
+        setMessageList(updatedList || []);
+        setmesssageLoading(false);
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.USER_MESSAGE);
       });
     } catch (err: any) {
       console.log(err.message);
@@ -188,15 +187,15 @@ const Message = () => {
       Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CLEAR_CHAT, {
         chatId: selectedUser?.id,
       });
-      setmesssageLoading(true)
-      Messagesocket.on(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, (data:any)=>{
+      setmesssageLoading(true);
+      Messagesocket.on(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, (data: any) => {
         const updatedList = [...(data?.items || [])]?.sort(
           (a: any, b: any) =>
             new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()
         );
-      setMessageList(updatedList||[])
-      setmesssageLoading(false)
-      Messagesocket.off(SOCKET_MESSAGE_EVENTS.USER_MESSAGE)
+        setMessageList(updatedList || []);
+        setmesssageLoading(false);
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.USER_MESSAGE);
       });
       Messagesocket.on(
         SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR,
@@ -227,7 +226,7 @@ const Message = () => {
       console.log(err.message);
     }
   };
-//  Create CHat Socket Emit
+  //  Create CHat Socket Emit
   //   console.log("clear handler call")
   //   try {
   //     Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CLEAR_CHAT, {
@@ -251,7 +250,7 @@ const Message = () => {
   // };
   // Create chat Socket Emit
   const createChatHandler = async () => {
-    console.log("create chat")
+    console.log('create chat');
     const CreateChatBody = {
       ...(selectedUser?.ppdId && { ppdId: selectedUser?.ppdId }),
       ...(selectedUser?.sellerId && { sellerId: selectedUser?.sellerId }),
@@ -259,15 +258,12 @@ const Message = () => {
     };
     try {
       Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, CreateChatBody);
-      Messagesocket.on(
-        SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS,
-        (data:any)=>{
-          if (data?.success){
-            toast.success(data?.message)
-            createMessageHandler(data?.data?.id)
-          }
+      Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, (data: any) => {
+        if (data?.success) {
+          toast.success(data?.message);
+          createMessageHandler(data?.data?.id);
         }
-      );
+      });
       Messagesocket.on(
         SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR,
         handleMessageResponse
@@ -278,10 +274,10 @@ const Message = () => {
   };
 
   // Create Message Socket Emit
-  const createMessageHandler = async (Id?:any) => {
-    console.log("createmessage handler")
+  const createMessageHandler = async (Id?: any) => {
+    console.log('createmessage handler');
     const CreateMessageBody = {
-      chatId: Id?Id:selectedUser?.id,
+      chatId: Id ? Id : selectedUser?.id,
       ...(value?.length && {
         content: {
           text: value,
@@ -322,7 +318,7 @@ const Message = () => {
         SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS,
 
         (serverMessage: any) => {
-          console.log("create message response",serverMessage)
+          console.log('create message response', serverMessage);
           if (serverMessage?.success) {
             setMessageList((prevMessages: any) => [
               ...prevMessages,
@@ -361,8 +357,8 @@ const Message = () => {
   };
 
   return (
-    <Spinner show={loading||messsageLoading}>
-      {chatList?.length > 0 ? (
+    <Spinner show={loading || messsageLoading}>
+      {!loading && chatList?.length > 0 ? (
         <div className="container">
           <div className="row h-100">
             <div className="col-sm-12 col-md-12 mt-5 h-100">

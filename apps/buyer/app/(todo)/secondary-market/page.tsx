@@ -76,7 +76,7 @@ export default function SecondaryProductData(props: any) {
   return (
     <>
       <div
-        className={`container-fluid custom-tab-container-1 ${
+        className={`container-fluid custom-tab-container-1 mt-15 ${
           !props?.limit && 'my-8'
         } px-7`}
       >

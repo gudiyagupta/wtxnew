@@ -68,7 +68,9 @@ export function CategoryDropdown({ isOpen, onToggle }: CategoryDropdownProps) {
     <div className="dropdown category-dropdown-container">
       <button
         onClick={onToggle}
-        className="btn btn-dark d-flex align-items-center fw-medium"
+        className={`btn ${
+          isOpen ? 'btn-dark' : 'text-dark'
+        } fw-medium dropdown-toggle fs-6 px-3 py-2`}
         type="button"
         aria-expanded={isOpen ? 'true' : 'false'}
       >

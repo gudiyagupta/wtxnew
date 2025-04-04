@@ -7,6 +7,8 @@ import { BuyerCentral } from './BuyerCentral';
 import { BecomeSupplier } from './BecomeSupplier';
 import { HelpCenter } from './HelpCenter';
 import { GetApp } from './GetApp';
+import Payx from './Payx';
+import Gox from './Gox';
 
 export function HeaderMenu() {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -68,6 +70,18 @@ export function HeaderMenu() {
               <BecomeSupplier
                 isOpen={activeDropdown === 'supplier'}
                 onToggle={() => handleDropdownToggle('supplier')}
+              />
+            </div>
+            <div className="nav-item mx-1">
+              <Gox
+                isOpen={activeDropdown === 'gox'}
+                // onToggle={() => handleDropdownToggle('gox')}
+              />
+            </div>
+            <div className="nav-item mx-1">
+              <Payx
+                isOpen={activeDropdown === 'payx'}
+                
               />
             </div>
             <div className="nav-item mx-1">

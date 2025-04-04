@@ -14,7 +14,7 @@
     "links": [
       { "text": "Safe and easy payments", "url": "/safe-and-easy-payments" },
       { "text": "Money-back policy", "url": "/money-back-policy" },
-      { "text": "On time shipping", "url": "/shipping-and-logisitcs" },
+      { "text": "On time shipping", "url": "/trade-assurance/shipping" },
       { "text": "After-sales protections", "url": "/after-sales-protection" },
       { "text": "Product monitoring services", "url": "/production-monitoring" }
     ]
@@ -34,15 +34,15 @@
     "links": [
       { "text": "Start Selling", "url": "https://seller.worldtradex.com/signup" },
       { "text": "Seller Central", "url": "https://seller.worldtradex.com/signup" },
-      { "text": "Become a Verified Supplier", "url": "https://seller.worldtradex.com/verified-supplier" },
-      { "text": "Partnerships", "url": "/partnership" },
+      { "text": "Become a Verified Supplier", "url": "/verified-supplier" },
+      { "text": "Partnerships", "url": "/contact-us" },
       { "text": "Download the app for suppliers", "url": "https://appdistribution.firebase.dev/i/4f8391a88051acde" }
     ]
   },
   {
     "title": "Get to know us",
     "links": [
-      { "text": "About WorldTradeX", "url": "/about-us" },
+      { "text": "About WorldTradeX", "url": "/get-to-know-us" },
       { "text": "Corporate responsibility", "url": "https://worldtradex.com/" },
       { "text": "News center", "url": "/news-center" },
       { "text": "Careers", "url": "/career" }

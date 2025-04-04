@@ -15,7 +15,7 @@ import NoDataFound from 'apps/buyer/components/no-data-found';
 const SearchPage = (props: any) => {
   const { params } = props;
   const { id } = params;
-  const NewId = id?.replace(/%20/g, ' ');
+  const NewId = id?.replace(/%20/g, ' ') ?? '';
   const [loading, setLoading] = useState<boolean>(false);
   const [ProductListData, setProductListData] = useState<any>([]);
   const [countryArray, setCountryArray] = useState<any>([]);
@@ -240,7 +240,7 @@ const SearchPage = (props: any) => {
     return () => clearTimeout(timeoutId);
   }, [searchValue, resetClick, currentPage]);
   return (
-    <div className="container-fluid ps-10 pe-10 mt-8">
+    <div className="container-fluid ps-10 pe-10 mt-16">
       <div className="row mt-3">
         {/* Filter Section */}
         <div className="col-md-3">
