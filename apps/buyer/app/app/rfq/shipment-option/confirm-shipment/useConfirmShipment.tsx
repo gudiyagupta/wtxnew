@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { useSelector } from 'react-redux';
 // custom
 import { GET_PROFILE_INFO } from 'apps/buyer/graphql/queries';
+import useShipment from '../useShipment';
 
 const useConfirmShipment = () => {
   const {
@@ -14,7 +15,9 @@ const useConfirmShipment = () => {
     packageDetailsData,
     selectedShipmentData,
   } = useSelector((state: any) => state);
-
+  const { fedExLogo, DHLlogo, UPSLogo } = useShipment();
+  console.log("🎈selectedShipmentData", selectedShipmentData)
+  
   const [buyerId, setBuyerId] = useState('');
   const [buyerIdInfo, setBuyerIdInfo] = useState<any>(null);
   // store payer details
@@ -177,6 +180,21 @@ const useConfirmShipment = () => {
       }
     });
   };
+
+  // function for third party logo 
+  const getProviderLogo = (serviceType: string) => {
+    switch (serviceType) {
+      case "FEDEX":
+        return fedExLogo?.src;
+      case "DHL":
+        return DHLlogo?.src;
+      case "UPS":
+        return UPSLogo?.src;
+      default:
+        return fedExLogo?.src;
+    }
+  };
+
   return {
     buyerDetails,
     buyerIdInfo,
@@ -192,6 +210,7 @@ const useConfirmShipment = () => {
     selectedShipmentData,
     chooseShipmentData,
     appendPackageDetails,
+    getProviderLogo
   };
 };
 
