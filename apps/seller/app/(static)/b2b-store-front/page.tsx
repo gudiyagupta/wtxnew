@@ -1,12 +1,4 @@
 'use client';
-import { PAGE_TITLE } from '@wtx/helper';
-import { Metadata } from 'next';
-
-export const metadata: Metadata = {
-  title: `Online Store Front - ${PAGE_TITLE}`,
-  description: '',
-};
-
 import React, { useState, useRef } from 'react';
 import { ScrollArea } from '@radix-ui/react-scroll-area';
 
