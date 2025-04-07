@@ -1,10 +1,7 @@
 import { Metadata } from 'next';
-
 import { PAGE_TITLE } from '@wtx/helper';
-import HeroSection from '../learn-more/HeroSection';
 import CoverageSection from '../learn-more/CoverageSection';
 import useLearnMore from '../useLearnMore';
-
 import { TRADE_SHIPPING_COVER } from 'apps/buyer/assets';
 import Banner from '../learn-more/Banner';
 import { HelpSection } from 'apps/buyer/components/safe-payments/HelpSection';

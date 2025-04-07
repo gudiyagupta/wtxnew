@@ -220,8 +220,9 @@ const GetToKnowUs = () => {
                   With the Right Support, You Can Succeed
                 </h1>
                 <p className="fw-semibold" style={{ color: '#828282' }}>
-                  Verified Suppliers enjoy exclusive benefits designed to
-                  accelerate business growth.
+                  No prior experience? No problem! Our dedicated B2B specialists
+                  customize service programs to maximize your success on
+                  WorldTradeX.
                 </p>
               </header>
 
@@ -237,7 +238,7 @@ const GetToKnowUs = () => {
         </div>
       </section>
 
-      <section className="py-5 py-md-5"     style={{ backgroundColor: '#F2F9FF' }}>
+      <section className="py-5 py-md-5" style={{ backgroundColor: '#F2F9FF' }}>
         <div className="container">
           <div className="row">
             <div className=" d-flex col-lg-6 mb-4 mb-lg-0 justify-content-center align-items-center">

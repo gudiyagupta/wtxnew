@@ -1,11 +1,13 @@
 import {
+  CLAIM_ICON,
   GLOBAL_SEARCH,
+  GROUP_ICON,
+  NOTE_ICON,
   PRICING,
   SECURE_ICON,
   SHIPPING_ICON,
   TAILORED_SOLUTION,
 } from 'apps/buyer/assets';
-import { number } from 'yup';
 
 const useLearnMore = () => {
   // data - what is covered
@@ -27,13 +29,13 @@ const useLearnMore = () => {
   // data - on time delivery guarantee
   const deliveryGuaranteeData = [
     {
-      iconSrc: SECURE_ICON,
+      iconSrc: GROUP_ICON,
       title: 'Optimized Inventory Management',
       description:
         'Plan your stock efficiently, knowing your orders will be delivered as promised.',
     },
     {
-      iconSrc: SHIPPING_ICON,
+      iconSrc: CLAIM_ICON,
       title: 'Claiming Process',
       description:
         'WorldTradeX directly reviews your claim, saving you time and effort in resolving disputes.',
@@ -75,15 +77,16 @@ const useLearnMore = () => {
       {
         // iconSrc: PRICING,
         number: '02',
-        title: 'Find Products',
-        description: 'Find the best product as your requirement',
+        title: 'Pay Securely on WorldTradeX',
+        description:
+          'Either select "Buy Now" for ready-to-ship items or negotiate custom orders.',
       },
       {
         // iconSrc: PRICING,
         number: '03',
-        title: 'Pay Securely on WorldTradeX',
+        title: ' Make a Claim for Late Deliveries',
         description:
-          'Either select "Buy Now" for ready-to-ship items or negotiate custom orders.',
+          'If your order isn’t delivered by the agreed date, contact us to submit a claim.',
       },
     ],
   };
@@ -98,8 +101,7 @@ const useLearnMore = () => {
         linkText: 'Read More',
       },
       {
-        iconSrc:
-          'https://cdn.builder.io/api/v1/image/assets/d46e4fd8dd794490be3f09a0e5fce590/66ba6ae1e30065a1c64f8b12ae5466fdf9dde1ca?placeholderIfAbsent=true',
+        iconSrc: NOTE_ICON.src,
         title: 'Trade Assurance guide',
         linkText: 'Download',
       },
