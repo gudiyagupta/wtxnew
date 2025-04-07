@@ -14,10 +14,7 @@
         "name": "Product features",
         "href": "/features"
       },
-      {
-        "name": "Services",
-        "href": "/services"
-      },
+     
       {
         "name": "RFQ",
         "href": "/rfq"
@@ -25,18 +22,6 @@
       {
         "name": "Storefront",
         "href": "/b2b-store-front"
-      },
-      {
-        "name": "KWA",
-        "href": "/kwa"
-      },
-      {
-        "name": "Keyword Trend",
-        "href": "/keyword-trend"
-      },
-      {
-        "name": "Product Showcase",
-        "href": "/product-showcase"
       }
     ]
   },
@@ -62,35 +47,12 @@
     ]
   },
   {
-    "name": "Pricing",
-    "href": "/pricing",
-    "sub_name": "Success stories",
-    "sub_href": "/stories",
-    "items": []
-  },
-  {
     "name": "Resources",
     "href": "#",
     "items": [
       {
-        "name": "Business blogs",
-        "href": "/business-blogs"
-      },
-      {
-        "name": "Webinars",
-        "href": "/webinars"
-      },
-      {
-        "name": "Industry reports",
-        "href": "/industry-reports"
-      },
-      {
-        "name": "Playbooks",
-        "href": "/playbooks"
-      },
-      {
         "name": "Learning center",
-        "href": "/learning-center"
+        "href": "/app/training"
       }
     ]
   }
