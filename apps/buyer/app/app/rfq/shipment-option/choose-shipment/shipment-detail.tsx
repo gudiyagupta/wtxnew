@@ -81,7 +81,7 @@ const ChooseShipment = () => {
         updatedOptions[index] = {
           uuid: uuidv4(),
           serviceType: option.serviceType,
-          mainCompany: item?.serviceType,
+          mainCompany: option?.serviceType,
           subCompany: option.serviceName,
           option: option,
           deliveryAddress: item?.deliveryAddress,

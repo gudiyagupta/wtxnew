@@ -38,7 +38,7 @@ const SubPOCard: React.FC<Props> = ({
           </span>
         </div>
         {/* Additional Package Details */}
-        {/* {detail?.isInternationalShipment && ( */}
+        {detail?.isInternationalShipment && (
           <div className="d-flex justify-content-end py-5">
             <button
               onClick={() => {
@@ -49,7 +49,7 @@ const SubPOCard: React.FC<Props> = ({
               Add Additional Package Details
             </button>
           </div>
-         {/* )}  */}
+          )}  
       </div>
     </>
   );

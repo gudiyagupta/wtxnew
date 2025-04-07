@@ -16,7 +16,6 @@ const useConfirmShipment = () => {
     selectedShipmentData,
   } = useSelector((state: any) => state);
   const { fedExLogo, DHLlogo, UPSLogo } = useShipment();
-  console.log("🎈selectedShipmentData", selectedShipmentData)
   
   const [buyerId, setBuyerId] = useState('');
   const [buyerIdInfo, setBuyerIdInfo] = useState<any>(null);
@@ -108,6 +107,8 @@ const useConfirmShipment = () => {
   // function to check if additional data filled
   const validateAdditionalData = () => {
     // Iterate over each shipment entry in selectedShipmentData
+    console.log("🎈 selectedShipmentData ", selectedShipmentData)
+
     for (const key in selectedShipmentData) {
       const shipment = selectedShipmentData[key];
       const shipmentUUID = shipment.uuid; // Access the UUID for the current shipment
@@ -116,14 +117,18 @@ const useConfirmShipment = () => {
       // Check if the shipment is international
       if (isInternational) {
         // Check if the UUID exists in packageDetailsData
+        console.log("🎈 packageDetailsData[shipmentUUID]", packageDetailsData[shipmentUUID])
         if (!packageDetailsData[shipmentUUID]) {
+          
           throw new Error(
             `Error: Package details for UUID ${shipmentUUID} do not exist.`
           );
         }
-
+        
         // Get the package details for the specific UUID
         const packageDetails = packageDetailsData[shipmentUUID];
+
+        console.log("🎈 packageDetailsData[shipmentUUID]", packageDetailsData[shipmentUUID])
 
         // Check all key-value pairs in packageDetails
         const requiredFields = [
@@ -162,6 +167,7 @@ const useConfirmShipment = () => {
   // Usage - validate extra package details
   const checkAdditionalData = () => {
     try {
+      console.log("🎈 checking checkAdditionalData")
       validateAdditionalData();
       return true; // Validation passed
     } catch (error: any) {
@@ -183,15 +189,14 @@ const useConfirmShipment = () => {
 
   // function for third party logo 
   const getProviderLogo = (serviceType: string) => {
-    switch (serviceType) {
-      case "FEDEX":
-        return fedExLogo?.src;
-      case "DHL":
-        return DHLlogo?.src;
-      case "UPS":
-        return UPSLogo?.src;
-      default:
-        return fedExLogo?.src;
+    if (serviceType?.toUpperCase().includes("DHL")) {
+      return DHLlogo?.src;
+    } else if (serviceType?.toUpperCase().includes("UPS")) {
+      return UPSLogo?.src;
+    } else if (serviceType?.toUpperCase().includes("FEDEX")) {
+      return fedExLogo?.src;
+    } else {
+      return fedExLogo?.src; // default
     }
   };
 

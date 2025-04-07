@@ -161,6 +161,10 @@ const ConfirmShipment = () => {
     });
   };
 
+  useEffect(()=>{
+    console.log("🎈 selectedShipmentData", selectedShipmentData)
+  },[selectedShipmentData])
+
   // shipment data mapping
   const shipmentDetails =
     selectedShipmentData &&
@@ -197,6 +201,8 @@ const ConfirmShipment = () => {
   // set input for delivery & sellerPo
   useEffect(() => {
     if (selectedShipmentData) {
+      console.log("🎈 selectedShipmentData ",selectedShipmentData)
+      
       const deliveryDataInput = selectedShipmentData
         ? Object?.values(selectedShipmentData)
             ?.filter((item: any) => item?.sellerIndex)
@@ -506,14 +512,19 @@ const ConfirmShipment = () => {
           <div className="container-2">
             <h1 className="title">Confirm your Shipment</h1>
             {/* payer details */}
-            <div className="d-flex justify-content-end py-5">
-              <button
-                onClick={handleOpenPayerModal}
-                className="btn btn-outline-dark"
-              >
-                Add Payer Details
-              </button>
-            </div>
+            {shipmentDetails?.some(
+              (detail: any) => detail?.isInternationalShipment
+            ) && (
+              <div className="d-flex justify-content-end py-5">
+                <button
+                  onClick={handleOpenPayerModal}
+                  className="btn btn-outline-dark"
+                >
+                  Add Payer Details
+                </button>
+              </div>
+            )}
+
             <div className="row">
               {/* Shipment Details */}
               <div className="col-8 shipment-details">
@@ -546,7 +557,19 @@ const ConfirmShipment = () => {
                 {/* Proceed for Payment */}
                 <div className="d-flex justify-content-center border-top border-secondary py-5">
                   <button
-                    onClick={handleCheckValidation}
+                    onClick={
+                      ()=>{
+                        const hasInternational = shipmentDetails?.some(
+                          (detail: any) => detail?.isInternationalShipment
+                        );
+                    
+                        if(hasInternational){
+                          handleCheckValidation()
+                        }else{
+                          setOpenPaymentOptionModal(true);
+                        }
+                      }
+                    }
                     className="btn btn-primary "
                     disabled={shipmentBookingLoading}
                   >
