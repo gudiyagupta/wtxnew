@@ -41,10 +41,6 @@
         "link": "/store-front"
       },
       {
-        "label": "Advertise your Business",
-        "link": "/advertising"
-      },
-      {
         "label": "Showcase Popular Products",
         "link": "/product-showcase"
       },
@@ -55,10 +51,6 @@
       {
         "label": "Schedule Demo",
         "link": "/schedule-demo"
-      },
-      {
-        "label": "Get Local Service",
-        "link": "/get-local-service"
       }
     ]
   },
@@ -72,29 +64,10 @@
     "link": "#",
     "subMenu": [
       {
-        "label": "Success Stories",
-        "link": "/stories"
-      },
-      {
-        "label": "Webinars",
-        "link": "/webinars"
-      },
-      {
-        "label": "Product Trends",
-        "link": "/product-trend"
-      },
-      {
-        "label": "Playbooks",
-        "link": "/playbooks"
-      },
-      {
         "label": "Learning Center",
-        "link": "/learning-center"
+        "link": "/app/training"
       },
-      {
-        "label": "Industry Reports",
-        "link": "/industry-reports"
-      },
+     
       {
         "label": "Get Seller App",
         "link": "/seller-app"

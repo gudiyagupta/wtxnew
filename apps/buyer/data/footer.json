@@ -3,20 +3,16 @@
     "title": "Get Support",
     "links": [
       { "text": "Help Center", "url": "/help-center" },
-      { "text": "Online Service Center", "url": "/app/disputes" },
       { "text": "Live Chat", "url": "/live" },
       { "text": "Check Order Status", "url": "/app/orders" },
-      { "text": "Refund", "url": "#!" }
+      { "text": "Refund", "url": "/app/disputes" }
     ]
   },
   {
     "title": "Trade Assurance",
     "links": [
       { "text": "Safe and easy payments", "url": "/safe-and-easy-payments" },
-      { "text": "Money-back policy", "url": "/money-back-policy" },
-      { "text": "On time shipping", "url": "/trade-assurance/shipping" },
-      { "text": "After-sales protections", "url": "/after-sales-protection" },
-      { "text": "Product monitoring services", "url": "/production-monitoring" }
+      { "text": "On time shipping", "url": "/trade-assurance/shipping" }
     ]
   },
   {

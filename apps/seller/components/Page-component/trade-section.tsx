@@ -35,7 +35,7 @@ export const TradeSection: React.FC<FeatureCardProps> = ({
                 )}
                 {section.points && (
                   <ul>
-                    {section.points.map((item, index) => (
+                    {section.points.map((item: any, index: any) => (
                       <li key={index} className="mb-2">
                         {item}
                       </li>
@@ -60,8 +60,3 @@ export const TradeSection: React.FC<FeatureCardProps> = ({
     </section>
   );
 };
-
-// Example Usage
-
-// Render component
-// <TradeSection sections={sectionsData} />
