@@ -13,7 +13,7 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({
   return (
     <div className="step-indicator">
       <div className="step-circle">{number}</div>
-      {!isLast && <div className="step-line"></div>}
+      {!isLast && <div className="step-line-2"></div>}
     </div>
   );
 };

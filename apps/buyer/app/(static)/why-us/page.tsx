@@ -34,7 +34,7 @@ const WhyUs = () => {
           </div>
         </div>
       </header>
-      <div className="container py-5">
+      <div className="py-5">
         <StepHeader
           title="Just follow these 5 steps and you're good to go"
           subtitle="Here's a detailed explanation of all these steps"
@@ -144,10 +144,10 @@ const WhyUs = () => {
             items: [
               {
                 title: 'Product Quality: ',
-                description: 'Ensures products match your specifications..',
+                description: 'Ensures products match your specifications.',
               },
               {
-                title: 'n-Time Delivery: ',
+                title: 'On-Time Delivery: ',
                 description: 'Guarantees timely shipping.',
               },
               {

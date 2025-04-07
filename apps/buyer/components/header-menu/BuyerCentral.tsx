@@ -38,7 +38,7 @@ export function BuyerCentral({ isOpen, onToggle }: BuyerCentralProps) {
               </div>
             </div>
 
-            <div className="col-6 col-md-5">
+            <div className="col-6">
               <h6 className="text-primary fw-bold mb-3 small">Why Us</h6>
               <div className="d-flex flex-column gap-2">
                 <a

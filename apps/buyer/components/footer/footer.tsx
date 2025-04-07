@@ -3,13 +3,13 @@ import footer from '../../data/footer.json';
 
 function Footer() {
   const token = localStorage.getItem('accessToken');
-  const modifiedFooter = footer?.map((section:any) => ({
+  const modifiedFooter = footer?.map((section: any) => ({
     ...section,
-    links: section?.links?.map((link:any) => ({
+    links: section?.links?.map((link: any) => ({
       ...link,
       url:
-        ["/app/disputes", "/app/orders"]?.includes(link.url) && !token
-          ? "/login"
+        ['/app/disputes', '/app/orders']?.includes(link.url) && !token
+          ? '/login'
           : link.url,
     })),
   }));
@@ -24,7 +24,7 @@ function Footer() {
               className="col-6 col-sm-6 col-md-4 col-sm-4 col-lg-2"
               key={index}
             >
-              <h6 className="mb-4">{data.title}</h6>
+              <h6 className="mb-4 fs-5 ">{data.title}</h6>
               <div className="row">
                 <div className="col-12">
                   <ul className="nav flex-column">
