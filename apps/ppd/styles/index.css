@@ -2845,7 +2845,7 @@ z-index:1 !important
   overflow: auto;
   box-sizing: border-box;
   -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
+  /* scrollbar-width: none;  */
 }
 
 .h-50-custom{
