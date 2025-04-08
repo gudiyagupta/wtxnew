@@ -11,9 +11,9 @@ const Payx = ({ isOpen }: Props) => {
   return (
     <div>
       <button
-        // onClick={()=>{
-        //   window.location.href="/payx"
-        // }}
+        onClick={()=>{
+          window.location.href="/payx"
+        }}
         className={`btn ${
           isOpen ? 'btn-dark' : 'text-dark'
         } dropdown-toggle px-2 py-1 fw-normal fs-6`}
