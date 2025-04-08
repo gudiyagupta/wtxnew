@@ -3,10 +3,11 @@
 import { useQuery } from '@apollo/client';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 // custom
 import { GET_PROFILE_INFO } from 'apps/buyer/graphql/queries';
 import useShipment from '../useShipment';
+import { SET_SELECTED_SHIPMENT_DATA } from 'apps/buyer/app/(store)/constant';
 
 const useConfirmShipment = () => {
   const {
@@ -16,7 +17,7 @@ const useConfirmShipment = () => {
     selectedShipmentData,
   } = useSelector((state: any) => state);
   const { fedExLogo, DHLlogo, UPSLogo } = useShipment();
-  
+  const dispatch = useDispatch();
   const [buyerId, setBuyerId] = useState('');
   const [buyerIdInfo, setBuyerIdInfo] = useState<any>(null);
   // store payer details
@@ -184,6 +185,12 @@ const useConfirmShipment = () => {
       if (packageDetailsData[uuid]) {
         shipment.packageAdditionalDetails = packageDetailsData[uuid];
       }
+    });
+
+    // store in redux
+    dispatch({
+      type: SET_SELECTED_SHIPMENT_DATA,
+      payload: updatedShipmentData,
     });
   };
 
