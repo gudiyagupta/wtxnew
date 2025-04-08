@@ -6,8 +6,12 @@ interface Props {
 }
 
 const ShippingRatesModal = ({ ratesBreakdown, handleClose }: Props) => {
-  // console.log('🎈 ratesBreakdown ', ratesBreakdown);
-  const ratesBreakdownData = ratesBreakdown?.ratedShipmentDetails[0];
+  
+  const ratesBreakdownData =
+  ratesBreakdown?.thirdParty === 'FEDEX'
+  ? ratesBreakdown?.ratedShipmentDetails[0]
+  : ratesBreakdown;
+  
   return (
     <div>
       <div
@@ -34,35 +38,50 @@ const ShippingRatesModal = ({ ratesBreakdown, handleClose }: Props) => {
             <h2 className="text-center mb-4">Shipment Rates</h2>
 
             {/* surcharges */}
-            {ratesBreakdownData?.shipmentRateDetail?.surCharges?.map(
-              (charge: any, index: number) => (
-                <div
-                  key={index}
-                  className="d-flex justify-content-between gap-10"
-                >
-                  <p className="fw-bold mb-1">{charge?.description}</p>
-                  <p>
-                    {charge?.amount}{' '}
-                    {ratesBreakdownData?.shipmentRateDetail?.currency}
-                  </p>
-                </div>
-              )
-            )}
+            {ratesBreakdown?.thirdParty === 'FEDEX' &&
+              ratesBreakdownData?.shipmentRateDetail?.surCharges?.map(
+                (charge: any, index: number) => (
+                  <div
+                    key={index}
+                    className="d-flex justify-content-between gap-10"
+                  >
+                    <p className="fw-bold mb-1">{charge?.description}</p>
+                    <p>
+                      {charge?.amount}{' '}
+                      {ratesBreakdownData?.shipmentRateDetail?.currency}
+                    </p>
+                  </div>
+                )
+              )}
 
+            {ratesBreakdown?.thirdParty !== 'FEDEX' && (
+              <div className="d-flex justify-content-between gap-10">
+                <p className="fw-bold mb-1">Fuel Surcharge</p>
+                <p>
+                  {ratesBreakdownData?.fuelSurcharge
+                    ? `${ratesBreakdownData?.fuelSurcharge} USD`
+                    : 'N/A'}
+                </p>
+              </div>
+            )}
             <div className="d-flex justify-content-between gap-10">
-              <p className="fw-bold mb-1">Fuel Surcharge</p>
+              <p className="fw-bold mb-1">Fuel Surcharge (%)</p>
               <p>
                 {ratesBreakdownData?.shipmentRateDetail?.fuelSurchargePercent
                   ? `${ratesBreakdownData?.shipmentRateDetail?.fuelSurchargePercent} %`
+                  : ratesBreakdownData?.fuelSurchargePercentage
+                  ? `${ratesBreakdownData?.fuelSurchargePercentage} %`
                   : 'N/A'}
               </p>
             </div>
-            <div className="d-flex justify-content-between gap-10">
-              <p className="mb-1">
-                <span className="fw-bold">Note : </span>
-                {ratesBreakdown?.customerMessages?.[0]?.message || 'N/A'}
-              </p>
-            </div>
+            {ratesBreakdown?.customerMessages?.[0]?.message && (
+              <div className="d-flex justify-content-between gap-10">
+                <p className="mb-1">
+                  <span className="fw-bold">Note : </span>
+                  {ratesBreakdown?.customerMessages?.[0]?.message || 'N/A'}
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </div>

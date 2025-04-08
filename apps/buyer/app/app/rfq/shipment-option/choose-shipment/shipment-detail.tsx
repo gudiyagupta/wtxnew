@@ -29,7 +29,7 @@ const ChooseShipment = () => {
   const { fedExLogo, DHLlogo, UPSLogo } = useShipment();
   const { chooseShipmentData } = useSelector((state: any) => state);
   const [ratesDataList, setRatesDataList] = useState<any>([]);
-  
+
   // api - get rates
   const { loading: ratesDataLoading, data: ratesData } = useQuery(
     GET_RATES_API,
@@ -37,7 +37,9 @@ const ChooseShipment = () => {
       variables: {
         input: {
           ppdPoId: chooseShipmentData?.poId,
-          serviceType: chooseShipmentData?.preferredLogistic?.map((logistic:string)=> logistic?.toUpperCase())
+          serviceType: chooseShipmentData?.preferredLogistic?.map(
+            (logistic: string) => logistic?.toUpperCase()
+          ),
           // sortBy: null,
         },
       },
@@ -90,10 +92,9 @@ const ChooseShipment = () => {
           sellerPoId: item?.sellerPoId,
           sellerIndex: item?.index,
           isInternationalShipment:
-          item?.pickupAddress?.country ===
-          item?.deliveryAddress?.country
-            ? false
-            : true,
+            item?.pickupAddress?.country === item?.deliveryAddress?.country
+              ? false
+              : true,
         };
       }
 
@@ -109,7 +110,6 @@ const ChooseShipment = () => {
 
   // handle show regularities
   const handleRegularitiesModal = (option: any, item: any) => {
- 
     const complianceInput = {
       ppdPoId: chooseShipmentData?.poId,
       serviceType: option?.serviceType,
@@ -127,7 +127,7 @@ const ChooseShipment = () => {
       requestedPackageLineItems: [
         {
           weight: {
-            value: (item?.packageDimensions?.[0]?.weight)?.toString(),
+            value: item?.packageDimensions?.[0]?.weight?.toString(),
             units: item?.packageDimensions?.[0]?.unit,
           },
         },
@@ -231,12 +231,15 @@ const ChooseShipment = () => {
                                           <button
                                             className="btn-secondary-2"
                                             title="View Rates"
-                                            onClick={() =>
+                                            onClick={() => {
                                               setShowRatesModal({
                                                 show: true,
-                                                data: option,
-                                              })
-                                            }
+                                                data: {
+                                                  ...option,
+                                                  thirdParty: 'FEDEX',
+                                                },
+                                              });
+                                            }}
                                           >
                                             View Rates
                                           </button>
@@ -296,10 +299,7 @@ const ChooseShipment = () => {
                                     <div className="option-content">
                                       <span className="days">
                                         <h6 className="date-label">Date</h6>
-                                        {formatDate(
-                                          option?.date,
-                                          'MM/DD/YYYY'
-                                        )}
+                                        {formatDate(option?.date, 'MM/DD/YYYY')}
                                       </span>
                                       <div className="d-flex flex-column text-center ">
                                         <h6>Service Provider</h6>
@@ -318,12 +318,15 @@ const ChooseShipment = () => {
                                           <button
                                             className="btn-secondary-2"
                                             title="View Rates"
-                                            onClick={() =>
+                                            onClick={() => {
                                               setShowRatesModal({
                                                 show: true,
-                                                data: option,
-                                              })
-                                            }
+                                                data: {
+                                                  ...option,
+                                                  thirdParty: 'UPS',
+                                                },
+                                              });
+                                            }}
                                           >
                                             View Rates
                                           </button>
@@ -343,7 +346,9 @@ const ChooseShipment = () => {
                                       </div>
                                       <span className="price">
                                         <h6 className="price-label">Price</h6>
-                                        {`${option?.price} ${option?.currency || "USD"}`}
+                                        {`${option?.price} ${
+                                          option?.currency || 'USD'
+                                        }`}
                                       </span>
                                     </div>
                                   </div>
@@ -383,10 +388,7 @@ const ChooseShipment = () => {
                                     <div className="option-content">
                                       <span className="days">
                                         <h6 className="date-label">Date</h6>
-                                        {formatDate(
-                                          option?.date,
-                                          'MM/DD/YYYY'
-                                        )}
+                                        {formatDate(option?.date, 'MM/DD/YYYY')}
                                       </span>
                                       <div className="d-flex flex-column text-center ">
                                         <h6>Service Provider</h6>
@@ -405,12 +407,15 @@ const ChooseShipment = () => {
                                           <button
                                             className="btn-secondary-2"
                                             title="View Rates"
-                                            onClick={() =>
+                                            onClick={() => {
                                               setShowRatesModal({
                                                 show: true,
-                                                data: option,
-                                              })
-                                            }
+                                                data: {
+                                                  ...option,
+                                                  thirdParty: 'DHL',
+                                                },
+                                              });
+                                            }}
                                           >
                                             View Rates
                                           </button>
@@ -430,7 +435,9 @@ const ChooseShipment = () => {
                                       </div>
                                       <span className="price">
                                         <h6 className="price-label">Price</h6>
-                                        {`${option?.price} ${option?.currency || "USD"}`}
+                                        {`${option?.price} ${
+                                          option?.currency || 'USD'
+                                        }`}
                                       </span>
                                     </div>
                                   </div>
