@@ -499,58 +499,111 @@ const SellerController = () => {
                             </p>
                           </li>
                           <li>
-                            <Link
-                              className="dropdown-item"
-                              style={{ cursor: 'pointer' }}
-                              href="/search-page"
+                            <a
+                             className="dropdown-item"
+                             style={{ cursor: 'pointer' }}
+                             onClick={() => (window.location.href = '/search-page')}
+                              // className="dropdown-item"
+                              // style={{ cursor: 'pointer' }}
+                              // href="/search-page"
                             >
                               Search Products
-                            </Link>
+                            </a>
                           </li>
                           <li>
-                            <Link
+                          <a
+                             className="dropdown-item"
+                             style={{ cursor: 'pointer' }}
+                             onClick={() => (window.location.href = "/app/dashboard")}
+                              // className="dropdown-item"
+                              // style={{ cursor: 'pointer' }}
+                              // href="/search-page"
+                            >
+                             Dashboard
+                            </a>
+                            {/* <Link
                               className="dropdown-item"
                               style={{ cursor: 'pointer' }}
                               href="/app/dashboard"
                             >
                               Dashboard
-                            </Link>
+                            </Link> */}
                           </li>
                           <li>
-                            <Link
+                          <a
+                             className="dropdown-item"
+                             style={{ cursor: 'pointer' }}
+                             onClick={() => (window.location.href = "/app/orders")}
+                              // className="dropdown-item"
+                              // style={{ cursor: 'pointer' }}
+                              // href="/search-page"
+                            >
+                              Orders
+                            </a>
+                            {/* <Link
                               className="dropdown-item"
                               style={{ cursor: 'pointer' }}
                               href="/app/orders"
                             >
                               Orders
-                            </Link>
+                            </Link> */}
                           </li>
                           <li>
-                            <Link
+                          <a
+                             className="dropdown-item"
+                             style={{ cursor: 'pointer' }}
+                             onClick={() => (window.location.href = "/app/message")}
+                              // className="dropdown-item"
+                              // style={{ cursor: 'pointer' }}
+                              // href="/search-page"
+                            >
+                            Messages
+                            </a>
+                            {/* <Link
                               className="dropdown-item"
                               style={{ cursor: 'pointer' }}
                               href="/app/message"
                             >
                               Messages
-                            </Link>
+                            </Link> */}
                           </li>
                           <li>
-                            <Link
+                          <a
+                             className="dropdown-item"
+                             style={{ cursor: 'pointer' }}
+                             onClick={() => (window.location.href = "/app/rfq")}
+                              // className="dropdown-item"
+                              // style={{ cursor: 'pointer' }}
+                              // href="/search-page"
+                            >
+                                RFQ & PO
+                            </a>
+                            {/* <Link
                               className="dropdown-item"
                               style={{ cursor: 'pointer' }}
                               href="/app/rfq"
                             >
                               RFQ & PO
-                            </Link>
+                            </Link> */}
                           </li>
                           <li>
-                            <Link
+                          <a
+                             className="dropdown-item"
+                             style={{ cursor: 'pointer' }}
+                             onClick={() => (window.location.href = "/app/profile")}
+                              // className="dropdown-item"
+                              // style={{ cursor: 'pointer' }}
+                              // href="/search-page"
+                            >
+                                 My Profile
+                            </a>
+                            {/* <Link
                               className="dropdown-item"
                               style={{ cursor: 'pointer' }}
                               href="/app/profile"
                             >
                               My Profile
-                            </Link>
+                            </Link> */}
                           </li>
                           <li>
                             <button

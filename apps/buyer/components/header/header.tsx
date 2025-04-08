@@ -52,6 +52,7 @@ function Header() {
       '/safe-and-easy-payments',
       '/get-started',
       '/contact-us',
+      '/get-to-know-us'
     ];
     return allowedPaths.includes(path);
   };
