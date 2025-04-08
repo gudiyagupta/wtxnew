@@ -86,7 +86,7 @@ const GetToKnowUs = () => {
           height: '400px',
         }}
       >
-        <div className="container">
+        <div className="container mt-7">
           <div className="row">
             <div className="col-md-10 col-lg-8">
               <div className="py-2">
