@@ -55,7 +55,7 @@ const ConfirmShipment = () => {
     buyerDetails,
     chooseShipmentData,
     appendPackageDetails,
-    getProviderLogo
+    getProviderLogo,
   } = useConfirmShipment();
 
   const ppdPoId = searchParams.get('ppdPoId');
@@ -161,9 +161,9 @@ const ConfirmShipment = () => {
     });
   };
 
-  useEffect(()=>{
-    console.log("🎈 selectedShipmentData", selectedShipmentData)
-  },[selectedShipmentData])
+  useEffect(() => {
+    console.log('🎈 selectedShipmentData', selectedShipmentData);
+  }, [selectedShipmentData]);
 
   // shipment data mapping
   const shipmentDetails =
@@ -177,15 +177,20 @@ const ConfirmShipment = () => {
         deliveryAddress: formattedAddress(shipment?.deliveryAddress) || 'N/A',
         pickupAddress: formattedAddress(shipment?.pickupAddress) || 'N/A',
         dimensions: formatPackageDimensions(shipment?.packageDimensions?.[0]),
-        duration: shipment?.option?.operationalDetail?.deliveryDate ? formatDate(
-          shipment?.option?.operationalDetail?.deliveryDate,
-          'MM/DD/YYYY'
-        ) : formatDate(shipment?.option?.date, 'MM/DD/YYYY') || "N/A",
+        duration: shipment?.option?.operationalDetail?.deliveryDate
+          ? formatDate(
+              shipment?.option?.operationalDetail?.deliveryDate,
+              'MM/DD/YYYY'
+            )
+          : formatDate(shipment?.option?.date, 'MM/DD/YYYY') || 'N/A',
         logo: getProviderLogo(shipment?.mainCompany),
         provider: shipment?.subCompany ?? shipment?.serviceType ?? 'N/A',
         price:
-          shipment?.option?.ratedShipmentDetails?.[0]?.totalNetCharge ?? shipment?.option?.price ?? 'N/A',
-        currency: shipment?.option?.ratedShipmentDetails?.[0]?.currency || 'USD',
+          shipment?.option?.ratedShipmentDetails?.[0]?.totalNetCharge ??
+          shipment?.option?.price ??
+          'N/A',
+        currency:
+          shipment?.option?.ratedShipmentDetails?.[0]?.currency || 'USD',
         isInternationalShipment: shipment?.isInternationalShipment,
       };
     });
@@ -201,31 +206,49 @@ const ConfirmShipment = () => {
   // set input for delivery & sellerPo
   useEffect(() => {
     if (selectedShipmentData) {
-      console.log("🎈 selectedShipmentData ",selectedShipmentData)
-      
+      console.log('🎈 selectedShipmentData ', selectedShipmentData);
+
       const deliveryDataInput = selectedShipmentData
         ? Object?.values(selectedShipmentData)
             ?.filter((item: any) => item?.sellerIndex)
             ?.map((item: any) => ({
               index: item?.sellerIndex,
-              fedexData: {
-                serviceType: item?.serviceType,
-              },
+              ...(item?.serviceType?.toUpperCase().includes('DHL')
+                ? {
+                    dhlData: {
+                      serviceType: item?.serviceType,
+                    },
+                  }
+                : item?.serviceType?.toUpperCase().includes('UPS')
+                ? {
+                    upsData: {
+                      serviceType: item?.serviceType,
+                    },
+                  }
+                : {
+                    fedexData: {
+                      serviceType: item?.serviceType,
+                    },
+                  }),
               ...(item?.isInternationalShipment && {
                 extraParams: {
-                  totalCustomsValue: item?.packageAdditionalDetails?.totalCustomsValue?.toString(),
+                  totalCustomsValue:
+                    item?.packageAdditionalDetails?.totalCustomsValue?.toString(),
                   commodities: [
                     {
-                      unitPrice: item?.packageAdditionalDetails?.unitPrice?.toString(),
+                      unitPrice:
+                        item?.packageAdditionalDetails?.unitPrice?.toString(),
                       additionalMeasures:
                         item?.packageAdditionalDetails?.additionalMeasures,
                       numberOfPieces:
-                      item?.packageAdditionalDetails?.numberOfPieces?.toString(),
-                      quantity: parseFloat(item?.packageAdditionalDetails?.quantity),
+                        item?.packageAdditionalDetails?.numberOfPieces?.toString(),
+                      quantity: parseFloat(
+                        item?.packageAdditionalDetails?.quantity
+                      ),
                       quantityUnits:
                         item?.packageAdditionalDetails?.quantityUnits,
                       customsValue:
-                      item?.packageAdditionalDetails?.customsValue?.toString(),
+                        item?.packageAdditionalDetails?.customsValue?.toString(),
                       countryOfManufacture:
                         item?.packageAdditionalDetails?.countryOfManufacture,
                       cIMarksAndNumbers:
@@ -236,7 +259,9 @@ const ConfirmShipment = () => {
                       name: item?.packageAdditionalDetails?.name,
                       weight: {
                         units: item?.packageAdditionalDetails?.weightUnit,
-                        value: parseFloat(item?.packageAdditionalDetails?.weight).toString(),
+                        value: parseFloat(
+                          item?.packageAdditionalDetails?.weight
+                        ).toString(),
                       },
                       partNumber: item?.packageAdditionalDetails?.partNumber,
                       purpose: item?.packageAdditionalDetails?.purpose,
@@ -263,19 +288,23 @@ const ConfirmShipment = () => {
               },
               ...(item?.isInternationalShipment && {
                 extraParams: {
-                  totalCustomsValue: item?.packageAdditionalDetails?.totalCustomsValue?.toString(),
+                  totalCustomsValue:
+                    item?.packageAdditionalDetails?.totalCustomsValue?.toString(),
                   commodities: [
                     {
-                      unitPrice: item?.packageAdditionalDetails?.unitPrice?.toString(),
+                      unitPrice:
+                        item?.packageAdditionalDetails?.unitPrice?.toString(),
                       additionalMeasures:
                         item?.packageAdditionalDetails?.additionalMeasures,
                       numberOfPieces:
-                      item?.packageAdditionalDetails?.numberOfPieces?.toString(),
-                      quantity: parseFloat(item?.packageAdditionalDetails?.quantity),
+                        item?.packageAdditionalDetails?.numberOfPieces?.toString(),
+                      quantity: parseFloat(
+                        item?.packageAdditionalDetails?.quantity
+                      ),
                       quantityUnits:
                         item?.packageAdditionalDetails?.quantityUnits,
                       customsValue:
-                      item?.packageAdditionalDetails?.customsValue?.toString(),
+                        item?.packageAdditionalDetails?.customsValue?.toString(),
                       countryOfManufacture:
                         item?.packageAdditionalDetails?.countryOfManufacture,
                       cIMarksAndNumbers:
@@ -286,7 +315,9 @@ const ConfirmShipment = () => {
                       name: item?.packageAdditionalDetails?.name,
                       weight: {
                         units: item?.packageAdditionalDetails?.weightUnit,
-                        value: parseFloat(item?.packageAdditionalDetails?.weight).toString(),
+                        value: parseFloat(
+                          item?.packageAdditionalDetails?.weight
+                        ).toString(),
                       },
                       partNumber: item?.packageAdditionalDetails?.partNumber,
                       purpose: item?.packageAdditionalDetails?.purpose,
@@ -557,19 +588,17 @@ const ConfirmShipment = () => {
                 {/* Proceed for Payment */}
                 <div className="d-flex justify-content-center border-top border-secondary py-5">
                   <button
-                    onClick={
-                      ()=>{
-                        const hasInternational = shipmentDetails?.some(
-                          (detail: any) => detail?.isInternationalShipment
-                        );
-                    
-                        if(hasInternational){
-                          handleCheckValidation()
-                        }else{
-                          setOpenPaymentOptionModal(true);
-                        }
+                    onClick={() => {
+                      const hasInternational = shipmentDetails?.some(
+                        (detail: any) => detail?.isInternationalShipment
+                      );
+
+                      if (hasInternational) {
+                        handleCheckValidation();
+                      } else {
+                        setOpenPaymentOptionModal(true);
                       }
-                    }
+                    }}
                     className="btn btn-primary "
                     disabled={shipmentBookingLoading}
                   >
