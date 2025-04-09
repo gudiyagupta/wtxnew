@@ -16,6 +16,7 @@ const dummyReviews = [
     rating: 4,
     comment: 'Great product! Really satisfied with the purchase.',
     createdAt: '2025-03-01',
+    poId: '1203',
     media: [
       {
         url: 'https://via.placeholder.com/50',
@@ -34,6 +35,7 @@ const dummyReviews = [
     rating: 5,
     comment: 'Absolutely loved it. Will buy again!',
     createdAt: '2025-03-15',
+    poId: '1203',
     media: [],
   },
   {
@@ -48,6 +50,7 @@ const dummyReviews = [
     rating: 3,
     comment: 'It was okay. Not bad but could be better.',
     createdAt: '2025-03-20',
+    poId: '1203',
     media: [
       {
         url: 'https://via.placeholder.com/50',
@@ -88,6 +91,19 @@ const Reviews = () => {
                   {moment(item?.createdAt).format('LL')}
                 </span>
               </p>
+              <div className="mt-2">
+                <p>
+                  PO ID :
+                  <span>
+                    <a
+                    
+                      href={`/app/order-history/${item?.poId}?ppd-poID=${item?.poId}`}
+                    >
+                      {item?.poId}
+                    </a>
+                  </span>
+                </p>
+              </div>
               <div className="mb-2">
                 <div className="star-rating">
                   <span className="star">

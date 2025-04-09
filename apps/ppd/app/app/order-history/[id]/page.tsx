@@ -30,7 +30,6 @@ import QRCodeModal from '../../../../components/modal/qr-code-modal';
 import OrderDetailModal from '../OrderDetailModal';
 import viewIcon from '../../../../assets/eyeIcon.png';
 import { FEDEX_URL } from 'apps/ppd/utils/constants';
-import AddReview from '../add-review';
 
 const ASSIGN_DRIVER_STATUS = [
   'READY_FOR_PICKUP_SELLER',
@@ -295,15 +294,7 @@ const page = (props: any) => {
                     Change Status
                   </button>
                 )}
-                    {apiData?.orderStatus === 'DELIVERED' && (
-                  <button
-                    className="status-box ps-3 pe-3"
-                
-                    onClick={() => SetOpenModel(true)}
-                  >
-                   Add Review
-                  </button>
-                )}
+                  
 
                 {(apiData?.orderStatus === 'IN_TRANSIT' ||
                   apiData?.orderStatus === 'PROCESSING' ||
@@ -722,14 +713,6 @@ const page = (props: any) => {
           </div>
         )}
       </div>
-      {openModal && (
-          <AddReview
-            productId={apiData?.item?.id}
-            openModal={openModal}
-            SetOpenModel={SetOpenModel}
-            OrderID={apiData?.id}
-          />
-        )}
       {showNft && (
         <NftCardPreview
           order={apiData}
