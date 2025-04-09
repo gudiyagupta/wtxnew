@@ -87,11 +87,12 @@ const FeatureCard = ({
       />
 
       <motion.div
-        className="mb-5 p-4 rounded-full inline-block bg-[rgba(255,255,255,0.2)] "
+        className="mb-5 p-4 rounded-full inline-block"
         variants={iconVariants}
         initial="hidden"
         animate={inView ? 'visible' : 'hidden'}
         whileHover="hover"
+        style={{ backgroundColor: 'rgba(255,255,255,0.2)' }}
       >
         <Icon className="w-8 h-8 text-white" />
       </motion.div>

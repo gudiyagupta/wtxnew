@@ -113,7 +113,7 @@ function Footer() {
         </div>
         <div className="border-top py-4 text-center">
           <div className="row align-items-center grid-center">
-            <div className="flex-column align-items-center">
+            <div className="flex-column align-items-center text-secondary">
               © {new Date().getFullYear()}{' '}
               <Link href="/" className="text-primary">
                 WorldTradeX
