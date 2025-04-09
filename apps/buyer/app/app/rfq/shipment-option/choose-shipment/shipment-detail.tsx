@@ -474,7 +474,6 @@ const ChooseShipment = () => {
                   className={`btn btn-dark-info`}
                   disabled={!allSelected || loading}
                   onClick={() => {
-                    console.log('selectedPoOptions ', selectedPoOptions);
                     // store in redux
                     dispatch({
                       type: SET_SELECTED_SHIPMENT_DATA,
