@@ -493,7 +493,6 @@ const ShipmentOption = () => {
       pickupAddress: pickupData
     };
 
-    // console.log('🚀 ~ handleSaveShipment ~ input:', input);
     try {
       // api call - save shipment
       const { data } = await saveShipmentAction({
@@ -755,8 +754,7 @@ const ShipmentOption = () => {
                                 const selectedOrder = OrderListData?.find(
                                   (order: any) => order?.id === selectedId
                                 );
-                                // console.log('selectedOrder', selectedOrder);
-
+                                
                                 // setFieldValue('productName', selectedOrder?.item?.name
                                 //   ? selectedOrder?.item?.name
                                 //   : selectedOrder?.productName)

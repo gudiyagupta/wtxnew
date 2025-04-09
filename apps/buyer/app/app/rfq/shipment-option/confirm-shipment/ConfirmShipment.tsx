@@ -161,9 +161,9 @@ const ConfirmShipment = () => {
     });
   };
 
-  useEffect(() => {
-    console.log('🎈 selectedShipmentData', selectedShipmentData);
-  }, [selectedShipmentData]);
+  // useEffect(() => {
+  //   console.log('🎈 selectedShipmentData', selectedShipmentData);
+  // }, [selectedShipmentData]);
 
   // shipment data mapping
   const shipmentDetails =
@@ -206,7 +206,7 @@ const ConfirmShipment = () => {
   // set input for delivery & sellerPo
   useEffect(() => {
     if (selectedShipmentData) {
-      console.log('🎈 selectedShipmentData ', selectedShipmentData);
+      // console.log('🎈 selectedShipmentData ', selectedShipmentData);
 
       const deliveryDataInput = selectedShipmentData
         ? Object?.values(selectedShipmentData)

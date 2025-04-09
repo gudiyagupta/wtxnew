@@ -27,8 +27,10 @@ const PayerModal: React.FC<PayerProps> = ({ handleClose }) => {
   const { buyerDetails, buyerIdInfo, payerInitialValues } =
     useConfirmShipment();
 
-  // define payer initial values using useMemo
-  const initialValues = useMemo(() => {
+    // define payer initial values using useMemo
+    const initialValues = useMemo(() => {
+    // console.log("🎈 buyerIdInfo", buyerIdInfo)
+    // console.log("🎈 buyerDetails", buyerDetails)
     return (
       buyerDetails || {
         ...payerInitialValues,
@@ -132,10 +134,10 @@ const PayerModal: React.FC<PayerProps> = ({ handleClose }) => {
   // handles address value changes
   useEffect(() => {
     setTimeout(() => {
-      console.log('location');
+      // console.log('location');
       // Ensure the ref exists before initializing Google Autocomplete
       if (payerAddressRef.current) {
-        console.log('searching location');
+        // console.log('searching location');
         const autocompletePayer: any = new google.maps.places.Autocomplete(
           payerAddressRef.current
         );

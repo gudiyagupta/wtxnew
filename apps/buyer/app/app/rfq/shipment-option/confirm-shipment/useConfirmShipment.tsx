@@ -108,7 +108,7 @@ const useConfirmShipment = () => {
   // function to check if additional data filled
   const validateAdditionalData = () => {
     // Iterate over each shipment entry in selectedShipmentData
-    console.log("🎈 selectedShipmentData ", selectedShipmentData)
+    // console.log("🎈 selectedShipmentData ", selectedShipmentData)
 
     for (const key in selectedShipmentData) {
       const shipment = selectedShipmentData[key];
@@ -118,7 +118,7 @@ const useConfirmShipment = () => {
       // Check if the shipment is international
       if (isInternational) {
         // Check if the UUID exists in packageDetailsData
-        console.log("🎈 packageDetailsData[shipmentUUID]", packageDetailsData[shipmentUUID])
+        // console.log("🎈 packageDetailsData[shipmentUUID]", packageDetailsData[shipmentUUID])
         if (!packageDetailsData[shipmentUUID]) {
           
           throw new Error(
@@ -129,7 +129,7 @@ const useConfirmShipment = () => {
         // Get the package details for the specific UUID
         const packageDetails = packageDetailsData[shipmentUUID];
 
-        console.log("🎈 packageDetailsData[shipmentUUID]", packageDetailsData[shipmentUUID])
+        // console.log("🎈 packageDetailsData[shipmentUUID]", packageDetailsData[shipmentUUID])
 
         // Check all key-value pairs in packageDetails
         const requiredFields = [
@@ -168,7 +168,7 @@ const useConfirmShipment = () => {
   // Usage - validate extra package details
   const checkAdditionalData = () => {
     try {
-      console.log("🎈 checking checkAdditionalData")
+      // console.log("🎈 checking checkAdditionalData")
       validateAdditionalData();
       return true; // Validation passed
     } catch (error: any) {

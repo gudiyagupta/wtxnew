@@ -74,9 +74,6 @@ const PackageDetailsModal: React.FC<Props> = ({
     fetchData();
   }, []);
 
-  useEffect(() => {
-    console.log('reducer packageDetailsData ', packageDetailsData);
-  }, [packageDetailsData]);
 
   // function to store details in redux store
   const handlePackageDetails = (uuid: string, values: any, resetForm: any) => {
@@ -116,7 +113,7 @@ const PackageDetailsModal: React.FC<Props> = ({
                 enableReinitialize
                 validationSchema={packageDetailValidationSchema}
                 onSubmit={(values, { resetForm }) => {
-                  console.log(uuid, values);
+                  // console.log(uuid, values);
                   handlePackageDetails(uuid, values, resetForm);
                 }}
               >
