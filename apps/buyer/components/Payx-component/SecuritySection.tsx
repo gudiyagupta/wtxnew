@@ -99,7 +99,7 @@ const SecuritySection = () => {
           transition={{ duration: 0.8, delay: 0.4 }}
           style={{
             background:
-              'linear-gradient(to right, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05))',
+              'linear-gradient(to right, rgba(10, 15, 30, 0.95), rgba(32, 45, 56, 0.95))',
           }}
           className="mt-16 from-primary/20 to-secondary/20 rounded-2xl p-8 text-center"
         >

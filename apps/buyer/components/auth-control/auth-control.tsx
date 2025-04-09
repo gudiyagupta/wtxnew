@@ -42,7 +42,6 @@ function AuthControl() {
       'google_translate_element'
     );
   };
-
   useEffect(() => {
     var addScript = document.createElement('script');
 
@@ -69,6 +68,25 @@ function AuthControl() {
     // return () => {
     //   // clearTimeout(hideTranslateWidget);
     // };
+    // Remove raw text nodes like "Powered by"
+    const removePoweredBy = setInterval(() => {
+      const treeWalker = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT,
+        null,
+        false
+      );
+
+      let node;
+      while ((node = treeWalker.nextNode())) {
+        if (node.textContent.includes('Powered by')) {
+          node.textContent = ''; // Remove the text content
+        }
+      }
+    }, 300);
+
+    // Stop checking after a few seconds
+    setTimeout(() => clearInterval(removePoweredBy), 5000);
   }, []);
 
   const getCurrentUser = async () => {

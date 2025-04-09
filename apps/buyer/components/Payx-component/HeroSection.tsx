@@ -111,7 +111,7 @@ const HeroSection = () => {
                   {/* iPhone frame */}
                   <div className="iphone-frame relative">
                     {/* iPhone notch */}
-                    <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-[35%] h-7 bg-black rounded-b-3xl z-20"></div>
+                    {/* <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-[35%] h-7 bg-black rounded-b-3xl z-20"></div> */}
 
                     {/* iPhone screen content */}
                     <div className="iphone-screen">
@@ -123,7 +123,7 @@ const HeroSection = () => {
                     </div>
 
                     {/* Home indicator */}
-                    <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 w-[40%] h-1 bg-white rounded-full z-20"></div>
+                    {/* <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 w-[40%] h-1 bg-white rounded-full z-20"></div> */}
                   </div>
                 </div>
               </motion.div>
@@ -143,7 +143,7 @@ const HeroSection = () => {
                   {/* iPhone frame */}
                   <div className="iphone-frame relative">
                     {/* iPhone notch */}
-                    <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-[35%] h-7 bg-black rounded-b-3xl z-20"></div>
+                    {/* <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-[35%] h-7 bg-black rounded-b-3xl z-20"></div> */}
 
                     {/* iPhone screen content */}
                     <div className="iphone-screen">
@@ -155,7 +155,7 @@ const HeroSection = () => {
                     </div>
 
                     {/* Home indicator */}
-                    <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 w-[40%] h-1 bg-white rounded-full z-20"></div>
+                    {/* <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 w-[40%] h-1 bg-white rounded-full z-20"></div> */}
                   </div>
                 </div>
               </motion.div>
@@ -175,7 +175,7 @@ const HeroSection = () => {
                   {/* iPhone frame */}
                   <div className="iphone-frame relative">
                     {/* iPhone notch */}
-                    <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-[35%] h-7 bg-black rounded-b-3xl z-40"></div>
+                    {/* <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-[35%] h-7 bg-black rounded-b-3xl z-40"></div> */}
 
                     {/* iPhone screen content */}
                     <div className="iphone-screen">
@@ -187,7 +187,7 @@ const HeroSection = () => {
                     </div>
 
                     {/* Home indicator */}
-                    <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 w-[40%] h-1 bg-white rounded-full z-20"></div>
+                    {/* <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 w-[40%] h-1 bg-white rounded-full z-20"></div> */}
                   </div>
                 </div>
               </motion.div>
