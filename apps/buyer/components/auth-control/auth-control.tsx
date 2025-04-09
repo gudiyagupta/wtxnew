@@ -78,8 +78,8 @@ function AuthControl() {
 
       let node;
       while ((node = treeWalker.nextNode())) {
-        if (node.textContent.includes('Powered by')) {
-          node.textContent = ''; // Remove the text content
+        if (node.textContent && node.textContent.includes('Powered by')) {
+          node.textContent = '';
         }
       }
     }, 300);
