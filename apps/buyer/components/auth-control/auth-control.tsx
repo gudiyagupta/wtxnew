@@ -73,8 +73,7 @@ function AuthControl() {
       const treeWalker = document.createTreeWalker(
         document.body,
         NodeFilter.SHOW_TEXT,
-        null,
-        false
+        null
       );
 
       let node;
