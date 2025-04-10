@@ -34,7 +34,7 @@ const openRfqFormValidation = yup.object().shape({
     .required('Zip Code is required'),
   additionalNotes: yup
     .string()
-    .required('Additonal Notes are required')
+    .required('Additional Notes are required')
     .max(2000, 'Must not exceed 2000 characters')
     .matches(
       /^[^\s\W\d]/,

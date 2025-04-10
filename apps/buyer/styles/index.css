@@ -1567,6 +1567,17 @@ body {
 .dispute-back-content {
   background-color: #eeeeee;
 }
+.modal-body{
+  max-height: 500px;
+  overflow: auto;
+}
+.modal-body::-webkit-scrollbar {
+  width: 6px; 
+}
+.modal-body::-webkit-scrollbar-thumb {
+  background: lightgray;
+  border-radius: 5px;
+}
 .modal-scroll{
   max-height: 60vh;
   overflow-y: auto;
