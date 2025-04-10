@@ -47,6 +47,9 @@ export default function RegisterControl() {
     tc: false,
     isMobileVerified: true,
     mobileNumber: socialData?.phoneNumber || undefined,
+    login_option: '',
+    entityName: '',
+    entityAddress: ''
   });
 
   const [signupUser] = useMutation(SIGNUP_USER); /* api - signup */ 
@@ -197,7 +200,9 @@ export default function RegisterControl() {
             <Formik
               initialValues={initialValues}
               enableReinitialize
-              validationSchema={isSocial ? socialValidationSchema : validationSchema}
+              validationSchema={
+                isSocial ? socialValidationSchema : validationSchema
+              }
               onSubmit={(values, { setSubmitting }) => {
                 submitForm(values);
               }}
@@ -349,48 +354,135 @@ export default function RegisterControl() {
                     </>
                   )}
 
+                  {/* Login via USDA */}
                   <div className="mb-3">
-                    <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">Business Name</span>
-                      <span className="form-label-required">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      id="business_name"
-                      className="form-control custom-input"
-                      // placeholder="email@example.com"
-                      name="business_name"
-                      onChange={handleChange}
-                      onBlur={(e) => handleNameBlur(e, setFieldValue)}
-                      value={values.business_name}
-                    />
-                    {errors.business_name &&
-                      touched.business_name &&
-                      errors.business_name && (
-                        <p className="text-danger">{errors?.business_name}</p>
-                      )}
+                    <div className="form-check mb-2">
+                      <input
+                        className="form-check-input"
+                        type="checkbox"
+                        id="loginViaUsda"
+                        name="login_option"
+                        checked={values.login_option === 'usda'}
+                        onChange={(e) =>
+                          setFieldValue(
+                            'login_option',
+                            e.target.checked ? 'usda' : ''
+                          )
+                        }
+                      />
+                      <label
+                        className="form-label-custom"
+                        htmlFor="loginViaUsda"
+                      >
+                        Login via USDA
+                      </label>
+                    </div>
                   </div>
 
-                  <div className="mb-3">
-                    <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">Full Name</span>
-                      <span className="form-label-required">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      id="name"
-                      className="form-control custom-input"
-                      // placeholder="email@example.com"
-                      name="name"
-                      onChange={handleChange}
-                      onBlur={(e) => handleNameBlur(e, setFieldValue)}
-                      value={values.name}
-                      disabled={socialData?.displayName ? true : false}
-                    />
-                    {errors.name && touched.name && errors.name && (
-                      <p className="text-danger">{errors?.name as string}</p>
-                    )}
-                  </div>
+                  {values.login_option === 'usda' ? (
+                    <>
+                      {/* Entity Name */}
+                      <div className="mb-3">
+                        <label className="form-label-custom" htmlFor="email">
+                          <span className="form-label-custom">Entity Name</span>
+                          <span className="form-label-required">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          id="entityName"
+                          className="form-control custom-input"
+                          name="entityName"
+                          onChange={handleChange}
+                          onBlur={(e) => handleNameBlur(e, setFieldValue)}
+                          value={values.entityName}
+                        />
+                        {errors.entityName &&
+                          touched.entityName &&
+                          errors.entityName && (
+                            <p className="text-danger">{errors?.entityName}</p>
+                          )}
+                      </div>
+
+                      {/* Entity Address */}
+                      <div className="mb-3">
+                        <label className="form-label-custom" htmlFor="email">
+                          <span className="form-label-custom">
+                            Entity Address
+                          </span>
+                          <span className="form-label-required">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          id="entityAddress"
+                          className="form-control custom-input"
+                          name="entityAddress"
+                          onChange={handleChange}
+                          onBlur={(e) => handleNameBlur(e, setFieldValue)}
+                          value={values.entityAddress}
+                        />
+                        {errors.entityAddress &&
+                          touched.entityAddress &&
+                          errors.entityAddress && (
+                            <p className="text-danger">
+                              {errors?.entityAddress}
+                            </p>
+                          )}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      {/* Business Name */}
+                      <div className="mb-3">
+                        <label className="form-label-custom" htmlFor="email">
+                          <span className="form-label-custom">
+                            Business Name
+                          </span>
+                          <span className="form-label-required">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          id="business_name"
+                          className="form-control custom-input"
+                          // placeholder="email@example.com"
+                          name="business_name"
+                          onChange={handleChange}
+                          onBlur={(e) => handleNameBlur(e, setFieldValue)}
+                          value={values.business_name}
+                        />
+                        {errors.business_name &&
+                          touched.business_name &&
+                          errors.business_name && (
+                            <p className="text-danger">
+                              {errors?.business_name}
+                            </p>
+                          )}
+                      </div>
+
+                      {/* Full Name */}
+                      <div className="mb-3">
+                        <label className="form-label-custom" htmlFor="email">
+                          <span className="form-label-custom">Full Name</span>
+                          <span className="form-label-required">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          id="name"
+                          className="form-control custom-input"
+                          // placeholder="email@example.com"
+                          name="name"
+                          onChange={handleChange}
+                          onBlur={(e) => handleNameBlur(e, setFieldValue)}
+                          value={values.name}
+                          disabled={socialData?.displayName ? true : false}
+                        />
+                        {errors.name && touched.name && errors.name && (
+                          <p className="text-danger">
+                            {errors?.name as string}
+                          </p>
+                        )}
+                      </div>
+                    </>
+                  )}
 
                   <div className="mb-4 col-lg-12 d-flex custom-pinput">
                     <div className="w-100">
