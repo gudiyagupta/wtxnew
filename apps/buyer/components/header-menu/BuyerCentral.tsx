@@ -5,7 +5,6 @@ interface BuyerCentralProps {
   isOpen: boolean;
   onToggle: () => void;
 }
-
 export function BuyerCentral({ isOpen, onToggle }: BuyerCentralProps) {
   return (
     <div className="dropdown">
@@ -38,7 +37,7 @@ export function BuyerCentral({ isOpen, onToggle }: BuyerCentralProps) {
               </div>
             </div>
 
-            <div className="col-6 col-md-5">
+            <div className="col-6">
               <h6 className="text-primary fw-bold mb-3 small">Why Us</h6>
               <div className="d-flex flex-column gap-2">
                 <a
@@ -46,12 +45,6 @@ export function BuyerCentral({ isOpen, onToggle }: BuyerCentralProps) {
                   className="dropdown-item py-1 small text-dark"
                 >
                   How sourcing works
-                </a>
-                <a
-                  href="/register"
-                  className="dropdown-item py-1 small text-dark"
-                >
-                  Membership
                 </a>
               </div>
             </div>
@@ -61,12 +54,6 @@ export function BuyerCentral({ isOpen, onToggle }: BuyerCentralProps) {
                 Trade Services
               </h6>
               <div className="d-flex flex-column gap-2">
-                <a
-                  href="/register"
-                  className="dropdown-item py-1 small text-dark"
-                >
-                  Trade Assurance
-                </a>
                 <a
                   href="/register"
                   className="dropdown-item py-1 small text-dark"
@@ -86,19 +73,7 @@ export function BuyerCentral({ isOpen, onToggle }: BuyerCentralProps) {
               <h6 className="text-primary fw-bold mb-3 small">Resources</h6>
               <div className="d-flex flex-column gap-2">
                 <a
-                  href="/register"
-                  className="dropdown-item py-1 small text-dark"
-                >
-                  Stories
-                </a>
-                <a
-                  href="/register"
-                  className="dropdown-item py-1 small text-dark"
-                >
-                  Blogs
-                </a>
-                <a
-                  href="/register"
+                  href="/app/disputes"
                   className="dropdown-item py-1 small text-dark"
                 >
                   Help Center

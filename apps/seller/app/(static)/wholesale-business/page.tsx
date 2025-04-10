@@ -11,6 +11,7 @@ const WholesaleBusiness = () => {
       title: 'Analytics and harvest forecasting tools',
       description:
         'Making decisions about crop selection and market timing can be challenging. WorldTradeX provides tools that offer market insights and help you optimize production based on seasonal trends and global demand patterns.',
+      subtext: 'Learn more about features and tools',
       imageUrl: '/data/w1.png',
     },
     {
@@ -87,20 +88,20 @@ const WholesaleBusiness = () => {
               >
                 Whether you're a farmer looking to distribute your harvest or an
                 agricultural wholesaler expanding your market reach, WorldTradeX
-                has the solutions you need
+                has the solutions you need.
               </p>
             </div>
           </div>
 
           <div className="row g-4">
-            <div className="row mb-4">
+            <div className="row mb-4 justify-content-center">
               {features.slice(0, 2).map((feature, index) => (
                 <div key={index} className="col-md-6 mb-4">
                   <FeatureCard {...feature} />
                 </div>
               ))}
             </div>
-            <div className="row">
+            <div className="row justify-content-center mb-4">
               {features.slice(2, 4).map((feature, index) => (
                 <div key={index} className="col-md-6 mb-4">
                   <FeatureCard {...feature} />

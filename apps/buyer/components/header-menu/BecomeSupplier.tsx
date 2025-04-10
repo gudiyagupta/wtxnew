@@ -42,7 +42,7 @@ export function BecomeSupplier({ isOpen, onToggle }: BecomeSupplierProps) {
               </a>
             </div>
 
-            <div className="col-12 col-md-5">
+            {/* <div className="col-12 col-md-5">
               <a href="/register" className="text-decoration-none">
                 <div className="card text-center p-3 h-100">
                   <div className="d-flex justify-content-center mb-3">
@@ -56,9 +56,9 @@ export function BecomeSupplier({ isOpen, onToggle }: BecomeSupplierProps) {
                   <h6 className="mb-0 small">For suppliers outside USA</h6>
                 </div>
               </a>
-            </div>
+            </div> */}
 
-            <div className="col-12 col-md-5">
+            {/* <div className="col-12 col-md-5">
               <a href="/register" className="text-decoration-none">
                 <div className="card text-center p-3 h-100">
                   <div className="d-flex justify-content-center mb-3">
@@ -72,7 +72,7 @@ export function BecomeSupplier({ isOpen, onToggle }: BecomeSupplierProps) {
                   <h6 className="mb-0 small">For USA suppliers</h6>
                 </div>
               </a>
-            </div>
+            </div> */}
           </div>
         </div>
       </div>

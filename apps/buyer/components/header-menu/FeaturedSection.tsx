@@ -64,15 +64,6 @@ export function FeaturedSection({ isOpen, onToggle }: FeaturedSectionProps) {
               <div className="border-top pt-2">
                 <div className="d-flex flex-column">
                   <a href="/register" className="dropdown-item py-2">
-                    Sample Centers
-                  </a>
-                  <a href="/register" className="dropdown-item py-2">
-                    Trade Shows
-                  </a>
-                  <a href="/register" className="dropdown-item py-2">
-                    Tips
-                  </a>
-                  <a href="/register" className="dropdown-item py-2">
                     Live
                   </a>
                   <a href="/register" className="dropdown-item py-2">

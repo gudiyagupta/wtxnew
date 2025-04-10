@@ -1,10 +1,9 @@
-
 export interface FeatureCardProps {
-    title: string;
-    description?: string;
-    bulletPoints?: string[];
-  }
-  
+  title: string;
+  description?: string;
+  bulletPoints?: string[];
+}
+
 export function FeatureCard({
   title,
   description,
@@ -19,11 +18,13 @@ export function FeatureCard({
         )}
         {bulletPoints && (
           <div className="d-flex flex-column gap-3">
-            {bulletPoints.map((point, index) => (
-              <p key={index} className="text-bullet">
-                {point}
-              </p>
-            ))}
+            <ul>
+              {bulletPoints.map((item, index) => (
+                <li key={index} className="mb-2">
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </div>

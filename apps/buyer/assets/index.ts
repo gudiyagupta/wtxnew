@@ -35,6 +35,9 @@ export { default as GLOBAL_SEARCH } from './trade-assurance/global_search.png';
 export { default as TAILORED_SOLUTION } from './trade-assurance/tailored_solution.png';
 export { default as CLAIM_PROCESS } from './trade-assurance/claim_process.png';
 export { default as INVENTORY } from './trade-assurance/inventory_mgmt.png';
+export { default as NOTE_ICON } from './trade-assurance/note_icon.png';
+export { default as GROUP_ICON } from './trade-assurance/Group.png';
+export { default as CLAIM_ICON } from './trade-assurance/claim.png';
 
 // get started - why Trade X
 export { default as GET_STARTED_COVER } from './get_started_cover.png'

@@ -37,6 +37,7 @@
 }
 
 .testimonial-author-name {
+    margin-top: 12px;
     color: #333;
     font-size: 1rem;
     margin-bottom: 0;
@@ -46,6 +47,7 @@
     color: #828282;
     font-size: 0.75rem;
     line-height: 1.25;
+    padding-bottom: 0;
 }
 
 .testimonial-company {

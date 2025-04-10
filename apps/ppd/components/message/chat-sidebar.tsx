@@ -3,7 +3,11 @@ import React from 'react';
 interface ChatUser {
   id: string;
   receiverUser?: { image?: string; fullName?: string };
-  lastMessage?: { createdAt?: string; content?: { text?: string } };
+  lastMessage?: {
+    createdAt?: string;
+    content?: { text?: string };
+    sender?: string;
+  };
   muted?: {
     buyer?: boolean;
     seller?: boolean;
@@ -39,7 +43,7 @@ const ChatSidebar: React.FC<ChatListProps> = ({
   handleUserClick,
   formatDate,
 }) => {
-  console.log("mainChatList",mainChatList)
+  console.log('mainChatList', mainChatList);
   return (
     <ul className="custom-list-group">
       {mainChatList.map((user, index) => {
@@ -54,7 +58,7 @@ const ChatSidebar: React.FC<ChatListProps> = ({
           transxId,
         } = user;
         const { image, fullName } = receiverUser || {};
-        const { createdAt, content } = lastMessage || {};
+        const { createdAt, content, sender } = lastMessage || {};
         const lastMessageText = content?.text
           ? content.text.length > 50
             ? content.text.slice(0, 50) + '...'
@@ -63,15 +67,19 @@ const ChatSidebar: React.FC<ChatListProps> = ({
         const formattedTime = createdAt ? formatDate(createdAt, 'hh:mm A') : '';
         const isSelected = id === selectedUser?.id;
         const isHovered = id === hoveredUser?.id;
-        const unreadMessages =
-          unreadCount?.buyer ||
-          unreadCount?.seller ||
-          unreadCount?.ppd ||
-          unreadCount?.transx;
+        // const unreadMessages =
+        //   unreadCount?.buyer ||
+        //   unreadCount?.seller ||
+        //   unreadCount?.ppd ||
+        //   unreadCount?.transx;
         const isMuted =
           muted?.buyer || muted?.seller || muted?.ppd || muted?.transx;
-        const showUnread =
-          (ppdId || sellerId || transxId) && !isMuted && unreadMessages;
+        const unreadMessages = (() => {
+          if (!sender || isMuted) return 0;
+          return unreadCount?.[sender as keyof typeof unreadCount] || 0;
+        })();
+        // const showUnread =
+        //   (ppdId || sellerId || transxId) && !isMuted && unreadMessages;
 
         return (
           <li
@@ -100,7 +108,7 @@ const ChatSidebar: React.FC<ChatListProps> = ({
             </div>
             <div className="d-flex flex-column justify-content-between align-items-end">
               <small className="align-self-baseline">{formattedTime}</small>
-              {showUnread ? (
+              {unreadMessages > 0 ? (
                 <small className="message-count visible">
                   {unreadMessages}
                 </small>

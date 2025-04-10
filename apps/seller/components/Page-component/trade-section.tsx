@@ -30,6 +30,18 @@ export const TradeSection: React.FC<FeatureCardProps> = ({
               <div className="mb-4">
                 <h3 className="fw-bold">{section.title}</h3>
                 <p className="text-secondary">{section.description}</p>
+                {section.subtext && (
+                  <p className="text-dark">{section.subtext}</p>
+                )}
+                {section.points && (
+                  <ul>
+                    {section.points.map((item: any, index: any) => (
+                      <li key={index} className="mb-2">
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </div>
             <div className={`col-md-6 ${index % 2 !== 0 ? 'order-md-1' : ''}`}>
@@ -48,8 +60,3 @@ export const TradeSection: React.FC<FeatureCardProps> = ({
     </section>
   );
 };
-
-// Example Usage
-
-// Render component
-// <TradeSection sections={sectionsData} />

@@ -145,27 +145,57 @@ export default function RootLayout({
       addTypename: false,
     }),
   });
-
   useEffect(() => {
-    // Check if window is defined (ensuring this code runs only in the browser)
     if (typeof window !== 'undefined') {
-      // Set initial width
+      // Resize logic
       setWidth(window.innerWidth);
-
-      // Define the resize handler
-      // eslint-disable-next-line no-inner-declarations
       function handleResize() {
         setWidth(window.innerWidth);
       }
-
-      // Add event listener
       window.addEventListener('resize', handleResize);
-
-      // Clean up the event listener on component unmount
-      return () => window.removeEventListener('resize', handleResize);
+  
+      // Dynamic Tailwind CSS injection
+      const tailwindId = 'tailwind-css';
+      const existing = document.getElementById(tailwindId);
+  
+      if (pathname.includes('/payx') && !existing) {
+        const link = document.createElement('link');
+        link.id = tailwindId;
+        link.rel = 'stylesheet';
+        link.href =
+          'https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css';
+        document.head.appendChild(link);
+      } else if (!pathname.includes('/payx') && existing) {
+        existing.remove();
+      }
+  
+      return () => {
+        window.removeEventListener('resize', handleResize);
+      };
     }
-  }, []);
+  }, [pathname]);
+  
+  
+  // useEffect(() => {
+  //   // Check if window is defined (ensuring this code runs only in the browser)
+  //   if (typeof window !== 'undefined') {
+  //     // Set initial width
+  //     setWidth(window.innerWidth);
 
+  //     // Define the resize handler
+  //     // eslint-disable-next-line no-inner-declarations
+  //     function handleResize() {
+  //       setWidth(window.innerWidth);
+  //     }
+
+  //     // Add event listener
+  //     window.addEventListener('resize', handleResize);
+
+  //     // Clean up the event listener on component unmount
+  //     return () => window.removeEventListener('resize', handleResize);
+  //   }
+  // }, []);
+  console.log("pathname",pathname)
   return (
     <html lang="en">
       <head>
@@ -196,6 +226,8 @@ export default function RootLayout({
           rel="stylesheet"
           href="https://wtx-cdn.s3.amazonaws.com/css/feather-icons.css"
         />
+        {/* Tailwind  */}
+        {/* <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script> */}
         <link
           rel="stylesheet"
           href="https://wtx-cdn.s3.amazonaws.com/css/custom.css"

@@ -3,7 +3,13 @@ import { Metadata } from 'next';
 import { CtaSection } from 'apps/seller/components/Page-component/cta-section';
 import { HeroSection } from 'apps/seller/components/Page-component/hero-section';
 import { TradeSection } from 'apps/seller/components/Page-component/trade-section';
-import { GET_TO_KNOW_US } from 'apps/seller/assets';
+import {
+  CONNECT_ICON,
+  EXPAND_ICON,
+  GET_TO_KNOW_US,
+  SECURE_ICON,
+  TRADE_ICON,
+} from 'apps/seller/assets';
 import { FeatureCard } from 'apps/seller/components/cards/feature-card';
 import { StepsGuide } from 'apps/seller/components/stepsGuide/StepsGuide';
 import { TestimonialSection } from 'apps/seller/components/testimonial/TestimonialSection';
@@ -44,34 +50,37 @@ const GlobalBuyGlobalSell = () => {
       title: 'Buy with confidence',
       description:
         'Purchasing from a new supplier can feel risky, but WorldTradeX uses various tools to ensure that your transaction is safe and seamless:',
+      points: [
+        'Production monitoring and inspection services',
+        'Flexible shipping and logistics options with WorldTradeX Freight',
+        'Secure payments and a variety of payment methods',
+        'Payment services like WorldTradeX Pay Later',
+        'Order protection through WorldTradeX Trade Assurance',
+      ],
       imageUrl: '/data/gtk-5.png',
     },
   ];
   const features = [
     {
-      imageUrl:
-        'https://cdn.builder.io/api/v1/image/assets/fd19377228a342939433510ed6be2aed/a711e51287b89f89d60eed264d4da50f88b656ea?placeholderIfAbsent=true',
+      imageUrl: CONNECT_ICON.src,
       title: 'Connect with millions of buyers',
       description:
         'Over 10 million buyers worldwide use WorldTradeX to source agricultural products and materials. Tap into this existing demand by creating a seller account and listing your products on your digital storefront.',
     },
     {
-      imageUrl:
-        'https://cdn.builder.io/api/v1/image/assets/fd19377228a342939433510ed6be2aed/d56f951255f482beef82d0d05e2f4b9479502d5c?placeholderIfAbsent=true',
+      imageUrl: EXPAND_ICON.src,
       title: 'Expand in a cost-effective way',
       description:
         'Selling on WorldTradeX allows you to grow your business without leaving your office. With low or even no fees in many regions, WorldTradeX offers a cost-effective solution compared to other B2B platforms that charge high transaction fees.',
     },
     {
-      imageUrl:
-        'https://cdn.builder.io/api/v1/image/assets/fd19377228a342939433510ed6be2aed/b9110a1dbaf3ec269299a0606e27fba47abd4472?placeholderIfAbsent=true',
+      imageUrl: TRADE_ICON.src,
       title: 'Trade without borders',
       description:
         'Communication and payment challenges are often obstacles in international trade. WorldTradeX offers built-in localization features that automatically adjust language and currency to suit the buyer’s preferences, making transactions smoother for everyone.',
     },
     {
-      imageUrl:
-        'https://cdn.builder.io/api/v1/image/assets/fd19377228a342939433510ed6be2aed/309954c2d44f55d309de90e5e57aab5274562aae?placeholderIfAbsent=true',
+      imageUrl: SECURE_ICON.src,
       title: 'Secure your transaction',
       description:
         'WorldTradeX provides a secure payment portal to protect sensitive information during transactions. Disputes are handled through WorldTradeX Trade Assurance, offering protection and conflict resolution for both buyers and sellers.',
@@ -200,10 +209,7 @@ const GlobalBuyGlobalSell = () => {
       <section aria-labelledby="testimonials-heading">
         <TestimonialSection title="Hear from successful worldtradex.com sellers" />
       </section>
-      <CtaSection
-        title="Are You Prepared to Expand Your Farming Enterprise?"
-        description=""
-      />
+      <CtaSection title="Ready to grow your Agribusiness?" description="" />
     </>
   );
 };
