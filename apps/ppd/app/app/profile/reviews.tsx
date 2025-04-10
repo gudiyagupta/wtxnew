@@ -33,13 +33,13 @@ const Reviews = () => {
               />
               <div className="ms-5 mt-2">
                 <div className="d-flex">
-                  <h6 className="mb-1">{item?.buyer?.fullName}</h6>
-                  <span className="ms-3">
+                  <h6 className="mb-1">{item?.buyerName}</h6>
+                  {/* <span className="ms-3">
                     <ReactCountryFlag
                       countryCode={item?.buyer?.address?.country}
                       svg
                     />
-                  </span>
+                  </span> */}
                 </div>
                 <p className="small">
                   <span className="text-muted">

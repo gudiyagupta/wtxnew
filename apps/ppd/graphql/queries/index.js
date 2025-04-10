@@ -24,6 +24,7 @@ query GetReviewsList($skip: String, $limit: String) {
       rating
       comment
       buyerId
+      buyerName
     }
   }
 }
