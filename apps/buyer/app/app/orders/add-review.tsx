@@ -13,9 +13,15 @@ interface AddReviewProps {
   productId: string;
   openModal: any;
   SetOpenModel: any;
-  OrderID:any
+  OrderID: any;
+  PoType: any;
 }
-const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel,OrderID }) => {
+const AddReview: React.FC<AddReviewProps> = ({
+  productId,
+  SetOpenModel,
+  OrderID,
+  PoType,
+}) => {
   const [addReview] = useMutation(ADD_RATING);
   const [rating, setRating] = useState<any>(0);
   const [isLoading, setIsLoading] = useState(false);
@@ -60,7 +66,10 @@ const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel,OrderID }
         toast.error('The file is too large.');
         return;
       }
-      if (e.target.files[0].type === "application/pdf"||e.target.files[0].type === "application/msword") {
+      if (
+        e.target.files[0].type === 'application/pdf' ||
+        e.target.files[0].type === 'application/msword'
+      ) {
         toast.error('File type not supported');
         return;
       }
@@ -68,7 +77,7 @@ const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel,OrderID }
         toast.error('File type not supported');
         return;
       }
-     
+
       const toastId = toast.loading('Uploading...');
       try {
         setIsLoading(true);
@@ -112,9 +121,12 @@ const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel,OrderID }
       ...(values?.reg_certificate?.length && {
         media: values?.reg_certificate,
       }),
-      productId: productId,
+      ...(PoType === 'Seller' && {
+        productId: productId,
+      }),
       rating: rating,
-      orderId: OrderID
+      orderId: OrderID,
+      reviewType: PoType === 'Transx' ? 'Delivery' : 'Product',
     };
     try {
       const { data } = await addReview({
@@ -166,7 +178,11 @@ const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel,OrderID }
             </div>
             <div className="modal-header">
               <h5 className="modal-header" id="exampleModalLongTitle">
-                Product Review
+                {PoType === 'Seller'
+                  ? 'Product Review'
+                  : PoType === 'Transx'
+                  ? 'Delivery Review'
+                  : 'Order Review'}
               </h5>
             </div>
             <div className="modal-body m-body">
@@ -227,7 +243,6 @@ const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel,OrderID }
                       </label>
                       <p className="text-danger font-size-14">
                         Max File Size: 10MB, Types Supported: jpg, jpeg, png.
-                      
                       </p>
                       <label
                         htmlFor={'idx_reg'}

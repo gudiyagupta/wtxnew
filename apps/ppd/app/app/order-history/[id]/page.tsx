@@ -44,6 +44,7 @@ const page = (props: any) => {
   const searchParams = useSearchParams();
   const PPD_PO_ID = searchParams.get('ppd-poID');
   const [isloading, setIsloading] = useState<boolean>(false);
+  const [openModal, SetOpenModel] = useState<any>(null);
   const [openQRModal, setOpenQRModal] = useState<boolean>(false);
   const [showNft, setShowNft] = useState<boolean>(false);
   const [generateData, setGenerateData] = useState<any>();
@@ -293,6 +294,7 @@ const page = (props: any) => {
                     Change Status
                   </button>
                 )}
+                  
 
                 {(apiData?.orderStatus === 'IN_TRANSIT' ||
                   apiData?.orderStatus === 'PROCESSING' ||
@@ -711,7 +713,6 @@ const page = (props: any) => {
           </div>
         )}
       </div>
-
       {showNft && (
         <NftCardPreview
           order={apiData}
