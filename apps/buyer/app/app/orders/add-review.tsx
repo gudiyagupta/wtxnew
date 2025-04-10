@@ -121,9 +121,12 @@ const AddReview: React.FC<AddReviewProps> = ({
       ...(values?.reg_certificate?.length && {
         media: values?.reg_certificate,
       }),
-      productId: productId,
+      ...(PoType === 'Seller' && {
+        productId: productId,
+      }),
       rating: rating,
       orderId: OrderID,
+      reviewType: PoType === 'Transx' ? 'Delivery' : 'Product',
     };
     try {
       const { data } = await addReview({
