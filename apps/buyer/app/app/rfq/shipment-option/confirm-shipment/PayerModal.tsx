@@ -334,28 +334,8 @@ const PayerModal: React.FC<PayerProps> = ({ handleClose }) => {
                 initialValues={initialValues}
                 enableReinitialize
                 validationSchema={payerDetailValidationSchemaSchema}
-                onSubmit={(values, { resetForm }) => {
+                onSubmit={(values) => {
                   handleSavePayerData(values);
-                  // setPayerDataInput({
-                  //   contact: {
-                  //     personName: values?.personName,
-                  //     emailAddress: values?.emailAddress,
-                  //     phoneNumber: values?.phoneNumber,
-                  //     phoneExtension: values?.phoneExtension,
-                  //     companyName: values?.companyName,
-                  //   },
-                  //   address: {
-                  //     // usda: null,
-                  //     addressLine1: values?.payerAddressLine1,
-                  //     addressLine2: values?.payerAddressLine2,
-                  //     city: values?.payerCity,
-                  //     state: values?.payerState,
-                  //     country: values?.payerCountry,
-                  //     zipCode: values?.payerZipCode,
-                  //     // longitude: null,
-                  //     // latitude: null,
-                  //   },
-                  // });
                 }}
               >
                 {({
@@ -402,6 +382,7 @@ const PayerModal: React.FC<PayerProps> = ({ handleClose }) => {
                           <PhoneInput
                             name="phoneNumber"
                             defaultCountry="US"
+                            value={values?.phoneNumber}
                             onChange={(value) => {
                               if (value) {
                                 try {
