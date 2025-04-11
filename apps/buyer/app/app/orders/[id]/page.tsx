@@ -315,7 +315,10 @@ export default function Id({ params }: Props) {
                     PoType === 'Transx') && (
                     <>
                       {order?.orderStatus === 'DELIVERED' &&
-                        !order?.isReviewAdded && (
+                        ((PoType === 'Seller' && !order?.isReviewAdded) ||
+                          (PoType === 'Ppd' && !order?.isPPDReviewAdded) ||
+                          (PoType === 'Transx' &&
+                            !order?.isTransxReviewAdded)) && (
                           <div
                             className="mt-4"
                             onClick={() => SetOpenModel(true)}
@@ -327,7 +330,6 @@ export default function Id({ params }: Props) {
                                 : PoType === 'Transx'
                                 ? 'Review Delivery'
                                 : 'Review Order'}
-                            
                             </p>
                           </div>
                         )}
