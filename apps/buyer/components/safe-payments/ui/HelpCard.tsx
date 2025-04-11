@@ -6,7 +6,7 @@ interface HelpCardProps {
   iconSrc: string;
   title: string;
   linkText: string;
-  redirection:any
+  redirection:string
 }
 
 export const HelpCard: React.FC<HelpCardProps> = ({

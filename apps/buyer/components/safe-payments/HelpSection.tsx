@@ -8,7 +8,7 @@ interface HelpSectionProps {
     iconSrc: string;
     title: string;
     linkText: string;
-    redirection:any
+    redirection?:any;
   }[];
 }
 
