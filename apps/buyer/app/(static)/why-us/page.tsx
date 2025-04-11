@@ -1,39 +1,20 @@
 import { StepCard } from 'apps/buyer/components/cards/step-card';
 import { StepHeader } from 'apps/buyer/components/cards/step-header';
 import { TipCard } from 'apps/buyer/components/cards/tip-card';
+import Banner from '../trade-assurance/learn-more/Banner';
+import { WHY_US_COVER } from 'apps/buyer/assets';
 
 const WhyUs = () => {
   return (
     <>
-      <header
-        className="container-fluid py-5 mt-16"
-        style={{
-          backgroundImage: "url('/data/howsourcing.png')",
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          height: '400px',
-        }}
-      >
-        <div className="container mt-14">
-          <div className="row">
-            <div className="col-md-10 col-lg-8">
-              <div className="py-2">
-                <h1 className="display-6 fw-bold text-white">
-                  How Farm-to-Business Sourcing
-                  <br />
-                  Works on WorldTradeX
-                </h1>
-                <p className="lead fw-semibold" style={{ color: '#D2D2D2' }}>
-                  Your business can find or create exactly what you need on
-                  WorldTradeX, one of the world’s leading wholesale marketplaces
-                  for agricultural products. From sourcing to payment and
-                  delivery, we ensure a seamless and secure experience.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
+      <Banner
+        imageUrl={WHY_US_COVER}
+        text="How Farm-to-Business Sourcing Works on WorldTradeX"
+        description="Your business can find or create exactly what you need on
+                WorldTradeX, one of the world’s leading wholesale marketplaces
+                for agricultural products. From sourcing to payment and
+                delivery, we ensure a seamless and secure experience."
+      />
       <div className="py-5">
         <StepHeader
           title="Just follow these 5 steps and you're good to go"
