@@ -8,6 +8,7 @@ interface HelpSectionProps {
     iconSrc: string;
     title: string;
     linkText: string;
+    redirection:any
   }[];
 }
 
@@ -32,6 +33,7 @@ export const HelpSection: React.FC<HelpSectionProps> = ({
               iconSrc={card.iconSrc}
               title={card.title}
               linkText={card.linkText}
+              redirection={card?.redirection}
             />
           ))}
         </div>
