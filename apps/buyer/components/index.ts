@@ -9,3 +9,7 @@ export { default as PayXLoginModal } from './modal/PayXLoginModal'
 // cards
 export { default as DisputeMessageCard } from './cards/dispute-message-card'
 
+export * from './customFields/customComponents'
+export { default as AddressComponent } from './AddressComponent/AddressComponent'
+
+export { default as ButtonSpinner } from './loader/ButtonSpinner'

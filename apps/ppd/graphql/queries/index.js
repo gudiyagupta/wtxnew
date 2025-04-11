@@ -9,6 +9,27 @@ export const VERIFY_SOCIAL_LOGIN = gql`
     }
   }
 `;
+export const GET_REVIE_LIST=gql`
+query GetReviewsList($skip: String, $limit: String) {
+  getReviewsList(skip: $skip, limit: $limit) {
+    data {
+      createdAt
+      media {
+        id
+        name
+        type
+        url
+      }
+      orderId
+      rating
+      comment
+      buyerId
+      buyerName
+    }
+  }
+}
+
+`
 export const ADD_LOGISTIC = gql`
 mutation AddLogisticOrder($orderId: String!, $shippingDetails: ShipmentDetails!, $paymentId: String) {
   addLogisticOrder(orderId: $orderId, shippingDetails: $shippingDetails, paymentId: $paymentId) {
