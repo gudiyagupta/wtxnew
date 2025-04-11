@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLazyQuery, useQuery } from '@apollo/client';
+import { v4 as uuidv4 } from 'uuid';
 // custom
 import useShipment from '../useShipment';
 import TableHeader from 'apps/buyer/components/table-header/TableHeader';
@@ -28,7 +29,7 @@ const ChooseShipment = () => {
   const { fedExLogo, DHLlogo, UPSLogo } = useShipment();
   const { chooseShipmentData } = useSelector((state: any) => state);
   const [ratesDataList, setRatesDataList] = useState<any>([]);
-  
+
   // api - get rates
   const { loading: ratesDataLoading, data: ratesData } = useQuery(
     GET_RATES_API,
@@ -36,7 +37,9 @@ const ChooseShipment = () => {
       variables: {
         input: {
           ppdPoId: chooseShipmentData?.poId,
-          serviceType: chooseShipmentData?.preferredLogistic?.map((logistic:string)=> logistic?.toUpperCase())
+          serviceType: chooseShipmentData?.preferredLogistic?.map(
+            (logistic: string) => logistic?.toUpperCase()
+          ),
           // sortBy: null,
         },
       },
@@ -78,8 +81,9 @@ const ChooseShipment = () => {
       } else {
         // If the item is not selected, select it by adding/updating it
         updatedOptions[index] = {
+          uuid: uuidv4(),
           serviceType: option.serviceType,
-          mainCompany: item?.serviceType,
+          mainCompany: option?.serviceType,
           subCompany: option.serviceName,
           option: option,
           deliveryAddress: item?.deliveryAddress,
@@ -87,6 +91,10 @@ const ChooseShipment = () => {
           packageDimensions: item?.packageDimensions,
           sellerPoId: item?.sellerPoId,
           sellerIndex: item?.index,
+          isInternationalShipment:
+            item?.pickupAddress?.country === item?.deliveryAddress?.country
+              ? false
+              : true,
         };
       }
 
@@ -102,9 +110,6 @@ const ChooseShipment = () => {
 
   // handle show regularities
   const handleRegularitiesModal = (option: any, item: any) => {
-    // console.log("🎈 option", option)
-    // console.log("🎈 item", item)
-
     const complianceInput = {
       ppdPoId: chooseShipmentData?.poId,
       serviceType: option?.serviceType,
@@ -122,7 +127,7 @@ const ChooseShipment = () => {
       requestedPackageLineItems: [
         {
           weight: {
-            value: (item?.packageDimensions?.[0]?.weight)?.toString(),
+            value: item?.packageDimensions?.[0]?.weight?.toString(),
             units: item?.packageDimensions?.[0]?.unit,
           },
         },
@@ -226,12 +231,15 @@ const ChooseShipment = () => {
                                           <button
                                             className="btn-secondary-2"
                                             title="View Rates"
-                                            onClick={() =>
+                                            onClick={() => {
                                               setShowRatesModal({
                                                 show: true,
-                                                data: option,
-                                              })
-                                            }
+                                                data: {
+                                                  ...option,
+                                                  thirdParty: 'FEDEX',
+                                                },
+                                              });
+                                            }}
                                           >
                                             View Rates
                                           </button>
@@ -280,7 +288,183 @@ const ChooseShipment = () => {
                           )}
                       </div>
 
-                      {/* ups rates */}
+                      {/* UPS rates */}
+                      <div className="options">
+                        {item?.upsRate?.length > 0 &&
+                          item?.upsRate?.map(
+                            (option: any, OptionIndex: number) => (
+                              <>
+                                <div className="d-flex flex-row justify-content-between">
+                                  <div key={OptionIndex} className="option">
+                                    <div className="option-content">
+                                      <span className="days">
+                                        <h6 className="date-label">Date</h6>
+                                        {formatDate(option?.date, 'MM/DD/YYYY')}
+                                      </span>
+                                      <div className="d-flex flex-column text-center ">
+                                        <h6>Service Provider</h6>
+                                        <img
+                                          src={UPSLogo?.src}
+                                          alt={option?.serviceType}
+                                          className="logo"
+                                        />
+                                        <p>{option?.serviceType}</p>
+                                      </div>
+                                      <div className="d-flex flex-column justify-content-between align-items-center position-relative">
+                                        <h6 className="view-rates-label">
+                                          Details
+                                        </h6>
+                                        <div className="buttons-1">
+                                          <button
+                                            className="btn-secondary-2"
+                                            title="View Rates"
+                                            onClick={() => {
+                                              setShowRatesModal({
+                                                show: true,
+                                                data: {
+                                                  ...option,
+                                                  thirdParty: 'UPS',
+                                                },
+                                              });
+                                            }}
+                                          >
+                                            View Rates
+                                          </button>
+                                          <button
+                                            className="btn-secondary-2"
+                                            title="View Regularities"
+                                            onClick={() =>
+                                              handleRegularitiesModal(
+                                                option,
+                                                item
+                                              )
+                                            }
+                                          >
+                                            View Regularities
+                                          </button>
+                                        </div>
+                                      </div>
+                                      <span className="price">
+                                        <h6 className="price-label">Price</h6>
+                                        {`${option?.price} ${
+                                          option?.currency || 'USD'
+                                        }`}
+                                      </span>
+                                    </div>
+                                  </div>
+                                  <div className="checkbox-container">
+                                    <input
+                                      type="checkbox"
+                                      id={`${option?.serviceType}`}
+                                      checked={
+                                        selectedPoOptions?.[index]
+                                          ?.serviceType === option?.serviceType
+                                      }
+                                      onChange={() =>
+                                        handleToggleSelect(index, option, item)
+                                      }
+                                    />
+                                    <label htmlFor={`${option?.serviceType}`}>
+                                      {selectedPoOptions?.[index]
+                                        ?.serviceType === option?.serviceType
+                                        ? 'Selected'
+                                        : 'Select'}
+                                    </label>
+                                  </div>
+                                </div>
+                              </>
+                            )
+                          )}
+                      </div>
+
+                      {/* DHL rates */}
+                      <div className="options">
+                        {item?.dhlRate?.length > 0 &&
+                          item?.dhlRate?.map(
+                            (option: any, OptionIndex: number) => (
+                              <>
+                                <div className="d-flex flex-row justify-content-between">
+                                  <div key={OptionIndex} className="option">
+                                    <div className="option-content">
+                                      <span className="days">
+                                        <h6 className="date-label">Date</h6>
+                                        {formatDate(option?.date, 'MM/DD/YYYY')}
+                                      </span>
+                                      <div className="d-flex flex-column text-center ">
+                                        <h6>Service Provider</h6>
+                                        <img
+                                          src={DHLlogo?.src}
+                                          alt={option?.serviceType}
+                                          className="logo"
+                                        />
+                                        <p>{option?.serviceType}</p>
+                                      </div>
+                                      <div className="d-flex flex-column justify-content-between align-items-center position-relative">
+                                        <h6 className="view-rates-label">
+                                          Details
+                                        </h6>
+                                        <div className="buttons-1">
+                                          <button
+                                            className="btn-secondary-2"
+                                            title="View Rates"
+                                            onClick={() => {
+                                              setShowRatesModal({
+                                                show: true,
+                                                data: {
+                                                  ...option,
+                                                  thirdParty: 'DHL',
+                                                },
+                                              });
+                                            }}
+                                          >
+                                            View Rates
+                                          </button>
+                                          <button
+                                            className="btn-secondary-2"
+                                            title="View Regularities"
+                                            onClick={() =>
+                                              handleRegularitiesModal(
+                                                option,
+                                                item
+                                              )
+                                            }
+                                          >
+                                            View Regularities
+                                          </button>
+                                        </div>
+                                      </div>
+                                      <span className="price">
+                                        <h6 className="price-label">Price</h6>
+                                        {`${option?.price} ${
+                                          option?.currency || 'USD'
+                                        }`}
+                                      </span>
+                                    </div>
+                                  </div>
+                                  <div className="checkbox-container">
+                                    <input
+                                      type="checkbox"
+                                      id={`${option?.serviceType}`}
+                                      checked={
+                                        selectedPoOptions?.[index]
+                                          ?.serviceType === option?.serviceType
+                                      }
+                                      onChange={() =>
+                                        handleToggleSelect(index, option, item)
+                                      }
+                                    />
+                                    <label htmlFor={`${option?.serviceType}`}>
+                                      {selectedPoOptions?.[index]
+                                        ?.serviceType === option?.serviceType
+                                        ? 'Selected'
+                                        : 'Select'}
+                                    </label>
+                                  </div>
+                                </div>
+                              </>
+                            )
+                          )}
+                      </div>
                     </div>
                   </>
                 );
@@ -288,10 +472,8 @@ const ChooseShipment = () => {
               <div key={1} className="mt-5 d-flex justify-content-center mb-4">
                 <button
                   className={`btn btn-dark-info`}
-                  // type="submit"
                   disabled={!allSelected || loading}
                   onClick={() => {
-                    // console.log('selectedPoOptions ', selectedPoOptions);
                     // store in redux
                     dispatch({
                       type: SET_SELECTED_SHIPMENT_DATA,

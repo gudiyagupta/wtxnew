@@ -97,8 +97,14 @@ const Message = () => {
   // Listen Socket on Chat List event Data
   useEffect(() => {
     const mDetails = localStorage.getItem('mDetails');
+
     if (!mDetails) {
-      setSelectedUser(chatList.length ? chatList[activeChatIndex] : {});
+      // setSelectedUser(chatList.length ? chatList[activeChatIndex] : {});
+      const firstUser = chatList.length ? chatList[activeChatIndex] : {};
+      setSelectedUser(firstUser);
+      if (firstUser.id) {
+        joinGroupHandler(firstUser.id); // Load chat for the first user
+      }
       return;
     }
 

@@ -20,6 +20,7 @@ import { LOGOUTFCMTOEKN } from 'apps/ppd/graphql/mutation/auth';
 import { getKycStatus, handleRequestKyc, KycStatus } from 'apps/ppd/utils';
 import { REQUEST_KYC } from 'apps/ppd/graphql/mutation/shufti-pro';
 import { BankListModal, PayXLoginModal } from 'apps/ppd/components';
+import Reviews from './reviews';
 
 const ProfileControl = () => {
   const router = useRouter();
@@ -44,6 +45,10 @@ const ProfileControl = () => {
     },
     {
       name: 'Bank Details',
+      status: false,
+    },
+    {
+      name: 'Reviews',
       status: false,
     },
   ]);
@@ -708,6 +713,7 @@ const ProfileControl = () => {
           <Files data={data?.getUser?.data} loading={loading} error={error} />
         )}
         {options[3]?.status && <BankDetails />}
+        {options[4]?.status && <Reviews />}
         {/* payX login */}
         {openPayXLoginModal &&
           <PayXLoginModal

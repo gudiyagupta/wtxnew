@@ -1,12 +1,15 @@
 import React from 'react';
 import CloseIcon from '../../assets/Close.png';
-import { GetVerificationStatus, handleRequestKyc } from 'apps/buyer/utils/functions';
+import {
+  GetVerificationStatus,
+  handleRequestKyc,
+} from 'apps/buyer/utils/functions';
 import { useMutation } from '@apollo/client';
 import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 
 const AddressModal = (props: any) => {
-  const [RequestKYC]=useMutation(REQUEST_KYC)
-  const { onClose,buyerData } = props;
+  const [RequestKYC] = useMutation(REQUEST_KYC);
+  const { onClose, buyerData } = props;
   return (
     <div>
       <div
@@ -31,20 +34,17 @@ const AddressModal = (props: any) => {
             <div
               className="position-absolute"
               style={{ right: '10px', top: '10px' }}
-            >
-              <img
-                src={CloseIcon?.src}
-                alt="close"
-                className="cursor-pointer"
-                onClick={props.onClose}
-              />
-            </div>
+            ></div>
 
             <p className="text-center mt-5">
               {' '}
-              Please complete your {GetVerificationStatus(buyerData?.businessType)} before raising any Request
+              Please complete your{' '}
+              {GetVerificationStatus(buyerData?.businessType)} before raising
+              any Request
               <br />
-              for Quotation (RFQ). To complete {GetVerificationStatus(buyerData?.businessType)}, please click yes.
+              for Quotation (RFQ). To complete{' '}
+              {GetVerificationStatus(buyerData?.businessType)}, please click
+              yes.
             </p>
             <div
               className="modal-body mb-9 mt-3"
@@ -63,7 +63,7 @@ const AddressModal = (props: any) => {
                 <button
                   className="btn-internal-5 mb-2 w-25"
                   onClick={() => {
-                    handleRequestKyc(RequestKYC)
+                    handleRequestKyc(RequestKYC);
                     onClose();
                   }}
                 >

@@ -46,11 +46,11 @@ const SellerController = () => {
     return cleanup;
   }, [Messagesocket, pathname]);
 
-  useEffect(() => {
-    if (data && data.unreadCount) {
-      setUnreadCount(data.unreadCount.total);
-    }
-  }, [data]);
+  // useEffect(() => {
+  //   if (data && data.unreadCount) {
+  //     setUnreadCount(data.unreadCount.total);
+  //   }
+  // }, [data]);
   useEffect(() => {
     if (notificationData && notificationData?.listNotifications) {
       setList(notificationData?.listNotifications?.notificationList);
@@ -111,7 +111,7 @@ const SellerController = () => {
       Cookies.remove('accessToken');
       Cookies.remove('iv');
       Cookies.remove('PayxId');
-         Cookies.remove('googtrans');
+      Cookies.remove('googtrans');
       Cookies.remove('refreshAccessToken');
       window.location.href = '/';
     }
@@ -216,7 +216,7 @@ const SellerController = () => {
   useEffect(() => {
     // Avoid adding script more than once
     // if (document.getElementById('google-translate-script')) return;
-  
+
     // Attach init to window before script loads
     // @ts-ignore
     window.googleTranslateElementInit = () => {
@@ -225,10 +225,10 @@ const SellerController = () => {
       if (element) {
         element.innerHTML = '';
       }
-  
+
       // Set cookie
       Cookies.set('googtrans', '/en/en');
-  
+
       // Initialize Google Translate
       // @ts-ignore
       new window.google.translate.TranslateElement(
@@ -238,7 +238,7 @@ const SellerController = () => {
         'google_translate_element'
       );
     };
-  
+
     // Load Google Translate script
     const addScript = document.createElement('script');
     addScript.setAttribute(
@@ -247,7 +247,7 @@ const SellerController = () => {
     );
     addScript.setAttribute('id', 'google-translate-script');
     document.body.appendChild(addScript);
-  
+
     // Hide the widget visually after load
     // const hideTranslateWidget = setTimeout(() => {
     //   const skipTranslateDiv = document.getElementsByClassName('skiptranslate')[0];
@@ -256,23 +256,22 @@ const SellerController = () => {
     //     skipTranslateDiv.childNodes[0].style.visibility = 'hidden';
     //   }
     // }, 2000);
-  
+
     return () => {
       // Clean up script and timeout on unmount
       // clearTimeout(hideTranslateWidget);
-  
+
       // const scriptElement = document.getElementById('google-translate-script');
       // if (scriptElement) {
       //   document.body.removeChild(scriptElement);
       // }
-  
+
       const element = document.getElementById('google_translate_element');
       if (element) {
         element.innerHTML = '';
       }
     };
   }, []);
-  
 
   return (
     <>
@@ -322,7 +321,6 @@ const SellerController = () => {
 
                 {/* google translate */}
                 <li>
-             
                   <div id="google_translate_element"></div>{' '}
                 </li>
 
@@ -499,58 +497,123 @@ const SellerController = () => {
                             </p>
                           </li>
                           <li>
-                            <Link
+                            <a
                               className="dropdown-item"
                               style={{ cursor: 'pointer' }}
-                              href="/search-page"
+                              onClick={() =>
+                                (window.location.href = '/search-page')
+                              }
+                              // className="dropdown-item"
+                              // style={{ cursor: 'pointer' }}
+                              // href="/search-page"
                             >
                               Search Products
-                            </Link>
+                            </a>
                           </li>
                           <li>
-                            <Link
+                            <a
+                              className="dropdown-item"
+                              style={{ cursor: 'pointer' }}
+                              onClick={() =>
+                                (window.location.href = '/app/dashboard')
+                              }
+                              // className="dropdown-item"
+                              // style={{ cursor: 'pointer' }}
+                              // href="/search-page"
+                            >
+                              Dashboard
+                            </a>
+                            {/* <Link
                               className="dropdown-item"
                               style={{ cursor: 'pointer' }}
                               href="/app/dashboard"
                             >
                               Dashboard
-                            </Link>
+                            </Link> */}
                           </li>
                           <li>
-                            <Link
+                            <a
+                              className="dropdown-item"
+                              style={{ cursor: 'pointer' }}
+                              onClick={() =>
+                                (window.location.href = '/app/orders')
+                              }
+                              // className="dropdown-item"
+                              // style={{ cursor: 'pointer' }}
+                              // href="/search-page"
+                            >
+                              Orders
+                            </a>
+                            {/* <Link
                               className="dropdown-item"
                               style={{ cursor: 'pointer' }}
                               href="/app/orders"
                             >
                               Orders
-                            </Link>
+                            </Link> */}
                           </li>
                           <li>
-                            <Link
+                            <a
+                              className="dropdown-item"
+                              style={{ cursor: 'pointer' }}
+                              onClick={() =>
+                                (window.location.href = '/app/message')
+                              }
+                              // className="dropdown-item"
+                              // style={{ cursor: 'pointer' }}
+                              // href="/search-page"
+                            >
+                              Messages
+                            </a>
+                            {/* <Link
                               className="dropdown-item"
                               style={{ cursor: 'pointer' }}
                               href="/app/message"
                             >
                               Messages
-                            </Link>
+                            </Link> */}
                           </li>
                           <li>
-                            <Link
+                            <a
+                              className="dropdown-item"
+                              style={{ cursor: 'pointer' }}
+                              onClick={() =>
+                                (window.location.href = '/app/rfq')
+                              }
+                              // className="dropdown-item"
+                              // style={{ cursor: 'pointer' }}
+                              // href="/search-page"
+                            >
+                              RFQ & PO
+                            </a>
+                            {/* <Link
                               className="dropdown-item"
                               style={{ cursor: 'pointer' }}
                               href="/app/rfq"
                             >
                               RFQ & PO
-                            </Link>
+                            </Link> */}
                           </li>
                           <li>
-                            <Link
+                            <a
+                              className="dropdown-item"
+                              style={{ cursor: 'pointer' }}
+                              onClick={() =>
+                                (window.location.href = '/app/profile')
+                              }
+                              // className="dropdown-item"
+                              // style={{ cursor: 'pointer' }}
+                              // href="/search-page"
+                            >
+                              My Profile
+                            </a>
+                            {/* <Link
                               className="dropdown-item"
                               style={{ cursor: 'pointer' }}
                               href="/app/profile"
                             >
                               My Profile
-                            </Link>
+                            </Link> */}
                           </li>
                           <li>
                             <button

@@ -104,7 +104,9 @@ const RaiseRFQ = () => {
     },
     skip: !UserId,
   });
-  const OrderListData = OrderList?.searchOrders?.items;
+  const OrderListData = OrderList?.searchOrders?.items?.filter(
+    (order: any) => !order.transxPo?.rfqId
+  );
   const [deliveryData, setDeliveryData] = useState<DeliveryData[]>([
     {
       deliveryAddress: {

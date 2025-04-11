@@ -1,17 +1,21 @@
 'use client';
+
+import { TRANSX_URL } from "apps/buyer/constants/env";
+
 interface Props {
   isOpen: boolean;
-  onToggle: () => void;
 }
 
-const Gox = ({ isOpen, onToggle }: Props) => {
+const Gox = ({ isOpen }: Props) => {
   return (
     <div>
       <button
-        onClick={() => {
-          return
-        }}
-        className="btn btn-link text-primary dropdown-toggle px-2 py-2 text-decoration-none fw-normal"
+        onClick={()=>
+           window.location.href = `${TRANSX_URL}` 
+        }
+        className={`btn ${
+          isOpen ? 'btn-dark' : 'text-dark'
+        } dropdown-toggle px-2 py-1 fw-normal fs-6`}
         type="button"
       >
         GoX

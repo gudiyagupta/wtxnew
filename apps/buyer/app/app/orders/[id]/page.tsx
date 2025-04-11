@@ -23,6 +23,7 @@ import NftReceivedCard from 'apps/buyer/app/(todo)/nft-received/page';
 import OrderDetailModal from '../OrderDetailModal';
 import viewIcon from '../../../../assets/eyeIcon.png';
 import {
+  formatDate,
   formattedAddress,
   getThirdPartyList,
   ThirdPartyTrackingURL,
@@ -309,7 +310,9 @@ export default function Id({ params }: Props) {
                 </div>
 
                 <div className="d-flex align-items-center mt-3 gap-3">
-                  {PoType === 'Seller' && (
+                  {(PoType === 'Seller' ||
+                    PoType === 'Ppd' ||
+                    PoType === 'Transx') && (
                     <>
                       {order?.orderStatus === 'DELIVERED' &&
                         !order?.isReviewAdded && (
@@ -319,7 +322,12 @@ export default function Id({ params }: Props) {
                           >
                             <p className="view-link cursor-pointer">
                               {' '}
-                              Review Product
+                              {PoType === 'Seller'
+                                ? 'Review Product'
+                                : PoType === 'Transx'
+                                ? 'Review Delivery'
+                                : 'Review Order'}
+                            
                             </p>
                           </div>
                         )}
@@ -533,8 +541,12 @@ export default function Id({ params }: Props) {
                             </div>
                             <div className="col-8">
                               <p className="tit-7 text-left">
-                                {moment(order?.sellerPo?.date).format('lll') ||
-                                  'N/A'}{' '}
+                                {/* {moment(order?.sellerPo?.date).format('lll') ||
+                                  'N/A'}{' '} */}
+                                {formatDate(
+                                  order?.sellerPo?.date,
+                                  'MMM D, YYYY h:mm A'
+                                )}
                               </p>
                             </div>
                           </div>
@@ -646,7 +658,7 @@ export default function Id({ params }: Props) {
                     <tbody>
                       <tr className="cursor-pointer">
                         <td>{order?.item?.name || 'N/A'}</td>
-                        <td>${order?.item?.price || 'N/A'}</td>
+                        <td>${order?.item?.price || order?.total || 'N/A'}</td>
                         <td>
                           {order?.item?.quantity} {order?.item?.unit}
                         </td>
@@ -1406,8 +1418,12 @@ export default function Id({ params }: Props) {
                             </div>
                             <div className="col-8">
                               <p className="tit-7 text-left">
-                                {moment(order?.createdAt).format('lll') ||
-                                  'N/A'}{' '}
+                                {/* {moment(order?.createdAt).format('lll') ||
+                                  'N/A'}{' '} */}
+                                {formatDate(
+                                  order?.createdAt,
+                                  'MMM D, YYYY h:mm A'
+                                )}
                               </p>
                             </div>
                           </div>
@@ -1574,6 +1590,7 @@ export default function Id({ params }: Props) {
             openModal={openModal}
             SetOpenModel={SetOpenModel}
             OrderID={order?.id}
+            PoType={PoType}
           />
         )}
         {openQRModal && (

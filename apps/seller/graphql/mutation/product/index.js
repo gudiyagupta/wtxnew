@@ -53,5 +53,7 @@ export const UPLOAD_CSV_ACTION = gql`
     success
     data
     invalidData
+    existingProducts
+    errors
   }
 }`;

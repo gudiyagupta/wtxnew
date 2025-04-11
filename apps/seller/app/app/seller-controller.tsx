@@ -9,7 +9,13 @@ import { API } from 'aws-amplify';
 import Cookies from 'js-cookie';
 // custom
 import messageIcon from '../../../seller/assets/Message.png';
-import { formatDate, handleDeleteFCM, handleGlobalLogout, UnReadCountListener, useMessageSocketHook } from 'apps/seller/utils';
+import {
+  formatDate,
+  handleDeleteFCM,
+  handleGlobalLogout,
+  UnReadCountListener,
+  useMessageSocketHook,
+} from 'apps/seller/utils';
 // api
 import { GET_NOTIFICATION_LIST } from 'apps/seller/graphql/queries/notifications';
 import { MARK_AS_READ_NOTIFICATION } from 'apps/seller/graphql/mutation/notifications';
@@ -52,15 +58,15 @@ const SellerController = () => {
       fetchPolicy: 'network-only',
     }
   );
-  useEffect(() => {
-    if (unreadCountData && unreadCountData?.unreadCount) {
-      setUnreadCount(unreadCountData?.unreadCount?.total);
-    }
-  }, [unreadCountData]);
+  // useEffect(() => {
+  //   if (unreadCountData && unreadCountData?.unreadCount) {
+  //     setUnreadCount(unreadCountData?.unreadCount?.total);
+  //   }
+  // }, [unreadCountData]);
 
   // notification count
   const CountNumber = Number(unreadCountData?.unreadCount?.notificationCount);
-  
+
   // api - get notification list
   const {
     data: notificationData,
@@ -217,9 +223,7 @@ const SellerController = () => {
             {/* unread count */}
             {CountNumber > 0 && (
               <span className="notification-count text-center d-flex align-items-center justify-content-center">
-                {CountNumber > 99
-                  ? '99+'
-                  : CountNumber}
+                {CountNumber > 99 ? '99+' : CountNumber}
               </span>
             )}
           </a>
@@ -311,9 +315,7 @@ const SellerController = () => {
               <img src={messageIcon?.src} alt="bell" height={32} width={32} />
               {unreadCount > 0 && (
                 <span className="notification-count text-center d-flex align-items-center justify-content-center">
-                  {unreadCount > 99
-                  ? '99+'
-                  : unreadCount}
+                  {unreadCount > 99 ? '99+' : unreadCount}
                 </span>
               )}
             </div>
