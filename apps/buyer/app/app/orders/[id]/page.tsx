@@ -23,6 +23,7 @@ import NftReceivedCard from 'apps/buyer/app/(todo)/nft-received/page';
 import OrderDetailModal from '../OrderDetailModal';
 import viewIcon from '../../../../assets/eyeIcon.png';
 import {
+  formatDate,
   formattedAddress,
   getThirdPartyList,
   ThirdPartyTrackingURL,
@@ -533,8 +534,12 @@ export default function Id({ params }: Props) {
                             </div>
                             <div className="col-8">
                               <p className="tit-7 text-left">
-                                {moment(order?.sellerPo?.date).format('lll') ||
-                                  'N/A'}{' '}
+                                {/* {moment(order?.sellerPo?.date).format('lll') ||
+                                  'N/A'}{' '} */}
+                                {formatDate(
+                                  order?.sellerPo?.date,
+                                  'MMM D, YYYY h:mm A'
+                                )}
                               </p>
                             </div>
                           </div>
@@ -1406,8 +1411,12 @@ export default function Id({ params }: Props) {
                             </div>
                             <div className="col-8">
                               <p className="tit-7 text-left">
-                                {moment(order?.createdAt).format('lll') ||
-                                  'N/A'}{' '}
+                                {/* {moment(order?.createdAt).format('lll') ||
+                                  'N/A'}{' '} */}
+                                {formatDate(
+                                  order?.createdAt,
+                                  'MMM D, YYYY h:mm A'
+                                )}
                               </p>
                             </div>
                           </div>
