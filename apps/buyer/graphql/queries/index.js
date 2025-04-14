@@ -1626,6 +1626,8 @@ export const GET_ORDER_DETAILS = gql`query GetOrder($getOrderId: String!) {
           }
         }
       }
+      isPPDReviewAdded
+      isTransxReviewAdded
       isReviewAdded
       reviewAt
       farmData {
