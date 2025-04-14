@@ -5,6 +5,12 @@ import { FEDEX_TRACKING_URL } from "../constants/env";
 import toast from "react-hot-toast";
 import * as crypto from 'crypto';
 import Cookies from 'js-cookie';
+import { clsx, type ClassValue } from "clsx"
+import { twMerge } from "tailwind-merge"
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs))
+}
 export const formatDate = (dateValue: any, format?: any) => {
   const dateFormat = format ? format : 'MM/DD/YYYY, HH:mm';
   return dateValue ? moment(dateValue).format(dateFormat) : 'N/A';

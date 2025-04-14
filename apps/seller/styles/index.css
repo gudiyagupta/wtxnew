@@ -15,7 +15,9 @@
   transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
   width: 100%;
 }
-
+.text-prim{
+  color: #253D4E;
+}
 .form-control:focus {
   border: 2px solid black !important;
   box-shadow: none !important;

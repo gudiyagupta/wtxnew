@@ -236,15 +236,6 @@ const CreateProductLayout = () => {
       label: item?.productName,
       value: item?.productName,
     }));
-    // setting product name for accepted status on edit page
-    const acceptedProductName = adminProducts
-      ?.map((item: any) => ({
-        id: item?.id,
-        label: item?.productName,
-        value: item?.productName,
-      }))
-      .filter((item: any) => item.id === id);
-    setSelectedAdminProduct(acceptedProductName);
     setAdminProductNamesList([...tempList, ...adminProductNamesList]);
   };
 
@@ -882,7 +873,7 @@ const CreateProductLayout = () => {
       value: 'tons',
     },
     {
-      name: 'Kilogram',
+      name: 'Kilograms',
       value: 'kilograms',
     },
     {

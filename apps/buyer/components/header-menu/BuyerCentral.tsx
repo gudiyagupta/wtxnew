@@ -1,17 +1,19 @@
 'use client';
+import { TRANSX_URL } from 'apps/buyer/constants/env';
 import { useState } from 'react';
 
 interface BuyerCentralProps {
   isOpen: boolean;
   onToggle: () => void;
 }
-
 export function BuyerCentral({ isOpen, onToggle }: BuyerCentralProps) {
   return (
     <div className="dropdown">
       <button
         onClick={onToggle}
-        className="btn btn-link text-primary dropdown-toggle fw-normal px-2 py-1 text-decoration-none"
+        className={`btn ${
+          isOpen ? 'btn-dark' : 'text-dark'
+        } dropdown-toggle fw-normal px-2 py-1 fs-6`}
         type="button"
         data-bs-toggle="dropdown"
         aria-expanded={isOpen ? 'true' : 'false'}
@@ -28,28 +30,22 @@ export function BuyerCentral({ isOpen, onToggle }: BuyerCentralProps) {
               <h6 className="text-primary fw-bold mb-3 small">Get Started</h6>
               <div className="d-flex flex-column gap-2">
                 <a
-                  href="/register"
+                  href="/get-started"
                   className="dropdown-item py-1 small text-dark"
                 >
-                  Why Trade X
+                  Why World TradeX
                 </a>
               </div>
             </div>
 
-            <div className="col-6 col-md-5">
+            <div className="col-6">
               <h6 className="text-primary fw-bold mb-3 small">Why Us</h6>
               <div className="d-flex flex-column gap-2">
                 <a
-                  href="/register"
+                  href="/why-us"
                   className="dropdown-item py-1 small text-dark"
                 >
                   How sourcing works
-                </a>
-                <a
-                  href="/register"
-                  className="dropdown-item py-1 small text-dark"
-                >
-                  Membership
                 </a>
               </div>
             </div>
@@ -60,13 +56,7 @@ export function BuyerCentral({ isOpen, onToggle }: BuyerCentralProps) {
               </h6>
               <div className="d-flex flex-column gap-2">
                 <a
-                  href="/register"
-                  className="dropdown-item py-1 small text-dark"
-                >
-                  Trade Assurance
-                </a>
-                <a
-                  href="/register"
+                  href={`${TRANSX_URL}`}
                   className="dropdown-item py-1 small text-dark"
                 >
                   Logistics
@@ -84,19 +74,7 @@ export function BuyerCentral({ isOpen, onToggle }: BuyerCentralProps) {
               <h6 className="text-primary fw-bold mb-3 small">Resources</h6>
               <div className="d-flex flex-column gap-2">
                 <a
-                  href="/register"
-                  className="dropdown-item py-1 small text-dark"
-                >
-                  Stories
-                </a>
-                <a
-                  href="/register"
-                  className="dropdown-item py-1 small text-dark"
-                >
-                  Blogs
-                </a>
-                <a
-                  href="/register"
+                  href="/app/disputes"
                   className="dropdown-item py-1 small text-dark"
                 >
                   Help Center

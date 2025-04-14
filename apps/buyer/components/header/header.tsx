@@ -42,6 +42,21 @@ function Header() {
     };
   }, [pathname]);
 
+  const ShowHeaderMenu = (path: string) => {
+    const allowedPaths = [
+      '/',
+      '/verified-supplier',
+      '/why-us',
+      '/trade-assurance/shipping',
+      '/trade-assurance/learn-more',
+      '/safe-and-easy-payments',
+      '/get-started',
+      '/contact-us',
+      '/get-to-know-us'
+    ];
+    return allowedPaths.includes(path);
+  };
+
   return (
     <div>
       {/* Sidebar */}
@@ -50,7 +65,7 @@ function Header() {
       <div className="border-bottom common_navbar">
         <header
           className={`${
-            pathname === '/' ? 'pt-lg-4' : 'py-lg-4'
+            ShowHeaderMenu(pathname) ? 'pt-lg-4' : 'py-lg-4'
           } pt-4 border-bottom border-bottom-lg-0`}
         >
           <div className="container-fluid">
@@ -102,7 +117,7 @@ function Header() {
           {/* {!pathname.includes('/app') && !pathname.includes('/onboarding') && (
             <HeaderMenu />
           )} */}
-          {pathname === '/' && <HeaderMenu />}
+          {ShowHeaderMenu(pathname) && <HeaderMenu />}
         </header>
       </div>
     </div>

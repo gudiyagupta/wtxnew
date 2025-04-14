@@ -1,12 +1,26 @@
 // custom
-import { formatDate } from "apps/seller/utils";
+import { formatDate } from 'apps/seller/utils';
 
 interface ChatUser {
   id: string;
   receiverUser?: { image?: string; fullName?: string };
-  lastMessage?: { createdAt?: string; content?: { text?: string } };
-  muted?: { buyer?: boolean; seller?: boolean; ppd?: boolean; transx?: boolean };
-  unreadCount?: { buyer?: number; seller?: number; ppd?: number; transx?: number };
+  lastMessage?: {
+    createdAt?: string;
+    content?: { text?: string };
+    sender?: string;
+  };
+  muted?: {
+    buyer?: boolean;
+    seller?: boolean;
+    ppd?: boolean;
+    transx?: boolean;
+  };
+  unreadCount?: {
+    buyer?: number;
+    seller?: number;
+    ppd?: number;
+    transx?: number;
+  };
   buyerId?: string;
   sellerId?: string;
   ppdId?: string;
@@ -31,42 +45,68 @@ const ChatSidebar: React.FC<ChatListProps> = ({
   return (
     <ul className="custom-list-group">
       {mainChatList.map((user, index) => {
-        const { id, receiverUser, lastMessage, muted, unreadCount, ppdId, sellerId, transxId } = user;
+        const {
+          id,
+          receiverUser,
+          lastMessage,
+          muted,
+          unreadCount,
+          ppdId,
+          sellerId,
+          transxId,
+        } = user;
         const { image, fullName } = receiverUser || {};
-        const { createdAt, content } = lastMessage || {};
-        const lastMessageText = content?.text ? (content.text.length > 50 ? content.text.slice(0, 50) + "..." : content.text) : "";
-        const formattedTime = createdAt ? formatDate(createdAt, "hh:mm A") : "";
+        const { createdAt, content, sender } = lastMessage || {};
+        const lastMessageText = content?.text
+          ? content.text.length > 50
+            ? content.text.slice(0, 50) + '...'
+            : content.text
+          : '';
+        const formattedTime = createdAt ? formatDate(createdAt, 'hh:mm A') : '';
         const isSelected = id === selectedUser?.id;
         const isHovered = id === hoveredUser?.id;
-        const unreadMessages = unreadCount?.buyer || unreadCount?.seller || unreadCount?.ppd || unreadCount?.transx;
-        const isMuted = muted?.buyer || muted?.seller || muted?.ppd || muted?.transx;
-        const showUnread = (ppdId || sellerId || transxId) && !isMuted && unreadMessages;
+        // const unreadMessages = unreadCount?.buyer || unreadCount?.seller || unreadCount?.ppd || unreadCount?.transx;
+        const isMuted =
+          muted?.buyer || muted?.seller || muted?.ppd || muted?.transx;
+        const unreadMessages = (() => {
+          if (!sender || isMuted) return 0;
+          return unreadCount?.[sender as keyof typeof unreadCount] || 0;
+        })();
+        // const showUnread = (ppdId || sellerId || transxId) && !isMuted && unreadMessages;
 
         return (
           <li
             key={id}
-            className={`list-group-item d-flex align-items-center ${isSelected ? "active selected-user" : ""} ${
-              isHovered ? "selected-user" : ""
-            }`}
+            className={`list-group-item d-flex align-items-center ${
+              isSelected ? 'active selected-user' : ''
+            } ${isHovered ? 'selected-user' : ''}`}
             onMouseEnter={() => setHoveredUser(user)}
             onMouseLeave={() => setHoveredUser(null)}
             onClick={() => handleUserClick(user, index)}
-            style={{ cursor: "pointer", justifyContent: "space-between" }}
+            style={{ cursor: 'pointer', justifyContent: 'space-between' }}
           >
             <div className="d-flex align-items-center">
               <img
-                src={image || "https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png"}
-                alt={fullName || "N/A"}
+                src={
+                  image ||
+                  'https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png'
+                }
+                alt={fullName || 'N/A'}
                 className="avatar rounded-circle me-2"
               />
               <div className="ms-0">
-                <p className="mb-0 text-black">{fullName || "N/A"}</p>
+                <p className="mb-0 text-black">{fullName || 'N/A'}</p>
                 <p className="greeting-text">{lastMessageText}</p>
               </div>
             </div>
             <div className="d-flex flex-column justify-content-between align-items-end">
               <small className="align-self-baseline">{formattedTime}</small>
-              {showUnread ? <small className="message-count visible">{unreadMessages}</small> : null}
+              {unreadMessages > 0 ? (
+                <small className="message-count visible">
+                  {unreadMessages}
+                </small>
+              ) : null}
+              {/* {showUnread ? <small className="message-count visible">{unreadMessages}</small> : null} */}
             </div>
           </li>
         );
