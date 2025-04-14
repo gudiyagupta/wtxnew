@@ -446,7 +446,7 @@ const ShipmentOption = () => {
       !pickupData?.country ||
       !pickupData?.zipCode;
 
-    if (hasInvalidPickupData) {
+    if (poSelectionType === 'Seller'&& hasInvalidPickupData) {
       toast.error('Please ensure all required fields in pickup address are filled');
       return;
     }

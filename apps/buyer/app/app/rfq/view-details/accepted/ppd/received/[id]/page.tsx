@@ -27,6 +27,7 @@ export default function Id({ params }: Props) {
   const [showLinkSubPOAlertModal, setShowLinkSubPOAlertModal] = useState(false);
   const [showRaiseTransXRFQAlertModal, setShowRaiseTransXRFQAlertModal] =
     useState(false);
+    const [disabledStates, setDisabledStates] = useState<any>({}); // key: index, value: boolean
   const [showPoPopUp, setShowPoPopup] = useState(false);
   const [btnLoading, setbtnLoading] = useState(false);
   const [productIndex, setProductIndex] = useState<string>('');
@@ -87,6 +88,10 @@ export default function Id({ params }: Props) {
     }
   }, [Accepted_Ppd_Po_Detail]);
   const handleSkipPO = async (ProductIndex: any) => {
+    setDisabledStates((prev:any) => ({
+      ...prev,
+      [ProductIndex]: !prev[ProductIndex], // Toggle disabled state
+    }));
     setbtnLoading(true);
     try {
       const { data } = await updateSellerOrderRestriction({
@@ -324,6 +329,8 @@ export default function Id({ params }: Props) {
           {Accepted_Ppd_Po_Detail?.additionalRequiredProduct?.length > 0 &&
             Accepted_Ppd_Po_Detail?.additionalRequiredProduct?.map(
               (item: any, index: any) => {
+                const isDisabled = disabledStates[index] || false;
+                const isSkipMode = item?.isSellerOrderRequired === null || item?.isSellerOrderRequired;
                 return (
                   <>
                     <div className="container max-width-none mt-7">
@@ -385,18 +392,20 @@ export default function Id({ params }: Props) {
                             <button
                               key={item?.name}
                               onClick={() => handleSkipPO(index)}
-                              disabled={btnLoading}
+                              // disabled={btnLoading}
+                              disabled={isDisabled} 
                               className="no-translate"
                               style={{
                                 marginLeft: '10px',
                                 marginBottom: '10px',
                               }}
                             >
-                              {item?.isSellerOrderRequired === null
+                               {isSkipMode ? 'Skip PO' : 'Unskip PO'}
+                              {/* {item?.isSellerOrderRequired === null
                                 ? 'Skip PO'
                                 : item?.isSellerOrderRequired
                                 ? 'Skip PO'
-                                : 'Unskip PO'}
+                                : 'Unskip PO'} */}
                             </button>
                           </div>
                         </div>
