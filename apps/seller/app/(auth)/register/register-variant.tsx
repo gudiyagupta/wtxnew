@@ -19,6 +19,7 @@ import useSocialAuth from 'apps/seller/hooks/useSocialAuth';
 // api
 import { SIGNUP_USER, SEND_OTP, SOCIAL_SIGNUP_USER } from '../../../graphql/mutation/auth';
 import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
+import { USDA_LOGO } from 'apps/seller/assets';
 // css
 import 'react-slider-verify/dist/index.css';
 
@@ -30,6 +31,7 @@ export default function RegisterControl() {
   const [isSocial, setIsSocial] = useState(false);
   const [fcmCalled, setFCMCalled] = useState(false);
   const [loading, setLoading] = useState(false)
+  const [loginViaUSDA, setLoginViaUSDA] = useState<boolean>(false)
   
   const [showVerification, setShowVerification] = useState(false);
   const [show, setShow] = useState({
@@ -195,7 +197,7 @@ export default function RegisterControl() {
         {!showVerification ? (
           <div className="col-lg-11 mx-auto bac">
             <div className="d-flex justify-content-center mb-4 mt-6">
-              <h2 className="text-center header-main">Start Selling </h2>
+              <h2 className="text-center header-main">{loginViaUSDA ? 'Login Via USDA' : 'Start Selling'}</h2>
             </div>
             <Formik
               initialValues={initialValues}
@@ -354,32 +356,7 @@ export default function RegisterControl() {
                     </>
                   )}
 
-                  {/* Login via USDA */}
-                  <div className="mb-3">
-                    <div className="form-check mb-2">
-                      <input
-                        className="form-check-input"
-                        type="checkbox"
-                        id="loginViaUsda"
-                        name="login_option"
-                        checked={values.login_option === 'usda'}
-                        onChange={(e) =>
-                          setFieldValue(
-                            'login_option',
-                            e.target.checked ? 'usda' : ''
-                          )
-                        }
-                      />
-                      <label
-                        className="form-label-custom"
-                        htmlFor="loginViaUsda"
-                      >
-                        Login via USDA
-                      </label>
-                    </div>
-                  </div>
-
-                  {values.login_option === 'usda' ? (
+                  {loginViaUSDA ? (
                     <>
                       {/* Entity Name */}
                       <div className="mb-3">
@@ -582,6 +559,7 @@ export default function RegisterControl() {
                         <h2 className="fs-5 fw-normal">or</h2>
                       </div>
                       <div className="d-lg-flex gap-2">
+                        {/* Sign Up with Google */}
                         <button
                           // disabled={loading}
                           className="btn-custom1 mb-lg-10 mt-4"
@@ -605,6 +583,7 @@ export default function RegisterControl() {
                           />
                           Sign Up with Google
                         </button>
+                        {/* Sign Up with Apple */}
                         <button
                           // disabled={loading}
                           onClick={(e) => {
@@ -629,6 +608,21 @@ export default function RegisterControl() {
                             alt="Google"
                           />
                           Sign Up with Apple
+                        </button>
+                        {/* Sign Up with USDA */}
+                        <button
+                          type='button'
+                          onClick={() => {
+                            setLoginViaUSDA(!loginViaUSDA)
+                          }}
+                          className="btn-custom1 mb-10 mt-4"
+                        >
+                          <img
+                            src={USDA_LOGO?.src}
+                            className='h-30'
+                            alt="Google"
+                          />
+                          Sign Up with USDA
                         </button>
                       </div>
                     </>
