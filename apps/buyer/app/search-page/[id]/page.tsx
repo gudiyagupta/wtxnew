@@ -113,15 +113,27 @@ const SearchPage = (props: any) => {
 
     const requestData =
       searchValue?.length > 0
-        ? {
+        ?
+         {
             query: {
               bool: {
                 must: [
-                  searchValue?.length > 0 && {
-                    wildcard: {
-                      name: `*${searchValue.toLowerCase()}*`, // Wildcard search for "contains"
+                  // searchValue?.length > 0 && {
+                  //   wildcard: {
+                  //     name: `*${searchValue.toLowerCase()}*`, // Wildcard search for "contains"
+                  //   },
+                  // },
+                  searchValue.includes(" ")
+                  ? {
+                      match_phrase: {
+                        name: searchValue.toLowerCase(),
+                      },
+                    }
+                  : {
+                      wildcard: {
+                        name: `*${searchValue.toLowerCase()}*`,
+                      },
                     },
-                  },
                   filters.minRating && {
                     term: { averageRating: Number(filters.minRating) },
                   },
