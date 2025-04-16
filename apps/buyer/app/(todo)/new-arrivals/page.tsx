@@ -134,13 +134,15 @@ export default function TopRanking(props: any) {
       setListData(data?.searchProducts?.items || []);
     } else {
       const filteredData = data?.searchProducts?.items?.filter((product: Product) => {
-        const searchTerm = subcategorySearch.toLowerCase();
-        const matchesName = product.name.toLowerCase().includes(searchTerm);
+        const searchTerm = subcategorySearch?.toLowerCase();
+        const matchesName = product?.name?.toLowerCase()?.includes(searchTerm);
         return matchesName;
       });
+      console.log("filterwed",filteredData)
       setListData(filteredData || []);
     }
   }, [subcategorySearch, data]);
+  console.log("listdata",listData)
 
   return (
     <>
@@ -180,22 +182,23 @@ export default function TopRanking(props: any) {
         <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
           <div className="row p-0">
             {listData?.map((item: Product, index: number) => {
-              if (listData.length === index + 1) {
+              if (listData?.length === index + 1) {
                 return (
                   <div ref={lastElementRef} key={item.key}>
-                    <ProductCard1 subCategory={true} item={item} limit={5} />
+                    <ProductCard1 subCategory={true} item={item} limit={5}  key={item.key}/>
                   </div>
                 );
               } else {
                 return (
                   <ProductCard1 subCategory={true} key={item.key} item={item} limit={5} />
+            
                 );
               }
             })}
           </div>
         </div>
         {loading && <Loader />}
-        {!loading && !listData.length && <NoDataFound />}
+        {!loading && !listData?.length && <NoDataFound />}
       </div>
     </>
   );

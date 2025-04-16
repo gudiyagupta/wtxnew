@@ -515,7 +515,7 @@ console.log("buyerToken",buyerToken)
 
             {activeTab == 'product-tab' ? (
               <div className="mb-7 mt-2">
-                {product?.documents.length && <h4>Product Certificate</h4>}
+                {product?.documents?.length && <h4>Product Certificate</h4>}
                 <div className="d-flex">
                   {product?.documents?.map((data: any, index: number) => (
                     <div key={index} className={index === 0 ? '' : 'ps-3'}>
