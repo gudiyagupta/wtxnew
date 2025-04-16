@@ -35,6 +35,9 @@
 .h130px {
   height: 130px;
 }
+.min-h-50px{
+  min-height: 50px;
+}
 
 .btn:focus {
   box-shadow: none;
@@ -481,7 +484,7 @@
 
 /* aditi css on 5/10/2024 */
 .menu-background {
-  background: #183b59;
+  background: #183b59 !important;
 }
 
 .navbar-vertical-nav .navbar-vertical .navbar-nav .nav-item .nav-link:hover {

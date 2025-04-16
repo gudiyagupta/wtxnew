@@ -149,3 +149,20 @@ export const GENERATE_AUTHTOKEN_ACTION = gql`
     }
   }
 `;
+
+// api to search entity address based on entity name
+export const FIND_USDA_ACTION = gql`
+  query FindUSDA($input: findUSDAInput!) {
+    findUSDA(input: $input) {
+      success
+      message
+      data {
+        name
+        address
+        city
+        stateCode
+        zipCode
+      }
+    }
+  }
+`;
