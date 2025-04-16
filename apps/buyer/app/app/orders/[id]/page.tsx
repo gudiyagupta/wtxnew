@@ -546,7 +546,7 @@ export default function Id({ params }: Props) {
                                 {/* {moment(order?.sellerPo?.date).format('lll') ||
                                   'N/A'}{' '} */}
                                 {formatDate(
-                                  order?.sellerPo?.date,
+                                  order?.createdAt,
                                   'MMM D, YYYY h:mm A'
                                 )}
                               </p>

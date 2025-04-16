@@ -28,22 +28,16 @@ export const ProductCard1 = (props: any) => {
               className="mb-3 img-fluid card-1-image"
             />
             <div className="d-flex flex-column align-items-start">
-              {/* {(category || subCategory) && (
-                <p className="w-100 multiline-truncate font-size-14 fw-bold text-left">
-                  Fresh Chinese garlic wholesale export prefential price and
-                  fresh branded exports
-                </p>
-              )} */}
               <p className="text-truncate card-1-label1 w-100 text-left">
                 {item?.name || 'Product Name'}
               </p>
-              {item?.discountedPrice ? (
+              {item?.discountedPrice!==null ? (
                 <p className="card-1-label">
                   Price:{' '}
                   <span className="text-strike-through">
                     ${item?.unitPrice}
                   </span>
-                  <span className="ms-2 fw-bold">${item?.discountedPrice}</span>
+                  <span className="ms-2 fw-bold">${item?.discountedPrice && item?.discountedPrice}</span>
                 </p>
               ) : (
                 <p className="card-1-label">
@@ -61,9 +55,7 @@ export const ProductCard1 = (props: any) => {
                   Popularity Score: {item?.rating || 0}
                 </p>
               )}
-              {/* {category && (
-                <p className="mb-0 font-size-14">14 days in top 3</p>
-              )} */}
+            
             </div>
           </div>
         </div>

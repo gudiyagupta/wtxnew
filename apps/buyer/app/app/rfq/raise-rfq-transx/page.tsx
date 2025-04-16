@@ -104,7 +104,7 @@ const RaiseRFQ = () => {
     },
     skip: !UserId,
   });
-  const OrderListData = OrderList?.searchOrders?.items?.filter(
+  const OrderListData = Id?OrderList?.searchOrders?.items:OrderList?.searchOrders?.items?.filter(
     (order: any) => !order.transxPo?.rfqId
   );
   const [deliveryData, setDeliveryData] = useState<DeliveryData[]>([
@@ -592,6 +592,7 @@ const RaiseRFQ = () => {
                               className="form-check-input"
                               type="radio"
                               value={poSelectionType}
+                           
                               checked={poSelectionType === 'Seller'}
                               id="inlineRadio1"
                               onChange={(e) => {
