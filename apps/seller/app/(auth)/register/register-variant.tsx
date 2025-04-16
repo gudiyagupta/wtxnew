@@ -25,6 +25,7 @@ import {
   SOCIAL_SIGNUP_USER,
   FIND_USDA_ACTION,
 } from '../../../graphql/mutation/auth';
+import usdaValidationSchema from 'apps/seller/validations/usdaSignupValidation';
 // css
 // import 'react-slider-verify/dist/index.css';
 
@@ -257,6 +258,7 @@ export default function RegisterControl() {
               initialValues={initialValues}
               enableReinitialize
               validationSchema={
+                loginViaUSDA ? usdaValidationSchema :
                 isSocial ? socialValidationSchema : validationSchema
               }
               onSubmit={(values, { setSubmitting }) => {
@@ -270,11 +272,8 @@ export default function RegisterControl() {
                 handleChange,
                 handleBlur,
                 handleSubmit,
-                isSubmitting,
                 setFieldValue,
-                isValid,
-                dirty,
-                /* and other goodies */
+                resetForm
               }) => (
                 <form onSubmit={handleSubmit}>
                   <div className="mb-3 position-relative">
@@ -680,6 +679,7 @@ export default function RegisterControl() {
                         <button
                           type="button"
                           onClick={() => {
+                            resetForm();
                             setLoginViaUSDA(!loginViaUSDA);
                             if (loginViaUSDA) {
                               setFieldValue('entityName', '');
