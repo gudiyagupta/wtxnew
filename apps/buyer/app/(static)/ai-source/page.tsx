@@ -3,11 +3,16 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Globe, Search, Package, Building2 } from 'lucide-react';
 import './ai-page.css'; // Import your CSS file for styling
+import axios from 'axios'; // Import Axios
 import TopRanking from '../../(todo)/new-arrivals/page';
+import Loader from 'apps/buyer/components/Loader';
+import { Spinner } from '@wtx/shared/ui';
+import { fetchAiQuery } from 'apps/buyer/utils/functions';
 
 const SearchPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchType, setSearchType] = useState('auto');
+  const [loading, setLoading] = useState<boolean>(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [suggestions, setSuggestions] = useState<
     Array<{ type: string; text: string }>
@@ -198,7 +203,12 @@ const SearchPage = () => {
                   placeholder="Describe your needs..."
                   aria-label="Search"
                 />
-                <button type="submit" className="search-btn">
+                <button
+                  onClick={() => {
+                    fetchAiQuery(searchQuery, setLoading);
+                  }}
+                  className="search-btn"
+                >
                   <Search className="me-1" size={16} /> Search
                 </button>
               </form>

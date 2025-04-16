@@ -7,6 +7,7 @@ import * as crypto from 'crypto';
 import Cookies from 'js-cookie';
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
+import axios from 'axios'; // Import Axios
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -319,4 +320,25 @@ export const getFileType = (url:string):FileType => {
   if (['pdf'].includes(extension)) return 'pdf';
   if (['doc', 'docx'].includes(extension)) return 'doc';
   return 'unknown';
+};
+export const fetchAiQuery= async (searchQuery:string,setLoading:any) => {
+  setLoading(true);
+  const body = {
+    query: searchQuery.trim(),
+  };
+  try {
+    const response = await axios.post(
+      `https://dev-chatbot.worldtradex.com/search/products`,
+      body
+    );
+
+    const products = response.data;
+    console.log('response', products);
+    setLoading(false);
+  } catch (error) {
+    console.error('Error fetching products ', error);
+    setLoading(false);
+  } finally {
+    setLoading(false);
+  }
 };
