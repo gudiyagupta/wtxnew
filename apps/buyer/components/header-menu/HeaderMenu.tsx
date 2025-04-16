@@ -9,6 +9,7 @@ import { HelpCenter } from './HelpCenter';
 import { GetApp } from './GetApp';
 import Payx from './Payx';
 import Gox from './Gox';
+import AskAi from './AskAI';
 
 export function HeaderMenu() {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -79,10 +80,10 @@ export function HeaderMenu() {
               />
             </div>
             <div className="nav-item mx-1">
-              <Payx
-                isOpen={activeDropdown === 'payx'}
-                
-              />
+              <Payx isOpen={activeDropdown === 'payx'} />
+            </div>
+            <div className="nav-item mx-1">
+              <AskAi isOpen={activeDropdown === 'askai'} />
             </div>
             <div className="nav-item mx-1">
               <HelpCenter
