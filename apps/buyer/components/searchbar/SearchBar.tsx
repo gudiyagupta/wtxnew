@@ -1,24 +1,50 @@
-import React from 'react';
+'use client';
+import React, { useState } from 'react';
 import { Globe } from 'lucide-react';
 import './searchBar.css';
+import ChatWindow from './ChatWindow';
 
 interface SearchBarProps {
   id?: string;
 }
 
 const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isChatOpen, setIsChatOpen] = useState(false);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      setIsChatOpen(true);
+    }
+  };
+
+  const handleCloseChatWindow = () => {
+    setIsChatOpen(false);
+  };
   return (
-    <div id={id} className="search-container bg-white">
-      <input
-        type="text"
-        className="search-input"
-        placeholder="How can I find reliable raw material suppliers for my manufacturing business?"
-        aria-label="Search"
-      />
-      <button className="search-btn">
-        Ask AI <Globe className="ms-1" size={16} />
-      </button>
-    </div>
+    <>
+      <div id={id} className="search-container-2 bg-white">
+        <form onSubmit={handleSearch}>
+          <input
+            type="text"
+            className="search-input"
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="How can I find reliable raw material suppliers for my manufacturing business?"
+            aria-label="Search"
+          />
+          <button type="submit" className="search-btn">
+            Ask AI <Globe className="ms-1" size={16} />
+          </button>
+        </form>
+      </div>
+      {isChatOpen && (
+        <ChatWindow
+          initialMessage={searchQuery}
+          onClose={handleCloseChatWindow}
+        />
+      )}
+    </>
   );
 };
 
