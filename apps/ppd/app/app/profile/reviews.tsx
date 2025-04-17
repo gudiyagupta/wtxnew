@@ -65,7 +65,7 @@ const Reviews = () => {
                     </span>
                   </div>
                 </div>
-                <p>{item?.comment}</p>
+                <p className="text-break">{item?.comment}</p>
                 <div className="d-flex">
                   {item?.media?.map((item1: any, index: any) => (
                     <div

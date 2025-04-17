@@ -885,6 +885,10 @@ const CreateProductLayout = () => {
       value: 'units',
     },
     {
+      name: 'Count',
+      value: 'count',
+    },
+    {
       name: 'Litres',
       value: 'litres',
     },
@@ -1380,7 +1384,7 @@ const CreateProductLayout = () => {
                               <div className="col-lg-6">
                                 <div className="form-group pb-3">
                                   <label className="form-label">
-                                    Unit<span className="text-danger">*</span>
+                                    Units<span className="text-danger">*</span>
                                   </label>
                                   <div className="custom-select-dropdown">
                                     <select
@@ -1395,7 +1399,7 @@ const CreateProductLayout = () => {
                                       defaultValue={selectedUnitType}
                                       disabled={disableForm}
                                     >
-                                      <option value="">Select Unit</option>
+                                      <option value="">Select Units</option>
                                       {unitData?.map((item, index) => (
                                         <option
                                           value={item.value}
@@ -1886,11 +1890,10 @@ const CreateProductLayout = () => {
                                           </option>
                                           {storageList?.map((item, index) => (
                                             <option
-                                              value={item.name}
+                                              value={item.id}
                                               key={index}
                                               selected={
-                                                item.name ===
-                                                selectedStorageType
+                                                item.id === selectedStorageType
                                               }
                                             >
                                               {item.type ? item.type : ''}

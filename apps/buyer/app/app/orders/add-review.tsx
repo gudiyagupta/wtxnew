@@ -71,7 +71,7 @@ const AddReview: React.FC<AddReviewProps> = ({
         toast.error('File is empty.');
         return;
       }
-      if (values.reg_certificate.length >= 8) {
+      if (values.reg_certificate.length >= 6) {
         toast.error('You can only upload up to 6 attachments.');
         return;
       }
