@@ -2,171 +2,103 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Globe, Search, Package, Building2 } from 'lucide-react';
-import './ai-page.css'; // Import your CSS file for styling
-import axios from 'axios'; // Import Axios
-import TopRanking from '../../(todo)/new-arrivals/page';
-import Loader from 'apps/buyer/components/Loader';
-import { Spinner } from '@wtx/shared/ui';
 import { fetchAiQuery } from 'apps/buyer/utils/functions';
+import { ButtonSpinner } from 'apps/buyer/components';
+import TopRanking from '../../(todo)/new-arrivals/page';
+import { clearAiQuery, setAiQuery } from 'apps/buyer/utils/storage';
+import './ai-page.css'; // Import your CSS file for styling
 
 const SearchPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchType, setSearchType] = useState('auto');
   const [loading, setLoading] = useState<boolean>(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [suggestions, setSuggestions] = useState<
-    Array<{ type: string; text: string }>
-  >([]);
   const router = useRouter();
+  // const [suggestions, setSuggestions] = useState<
+  //   Array<{ type: string; text: string }>
+  // >([]);
+
+  // useEffect(() => {
+  //   if (searchQuery.trim()) {
+  //     const loweredQuery = searchQuery.toLowerCase();
+
+  //     const productSuggestions = [
+  //       'smart watches',
+  //       'electronics',
+  //       'machinery',
+  //       'furniture',
+  //       'textiles',
+  //       'automotive parts',
+  //       'medical supplies',
+  //       'packaging materials',
+  //       'chemicals',
+  //       'construction materials',
+  //     ].filter((item) => item.includes(loweredQuery));
+
+  //     const businessSuggestions = [
+  //       'market trends',
+  //       'supplier evaluation',
+  //       'logistics solutions',
+  //       'trade regulations',
+  //       'industry analysis',
+  //       'competitive landscape',
+  //       'market entry strategy',
+  //       'supply chain optimization',
+  //       'risk assessment',
+  //     ].filter((item) => item.includes(loweredQuery));
+
+  //     setSuggestions(
+  //       [
+  //         ...productSuggestions.map((text) => ({ type: 'ai-product', text })),
+  //         ...businessSuggestions.map((text) => ({
+  //           type: 'ai-buisenessResearch',
+  //           text,
+  //         })),
+  //       ].slice(0, 5)
+  //     ); // Limit to 5 suggestions
+
+  //     setShowSuggestions(true);
+  //   } else {
+  //     setShowSuggestions(false);
+  //   }
+  // }, [searchQuery]);
 
   useEffect(() => {
-    if (searchQuery.trim()) {
-      const loweredQuery = searchQuery.toLowerCase();
+    clearAiQuery();
+  }, []);
 
-      const productSuggestions = [
-        'smart watches',
-        'electronics',
-        'machinery',
-        'furniture',
-        'textiles',
-        'automotive parts',
-        'medical supplies',
-        'packaging materials',
-        'chemicals',
-        'construction materials',
-      ].filter((item) => item.includes(loweredQuery));
-
-      const businessSuggestions = [
-        'market trends',
-        'supplier evaluation',
-        'logistics solutions',
-        'trade regulations',
-        'industry analysis',
-        'competitive landscape',
-        'market entry strategy',
-        'supply chain optimization',
-        'risk assessment',
-      ].filter((item) => item.includes(loweredQuery));
-
-      setSuggestions(
-        [
-          ...productSuggestions.map((text) => ({ type: 'ai-product', text })),
-          ...businessSuggestions.map((text) => ({
-            type: 'ai-buisenessResearch',
-            text,
-          })),
-        ].slice(0, 5)
-      ); // Limit to 5 suggestions
-
-      setShowSuggestions(true);
-    } else {
-      setShowSuggestions(false);
-    }
-  }, [searchQuery]);
-
-  const determineQueryType = (
-    query: string
-  ): 'ai-product' | 'ai-buisenessResearch' => {
-    const productKeywords = [
-      'product',
-      'supplier',
-      'manufacturer',
-      'item',
-      'goods',
-      'parts',
-      'buy',
-      'purchase',
-      'order',
-      'material',
-      'component',
-      'hardware',
-      'device',
-      'equipment',
-      'tool',
-      'machine',
-      'price',
-      'cost',
-      'specification',
-    ];
-
-    const businessKeywords = [
-      'research',
-      'market',
-      'analysis',
-      'trend',
-      'industry',
-      'report',
-      'study',
-      'forecast',
-      'growth',
-      'statistics',
-      'data',
-      'insights',
-      'regulations',
-      'compliance',
-      'strategy',
-      'intelligence',
-      'overview',
-      'development',
-    ];
-
-    const lcQuery = query.toLowerCase();
-    let productScore = 0;
-    let businessScore = 0;
-
-    productKeywords.forEach((keyword) => {
-      if (lcQuery.includes(keyword)) productScore++;
-    });
-
-    businessKeywords.forEach((keyword) => {
-      if (lcQuery.includes(keyword)) businessScore++;
-    });
-
-    const productCategories = [
-      'electronics',
-      'textile',
-      'furniture',
-      'chemical',
-      'automotive',
-      'medical',
-      'packaging',
-      'machinery',
-    ];
-    if (productCategories.some((category) => lcQuery.includes(category))) {
-      productScore += 2;
-    }
-
-    return businessScore > productScore ? 'ai-buisenessResearch' : 'ai-product';
-  };
-
-  const handleSearch = (e: React.FormEvent) => {
+  const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-
     if (searchQuery.trim()) {
-      let selectedSearchType = searchType;
-
-      if (searchType === 'auto') {
-        selectedSearchType = determineQueryType(searchQuery);
+      setLoading(true);
+      try {
+        const response = await fetchAiQuery(searchQuery);
+        console.log('respo', response);
+        // store query in session storage
+        setAiQuery(searchQuery);
+        // Navigate to appropriate page based on response type
+        const path =
+          response?.type === 'buisness-research'
+            ? '/ai-buisenessResearch'
+            : '/ai-product/';
+        window.location.href = path;
+        // router.push(path);
+      } catch (error) {
+        console.error('Error fetching data', error);
+        setLoading(false);
       }
-
-      const path = `/${
-        selectedSearchType === 'product' ? 'ai-product' : 'ai-buisenessResearch'
-      }/${encodeURIComponent(searchQuery)}`;
-      router.push(path);
     }
   };
 
-  const handleSuggestionClick = (suggestion: {
-    type: string;
-    text: string;
-  }) => {
-    setSearchQuery(suggestion.text);
-    window.location.href = `/${suggestion.type}/${encodeURIComponent(
-      suggestion.text
-    )}`;
-
-    // router.push(`/${suggestion.type}/${encodeURIComponent(suggestion.text)}`);
-  };
+  // const handleSuggestionClick = (suggestion: {
+  //   type: string;
+  //   text: string;
+  // }) => {
+  //   setSearchQuery(suggestion.text);
+  //   window.location.href = `/${suggestion.type}/${encodeURIComponent(
+  //     suggestion.text
+  //   )}`;
+  // };
 
   const handleSearchTypeChange = (type: string) => {
     setSearchType(type);
@@ -203,17 +135,21 @@ const SearchPage = () => {
                   placeholder="Describe your needs..."
                   aria-label="Search"
                 />
-                <button
-                  onClick={() => {
-                    fetchAiQuery(searchQuery, setLoading);
-                  }}
-                  className="search-btn"
-                >
-                  <Search className="me-1" size={16} /> Search
+                <button type="submit" className="search-btn" disabled={loading}>
+                  {loading ? (
+                    <>
+                      <ButtonSpinner />
+                    </>
+                  ) : (
+                    <>
+                      <Search className="me-1" size={16} />
+                      Search
+                    </>
+                  )}
                 </button>
               </form>
 
-              {showSuggestions && suggestions.length > 0 && (
+              {/* {showSuggestions && suggestions.length > 0 && (
                 <div className="search-suggestions">
                   <div className="suggestions-list">
                     {suggestions.map((suggestion, index) => (
@@ -232,7 +168,7 @@ const SearchPage = () => {
                     ))}
                   </div>
                 </div>
-              )}
+              )} */}
             </div>
 
             <div className="search-type-selector mx-auto mt-3">
