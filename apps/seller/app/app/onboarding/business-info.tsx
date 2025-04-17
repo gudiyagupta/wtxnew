@@ -3,7 +3,7 @@ import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 
 const BusinessInfo = (props: any) => {
-  const { handleChange, values, touched, errors, setFieldValue, handleBlur } =
+  const { handleChange, values, touched, errors, setFieldValue, handleBlur, usdaSignUp } =
     props;
   const [isLoading, setIsLoading] = useState(false);
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
@@ -295,6 +295,7 @@ const BusinessInfo = (props: any) => {
   };
 
   useEffect(() => {
+    if(!usdaSignUp) return;
     if (!values?.country || countriesAndStates?.length === 0) return;
   
     const initAddressFields = async () => {
@@ -330,8 +331,7 @@ const BusinessInfo = (props: any) => {
     };
   
     initAddressFields();
-  }, [values?.country, countriesAndStates]);
-  
+  }, [usdaSignUp, values?.country, countriesAndStates]);
 
   return (
     <div>
@@ -409,6 +409,7 @@ const BusinessInfo = (props: any) => {
           name="address_line"
           onChange={handleChange}
           value={values.address_line}
+          disabled={usdaSignUp}
         />
         {errors.address_line && touched.address_line && errors.address_line && (
           <p className="text-danger">{errors?.address_line}</p>
@@ -430,6 +431,7 @@ const BusinessInfo = (props: any) => {
               handleCountryChange(e);
             }}
             value={values.country}
+            disabled={usdaSignUp}
           >
             <option value="">Select</option>
             {countriesAndStates?.map((item: any, index: number) => (
@@ -461,6 +463,7 @@ const BusinessInfo = (props: any) => {
               setFieldValue('city', '');
             }}
             value={values.state}
+            disabled={usdaSignUp}
           >
             <option value="">Select</option>
             {states?.map((item: any, index: number) => (
@@ -487,6 +490,7 @@ const BusinessInfo = (props: any) => {
             name="city"
             value={values.city}
             onChange={handleChange}
+            disabled={usdaSignUp}
           >
             <option value="">Select</option>
             {cities?.map((item: any, index: number) => (
@@ -515,6 +519,7 @@ const BusinessInfo = (props: any) => {
           onChange={handleChange}
           value={values.zipcode}
           onWheel={(e) => e.currentTarget.blur()}
+          disabled={usdaSignUp}
         />
         {errors.zipcode && touched.zipcode && errors.zipcode && (
           <p className="text-danger">{errors?.zipcode}</p>
