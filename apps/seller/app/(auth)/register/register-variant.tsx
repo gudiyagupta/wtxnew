@@ -101,7 +101,7 @@ export default function RegisterControl() {
   // handle debounced search
   const debouncedSearch = debounce((value: string) => {
     if (value.length >= 3) {
-      findUSDAAction({ variables: { input: { name: value } } }); // adjust input key if different
+      findUSDAAction({ variables: { input: { name: value } } }); 
     }
   }, 1000);
 

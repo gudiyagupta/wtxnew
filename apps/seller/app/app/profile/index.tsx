@@ -610,7 +610,7 @@ const UserProfile = () => {
                       <h5>Business Details</h5>
                       <div className="row">
                         <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-8">Business Name</p>
+                          <p className="tit-8">{SellerDetail?.usdaSignUp ? 'Entity Name' : 'Business Name'}</p>
                         </div>
                         <div className="col-md-6 col-6 col-lg-5">
                           <p className="tit-2-a">
@@ -630,7 +630,9 @@ const UserProfile = () => {
                       </div>
                       <div className="row">
                         <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-8">Registered Address</p>
+                          <p className="tit-8">
+                          {SellerDetail?.usdaSignUp ? 'Entity Address' : 'Registered Address'}
+                            </p>
                         </div>
                         <div className="col-md-6 col-6 col-lg-5">
                           <p className="tit-2-a">
