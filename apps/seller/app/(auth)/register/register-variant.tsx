@@ -76,6 +76,7 @@ export default function RegisterControl() {
 
   // login via USDA
   const [entityNameOptions, setEntityNameOptions] = useState([]);
+  const [selectedEntityData, setSelectedEntityData] = useState<any>({})
   // api - find USDA entity address based on entity name
   const [findUSDAAction] =
     useLazyQuery(FIND_USDA_ACTION, {
@@ -132,6 +133,7 @@ export default function RegisterControl() {
     selectedOption: any,
     setFieldValue: (field: string, value: any) => void
   ) => {
+    setSelectedEntityData(selectedOption)
     setFieldValue('entityName', selectedOption?.value);
     setFieldValue('entityAddress', getEntityAddress(selectedOption));
   };
@@ -176,20 +178,32 @@ export default function RegisterControl() {
     }
   };
 
+  // function to handle normal & usda signup
   const handleUserSignup = async (values: any) => {
-    const { name, email, password, country, mobileNumber, business_name } =
-      values;
-    const body = {
-      fullName: name,
-      phoneNo: mobileNumber,
-      businessName: business_name,
-      email,
-      password,
-      country,
+    const payload = {
+      fullName: loginViaUSDA ? values?.entityName : values?.name,
+      email: values?.email,
+      password: values?.password,
+      businessName: loginViaUSDA ? values?.entityName : values?.business_name,
+      phoneNo: values?.mobileNumber,
+      country: values?.country,
+      usdaSignUp: loginViaUSDA,
+      ...(loginViaUSDA && {
+        registrationInformation: {
+          businessName: values?.entityName,
+          country: values?.country,
+          state: selectedEntityData?.stateCode ?? '',
+          city: selectedEntityData?.city ?? '',
+          street: selectedEntityData?.address ?? '',
+          zipcode: selectedEntityData?.zipCode ?? '',
+        },
+      }),
     };
+
+    // call signup api
     const { data } = await signupUser({
       variables: {
-        input: body,
+        input: payload,
       },
     });
 
@@ -240,7 +254,6 @@ export default function RegisterControl() {
   return (
     <div
       className="col-12 col-md-12 col-xl-12 sign_up_container p-4"
-      //   style={{ height: 'auto' }}
     >
       <div
         className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"
