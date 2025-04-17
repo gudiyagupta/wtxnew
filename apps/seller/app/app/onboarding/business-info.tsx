@@ -138,6 +138,7 @@ const BusinessInfo = (props: any) => {
       );
       const result = await response.json();
       setCities(result?.data);
+      return result?.data
     } catch (error) {
       console.log('error', error);
     }
@@ -292,6 +293,46 @@ const BusinessInfo = (props: any) => {
     setStates(selectedCountryData?.states || []);
     setCities([]);
   };
+
+  useEffect(() => {
+    if (!values?.country || countriesAndStates?.length === 0) return;
+  
+    const initAddressFields = async () => {
+      // Set country
+      const countryData = countriesAndStates.find(
+        (country: any) => country?.name === values?.country || country?.iso2 === values?.country
+      );
+  
+      if (!countryData) return;
+  
+      setFieldValue('country', countryData.name);
+      setStates(countryData.states || []);
+  
+      // Set state
+      const stateData = countryData.states?.find(
+        (state: any) => state?.name === values?.state || state?.state_code === values?.state
+      );
+  
+      if (!stateData) return;
+  
+      setFieldValue('state', stateData?.name);
+      const fetchedCities = await getCities(stateData?.name, countryData?.name);
+  
+      // Set city
+      if (values?.city && fetchedCities?.length > 0) {
+        const matchedCity = fetchedCities?.find(
+          (city: string) => city?.toLowerCase() === values?.city?.toLowerCase()
+        );
+        if (matchedCity) {
+          setFieldValue('city', matchedCity);
+        }
+      }
+    };
+  
+    initAddressFields();
+  }, [values?.country, countriesAndStates]);
+  
+
   return (
     <div>
       <h3 className="info-title">Business Information</h3>
@@ -467,7 +508,7 @@ const BusinessInfo = (props: any) => {
           <span className="form-label-required">*</span>
         </label>
         <input
-          type="number"
+          type="string"
           id="zipcode"
           className="form-control custom-input"
           name="zipcode"

@@ -122,6 +122,11 @@ export default function RegisterControl() {
       setInitialValues({
         ...initialValues,
         business_name: SellerDetail?.getSellerDetailsById?.data?.businessName,
+        country: SellerDetail?.getSellerDetailsById.data.registrationInformation?.country ?? '',
+        address_line: SellerDetail?.getSellerDetailsById.data.registrationInformation?.street ?? '',
+        state: SellerDetail?.getSellerDetailsById.data.registrationInformation?.state ?? '',
+        city: SellerDetail?.getSellerDetailsById.data.registrationInformation?.city ?? '',
+        zipcode: SellerDetail?.getSellerDetailsById.data.registrationInformation?.zipcode ?? '',
       });
     }
   }, [SellerDetail]);
