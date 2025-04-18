@@ -1,27 +1,24 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
-import {
-  Package,
-  Building2,
-  Search,
-  Heart,
-  ChevronRight,
-  SlidersHorizontal,
-} from 'lucide-react';
+import { Package, Building2, Search, SlidersHorizontal } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import './productStyle.css'; // Import your CSS file for styling
+import { clearAiQuery, getAiQuery } from 'apps/buyer/utils/storage';
+import { fetchAiQuery } from 'apps/buyer/utils/functions';
+import CenteredLoader from 'apps/buyer/components/analyzer-loader/CenteredLoader';
 
 const ProductSearch = () => {
-  const params = useParams();
-  console.log('params', params);
+  // const params = useParams();
+  // console.log('params', params);
 
-  const query = params?.id;
-  console.log('Query:', query); // Log the query parameter
+  // const query = params?.id;
+  // console.log('Query:', query); // Log the query parameter
   const router = useRouter();
-  const [searchInput, setSearchInput] = useState(query || '');
+  const [searchInput, setSearchInput] = useState('');
+  const [productData, setProductData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
-
+  const products = productData?.hits.hits;
   // Mock product data - we'll filter this based on the search query
   const allProducts = [
     {
@@ -83,41 +80,46 @@ const ProductSearch = () => {
     },
   ];
 
-  // Filter products based on search query
-  const [products, setProducts] = useState<any>([]);
-
   useEffect(() => {
-    // Reset loading state when query changes
-    setIsLoading(true);
-    setProducts([]);
+    const fetchData = async () => {
+      const query = getAiQuery();
 
-    if (query) {
-      const lowercaseQuery = query.toLowerCase();
-      const filtered = allProducts.filter((product) => {
-        return (
-          product.title.toLowerCase().includes(lowercaseQuery) ||
-          product.keywords.some((keyword) => keyword.includes(lowercaseQuery))
-        );
-      });
-      setProducts(filtered.length > 0 ? filtered : allProducts);
-    } else {
-      setProducts(allProducts);
-    }
-    setIsLoading(false);
+      if (!query) {
+        router.push('/ai-source');
+        return;
+      }
+      setIsLoading(true);
 
-    // Update search input when URL parameter changes
-    setSearchInput(query || '');
-  }, [query]);
+      try {
+        const response = await fetchAiQuery(query);
+        if (response?.type === 'product') {
+          setProductData(response.data);
+          console.log('product', response.data);
+          // Clear query after successful data fetch
+          clearAiQuery();
+        } else {
+          // If response is not product type, redirect to business research
+          router.push('/ai-buisenessResearch');
+          return;
+        }
+      } catch (error) {
+        console.error('Error fetching product data:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchData();
+  }, [router]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (searchInput.trim()) {
-      router.push(`/ai-product/${searchInput}`);
-    }
+    // if (searchInput.trim()) {
+    //   router.push(`/ai-product/${searchInput}`);
+    // }
   };
 
   const navigateToBusinessSearch = () => {
-    router.push(`/ai-buisenessResearch/${searchInput || query || ''}`);
+    router.push('/ai-buisenessResearch');
   };
 
   // const categories = [
@@ -171,7 +173,7 @@ const ProductSearch = () => {
               </button>
             </form>
           </div>
-
+          {isLoading && <CenteredLoader message="Finding Products..." />}
           {/* Results Meta */}
           {/* <div className="search-header">
           <div className="results-meta">
@@ -221,7 +223,7 @@ const ProductSearch = () => {
           </div>
 
           {/* Products List */}
-          <div className="products-list">
+          {/* <div className="products-list">
             {products.map((product) => (
               <div key={product.id} className="product-card">
                 <img
@@ -237,6 +239,27 @@ const ProductSearch = () => {
                 </div>
               </div>
             ))}
+          </div> */}
+          <div className="products-list">
+            {products?.map((product: any) => {
+              const source = product._source;
+
+              return (
+                <div key={product._id} className="product-card">
+                  <img
+                    src={source.image}
+                    alt={source.name || 'Product Image'}
+                    className="product-img-2"
+                  />
+                  <div className="product-details">
+                    <div className="product-match">
+                      Matches all {source.keywords?.length || 0} requirements
+                    </div>
+                    <div className="product-title">{source.name}</div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

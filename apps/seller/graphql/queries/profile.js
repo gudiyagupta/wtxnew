@@ -97,6 +97,7 @@ query GetSellerDetailsById($sellerId: ID!) {
       zendeskUserId
       payxAccountId
       refreshAccessToken
+      usdaSignUp
     }
     success
     message

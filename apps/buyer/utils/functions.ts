@@ -8,6 +8,8 @@ import Cookies from 'js-cookie';
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 import axios from 'axios'; // Import Axios
+import { SunMedium } from "lucide-react";
+import { Data } from "@react-google-maps/api";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -321,8 +323,7 @@ export const getFileType = (url:string):FileType => {
   if (['doc', 'docx'].includes(extension)) return 'doc';
   return 'unknown';
 };
-export const fetchAiQuery= async (searchQuery:string,setLoading:any) => {
-  setLoading(true);
+export const fetchAiQuery= async (searchQuery:string) => {
   const body = {
     query: searchQuery.trim(),
   };
@@ -331,14 +332,22 @@ export const fetchAiQuery= async (searchQuery:string,setLoading:any) => {
       `https://dev-chatbot.worldtradex.com/search/products`,
       body
     );
-
-    const products = response.data;
-    console.log('response', products);
-    setLoading(false);
+    if(response.data.source === 'gpt') {
+      return {
+        type: 'buisness-research',
+        data: {
+          title:searchQuery,
+          summary: response.data.response,
+          source: response.data.source
+        }
+      };
+    } else{
+      return {
+      type: 'product',
+      data: response.data
+    }
+  }
   } catch (error) {
     console.error('Error fetching products ', error);
-    setLoading(false);
-  } finally {
-    setLoading(false);
   }
 };
