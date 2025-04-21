@@ -47,7 +47,11 @@ const UploadCsvModal: React.FC<Props> = ({ handleSuccess, handleClose }) => {
       });
       // handle success
       if (data?.uploadCSV?.success) {
-        toast.success(data?.uploadCSV?.message);
+        if(data?.uploadCSV?.existingProducts?.length > 0){
+          data?.uploadCSV?.existingProducts?.forEach((message:string)=>toast.error(message))
+        }else{
+          toast.success(data?.uploadCSV?.message);
+        }
         handleSuccess();
         handleClose();
       } else {
