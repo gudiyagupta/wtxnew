@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { Field, Formik } from 'formik';
 import PhoneInput, { parsePhoneNumber } from 'react-phone-number-input';
+import toast from 'react-hot-toast';
 // custom
 import useConfirmShipment from './useConfirmShipment';
 import {
@@ -311,6 +312,7 @@ const PayerModal: React.FC<PayerProps> = ({ handleClose }) => {
       type: SET_BUYER_DATA,
       payload: values,
     });
+    toast.success("Package details added successfully!")
     handleClose();
   };
 
