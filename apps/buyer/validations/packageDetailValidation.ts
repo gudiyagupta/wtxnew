@@ -24,6 +24,7 @@ import {
   VALID_COMMODITY_DESCRIPTION,
   VALID_HARMONIZED_CODE,
   VALID_TOTAL_CUSTOM_VALUE,
+  WEIGHT_UNIT_REQUIRED,
 } from '../constants/error_constants';
 // import { EMAIL_REGEX } from '../constants/regex';
 
@@ -43,6 +44,7 @@ const packageDetailValidationSchema = yup.object({
   description: yup.string().max(1000, VALID_COMMODITY_DESCRIPTION).required(COMMODITY_DESCRIPTION_REQUIRED),
   name: yup.string().required(COMMODITY_NAME_REQUIRED),
   weight: yup.number().max(999999, MAX_COMMODITY_WEIGHT).required(COMMODITY_WEIGHT_REQUIRED),
+  weightUnit: yup.string().required(WEIGHT_UNIT_REQUIRED),
   partNumber: yup.string().required(PART_NUMBER_REQUIRED),
   purpose: yup.string().required(PURPOSE_REQUIRED),
   originCriterion: yup.string().required(ORIGIN_CRITERION_REQUIRED),
