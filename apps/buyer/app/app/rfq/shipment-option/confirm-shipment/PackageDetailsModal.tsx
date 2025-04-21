@@ -85,6 +85,7 @@ const PackageDetailsModal: React.FC<Props> = ({
       type: SET_PACKAGE_DETAILS_DATA,
       payload: { uuid, values },
     });
+    toast.success("Package details added successfully!")
     handleClose();
     resetForm();
   };

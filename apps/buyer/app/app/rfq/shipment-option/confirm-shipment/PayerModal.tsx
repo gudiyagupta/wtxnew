@@ -312,7 +312,7 @@ const PayerModal: React.FC<PayerProps> = ({ handleClose }) => {
       type: SET_BUYER_DATA,
       payload: values,
     });
-    toast.success("Package details added successfully!")
+    toast.success("Payer details added successfully!")
     handleClose();
   };
 
