@@ -728,7 +728,7 @@ const EditProfile = () => {
                                 <div className="">
                                   <div className="d-flex  mt-2">
                                     <span className="tit-8 col-4">
-                                      Business Name
+                                      {SellerDetail?.usdaSignUp ? 'Entity Name' : 'Business Name'}
                                     </span>
                                     <span className="tit-1-a me-12 ms-2">
                                       {SellerDetail?.businessName || 'N/A'}
@@ -745,7 +745,7 @@ const EditProfile = () => {
                                   </div>
                                   <div className="d-flex mt-2">
                                     <span className="tit-8 col-4">
-                                      Registered Address
+                                      {SellerDetail?.usdaSignUp ? 'Entity Address' : 'Registered Address'}
                                     </span>
                                     <span className="tit-1-a ms-2">
                                       {

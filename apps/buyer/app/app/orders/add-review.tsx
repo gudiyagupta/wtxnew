@@ -7,6 +7,11 @@ import { Storage } from 'aws-amplify';
 import 'react-datepicker/dist/react-datepicker.css';
 import CloseIcon from '../../../assets/Close.png';
 import { ADD_RATING } from '../../../graphql/mutation';
+import * as yup from 'yup';
+const validationSchema = yup.object().shape({
+  description: yup.string().max(500, 'Comment must be at most 500 characters'),
+  reg_certificate: yup.array(),
+});
 
 interface AddReviewProps {
   userId?: string;
@@ -62,6 +67,15 @@ const AddReview: React.FC<AddReviewProps> = ({
   ) => {
     if (e.target.files && e.target.files[0]) {
       console.log('files', e.target.files[0]);
+      if (e.target.files[0].size === 0) {
+        toast.error('File is empty.');
+        return;
+      }
+      if (values.reg_certificate.length >= 6) {
+        toast.error('You can only upload up to 6 attachments.');
+        return;
+      }
+
       if (e.target.files[0].size > 10485760) {
         toast.error('The file is too large.');
         return;
@@ -77,7 +91,7 @@ const AddReview: React.FC<AddReviewProps> = ({
         toast.error('File type not supported');
         return;
       }
-
+    
       const toastId = toast.loading('Uploading...');
       try {
         setIsLoading(true);
@@ -191,10 +205,18 @@ const AddReview: React.FC<AddReviewProps> = ({
                   description: '',
                   reg_certificate: [],
                 }}
+                validationSchema={validationSchema}
                 enableReinitialize
                 onSubmit={(values) => {
+                  if (!rating) {
+                    toast.error('Rating is required');
+                    return;
+                  }
                   handleSubmit(values);
                 }}
+                // onSubmit={(values) => {
+                //   handleSubmit(values);
+                // }}
               >
                 {({
                   values,
@@ -212,6 +234,7 @@ const AddReview: React.FC<AddReviewProps> = ({
                         className="form-label"
                       >
                         Rate Product
+                        <span className="form-label-required"> *</span>
                       </label>
                       <div>{renderStars()}</div>
                     </div>
@@ -229,10 +252,14 @@ const AddReview: React.FC<AddReviewProps> = ({
                         placeholder=""
                         name="description"
                         rows={6}
-                        required
                         value={values.description}
                         onChange={handleChange}
                       />
+                      {errors.description &&
+                        touched.description &&
+                        errors.description && (
+                          <p className="text-danger">{errors?.description}</p>
+                        )}
                     </div>
                     <div className="mb-3 mt-2">
                       <label

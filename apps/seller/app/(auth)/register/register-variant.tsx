@@ -2,35 +2,42 @@
 
 import { useState, useEffect } from 'react';
 import { Formik } from 'formik';
-import { useMutation, useQuery } from '@apollo/client';
+import { useLazyQuery, useMutation } from '@apollo/client';
 import PhoneInput from 'react-phone-number-input';
 import Cookies from 'js-cookie';
-import { auth, provider, appleProvider} from '../../../firebase';
+import { auth, provider, appleProvider } from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
 import toast from 'react-hot-toast';
+import { debounce } from 'lodash';
+import Select from 'react-select';
 // custom components
 import validationSchema from '../../../validations/registerValidation';
-import socialValidationSchema from '../../../validations/socialSignupValidation'
+import socialValidationSchema from '../../../validations/socialSignupValidation';
 import OtpPage from '../../../components/modal/otp';
 import countriesList from '../../../data/countries.json';
 import { clearUserData, handleNameBlur } from 'apps/seller/utils/functions';
 import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
 import useSocialAuth from 'apps/seller/hooks/useSocialAuth';
+import { USDA_LOGO } from 'apps/seller/assets';
 // api
-import { SIGNUP_USER, SEND_OTP, SOCIAL_SIGNUP_USER } from '../../../graphql/mutation/auth';
-import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
+import {
+  SIGNUP_USER,
+  SOCIAL_SIGNUP_USER,
+  FIND_USDA_ACTION,
+} from '../../../graphql/mutation/auth';
+import usdaValidationSchema from 'apps/seller/validations/usdaSignupValidation';
 // css
-import 'react-slider-verify/dist/index.css';
+// import 'react-slider-verify/dist/index.css';
 
 export default function RegisterControl() {
-  // const ref = useRef({} as any);
   const socialData: any = useSocialAuth();
 
-  const [accessToken, setAccessToken] = useState("")
+  const [accessToken, setAccessToken] = useState('');
   const [isSocial, setIsSocial] = useState(false);
   const [fcmCalled, setFCMCalled] = useState(false);
-  const [loading, setLoading] = useState(false)
-  
+  const [loading, setLoading] = useState(false);
+  const [loginViaUSDA, setLoginViaUSDA] = useState<boolean>(false);
+
   const [showVerification, setShowVerification] = useState(false);
   const [show, setShow] = useState({
     old: false,
@@ -47,12 +54,14 @@ export default function RegisterControl() {
     tc: false,
     isMobileVerified: true,
     mobileNumber: socialData?.phoneNumber || undefined,
+    login_option: '',
+    entityName: '',
+    entityAddress: '',
   });
 
-  const [signupUser] = useMutation(SIGNUP_USER); /* api - signup */ 
-  const [sendOtp] = useMutation(SEND_OTP); /* api - send otp */
+  const [signupUser] = useMutation(SIGNUP_USER); /* api - signup */
   
-  // api - social signup 
+  // api - social signup
   const [socialSignupUser] = useMutation(SOCIAL_SIGNUP_USER, {
     errorPolicy: 'all',
   });
@@ -60,22 +69,74 @@ export default function RegisterControl() {
   const backToSignup = () => {
     setShowVerification(false);
   };
-  
-  const showOtpModal = async(values:any) => {
-    const { data } = await sendOtp({
-      variables: {
-        input: {
-          email: values.email
-        },
+
+  const getEntityAddress = (selectedOption: any) => {
+    return `${selectedOption?.address}, ${selectedOption?.city}, ${selectedOption?.stateCode} - ${selectedOption?.zipCode}`;
+  };
+
+  // login via USDA
+  const [entityNameOptions, setEntityNameOptions] = useState([]);
+  const [selectedEntityData, setSelectedEntityData] = useState<any>({})
+  // api - find USDA entity address based on entity name
+  const [findUSDAAction] =
+    useLazyQuery(FIND_USDA_ACTION, {
+      onCompleted: (data) => {
+        if (data?.findUSDA?.success) {
+          // mapping the result of searched entityName
+          const mappedOptions = data?.findUSDA?.data?.length
+            ? data?.findUSDA?.data?.map((item: any) => ({
+                label: item?.name,
+                value: item?.name,
+                ...item,
+              }))
+            : [];
+          // update entityName options
+          setEntityNameOptions(mappedOptions);
+        } else {
+          toast.error(data?.findUSDA?.message);
+        }
       },
     });
-    if (!data?.resendOtp?.success)
-        toast.error(data?.resendOtp?.message);
-      else {
-        //
+
+  // handle debounced search
+  const debouncedSearch = debounce((value: string) => {
+    if (value.length >= 3) {
+      findUSDAAction({ variables: { input: { name: value } } }); 
+    }
+  }, 1000);
+
+  // clean up debounce on unmount
+  useEffect(() => {
+    return () => {
+      debouncedSearch.cancel();
+    };
+  }, []);
+
+  // handle search on entityName
+  const handleInputChange = (
+    newValue: string,
+    { action }: { action: string },
+    setFieldValue: (field: string, value: any) => void
+  ) => {
+    if (action === 'input-change') {
+      debouncedSearch(newValue);
+  
+      // reset address only if the user is typing a new entityName
+      if (newValue?.length >= 3) {
+        setFieldValue('entityAddress', '');
       }
-      setLoading(false);
-  }
+    }
+  };
+  
+  // handle select on entityName
+  const handleSelectChange = (
+    selectedOption: any,
+    setFieldValue: (field: string, value: any) => void
+  ) => {
+    setSelectedEntityData(selectedOption)
+    setFieldValue('entityName', selectedOption?.value);
+    setFieldValue('entityAddress', getEntityAddress(selectedOption));
+  };
 
   // function to handle social signup
   const handleSocialSignup = async (values: any) => {
@@ -117,45 +178,56 @@ export default function RegisterControl() {
     }
   };
 
-  const handleUserSignup = async (values:any) => {
-    const { name, email, password, country, mobileNumber, business_name } =
-        values;
-      const body = {
-        fullName: name,
-        phoneNo: mobileNumber,
-        businessName: business_name,
-        email,
-        password,
-        country,
-      };
+  // function to handle normal & usda signup
+  const handleUserSignup = async (values: any) => {
+    const payload = {
+      fullName: loginViaUSDA ? values?.entityName : values?.name,
+      email: values?.email,
+      password: values?.password,
+      businessName: loginViaUSDA ? values?.entityName : values?.business_name,
+      phoneNo: values?.mobileNumber,
+      country: values?.country,
+      usdaSignUp: loginViaUSDA,
+      ...(loginViaUSDA && {
+        registrationInformation: {
+          businessName: values?.entityName,
+          country: values?.country,
+          state: selectedEntityData?.stateCode ?? '',
+          city: selectedEntityData?.city ?? '',
+          street: selectedEntityData?.address ?? '',
+          zipcode: selectedEntityData?.zipCode ?? '',
+        },
+      }),
+    };
+
+    // call signup api
     const { data } = await signupUser({
       variables: {
-        input: body,
+        input: payload,
       },
     });
 
-    if (!data?.sellerSignup?.success){
+    if (!data?.sellerSignup?.success) {
       toast.error(data?.sellerSignup?.message);
       setLoading(false);
-    }
-    else {
+    } else {
       // toast.success(data?.sellerSignup?.message);
       // showOtpModal(values)
-      toast.success("Otp sent succesfully!");
+      toast.success('Otp sent successfully!');
       setShowVerification(true);
       setInitialValues(values);
       setLoading(false);
     }
-  }
+  };
 
   const submitForm = async (values: any) => {
     try {
       setLoading(true);
-      if(isSocial){
-        handleSocialSignup(values)
-      }else{
-        handleUserSignup(values)
-    }
+      if (isSocial) {
+        handleSocialSignup(values);
+      } else {
+        handleUserSignup(values);
+      }
     } catch (err: any) {
       console.log('signup error', err);
       toast.error(err?.message);
@@ -170,19 +242,18 @@ export default function RegisterControl() {
         email: socialData?.email,
         mobileNumber: socialData?.phoneNumber,
         name: socialData?.displayName,
-        socialToken:socialData.accessToken
+        socialToken: socialData.accessToken,
       }));
     }
   }, [socialData]);
-  
-  useEffect(()=>{
-    clearUserData()
-  },[])
+
+  useEffect(() => {
+    clearUserData();
+  }, []);
 
   return (
     <div
       className="col-12 col-md-12 col-xl-12 sign_up_container p-4"
-      //   style={{ height: 'auto' }}
     >
       <div
         className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"
@@ -192,12 +263,17 @@ export default function RegisterControl() {
         {!showVerification ? (
           <div className="col-lg-11 mx-auto bac">
             <div className="d-flex justify-content-center mb-4 mt-6">
-              <h2 className="text-center header-main">Start Selling </h2>
+              <h2 className="text-center header-main">
+                {loginViaUSDA ? 'Sign Up via USDA' : 'Start Selling'}
+              </h2>
             </div>
             <Formik
               initialValues={initialValues}
               enableReinitialize
-              validationSchema={isSocial ? socialValidationSchema : validationSchema}
+              validationSchema={
+                loginViaUSDA ? usdaValidationSchema :
+                isSocial ? socialValidationSchema : validationSchema
+              }
               onSubmit={(values, { setSubmitting }) => {
                 submitForm(values);
               }}
@@ -209,11 +285,8 @@ export default function RegisterControl() {
                 handleChange,
                 handleBlur,
                 handleSubmit,
-                isSubmitting,
                 setFieldValue,
-                isValid,
-                dirty,
-                /* and other goodies */
+                resetForm
               }) => (
                 <form onSubmit={handleSubmit}>
                   <div className="mb-3 position-relative">
@@ -229,6 +302,7 @@ export default function RegisterControl() {
                       // onBlur={handleBlur}
                       value={values.country}
                       required
+                      disabled={loginViaUSDA}
                     >
                       {countriesList?.map((country) => (
                         <option key={country.code} value={country.code}>
@@ -241,6 +315,7 @@ export default function RegisterControl() {
                     )}
                   </div>
 
+                  {/* Email Address */}
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Email Address</span>
@@ -261,6 +336,7 @@ export default function RegisterControl() {
                     )}
                   </div>
 
+                  {/* password */}
                   {!isSocial && (
                     <>
                       {/* login password */}
@@ -349,49 +425,121 @@ export default function RegisterControl() {
                     </>
                   )}
 
-                  <div className="mb-3">
-                    <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">Business Name</span>
-                      <span className="form-label-required">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      id="business_name"
-                      className="form-control custom-input"
-                      // placeholder="email@example.com"
-                      name="business_name"
-                      onChange={handleChange}
-                      onBlur={(e) => handleNameBlur(e, setFieldValue)}
-                      value={values.business_name}
-                    />
-                    {errors.business_name &&
-                      touched.business_name &&
-                      errors.business_name && (
-                        <p className="text-danger">{errors?.business_name}</p>
-                      )}
-                  </div>
+                  {loginViaUSDA ? (
+                    <>
+                      {/* Entity Name */}
+                      <div className="mb-3">
+                        <label className="form-label-custom" htmlFor="email">
+                          <span className="form-label-custom">Entity Name</span>
+                          <span className="form-label-required">*</span>
+                        </label>
+                        <Select
+                          className="custom-react-select"
+                          placeholder="Search Entity Name"
+                          onInputChange={(newValue, actionMeta) =>
+                            handleInputChange(newValue, actionMeta, setFieldValue)
+                          }
+                          onChange={(e) => {
+                            handleSelectChange(e, setFieldValue);
+                          }}
+                          options={entityNameOptions}
+                          isLoading={loading}
+                          value={
+                            (entityNameOptions?.length > 0 &&
+                              entityNameOptions?.find(
+                                (opt: any) => opt?.value === values?.entityName
+                              )) ||
+                            null
+                          }
+                        />
+                        {errors.entityName &&
+                          touched.entityName &&
+                          errors.entityName && (
+                            <p className="text-danger">{errors?.entityName}</p>
+                          )}
+                      </div>
 
-                  <div className="mb-3">
-                    <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">Full Name</span>
-                      <span className="form-label-required">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      id="name"
-                      className="form-control custom-input"
-                      // placeholder="email@example.com"
-                      name="name"
-                      onChange={handleChange}
-                      onBlur={(e) => handleNameBlur(e, setFieldValue)}
-                      value={values.name}
-                      disabled={socialData?.displayName ? true : false}
-                    />
-                    {errors.name && touched.name && errors.name && (
-                      <p className="text-danger">{errors?.name as string}</p>
-                    )}
-                  </div>
+                      {/* Entity Address */}
+                      <div className="mb-3">
+                        <label className="form-label-custom" htmlFor="email">
+                          <span className="form-label-custom">
+                            Entity Address
+                          </span>
+                          <span className="form-label-required">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          id="entityAddress"
+                          className="form-control custom-input"
+                          name="entityAddress"
+                          value={values.entityAddress}
+                          disabled
+                        />
+                        {errors.entityAddress &&
+                          touched.entityAddress &&
+                          errors.entityAddress && (
+                            <p className="text-danger">
+                              {errors?.entityAddress}
+                            </p>
+                          )}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      {/* Business Name */}
+                      <div className="mb-3">
+                        <label className="form-label-custom" htmlFor="email">
+                          <span className="form-label-custom">
+                            Business Name
+                          </span>
+                          <span className="form-label-required">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          id="business_name"
+                          className="form-control custom-input"
+                          // placeholder="email@example.com"
+                          name="business_name"
+                          onChange={handleChange}
+                          onBlur={(e) => handleNameBlur(e, setFieldValue)}
+                          value={values.business_name}
+                        />
+                        {errors.business_name &&
+                          touched.business_name &&
+                          errors.business_name && (
+                            <p className="text-danger">
+                              {errors?.business_name}
+                            </p>
+                          )}
+                      </div>
 
+                      {/* Full Name */}
+                      <div className="mb-3">
+                        <label className="form-label-custom" htmlFor="email">
+                          <span className="form-label-custom">Full Name</span>
+                          <span className="form-label-required">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          id="name"
+                          className="form-control custom-input"
+                          // placeholder="email@example.com"
+                          name="name"
+                          onChange={handleChange}
+                          onBlur={(e) => handleNameBlur(e, setFieldValue)}
+                          value={values.name}
+                          disabled={socialData?.displayName ? true : false}
+                        />
+                        {errors.name && touched.name && errors.name && (
+                          <p className="text-danger">
+                            {errors?.name as string}
+                          </p>
+                        )}
+                      </div>
+                    </>
+                  )}
+
+                  {/* Phone Number */}
                   <div className="mb-4 col-lg-12 d-flex custom-pinput">
                     <div className="w-100">
                       <label className="form-label-custom" htmlFor="email">
@@ -490,9 +638,10 @@ export default function RegisterControl() {
                         <h2 className="fs-5 fw-normal">or</h2>
                       </div>
                       <div className="d-lg-flex gap-2">
+                        {/* Sign Up with Google */}
                         <button
                           // disabled={loading}
-                          className="btn-custom1 mb-lg-10 mt-4"
+                          className="btn-custom1 mb-lg-10 mt-4 h-auto min-h-50px"
                           onClick={(e) => {
                             e.preventDefault();
                             try {
@@ -513,6 +662,7 @@ export default function RegisterControl() {
                           />
                           Sign Up with Google
                         </button>
+                        {/* Sign Up with Apple */}
                         <button
                           // disabled={loading}
                           onClick={(e) => {
@@ -530,13 +680,35 @@ export default function RegisterControl() {
                               console.log('err', err);
                             }
                           }}
-                          className="btn-custom1 mb-10 mt-4"
+                          className="btn-custom1 mb-10 mt-4 h-auto min-h-50px"
                         >
                           <img
                             src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-qyizah1tymq.png"
                             alt="Google"
                           />
                           Sign Up with Apple
+                        </button>
+                        {/* Sign Up with USDA */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            resetForm();
+                            setLoginViaUSDA(!loginViaUSDA);
+                            if (loginViaUSDA) {
+                              setFieldValue('entityName', '');
+                              setFieldValue('entityAddress', '');
+                            }
+                          }}
+                          className={`btn-custom1 mb-10 mt-4 h-auto min-h-50px ${
+                            loginViaUSDA ? 'text-white menu-background' : ''
+                          }`}
+                        >
+                          <img
+                            src={USDA_LOGO?.src}
+                            className="h-30 me-1 mt-1"
+                            alt="Google"
+                          />
+                          Sign Up with USDA
                         </button>
                       </div>
                     </>

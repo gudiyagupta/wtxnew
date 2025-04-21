@@ -8,6 +8,7 @@ import {
   GET_PRODUCT_DETAILS,
   GET_PRODUCT_REVIEWS,
   GET_SELLER_DETAIL_FOR_PRODUCT,
+  GET_STORAGE_DETAILS,
   UPDATE_SELLER_PRODUCT_STATUS,
 } from '../../../../graphql/queries/product';
 import toast from 'react-hot-toast';
@@ -124,12 +125,15 @@ const ProductDetailLayout = () => {
     skip: !Id,
   });
 
+  const { data: StorageData } = useQuery(GET_STORAGE_DETAILS, {
+    variables: {},
+  });
+
   useEffect(() => {
     if (productDetailData || productReviewsData || getSellerData) {
       fetchProduct();
     }
   }, [productDetailData, productReviewsData, getSellerData]);
-
   const fetchProduct = async () => {
     setIsLoading(true);
     try {
@@ -375,7 +379,7 @@ const ProductDetailLayout = () => {
                               )}
                             </ul>
                             <ul className="list-group rounded-0 w-50">
-                              {Object.values(attributes || {}).map(
+                              {/* {Object.values(attributes || {}).map(
                                 (value, index) => (
                                   <>
                                     {value === '' || value === null ? (
@@ -395,6 +399,35 @@ const ProductDetailLayout = () => {
                                     )}
                                   </>
                                 )
+                              )} */}
+                              {Object.entries(attributes || {}).map(
+                                ([key, value], index) => {
+                                  let displayValue = value;
+
+                                  // Replace storageTypeId with its readable name
+                                  if (
+                                    key === 'storageTypeId' &&
+                                    StorageData?.getStorageDetails?.data
+                                  ) {
+                                    const matched =
+                                      StorageData.getStorageDetails?.data.find(
+                                        (item: any) => item.id === value
+                                      );
+                                    displayValue = matched?.type || 'N/A';
+                                  }
+
+                                  return (
+                                    <li
+                                      key={index}
+                                      className="list-group-item border-left-0"
+                                    >
+                                      {displayValue === '' ||
+                                      displayValue === null
+                                        ? 'N/A'
+                                        : displayValue}
+                                    </li>
+                                  );
+                                }
                               )}
                             </ul>
                           </div>
@@ -413,8 +446,8 @@ const ProductDetailLayout = () => {
                       >
                         {sellerRating?.map((item, index) => (
                           <div className="row mb-2" key={index}>
-                            <div className="d-flex justify-content-between mt-3">
-                              <h5>{item?.comment}</h5>
+                            <div className="d-flex justify-content-between mt-3 gap-3">
+                              <h5 className='overflow-auto overflow_break_word'>{item?.comment}</h5>
                               <p className="mb-0">
                                 {item?.updatedAt
                                   ? formatDate(item?.updatedAt)

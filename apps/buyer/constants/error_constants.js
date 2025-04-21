@@ -93,6 +93,7 @@ export const PURPOSE_REQUIRED = 'Purpose of the shipment is required';
 export const ORIGIN_CRITERION_REQUIRED = 'USMCA trade agreement origin criterion is required';
 export const TOTAL_CUSTOM_VALUE_REQUIRED = 'Total customs value for the shipment is required';
 export const VALID_TOTAL_CUSTOM_VALUE = 'Total customs value for the shipment must be less than or equal to 999999'
+export const WEIGHT_UNIT_REQUIRED = 'Weight unit is required'
 
 // payer Detail Validation
 export const PERSON_NAME_REQUIRED = 'Person Name is required';

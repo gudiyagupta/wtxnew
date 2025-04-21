@@ -122,6 +122,23 @@ export default function RegisterControl() {
       setInitialValues({
         ...initialValues,
         business_name: SellerDetail?.getSellerDetailsById?.data?.businessName,
+        ...(SellerDetail?.getSellerDetailsById.data?.usdaSignUp && {
+          country:
+            SellerDetail?.getSellerDetailsById.data.registrationInformation
+              ?.country ?? '',
+          address_line:
+            SellerDetail?.getSellerDetailsById.data.registrationInformation
+              ?.street ?? '',
+          state:
+            SellerDetail?.getSellerDetailsById.data.registrationInformation
+              ?.state ?? '',
+          city:
+            SellerDetail?.getSellerDetailsById.data.registrationInformation
+              ?.city ?? '',
+          zipcode:
+            SellerDetail?.getSellerDetailsById.data.registrationInformation
+              ?.zipcode ?? '',
+        }),
       });
     }
   }, [SellerDetail]);
@@ -447,6 +464,7 @@ export default function RegisterControl() {
                         values={values}
                         touched={touched}
                         errors={errors}
+                        usdaSignUp={SellerDetail?.getSellerDetailsById?.data?.usdaSignUp}
                       />
                       <AdditionalBusinessInfo
                         setAdditionalDocuments={setAdditionalDocuments}
