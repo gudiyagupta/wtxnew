@@ -447,7 +447,7 @@ const ProductDetailLayout = () => {
                         {sellerRating?.map((item, index) => (
                           <div className="row mb-2" key={index}>
                             <div className="d-flex justify-content-between mt-3">
-                              <h5>{item?.comment}</h5>
+                              <h5 className='overflow-auto overflow_break_word'>{item?.comment}</h5>
                               <p className="mb-0">
                                 {item?.updatedAt
                                   ? formatDate(item?.updatedAt)
