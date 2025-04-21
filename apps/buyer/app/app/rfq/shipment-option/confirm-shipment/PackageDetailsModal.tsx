@@ -85,6 +85,7 @@ const PackageDetailsModal: React.FC<Props> = ({
       type: SET_PACKAGE_DETAILS_DATA,
       payload: { uuid, values },
     });
+    toast.success("Package details added successfully!")
     handleClose();
     resetForm();
   };
@@ -261,6 +262,7 @@ const PackageDetailsModal: React.FC<Props> = ({
                         min={1}
                         showLabel
                       />
+                      
                       {/* weightUnit */}
                       <Field
                         component={CustomDropdown}
@@ -270,7 +272,8 @@ const PackageDetailsModal: React.FC<Props> = ({
                         showLabel
                         options={weightDropdownOption}
                         handleChange={handleChange}
-                      />
+                        showSelect={false}
+                        />
 
                       {/* partNumber - Manufacturer's part number */}
                       <Field
