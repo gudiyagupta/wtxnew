@@ -39,6 +39,7 @@ const useConfirmShipment = () => {
     description: '',
     name: '',
     weight: '',
+    weightUnit: '',
     partNumber: '',
     purpose: '',
     originCriterion: '',
