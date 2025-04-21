@@ -111,6 +111,7 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({
   showLabel = false,
   showError = true,
   isRequired = true,
+  showSelect = true,
   handleChange,
   ...props
 }) => {
@@ -137,7 +138,7 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({
             {...props}
             onChange={handleChange}
           >
-            <option value="">{placeHolder}</option>
+            {showSelect && <option value="">{placeHolder}</option>}
             {options?.map((item: any) => (
               <option key={item.id} value={item.name}>
                 {item?.label}

@@ -262,6 +262,7 @@ const PackageDetailsModal: React.FC<Props> = ({
                         min={1}
                         showLabel
                       />
+                      
                       {/* weightUnit */}
                       <Field
                         component={CustomDropdown}
@@ -271,7 +272,8 @@ const PackageDetailsModal: React.FC<Props> = ({
                         showLabel
                         options={weightDropdownOption}
                         handleChange={handleChange}
-                      />
+                        showSelect={false}
+                        />
 
                       {/* partNumber - Manufacturer's part number */}
                       <Field
