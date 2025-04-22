@@ -1,22 +1,19 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { Globe, Search } from 'lucide-react';
-import { fetchAiQuery } from 'apps/buyer/utils/functions';
+import { fetchAiQuery, GetAiHistory } from 'apps/buyer/utils/functions';
 import { ButtonSpinner } from 'apps/buyer/components';
 import TopRanking from '../../(todo)/new-arrivals/page';
 import { clearAiQuery } from 'apps/buyer/utils/storage';
 import './ai-page.css'; // Import your CSS file for styling
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 
 const SearchPage = () => {
   const dispatch = useDispatch();
   const [searchQuery, setSearchQuery] = useState('');
   const [searchType, setSearchType] = useState('auto');
   const [loading, setLoading] = useState<boolean>(false);
-  useEffect(() => {
-    clearAiQuery();
-  }, []);
-
+  const AiData = useSelector((state: any) => state?.AiQueryData);
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
@@ -33,7 +30,12 @@ const SearchPage = () => {
       }
     }
   };
-
+  useEffect(() => {
+    if (AiData?.length === 0) {
+      GetAiHistory(dispatch);
+    }
+  }, [AiData]);
+  console.log("AiData",AiData)
   const handleSearchTypeChange = (type: string) => {
     setSearchType(type);
     // setShowSuggestions(false);

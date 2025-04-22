@@ -8,7 +8,10 @@ import Cookies from 'js-cookie';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import axios from 'axios'; // Import Axios
-import { SET_AI_LOCAL_DATA } from '../app/(store)/constant';
+import {
+  SET_AI_HISTORY_DATA,
+  SET_AI_LOCAL_DATA,
+} from '../app/(store)/constant';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -333,8 +336,37 @@ export const GetAiHistory = async (dispatch?: any) => {
         },
       }
     );
-    console.log("history response",response)
-    return response.data;
+    const groupedBySession = response.data?.reduce((acc: any, msg: any) => {
+      const session = msg.sessionId;
+      if (!acc[session]) acc[session] = [];
+      acc[session].push(msg);
+      return acc;
+    }, {});
+
+    const mappedData = Object.entries(groupedBySession)?.flatMap(
+      ([sessionId, messages]: any) => {
+        const userMessages = messages.filter((m: any) => m.source === null);
+
+        return userMessages.map((userMsg: any) => {
+          const matchedResponse = messages.find(
+            (m: any) => m.promptId === userMsg.id && m.source
+          );
+          return {
+            query: userMsg.message,
+            response:
+              matchedResponse?.source === 'gpt'
+                ? matchedResponse?.message
+                : matchedResponse?.message ?? '',
+            source: matchedResponse?.source ?? null,
+            SessionId: sessionId,
+          };
+        });
+      }
+    );
+    dispatch({
+      type: SET_AI_HISTORY_DATA,
+      payload: mappedData,
+    });
   } catch (error) {
     console.error('Error fetching products ', error);
   }
@@ -347,16 +379,16 @@ export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
     sessionId: SessionId ? SessionId : '1234d1',
     query: searchQuery.trim(),
   };
-    try {
-      const response = await axios.post(
-        `${process.env.NEXT_PUBLIC_AI_ASSISTANCE_QUERY}search/products`,
-        body,
-        {
-          headers: {
-            token: authToken ? authToken : undefined,
-          },
-        }
-      );
+  try {
+    const response = await axios.post(
+      `${process.env.NEXT_PUBLIC_AI_ASSISTANCE_QUERY}search/products`,
+      body,
+      {
+        headers: {
+          token: authToken ? authToken : undefined,
+        },
+      }
+    );
     const data = {
       query:
         response?.data?.source === 'elasticsearch'

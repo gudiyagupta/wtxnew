@@ -31,15 +31,13 @@ const ProductSearch = () => {
       }
     }
   };
-useEffect(()=>{
-  GetAiHistory()
-},[])
   const navigateToBusinessSearch = () => {
     router.push('/ai-buisenessResearch');
   };
-
+  
   return (
     <>
+
       <div className="mt-14">
         <div className="container py-4">
           {/* Search Tabs */}
