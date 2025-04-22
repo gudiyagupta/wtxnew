@@ -5,7 +5,7 @@ import { Package, Building2, Search, SlidersHorizontal } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import './productStyle.css'; // Import your CSS file for styling
 import { clearAiQuery, getAiQuery } from 'apps/buyer/utils/storage';
-import { fetchAiQuery } from 'apps/buyer/utils/functions';
+import { fetchAiQuery, GetAiHistory } from 'apps/buyer/utils/functions';
 import CenteredLoader from 'apps/buyer/components/analyzer-loader/CenteredLoader';
 import { useDispatch, useSelector } from 'react-redux';
 import { Send } from 'lucide-react';
@@ -31,7 +31,9 @@ const ProductSearch = () => {
       }
     }
   };
-
+useEffect(()=>{
+  GetAiHistory()
+},[])
   const navigateToBusinessSearch = () => {
     router.push('/ai-buisenessResearch');
   };

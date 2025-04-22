@@ -322,19 +322,41 @@ export const getFileType = (url: string): FileType => {
   if (['doc', 'docx'].includes(extension)) return 'doc';
   return 'unknown';
 };
+export const GetAiHistory = async (dispatch?: any) => {
+  const authToken: any = localStorage.getItem('accessToken');
+  try {
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_SOCKET_URL}/ai-chats`,
+      {
+        headers: {
+          Authorization: `Bearer ${authToken}`,
+        },
+      }
+    );
+    console.log("history response",response)
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching products ', error);
+  }
+};
+
 export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
   const authToken: any = localStorage.getItem('accessToken');
   const SessionId: any = sessionStorage.getItem('SessionId');
   const body = {
-    token: authToken ? authToken : undefined,
     sessionId: SessionId ? SessionId : '1234d1',
     query: searchQuery.trim(),
   };
-  try {
-    const response = await axios.post(
-      `${process.env.NEXT_PUBLIC_AI_ASSISTANCE_QUERY}search/products`,
-      body
-    );
+    try {
+      const response = await axios.post(
+        `${process.env.NEXT_PUBLIC_AI_ASSISTANCE_QUERY}search/products`,
+        body,
+        {
+          headers: {
+            token: authToken ? authToken : undefined,
+          },
+        }
+      );
     const data = {
       query:
         response?.data?.source === 'elasticsearch'
