@@ -96,9 +96,13 @@ export const VALID_TOTAL_CUSTOM_VALUE = 'Total customs value for the shipment mu
 export const WEIGHT_UNIT_REQUIRED = 'Weight unit is required'
 
 // payer Detail Validation
-export const PERSON_NAME_REQUIRED = 'Person Name is required';
+export const PERSON_NAME_REQUIRED = 'Person name is required';
 export const ADDRESS_LINE1_REQUIRED = 'Address line 1 is required';
 export const ZIPCODE_REQUIRED = 'Zipcode is required'
 export const COMPANY_NAME_REQUIRED = 'Company name is required';
-export const TINS_NUMBER_REQUIRED = 'TINS Number is required';
+export const TINS_NUMBER_REQUIRED = 'TINS number is required';
+export const MAX_TIN_NUMBER = 'TINS number should not exceed 18 characters'
+export const TIN_NUMBER_ERROR = 'TIN number must contain digits only'
 export const TINS_TYPE_REQUIRED = 'TINS type is required';
+export const MAX_TIN_TYPE = 'TINS type should not exceed 18 characters'
+export const TIN_TYPE_ERROR = 'TIN number must contain digits only'
