@@ -71,25 +71,44 @@ export const SUBJECT_REQUIRED = 'Subject is required';
 
 // additional package Detail
 export const UNIT_PRICE_REQUIRED = 'Unit price is required';
+export const MAX_UNIT_PRICE = 'Unit price should not exceed 7 characters'
+export const UNIT_PRICE_ERROR = 'Unit price must contain digits only'
+
 export const ADDITIONAL_MEASURES_REQUIRED = 'additional measurements is required';
 export const NUMBER_OF_PIECES_REQUIRED = 'Number of pieces of the commodity is required';
 export const MAX_NUMBER_OF_PIECES = 'Number of pieces must be less than or equal to 999999'
 export const COMMODITY_QUANTITY_REQUIRED = 'Quantity of the item is required';
 export const MAX_COMMODITY_QUANTITY = 'Quantity of the item must be less than or equal to 999999'
 export const QUANTITY_UNIT_REQUIRED = 'Unit of quantity measurement is required';
+
 export const CUSTOM_VALUE_REQUIRED = 'Customs value of the item is required';
+export const MAX_CUSTOM_VALUE = 'Custom value should not exceed 5 characters'
+export const CUSTOM_VALUE_ERROR = 'Custom value must contain digits only'
+
 export const COUNTRY_MANUFACTURE_REQUIRED = 'Country of manufacture is required';
+
 export const CI_MARKS_REQUIRED = 'Commercial invoice marks and numbers is required';
-export const VALID_CI_MARKS = 'Commercial invoice marks and numbers must not exceed 150 characters'
+export const CI_MARKS_ERROR = 'Commercial invoice marks and numbers must contain digits only'
+export const VALID_CI_MARKS = 'Commercial invoice marks and numbers must not exceed 18 characters'
+
 export const HARMONIZED_CODE_REQUIRED = 'Harmonized System (HS) code is required';
-export const VALID_HARMONIZED_CODE = 'Harmonized System (HS) code must not exceed 50 characters'
+export const VALID_HARMONIZED_CODE = 'Harmonized System (HS) code must not exceed 14 characters'
+export const HARMONIZED_CODE_ERROR = 'Harmonized System (HS) code must contain digits only'
+
 export const COMMODITY_DESCRIPTION_REQUIRED = 'Description of the commodity is required'
 export const VALID_COMMODITY_DESCRIPTION = 'Description of the commodity must not exceed 1000 characters'
 export const COMMODITY_NAME_REQUIRED = 'Name of the item is required';
+export const MAX_COMMODITY_NAME = 'Name of the item must not exceed 150 characters';
+
 export const COMMODITY_WEIGHT_REQUIRED = 'Weight of the commodity is required';
 export const MAX_COMMODITY_WEIGHT = 'Weight of the commodity must be less than or equal to 999999'
+
 export const PART_NUMBER_REQUIRED = 'Manufacturer\'s part number is required';
+export const VALID_PART_NUMBER = 'Manufacturer\'s part number must not exceed 18 characters'
+export const PART_NUMBER_ERROR = 'Manufacturer\'s part number must contain digits only'
+
 export const PURPOSE_REQUIRED = 'Purpose of the shipment is required';
+export const MAX_PURPOSE = 'Purpose of the shipment must not exceed 250 characters'
 export const ORIGIN_CRITERION_REQUIRED = 'USMCA trade agreement origin criterion is required';
 export const TOTAL_CUSTOM_VALUE_REQUIRED = 'Total customs value for the shipment is required';
 export const VALID_TOTAL_CUSTOM_VALUE = 'Total customs value for the shipment must be less than or equal to 999999'
