@@ -80,7 +80,7 @@ const ReviewView = (props: any) => {
               </div>
 
               <>
-                <div className="modal-body overflow-auto mh600px">
+                <div className="modal-body overflow-auto mh600px custom_scrollbar">
                   <div className="container">
                     {productReviewList?.length > 0 ? (
                       <>
@@ -89,52 +89,49 @@ const ReviewView = (props: any) => {
                             <>
                               <div className="row mb-3">
                                 <div className="col-md-12 mt-3">
-                                  <div className="review_details">
+                                  <div className={`${productReviewList.length - 1 === index ? '' : 'review_details' }`}>
                                     <div className="row">
                                       <div className="">
                                         <h6>{item?.productName}</h6>
 
-                                        <div className="d-flex justify-content-between">
+                                        <div className="">
                                           {/* review comment */}
-                                          <div className="row">
-                                            <div className="">
-                                              <p>{item?.comment}</p>
-                                            </div>
-                                          </div>
-                                          {/* date */}
                                           <div className="">
-                                            <p>
-                                              Posted on{' '}
-                                              {formatDate(item?.createdAt)}
-                                            </p>
+                                            <div className="">
+                                              <p className="overflow_break_word">
+                                                {item?.comment}
+                                              </p>
+                                            </div>
                                           </div>
                                         </div>
 
                                         {/* review images */}
                                         <div className="d-flex gap-2 overflow-auto col-12 mt-2 mb-3">
-                                          {item?.media &&
-                                            item?.media.map(
-                                              (item: any) =>
-                                                item?.type === 'image' && (
-                                                  <img
-                                                    src={item?.url}
-                                                    alt="review_img"
-                                                    height={100}
-                                                  />
-                                                )
+                                          {item?.media?.length > 0 &&
+                                            item?.media?.map((item: any) =>
+                                              item?.type === 'image' ? (
+                                                <img
+                                                  key={item?.id}
+                                                  src={item?.url}
+                                                  alt={
+                                                    item?.name || 'review_img'
+                                                  }
+                                                  height={100}
+                                                />
+                                              ) : null
                                             )}
                                         </div>
                                         <div className="d-flex ">
                                           <p>
-                                            By{' '}
-                                            <span className="review_info">
+                                            By:
+                                            <span className="ms-1 review_info">
                                               {item?.buyerName}
                                             </span>
                                           </p>
                                           <p className="mx-3">
-                                            Order{' '}
-                                            <span className="review_info">
-                                              {item?.id}
+                                            Order ID:{' '}
+                                            <span className="ms-1 review_info">
+                                              {item?.orderId}
                                             </span>
                                           </p>
                                           <div className="d-flex">
@@ -144,6 +141,14 @@ const ReviewView = (props: any) => {
                                               maxRating={5}
                                             />
                                           </div>
+                                        </div>
+
+                                        {/* date */}
+                                        <div>
+                                          <p>
+                                            Posted On:{' '}
+                                            {formatDate(item?.createdAt)}
+                                          </p>
                                         </div>
                                       </div>
                                     </div>
