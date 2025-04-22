@@ -16,3 +16,4 @@ export const RESET_BUYER_DATA = 'RESET_BUYER_DATA'
 // additional package details - international shipment
 export const SET_PACKAGE_DETAILS_DATA = 'SET_PACKAGE_DETAILS_DATA'
 export const RESET_PACKAGE_DETAILS_DATA = 'RESET_PACKAGE_DETAILS_DATA'
+export const SET_AI_LOCAL_DATA= 'SET_AI_LOCAL_DATA'

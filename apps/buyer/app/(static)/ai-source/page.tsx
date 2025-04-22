@@ -1,68 +1,18 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { Globe, Search, Package, Building2 } from 'lucide-react';
+import { Globe, Search } from 'lucide-react';
 import { fetchAiQuery } from 'apps/buyer/utils/functions';
 import { ButtonSpinner } from 'apps/buyer/components';
 import TopRanking from '../../(todo)/new-arrivals/page';
-import { clearAiQuery, setAiQuery } from 'apps/buyer/utils/storage';
+import { clearAiQuery } from 'apps/buyer/utils/storage';
 import './ai-page.css'; // Import your CSS file for styling
+import { useDispatch } from 'react-redux';
 
 const SearchPage = () => {
+  const dispatch = useDispatch();
   const [searchQuery, setSearchQuery] = useState('');
   const [searchType, setSearchType] = useState('auto');
   const [loading, setLoading] = useState<boolean>(false);
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const router = useRouter();
-  // const [suggestions, setSuggestions] = useState<
-  //   Array<{ type: string; text: string }>
-  // >([]);
-
-  // useEffect(() => {
-  //   if (searchQuery.trim()) {
-  //     const loweredQuery = searchQuery.toLowerCase();
-
-  //     const productSuggestions = [
-  //       'smart watches',
-  //       'electronics',
-  //       'machinery',
-  //       'furniture',
-  //       'textiles',
-  //       'automotive parts',
-  //       'medical supplies',
-  //       'packaging materials',
-  //       'chemicals',
-  //       'construction materials',
-  //     ].filter((item) => item.includes(loweredQuery));
-
-  //     const businessSuggestions = [
-  //       'market trends',
-  //       'supplier evaluation',
-  //       'logistics solutions',
-  //       'trade regulations',
-  //       'industry analysis',
-  //       'competitive landscape',
-  //       'market entry strategy',
-  //       'supply chain optimization',
-  //       'risk assessment',
-  //     ].filter((item) => item.includes(loweredQuery));
-
-  //     setSuggestions(
-  //       [
-  //         ...productSuggestions.map((text) => ({ type: 'ai-product', text })),
-  //         ...businessSuggestions.map((text) => ({
-  //           type: 'ai-buisenessResearch',
-  //           text,
-  //         })),
-  //       ].slice(0, 5)
-  //     ); // Limit to 5 suggestions
-
-  //     setShowSuggestions(true);
-  //   } else {
-  //     setShowSuggestions(false);
-  //   }
-  // }, [searchQuery]);
-
   useEffect(() => {
     clearAiQuery();
   }, []);
@@ -72,17 +22,11 @@ const SearchPage = () => {
     if (searchQuery.trim()) {
       setLoading(true);
       try {
-        const response = await fetchAiQuery(searchQuery);
+        const response = await fetchAiQuery(searchQuery, dispatch);
         console.log('respo', response);
-        // store query in session storage
-        setAiQuery(searchQuery);
-        // Navigate to appropriate page based on response type
         const path =
-          response?.type === 'buisness-research'
-            ? '/ai-buisenessResearch'
-            : '/ai-product/';
+          response?.source === 'gpt' ? '/ai-buisenessResearch' : '/ai-product/';
         window.location.href = path;
-        // router.push(path);
       } catch (error) {
         console.error('Error fetching data', error);
         setLoading(false);
@@ -90,19 +34,9 @@ const SearchPage = () => {
     }
   };
 
-  // const handleSuggestionClick = (suggestion: {
-  //   type: string;
-  //   text: string;
-  // }) => {
-  //   setSearchQuery(suggestion.text);
-  //   window.location.href = `/${suggestion.type}/${encodeURIComponent(
-  //     suggestion.text
-  //   )}`;
-  // };
-
   const handleSearchTypeChange = (type: string) => {
     setSearchType(type);
-    setShowSuggestions(false);
+    // setShowSuggestions(false);
   };
 
   return (
@@ -131,7 +65,7 @@ const SearchPage = () => {
                   className="search-input w-100"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  onClick={() => searchQuery.trim() && setShowSuggestions(true)}
+                  onClick={() => searchQuery.trim()}
                   placeholder="Describe your needs..."
                   aria-label="Search"
                 />
@@ -148,27 +82,6 @@ const SearchPage = () => {
                   )}
                 </button>
               </form>
-
-              {/* {showSuggestions && suggestions.length > 0 && (
-                <div className="search-suggestions">
-                  <div className="suggestions-list">
-                    {suggestions.map((suggestion, index) => (
-                      <div
-                        key={index}
-                        className="suggestion-item"
-                        onClick={() => handleSuggestionClick(suggestion)}
-                      >
-                        {suggestion.type === 'product' ? (
-                          <Package size={16} className="suggestion-icon" />
-                        ) : (
-                          <Building2 size={16} className="suggestion-icon" />
-                        )}
-                        <span>{suggestion.text}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )} */}
             </div>
 
             <div className="search-type-selector mx-auto mt-3">

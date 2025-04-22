@@ -8,6 +8,7 @@ import {
   SET_CARRIER_DATA,
   SET_CHOOSE_SHIPMENT_DATA,
   SET_PACKAGE_DETAILS_DATA,
+  SET_AI_LOCAL_DATA,
   SET_PAYMENT_ID,
   SET_SELECTED_SHIPMENT_DATA,
   SET_SELECTED_TAB_INDEX,
@@ -44,6 +45,7 @@ interface State {
   selectedShipmentData: any;
   buyerDetails: any;
   packageDetailsData: PackageDetailsState;
+  AiQueryData:any
 }
 
 interface Action {
@@ -54,6 +56,7 @@ interface Action {
 const initialState: State = {
   BuyerShipmentData: [],
   CarrierData: [],
+  AiQueryData:[],
   PaymentId: null,
   selectedTabIndex: '0',
   chooseShipmentData: null,
@@ -75,6 +78,11 @@ const rootReducer = (state: State = initialState, action: Action): State => {
         ...state,
         CarrierData: action.payload,
       };
+      case SET_AI_LOCAL_DATA:
+        return {
+          ...state,
+          AiQueryData: [...state.AiQueryData, action.payload],
+        };
     case SET_PAYMENT_ID:
       return {
         ...state,
