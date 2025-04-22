@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { Amplify } from 'aws-amplify';
 import awsExports from 'src/aws-exports';
 import toast, { Toaster } from 'react-hot-toast';
@@ -126,7 +127,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
-
+  const pathname = usePathname();
+  
   useEffect(() => {
     // Check if window is defined (ensuring this code runs only in the browser)
     if (typeof window !== 'undefined') {
@@ -207,7 +209,7 @@ export default function RootLayout({
             }
           >
         <ApolloProvider client={client}>
-          <main>{width < 800 ? (
+          <main>{width < 800 && pathname !== '/login' && pathname !== '/register' ? (
             <div className="mobile-warning">
               For the best experience with World Trade X, we recommend using the
               web view.
