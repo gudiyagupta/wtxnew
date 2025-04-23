@@ -17,13 +17,13 @@ interface Message {
 interface ChatWindowProps {
   initialMessage: string;
   onClose: () => void;
-  AiData:any
 }
  
-const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose ,AiData}) => {
+const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
   const dispatch = useDispatch();
   const pathname = usePathname();
   const isHome = pathname === '/';
+  const [businessData,setBusinessData]=useState<any>([])
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState('');
   const [position, setPosition] = useState({ x: 50, y: 200 });
@@ -33,6 +33,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose ,AiData
   const [loadingResponseFor, setLoadingResponseFor] = useState<string | null>(
     null
   );
+  const AiData = useSelector((state: any) => state?.AiQueryData);
  
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatWindowRef = useRef<HTMLDivElement>(null);
@@ -50,6 +51,15 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose ,AiData
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+    useEffect(() => {
+      const token =window.localStorage.getItem('accessToken') || '';
+      if (token) {
+        if (AiData?.length>0) {
+          setBusinessData(AiData);
+        }
+      } 
+    }, [AiData]);
+    console.log("businessdata",businessData)
  
   useEffect(() => {
     if (initialMessage) {
@@ -64,11 +74,11 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose ,AiData
   }, [initialMessage]);
  
   useEffect(() => {
-    if (!AiData || AiData.length === 0) return;
+    if (!businessData || businessData.length === 0) return;
  
     setMessages((prevMessages) =>
       prevMessages.map((msg) => {
-        const match = AiData.find(
+        const match = businessData?.find(
           (item: any) =>
             item.query.trim().toLowerCase() === msg.text.trim().toLowerCase() &&
             msg.sender === 'user' &&
@@ -86,8 +96,8 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose ,AiData
       })
     );
  
-    // Show all previous AiData
-    const restored = AiData.map((item: any, i: number) => ({
+    // Show all previous businessData
+    const restored = businessData.map((item: any, i: number) => ({
       id: `restored-${i}`,
       text: item.query,
       sender: 'user',
@@ -95,11 +105,18 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose ,AiData
       source: item.source,
     }));
     setMessages((prev) => [...restored, ...prev]);
-  }, [AiData]);
+  }, [businessData]);
  
   const handleQuery = async (query: string) => {
     setLoadingResponseFor(query);
     await fetchAiQuery(query, dispatch);
+    const token =window.localStorage.getItem('accessToken') || '';
+    if(!token){
+      const data: any = sessionStorage.getItem('LocalAiData');
+      const LocalAiData = data && JSON?.parse(data);
+      setBusinessData(LocalAiData)
+    }
+
   };
  
   const handleSendMessage = async () => {

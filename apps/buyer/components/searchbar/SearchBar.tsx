@@ -13,7 +13,6 @@ interface SearchBarProps {
 const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isChatOpen, setIsChatOpen] = useState(false);
-  const [loading, setLoading] = useState<boolean>(false);
   const [businessData, setBusinessData] = useState<any>([]);
   const dispatch = useDispatch();
 
@@ -21,29 +20,13 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
     e.preventDefault();
     if (searchQuery.trim()) {
       setIsChatOpen(true);
-      await fetchAiQuery(searchQuery, dispatch);
-      setSearchQuery('');
+      // await fetchAiQuery(searchQuery, dispatch);
+      // setSearchQuery('');
     }
   };
-  const AiData = useSelector((state: any) => state?.AiQueryData);
-  const data: any = sessionStorage.getItem('LocalAiData');
-  const LocalAiData = data && JSON?.parse(data);
   const getLoggedUser = () => {
     return window.localStorage.getItem('accessToken') || '';
   };
-  console.log('LocalAidata', LocalAiData);
-  console.log('AiData', AiData);
-  useEffect(() => {
-    const token = getLoggedUser();
-    if (token) {
-      if (AiData?.length > 0) {
-        setBusinessData(AiData);
-      }
-    } else {
-      setBusinessData(LocalAiData || []);
-    }
-  }, [AiData, data]);
-
   const handleCloseChatWindow = () => {
     if (getLoggedUser()) {
       setIsChatOpen(false);
@@ -71,7 +54,6 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
       {isChatOpen && (
         <ChatWindow
           initialMessage={searchQuery}
-          AiData={businessData}
           onClose={handleCloseChatWindow}
         />
       )}
