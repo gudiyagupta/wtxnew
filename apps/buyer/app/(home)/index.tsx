@@ -27,11 +27,25 @@ import {
 } from 'apps/buyer/assets';
 import SearchBar from 'apps/buyer/components/searchbar/SearchBar';
 import ChatbotButton from 'apps/buyer/components/chatbot-button/ChatbotButton';
+import { useDispatch, useSelector } from 'react-redux';
+import { GetAiHistory } from 'apps/buyer/utils/functions';
 
 export default function Home() {
   const pathname = usePathname();
-
+  const dispatch=useDispatch()
   const [buyerId, setBuyerId] = useState('');
+    const AiData = useSelector((state: any) => state?.AiQueryData);
+    const getLoggedUser = () => {
+      return window.localStorage.getItem('accessToken') || '';
+    };
+    console.log("AiData",AiData)
+    console.log("getBuyerID",getLoggedUser())
+    useEffect(() => {
+      if (getLoggedUser() && AiData?.length === 0) {
+        GetAiHistory(dispatch);
+      }
+    }, [AiData]);
+
   const getBuyerID = () => {
     const userID = window.localStorage.getItem('userId') || '';
     setBuyerId(userID);
