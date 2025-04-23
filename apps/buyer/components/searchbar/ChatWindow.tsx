@@ -5,7 +5,7 @@ import './searchBar.css';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchAiQuery } from 'apps/buyer/utils/functions';
 import { usePathname } from 'next/navigation';
-
+ 
 interface Message {
   id: string;
   text: string;
@@ -13,42 +13,44 @@ interface Message {
   response?: string;
   source?: 'elasticsearch' | 'gpt';
 }
-
+ 
 interface ChatWindowProps {
   initialMessage: string;
   onClose: () => void;
+  AiData:any
 }
-
-const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
+ 
+const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose ,AiData}) => {
   const dispatch = useDispatch();
   const pathname = usePathname();
+  const isHome = pathname === '/';
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState('');
   const [position, setPosition] = useState({ x: 50, y: 200 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+ 
   const [loadingResponseFor, setLoadingResponseFor] = useState<string | null>(
     null
   );
+ 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatWindowRef = useRef<HTMLDivElement>(null);
-  const isHome = pathname === '/';
+ 
   const chatStyle = isHome
     ? { left: `${position.x}px`, top: `${position.y}px` }
     : { right: `${position.x}px`, bottom: `${position.y}px` };
-  const AiData = useSelector((state: any) => state.AiQueryData);
-  console.log('AiData', AiData);
-
+ 
   useEffect(() => {
     if (pathname !== '/') {
       setPosition({ x: 30, y: 94 });
     }
   }, [pathname]);
-
+ 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
-
+ 
   useEffect(() => {
     if (initialMessage) {
       const initialUserMessage: Message = {
@@ -60,10 +62,10 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
       handleQuery(initialMessage);
     }
   }, [initialMessage]);
-
+ 
   useEffect(() => {
     if (!AiData || AiData.length === 0) return;
-
+ 
     setMessages((prevMessages) =>
       prevMessages.map((msg) => {
         const match = AiData.find(
@@ -73,7 +75,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
             !msg.response
         );
         if (match) {
-          setLoadingResponseFor(null); // Clear loading
+          setLoadingResponseFor(null);
           return {
             ...msg,
             response: match.response,
@@ -83,48 +85,53 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
         return msg;
       })
     );
+ 
+    // Show all previous AiData
+    const restored = AiData.map((item: any, i: number) => ({
+      id: `restored-${i}`,
+      text: item.query,
+      sender: 'user',
+      response: item.response,
+      source: item.source,
+    }));
+    setMessages((prev) => [...restored, ...prev]);
   }, [AiData]);
-
+ 
   const handleQuery = async (query: string) => {
     setLoadingResponseFor(query);
     await fetchAiQuery(query, dispatch);
   };
-
+ 
   const handleSendMessage = async () => {
     if (!newMessage.trim()) return;
-
+ 
     const message: Message = {
       id: Date.now().toString(),
       text: newMessage.trim(),
       sender: 'user',
     };
-
+ 
     setMessages((prev) => [...prev, message]);
     await handleQuery(newMessage.trim());
     setNewMessage('');
   };
-
+ 
   const formatSummary = (text: string) => {
-    // Split text by newlines
     const lines = text?.split('\n');
-
     return lines?.map((line, index) => {
-      // Check if line contains a URL
       const urlMatch = line?.match(/\(([^)]+)\)/);
-
       if (urlMatch) {
         const url = urlMatch[1];
         const parts = line?.split(urlMatch[0]);
-
         return (
           <div key={index} className="mb-2">
             {parts[0]}
             <a
-              style={{ overflowWrap: 'anywhere' }}
               href={url}
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary hover:underline"
+              style={{ overflowWrap: 'anywhere' }}
             >
               {url}
             </a>
@@ -132,7 +139,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
           </div>
         );
       }
-
       return (
         <div key={index} className="mb-2">
           {line}
@@ -140,33 +146,65 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
       );
     });
   };
-
+ 
   const renderMessageContent = (msg: Message) => {
     if (msg.source === 'elasticsearch' && Array.isArray(msg.response)) {
       const maxDisplay = 5;
-      const visibleProducts = msg.response.slice(0, maxDisplay);
-
+      const visibleProducts:any = msg.response.slice(0, maxDisplay);
       return (
-        <div className="message-content elasticsearch-results">
-          {visibleProducts.map((product: any, index: number) => (
+        <div className="message-content">
+          {visibleProducts?.map((product: any, index: number) => (
             <div
               key={index}
-              style={{ borderBottom: '1px solid #ccc', padding: '6px 0' }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                borderBottom: '1px solid #ccc',
+                padding: '6px 0',
+              }}
             >
-              <a
-                href={`/product/${product._id}`}
-                className="product-link"
-                style={{ textDecoration: 'underline', color: '#007bff' }}
-              >
-                {product._source?.name || 'Unnamed Product'}
-              </a>
+              {/* Product Image */}
+              {product._source?.image && (
+                <img
+                  src={product._source.image}
+                  alt={product._source.name || 'Product Image'}
+                  style={{
+                    width: 40,
+                    height: 40,
+                    objectFit: 'cover',
+                    marginRight: 8,
+                    borderRadius: 4,
+                  }}
+                />
+              )}
+ 
+              <div>
+                {/* Product Name */}
+                <a
+                  href={`/product/${product._id}`}
+                  className="product-link"
+                  style={{
+                    textDecoration: 'underline',
+                    color: '#007bff',
+                    display: 'block',
+                  }}
+                >
+                  {product._source?.name || 'Unnamed Product'}
+                </a>
+ 
+                {/* Unit Price */}
+                {product._source?.unitPrice && (
+                  <span style={{ fontSize: 12, color: '#555' }}>
+                    ${product._source.unitPrice.toFixed(2)}
+                  </span>
+                )}
+              </div>
             </div>
           ))}
-
           {msg.response.length > maxDisplay && (
             <div style={{ marginTop: '10px', textAlign: 'center' }}>
               <a
-                href={`/ai-product`}
+                href="/ai-product"
                 style={{ textDecoration: 'underline', color: 'black' }}
               >
                 See more
@@ -184,7 +222,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
     }
     return null;
   };
-
+ 
   const handleMouseDown = (e: React.MouseEvent) => {
     const rect = chatWindowRef.current?.getBoundingClientRect();
     if (rect) {
@@ -195,9 +233,9 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
       setIsDragging(true);
     }
   };
-
+ 
   const handleMouseUp = () => setIsDragging(false);
-
+ 
   const handleMouseMove = (e: React.MouseEvent) => {
     if (isDragging) {
       setPosition({
@@ -206,7 +244,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
       });
     }
   };
-
+ 
   return (
     <div
       ref={chatWindowRef}
@@ -223,7 +261,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
           <X size={20} />
         </button>
       </div>
-
+ 
       <div className="chat-messages">
         {messages.map((msg) => (
           <React.Fragment key={msg.id}>
@@ -239,17 +277,15 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
                 {renderMessageContent(msg)}
               </div>
             ) : loadingResponseFor === msg.text ? (
-              <div className="message ai-message">
-                <div className="message-content italic text-muted">
-                  Thinking...
-                </div>
+              <div className="message ai-message italic text-muted">
+                <div className="message-content">Thinking...</div>
               </div>
             ) : null}
           </React.Fragment>
         ))}
         <div ref={messagesEndRef} />
       </div>
-
+ 
       <div className="chat-input">
         <input
           type="text"
@@ -270,5 +306,5 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
     </div>
   );
 };
-
+ 
 export default ChatWindow;

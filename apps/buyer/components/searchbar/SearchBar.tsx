@@ -1,10 +1,10 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Globe } from 'lucide-react';
 import './searchBar.css';
 import ChatWindow from './ChatWindow';
 import { fetchAiQuery } from 'apps/buyer/utils/functions';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 
 interface SearchBarProps {
   id?: string;
@@ -14,6 +14,7 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
+  const [businessData, setBusinessData] = useState<any>([]);
   const dispatch = useDispatch();
 
   const handleSearch = async (e: React.FormEvent) => {
@@ -24,9 +25,32 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
       setSearchQuery('');
     }
   };
+  const AiData = useSelector((state: any) => state?.AiQueryData);
+  const data: any = sessionStorage.getItem('LocalAiData');
+  const LocalAiData = data && JSON?.parse(data);
+  const getLoggedUser = () => {
+    return window.localStorage.getItem('accessToken') || '';
+  };
+  console.log('LocalAidata', LocalAiData);
+  console.log('AiData', AiData);
+  useEffect(() => {
+    const token = getLoggedUser();
+    if (token) {
+      if (AiData?.length > 0) {
+        setBusinessData(AiData);
+      }
+    } else {
+      setBusinessData(LocalAiData || []);
+    }
+  }, [AiData, data]);
 
   const handleCloseChatWindow = () => {
-    setIsChatOpen(false);
+    if (getLoggedUser()) {
+      setIsChatOpen(false);
+    } else {
+      setIsChatOpen(false);
+      sessionStorage.clear();
+    }
   };
   return (
     <>
@@ -47,6 +71,7 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
       {isChatOpen && (
         <ChatWindow
           initialMessage={searchQuery}
+          AiData={businessData}
           onClose={handleCloseChatWindow}
         />
       )}
