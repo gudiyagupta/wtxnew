@@ -2,6 +2,8 @@
 "use client";
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+
 import { ClientHeader } from '@wtx/shared/ui';
 import { Amplify } from 'aws-amplify';
 import awsExports from 'src/aws-exports';
@@ -148,7 +150,20 @@ Amplify.configure(awsExports);
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
-
+  const pathname = usePathname();
+  
+  const pathNameArray = [
+    '/',
+    '/login',
+    '/register',
+    '/forgot-password',
+    '/update-password',
+    '/user-selection',
+    '/switch-to-seller/:token',
+    '/onboarding',
+    '/app/dashboard',
+  ];
+  
   useEffect(() => {
     // Check if window is defined (ensuring this code runs only in the browser)
     if (typeof window !== 'undefined') {
@@ -213,7 +228,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <ApolloProvider client={client}>
           <ClientHeader />
-          {width < 800 ? (
+          {width < 800 && !pathNameArray?.includes(pathname)  ? (
             <div className="mobile-warning">
               For the best experience with World Trade X, we recommend using the
               web view.

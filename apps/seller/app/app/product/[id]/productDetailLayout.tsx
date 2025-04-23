@@ -74,6 +74,8 @@ interface Rating {
   updatedAt: string;
   rating: number;
   media: any;
+  orderId: string | null
+  productId: string | null
 }
 // type Attribute = { name: string | null; value: string };
 
@@ -379,27 +381,6 @@ const ProductDetailLayout = () => {
                               )}
                             </ul>
                             <ul className="list-group rounded-0 w-50">
-                              {/* {Object.values(attributes || {}).map(
-                                (value, index) => (
-                                  <>
-                                    {value === '' || value === null ? (
-                                      <li
-                                        key={index}
-                                        className="list-group-item border-left-0"
-                                      >
-                                        {'N/A'}
-                                      </li>
-                                    ) : (
-                                      <li
-                                        key={index}
-                                        className="list-group-item border-left-0"
-                                      >
-                                        {value}
-                                      </li>
-                                    )}
-                                  </>
-                                )
-                              )} */}
                               {Object.entries(attributes || {}).map(
                                 ([key, value], index) => {
                                   let displayValue = value;
@@ -441,45 +422,69 @@ const ProductDetailLayout = () => {
                     <h5 className="mt-5">Reviews</h5>
                     {sellerRating && sellerRating?.length > 0 ? (
                       <div
-                        className="review_container"
+                        className="review_container custom_scrollbar"
                         style={{ maxHeight: '592px', overflowY: 'auto' }}
                       >
                         {sellerRating?.map((item, index) => (
-                          <div className="row mb-2" key={index}>
+                          <div
+                            className={`row mb-2 ${
+                              sellerRating?.length - 1 === index
+                                ? ''
+                                : 'review_details'
+                            }`}
+                            key={index}
+                          >
+                            {/* comment */}
                             <div className="d-flex justify-content-between mt-3">
-                              <h5>{item?.comment}</h5>
-                              <p className="mb-0">
-                                {item?.updatedAt
-                                  ? formatDate(item?.updatedAt)
-                                  : 'N/A'}
+                              <p className="overflow-auto overflow_break_word">
+                                {item?.comment}
                               </p>
                             </div>
+
+                            {/* details */}
                             <div className="d-flex mt-1">
-                              <p className="mb-0">Product Rating</p>
-                              <div className="mx-5">
-                                <Star
-                                  rating={item?.rating || 0}
-                                  maxRating={5}
-                                />
+                              <p>
+                                By:
+                                <span className="ms-1 review_info">
+                                  {item?.buyerName}
+                                </span>
+                              </p>
+                              <p className="mx-3">
+                                Order ID:{' '}
+                                <span className="ms-1 review_info">
+                                  {item?.orderId}
+                                </span>
+                              </p>
+                              <div className="d-flex">
+                                <p>Rating </p>{' '}
+                                <Star rating={item?.rating} maxRating={5} />
                               </div>
                             </div>
-                            <div>
-                              <p className="reviewer_name pb-0 mb-0">
-                                {item?.buyerName}
-                              </p>
-                            </div>
-                            <div className="d-flex gap-2 overflow-auto col-12 mt-2">
+
+                            {/* image */}
+                            <div className="d-flex gap-2 overflow-auto col-12 mt-1">
                               {item?.media &&
-                                item?.media.map(
+                                item?.media?.map(
                                   (item: any) =>
                                     item?.type === 'image' && (
                                       <img
+                                        key={item?.id}
                                         src={item?.url}
-                                        alt="review_img"
+                                        alt={item?.name || 'review_img'}
                                         height={100}
                                       />
                                     )
                                 )}
+                            </div>
+
+                            {/* posted on */}
+                            <div>
+                              <p>
+                                Posted On:{' '}
+                                {item?.createdAt
+                                  ? formatDate(item?.createdAt)
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                         ))}

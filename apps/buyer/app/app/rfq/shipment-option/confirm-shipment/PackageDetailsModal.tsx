@@ -85,6 +85,7 @@ const PackageDetailsModal: React.FC<Props> = ({
       type: SET_PACKAGE_DETAILS_DATA,
       payload: { uuid, values },
     });
+    toast.success("Package details added successfully!")
     handleClose();
     resetForm();
   };
@@ -126,7 +127,6 @@ const PackageDetailsModal: React.FC<Props> = ({
                         label={`Unit Price (${currencyType})`}
                         name="unitPrice"
                         className="form-control"
-                        type="number"
                         showLabel
                       />
 
@@ -190,7 +190,6 @@ const PackageDetailsModal: React.FC<Props> = ({
                         label="Custom value of the item"
                         name="customsValue"
                         className="form-control"
-                        type="number"
                         showLabel
                         min={1}
                         onKeyDown={(e: any) => {
@@ -217,7 +216,6 @@ const PackageDetailsModal: React.FC<Props> = ({
                         label="Commercial invoice marks and numbers"
                         name="cIMarksAndNumbers"
                         className="form-control"
-                        type="text"
                         showLabel
                       />
 
@@ -227,7 +225,6 @@ const PackageDetailsModal: React.FC<Props> = ({
                         label="Harmonized System (HS) code"
                         name="harmonizedCode"
                         className="form-control"
-                        type="text"
                         showLabel
                       />
 
@@ -261,6 +258,7 @@ const PackageDetailsModal: React.FC<Props> = ({
                         min={1}
                         showLabel
                       />
+
                       {/* weightUnit */}
                       <Field
                         component={CustomDropdown}
@@ -278,7 +276,6 @@ const PackageDetailsModal: React.FC<Props> = ({
                         label="Manufacturer's part number"
                         name="partNumber"
                         className="form-control"
-                        type="text"
                         showLabel
                       />
 

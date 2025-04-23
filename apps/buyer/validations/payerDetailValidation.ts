@@ -1,5 +1,5 @@
 import * as yup from 'yup';
-import { ACCOUNT_NUMBER_REQUIRED, ADDRESS_LINE1_REQUIRED, CITY_REQUIRED, COMPANY_NAME_REQUIRED, COUNTRY_REQUIRED, EMAIL_REQUIRED, NAME_REQUIRED, PHONE_REQUIRED, STATE_REQUIRED, TINS_NUMBER_REQUIRED, TINS_TYPE_REQUIRED, ZIPCODE_REQUIRED } from '../constants/error_constants';
+import { ADDRESS_LINE1_REQUIRED, CITY_REQUIRED, COMPANY_NAME_REQUIRED, COUNTRY_REQUIRED, EMAIL_REQUIRED, MAX_TIN_NUMBER, MAX_TIN_TYPE, NAME_REQUIRED, PHONE_REQUIRED, STATE_REQUIRED, TIN_NUMBER_ERROR, TINS_NUMBER_REQUIRED, TINS_TYPE_REQUIRED, ZIPCODE_REQUIRED } from '../constants/error_constants';
 
 const payerDetailValidationSchemaSchema = yup.object({
   personName: yup.string().required(NAME_REQUIRED),
@@ -14,8 +14,12 @@ const payerDetailValidationSchemaSchema = yup.object({
   payerZipCode: yup.string().required(ZIPCODE_REQUIRED),
   companyName: yup.string().required(COMPANY_NAME_REQUIRED),
   accountNumber: yup.string(),
-  tinsNumber: yup.string().required(TINS_NUMBER_REQUIRED),
-  tinsType: yup.string().required(TINS_TYPE_REQUIRED),
+  tinsNumber: yup
+  .string()
+  .matches(/^\d+$/, TIN_NUMBER_ERROR)
+  .max(18, MAX_TIN_NUMBER)
+  .required(TINS_NUMBER_REQUIRED),
+  tinsType: yup.string().max(18, MAX_TIN_TYPE).required(TINS_TYPE_REQUIRED),
 });
 
 export default payerDetailValidationSchemaSchema;

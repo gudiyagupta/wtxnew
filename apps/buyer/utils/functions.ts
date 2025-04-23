@@ -125,14 +125,15 @@ export const formatPackageDimensions = (packageObj: any) => {
 };
 
 export const TransxStatusType = (status: string): string => {
-  if (status === 'Transx_Main') {
-    return 'Gox_Main';
-  } else if (status === 'Transx_Delivery') {
-    return 'Gox_Delivery';
-  } else if (status === 'Transx_Pickup') {
-    return 'Gox_Pickup'; // Handle other cases if needed
-  } else {
-    return 'GoX';
+  if (status === "Transx_Main") {
+    return "GoX_Main";
+  } else if (status === "Transx_Delivery") {
+    return "GoX_Delivery";
+  } else if (status === "Transx_Pickup") {
+    return "GoX_Pickup"; // Handle other cases if needed
+  }
+  else {
+    return "GoX"
   }
 };
 

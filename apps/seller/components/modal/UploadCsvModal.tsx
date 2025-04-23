@@ -18,6 +18,11 @@ interface Props {
   handleClose: () => void;
 }
 
+interface InvalidDataItem {
+  Name: string;
+  errors: string[];
+}
+
 const UploadCsvModal: React.FC<Props> = ({ handleSuccess, handleClose }) => {
   const initialValues = {
     productCSV: null,
@@ -47,7 +52,29 @@ const UploadCsvModal: React.FC<Props> = ({ handleSuccess, handleClose }) => {
       });
       // handle success
       if (data?.uploadCSV?.success) {
-        toast.success(data?.uploadCSV?.message);
+        if (data?.uploadCSV?.existingProducts?.length > 0) {
+          data?.uploadCSV?.existingProducts?.forEach((message: string) =>
+            toast.error(message)
+          );
+        } else if (data?.uploadCSV?.invalidData?.length > 0) {
+          (data?.uploadCSV?.invalidData as InvalidDataItem[])?.forEach(
+            (item: InvalidDataItem) => {
+              const { Name, errors } = item;
+              toast.error(
+                <div>
+                  <strong>Invalid Data: {Name}</strong>
+                  <ol style={{ margin: 0, paddingLeft: '1rem' }}>
+                    {errors?.map((err:string, index:number) => (
+                      <li key={index}>{err}</li>
+                    ))}
+                  </ol>
+                </div>
+              );
+            }
+          );
+        } else {
+          toast.success(data?.uploadCSV?.message);
+        }
         handleSuccess();
         handleClose();
       } else {
