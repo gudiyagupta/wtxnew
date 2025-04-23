@@ -9,7 +9,7 @@ import { HelpCenter } from './HelpCenter';
 import { GetApp } from './GetApp';
 import Payx from './Payx';
 import Gox from './Gox';
-import AskAi from './AskAI';
+import AskAi from './AskAi';
 
 export function HeaderMenu() {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
