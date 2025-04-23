@@ -75,6 +75,7 @@ interface Rating {
   rating: number;
   media: any;
   orderId: string | null
+  productId: string | null
 }
 // type Attribute = { name: string | null; value: string };
 
