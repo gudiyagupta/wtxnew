@@ -189,6 +189,8 @@ export const GET_PRODUCT_REVIEWS = gql`
         updatedAt
         productName
         buyerName
+        orderId
+        productId
       }
       success
       message
