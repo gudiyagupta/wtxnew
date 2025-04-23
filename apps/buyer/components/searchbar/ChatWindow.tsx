@@ -2,12 +2,16 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { X, Send } from 'lucide-react';
 import './searchBar.css';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchAiQuery } from 'apps/buyer/utils/functions';
+import { usePathname } from 'next/navigation';
 
 interface Message {
   id: string;
   text: string;
   sender: 'user' | 'ai';
-  timestamp: Date;
+  response?: string;
+  source?: 'elasticsearch' | 'gpt';
 }
 
 interface ChatWindowProps {
@@ -16,103 +20,174 @@ interface ChatWindowProps {
 }
 
 const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
+  const dispatch = useDispatch();
+  const pathname = usePathname();
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState('');
   const [position, setPosition] = useState({ x: 50, y: 200 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const [loadingResponseFor, setLoadingResponseFor] = useState<string | null>(
+    null
+  );
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatWindowRef = useRef<HTMLDivElement>(null);
+  const isHome = pathname === '/';
+  const chatStyle = isHome
+    ? { left: `${position.x}px`, top: `${position.y}px` }
+    : { right: `${position.x}px`, bottom: `${position.y}px` };
+  const AiData = useSelector((state: any) => state.AiQueryData);
+  console.log('AiData', AiData);
 
-  // Load chat history for this user from localStorage
   useEffect(() => {
-    const savedMessages = localStorage.getItem('chatHistory');
-    if (savedMessages) {
-      try {
-        const parsedMessages = JSON.parse(savedMessages);
-        setMessages(parsedMessages);
-      } catch (e) {
-        console.error('Error parsing saved messages', e);
-      }
+    if (pathname !== '/') {
+      setPosition({ x: 30, y: 94 });
     }
-  }, []);
+  }, [pathname]);
 
-  // Save messages to localStorage whenever they change
-  useEffect(() => {
-    if (messages.length > 0) {
-      localStorage.setItem('chatHistory', JSON.stringify(messages));
-    }
-  }, [messages]);
-
-  // Auto-scroll to bottom when messages change
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  // Handle initial message
   useEffect(() => {
-    if (
-      initialMessage &&
-      !messages.some((m) => m.text === initialMessage && m.sender === 'user')
-    ) {
-      handleInitialMessage(initialMessage);
+    if (initialMessage) {
+      const initialUserMessage: Message = {
+        id: Date.now().toString(),
+        text: initialMessage,
+        sender: 'user',
+      };
+      setMessages([initialUserMessage]);
+      handleQuery(initialMessage);
     }
   }, [initialMessage]);
 
-  const handleInitialMessage = async (text: string) => {
-    // Add user message
-    const userMessage: Message = {
-      id: Date.now().toString(),
-      text,
-      sender: 'user',
-      timestamp: new Date(),
-    };
+  useEffect(() => {
+    if (!AiData || AiData.length === 0) return;
 
-    setMessages((prev) => [...prev, userMessage]);
+    setMessages((prevMessages) =>
+      prevMessages.map((msg) => {
+        const match = AiData.find(
+          (item: any) =>
+            item.query.trim().toLowerCase() === msg.text.trim().toLowerCase() &&
+            msg.sender === 'user' &&
+            !msg.response
+        );
+        if (match) {
+          setLoadingResponseFor(null); // Clear loading
+          return {
+            ...msg,
+            response: match.response,
+            source: match.source,
+          };
+        }
+        return msg;
+      })
+    );
+  }, [AiData]);
 
-    // Simulate AI response
-    setTimeout(() => {
-      const aiResponse: Message = {
-        id: (Date.now() + 1).toString(),
-        text: `Here's information about "${text}"...`,
-        sender: 'ai',
-        timestamp: new Date(),
-      };
-      setMessages((prev) => [...prev, aiResponse]);
-    }, 1000);
+  const handleQuery = async (query: string) => {
+    setLoadingResponseFor(query);
+    await fetchAiQuery(query, dispatch);
   };
-  console.log(messages);
 
   const handleSendMessage = async () => {
     if (!newMessage.trim()) return;
 
-    // Add user message
-    const userMessage: Message = {
+    const message: Message = {
       id: Date.now().toString(),
-      text: newMessage,
+      text: newMessage.trim(),
       sender: 'user',
-      timestamp: new Date(),
     };
 
-    setMessages((prev) => [...prev, userMessage]);
+    setMessages((prev) => [...prev, message]);
+    await handleQuery(newMessage.trim());
     setNewMessage('');
-
-    // Simulate AI response
-    setTimeout(() => {
-      const aiResponse: Message = {
-        id: (Date.now() + 1).toString(),
-        text: `Here's information about "${newMessage}"...`,
-        sender: 'ai',
-        timestamp: new Date(),
-      };
-      setMessages((prev) => [...prev, aiResponse]);
-    }, 1000);
   };
 
-  // Drag start handler
+  const formatSummary = (text: string) => {
+    // Split text by newlines
+    const lines = text?.split('\n');
+
+    return lines?.map((line, index) => {
+      // Check if line contains a URL
+      const urlMatch = line?.match(/\(([^)]+)\)/);
+
+      if (urlMatch) {
+        const url = urlMatch[1];
+        const parts = line?.split(urlMatch[0]);
+
+        return (
+          <div key={index} className="mb-2">
+            {parts[0]}
+            <a
+              style={{ overflowWrap: 'anywhere' }}
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline"
+            >
+              {url}
+            </a>
+            {parts[1]}
+          </div>
+        );
+      }
+
+      return (
+        <div key={index} className="mb-2">
+          {line}
+        </div>
+      );
+    });
+  };
+
+  const renderMessageContent = (msg: Message) => {
+    if (msg.source === 'elasticsearch' && Array.isArray(msg.response)) {
+      const maxDisplay = 5;
+      const visibleProducts = msg.response.slice(0, maxDisplay);
+
+      return (
+        <div className="message-content elasticsearch-results">
+          {visibleProducts.map((product: any, index: number) => (
+            <div
+              key={index}
+              style={{ borderBottom: '1px solid #ccc', padding: '6px 0' }}
+            >
+              <a
+                href={`/product/${product._id}`}
+                className="product-link"
+                style={{ textDecoration: 'underline', color: '#007bff' }}
+              >
+                {product._source?.name || 'Unnamed Product'}
+              </a>
+            </div>
+          ))}
+
+          {msg.response.length > maxDisplay && (
+            <div style={{ marginTop: '10px', textAlign: 'center' }}>
+              <a
+                href={`/ai-product`}
+                style={{ textDecoration: 'underline', color: 'black' }}
+              >
+                See more
+              </a>
+            </div>
+          )}
+        </div>
+      );
+    } else if (msg.source === 'gpt') {
+      return (
+        <div className="message-content">
+          {formatSummary(msg.response || '')}
+        </div>
+      );
+    }
+    return null;
+  };
+
   const handleMouseDown = (e: React.MouseEvent) => {
-    if (chatWindowRef.current) {
-      const rect = chatWindowRef.current.getBoundingClientRect();
+    const rect = chatWindowRef.current?.getBoundingClientRect();
+    if (rect) {
       setDragOffset({
         x: e.clientX - rect.left,
         y: e.clientY - rect.top,
@@ -121,12 +196,8 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
     }
   };
 
-  // Drag end handler
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
+  const handleMouseUp = () => setIsDragging(false);
 
-  // Drag handler
   const handleMouseMove = (e: React.MouseEvent) => {
     if (isDragging) {
       setPosition({
@@ -140,16 +211,13 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
     <div
       ref={chatWindowRef}
       className="chat-window"
-      style={{
-        left: `${position.x}px`,
-        top: `${position.y}px`,
-      }}
+      style={chatStyle}
       onMouseDown={handleMouseDown}
       onMouseUp={handleMouseUp}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseUp}
     >
-      <div className="chat-header-2" onMouseDown={handleMouseDown}>
+      <div className="chat-header-2">
         <h5 className="m-0 text-white">WorldTradeX AI Assistant</h5>
         <button className="close-btn" onClick={onClose}>
           <X size={20} />
@@ -157,21 +225,27 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
       </div>
 
       <div className="chat-messages">
-        {messages.map((message) => (
-          <div
-            key={message.id}
-            className={`message ${
-              message.sender === 'user' ? 'user-message' : 'ai-message'
-            }`}
-          >
-            <div className="message-content">{message.text}</div>
-            <div className="message-time">
-              {new Date(message.timestamp).toLocaleTimeString([], {
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
+        {messages.map((msg) => (
+          <React.Fragment key={msg.id}>
+            <div
+              className={`message ${
+                msg.sender === 'user' ? 'user-message' : 'ai-message'
+              }`}
+            >
+              <div className="message-content">{msg.text}</div>
             </div>
-          </div>
+            {msg.response ? (
+              <div className="message ai-message">
+                {renderMessageContent(msg)}
+              </div>
+            ) : loadingResponseFor === msg.text ? (
+              <div className="message ai-message">
+                <div className="message-content italic text-muted">
+                  Thinking...
+                </div>
+              </div>
+            ) : null}
+          </React.Fragment>
         ))}
         <div ref={messagesEndRef} />
       </div>
@@ -181,7 +255,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
           type="text"
           value={newMessage}
           onChange={(e) => setNewMessage(e.target.value)}
-          onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+          onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
           placeholder="Type your message..."
           className="form-control"
         />

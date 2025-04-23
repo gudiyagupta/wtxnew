@@ -13,9 +13,6 @@ const SearchPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchType, setSearchType] = useState('auto');
   const [loading, setLoading] = useState<boolean>(false);
-  useEffect(() => {
-    clearAiQuery();
-  }, []);
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Package,
@@ -24,6 +24,13 @@ const BusinessResearch = () => {
   const [loading, setLoading] = useState(true);
   const AiData = useSelector((state: any) => state?.AiQueryData);
   console.log('AiData', AiData);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, []);
   const formatSummary = (text: string) => {
     // Split text by newlines
     const lines = text?.split('\n');
@@ -60,37 +67,6 @@ const BusinessResearch = () => {
     });
   };
 
-  //   const fetchData = async () => {
-  //     const query = getAiQuery();
-
-  //     if (!query) {
-  //       router.push('/ai-source');
-  //       return;
-  //     }
-
-  //     setLoading(true);
-
-  //     try {
-  //       const response = await fetchAiQuery(query);
-  //       console.log('buisness', response);
-  //       if (response?.type === 'buisness-research') {
-  //         setResearchData(response.data);
-  //         // Clear query after successful data fetch
-  //         clearAiQuery();
-  //       } else {
-  //         // If response is not business research type, redirect to product
-  //         router.push('/ai-product');
-  //         return;
-  //       }
-  //     } catch (error) {
-  //       console.error('Error fetching research data:', error);
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   };
-
-  //   fetchData();
-  // }, [router]);
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (followUpQuestion.trim()) {
@@ -100,6 +76,7 @@ const BusinessResearch = () => {
         if (response?.source === 'elasticsearch')
           window.location.href = '/ai-product';
         console.log('respo', response);
+        setLoading(false);
       } catch (error) {
         console.error('Error fetching data', error);
         setLoading(false);
@@ -124,28 +101,13 @@ const BusinessResearch = () => {
             </div>
           </div>
 
-          {/* Search Input */}
-          <div className="search-input-container mb-4">
-            {/* <form>
-              <input
-                type="text"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search for business research..."
-              />
-              <button type="submit" className="text-dark">
-                <Search size={20} />
-              </button>
-            </form> */}
-          </div>
-
-          {/* {loading && (
+          {loading && (
             <CenteredLoader message="Analyzing business research data..." />
-          )} */}
-          {/* Research Content */}
+          )}
 
           <div className="research-page">
             {AiData?.length > 0 &&
+              !loading &&
               AiData?.map((item: any, index: any) => {
                 return (
                   item?.source === 'gpt' && (
@@ -153,33 +115,25 @@ const BusinessResearch = () => {
                       <h1 className="research-title">{item?.query}</h1>
                       <div className="research-content" key={index}>
                         {formatSummary(item?.response)}
-
-                        {researchContent.length === 0 && (
-                          <div className="research-paragraph">
-                            Please enter a search term to get business research
-                            results.
-                          </div>
-                        )}
                       </div>
                     </>
                   )
                 );
               })}
-
-            <div className="research-input-container">
-              <form onSubmit={handleSearch}>
-                <input
-                  type="text"
-                  className="research-input"
-                  value={followUpQuestion}
-                  onChange={(e) => setFollowUpQuestion(e.target.value)}
-                  placeholder="Ask a follow-up question..."
-                />
-                <button type="submit" className="microphone-btn">
-                  <Send size={20} />
-                </button>
-              </form>
-            </div>
+          </div>
+          <div className="research-input-container">
+            <form onSubmit={handleSearch}>
+              <input
+                type="text"
+                className="research-input"
+                value={followUpQuestion}
+                onChange={(e) => setFollowUpQuestion(e.target.value)}
+                placeholder="Ask a follow-up question..."
+              />
+              <button type="submit" className="microphone-btn">
+                <Send size={20} />
+              </button>
+            </form>
           </div>
         </div>
       </div>
