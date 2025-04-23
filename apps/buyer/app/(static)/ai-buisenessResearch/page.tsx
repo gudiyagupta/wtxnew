@@ -122,7 +122,7 @@ const BusinessResearch = () => {
               !loading &&
               businessData?.map((item: any, index: any) => {
                 return (
-                  item?.source === 'gpt' && (
+                  (item?.source === 'gpt'|| item?.source === 'user') && (
                     <>
                       <h1 className="research-title">{item?.query}</h1>
                       <div className="research-content" key={index}>

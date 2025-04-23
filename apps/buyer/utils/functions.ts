@@ -336,7 +336,7 @@ export const GetAiHistory = async (dispatch?: any) => {
         },
       }
     );
-    const groupedBySession = response.data?.reduce((acc: any, msg: any) => {
+    const groupedBySession = response.data?.items?.reduce((acc: any, msg: any) => {
       const session = msg.sessionId;
       if (!acc[session]) acc[session] = [];
       acc[session].push(msg);
@@ -351,18 +351,30 @@ export const GetAiHistory = async (dispatch?: any) => {
           const matchedResponse = messages.find(
             (m: any) => m.promptId === userMsg.id && m.source
           );
+          let response:any = '';
+          if (matchedResponse?.source === 'gpt') {
+            response = matchedResponse.message;
+          } else if (matchedResponse?.source === 'elasticsearch') {
+            try {
+              const parsed = JSON.parse(matchedResponse.message);
+              console.log("parsed",parsed)
+              response = parsed.hits?.hits ?? [];
+            } catch (e) {
+              console.error('Failed to parse elastic search response:', e);
+              response = matchedResponse.message;
+            }
+          }
+    
           return {
             query: userMsg.message,
-            response:
-              matchedResponse?.source === 'gpt'
-                ? matchedResponse?.message
-                : matchedResponse?.message ?? '',
+            response:response,
             source: matchedResponse?.source ?? null,
             SessionId: sessionId,
           };
         });
       }
     );
+    
     dispatch({
       type: SET_AI_LOCAL_DATA,
       payload: mappedData,
