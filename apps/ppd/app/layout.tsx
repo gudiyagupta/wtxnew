@@ -128,6 +128,17 @@ export default function RootLayout({
 }) {
   const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
   const pathname = usePathname();
+  const pathNameArray = [
+    '/',
+    '/login',
+    '/register',
+    '/forgot-password',
+    '/update-password',
+    '/user-selection',
+    '/switch-to-ppd/:token',
+    '/onboarding',
+    '/app/dashboard',
+  ];
   
   useEffect(() => {
     // Check if window is defined (ensuring this code runs only in the browser)
@@ -209,14 +220,16 @@ export default function RootLayout({
             }
           >
         <ApolloProvider client={client}>
-          <main>{width < 800 && pathname !== '/login' && pathname !== '/register' ? (
+          <main>
+          {width < 800 && !pathNameArray?.includes(pathname)  ? (
             <div className="mobile-warning">
               For the best experience with World Trade X, we recommend using the
               web view.
             </div>
           ) : (
             children
-          )}</main>
+          )}
+          </main>
           <Toaster />
         </ApolloProvider>
         </PersistGate>

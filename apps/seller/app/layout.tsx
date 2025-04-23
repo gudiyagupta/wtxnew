@@ -152,6 +152,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
   const pathname = usePathname();
   
+  const pathNameArray = [
+    '/',
+    '/login',
+    '/register',
+    '/forgot-password',
+    '/update-password',
+    '/user-selection',
+    '/switch-to-seller/:token',
+    '/onboarding',
+    '/app/dashboard',
+  ];
+  
   useEffect(() => {
     // Check if window is defined (ensuring this code runs only in the browser)
     if (typeof window !== 'undefined') {
@@ -216,7 +228,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <ApolloProvider client={client}>
           <ClientHeader />
-          {width < 800 && pathname !== '/login' && pathname !== '/register'  ? (
+          {width < 800 && !pathNameArray?.includes(pathname)  ? (
             <div className="mobile-warning">
               For the best experience with World Trade X, we recommend using the
               web view.
