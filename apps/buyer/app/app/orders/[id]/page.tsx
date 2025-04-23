@@ -478,7 +478,7 @@ export default function Id({ params }: Props) {
                                     ? order?.ppd?.email
                                     : PoType === 'Transx'
                                     ? order?.transx?.email
-                                    : ''}
+                                    : 'N/A'}
                                 </p>
                               </div>
                             </div>
@@ -499,7 +499,7 @@ export default function Id({ params }: Props) {
                                     ? order?.ppd?.phone
                                     : PoType === 'Transx'
                                     ? order?.transx?.phone
-                                    : ''}
+                                    : 'N/A'}
                                 </p>
                               </div>
                             </div>
