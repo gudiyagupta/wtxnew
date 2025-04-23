@@ -90,6 +90,7 @@ import '../styles/index1.css';
 
 import '../assets/custom.css';
 import Cookies from 'js-cookie';
+import SearchBar from '../components/searchbar/SearchBar';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -109,6 +110,7 @@ export default function RootLayout({
   const logout = () => {
     // Perform logout actions: clear tokens, reset local state, etc.
     localStorage.clear();
+    sessionStorage.clear()
     Cookies.remove('accessToken');
     Cookies.remove('googtrans');
     Cookies.remove('iv');
@@ -153,11 +155,11 @@ export default function RootLayout({
         setWidth(window.innerWidth);
       }
       window.addEventListener('resize', handleResize);
-  
+
       // Dynamic Tailwind CSS injection
       const tailwindId = 'tailwind-css';
       const existing = document.getElementById(tailwindId);
-  
+
       if (pathname.includes('/payx') && !existing) {
         const link = document.createElement('link');
         link.id = tailwindId;
@@ -168,14 +170,13 @@ export default function RootLayout({
       } else if (!pathname.includes('/payx') && existing) {
         existing.remove();
       }
-  
+
       return () => {
         window.removeEventListener('resize', handleResize);
       };
     }
   }, [pathname]);
-  
-  
+
   // useEffect(() => {
   //   // Check if window is defined (ensuring this code runs only in the browser)
   //   if (typeof window !== 'undefined') {
@@ -195,7 +196,7 @@ export default function RootLayout({
   //     return () => window.removeEventListener('resize', handleResize);
   //   }
   // }, []);
-  console.log("pathname",pathname)
+  console.log('pathname', pathname);
   return (
     <html lang="en">
       <head>
@@ -220,8 +221,8 @@ export default function RootLayout({
         {/* <link href="/assets/css/theme.min.css" rel="stylesheet" />
         <link href="/assets/css/custom.css" rel="stylesheet" />
         <link href="/assets/css/bootstrap-icon.css" rel="stylesheet" /> */}
-         {/* tailwind */}
-         {/* <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script> */}
+        {/* tailwind */}
+        {/* <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script> */}
         <link
           rel="stylesheet"
           href="https://wtx-cdn.s3.amazonaws.com/css/feather-icons.css"
@@ -285,6 +286,18 @@ export default function RootLayout({
                 </main>
                 <Toaster containerStyle={{ zIndex: 9999999999 }} />
                 {!pathname.includes('/app') && <Footer />}
+                {pathname !== '/' && (
+                  <div
+                    style={{
+                      position: 'fixed',
+                      bottom: '20px',
+                      right: '20px',
+                      zIndex: 1000,
+                    }}
+                  >
+                    <SearchBar />
+                  </div>
+                )}
               </>
             </ApolloProvider>
           </PersistGate>

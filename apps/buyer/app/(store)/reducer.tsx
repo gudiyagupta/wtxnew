@@ -8,9 +8,11 @@ import {
   SET_CARRIER_DATA,
   SET_CHOOSE_SHIPMENT_DATA,
   SET_PACKAGE_DETAILS_DATA,
+  SET_AI_LOCAL_DATA,
   SET_PAYMENT_ID,
   SET_SELECTED_SHIPMENT_DATA,
   SET_SELECTED_TAB_INDEX,
+  SET_AI_HISTORY_DATA,
 } from './constant';
 
 interface PackageDetails {
@@ -44,17 +46,22 @@ interface State {
   selectedShipmentData: any;
   buyerDetails: any;
   packageDetailsData: PackageDetailsState;
+  AiQueryData:any;
+  AiHistoryData:any
 }
 
 interface Action {
   type: string;
   payload: any[];
+  source:any
 }
 
 const initialState: State = {
   BuyerShipmentData: [],
   CarrierData: [],
+  AiQueryData:[],
   PaymentId: null,
+  AiHistoryData:[],
   selectedTabIndex: '0',
   chooseShipmentData: null,
   selectedShipmentData: null,
@@ -75,6 +82,22 @@ const rootReducer = (state: State = initialState, action: Action): State => {
         ...state,
         CarrierData: action.payload,
       };
+        case SET_AI_LOCAL_DATA: {
+        
+          if (action?.source === 'AiQueries') {
+            return {
+              ...state,
+              AiQueryData: [...state.AiQueryData,action.payload],
+            };
+          }
+        
+          if (action?.source === 'history') {
+            return {
+              ...state,
+              AiQueryData: [...state.AiQueryData,...action.payload],
+            };
+          }};
+        
     case SET_PAYMENT_ID:
       return {
         ...state,

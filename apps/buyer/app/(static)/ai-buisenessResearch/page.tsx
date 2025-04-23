@@ -1,0 +1,156 @@
+'use client';
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import {
+  Package,
+  Building2,
+  Link as LinkIcon,
+  Send,
+} from 'lucide-react';
+import '../ai-product/productStyle.css';
+import './buisnessResearch.css';
+import CenteredLoader from 'apps/buyer/components/analyzer-loader/CenteredLoader';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchAiQuery } from 'apps/buyer/utils/functions';
+
+const BusinessResearch = () => {
+  const router = useRouter();
+  const dispatch = useDispatch();
+  const [businessData,setBusinessData]=useState<any>([])
+  const [followUpQuestion, setFollowUpQuestion] = useState('');
+  const [loading, setLoading] = useState(true);
+  const AiData = useSelector((state: any) => state?.AiQueryData);
+  const data:any = sessionStorage.getItem('LocalAiData');
+  const LocalAiData= data && JSON?.parse(data)
+  const getLoggedUser = () => {
+    return window.localStorage.getItem('accessToken') || '';
+  };
+  console.log("LocalAidata",LocalAiData)
+  console.log('AiData', AiData);
+  useEffect(() => {
+    const token = getLoggedUser();
+    if (token) {
+      if (AiData?.length>0) {
+        setBusinessData(AiData);
+      }
+    } else {
+      setBusinessData(LocalAiData||[]);
+    }
+  }, [AiData, data]);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, []);
+  const formatSummary = (text: string) => {
+    // Split text by newlines
+    const lines = text?.split('\n');
+
+    return lines?.map((line, index) => {
+      // Check if line contains a URL
+      const urlMatch = line?.match(/\(([^)]+)\)/);
+
+      if (urlMatch) {
+        const url = urlMatch[1];
+        const parts = line?.split(urlMatch[0]);
+
+        return (
+          <div key={index} className="mb-2">
+            {parts[0]}
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline"
+            >
+              {url}
+            </a>
+            {parts[1]}
+          </div>
+        );
+      }
+
+      return (
+        <div key={index} className="mb-2">
+          {line}
+        </div>
+      );
+    });
+  };
+
+  const handleSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (followUpQuestion.trim()) {
+      setLoading(true);
+      try {
+        const response = await fetchAiQuery(followUpQuestion, dispatch);
+        if (response?.source === 'elasticsearch')
+          window.location.href = '/ai-product';
+        setLoading(false);
+      } catch (error) {
+        console.error('Error fetching data', error);
+        setLoading(false);
+      }
+    }
+  };
+  const navigateToProductSearch = () => {
+    router.push('/ai-product');
+  };
+
+  return (
+    <>
+      <div className="mt-14">
+        <div className="container py-4">
+          {/* Search Tabs */}
+          <div className="search-tabs">
+            <div className="search-tab" onClick={navigateToProductSearch}>
+              <Package size={20} /> Product search
+            </div>
+            <div className="search-tab active">
+              <Building2 size={20} /> Business research
+            </div>
+          </div>
+
+          {loading && (
+            <CenteredLoader message="Analyzing business research data..." />
+          )}
+
+          <div className="research-page">
+            {businessData?.length > 0 &&
+              !loading &&
+              businessData?.map((item: any, index: any) => {
+                return (
+                  (item?.source === 'gpt'|| item?.source === 'user') && (
+                    <>
+                      <h1 className="research-title">{item?.query}</h1>
+                      <div className="research-content" key={index}>
+                        {formatSummary(item?.response)}
+                      </div>
+                    </>
+                  )
+                );
+              })}
+          </div>
+          <div className="research-input-container">
+            <form onSubmit={handleSearch}>
+              <input
+                type="text"
+                className="research-input"
+                value={followUpQuestion}
+                onChange={(e) => setFollowUpQuestion(e.target.value)}
+                placeholder="Ask a follow-up question..."
+              />
+              <button type="submit" className="microphone-btn">
+                <Send size={20} />
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default BusinessResearch;

@@ -14,6 +14,7 @@ export default function LogoutBtn() {
             Cookies.remove('PayxId')
             Cookies.remove('refreshAccessToken')
         window.localStorage.clear()
+        window.sessionStorage.clear()
         window.location.href = "/"
     }}>
     <a className='nav-link' >
