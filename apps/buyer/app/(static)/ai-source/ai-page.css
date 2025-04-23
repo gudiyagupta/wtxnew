@@ -179,3 +179,8 @@
     display: flex;
     justify-content: center;
 }
+.ai-history-button{
+    position: absolute;
+    right: 10px;
+    top: 120px;
+}

@@ -1,12 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Package,
-  Building2,
-  Link as LinkIcon,
-  Send,
-} from 'lucide-react';
+import { Package, Building2, Link as LinkIcon, Send } from 'lucide-react';
 import '../ai-product/productStyle.css';
 import './buisnessResearch.css';
 import CenteredLoader from 'apps/buyer/components/analyzer-loader/CenteredLoader';
@@ -16,27 +11,27 @@ import { fetchAiQuery } from 'apps/buyer/utils/functions';
 const BusinessResearch = () => {
   const router = useRouter();
   const dispatch = useDispatch();
-  const [businessData,setBusinessData]=useState<any>([])
+  const [businessData, setBusinessData] = useState<any>([]);
   const [followUpQuestion, setFollowUpQuestion] = useState('');
   const [loading, setLoading] = useState(true);
   const AiData = useSelector((state: any) => state?.AiQueryData);
-  const data:any = sessionStorage.getItem('LocalAiData');
-  const LocalAiData= data && JSON?.parse(data)
+  const data: any = sessionStorage.getItem('LocalAiData');
+  const LocalAiData = data && JSON?.parse(data);
   const getLoggedUser = () => {
     return window.localStorage.getItem('accessToken') || '';
   };
-  console.log("LocalAidata",LocalAiData)
-  console.log('AiData', AiData);
+
   useEffect(() => {
     const token = getLoggedUser();
     if (token) {
-      if (AiData?.length>0) {
+      if (AiData?.length > 0) {
         setBusinessData(AiData);
       }
     } else {
-      setBusinessData(LocalAiData||[]);
+      setBusinessData(LocalAiData || []);
     }
   }, [AiData, data]);
+
   useEffect(() => {
     const timer = setTimeout(() => {
       setLoading(false);
@@ -44,6 +39,7 @@ const BusinessResearch = () => {
 
     return () => clearTimeout(timer);
   }, []);
+
   const formatSummary = (text: string) => {
     // Split text by newlines
     const lines = text?.split('\n');
@@ -95,6 +91,7 @@ const BusinessResearch = () => {
       }
     }
   };
+
   const navigateToProductSearch = () => {
     router.push('/ai-product');
   };
@@ -122,7 +119,7 @@ const BusinessResearch = () => {
               !loading &&
               businessData?.map((item: any, index: any) => {
                 return (
-                  (item?.source === 'gpt'|| item?.source === 'user') && (
+                  (item?.source === 'gpt' || item?.source === 'user') && (
                     <>
                       <h1 className="research-title">{item?.query}</h1>
                       <div className="research-content" key={index}>
