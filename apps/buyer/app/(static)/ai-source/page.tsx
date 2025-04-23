@@ -1,26 +1,23 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Globe, Search } from 'lucide-react';
-import { fetchAiQuery, GetAiHistory } from 'apps/buyer/utils/functions';
+import { fetchAiQuery } from 'apps/buyer/utils/functions';
 import { ButtonSpinner } from 'apps/buyer/components';
 import TopRanking from '../../(todo)/new-arrivals/page';
-import { clearAiQuery } from 'apps/buyer/utils/storage';
 import './ai-page.css'; // Import your CSS file for styling
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 
 const SearchPage = () => {
   const dispatch = useDispatch();
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchType, setSearchType] = useState('auto');
+  // const [searchType, setSearchType] = useState('auto');
   const [loading, setLoading] = useState<boolean>(false);
-  const AiData = useSelector((state: any) => state?.AiQueryData);
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
       setLoading(true);
       try {
         const response = await fetchAiQuery(searchQuery, dispatch);
-        console.log('respo', response);
         const path =
           response?.source === 'gpt' ? '/ai-buisenessResearch' : '/ai-product/';
         window.location.href = path;
@@ -30,16 +27,9 @@ const SearchPage = () => {
       }
     }
   };
-  useEffect(() => {
-    if (AiData?.length === 0) {
-      GetAiHistory(dispatch);
-    }
-  }, [AiData]);
-  console.log("AiData",AiData)
-  const handleSearchTypeChange = (type: string) => {
-    setSearchType(type);
-    // setShowSuggestions(false);
-  };
+  // const handleSearchTypeChange = (type: string) => {
+  //   setSearchType(type);
+  // };
 
   return (
     <>
@@ -86,7 +76,7 @@ const SearchPage = () => {
               </form>
             </div>
 
-            <div className="search-type-selector mx-auto mt-3">
+            {/* <div className="search-type-selector mx-auto mt-3">
               <div className="d-flex justify-content-center">
                 <div
                   className={`search-type-option ${
@@ -128,7 +118,7 @@ const SearchPage = () => {
                   />
                 </div>
               </div>
-            </div>
+            </div> */}
           </div>
 
           <div className="search-examples mt-4 text-white">

@@ -364,8 +364,9 @@ export const GetAiHistory = async (dispatch?: any) => {
       }
     );
     dispatch({
-      type: SET_AI_HISTORY_DATA,
+      type: SET_AI_LOCAL_DATA,
       payload: mappedData,
+      source: 'history',
     });
   } catch (error) {
     console.error('Error fetching products ', error);
@@ -374,9 +375,9 @@ export const GetAiHistory = async (dispatch?: any) => {
 
 export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
   const authToken: any = localStorage.getItem('accessToken');
-  const SessionId: any = sessionStorage.getItem('SessionId');
+  let SessionId: any = sessionStorage.getItem('SessionId');
   const body = {
-    sessionId: SessionId ? SessionId : '1234d1',
+    sessionId: SessionId ? SessionId : undefined,
     query: searchQuery.trim(),
   };
   try {
@@ -389,6 +390,9 @@ export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
         },
       }
     );
+    if (response?.data?.sessionId && !SessionId) {
+      sessionStorage.setItem('SessionId', response.data.sessionId);
+    }
     const data = {
       query:
         response?.data?.source === 'elasticsearch'
@@ -402,10 +406,18 @@ export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
       SessionId: response?.data?.sessionId,
     };
     console.log('data', data);
-    dispatch({
-      type: SET_AI_LOCAL_DATA,
-      payload: data,
-    });
+    if (authToken) {
+      dispatch({
+        type: SET_AI_LOCAL_DATA,
+        payload: data,
+        source:"AiQueries"
+      });
+    } else {
+      const existingData = sessionStorage.getItem('LocalAiData');
+      const parsedData = existingData ? JSON.parse(existingData) : [];
+      const updatedData = [...parsedData, data];
+      sessionStorage.setItem('LocalAiData', JSON.stringify(updatedData));
+    }
     return response.data;
   } catch (error) {
     console.error('Error fetching products ', error);

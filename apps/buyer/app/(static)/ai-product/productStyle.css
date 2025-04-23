@@ -83,6 +83,9 @@
     display: flex;
     flex-wrap: wrap;
     column-gap: 20px;
+    max-height: 70vh;
+    overflow-y: scroll;
+    scroll-behavior: smooth;
     row-gap: 10px; 
     margin-bottom: 40px;
 }
@@ -102,7 +105,7 @@
 }
 
 .product-img-2 {
-    height: 200px;
+    height: 150px;
     width: 100%;
     object-fit: contain;
     padding: 10px;

@@ -1,22 +1,44 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'next/navigation';
-import { Package, Building2, Search, SlidersHorizontal } from 'lucide-react';
+import { Package, Building2, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import './productStyle.css'; // Import your CSS file for styling
-import { clearAiQuery, getAiQuery } from 'apps/buyer/utils/storage';
 import { fetchAiQuery, GetAiHistory } from 'apps/buyer/utils/functions';
 import CenteredLoader from 'apps/buyer/components/analyzer-loader/CenteredLoader';
 import { useDispatch, useSelector } from 'react-redux';
-import { Send } from 'lucide-react';
 
 const ProductSearch = () => {
   const router = useRouter();
   const dispatch = useDispatch();
   const [searchInput, setSearchInput] = useState('');
+  const [productData,setProductDats]=useState<any>([])
   const [loading, setLoading] = useState(true);
   const AiData = useSelector((state: any) => state?.AiQueryData);
-  console.log('AiData', AiData);
+    const data:any = sessionStorage.getItem('LocalAiData');
+    const LocalAiData= data && JSON?.parse(data)
+    const getLoggedUser = () => {
+      return window.localStorage.getItem('accessToken') || '';
+    };
+    console.log("LocalAidata",LocalAiData)
+    console.log('AiData', AiData);
+    useEffect(() => {
+      const token = getLoggedUser();
+      if (token) {
+        if (AiData?.length >0) {
+          setProductDats(AiData);
+        }
+      } else {
+        setProductDats(LocalAiData||[]);
+      }
+    }, [AiData,data]);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, []);
+
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (searchInput.trim()) {
@@ -25,12 +47,16 @@ const ProductSearch = () => {
         const response = await fetchAiQuery(searchInput, dispatch);
         if (response?.source === 'gpt')
           window.location.href = '/ai-buisenessResearch';
+        setLoading(false);
       } catch (error) {
         console.error('Error fetching data', error);
         setLoading(false);
       }
     }
   };
+  useEffect(() => {
+    GetAiHistory();
+  }, []);
   const navigateToBusinessSearch = () => {
     router.push('/ai-buisenessResearch');
   };
@@ -51,8 +77,6 @@ const ProductSearch = () => {
           </div>
 
           {/* Search Input */}
-          <div className="search-input-container"></div>
-          {/* {isLoading && <CenteredLoader message="Finding Products..." />} */}
 
           {/* Products List Header */}
           <div className="mb-4">
@@ -61,51 +85,54 @@ const ProductSearch = () => {
             </h4>
           </div>
 
+          {loading && <CenteredLoader message="Finding Products..." />}
           {/* Products List */}
 
           <div className="products-list">
-            {AiData?.map((product: any, index: any) => {
-              return (
-                product?.source === 'elasticsearch' && (
-                  <>
-                    <h3>{product?.query}</h3>
-                    {product?.response?.map((item: any, index: any) => {
-                      console.log('item', item);
-                      return (
-                        <>
-                          <div key={index} className="product-card">
-                            <img
-                              onError={({ currentTarget }) => {
-                                currentTarget.onerror = null; // prevents looping
-                                currentTarget.src =
-                                  'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
-                              }}
-                              src={
-                                item?._source?.image ||
-                                'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
-                              }
-                              alt="Grocery Ecommerce Template"
-                              className="product-img-2"
-                            />
+            {productData?.length > 0 &&
+              !loading &&
+              productData?.map((product: any, index: any) => {
+                return (
+                  product?.source === 'elasticsearch' && (
+                    <>
+                      <h2 className="w-100">{product?.query}</h2>
+                      {product?.response?.map((item: any, index: any) => {
+                        console.log('item', item);
+                        return (
+                          <>
+                            <div key={index} className="product-card">
+                              <img
+                                onError={({ currentTarget }) => {
+                                  currentTarget.onerror = null; // prevents looping
+                                  currentTarget.src =
+                                    'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+                                }}
+                                src={
+                                  item?._source?.image ||
+                                  'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+                                }
+                                alt="Grocery Ecommerce Template"
+                                className="product-img-2"
+                              />
 
-                            <div className="product-details">
-                              <div className="product-match">
-                                Matches all{' '}
-                                {item?._source?.keywords?.length || 0}{' '}
-                                requirements
-                              </div>
-                              <div className="product-title">
-                                {item?._source?.name}
+                              <div className="product-details">
+                                <div className="product-match">
+                                  Matches all{' '}
+                                  {item?._source?.keywords?.length || 0}{' '}
+                                  requirements
+                                </div>
+                                <div className="product-title">
+                                  {item?._source?.name}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        </>
-                      );
-                    })}
-                  </>
-                )
-              );
-            })}
+                          </>
+                        );
+                      })}
+                    </>
+                  )
+                );
+              })}
           </div>
 
           <div className="search-input-container">

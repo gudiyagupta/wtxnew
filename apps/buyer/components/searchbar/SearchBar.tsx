@@ -3,6 +3,8 @@ import React, { useState } from 'react';
 import { Globe } from 'lucide-react';
 import './searchBar.css';
 import ChatWindow from './ChatWindow';
+import { fetchAiQuery } from 'apps/buyer/utils/functions';
+import { useDispatch } from 'react-redux';
 
 interface SearchBarProps {
   id?: string;
@@ -11,11 +13,15 @@ interface SearchBarProps {
 const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const [loading, setLoading] = useState<boolean>(false);
+  const dispatch = useDispatch();
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
       setIsChatOpen(true);
+      await fetchAiQuery(searchQuery, dispatch);
+      setSearchQuery('');
     }
   };
 

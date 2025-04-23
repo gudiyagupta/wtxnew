@@ -53,6 +53,7 @@ interface State {
 interface Action {
   type: string;
   payload: any[];
+  source:any
 }
 
 const initialState: State = {
@@ -81,16 +82,22 @@ const rootReducer = (state: State = initialState, action: Action): State => {
         ...state,
         CarrierData: action.payload,
       };
-      case SET_AI_LOCAL_DATA:
-        return {
-          ...state,
-          AiQueryData: [...state.AiQueryData, action.payload],
-        };
-        case SET_AI_HISTORY_DATA:
-          return {
-            ...state,
-            AiHistoryData: action.payload,
-          };
+        case SET_AI_LOCAL_DATA: {
+        
+          if (action?.source === 'AiQueries') {
+            return {
+              ...state,
+              AiQueryData: [...state.AiQueryData,action.payload],
+            };
+          }
+        
+          if (action?.source === 'history') {
+            return {
+              ...state,
+              AiQueryData: [...state.AiQueryData,...action.payload],
+            };
+          }};
+        
     case SET_PAYMENT_ID:
       return {
         ...state,

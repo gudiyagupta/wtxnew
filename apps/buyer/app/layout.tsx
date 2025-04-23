@@ -110,6 +110,7 @@ export default function RootLayout({
   const logout = () => {
     // Perform logout actions: clear tokens, reset local state, etc.
     localStorage.clear();
+    sessionStorage.clear()
     Cookies.remove('accessToken');
     Cookies.remove('googtrans');
     Cookies.remove('iv');
