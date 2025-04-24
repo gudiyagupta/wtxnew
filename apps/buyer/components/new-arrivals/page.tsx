@@ -42,7 +42,7 @@ export default function NewArrivalProducts(props: any) {
               <div className="row">
                 {listTopRankings?.searchProducts?.items
                   ?.slice(0, !props?.limit ? 18 : props?.limit)
-                  .map((item: any, index: any) => {
+                  ?.map((item: any, index: any) => {
                     return <ProductCard1 limit={4} key={item.id} item={item} />;
                   })}
               </div>

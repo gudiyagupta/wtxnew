@@ -31,21 +31,23 @@ export const ProductCard1 = (props: any) => {
               <p className="text-truncate card-1-label1 w-100 text-left">
                 {item?.name || 'Product Name'}
               </p>
-              {item?.discountedPrice!==null ? (
-                <p className="card-1-label">
+              
+               {/* {item?.discountedPrice!==null ? ( */}
+          
+                {/* <p className="card-1-label">
                   Price:{' '}
                   <span className="text-strike-through">
                     ${item?.unitPrice}
                   </span>
                   <span className="ms-2 fw-bold">${item?.discountedPrice && item?.discountedPrice}</span>
-                </p>
-              ) : (
+                </p> */}
+              {/* ) : ( */}
                 <p className="card-1-label">
                   {item?.unitPrice
                     ? `Price: $${item?.unitPrice}`
                     : 'Price: N/A'}
                 </p>
-              )}
+              {/* )}  */}
 
               <p className="mb-0 font-size-14">
                 Min. Order : {item?.minQuantity || '0'}{' '}

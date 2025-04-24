@@ -7,10 +7,12 @@ import './buisnessResearch.css';
 import CenteredLoader from 'apps/buyer/components/analyzer-loader/CenteredLoader';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchAiQuery } from 'apps/buyer/utils/functions';
+import { Copy } from 'lucide-react'; // or any other icon lib
 
 const BusinessResearch = () => {
   const router = useRouter();
   const dispatch = useDispatch();
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [businessData, setBusinessData] = useState<any>([]);
   const [followUpQuestion, setFollowUpQuestion] = useState('');
   const [loading, setLoading] = useState(true);
@@ -40,34 +42,81 @@ const BusinessResearch = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  const formatSummary = (text: string) => {
-    // Split text by newlines
+  //   // Split text by newlines
+  //   const lines = text?.split('\n');
+
+  //   return lines?.map((line, index) => {
+  //     // Check if line contains a URL
+  //     const urlMatch = line?.match(/\(([^)]+)\)/);
+
+  //     if (urlMatch) {
+  //       const url = urlMatch[1];
+  //       const parts = line?.split(urlMatch[0]);
+
+  //       return (
+  //         <div key={index} className="mb-2">
+  //           {parts[0]}
+  //           <a
+  //             href={url}
+  //             target="_blank"
+  //             rel="noopener noreferrer"
+  //             className="text-primary hover:underline"
+  //           >
+  //             {url}
+  //           </a>
+  //           {parts[1]}
+  //         </div>
+  //       );
+  //     }
+
+  //     return (
+  //       <div key={index} className="mb-2">
+  //         {line}
+  //       </div>
+  //     );
+  //   });
+  // };
+  const formatSummary:any = (text: string) => {
     const lines = text?.split('\n');
-
+  
     return lines?.map((line, index) => {
-      // Check if line contains a URL
-      const urlMatch = line?.match(/\(([^)]+)\)/);
-
-      if (urlMatch) {
-        const url = urlMatch[1];
-        const parts = line?.split(urlMatch[0]);
-
+      // Match [text](url) style
+      const mdLinkMatch = line.match(/\[([^\]]+)\]\(([^)]+)\)/);
+  
+      if (mdLinkMatch) {
+        const linkText = mdLinkMatch[1];
+        let rawUrl = mdLinkMatch[2].trim();
+  
+        // Fix malformed scheme like "https:/"
+        if (/^https?:\/[^/]/i.test(rawUrl)) {
+          rawUrl = rawUrl.replace(/^https?:\//, (match) => match + '/');
+        }
+  
+        // Ensure URL is valid
+        try {
+          new URL(rawUrl);
+        } catch {
+          return <div key={index} className="mb-2">{line}</div>;
+        }
+  
+        const parts = line.split(mdLinkMatch[0]);
+  
         return (
           <div key={index} className="mb-2">
             {parts[0]}
             <a
-              href={url}
+              href={rawUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary hover:underline"
             >
-              {url}
+              {linkText}
             </a>
             {parts[1]}
           </div>
         );
       }
-
+  
       return (
         <div key={index} className="mb-2">
           {line}
@@ -75,7 +124,7 @@ const BusinessResearch = () => {
       );
     });
   };
-
+  
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (followUpQuestion.trim()) {
@@ -95,6 +144,13 @@ const BusinessResearch = () => {
   const navigateToProductSearch = () => {
     router.push('/ai-product');
   };
+
+  const handleCopy = (text: string, index: number) => {
+    navigator.clipboard.writeText(text);
+    setCopiedIndex(index);
+    setTimeout(() => setCopiedIndex(null), 1500); // Hide "Copied!" after 1.5s
+  };
+
 
   return (
     <>
@@ -122,9 +178,22 @@ const BusinessResearch = () => {
                   (item?.source === 'gpt' || item?.source === 'user') && (
                     <>
                       <h1 className="research-title">{item?.query}</h1>
-                      <div className="research-content" key={index}>
-                        {formatSummary(item?.response)}
+                      <div className="relative research-content">
+                      <div className='d-flex justify-content-end mb-3 gap-2'>
+                      {copiedIndex === index && (
+                    <div className="mr-2">
+                    <p> Text Copied!</p>
+                    </div>
+                  
+                  )}
+                    <Copy size={22} 
+                    onClick={() => handleCopy(item?.response, index)} />
+                  
                       </div>
+
+
+                  {formatSummary(item?.response)}
+                </div>
                     </>
                   )
                 );
