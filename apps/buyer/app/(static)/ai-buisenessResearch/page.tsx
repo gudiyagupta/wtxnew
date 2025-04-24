@@ -7,10 +7,12 @@ import './buisnessResearch.css';
 import CenteredLoader from 'apps/buyer/components/analyzer-loader/CenteredLoader';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchAiQuery } from 'apps/buyer/utils/functions';
+import { Copy } from 'lucide-react'; // or any other icon lib
 
 const BusinessResearch = () => {
   const router = useRouter();
   const dispatch = useDispatch();
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [businessData, setBusinessData] = useState<any>([]);
   const [followUpQuestion, setFollowUpQuestion] = useState('');
   const [loading, setLoading] = useState(true);
@@ -74,7 +76,7 @@ const BusinessResearch = () => {
   //     );
   //   });
   // };
-  const formatSummary = (text: string) => {
+  const formatSummary:any = (text: string) => {
     const lines = text?.split('\n');
   
     return lines?.map((line, index) => {
@@ -143,6 +145,13 @@ const BusinessResearch = () => {
     router.push('/ai-product');
   };
 
+  const handleCopy = (text: string, index: number) => {
+    navigator.clipboard.writeText(text);
+    setCopiedIndex(index);
+    setTimeout(() => setCopiedIndex(null), 1500); // Hide "Copied!" after 1.5s
+  };
+
+
   return (
     <>
       <div className="mt-14">
@@ -169,9 +178,22 @@ const BusinessResearch = () => {
                   (item?.source === 'gpt' || item?.source === 'user') && (
                     <>
                       <h1 className="research-title">{item?.query}</h1>
-                      <div className="research-content" key={index}>
-                        {formatSummary(item?.response)}
+                      <div className="relative research-content">
+                      <div className='d-flex justify-content-end mb-3 gap-2'>
+                      {copiedIndex === index && (
+                    <div className="mr-2">
+                    <p> Text Copied!</p>
+                    </div>
+                  
+                  )}
+                    <Copy size={22} 
+                    onClick={() => handleCopy(item?.response, index)} />
+                  
                       </div>
+
+
+                  {formatSummary(item?.response)}
+                </div>
                     </>
                   )
                 );
