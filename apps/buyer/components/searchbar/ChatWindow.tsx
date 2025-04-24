@@ -142,29 +142,77 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
   };
 
   // this function formats data for response coming from source gpt
+  // const formatSummary = (text: string) => {
+  //   const lines = text?.split('\n');
+  //   return lines?.map((line, index) => {
+  //     const urlMatch = line?.match(/\(([^)]+)\)/);
+  //     if (urlMatch) {
+  //       const url = urlMatch[1];
+  //       const parts = line?.split(urlMatch[0]);
+  //       return (
+  //         <div key={index} className="mb-2">
+  //           {parts[0]}
+  //           <a
+  //             href={url}
+  //             target="_blank"
+  //             rel="noopener noreferrer"
+  //             className="text-primary hover:underline"
+  //             style={{ overflowWrap: 'anywhere' }}
+  //           >
+  //             {url}
+  //           </a>
+  //           {parts[1]}
+  //         </div>
+  //       );
+  //     }
+  //     return (
+  //       <div key={index} className="mb-2">
+  //         {line}
+  //       </div>
+  //     );
+  //   });
+  // };
   const formatSummary = (text: string) => {
     const lines = text?.split('\n');
+  
     return lines?.map((line, index) => {
-      const urlMatch = line?.match(/\(([^)]+)\)/);
-      if (urlMatch) {
-        const url = urlMatch[1];
-        const parts = line?.split(urlMatch[0]);
+      // Match [text](url) style
+      const mdLinkMatch = line.match(/\[([^\]]+)\]\(([^)]+)\)/);
+  
+      if (mdLinkMatch) {
+        const linkText = mdLinkMatch[1];
+        let rawUrl = mdLinkMatch[2].trim();
+  
+        // Fix malformed scheme like "https:/"
+        if (/^https?:\/[^/]/i.test(rawUrl)) {
+          rawUrl = rawUrl.replace(/^https?:\//, (match) => match + '/');
+        }
+  
+        // Ensure URL is valid
+        try {
+          new URL(rawUrl);
+        } catch {
+          return <div key={index} className="mb-2">{line}</div>;
+        }
+  
+        const parts = line.split(mdLinkMatch[0]);
+  
         return (
           <div key={index} className="mb-2">
             {parts[0]}
             <a
-              href={url}
+              href={rawUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary hover:underline"
-              style={{ overflowWrap: 'anywhere' }}
             >
-              {url}
+              {linkText}
             </a>
             {parts[1]}
           </div>
         );
       }
+  
       return (
         <div key={index} className="mb-2">
           {line}
