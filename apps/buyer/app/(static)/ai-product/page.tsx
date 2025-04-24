@@ -19,7 +19,9 @@ const ProductSearch = () => {
   const getLoggedUser = () => {
     return window.localStorage.getItem('accessToken') || '';
   };
-
+  const elasticProducts = productData?.filter(
+    (product: any) => product.source === 'elasticsearch'
+  );
   useEffect(() => {
     const token = getLoggedUser();
     if (token) {
@@ -83,7 +85,7 @@ const ProductSearch = () => {
 
           {loading && <CenteredLoader message="Finding Products..." />}
 
-          {productData?.length === 0 && !loading && (
+          {elasticProducts?.length === 0 && !loading && (
             <>
               <h2 className="text-center">No product has been searched yet</h2>
             </>
