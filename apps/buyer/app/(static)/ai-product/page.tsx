@@ -11,26 +11,26 @@ const ProductSearch = () => {
   const router = useRouter();
   const dispatch = useDispatch();
   const [searchInput, setSearchInput] = useState('');
-  const [productData,setProductDats]=useState<any>([])
+  const [productData, setProductDats] = useState<any>([]);
   const [loading, setLoading] = useState(true);
   const AiData = useSelector((state: any) => state?.AiQueryData);
-    const data:any = sessionStorage.getItem('LocalAiData');
-    const LocalAiData= data && JSON?.parse(data)
-    const getLoggedUser = () => {
-      return window.localStorage.getItem('accessToken') || '';
-    };
-    console.log("LocalAidata",LocalAiData)
-    console.log('AiData', AiData);
-    useEffect(() => {
-      const token = getLoggedUser();
-      if (token) {
-        if (AiData?.length >0) {
-          setProductDats(AiData);
-        }
-      } else {
-        setProductDats(LocalAiData||[]);
+  const data: any = sessionStorage.getItem('LocalAiData');
+  const LocalAiData = data && JSON?.parse(data);
+  const getLoggedUser = () => {
+    return window.localStorage.getItem('accessToken') || '';
+  };
+
+  useEffect(() => {
+    const token = getLoggedUser();
+    if (token) {
+      if (AiData?.length > 0) {
+        setProductDats(AiData);
       }
-    }, [AiData,data]);
+    } else {
+      setProductDats(LocalAiData || []);
+    }
+  }, [AiData, data]);
+
   useEffect(() => {
     const timer = setTimeout(() => {
       setLoading(false);
@@ -60,10 +60,9 @@ const ProductSearch = () => {
   const navigateToBusinessSearch = () => {
     router.push('/ai-buisenessResearch');
   };
-  
+
   return (
     <>
-
       <div className="mt-14">
         <div className="container py-4">
           {/* Search Tabs */}
@@ -76,9 +75,6 @@ const ProductSearch = () => {
             </div>
           </div>
 
-          {/* Search Input */}
-
-          {/* Products List Header */}
           <div className="mb-4">
             <h4 className="mb-0">
               <span className="text-success me-2">◆</span> All products
@@ -86,8 +82,14 @@ const ProductSearch = () => {
           </div>
 
           {loading && <CenteredLoader message="Finding Products..." />}
-          {/* Products List */}
 
+          {productData?.length === 0 && !loading && (
+            <>
+              <h2 className="text-center">No Product Searched!</h2>
+            </>
+          )}
+
+          {/* Products List */}
           <div className="products-list">
             {productData?.length > 0 &&
               !loading &&
@@ -95,7 +97,7 @@ const ProductSearch = () => {
                 return (
                   product?.source === 'elasticsearch' && (
                     <>
-                      <h2 className="w-100">{product?.query}</h2>
+                      <h2 className="w-100 my-5">{product?.query}</h2>
                       {product?.response?.map((item: any, index: any) => {
                         console.log('item', item);
                         return (
