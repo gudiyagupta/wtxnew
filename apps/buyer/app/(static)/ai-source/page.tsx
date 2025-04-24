@@ -1,16 +1,15 @@
 'use client';
 import React, { useState } from 'react';
-import { Globe, Search } from 'lucide-react';
+import { Globe, Search, History } from 'lucide-react';
 import { fetchAiQuery } from 'apps/buyer/utils/functions';
 import { ButtonSpinner } from 'apps/buyer/components';
 import TopRanking from '../../(todo)/new-arrivals/page';
-import './ai-page.css'; // Import your CSS file for styling
 import { useDispatch } from 'react-redux';
+import './ai-page.css'; // Import your CSS file for styling
 
 const SearchPage = () => {
   const dispatch = useDispatch();
   const [searchQuery, setSearchQuery] = useState('');
-  // const [searchType, setSearchType] = useState('auto');
   const [loading, setLoading] = useState<boolean>(false);
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,13 +26,21 @@ const SearchPage = () => {
       }
     }
   };
-  // const handleSearchTypeChange = (type: string) => {
-  //   setSearchType(type);
-  // };
 
   return (
     <>
-      <div className="search-page gradient-background">
+      <div className="search-page gradient-background position-relative">
+        <div className="ai-history-button m-3">
+          <button
+            className="btn btn-light"
+            onClick={() => {
+              window.location.href = '/ai-product';
+            }}
+          >
+            <History size={16} className="me-1" />
+            View History
+          </button>
+        </div>
         <div className="container py-5 text-center">
           <div className="tagline-container mb-3">
             <div className="pill-badge mb-4 mx-auto">
@@ -75,52 +82,7 @@ const SearchPage = () => {
                 </button>
               </form>
             </div>
-
-            {/* <div className="search-type-selector mx-auto mt-3">
-              <div className="d-flex justify-content-center">
-                <div
-                  className={`search-type-option ${
-                    searchType === 'auto' ? 'selected' : ''
-                  }`}
-                  onClick={() => handleSearchTypeChange('auto')}
-                >
-                  <span>Auto</span>
-                  <input
-                    type="radio"
-                    checked={searchType === 'auto'}
-                    onChange={() => {}}
-                  />
-                </div>
-                <div
-                  className={`search-type-option ${
-                    searchType === 'product' ? 'selected' : ''
-                  }`}
-                  onClick={() => handleSearchTypeChange('product')}
-                >
-                  <span>Product search</span>
-                  <input
-                    type="radio"
-                    checked={searchType === 'product'}
-                    onChange={() => {}}
-                  />
-                </div>
-                <div
-                  className={`search-type-option ${
-                    searchType === 'business' ? 'selected' : ''
-                  }`}
-                  onClick={() => handleSearchTypeChange('business')}
-                >
-                  <span>Business research</span>
-                  <input
-                    type="radio"
-                    checked={searchType === 'business'}
-                    onChange={() => {}}
-                  />
-                </div>
-              </div>
-            </div> */}
           </div>
-
           <div className="search-examples mt-4 text-white">
             <p>
               Examples: "Find suppliers in Asia" • "Import regulations for

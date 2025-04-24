@@ -1,11 +1,11 @@
 'use client';
 import React, { useState, useRef, useEffect } from 'react';
 import { X, Send } from 'lucide-react';
-import './searchBar.css';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchAiQuery } from 'apps/buyer/utils/functions';
 import { usePathname } from 'next/navigation';
- 
+import './searchBar.css';
+
 interface Message {
   id: string;
   text: string;
@@ -13,54 +13,47 @@ interface Message {
   response?: string;
   source?: 'elasticsearch' | 'gpt';
 }
- 
+
 interface ChatWindowProps {
   initialMessage: string;
   onClose: () => void;
 }
- 
+
 const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
   const dispatch = useDispatch();
   const pathname = usePathname();
   const isHome = pathname === '/';
-  const [businessData,setBusinessData]=useState<any>([])
+  const [businessData, setBusinessData] = useState<any>([]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState('');
-  const [position, setPosition] = useState({ x: 50, y: 200 });
+  const [position, setPosition] = useState(() => {
+    return pathname === '/' ? { x: 50, y: 200 } : { x: 30, y: 94 };
+  });
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
- 
   const [loadingResponseFor, setLoadingResponseFor] = useState<string | null>(
     null
   );
-  const AiData = useSelector((state: any) => state?.AiQueryData);
- 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatWindowRef = useRef<HTMLDivElement>(null);
- 
+  const AiData = useSelector((state: any) => state?.AiQueryData);
   const chatStyle = isHome
     ? { left: `${position.x}px`, top: `${position.y}px` }
     : { right: `${position.x}px`, bottom: `${position.y}px` };
- 
-  useEffect(() => {
-    if (pathname !== '/') {
-      setPosition({ x: 30, y: 94 });
-    }
-  }, [pathname]);
- 
+  const token = window.localStorage.getItem('accessToken') || '';
+
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
-    useEffect(() => {
-      const token =window.localStorage.getItem('accessToken') || '';
-      if (token) {
-        if (AiData?.length>0) {
-          setBusinessData(AiData);
-        }
-      } 
-    }, [AiData]);
-    console.log("businessdata",businessData)
- 
+
+  useEffect(() => {
+    if (token && AiData?.length > 0) {
+      setBusinessData(AiData);
+    }
+  }, [AiData]);
+
+  // This effect runs when the component mounts or when the initialMessage prop changes
+  // It sets the initial message in the chat and triggers a query to fetch data
   useEffect(() => {
     if (initialMessage) {
       const initialUserMessage: Message = {
@@ -72,12 +65,14 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
       handleQuery(initialMessage);
     }
   }, [initialMessage]);
- 
+
   useEffect(() => {
     if (!businessData || businessData.length === 0) return;
- 
+
     setMessages((prevMessages) =>
       prevMessages.map((msg) => {
+        console.log('msg', msg);
+
         const match = businessData?.find(
           (item: any) =>
             item.query.trim().toLowerCase() === msg.text.trim().toLowerCase() &&
@@ -95,44 +90,58 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
         return msg;
       })
     );
- 
-    // Show all previous businessData
-    const restored = businessData.map((item: any, i: number) => ({
-      id: `restored-${i}`,
-      text: item.query,
-      sender: 'user',
-      response: item.response,
-      source: item.source,
-    }));
-    setMessages((prev) => [...restored, ...prev]);
+
+    // Show all previous businessData for loggedIn user
+    if (token) {
+      setMessages((prevMessages) => {
+        const existingTexts = new Set(
+          prevMessages.map((msg) => msg.text.trim().toLowerCase())
+        );
+
+        const restored = businessData
+          .filter(
+            (item: any) => !existingTexts.has(item.query.trim().toLowerCase())
+          )
+          .map((item: any, i: number) => ({
+            id: `restored-${i}`,
+            text: item.query,
+            sender: 'user',
+            response: item.response,
+            source: item.source,
+          }));
+
+        return [...restored, ...prevMessages];
+      });
+    }
   }, [businessData]);
- 
+
+  // function to call the ai query and fetch data
   const handleQuery = async (query: string) => {
     setLoadingResponseFor(query);
     await fetchAiQuery(query, dispatch);
-    const token =window.localStorage.getItem('accessToken') || '';
-    if(!token){
+    // const token = window.localStorage.getItem('accessToken') || '';
+    if (!token) {
       const data: any = sessionStorage.getItem('LocalAiData');
       const LocalAiData = data && JSON?.parse(data);
-      setBusinessData(LocalAiData)
+      setBusinessData(LocalAiData);
     }
-
   };
- 
+
   const handleSendMessage = async () => {
     if (!newMessage.trim()) return;
- 
+
     const message: Message = {
       id: Date.now().toString(),
       text: newMessage.trim(),
       sender: 'user',
     };
- 
+
     setMessages((prev) => [...prev, message]);
     await handleQuery(newMessage.trim());
     setNewMessage('');
   };
- 
+
+  // this function formats data for response coming from source gpt
   const formatSummary = (text: string) => {
     const lines = text?.split('\n');
     return lines?.map((line, index) => {
@@ -163,11 +172,13 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
       );
     });
   };
- 
+
+  // this function renders the message content based on the source of the response
+  // if the source is elasticsearch, it displays product details, otherwise it formats the summary from gpt
   const renderMessageContent = (msg: Message) => {
     if (msg.source === 'elasticsearch' && Array.isArray(msg.response)) {
       const maxDisplay = 5;
-      const visibleProducts:any = msg.response.slice(0, maxDisplay);
+      const visibleProducts: any = msg.response.slice(0, maxDisplay);
       return (
         <div className="message-content">
           {visibleProducts?.map((product: any, index: number) => (
@@ -194,7 +205,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
                   }}
                 />
               )}
- 
+
               <div>
                 {/* Product Name */}
                 <a
@@ -208,7 +219,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
                 >
                   {product._source?.name || 'Unnamed Product'}
                 </a>
- 
+
                 {/* Unit Price */}
                 {product._source?.unitPrice && (
                   <span style={{ fontSize: 12, color: '#555' }}>
@@ -239,7 +250,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
     }
     return null;
   };
- 
+
   const handleMouseDown = (e: React.MouseEvent) => {
     const rect = chatWindowRef.current?.getBoundingClientRect();
     if (rect) {
@@ -250,9 +261,9 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
       setIsDragging(true);
     }
   };
- 
+
   const handleMouseUp = () => setIsDragging(false);
- 
+
   const handleMouseMove = (e: React.MouseEvent) => {
     if (isDragging) {
       setPosition({
@@ -261,7 +272,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
       });
     }
   };
- 
+
   return (
     <div
       ref={chatWindowRef}
@@ -278,7 +289,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
           <X size={20} />
         </button>
       </div>
- 
+
       <div className="chat-messages">
         {messages.map((msg) => (
           <React.Fragment key={msg.id}>
@@ -302,7 +313,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
         ))}
         <div ref={messagesEndRef} />
       </div>
- 
+
       <div className="chat-input">
         <input
           type="text"
@@ -323,5 +334,5 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
     </div>
   );
 };
- 
+
 export default ChatWindow;
