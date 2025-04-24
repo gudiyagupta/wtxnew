@@ -85,7 +85,7 @@ const ProductSearch = () => {
 
           {productData?.length === 0 && !loading && (
             <>
-              <h2 className="text-center">No Product Searched!</h2>
+              <h2 className="text-center">No product has been searched yet</h2>
             </>
           )}
 
@@ -102,7 +102,13 @@ const ProductSearch = () => {
                         console.log('item', item);
                         return (
                           <>
-                            <div key={index} className="product-card">
+                            <div
+                              key={index}
+                              className="product-card cursor-pointer"
+                              onClick={() => {
+                                window.location.href = `/product/${item?._id}`;
+                              }}
+                            >
                               <img
                                 onError={({ currentTarget }) => {
                                   currentTarget.onerror = null; // prevents looping
@@ -118,14 +124,24 @@ const ProductSearch = () => {
                               />
 
                               <div className="product-details">
-                                <div className="product-match">
+                                {/* <div className="product-match">
                                   Matches all{' '}
                                   {item?._source?.keywords?.length || 0}{' '}
                                   requirements
-                                </div>
+                                </div> */}
                                 <div className="product-title">
                                   {item?._source?.name}
                                 </div>
+                                <p className="card-1-label">
+                                  {item?._source?.unitPrice &&
+                                    `Price: $${item?._source?.unitPrice}`}
+                                </p>
+                                {/* )}  */}
+
+                                <p className="mb-0 font-size-14">
+                                  Min. Order :{' '}
+                                  {item?._source?.minQuantity || '0'}{' '}
+                                </p>
                               </div>
                             </div>
                           </>
