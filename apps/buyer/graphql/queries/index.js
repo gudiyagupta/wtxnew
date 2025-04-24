@@ -2352,40 +2352,42 @@ export const GET_ONGOING_RFQ_DETAIL = gql`
     }
   }
 `;
-export const GET_ONGOING_OPEN_RFQ_QUOTE = gql`query GetQuotesRFQ($input: GetQuotesRFQInput!) {
-  getQuotesRFQ(input: $input) {
-    items {
-      id
-      sellerName
-      sellerId
-      sellerImage {
-        image
+export const GET_ONGOING_OPEN_RFQ_QUOTE = gql`
+  query GetQuotesRFQ($input: GetQuotesRFQInput!) {
+    getQuotesRFQ(input: $input) {
+      items {
+        id
+        sellerName
+        sellerId
+        sellerImage {
+          image
+        }
+        ppdName
+        ppdId
+        ppdImage {
+          image
+        }
+        productId
+        productImage
+        productName
+        productRating
+        averageRating
+        overallPrice
+        createdAt
+        sellerVerified
+        newQuote
+        quoteUpdated
+        quoteStatus
+        transxName
+        transxId
+        transxImage {
+          image
+        }
       }
-      ppdName
-      ppdId
-      ppdImage {
-        image
-      }
-      productId
-      productImage
-      productName
-      productRating
-      overallPrice
-      createdAt
-      sellerVerified
-      newQuote
-      quoteUpdated
-      quoteStatus
-      transxName
-      transxId
-      transxImage {
-        image
-      }
+      success
+      message
     }
-    success
-    message
   }
-}
 `;
 export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
 query GetPoById($poId: String!) {

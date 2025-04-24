@@ -1,5 +1,4 @@
 'use client';
-import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -38,6 +37,7 @@ export default function Id({ params }: Props) {
       input: ppdDetailFilter,
     },
     skip: !ppdDetailFilter?.rfqId,
+    fetchPolicy: 'network-only'
   });
   const OnGoing_Rfq_Detail = QueteData?.getQuotesRFQ?.items;
   console.log('OnGoing_Rfq_Detail', OnGoing_Rfq_Detail);
@@ -79,11 +79,11 @@ export default function Id({ params }: Props) {
                     .toString(),
                   index: 1,
                 },
-                // {
-                //   key: 'Product Rating: ',
-                //   value: item?.productRating || 0,
-                //   index: 2,
-                // },
+                {
+                  key: 'Product Rating: ',
+                  value: Math.floor(item?.averageRating) || 0,
+                  index: 2,
+                },
                 {
                   key: 'Overall Estimated Amount: ',
                   value: formatDecimalPrice(item?.overallPrice) || 'N/A',

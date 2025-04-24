@@ -68,7 +68,7 @@ export const config = {
     '/app/edit-profile',
     '/app/master',
     '/app/message',
-    '/app/notificatios',
+    '/app/notifications',
     '/app/onboarding',
     '/app/order-history/:id',
     '/app/payment-confirmation',
