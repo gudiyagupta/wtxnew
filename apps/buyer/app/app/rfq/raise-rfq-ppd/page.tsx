@@ -636,7 +636,10 @@ const RaiseRFQ = () => {
                   <div className="col-12 col-md-12 col-lg-12 mt-3">
                     <div className="row mb-2">
                       <div className="">
-                        <h5 className="mt-5">Packaging Requirements</h5>
+                        <h5 className="mt-5">
+                          Packaging Requirements{' '}
+                          <span className="text-danger">*</span>
+                        </h5>
                         {packages.map((packageItem, index) => (
                           <>
                             <div className="row align-items-center mb-3 dimensions_section position-relative">

@@ -17,18 +17,20 @@ interface Message {
 interface ChatWindowProps {
   initialMessage: string;
   onClose: () => void;
+  setsearchQuery: (query: string) => void;
 }
 
-const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
+const ChatWindow: React.FC<ChatWindowProps> = ({
+  initialMessage,
+  onClose,
+  setsearchQuery,
+}) => {
   const dispatch = useDispatch();
   const pathname = usePathname();
   const isHome = pathname === '/';
   const [businessData, setBusinessData] = useState<any>([]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState('');
-  const [position, setPosition] = useState(() => {
-    return pathname === '/' ? { x: 50, y: 200 } : { x: 30, y: 94 };
-  });
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [loadingResponseFor, setLoadingResponseFor] = useState<string | null>(
@@ -37,10 +39,36 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatWindowRef = useRef<HTMLDivElement>(null);
   const AiData = useSelector((state: any) => state?.AiQueryData);
-  const chatStyle = isHome
-    ? { left: `${position.x}px`, top: `${position.y}px` }
-    : { right: `${position.x}px`, bottom: `${position.y}px` };
   const token = window.localStorage.getItem('accessToken') || '';
+  const chatWindowWidth = 350;
+  const chatWindowHeight = 500;
+  const marginTop = 40;
+  const marginLeft = 80;
+  const marginBottom = 90;
+  const marginRight = 40;
+  const [position, setPosition] = useState(() => {
+    if (typeof window === 'undefined') {
+      return { x: marginLeft, y: marginTop };
+    }
+    if (pathname === '/') {
+      // Home page: top-left with margin
+      return { x: marginLeft, y: marginTop * 4 };
+    } else {
+      // Other pages: bottom-right with margin
+      return {
+        x: Math.max(
+          window.innerWidth - chatWindowWidth - marginRight,
+          marginLeft
+        ),
+        y: Math.max(
+          window.innerHeight - chatWindowHeight - marginBottom,
+          marginTop
+        ),
+      };
+    }
+  });
+
+  const chatStyle = { left: `${position.x}px`, top: `${position.y}px` };
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -63,6 +91,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ initialMessage, onClose }) => {
       };
       setMessages([initialUserMessage]);
       handleQuery(initialMessage);
+      setsearchQuery('');
     }
   }, [initialMessage]);
 

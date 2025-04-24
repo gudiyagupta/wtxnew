@@ -36,12 +36,12 @@ export default function Id(props: Props) {
   const router = useRouter();
   const id = props?.params?.id;
   const [reviewImage, setReviewImage] = useState('');
-    const [buyerToken, setBuyerToken] = useState('');
+  const [buyerToken, setBuyerToken] = useState('');
   const [reviewType, setReviewType] = useState('all');
   const [activeTab, setActiveTab] = useState('product-tab');
   const [itemTotal, setItemTotal] = useState(0);
   const [subTotal, setSubTotal] = useState(0);
-  const [openAuthModal,setOpenAuthModal]=useState(false)
+  const [openAuthModal, setOpenAuthModal] = useState(false);
   const [count, setCount] = useState(1);
   const [first, setFirst] = useState(0);
   const [rows, setRows] = useState(10);
@@ -60,14 +60,14 @@ export default function Id(props: Props) {
     setShow(true);
     setReviewImage(image);
   };
-console.log("buyerToken",buyerToken)
+  console.log('buyerToken', buyerToken);
   const onPageChange = (event: PaginatorPageChangeEvent) => {
     setFirst(event.first);
     setRows(event.rows);
   };
 
   useEffect(() => {
-    getBuyerID()
+    getBuyerID();
     const handleResize = () => {
       setIsMediumScreen(window.innerWidth >= 768);
     };
@@ -304,7 +304,7 @@ console.log("buyerToken",buyerToken)
                 showFullscreenButton={false}
                 showPlayButton={false}
                 items={images}
-                additionalClass='product_image'
+                additionalClass="product_image"
               />
             </div>
             <div className="col-lg-4 col-md-6 col-sm-12">
@@ -340,7 +340,7 @@ console.log("buyerToken",buyerToken)
                     count={count}
                     setCount={setCount}
                     ProductID={product?.id}
-                    minQuantity={product?.minQuantity }
+                    minQuantity={product?.minQuantity}
                   />
                   <hr className="table my-3" />
                   <table className=" mb-0">
@@ -371,8 +371,8 @@ console.log("buyerToken",buyerToken)
                     <button
                       className="btn bg-orange text-black"
                       onClick={() => {
-                        if(!buyerToken){
-                          setOpenAuthModal(true)
+                        if (!buyerToken) {
+                          setOpenAuthModal(true);
                           return;
                         }
                         if (count < product?.minQuantity)
@@ -422,8 +422,8 @@ console.log("buyerToken",buyerToken)
               <button
                 // className="nav-link"
                 id="seller-tab"
-                data-bs-toggle={buyerToken && "tab"}
-                data-bs-target={buyerToken&&"#seller-tab-pane"}
+                data-bs-toggle={buyerToken && 'tab'}
+                data-bs-target={buyerToken && '#seller-tab-pane'}
                 type="button"
                 role="tab"
                 aria-controls="seller-tab-pane"
@@ -432,17 +432,14 @@ console.log("buyerToken",buyerToken)
                 className={`nav-link ${
                   activeTab === 'seller-tab' ? 'active' : ''
                 }`}
-                onClick={() =>{
-                  if(!buyerToken){
-                    setOpenAuthModal(true)
+                onClick={() => {
+                  if (!buyerToken) {
+                    setOpenAuthModal(true);
                     return;
+                  } else {
+                    setActiveTab('seller-tab');
                   }
-                  else{
-                    setActiveTab('seller-tab')
-                 
-                  }}
-
-                }
+                }}
               >
                 <h5>Seller Info</h5>
               </button>
@@ -452,8 +449,8 @@ console.log("buyerToken",buyerToken)
               <button
                 // className="nav-link"
                 id="reviews-tab"
-                data-bs-toggle={buyerToken && "tab"}
-                data-bs-target={buyerToken&&"#reviews-tab-pane"}
+                data-bs-toggle={buyerToken && 'tab'}
+                data-bs-target={buyerToken && '#reviews-tab-pane'}
                 type="button"
                 role="tab"
                 aria-controls="reviews-tab-pane"
@@ -462,18 +459,14 @@ console.log("buyerToken",buyerToken)
                 className={`nav-link ${
                   activeTab === 'reviews-tab' ? 'active' : ''
                 }`}
-                onClick={() =>{
-                  if(!buyerToken){
-                    setOpenAuthModal(true)
+                onClick={() => {
+                  if (!buyerToken) {
+                    setOpenAuthModal(true);
                     return;
+                  } else {
+                    setActiveTab('reviews-tab');
                   }
-                  else{
-                    setActiveTab('reviews-tab')
-                 
-                  }}
-
-                }
-             
+                }}
               >
                 <h5>Reviews</h5>
               </button>
@@ -771,11 +764,18 @@ console.log("buyerToken",buyerToken)
               </table>
 
               <h4>About Business</h4>
-              <p>{product?.seller?.additionalBusinessInformation?.aboutCompany || 'N/A'}</p>
+              <p>
+                {product?.seller?.additionalBusinessInformation?.aboutCompany ||
+                  'N/A'}
+              </p>
             </div>
           </div>
           {activeTab == 'product-tab' || activeTab == 'seller-tab' ? (
-            <MoreProducts sellerId={id} tab={activeTab}  ProductDetail={product}/>
+            <MoreProducts
+              sellerId={id}
+              tab={activeTab}
+              ProductDetail={product}
+            />
           ) : (
             ''
           )}
@@ -783,13 +783,8 @@ console.log("buyerToken",buyerToken)
       ) : (
         <Loading />
       )}
-       {openAuthModal&& (
-                <AuthModal
-                  onClose={() => setOpenAuthModal(false)}
-                
-                />
-              )}
-      <Modal size="sm"  centered show={show} onHide={handleClose}>
+      {openAuthModal && <AuthModal onClose={() => setOpenAuthModal(false)} />}
+      <Modal size="sm" centered show={show} onHide={handleClose}>
         <Modal.Header closeButton>
           <Modal.Title>Review</Modal.Title>
         </Modal.Header>
