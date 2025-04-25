@@ -5,13 +5,14 @@ import { useDispatch, useSelector } from 'react-redux';
 import { fetchAiQuery } from 'apps/buyer/utils/functions';
 import { usePathname } from 'next/navigation';
 import './searchBar.css';
+import BusinessCard from '../buisnessCard/BusinessCard';
 
 interface Message {
   id: string;
   text: string;
   sender: 'user' | 'ai';
   response?: string;
-  source?: 'elasticsearch' | 'gpt';
+  source?: 'elasticsearch' | 'gpt' | 'dynamodb';
 }
 
 interface ChatWindowProps {
@@ -148,7 +149,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   const handleQuery = async (query: string) => {
     setLoadingResponseFor(query);
     await fetchAiQuery(query, dispatch);
-    // const token = window.localStorage.getItem('accessToken') || '';
     if (!token) {
       const data: any = sessionStorage.getItem('LocalAiData');
       const LocalAiData = data && JSON?.parse(data);
@@ -226,8 +226,10 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   // this function renders the message content based on the source of the response
   // if the source is elasticsearch, it displays product details, otherwise it formats the summary from gpt
   const renderMessageContent = (msg: Message) => {
+    const maxDisplay = 5;
+
+    // ElasticSearch Products
     if (msg.source === 'elasticsearch' && Array.isArray(msg.response)) {
-      const maxDisplay = 5;
       const visibleProducts: any = msg.response.slice(0, maxDisplay);
       return (
         <div className="message-content">
@@ -291,13 +293,37 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
           )}
         </div>
       );
-    } else if (msg.source === 'gpt') {
+    }
+
+    // GPT Response
+    if (msg.source === 'gpt') {
       return (
         <div className="message-content">
           {formatSummary(msg.response || '')}
         </div>
       );
     }
+
+    // DynamoDB Business Cards
+    if (msg.source === 'dynamodb' && Array.isArray(msg.response)) {
+      return (
+        <div
+          className="message-content bg-light p-3 rounded"
+          style={{ maxHeight: '300px', overflowY: 'auto' }}
+        >
+          {msg.response.map((business: any, index: number) => (
+            <div key={`dynamo-${index}`} className="mb-3">
+              <BusinessCard
+                name={business?.name}
+                rating={business?.rating}
+                phone={business?.phone}
+              />
+            </div>
+          ))}
+        </div>
+      );
+    }
+
     return null;
   };
 
