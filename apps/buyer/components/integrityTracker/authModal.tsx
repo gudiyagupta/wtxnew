@@ -20,7 +20,7 @@ const AuthModal = (props: any) => {
           <div
             className="modal-content position-relative"
             style={{
-              height: '170px',
+              height: '210px',
               width: '550px',
             }}
           >
@@ -39,9 +39,8 @@ const AuthModal = (props: any) => {
             <p className="text-center mt-5">
               {' '}
               This action requires an account.
-              <br/>
-               Please log in or sign up to proceed.
-              
+              <br />
+              Please log in or sign up to proceed.
             </p>
             <div
               className="modal-body mb-9 mt-3"
@@ -60,7 +59,7 @@ const AuthModal = (props: any) => {
                 <button
                   className="btn-internal-5 mb-2 w-25"
                   onClick={() => {
-                    window.location.href="/login"
+                    window.location.href = '/login';
                     onClose();
                   }}
                 >

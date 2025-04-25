@@ -110,7 +110,7 @@ export default function RootLayout({
   const logout = () => {
     // Perform logout actions: clear tokens, reset local state, etc.
     localStorage.clear();
-    sessionStorage.clear()
+    sessionStorage.clear();
     Cookies.remove('accessToken');
     Cookies.remove('googtrans');
     Cookies.remove('iv');
@@ -286,7 +286,7 @@ export default function RootLayout({
                 </main>
                 <Toaster containerStyle={{ zIndex: 9999999999 }} />
                 {!pathname.includes('/app') && <Footer />}
-                {pathname !== '/' && (
+                {!pathname.includes('/ai') && pathname !== '/' && (
                   <div
                     style={{
                       position: 'fixed',

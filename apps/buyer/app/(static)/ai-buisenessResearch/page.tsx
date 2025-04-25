@@ -8,6 +8,7 @@ import CenteredLoader from 'apps/buyer/components/analyzer-loader/CenteredLoader
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchAiQuery } from 'apps/buyer/utils/functions';
 import { Copy } from 'lucide-react'; // or any other icon lib
+import BusinessCard from 'apps/buyer/components/buisnessCard/BusinessCard';
 
 const BusinessResearch = () => {
   const router = useRouter();
@@ -23,8 +24,12 @@ const BusinessResearch = () => {
     return window.localStorage.getItem('accessToken') || '';
   };
   const buisnessSearch = businessData?.filter(
-    (product: any) => product.source === 'gpt'
+    (item: any) => item?.source === 'gpt' || item?.source === 'user'
   );
+  const dynamoDbItems = businessData?.filter(
+    (item: any) => item?.source === 'dynamodb'
+  );
+
   useEffect(() => {
     const token = getLoggedUser();
     if (token) {
@@ -148,35 +153,51 @@ const BusinessResearch = () => {
             </>
           )}
 
-          {businessData?.length > 0 &&
-            !loading &&
-            businessData?.map((item: any, index: any) => {
-              return (
-                (item?.source === 'gpt' || item?.source === 'user') && (
-                  <>
-                    <div className="research-page">
-                      <h1 className="research-title">{item?.query}</h1>
-                      <div className="relative research-content">
-                        <div className="d-flex justify-content-end mb-3 gap-2">
-                          {copiedIndex === index && (
-                            <div className="mr-2">
-                              <p> Text Copied!</p>
-                            </div>
-                          )}
-                          <Copy
-                            size={22}
-                            className="cursor-pointer"
-                            onClick={() => handleCopy(item?.response, index)}
-                          />
-                        </div>
-
-                        {formatSummary(item?.response)}
+          {!loading &&
+            (buisnessSearch?.length > 0 || dynamoDbItems?.length > 0) && (
+              <div className="research-page">
+                {/* GPT/User Responses */}
+                {buisnessSearch?.map((item: any, index: number) => (
+                  <div key={`other-${index}`}>
+                    <h1 className="research-title">{item?.query}</h1>
+                    <div className="relative research-content">
+                      <div className="d-flex justify-content-end mb-3 gap-2">
+                        {copiedIndex === index && (
+                          <div className="mr-2">
+                            <p>Text Copied!</p>
+                          </div>
+                        )}
+                        <Copy
+                          size={22}
+                          className="cursor-pointer"
+                          onClick={() => handleCopy(item?.response, index)}
+                        />
                       </div>
+                      {formatSummary(item?.response)}
                     </div>
-                  </>
-                )
-              );
-            })}
+                  </div>
+                ))}
+
+                {/* DynamoDB Responses */}
+                {dynamoDbItems?.length > 0 && (
+                  <div
+                    className="mt-4 p-3 bg-light rounded"
+                    style={{ maxHeight: '400px', overflowY: 'auto' }}
+                  >
+                    {dynamoDbItems.map((item: any, index: number) => (
+                      <div key={`dynamo-${index}`}>
+                        <BusinessCard
+                          name={item?.name}
+                          rating={item?.rating}
+                          phone={item?.phone}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
           <div className="research-input-container">
             <form onSubmit={handleSearch}>
               <input
