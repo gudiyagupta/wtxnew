@@ -147,13 +147,13 @@ const BusinessResearch = () => {
             </>
           )}
 
-          {businessData?.length > 0 &&
-            !loading &&
-            businessData?.map((item: any, index: any) => {
-              return (
-                (item?.source === 'gpt' || item?.source === 'user') && (
-                  <>
-                    <div className="research-page">
+          <div className="research-page">
+            {businessData?.length > 0 &&
+              !loading &&
+              businessData?.map((item: any, index: any) => {
+                return (
+                  (item?.source === 'gpt' || item?.source === 'user') && (
+                    <>
                       <h1 className="research-title">{item?.query}</h1>
                       <div className="relative research-content">
                         <div className="d-flex justify-content-end mb-3 gap-2">
@@ -171,11 +171,12 @@ const BusinessResearch = () => {
 
                         {formatSummary(item?.response)}
                       </div>
-                    </div>
-                  </>
-                )
-              );
-            })}
+                    </>
+                  )
+                );
+              })}
+          </div>
+
           <div className="research-input-container">
             <form onSubmit={handleSearch}>
               <input
