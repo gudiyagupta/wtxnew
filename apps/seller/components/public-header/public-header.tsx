@@ -4,7 +4,10 @@ import { useApolloClient } from '@apollo/client';
 import headerData from '../../data/header.json';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { handleDeleteFCM, handleGlobalLogout } from 'apps/seller/utils/functions';
+import {
+  handleDeleteFCM,
+  handleGlobalLogout,
+} from 'apps/seller/utils/functions';
 
 export function PublicHeader() {
   const client = useApolloClient();
@@ -24,7 +27,6 @@ export function PublicHeader() {
     checkAuth();
   }, []);
 
-  
   return (
     <div className="pt-sm-5 px-sm-4 px-lg-0 pt-lg-0 ">
       <div className="border-bottom ">
@@ -41,8 +43,11 @@ export function PublicHeader() {
                 </Link>
                 {!loggedIn ? (
                   <div className="d-flex align-items-center lh-1 gap-2">
-                    <div className="d-flex align-items-center gap-3">
-                      <Link className="cursor-pointer m-btn text-dark" href="/login">
+                    <div className="d-flex align-items-center gap-3 me-2">
+                      <Link
+                        className="cursor-pointer btn text-dark"
+                        href="/login"
+                      >
                         Sign In
                       </Link>
                       {/* <button
@@ -91,7 +96,7 @@ export function PublicHeader() {
                     className="btn btn-dark btn-radius"
                     type="submit"
                     onClick={async () => {
-                      await handleDeleteFCM(client)
+                      await handleDeleteFCM(client);
                       handleGlobalLogout();
                     }}
                   >
@@ -218,7 +223,7 @@ export function PublicHeader() {
                 className="btn btn-dark btn-radius"
                 type="submit"
                 onClick={async () => {
-                  await handleDeleteFCM(client)
+                  await handleDeleteFCM(client);
                   handleGlobalLogout();
                 }}
               >
@@ -226,7 +231,10 @@ export function PublicHeader() {
               </button>
             ) : (
               <div className="d-flex align-items-center gap-3 pe-3">
-                <Link className="text-dark cursor-pointer" href="/login">
+                <Link
+                  className="text-dark cursor-pointer pe-md-4"
+                  href="/login"
+                >
                   Sign In
                 </Link>
                 <Link

@@ -1,11 +1,8 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Globe } from 'lucide-react';
 import './searchBar.css';
 import ChatWindow from './ChatWindow';
-import { fetchAiQuery } from 'apps/buyer/utils/functions';
-import { useDispatch, useSelector } from 'react-redux';
-
 interface SearchBarProps {
   id?: string;
 }
@@ -13,15 +10,11 @@ interface SearchBarProps {
 const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isChatOpen, setIsChatOpen] = useState(false);
-  const [businessData, setBusinessData] = useState<any>([]);
-  const dispatch = useDispatch();
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
       setIsChatOpen(true);
-      // await fetchAiQuery(searchQuery, dispatch);
-      // setSearchQuery('');
     }
   };
   const getLoggedUser = () => {
@@ -41,9 +34,10 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
         <form onSubmit={handleSearch}>
           <input
             type="text"
-            className="search-input"
+            value={searchQuery}
+            className="search-input-2"
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="How can I find reliable raw material suppliers for my manufacturing business?"
+            placeholder="Describe your needs..."
             aria-label="Search"
           />
           <button type="submit" className="search-btn">
@@ -55,6 +49,7 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
         <ChatWindow
           initialMessage={searchQuery}
           onClose={handleCloseChatWindow}
+          setsearchQuery={setSearchQuery}
         />
       )}
     </>

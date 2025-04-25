@@ -60,7 +60,7 @@ export default function RegisterControl() {
   });
 
   const [signupUser] = useMutation(SIGNUP_USER); /* api - signup */
-  
+
   // api - social signup
   const [socialSignupUser] = useMutation(SOCIAL_SIGNUP_USER, {
     errorPolicy: 'all',
@@ -76,32 +76,31 @@ export default function RegisterControl() {
 
   // login via USDA
   const [entityNameOptions, setEntityNameOptions] = useState([]);
-  const [selectedEntityData, setSelectedEntityData] = useState<any>({})
+  const [selectedEntityData, setSelectedEntityData] = useState<any>({});
   // api - find USDA entity address based on entity name
-  const [findUSDAAction] =
-    useLazyQuery(FIND_USDA_ACTION, {
-      onCompleted: (data) => {
-        if (data?.findUSDA?.success) {
-          // mapping the result of searched entityName
-          const mappedOptions = data?.findUSDA?.data?.length
-            ? data?.findUSDA?.data?.map((item: any) => ({
-                label: item?.name,
-                value: item?.name,
-                ...item,
-              }))
-            : [];
-          // update entityName options
-          setEntityNameOptions(mappedOptions);
-        } else {
-          toast.error(data?.findUSDA?.message);
-        }
-      },
-    });
+  const [findUSDAAction] = useLazyQuery(FIND_USDA_ACTION, {
+    onCompleted: (data) => {
+      if (data?.findUSDA?.success) {
+        // mapping the result of searched entityName
+        const mappedOptions = data?.findUSDA?.data?.length
+          ? data?.findUSDA?.data?.map((item: any) => ({
+              label: item?.name,
+              value: item?.name,
+              ...item,
+            }))
+          : [];
+        // update entityName options
+        setEntityNameOptions(mappedOptions);
+      } else {
+        toast.error(data?.findUSDA?.message);
+      }
+    },
+  });
 
   // handle debounced search
   const debouncedSearch = debounce((value: string) => {
     if (value.length >= 3) {
-      findUSDAAction({ variables: { input: { name: value } } }); 
+      findUSDAAction({ variables: { input: { name: value } } });
     }
   }, 1000);
 
@@ -120,20 +119,20 @@ export default function RegisterControl() {
   ) => {
     if (action === 'input-change') {
       debouncedSearch(newValue);
-  
+
       // reset address only if the user is typing a new entityName
       if (newValue?.length >= 3) {
         setFieldValue('entityAddress', '');
       }
     }
   };
-  
+
   // handle select on entityName
   const handleSelectChange = (
     selectedOption: any,
     setFieldValue: (field: string, value: any) => void
   ) => {
-    setSelectedEntityData(selectedOption)
+    setSelectedEntityData(selectedOption);
     setFieldValue('entityName', selectedOption?.value);
     setFieldValue('entityAddress', getEntityAddress(selectedOption));
   };
@@ -252,9 +251,7 @@ export default function RegisterControl() {
   }, []);
 
   return (
-    <div
-      className="col-12 col-md-12 col-xl-12 sign_up_container p-4"
-    >
+    <div className="col-12 col-md-12 col-xl-12 sign_up_container p-4">
       <div
         className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"
         style={{ margin: '40px 20px' }}
@@ -271,8 +268,11 @@ export default function RegisterControl() {
               initialValues={initialValues}
               enableReinitialize
               validationSchema={
-                loginViaUSDA ? usdaValidationSchema :
-                isSocial ? socialValidationSchema : validationSchema
+                loginViaUSDA
+                  ? usdaValidationSchema
+                  : isSocial
+                  ? socialValidationSchema
+                  : validationSchema
               }
               onSubmit={(values, { setSubmitting }) => {
                 submitForm(values);
@@ -286,7 +286,7 @@ export default function RegisterControl() {
                 handleBlur,
                 handleSubmit,
                 setFieldValue,
-                resetForm
+                resetForm,
               }) => (
                 <form onSubmit={handleSubmit}>
                   <div className="mb-3 position-relative">
@@ -437,7 +437,11 @@ export default function RegisterControl() {
                           className="custom-react-select"
                           placeholder="Search Entity Name"
                           onInputChange={(newValue, actionMeta) =>
-                            handleInputChange(newValue, actionMeta, setFieldValue)
+                            handleInputChange(
+                              newValue,
+                              actionMeta,
+                              setFieldValue
+                            )
                           }
                           onChange={(e) => {
                             handleSelectChange(e, setFieldValue);
@@ -580,7 +584,7 @@ export default function RegisterControl() {
                       /> */}
                     </div>
                   )}
-                  <div className="form-check custom-check w-auto">
+                  <div className="form-check custom-check w-auto mb-4">
                     <input
                       className="form-check-input"
                       type="checkbox"
@@ -594,7 +598,7 @@ export default function RegisterControl() {
                       className="form-check-label"
                       htmlFor="flexCheckDefault"
                     >
-                      <p className="checkbox-label1 m-0">
+                      <p className="checkbox-label1 m-0 p-0">
                         {' '}
                         I agree to{' '}
                         <a href="#" className="checkbox-label">
@@ -608,7 +612,7 @@ export default function RegisterControl() {
                     </label>
                   </div>
                   {errors.tc && touched.tc && errors.tc && (
-                    <p className="text-danger">
+                    <p className="text-danger mt-6 mt-md-0">
                       Please agree to the above terms and conditions
                     </p>
                   )}
@@ -680,7 +684,7 @@ export default function RegisterControl() {
                               console.log('err', err);
                             }
                           }}
-                          className="btn-custom1 mb-10 mt-4 h-auto min-h-50px"
+                          className="btn-custom1 mb-lg-10 mt-4 h-auto min-h-50px"
                         >
                           <img
                             src="https://wtx101702-prod.s3.us-east-1.amazonaws.com/public/WTX-qyizah1tymq.png"
@@ -699,7 +703,7 @@ export default function RegisterControl() {
                               setFieldValue('entityAddress', '');
                             }
                           }}
-                          className={`btn-custom1 mb-10 mt-4 h-auto min-h-50px ${
+                          className={`btn-custom1 mb-lg-10 my-4 h-auto min-h-50px ${
                             loginViaUSDA ? 'text-white menu-background' : ''
                           }`}
                         >

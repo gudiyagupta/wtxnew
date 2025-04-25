@@ -22,7 +22,9 @@ const BusinessResearch = () => {
   const getLoggedUser = () => {
     return window.localStorage.getItem('accessToken') || '';
   };
-
+  const buisnessSearch = businessData?.filter(
+    (product: any) => product.source === 'gpt'
+  );
   useEffect(() => {
     const token = getLoggedUser();
     if (token) {
@@ -42,65 +44,35 @@ const BusinessResearch = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  //   // Split text by newlines
-  //   const lines = text?.split('\n');
-
-  //   return lines?.map((line, index) => {
-  //     // Check if line contains a URL
-  //     const urlMatch = line?.match(/\(([^)]+)\)/);
-
-  //     if (urlMatch) {
-  //       const url = urlMatch[1];
-  //       const parts = line?.split(urlMatch[0]);
-
-  //       return (
-  //         <div key={index} className="mb-2">
-  //           {parts[0]}
-  //           <a
-  //             href={url}
-  //             target="_blank"
-  //             rel="noopener noreferrer"
-  //             className="text-primary hover:underline"
-  //           >
-  //             {url}
-  //           </a>
-  //           {parts[1]}
-  //         </div>
-  //       );
-  //     }
-
-  //     return (
-  //       <div key={index} className="mb-2">
-  //         {line}
-  //       </div>
-  //     );
-  //   });
-  // };
-  const formatSummary:any = (text: string) => {
+  const formatSummary: any = (text: string) => {
     const lines = text?.split('\n');
-  
+
     return lines?.map((line, index) => {
       // Match [text](url) style
       const mdLinkMatch = line.match(/\[([^\]]+)\]\(([^)]+)\)/);
-  
+
       if (mdLinkMatch) {
         const linkText = mdLinkMatch[1];
         let rawUrl = mdLinkMatch[2].trim();
-  
+
         // Fix malformed scheme like "https:/"
         if (/^https?:\/[^/]/i.test(rawUrl)) {
           rawUrl = rawUrl.replace(/^https?:\//, (match) => match + '/');
         }
-  
+
         // Ensure URL is valid
         try {
           new URL(rawUrl);
         } catch {
-          return <div key={index} className="mb-2">{line}</div>;
+          return (
+            <div key={index} className="mb-2">
+              {line}
+            </div>
+          );
         }
-  
+
         const parts = line.split(mdLinkMatch[0]);
-  
+
         return (
           <div key={index} className="mb-2">
             {parts[0]}
@@ -116,7 +88,7 @@ const BusinessResearch = () => {
           </div>
         );
       }
-  
+
       return (
         <div key={index} className="mb-2">
           {line}
@@ -124,7 +96,7 @@ const BusinessResearch = () => {
       );
     });
   };
-  
+
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (followUpQuestion.trim()) {
@@ -151,7 +123,6 @@ const BusinessResearch = () => {
     setTimeout(() => setCopiedIndex(null), 1500); // Hide "Copied!" after 1.5s
   };
 
-
   return (
     <>
       <div className="mt-14">
@@ -170,35 +141,41 @@ const BusinessResearch = () => {
             <CenteredLoader message="Analyzing business research data..." />
           )}
 
-          <div className="research-page">
-            {businessData?.length > 0 &&
-              !loading &&
-              businessData?.map((item: any, index: any) => {
-                return (
-                  (item?.source === 'gpt' || item?.source === 'user') && (
-                    <>
+          {buisnessSearch?.length === 0 && !loading && (
+            <>
+              <h2 className="text-center">No buisness has been searched yet</h2>
+            </>
+          )}
+
+          {businessData?.length > 0 &&
+            !loading &&
+            businessData?.map((item: any, index: any) => {
+              return (
+                (item?.source === 'gpt' || item?.source === 'user') && (
+                  <>
+                    <div className="research-page">
                       <h1 className="research-title">{item?.query}</h1>
                       <div className="relative research-content">
-                      <div className='d-flex justify-content-end mb-3 gap-2'>
-                      {copiedIndex === index && (
-                    <div className="mr-2">
-                    <p> Text Copied!</p>
-                    </div>
-                  
-                  )}
-                    <Copy size={22} 
-                    onClick={() => handleCopy(item?.response, index)} />
-                  
+                        <div className="d-flex justify-content-end mb-3 gap-2">
+                          {copiedIndex === index && (
+                            <div className="mr-2">
+                              <p> Text Copied!</p>
+                            </div>
+                          )}
+                          <Copy
+                            size={22}
+                            className="cursor-pointer"
+                            onClick={() => handleCopy(item?.response, index)}
+                          />
+                        </div>
+
+                        {formatSummary(item?.response)}
                       </div>
-
-
-                  {formatSummary(item?.response)}
-                </div>
-                    </>
-                  )
-                );
-              })}
-          </div>
+                    </div>
+                  </>
+                )
+              );
+            })}
           <div className="research-input-container">
             <form onSubmit={handleSearch}>
               <input
