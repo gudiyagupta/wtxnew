@@ -303,7 +303,19 @@ export default function Id(props: Props) {
                 thumbnailPosition={isMediumScreen ? 'left' : 'bottom'}
                 showFullscreenButton={false}
                 showPlayButton={false}
-                items={images}
+                // items={images!==null?images:["https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg"]}
+                items={
+                  images !== null && images.length > 0
+                    ? images
+                    : [
+                        {
+                          original:
+                            'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg',
+                          thumbnail:
+                            'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg',
+                        },
+                      ]
+                }
                 additionalClass="product_image"
               />
             </div>
