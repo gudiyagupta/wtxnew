@@ -18,7 +18,7 @@ const SearchPage = () => {
       try {
         const response = await fetchAiQuery(searchQuery, dispatch);
         const path =
-          response?.source === 'gpt' ? '/ai-buisenessResearch' : '/ai-product/';
+          response?.source === 'elasticsearch' ?'/ai-product/':'/ai-buisenessResearch' ;
         window.location.href = path;
       } catch (error) {
         console.error('Error fetching data', error);

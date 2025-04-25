@@ -122,6 +122,7 @@ const BusinessResearch = () => {
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 1500); // Hide "Copied!" after 1.5s
   };
+  console.log("busimessdata",businessData)
 
   return (
     <>

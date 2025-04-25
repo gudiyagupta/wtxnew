@@ -355,10 +355,19 @@ export const GetAiHistory = async (dispatch?: any) => {
           let response:any = '';
           if (matchedResponse?.source === 'gpt') {
             response = matchedResponse.message;
-          } else if (matchedResponse?.source === 'elasticsearch') {
+          }
+          else if (matchedResponse?.intent ==="ppd"||matchedResponse?.intent ==="price-comparison-product") {
+            const parsed = JSON.parse(matchedResponse.message);
+              response = parsed.response;
+          }
+          
+          else if (matchedResponse?.intent === 'Gox') {
+            const parsed = JSON.parse(matchedResponse.message);
+            response = parsed.results;
+          }
+           else if (matchedResponse?.source === 'elasticsearch') {
             try {
               const parsed = JSON.parse(matchedResponse.message);
-              console.log("parsed",parsed)
               response = parsed.hits?.hits ?? [];
             } catch (e) {
               console.error('Failed to parse elastic search response:', e);
@@ -371,6 +380,7 @@ export const GetAiHistory = async (dispatch?: any) => {
             response:response,
             source: matchedResponse?.source ?? null,
             SessionId: sessionId,
+            intent: matchedResponse?.intent
           };
         });
       }
@@ -406,6 +416,7 @@ export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
     if (response?.data?.sessionId && !SessionId) {
       sessionStorage.setItem('SessionId', response.data.sessionId);
     }
+    console.log("response",response?.data)
     const data = {
       query:
         response?.data?.source === 'elasticsearch'
@@ -414,9 +425,12 @@ export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
       response:
         response?.data?.source === 'elasticsearch'
           ? response?.data?.hits?.hits
+          : response?.data?.intent === "Gox"?
+          response?.data?.results
           : response.data?.response,
       source: response?.data?.source,
       SessionId: response?.data?.sessionId,
+      intent: response?.data?.intent
     };
     console.log('data', data);
     if (authToken) {
