@@ -356,9 +356,10 @@ export const GetAiHistory = async (dispatch?: any) => {
           if (matchedResponse?.source === 'gpt') {
             response = matchedResponse.message;
           }
-          else if (matchedResponse?.intent ==="ppd"||matchedResponse?.intent ==="price-comparison-product") {
+          else if ((matchedResponse?.intent ==="ppd"||matchedResponse?.intent ==="price-comparison")) {
             const parsed = JSON.parse(matchedResponse.message);
-              response = parsed.response;
+            console.log("parsed",parsed)
+            response = parsed.response;
           }
           
           else if (matchedResponse?.intent === 'Gox') {
