@@ -5,13 +5,16 @@ import { useDispatch, useSelector } from 'react-redux';
 import { fetchAiQuery } from 'apps/buyer/utils/functions';
 import { usePathname } from 'next/navigation';
 import './searchBar.css';
+import BusinessCard from '../buisnessCard/BusinessCard';
+import PackageDetailCard from '../buisnessCard/PackageDetailCard';
 
 interface Message {
   id: string;
   text: string;
   sender: 'user' | 'ai';
-  response?: string;
-  source?: 'elasticsearch' | 'gpt';
+  response?: any;
+  source?: 'elasticsearch' | 'gpt' | 'dynamodb';
+  intent?: any;
 }
 
 interface ChatWindowProps {
@@ -137,6 +140,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
             sender: 'user',
             response: item.response,
             source: item.source,
+            intent: item?.intent,
           }));
 
         return [...restored, ...prevMessages];
@@ -148,7 +152,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   const handleQuery = async (query: string) => {
     setLoadingResponseFor(query);
     await fetchAiQuery(query, dispatch);
-    // const token = window.localStorage.getItem('accessToken') || '';
     if (!token) {
       const data: any = sessionStorage.getItem('LocalAiData');
       const LocalAiData = data && JSON?.parse(data);
@@ -226,8 +229,11 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   // this function renders the message content based on the source of the response
   // if the source is elasticsearch, it displays product details, otherwise it formats the summary from gpt
   const renderMessageContent = (msg: Message) => {
+    const maxDisplay = 5;
+    console.log('message', msg);
+
+    // ElasticSearch Products
     if (msg.source === 'elasticsearch' && Array.isArray(msg.response)) {
-      const maxDisplay = 5;
       const visibleProducts: any = msg.response.slice(0, maxDisplay);
       return (
         <div className="message-content">
@@ -291,13 +297,74 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
           )}
         </div>
       );
-    } else if (msg.source === 'gpt') {
+    }
+
+    // GPT Response
+    if (msg.source === 'gpt') {
       return (
         <div className="message-content">
           {formatSummary(msg.response || '')}
         </div>
       );
     }
+
+    // DynamoDB Business Cards
+    if (msg.intent === 'Gox' || msg?.intent === 'ppd') {
+      return (
+        <div
+          className="message-content bg-light p-3 rounded mt-2"
+          style={{ maxHeight: '300px', overflowY: 'auto' }}
+        >
+          {msg?.response.map((business: any, index: number) => {
+            return (
+              <>
+                <div key={`dynamo-${index}`} className="mb-3">
+                  <BusinessCard
+                    name={business?.businessName}
+                    rating={business?.averageRating}
+                    phone={
+                      msg.intent === 'Gox' ? business?.phoneNo : business?.phone
+                    }
+                  />
+                </div>
+              </>
+            );
+          })}
+        </div>
+      );
+    }
+    if (
+      msg?.intent === 'price-comparison-product' ||
+      msg?.intent === 'price-comparison'
+    ) {
+      return (
+        <div
+          className="message-content bg-light p-3 rounded mt-2"
+          style={{ maxHeight: '300px', overflowY: 'auto' }}
+        >
+          {msg?.response.map((PackageData: any, index: number) => {
+            return (
+              <>
+                <div key={`dynamo-${index}`} className="mb-3">
+                  <PackageDetailCard
+                    packageName={PackageData?.packageName}
+                    dimensions={`${PackageData?.packageDimensions?.length}x${PackageData?.packageDimensions?.width}x${PackageData?.packageDimensions?.height} ${PackageData?.packageDimensions?.dimensionUnit}`}
+                    weightRange={`${PackageData?.minWeight}- ${PackageData?.maxWeight}`}
+                    pricePerWeight={PackageData?.pricePerWeight}
+                    transitTime={PackageData?.transitEstimatedDays}
+                    shipmentType={PackageData?.shipmentType}
+                    fuelCharge={PackageData?.fuelCharge}
+                    flightType={PackageData?.flightType}
+                    priority={PackageData?.priority}
+                  />
+                </div>
+              </>
+            );
+          })}
+        </div>
+      );
+    }
+
     return null;
   };
 
