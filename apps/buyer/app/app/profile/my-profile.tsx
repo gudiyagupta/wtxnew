@@ -22,11 +22,20 @@ import {
 import { STORE_PLAID_CREDENTIALS } from '../../../graphql/mutation';
 import BankListModal from '../../../components/modal/bank-list-modal';
 import 'react-toastify/dist/ReactToastify.css';
-import { getKycStatus, GetVerificationStatus, handleRequestKyc, KycStatus } from 'apps/buyer/utils/functions';
+import {
+  getKycStatus,
+  GetVerificationStatus,
+  handleRequestKyc,
+  KycStatus,
+} from 'apps/buyer/utils/functions';
 import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 import { PayXLoginModal } from 'apps/buyer/components';
-import { LOGIN_PAYX_USER, VERIFY_PAYX_TOKEN } from 'apps/buyer/graphql/mutation/payx';
+import {
+  LOGIN_PAYX_USER,
+  VERIFY_PAYX_TOKEN,
+} from 'apps/buyer/graphql/mutation/payx';
 import Cookies from 'js-cookie';
+import BankDetailsModal from 'apps/buyer/components/modal/BankDetailModal';
 
 const BuyerProfile = () => {
   const router = useRouter();
@@ -34,21 +43,26 @@ const BuyerProfile = () => {
   const [buyerId, setBuyerId] = useState('');
   const [buyerToken, setbuyerToken] = useState('');
   const [bankListOpen, setBankListOpen] = useState(false);
+  const [addbankModal, setAddBankModal] = useState(false);
   const [fetchToken, setFetchToken] = useState('');
   const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
   const [payxloading, setpayxLoading] = useState(false);
-  const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX')
-  const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false)
-  const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false)
+  const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX');
+  const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
+  const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
   const [SignIn] = useMutation(LOGIN_PAYX_USER, {
     context: { clientName: 'payx' }, // Set the endpoint context
   });
   const [verifyAndLinkPayxAccount] = useMutation(VERIFY_PAYX_TOKEN);
   const [RequestKYC] = useMutation(REQUEST_KYC);
 
-  const { data, loading,refetch:getprofile} = useQuery(GET_PROFILE_INFO, {
+  const {
+    data,
+    loading,
+    refetch: getprofile,
+  } = useQuery(GET_PROFILE_INFO, {
     variables: {
       getBuyerId: buyerId,
     },
@@ -65,7 +79,7 @@ const BuyerProfile = () => {
     const userID = window.localStorage.getItem('userId') || '';
     const token = window.localStorage.getItem('accessToken') || '';
     setBuyerId(userID);
-    setbuyerToken(token)
+    setbuyerToken(token);
   };
 
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
@@ -155,23 +169,23 @@ const BuyerProfile = () => {
       .catch((error) => console.log('error', error));
     // Get list of countries and states logic end here
   }, []);
-useEffect(()=>{
-  if(buyerData?.payxAccountId){
-    setPayXButtonText("Update PayX")
-  }
-},[buyerData])
-useEffect(()=>{
-  if(buyerData?.refreshAccessToken){
-    Cookies.set('refreshAccessToken', buyerData?.refreshAccessToken, {
-      expires: 1,
-      secure: true,
-    });
-    Cookies.set('PayxId', buyerData?.payxAccountId, {
-      expires: 1,
-      secure: true,
-    });
-  }
-},[buyerData])
+  useEffect(() => {
+    if (buyerData?.payxAccountId) {
+      setPayXButtonText('Update PayX');
+    }
+  }, [buyerData]);
+  useEffect(() => {
+    if (buyerData?.refreshAccessToken) {
+      Cookies.set('refreshAccessToken', buyerData?.refreshAccessToken, {
+        expires: 1,
+        secure: true,
+      });
+      Cookies.set('PayxId', buyerData?.payxAccountId, {
+        expires: 1,
+        secure: true,
+      });
+    }
+  }, [buyerData]);
   const backToSignup = () => {
     setShowVerification(false);
     setOpen(true);
@@ -190,7 +204,8 @@ useEffect(()=>{
     if (e.target.files) {
       const file = e.target.files[0];
       const stored = await Storage.put(
-        `WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]
+        `WTX-${Math.random().toString(36).substring(2, 15)}.${
+          file.name.split('.')[1]
         }`,
         file,
         { contentType: file.type }
@@ -218,69 +233,65 @@ useEffect(()=>{
   // function to handle which payX modal to open
   const handlePayXModal = () => {
     // if payxUserId null - login to payX
-    if(payXButtonText === 'Link PayX') 
-      setOpenPayXLoginModal(true)
-    else 
-    setOpenPayXBankList(true)
+    if (payXButtonText === 'Link PayX') setOpenPayXLoginModal(true);
+    else setOpenPayXBankList(true);
     // if payxUserId - update payX
 
-    // 
-  }
+    //
+  };
 
   // function to handle PayX Login success & open acc list
   const handleSuccessPayXLogin = async (values: any) => {
     setOpenPayXLoginModal(false);
     setpayxLoading(true);
-  
+
     try {
       const { data } = await SignIn({
         variables: {
           input: {
             email: values?.email,
             password: values?.password,
-            grantType: "PASSWORD",
-            platformType: "wtx",
+            grantType: 'PASSWORD',
+            platformType: 'wtx',
             wtxUserId: buyerId,
             wtxJwtToken: buyerToken,
           },
         },
       });
-  
-      if (data?.signIn?.status === "success") {
+
+      if (data?.signIn?.status === 'success') {
         toast.success(data?.signIn?.message);
-  
+
         // Call verifyAndLinkPayxAccount mutation
         try {
           const response = await verifyAndLinkPayxAccount({
             variables: {
               input: {
-                "token": data?.signIn?.token,
-                "refreshAccessToken":  data?.signIn?.refreshToken,
-                "tokenExpiredIn":  data?.signIn?.tokenExpiredIn,
-                "refreshTokenExpiresIn":  data?.signIn?.refreshTokenExpiresIn,
+                token: data?.signIn?.token,
+                refreshAccessToken: data?.signIn?.refreshToken,
+                tokenExpiredIn: data?.signIn?.tokenExpiredIn,
+                refreshTokenExpiresIn: data?.signIn?.refreshTokenExpiresIn,
               },
             },
           });
-  
+
           if (response?.data?.verifyAndLinkPayxAccount?.success) {
             toast.success(response?.data?.verifyAndLinkPayxAccount?.message);
-            getprofile()
-            
+            getprofile();
           } else {
             toast.error(response?.data?.verifyAndLinkPayxAccount?.message);
           }
           setpayxLoading(false);
         } catch (linkError: any) {
-          console.error("PayX link error:", linkError);
-          toast.error(linkError.message || "Error linking PayX account");
+          console.error('PayX link error:', linkError);
+          toast.error(linkError.message || 'Error linking PayX account');
         }
-  
+
         setpayxLoading(false);
         setTimeout(() => {
           setOpenPayXBankList(true);
         }, 1000);
-      }
-      else{
+      } else {
         toast.error(data?.signIn?.message);
         setpayxLoading(false);
       }
@@ -292,10 +303,10 @@ useEffect(()=>{
   };
   // function to handle success link account
   const handleLinkAccount = () => {
-    setPayXButtonText('Update PayX')
-    toast.success("Bank account linked successfully")
-    setOpenPayXBankList(false)
-  }
+    setPayXButtonText('Update PayX');
+    toast.success('Bank account linked successfully');
+    setOpenPayXBankList(false);
+  };
 
   return (
     <Spinner show={loading}>
@@ -307,7 +318,15 @@ useEffect(()=>{
             <div className="">
               {/* <h2>Buyer Profile</h2> */}
               <div className="mb-4 d-flex position-relative profile-card card pb-5">
-                <div className='d-flex justify-content-end gap-2 position-absolute m-0 me-4 end-0'>
+                <div className="d-flex justify-content-end gap-2 position-absolute m-0 me-4 end-0">
+                  <button
+                    type="submit"
+                    onClick={() => setAddBankModal(true)}
+                    className="btn-filled"
+                  >
+                    Add Bank
+                  </button>
+
                   <button
                     type="submit"
                     onClick={handlePayXModal}
@@ -496,26 +515,24 @@ useEffect(()=>{
                     <div className="col-lg-8">
                       <div className="w-100">
                         <h2 className="table-title1 mt-n-15 p-0">
-
-                          {GetVerificationStatus(buyerData?.businessType)} Status
+                          {GetVerificationStatus(buyerData?.businessType)}{' '}
+                          Status
                         </h2>
 
                         <div className="d-flex align-items-center info-item1">
                           <div className="row w-100">
                             <div className="col-4">
                               <p className="tit-8 mt-2">
-
-                                {GetVerificationStatus(buyerData?.businessType)} Status
+                                {GetVerificationStatus(buyerData?.businessType)}{' '}
+                                Status
                               </p>
                             </div>
                             <div className="col-4">
                               <p className="tit-7 mt-2">
                                 {KycStatus(buyerData?.kyc?.status)}
-
                               </p>
                             </div>
-                            {
-                              getKycStatus(buyerData?.kyc) &&
+                            {getKycStatus(buyerData?.kyc) && (
                               <div className="col-4">
                                 <button
                                   className="btn-filled width-100px"
@@ -526,10 +543,9 @@ useEffect(()=>{
                                   Verify Profile
                                 </button>
                               </div>
-                            }
+                            )}
                           </div>
                         </div>
-
                       </div>
                     </div>
                   </div>
@@ -584,10 +600,13 @@ useEffect(()=>{
                             </div>
                             <div className="col-8">
                               <p className="tit-7">
-                                {` ${buyerData?.address?.addressLine1 ?? ''} ${buyerData?.address?.addressLine2 ?? ''
-                                  }, ${buyerData?.address?.city ?? ''}, ${buyerData?.address?.state ?? ''
-                                  }, ${buyerData?.address?.zipCode ?? ''}, ${buyerData?.address?.country ?? ''
-                                  }`}
+                                {` ${buyerData?.address?.addressLine1 ?? ''} ${
+                                  buyerData?.address?.addressLine2 ?? ''
+                                }, ${buyerData?.address?.city ?? ''}, ${
+                                  buyerData?.address?.state ?? ''
+                                }, ${buyerData?.address?.zipCode ?? ''}, ${
+                                  buyerData?.address?.country ?? ''
+                                }`}
                               </p>
                             </div>
                           </div>
@@ -621,26 +640,23 @@ useEffect(()=>{
         )}
 
         {/* payX login */}
-        {openPayXLoginModal &&
+        {openPayXLoginModal && (
           <PayXLoginModal
             handleClose={() => setOpenPayXLoginModal(false)}
             handleSuccess={handleSuccessPayXLogin}
             payxloading={payxloading}
-        
-
-
-          
-          />}
+          />
+        )}
 
         {/* payX bank-list */}
-        {openPayXBankList &&
+        {openPayXBankList && (
           <BankListModal
             banks={[]}
             btnText="Link Bank Account"
             handleLinkAccount={handleLinkAccount}
             onClose={() => setOpenPayXBankList(false)}
           />
-        }
+        )}
 
         {bankListOpen && (
           <BankListModal
@@ -661,6 +677,16 @@ useEffect(()=>{
             }}
             selectedBank={selectedBank}
             setSelectedBank={setSelectedBank}
+          />
+        )}
+        {addbankModal && (
+          <BankDetailsModal
+            isLoading={false}
+            onClose={() => setAddBankModal(false)}
+            onSubmit={() => {
+              console.log('Form submitted');
+            }}
+            // initialData=''
           />
         )}
       </div>
