@@ -47,7 +47,7 @@ const ProductSearch = () => {
       setLoading(true);
       try {
         const response = await fetchAiQuery(searchInput, dispatch);
-        if (response?.source === 'gpt')
+        if (response?.source !== 'elasticsearch')
           window.location.href = '/ai-buisenessResearch';
         setLoading(false);
       } catch (error) {

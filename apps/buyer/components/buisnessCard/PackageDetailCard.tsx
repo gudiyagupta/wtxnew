@@ -26,7 +26,7 @@ const PackageDetailCard: React.FC<PackageDetailCardProps> = ({
   priority,
 }) => {
   return (
-    <div className="card p-3 shadow-sm rounded border-0">
+    <div className="card p-3 shadow-sm rounded border-0 mt-3">
       <div className="card-body">
         <div className="d-flex align-items-center mb-3">
           <i className="bi bi-box fs-4 me-2"></i>

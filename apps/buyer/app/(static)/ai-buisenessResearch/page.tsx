@@ -9,6 +9,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { fetchAiQuery } from 'apps/buyer/utils/functions';
 import { Copy } from 'lucide-react'; // or any other icon lib
 import BusinessCard from 'apps/buyer/components/buisnessCard/BusinessCard';
+import PackageDetailCard from 'apps/buyer/components/buisnessCard/PackageDetailCard';
 
 const BusinessResearch = () => {
   const router = useRouter();
@@ -24,10 +25,10 @@ const BusinessResearch = () => {
     return window.localStorage.getItem('accessToken') || '';
   };
   const buisnessSearch = businessData?.filter(
-    (item: any) => item?.source === 'gpt' || item?.source === 'user'
+    (item: any) => item?.source === 'gpt'
   );
   const dynamoDbItems = businessData?.filter(
-    (item: any) => item?.source === 'dynamodb'
+    (item: any) => item?.indent === ''
   );
 
   useEffect(() => {
@@ -127,6 +128,7 @@ const BusinessResearch = () => {
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 1500); // Hide "Copied!" after 1.5s
   };
+  console.log('busimessdata', businessData);
 
   return (
     <>
@@ -152,50 +154,85 @@ const BusinessResearch = () => {
             </>
           )}
 
-          {!loading &&
-            (buisnessSearch?.length > 0 || dynamoDbItems?.length > 0) && (
-              <div className="research-page">
-                {/* GPT/User Responses */}
-                {buisnessSearch?.map((item: any, index: number) => (
-                  <div key={`other-${index}`}>
-                    <h1 className="research-title">{item?.query}</h1>
-                    <div className="relative research-content">
-                      <div className="d-flex justify-content-end mb-3 gap-2">
-                        {copiedIndex === index && (
-                          <div className="mr-2">
-                            <p>Text Copied!</p>
-                          </div>
-                        )}
-                        <Copy
-                          size={22}
-                          className="cursor-pointer"
-                          onClick={() => handleCopy(item?.response, index)}
-                        />
+          {!loading && businessData?.length > 0 && (
+            <div className="research-page">
+              {businessData?.map((item: any, index: any) => {
+                return item?.source === 'gpt' ? (
+                  <>
+                    <div key={`other-${index}`}>
+                      <h1 className="research-title mt-3">{item?.query}</h1>
+                      <div className="relative research-content">
+                        <div className="d-flex justify-content-end mb-3 gap-2">
+                          {copiedIndex === index && (
+                            <div className="mr-2">
+                              <p>Text Copied!</p>
+                            </div>
+                          )}
+                          <Copy
+                            size={22}
+                            className="cursor-pointer"
+                            onClick={() => handleCopy(item?.response, index)}
+                          />
+                        </div>
+                        {formatSummary(item?.response)}
                       </div>
-                      {formatSummary(item?.response)}
                     </div>
-                  </div>
-                ))}
+                  </>
+                ) : 
+                (item?.intent === 'Gox' || item?.intent === 'ppd' )? (
+                  <>
+                    <h1 className="research-title mt-3">{item?.query}</h1>
+                    <div
+                      className="mt-4 p-3 bg-light rounded"
+                      style={{ maxHeight: '400px', overflowY: 'auto' }}
+                    >
+                      {item?.response?.map((itemdata: any, index: number) => (
+                        <div key={`dynamo-${index}`}>
+                          <BusinessCard
+                            name={itemdata?.businessName}
+                            rating={itemdata?.averageRating}
+                            phone={item.intent === 'Gox'?itemdata?.phoneNo:itemdata?.phone}
+                           
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                ) : 
+                (item?.intent === 'price-comparison-product'||item?.intent==="price-comparison")? (
+                  <>
+                    <h1 className="research-title mt-3">{item?.query}</h1>
+                    <div
+                      className="mt-4 p-3 bg-light rounded"
+                      style={{ maxHeight: '400px', overflowY: 'auto' }}
+                    >
+                      {item?.response?.map((PackageData: any, index: number) => (
+                        <div key={`dynamo-${index}`}>
+                          <PackageDetailCard
+                            packageName={PackageData?.packageName}
+                            dimensions={`${PackageData?.packageDimensions?.length}x${PackageData?.packageDimensions?.width}x${PackageData?.packageDimensions?.height} ${PackageData?.packageDimensions?.dimensionUnit}`}
+                            weightRange={`${PackageData?.minWeight}- ${PackageData?.maxWeight}`}
+                            pricePerWeight={PackageData?.pricePerWeight}
+                            transitTime={PackageData?.transitEstimatedDays}
+                            shipmentType={PackageData?.shipmentType}
+                            fuelCharge={PackageData?.fuelCharge}
+                            flightType={PackageData?.flightType}
+                            priority={PackageData?.priority}
+                          
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                ) :
+                (
+                  ''
+                );
+              })}
+          
 
-                {/* DynamoDB Responses */}
-                {dynamoDbItems?.length > 0 && (
-                  <div
-                    className="mt-4 p-3 bg-light rounded"
-                    style={{ maxHeight: '400px', overflowY: 'auto' }}
-                  >
-                    {dynamoDbItems.map((item: any, index: number) => (
-                      <div key={`dynamo-${index}`}>
-                        <BusinessCard
-                          name={item?.name}
-                          rating={item?.rating}
-                          phone={item?.phone}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
+            </div>
+          )}
 
           <div className="research-input-container">
             <form onSubmit={handleSearch}>
