@@ -31,6 +31,7 @@ import {
 import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 import { PayXLoginModal } from 'apps/buyer/components';
 import {
+  GET_BANK_ACCOUNT_DETAIL,
   LOGIN_PAYX_USER,
   VERIFY_PAYX_TOKEN,
 } from 'apps/buyer/graphql/mutation/payx';
@@ -48,7 +49,10 @@ const BuyerProfile = () => {
   const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
+  const [Notes, setNotes] = useState('');
   const [payxloading, setpayxLoading] = useState(false);
+  const [modalLoading, setModalLoading] = useState(false);
+
   const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX');
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
   const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
@@ -67,6 +71,13 @@ const BuyerProfile = () => {
       getBuyerId: buyerId,
     },
   });
+  const {
+    data:BankDetailData,
+  } = useQuery(GET_BANK_ACCOUNT_DETAIL, {
+    variables: {
+      getBankAccountId: buyerId,
+    },
+  });
   const [imgUrl, setImgUrl] = useState('');
   const [updatedEmail, setUpdatedEmail] = useState('');
   const buyerData = data?.getBuyer?.data;
@@ -74,6 +85,7 @@ const BuyerProfile = () => {
   const [showVerification, setShowVerification] = useState(false);
   const [email, setEmail] = useState('');
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
+  const [countriesList, setCountrieesList] = useState<any>([]);
 
   const getBuyerID = () => {
     const userID = window.localStorage.getItem('userId') || '';
@@ -81,7 +93,7 @@ const BuyerProfile = () => {
     setBuyerId(userID);
     setbuyerToken(token);
   };
-
+console.log("countriesAndStates",countriesAndStates)
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
@@ -165,6 +177,11 @@ const BuyerProfile = () => {
       .then((response) => response.json())
       .then((result) => {
         setCountriesAndStates(result?.data);
+        const mappedCountries = result?.data?.map((country: any) => ({
+          name: country.name,
+          label: country.name,
+        }));
+        setCountrieesList(mappedCountries)
       })
       .catch((error) => console.log('error', error));
     // Get list of countries and states logic end here
@@ -189,6 +206,14 @@ const BuyerProfile = () => {
   const backToSignup = () => {
     setShowVerification(false);
     setOpen(true);
+  };
+  const handleAddBankClick = () => {
+    setModalLoading(true);  // Show loader immediately
+    setAddBankModal(true);  // Open the modal
+  
+    setTimeout(() => {
+      setModalLoading(false); // After 1 second, hide loader
+    }, 1000);
   };
 
   const successHandler = (email: any) => {
@@ -321,7 +346,7 @@ const BuyerProfile = () => {
                 <div className="d-flex justify-content-end gap-2 position-absolute m-0 me-4 end-0">
                   <button
                     type="submit"
-                    onClick={() => setAddBankModal(true)}
+                    onClick={handleAddBankClick}
                     className="btn-filled"
                   >
                     Add Bank
@@ -681,12 +706,13 @@ const BuyerProfile = () => {
         )}
         {addbankModal && (
           <BankDetailsModal
-            isLoading={false}
+          modalLoading={modalLoading}
             onClose={() => setAddBankModal(false)}
-            onSubmit={() => {
-              console.log('Form submitted');
-            }}
-            // initialData=''
+            countriesList={countriesList}
+            notes={Notes}
+            setnotes={setNotes}
+            BankId="123"
+          
           />
         )}
       </div>

@@ -187,7 +187,10 @@ const BusinessResearch = () => {
                       style={{ maxHeight: '400px', overflowY: 'auto' }}
                     >
                       {item?.response?.map((itemdata: any, index: number) => (
-                        <div key={`dynamo-${index}`}>
+                        <div key={`dynamo-${index}`} className='cursor-pointer'
+                        onClick={()=>{
+                          window.location.href="/app/rfq/raise-rfq-ppd"
+                        }}>
                           <BusinessCard
                             name={itemdata?.businessName}
                             rating={itemdata?.averageRating}
