@@ -85,7 +85,7 @@ export const CustomTextArea: React.FC<customInputProp> = ({
   );
 };
 
-export const CustomDropdown: React.FC<CustomDropdownProps> = ({
+export const CustomDropdown: React.FC<any> = ({
   label = '',
   name,
   value,
