@@ -309,7 +309,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     }
 
     // DynamoDB Business Cards
-    if (msg.intent === 'Gox' || msg?.intent === 'ppd') {
+    if ((msg.intent === 'Gox' || msg?.intent === 'ppd') && msg.source==="dynamodb") {
       return (
         <div
           className="message-content bg-light p-3 rounded mt-2"
@@ -334,8 +334,9 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
       );
     }
     if (
-      msg?.intent === 'price-comparison-product' ||
-      msg?.intent === 'price-comparison'
+      (msg?.intent === 'price-comparison-product' ||
+      msg?.intent === 'price-comparison') &&
+      msg.source==="dynamodb"
     ) {
       return (
         <div
@@ -356,6 +357,8 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
                     fuelCharge={PackageData?.fuelCharge}
                     flightType={PackageData?.flightType}
                     priority={PackageData?.priority}
+                    truckType={PackageData?.truckType}
+                    freightType={PackageData?.frieghtType}
                   />
                 </div>
               </>

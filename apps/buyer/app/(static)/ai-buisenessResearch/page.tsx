@@ -245,6 +245,8 @@ const BusinessResearch = () => {
                               shipmentType={PackageData?.shipmentType}
                               fuelCharge={PackageData?.fuelCharge}
                               flightType={PackageData?.flightType}
+                              truckType={PackageData?.truckType}
+                              freightType={PackageData?.frieghtType}
                               priority={PackageData?.priority}
                             />
                           </div>
