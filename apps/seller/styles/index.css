@@ -1225,3 +1225,6 @@
   transition: opacity 0.3s;
   padding: 10px;
 }
+.footer-background{
+  background-color: black !important;
+}

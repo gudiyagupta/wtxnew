@@ -1,5 +1,6 @@
 import { HelpCard } from './ui/HelpCard';
 import './safePayments.css';
+import { log } from 'console';
 
 interface HelpSectionProps {
   title: string;
@@ -8,7 +9,7 @@ interface HelpSectionProps {
     iconSrc: string;
     title: string;
     linkText: string;
-    redirection?:any;
+    redirection: any;
   }[];
 }
 
@@ -33,7 +34,7 @@ export const HelpSection: React.FC<HelpSectionProps> = ({
               iconSrc={card.iconSrc}
               title={card.title}
               linkText={card.linkText}
-              redirection={card?.redirection}
+              redirection={card.redirection}
             />
           ))}
         </div>

@@ -34,12 +34,12 @@ const GlobalBuyGlobalSell = () => {
         'Access to global suppliers means you can source agricultural products at competitive prices, maximizing your profits while maintaining quality.',
       imageUrl: '/data/gtk-2.png',
     },
-    {
-      title: 'Bring your ideas to life',
-      description:
-        'With WorldTradeX, collaborate directly with manufacturers to bring your agricultural product ideas to life. Whether you need OEMs or ODMs, our platform connects you to the right partners to create exactly what you envision.',
-      imageUrl: '/data/gtk-3.png',
-    },
+    // {
+    //   title: 'Bring your ideas to life',
+    //   description:
+    //     'With WorldTradeX, collaborate directly with manufacturers to bring your agricultural product ideas to life. Whether you need OEMs or ODMs, our platform connects you to the right partners to create exactly what you envision.',
+    //   imageUrl: '/data/gtk-3.png',
+    // },
     {
       title: 'Enable the sellers to visit you',
       description:
@@ -51,11 +51,11 @@ const GlobalBuyGlobalSell = () => {
       description:
         'Purchasing from a new supplier can feel risky, but WorldTradeX uses various tools to ensure that your transaction is safe and seamless:',
       points: [
-        'Production monitoring and inspection services',
+        // 'Production monitoring and inspection services',
         'Flexible shipping and logistics options with WorldTradeX Freight',
         'Secure payments and a variety of payment methods',
-        'Payment services like WorldTradeX Pay Later',
-        'Order protection through WorldTradeX Trade Assurance',
+        // 'Payment services like WorldTradeX Pay Later',
+        // 'Order protection through WorldTradeX Trade Assurance',
       ],
       imageUrl: '/data/gtk-5.png',
     },
@@ -65,13 +65,13 @@ const GlobalBuyGlobalSell = () => {
       imageUrl: CONNECT_ICON.src,
       title: 'Connect with millions of buyers',
       description:
-        'Over 10 million buyers worldwide use WorldTradeX to source agricultural products and materials. Tap into this existing demand by creating a seller account and listing your products on your digital storefront.',
+        'Over 10 million buyers worldwide use WorldTradeX to source agricultural products and materials. Tap into this existing demand by creating a seller account and listing your products',
     },
     {
       imageUrl: EXPAND_ICON.src,
       title: 'Expand in a cost-effective way',
       description:
-        'Selling on WorldTradeX allows you to grow your business without leaving your office. With low or even no fees in many regions, WorldTradeX offers a cost-effective solution compared to other B2B platforms that charge high transaction fees.',
+        'Selling on WorldTradeX allows you to grow your business without leaving your office. WorldTradeX offers a cost-effective solution compared to other B2B platforms that charge high transaction fees.',
     },
     {
       imageUrl: TRADE_ICON.src,
@@ -83,7 +83,7 @@ const GlobalBuyGlobalSell = () => {
       imageUrl: SECURE_ICON.src,
       title: 'Secure your transaction',
       description:
-        'WorldTradeX provides a secure payment portal to protect sensitive information during transactions. Disputes are handled through WorldTradeX Trade Assurance, offering protection and conflict resolution for both buyers and sellers.',
+        'WorldTradeX provides a secure payment portal to protect sensitive information during transactions.',
     },
   ];
   const steps = [
@@ -119,9 +119,9 @@ const GlobalBuyGlobalSell = () => {
               agricultural sales.
             </p>
           </div>
-          <button className="btn btn-light px-5 py-3 text-nowrap border border-secondary fs-5">
+          {/* <button className="btn btn-light px-5 py-3 text-nowrap border border-secondary fs-5">
             Start Exploring
-          </button>
+          </button> */}
         </div>
       </section>
       <section className="container py-14 d-flex align-items-center justify-content-between">
@@ -192,7 +192,7 @@ const GlobalBuyGlobalSell = () => {
           ))}
         </div>
       </section>
-      <section className="py-14" style={{ backgroundColor: '#F2F9FF' }}>
+      {/* <section className="py-14" style={{ backgroundColor: '#F2F9FF' }}>
         <div className="container text-center">
           <h1>Oversee international purchasing and selling at one location.</h1>
           <p>
@@ -205,10 +205,10 @@ const GlobalBuyGlobalSell = () => {
             </div>
           </div>
         </div>
-      </section>
-      <section aria-labelledby="testimonials-heading">
+      </section> */}
+      {/* <section aria-labelledby="testimonials-heading">
         <TestimonialSection title="Hear from successful worldtradex.com sellers" />
-      </section>
+      </section> */}
       <CtaSection title="Ready to grow your Agribusiness?" description="" />
     </>
   );

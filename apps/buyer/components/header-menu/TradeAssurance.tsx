@@ -50,7 +50,7 @@ export function TradeAssurance({ isOpen, onToggle }: TradeAssuranceProps) {
                 <div className="col-12 ">
                   <a
                     href="/safe-and-easy-payments"
-                    className="text-decoration-none"
+                    className="text-decoration-none cursor pointer"
                   >
                     <div className="card bg-light mb-2">
                       <div className="card-body p-2 d-flex align-items-center">
@@ -68,8 +68,8 @@ export function TradeAssurance({ isOpen, onToggle }: TradeAssuranceProps) {
 
                 <div className="col-12">
                   <a
-                    href="/trade-assurance/shipping"
-                    className="text-decoration-none"
+                    href="https://devgox.worldtradex.com"
+                    className="text-decoration-none cursor pointer"
                   >
                     <div className="card bg-light mb-2">
                       <div className="card-body p-2 d-flex align-items-center">
