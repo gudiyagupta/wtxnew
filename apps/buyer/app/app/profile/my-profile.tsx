@@ -704,7 +704,7 @@ console.log("countriesAndStates",countriesAndStates)
         )}
         {addbankModal && (
           <BankDetailsModal
-          modalLoading={modalLoading}
+            modalLoading={modalLoading}
             onClose={() => setAddBankModal(false)}
             countriesList={countriesList}
             notes={Notes}
