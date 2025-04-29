@@ -68,7 +68,7 @@ export function PublicHeader() {
                         type="submit"
                         href="/register"
                       >
-                        Signup
+                        Sign Up
                       </Link>
                     </div>
                     <button

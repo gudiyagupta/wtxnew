@@ -50,7 +50,7 @@ export function PublicFooter() {
           </div>
         </footer>
         <div className="d-flex flex-column align-items-center justify-content-center py-3 text-muted">
-          <p> ©{new Date().getFullYear()} WorldTradeX | All rights reserved</p>
+          <p> ©{new Date().getFullYear()} WorldTradeX. All rights reserved</p>
         </div>
       </>
     </div>
