@@ -356,13 +356,13 @@ export const GetAiHistory = async (dispatch?: any) => {
           if (matchedResponse?.source === 'gpt') {
             response = matchedResponse.message;
           }
-          else if ((matchedResponse?.intent ==="ppd"||matchedResponse?.intent ==="price-comparison")) {
+          else if ((matchedResponse?.intent ==="ppd"||matchedResponse?.intent ==="price-comparison") && matchedResponse?.source === "dynamodb" ) {
             const parsed = JSON.parse(matchedResponse.message);
             console.log("parsed",parsed)
             response = parsed.response;
           }
           
-          else if (matchedResponse?.intent === 'Gox') {
+          else if (matchedResponse?.intent === 'Gox' && matchedResponse?.source === "dynamodb") {
             const parsed = JSON.parse(matchedResponse.message);
             response = parsed.results;
           }
@@ -426,7 +426,7 @@ export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
       response:
         response?.data?.source === 'elasticsearch'
           ? response?.data?.hits?.hits
-          : response?.data?.intent === "Gox"?
+          : (response?.data?.intent === "Gox" && response?.data?.source==="dynamodb")?
           response?.data?.results
           : response.data?.response,
       source: response?.data?.source,
