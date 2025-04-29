@@ -4,6 +4,7 @@ import CloseIcon from '../../assets/Close.png';
 import PaymentFailed from '../../assets/paymentFailed.gif';
 import PaymentSuccess from '../../assets/paymentSuccess.gif';
 import Tooltip from '../tooltip/variant';
+import { Clock } from 'lucide-react';
 
 type PaymentModalProps = {
   onClose: () => void;
@@ -46,7 +47,17 @@ const PaymentModal: React.FC<PaymentModalProps> = ({ onClose }) => {
               onClick={onClose}
             />
           </div>
-          {paymentStatus === 'pending' ? (
+            <div className="d-flex flex-column align-items-center gap-6 mt-4">
+                          <Clock  height="60"  width="70"/>
+                          <h4 className="modal-title mb-2 fs-2">Coming Soon</h4>
+                          <button className="btn btn-dark px-10 py-3" onClick={()=>{
+                               window.location.href="/app/rfq"
+                         }}
+                         >
+                            Back to Home
+                          </button>
+                        </div>
+          {/* {paymentStatus === 'pending' ? (
             <>
               <h4 className="modal-title mb-2">Complete the Payment</h4>
               <p>Go to the PayX application and approve the payment</p>
@@ -90,9 +101,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({ onClose }) => {
                 View Instructions{' '}
                 <Tooltip text="Instrictions">
                   <div>
-                    {/* <span className="form-label-custom me-2 fw-bold">
-                          Make sure you include:
-                        </span> */}
+                 
                     <p className="form-label-custom me-2">
                       The Integrity Tracker is a World TradeX temperature and
                       location sensor that provides real-time data on your
@@ -161,7 +170,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({ onClose }) => {
                 </button>
               </div>
             </>
-          )}
+          )} */}
         </div>
       </div>
     </div>

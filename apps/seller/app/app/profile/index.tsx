@@ -17,7 +17,12 @@ import {
   DELETE_SELLER_FARM,
   UPDATE_BANK_DETAILS,
 } from '../../../graphql/queries/profile';
-import { formatDate, getKycStatus, handleRequestKyc, KycStatus } from 'apps/seller/utils/functions';
+import {
+  formatDate,
+  getKycStatus,
+  handleRequestKyc,
+  KycStatus,
+} from 'apps/seller/utils/functions';
 import BankListModal from 'apps/seller/components/modal/BankListModal';
 import { STORE_PLAID_CREDS } from 'apps/seller/graphql/mutation/plaid';
 import {
@@ -29,6 +34,8 @@ import { LOGOUTFCMTOEKN } from 'apps/seller/graphql/queries';
 import { PPD_URL } from 'apps/seller/constants/env';
 import { REQUEST_KYC } from 'apps/seller/graphql/mutation/shufti-pro';
 import { PayXLoginModal } from 'apps/seller/components';
+import BankDetailsModal from 'apps/seller/components/modal/BankDetailModal';
+import { GET_BANK_ACCOUNT_DETAIL } from 'apps/seller/graphql/mutation/payx';
 
 const UserProfile = () => {
   const router = useRouter();
@@ -37,7 +44,7 @@ const UserProfile = () => {
   const [openChangePassword, setOpenChangePassword] = useState<boolean>(false);
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [cities, setCities] = useState<any>([]);
-
+  const [addbankModal, setAddBankModal] = useState(false);
   const [canEditBankDetails, setCanEditBankDetails] = useState<boolean>(false);
   const [bankDetailsData, setBankDetailsData] = useState<any>({
     accountHolderName: '',
@@ -45,9 +52,9 @@ const UserProfile = () => {
     bankName: '',
   });
 
-  const [payxAccountId, setPayxAccountId] = useState<any>(null)
-  const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false)
-  const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false)
+  const [payxAccountId, setPayxAccountId] = useState<any>(null);
+  const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
+  const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
 
   // api
   const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
@@ -88,12 +95,20 @@ const UserProfile = () => {
   // plaid states
   const [openBankListModal, setOpenBankListModal] = useState<boolean>(false);
   const [bankList, setBankList] = useState([]);
+  const [Notes, setNotes] = useState('');
   const [fetchToken, setFetchToken] = useState('');
   const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
 
   const [show, setShow] = useState(false);
   const [reviewImage, setReviewImage] = useState('');
+  const [countriesList, setCountrieesList] = useState<any>([]);
+  const [modalLoading, setModalLoading] = useState(false);
+  const {
+    data:BankDetailData,
+  } = useQuery(GET_BANK_ACCOUNT_DETAIL, {
+  });
+  const AccountData=BankDetailData?.getBankAccount?.data
 
   const handleClose = () => setShow(false);
 
@@ -173,6 +188,11 @@ const UserProfile = () => {
       .then((response) => response.json())
       .then((result) => {
         setCountriesAndStates(result?.data);
+        const mappedCountries = result?.data?.map((country: any) => ({
+          name: country.name,
+          label: country.name,
+        }));
+        setCountrieesList(mappedCountries)
       })
       .catch((error) => console.log('error', error));
     // Get list of countries and states logic end here
@@ -195,11 +215,11 @@ const UserProfile = () => {
     (item: any) => item?.desc === 'applicant_id_document'
   ).length
     ? data?.getSellerDetailsById?.data?.images?.filter(
-      (item: any) => item?.desc === 'applicant_id_document'
-    )
+        (item: any) => item?.desc === 'applicant_id_document'
+      )
     : data?.getSellerDetailsById?.data?.images?.filter(
-      (item: any) => item?.desc === 'id_document'
-    );
+        (item: any) => item?.desc === 'id_document'
+      );
 
   // set bank details on get seller details api
   useEffect(() => {
@@ -308,10 +328,9 @@ const UserProfile = () => {
         window.localStorage.clear();
         Cookies.remove('accessToken');
         Cookies.remove('googtrans');
-        Cookies.remove('payxRefreshToken')
-        Cookies.remove('iv')
-        Cookies.remove('payxAccountId')
-
+        Cookies.remove('payxRefreshToken');
+        Cookies.remove('iv');
+        Cookies.remove('payxAccountId');
 
         toast.success('Redirecting to PPD', {
           id: switchToSellerToast,
@@ -344,39 +363,44 @@ const UserProfile = () => {
   // function to handle which payX modal to open
   const handlePayXModal = () => {
     // if payxAccountId null - login to payX
-    if (payxAccountId)
-      setOpenPayXBankList(true)
-    else
-      setOpenPayXLoginModal(true)
-  }
+    if (payxAccountId) setOpenPayXBankList(true);
+    else setOpenPayXLoginModal(true);
+  };
 
   // function to handle PayX Login success & open acc list
   const handleSuccessPayXLogin = () => {
-    setOpenPayXLoginModal(false)
-  }
+    setOpenPayXLoginModal(false);
+  };
 
   // function to handle success link payx account
   const handleSuccessLinkPayx = () => {
-    refetchSellerDetails()
-    setOpenPayXBankList(true)
-  }
+    refetchSellerDetails();
+    setOpenPayXBankList(true);
+  };
 
   // function to handle success link bank account
   const handleLinkAccount = () => {
-    toast.success("Bank account linked successfully")
-    setOpenPayXBankList(false)
-  }
-
+    toast.success('Bank account linked successfully');
+    setOpenPayXBankList(false);
+  };
+  const handleAddBankClick = () => {
+    setModalLoading(true);  // Show loader immediately
+    setAddBankModal(true);  // Open the modal
+  
+    setTimeout(() => {
+      setModalLoading(false); // After 1 second, hide loader
+    }, 1000);
+  };
   useEffect(() => {
-    const sellerData = data?.getSellerDetailsById?.data
+    const sellerData = data?.getSellerDetailsById?.data;
     if (sellerData?.payxAccountId) {
-      setPayxAccountId(sellerData?.payxAccountId)
+      setPayxAccountId(sellerData?.payxAccountId);
     }
     if (sellerData?.refreshAccessToken) {
       Cookies.set('payxRefreshToken', sellerData?.refreshAccessToken);
-      Cookies.set('payxAccountId', sellerData?.payxAccountId)
+      Cookies.set('payxAccountId', sellerData?.payxAccountId);
     }
-  }, [data?.getSellerDetailsById?.data])
+  }, [data?.getSellerDetailsById?.data]);
 
   return (
     <Spinner show={loading || farmLoading}>
@@ -394,8 +418,7 @@ const UserProfile = () => {
                         </div>
                         <div className="mb-2">
                           <div className="d-flex align-items-center gap-3">
-                            {
-                              getKycStatus(SellerDetail?.kyc) &&
+                            {getKycStatus(SellerDetail?.kyc) && (
                               <button
                                 className="btn-internal-1"
                                 onClick={() => {
@@ -404,7 +427,7 @@ const UserProfile = () => {
                               >
                                 Verify Profile
                               </button>
-                            }
+                            )}
                             {SellerDetail?.generatedFromPPD === true && (
                               <button
                                 id="profile_btn"
@@ -440,6 +463,13 @@ const UserProfile = () => {
                             >
                               Update Password
                             </button>
+                            <button
+                    type="submit"
+                    onClick={handleAddBankClick}
+                     className="btn-add cursor-pointer ms-0"
+                  >
+                  {AccountData?.country?"Edit Bank":"Add bank"}
+                  </button>
                             <button
                               className="btn-add cursor-pointer ms-0"
                               type="button"
@@ -509,7 +539,7 @@ const UserProfile = () => {
                             {SellerDetail?.aboutYouInformation?.position
                               ? SellerDetail?.aboutYouInformation?.position
                               : SellerDetail?.representativeInformation
-                                ?.position || 'N/A'}
+                                  ?.position || 'N/A'}
                           </p>
                         </div>
                       </div>
@@ -530,9 +560,9 @@ const UserProfile = () => {
                         <div className="col-md-6 col-6 col-lg-6">
                           {SellerDetail?.aboutYouInformation?.identityDocumentNo
                             ? SellerDetail?.aboutYouInformation
-                              ?.identityDocumentNo
+                                ?.identityDocumentNo
                             : SellerDetail?.representativeInformation
-                              ?.identityDocumentNo || 'N/A'}
+                                ?.identityDocumentNo || 'N/A'}
                         </div>
                       </div>
                       <div className="row">
@@ -596,13 +626,9 @@ const UserProfile = () => {
                           <p className="tit-8">KYB Status</p>
                         </div>
                         <div className="col-md-6 col-6 col-lg-6">
-
-
                           <p className="tit-2-a mt-1">
                             {KycStatus(SellerDetail?.kyc?.status)}
                           </p>
-
-
                         </div>
                       </div>
                     </div>
@@ -610,7 +636,11 @@ const UserProfile = () => {
                       <h5>Business Details</h5>
                       <div className="row">
                         <div className="col-md-6 col-6 col-lg-5">
-                          <p className="tit-8">{SellerDetail?.usdaSignUp ? 'Entity Name' : 'Business Name'}</p>
+                          <p className="tit-8">
+                            {SellerDetail?.usdaSignUp
+                              ? 'Entity Name'
+                              : 'Business Name'}
+                          </p>
                         </div>
                         <div className="col-md-6 col-6 col-lg-5">
                           <p className="tit-2-a">
@@ -631,8 +661,10 @@ const UserProfile = () => {
                       <div className="row">
                         <div className="col-md-6 col-6 col-lg-5">
                           <p className="tit-8">
-                          {SellerDetail?.usdaSignUp ? 'Entity Address' : 'Registered Address'}
-                            </p>
+                            {SellerDetail?.usdaSignUp
+                              ? 'Entity Address'
+                              : 'Registered Address'}
+                          </p>
                         </div>
                         <div className="col-md-6 col-6 col-lg-5">
                           <p className="tit-2-a">
@@ -703,23 +735,23 @@ const UserProfile = () => {
                   </div>
                   {SellerDetail?.additionalBusinessInformation
                     ?.aboutCompany && (
-                      <div className="row py-5 px-5">
-                        <div className="col-md-12">
-                          <div className="d-block">
-                            <div className="">
-                              <h4>About Company</h4>
-                            </div>
-                            <div className="px-4 profile_descp">
-                              <p>
-                                {' '}
-                                {SellerDetail?.additionalBusinessInformation
-                                  ?.aboutCompany || 'N/A'}
-                              </p>
-                            </div>
+                    <div className="row py-5 px-5">
+                      <div className="col-md-12">
+                        <div className="d-block">
+                          <div className="">
+                            <h4>About Company</h4>
+                          </div>
+                          <div className="px-4 profile_descp">
+                            <p>
+                              {' '}
+                              {SellerDetail?.additionalBusinessInformation
+                                ?.aboutCompany || 'N/A'}
+                            </p>
                           </div>
                         </div>
                       </div>
-                    )}
+                    </div>
+                  )}
 
                   <div className="row py-5 px-5">
                     {CompanyLogo?.length > 0 && (
@@ -982,13 +1014,15 @@ const UserProfile = () => {
                             <button
                               className="btn-internal-1 btn_internal_1a"
                               onClick={() => {
-                                if (SellerDetail?.kyc?.status === 'verification.accepted') { 
-                                  setShowFarmModal(true)
+                                if (
+                                  SellerDetail?.kyc?.status ===
+                                  'verification.accepted'
+                                ) {
+                                  setShowFarmModal(true);
                                 } else {
-                                  toast.error("Please verify your KYB first")
+                                  toast.error('Please verify your KYB first');
                                 }
-                              }
-                              }
+                              }}
                             >
                               Add New Farm
                             </button>
@@ -1005,9 +1039,9 @@ const UserProfile = () => {
                                       className={
                                         item?.location?.addressLine?.length >
                                           30 ||
-                                          item?.location?.addressLine2?.length >
+                                        item?.location?.addressLine2?.length >
                                           30 ||
-                                          item?.location?.farmName?.length > 30
+                                        item?.location?.farmName?.length > 30
                                           ? 'farm_details farm-overflow'
                                           : 'farm_details'
                                       }
@@ -1148,22 +1182,34 @@ const UserProfile = () => {
         ))}
 
       {/* payX login */}
-      {openPayXLoginModal &&
+      {openPayXLoginModal && (
         <PayXLoginModal
           handleSuccessPayXLogin={handleSuccessPayXLogin}
           handleClose={() => setOpenPayXLoginModal(false)}
           handleSuccessLinkPayx={handleSuccessLinkPayx}
-        />}
+        />
+      )}
 
       {/* payX bank-list */}
-      {openPayXBankList &&
+      {openPayXBankList && (
         <BankListModal
           banks={[]}
           btnText="Link Bank Account"
           handleLinkAccount={handleLinkAccount}
           onClose={() => setOpenPayXBankList(false)}
         />
-      }
+      )}
+         {addbankModal && (
+               <BankDetailsModal
+                 modalLoading={modalLoading}
+                 onClose={() => setAddBankModal(false)}
+                 countriesList={countriesList}
+                 notes={Notes}
+                 setnotes={setNotes}
+                 AccounData={AccountData}
+               
+               />
+             )}
     </Spinner>
   );
 };

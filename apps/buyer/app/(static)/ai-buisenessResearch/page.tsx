@@ -195,7 +195,8 @@ const BusinessResearch = () => {
                       </div>
                     </div>
                   </>
-                ) : item?.intent === 'Gox' || item?.intent === 'ppd' ? (
+                ) : (item?.intent === 'Gox' || item?.intent === 'ppd') &&
+                  item?.source === 'dynamodb' ? (
                   <>
                     <h1 className="research-title mt-3">{item?.query}</h1>
                     <div
@@ -203,7 +204,13 @@ const BusinessResearch = () => {
                       style={{ maxHeight: '400px', overflowY: 'auto' }}
                     >
                       {item?.response?.map((itemdata: any, index: number) => (
-                        <div key={`dynamo-${index}`}>
+                        <div
+                          key={`dynamo-${index}`}
+                          className="cursor-pointer"
+                          onClick={() => {
+                            window.location.href = '/app/rfq/raise-rfq-ppd';
+                          }}
+                        >
                           <BusinessCard
                             name={itemdata?.businessName}
                             rating={itemdata?.averageRating}
@@ -217,8 +224,9 @@ const BusinessResearch = () => {
                       ))}
                     </div>
                   </>
-                ) : item?.intent === 'price-comparison-product' ||
-                  item?.intent === 'price-comparison' ? (
+                ) : (item?.intent === 'price-comparison-product' ||
+                    item?.intent === 'price-comparison') &&
+                  item?.source === 'dynamodb' ? (
                   <>
                     <h1 className="research-title mt-3">{item?.query}</h1>
                     <div
@@ -237,6 +245,8 @@ const BusinessResearch = () => {
                               shipmentType={PackageData?.shipmentType}
                               fuelCharge={PackageData?.fuelCharge}
                               flightType={PackageData?.flightType}
+                              truckType={PackageData?.truckType}
+                              freightType={PackageData?.frieghtType}
                               priority={PackageData?.priority}
                             />
                           </div>
