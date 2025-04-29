@@ -15,6 +15,9 @@
   transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
   width: 100%;
 }
+.ql-container {
+  min-height: 10rem;
+}
 .text-prim{
   color: #253D4E;
 }

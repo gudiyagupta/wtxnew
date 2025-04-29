@@ -35,6 +35,7 @@ import { PPD_URL } from 'apps/seller/constants/env';
 import { REQUEST_KYC } from 'apps/seller/graphql/mutation/shufti-pro';
 import { PayXLoginModal } from 'apps/seller/components';
 import BankDetailsModal from 'apps/seller/components/modal/BankDetailModal';
+import { GET_BANK_ACCOUNT_DETAIL } from 'apps/seller/graphql/mutation/payx';
 
 const UserProfile = () => {
   const router = useRouter();
@@ -94,12 +95,20 @@ const UserProfile = () => {
   // plaid states
   const [openBankListModal, setOpenBankListModal] = useState<boolean>(false);
   const [bankList, setBankList] = useState([]);
+  const [Notes, setNotes] = useState('');
   const [fetchToken, setFetchToken] = useState('');
   const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
 
   const [show, setShow] = useState(false);
   const [reviewImage, setReviewImage] = useState('');
+  const [countriesList, setCountrieesList] = useState<any>([]);
+  const [modalLoading, setModalLoading] = useState(false);
+  const {
+    data:BankDetailData,
+  } = useQuery(GET_BANK_ACCOUNT_DETAIL, {
+  });
+  const AccountData=BankDetailData?.getBankAccount?.data
 
   const handleClose = () => setShow(false);
 
@@ -179,6 +188,11 @@ const UserProfile = () => {
       .then((response) => response.json())
       .then((result) => {
         setCountriesAndStates(result?.data);
+        const mappedCountries = result?.data?.map((country: any) => ({
+          name: country.name,
+          label: country.name,
+        }));
+        setCountrieesList(mappedCountries)
       })
       .catch((error) => console.log('error', error));
     // Get list of countries and states logic end here
@@ -369,7 +383,14 @@ const UserProfile = () => {
     toast.success('Bank account linked successfully');
     setOpenPayXBankList(false);
   };
-
+  const handleAddBankClick = () => {
+    setModalLoading(true);  // Show loader immediately
+    setAddBankModal(true);  // Open the modal
+  
+    setTimeout(() => {
+      setModalLoading(false); // After 1 second, hide loader
+    }, 1000);
+  };
   useEffect(() => {
     const sellerData = data?.getSellerDetailsById?.data;
     if (sellerData?.payxAccountId) {
@@ -443,12 +464,12 @@ const UserProfile = () => {
                               Update Password
                             </button>
                             <button
-                              type="submit"
-                              onClick={() => setAddBankModal(true)}
-                              className="btn-add cursor-pointer text-nowrap"
-                            >
-                              Add Bank
-                            </button>
+                    type="submit"
+                    onClick={handleAddBankClick}
+                     className="btn-add cursor-pointer ms-0"
+                  >
+                  {AccountData?.country?"Edit Bank":"Add bank"}
+                  </button>
                             <button
                               className="btn-add cursor-pointer ms-0"
                               type="button"
@@ -1178,16 +1199,17 @@ const UserProfile = () => {
           onClose={() => setOpenPayXBankList(false)}
         />
       )}
-      {addbankModal && (
-        <BankDetailsModal
-          isLoading={false}
-          onClose={() => setAddBankModal(false)}
-          onSubmit={() => {
-            console.log('Form submitted');
-          }}
-          // initialData=''
-        />
-      )}
+         {addbankModal && (
+               <BankDetailsModal
+                 modalLoading={modalLoading}
+                 onClose={() => setAddBankModal(false)}
+                 countriesList={countriesList}
+                 notes={Notes}
+                 setnotes={setNotes}
+                 AccounData={AccountData}
+               
+               />
+             )}
     </Spinner>
   );
 };

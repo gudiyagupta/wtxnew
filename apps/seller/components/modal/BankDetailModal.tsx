@@ -1,54 +1,116 @@
 'use client';
 
-import { Formik, Form, Field } from 'formik';
+import { useEffect, useState } from 'react';
+import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
 import CloseIcon from '../../assets/Close.png';
-import { CustomDropdown, CustomInput } from '../customFields/customComponents';
 import ButtonSpinner from '../spinner/ButtonSpinner';
-// import ButtonSpinner from '../loader/ButtonSpinner';
-// import { CustomDropdown, CustomInput } from '../customFields/customComponents';
+import dynamic from 'next/dynamic';
+import { useMutation } from '@apollo/client';
+import toast from 'react-hot-toast';
+import { ADD_MANUAL_BANK, UPDATE_MANUAL_BANK } from 'apps/seller/graphql/mutation/payx';
 
 interface BankDetailsModalProps {
-  isLoading: boolean;
+  modalLoading: boolean;
   onClose: () => void;
-  onSubmit: (values: BankDetailsFormValues) => void;
-  initialData?: BankDetailsFormValues; // for edit
+  countriesList: any;
+  notes: any;
+  setnotes: any;
+  AccounData: any;
 }
 
-export interface BankDetailsFormValues {
-  country: string[];
-  bankName: string;
-  accountNumber: string;
-  ifscCode: string;
-}
-
-const countryOptions = [
-  { name: 'India', label: 'India' },
-  { name: 'United States', label: 'United States' },
-  { name: 'Germany', label: 'Germany' },
-  { name: 'Australia', label: 'Australia' },
-];
+const DynamicBundledEditor = dynamic(
+  () => import('../../components/text-editor/variant'),
+  { ssr: false }
+);
 
 const validationSchema = Yup.object().shape({
-  country: Yup.string().min(1, 'Please select at least one country'),
-  bankName: Yup.string().required('Bank name is required'),
-  accountNumber: Yup.string().required('Account number is required'),
-  ifscCode: Yup.string().required('IFSC code is required'),
+  country: Yup.string().required('Country is required'),
+  details: Yup.string().required('Account Detail is required'),
 });
 
 const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
-  isLoading,
+  modalLoading,
   onClose,
-  onSubmit,
-  initialData,
+  countriesList,
+  notes,
+  setnotes,
+  AccounData,
 }) => {
-  const initialValues: BankDetailsFormValues = initialData || {
-    country: [],
-    bankName: '',
-    accountNumber: '',
-    ifscCode: '',
-  };
+  const [addBankAccount] = useMutation(ADD_MANUAL_BANK);
+  const [updateBankAccount] = useMutation(UPDATE_MANUAL_BANK);
+  const [initialValues, setInitialValues] = useState({
+    country: '',
+    details: '',
+  });
+  const [loading, setLoading] = useState<boolean>(false);
+  console.log('country', countriesList);
+  useEffect(() => {
+    if (AccounData?.country) {
+      setInitialValues({
+        country: AccounData.country || '',
+        details: AccounData.paymentDetails || '', // or another fallback if details exist
+      });
+      setnotes(AccounData.paymentDetails || '')
+    }
+  }, [AccounData]); 
+  const handleAddBank = async (values: any) => {
+    try {
+      setLoading(true);
+      const { data } = await addBankAccount({
+        variables: {
+          input: {
+            country: values?.country,
+            paymentDetails: values?.details,
+          },
+        },
+      });
 
+      if (!data?.addBankAccount?.success)
+        toast.error(data?.addBankAccount?.message);
+      else {
+        toast.success(data?.addBankAccount?.message);
+        onClose();
+        setTimeout(() => {
+          window.location.reload()
+        }, 1000);
+      }
+
+      setLoading(false);
+    } catch (err: any) {
+      toast.error(err.message);
+      setLoading(false);
+    }
+  };
+  const handleEditBank = async (values: any) => {
+    try {
+      setLoading(true);
+      const { data } = await updateBankAccount({
+        variables: {
+          input: {
+            id: AccounData?.id,
+            country: values?.country,
+            paymentDetails: values?.details,
+          },
+        },
+      });
+
+      if (!data?.updateBankAccount?.success)
+        toast.error(data?.updateBankAccount?.message);
+      else {
+        toast.success(data?.updateBankAccount?.message);
+        onClose();
+        setTimeout(() => {
+          window.location.reload()
+        }, 1000);
+      }
+
+      setLoading(false);
+    } catch (err: any) {
+      toast.error(err.message);
+      setLoading(false);
+    }
+  };
   return (
     <>
       <div
@@ -68,78 +130,111 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
                 onClick={onClose}
               />
             </div>
+
             <div className="modal-header border-0 justify-content-center">
               <h5 className="modal-title">
-                {initialData ? 'Edit Bank Details' : 'Bank Details'}
+                {AccounData?.country ? 'Edit Bank Details' : 'Add Bank Details'}
               </h5>
             </div>
-            <div className="modal-body px-4">
-              <Formik
-                initialValues={initialValues}
-                validationSchema={validationSchema}
-                enableReinitialize
-                onSubmit={onSubmit}
-              >
-                {({ handleChange }) => (
-                  <Form>
-                    <Field
-                      component={CustomDropdown}
-                      label="Country"
-                      name="country"
-                      className="form-control"
-                      showLabel
-                      options={countryOptions}
-                      handleChange={handleChange}
-                    />
-                    {/* Other Fields */}
-                    <Field
-                      name="bankName"
-                      label="Bank Name"
-                      showLabel
-                      component={CustomInput}
-                      className="form-control"
-                      placeHolder="Enter bank name"
-                    />
+            {modalLoading ? (
+              <>
+                <div
+                  className="d-flex justify-content-center align-items-center h-100"
+                  style={{ minHeight: '300px' }}
+                >
+                  <div className="spinner-border primary" role="status"></div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="modal-body px-4">
+                  <Formik
+                    initialValues={initialValues}
+                    validationSchema={validationSchema}
+                    enableReinitialize
+                    onSubmit={(values) => {
+                      console.log('Form Values:', values);
+                      AccounData?.country
+                        ? handleEditBank(values)
+                        : handleAddBank(values);
+                      // Call your add/update API here
+                    }}
+                  >
+                    {({ setFieldValue, values, errors, touched }) => (
+                      <Form>
+                        {/* Country Dropdown */}
+                        <div className="mb-3 custom-select-dropdown">
+                          <label className="form-label-custom" htmlFor="email">
+                            <span className="form-label-custom">Country</span>
+                            <span className="form-label-required">*</span>
+                          </label>
+                          <select
+                            className="form-control "
+                            name="country"
+                            value={values?.country}
+                            onChange={(e) =>
+                              setFieldValue('country', e.target.value)
+                            }
+                          >
+                            <option value="">Select Country</option>
+                            {countriesList?.map((state: any, idx: any) => (
+                              <option key={idx} value={state?.name}>
+                                {state?.label}
+                              </option>
+                            ))}
+                          </select>
+                          {errors.country && touched.country && (
+                            <div className="text-danger">{errors.country}</div>
+                          )}
+                        </div>
 
-                    <Field
-                      name="accountNumber"
-                      label="Account Number"
-                      showLabel
-                      component={CustomInput}
-                      className="form-control"
-                      placeHolder="Enter account number"
-                    />
+                        {/* Text Editor */}
+                        <div className="mt-3">
+                          <label className="form-label-custom" htmlFor="email">
+                            <span className="form-label-custom">
+                              Account Details
+                            </span>
+                            <span className="form-label-required">*</span>
+                          </label>
+                          <DynamicBundledEditor
+                            defaultContent={values?.details}
+                            setFieldValue={(field: string, value: any) =>
+                              setFieldValue(field, value)
+                            }
+                            setNotes={(value: string) => {
+                              setFieldValue('details', value);
+                              setnotes(value);
+                            }}
+                          />
+                          {errors.details && touched.details && (
+                            <div className="text-danger">{errors.details}</div>
+                          )}
+                        </div>
 
-                    <Field
-                      name="ifscCode"
-                      label="IFSC Code"
-                      showLabel
-                      component={CustomInput}
-                      className="form-control"
-                      placeHolder="Enter IFSC code"
-                    />
-
-                    <div className="w-100 mt-4">
-                      <button
-                        type="submit"
-                        className="btn-custom w-100"
-                        disabled={isLoading}
-                      >
-                        {!isLoading ? (
-                          initialData ? (
-                            'Update'
-                          ) : (
-                            'Submit'
-                          )
-                        ) : (
-                          <ButtonSpinner />
-                        )}
-                      </button>
-                    </div>
-                  </Form>
-                )}
-              </Formik>
-            </div>
+                        {/* Submit Button */}
+                        <div className="w-100 mt-4">
+                          <button
+                            type="submit"
+                            className="btn-custom w-100"
+                            disabled={loading}
+                          >
+                            {!loading ? (
+                              AccounData?.country ? (
+                                'Update Bank Account'
+                              ) : (
+                                'Add Bank Account'
+                              )
+                            ) : (
+                              <ButtonSpinner />
+                            )}
+                          </button>
+                        </div>
+                      </Form>
+                    )}
+                  </Formik>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>

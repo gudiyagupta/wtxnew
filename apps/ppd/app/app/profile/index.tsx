@@ -22,6 +22,7 @@ import { REQUEST_KYC } from 'apps/ppd/graphql/mutation/shufti-pro';
 import { BankListModal, PayXLoginModal } from 'apps/ppd/components';
 import Reviews from './reviews';
 import BankDetailsModal from 'apps/ppd/components/modal/BankDetailModal';
+import { GET_BANK_ACCOUNT_DETAIL } from 'apps/ppd/graphql/queries/disputes';
 
 const ProfileControl = () => {
   const router = useRouter();
@@ -58,11 +59,44 @@ const ProfileControl = () => {
   const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX');
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
   const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
+  const [Notes, setNotes] = useState('');
+  const [countriesList, setCountrieesList] = useState<any>([]);
+  const [modalLoading, setModalLoading] = useState(false);
+  const handleAddBankClick = () => {
+    setModalLoading(true);  // Show loader immediately
+    setAddBankModal(true);  // Open the modal
+  
+    setTimeout(() => {
+      setModalLoading(false); // After 1 second, hide loader
+    }, 1000);
+  };
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
       setUserId(window.localStorage.getItem('userId'));
     }
+  }, []);
+  useEffect(() => {
+    // Get list of countries and states logic start here
+    const requestOptions: any = {
+      method: 'GET',
+      redirect: 'follow',
+    };
+
+    fetch(
+      'https://countriesnow.space/api/v0.1/countries/states',
+      requestOptions
+    )
+      .then((response) => response.json())
+      .then((result) => {
+        const mappedCountries = result?.data?.map((country: any) => ({
+          name: country.name,
+          label: country.name,
+        }));
+        setCountrieesList(mappedCountries)
+      })
+      .catch((error) => console.log('error', error));
+    // Get list of countries and states logic end here
   }, []);
 
   const { data, loading, error } = useQuery(GET_USER_DATA, {
@@ -72,7 +106,11 @@ const ProfileControl = () => {
     skip: !userId,
     errorPolicy: 'all',
   });
-
+  const {
+    data:BankDetailData,
+  } = useQuery(GET_BANK_ACCOUNT_DETAIL, {
+  });
+  const AccountData=BankDetailData?.getBankAccount?.data
   const updateOptions = (index: number) => {
     const updatedStatus = options.map((opt: any, index1: number) => {
       if (index === index1) return { ...opt, status: true };
@@ -200,13 +238,14 @@ const ProfileControl = () => {
             Edit Profile
           </button>
           <button
-            id="profile_btn"
-            type="submit"
-            onClick={() => setAddBankModal(true)}
-            className="btn-edit edit-profile-btn d-block"
-          >
-            Add Bank
-          </button>
+              id="profile_btn"
+                    type="submit"
+                    onClick={handleAddBankClick}
+                    className="btn-edit edit-profile-btn d-block"
+                    style={{ background: '#183B59' }}
+                  >
+                  {AccountData?.country?"Edit Bank":"Add bank"}
+                  </button>
         </div>
       </div>
       <div className="table-tabs rounded profile mt-3 mx-5">
@@ -736,16 +775,17 @@ const ProfileControl = () => {
             onClose={() => setOpenPayXBankList(false)}
           />
         )}
-        {addbankModal && (
+       {addbankModal && (
           <BankDetailsModal
-            isLoading={false}
+            modalLoading={modalLoading}
             onClose={() => setAddBankModal(false)}
-            onSubmit={() => {
-              console.log('Form submitted');
-            }}
-            // initialData=''
+            countriesList={countriesList}
+            notes={Notes}
+            setnotes={setNotes}
+            AccounData={AccountData}
+          
           />
-        )}
+       )}
       </div>
     </>
   );
