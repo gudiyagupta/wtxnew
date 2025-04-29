@@ -7,13 +7,13 @@ import { TestimonialSection } from 'apps/seller/components/testimonial/Testimoni
 
 const WholesaleBusiness = () => {
   const sectionsData = [
-    {
-      title: 'Analytics and harvest forecasting tools',
-      description:
-        'Making decisions about crop selection and market timing can be challenging. WorldTradeX provides tools that offer market insights and help you optimize production based on seasonal trends and global demand patterns.',
-      subtext: 'Learn more about features and tools',
-      imageUrl: '/data/w1.png',
-    },
+    // {
+    //   title: 'Analytics and harvest forecasting tools',
+    //   description:
+    //     'Making decisions about crop selection and market timing can be challenging. WorldTradeX provides tools that offer market insights and help you optimize production based on seasonal trends and global demand patterns.',
+    //   subtext: 'Learn more about features and tools',
+    //   imageUrl: '/data/w1.png',
+    // },
     {
       title: 'Request for Quotation (RFQ) marketplace',
       description:
@@ -50,7 +50,7 @@ const WholesaleBusiness = () => {
       bulletPoints: [
         'Create a digital storefront for your farm products and gain global visibility - no technical expertise is required.',
         'Set minimum order quantities (MOQs) and seasonal pricing structures for your agricultural products.',
-        'Utilize smart posting and API integration to effortlessly list harvests and automatically optimize for maximum visibility.',
+        // 'Utilize smart posting and API integration to effortlessly list harvests and automatically optimize for maximum visibility.',
         'Monitor and manage customer inquiries, and track leads and orders all from a single dashboard.',
       ],
     },
@@ -59,7 +59,7 @@ const WholesaleBusiness = () => {
       bulletPoints: [
         'WorldTradeX takes as low as 0% commission from most countries. Keep more of your earnings compared to other agricultural marketplaces.',
         "We understand the critical nature of farmer-buyer relationships. That's why you maintain complete ownership. Access detailed data on potential buyers, including contact information to negotiate order specifications and delivery terms.",
-        'Become a premium agricultural supplier and get your farm business verified, building greater trust with potential buyers.',
+        // 'Become a premium agricultural supplier and get your farm business verified, building greater trust with potential buyers.',
       ],
     },
   ];
@@ -71,11 +71,11 @@ const WholesaleBusiness = () => {
         imageUrl="/data/w-hero.png"
         description="The agricultural industry is rapidly changing digital transformation. Retailers and food processors have recognized the value of sourcing produce and farm supplies online. These businesses now turn to the internet to find agricultural wholesalers and distributors. Agricultural suppliers face a clear choice: adopt a digital approach to wholesaling or miss significant opportunities to expand their business."
       />
-      <ExplorerSection
+      {/* <ExplorerSection
         title="Boost your agribusiness: enabling B2B agricultural sales on WorldTradeX is simple"
         description="Explore digital pathways to connect with one of the largest networks of agricultural buyers and accelerate your sales on WorldTradeX."
-      />
-      <section className="py-5 bg-white">
+      /> */}
+      <section className="py-5 mt-8 bg-white">
         <div className="container">
           <div className="row justify-content-center text-center mb-5">
             <div className="col-lg-10">
@@ -116,7 +116,7 @@ const WholesaleBusiness = () => {
         title="Innovative digital tools that transform the agricultural wholesale experience"
         description="WorldTradeX is equipped with all the digital tools necessary for success as an online agricultural wholesaler."
       />
-      <TestimonialSection title="Hear from successful worldtradex.com sellers" />
+      {/* <TestimonialSection title="Hear from successful worldtradex.com sellers" /> */}
 
       <CtaSection
         title="Are You Prepared to Expand Your Farming Enterprise?"

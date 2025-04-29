@@ -25,22 +25,22 @@ const Ecommerce = () => {
 
       imageUrl: '/data/t3.png',
     },
-    {
-      title: 'Effortless Digital Storefront',
-      description:
-        'Create a multilingual, visually appealing storefront to showcase your agricultural products—no coding or design skills required.',
-      imageUrl: '/data/t4.png',
-    },
+    // {
+    //   title: 'Effortless Digital Storefront',
+    //   description:
+    //     'Create a multilingual, visually appealing storefront to showcase your agricultural products—no coding or design skills required.',
+    //   imageUrl: '/data/t4.png',
+    // },
   ];
   const benefits = [
     {
       title: 'Expand your reach',
       description: 'Connect with agricultural buyers globally',
     },
-    {
-      title: 'Boost efficiency',
-      description: 'Improve sales with digital tools',
-    },
+    // {
+    //   title: 'Boost efficiency',
+    //   description: 'Improve sales with digital tools',
+    // },
     {
       title: 'Maximize profits',
       description: 'Reduce operational costs and increase ROI',
@@ -99,7 +99,7 @@ const Ecommerce = () => {
                 </p>
               </div>
 
-              <div className="row g-4">
+              <div className="row g-4 justify-content-center">
                 {benefits.map((benefit, index) => (
                   <div className="col-md-4" key={index}>
                     <BenefitCard

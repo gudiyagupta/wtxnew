@@ -274,13 +274,16 @@ export default function RootLayout({
             <ApolloProvider client={client}>
               <>
                 <Header />
-                {width < 800 && pathname !== '/' && (
-                  <div className="mobile-warning">
-                    For the best experience with [World Trade X], download our
-                    mobile app and enjoy seamless browsing and enhanced
-                    features!
-                  </div>
-                )}
+                {width < 800 &&
+                  pathname !== '/' &&
+                  pathname !== '/register' &&
+                  pathname !== '/onboarding' && (
+                    <div className="mobile-warning">
+                      For the best experience with [World Trade X], download our
+                      mobile app and enjoy seamless browsing and enhanced
+                      features!
+                    </div>
+                  )}
                 <main className={`${pathname.includes('/app') ? 'mt-15' : ''}`}>
                   {children}
                 </main>

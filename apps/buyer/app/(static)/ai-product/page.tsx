@@ -17,7 +17,6 @@ const ProductSearch = () => {
   const data: any = sessionStorage.getItem('LocalAiData');
   const LocalAiData = data && JSON?.parse(data);
   const latestResultRef = useRef<HTMLDivElement | null>(null);
-  console.log('latestResultRef', latestResultRef);
 
   const getLoggedUser = () => {
     return window.localStorage.getItem('accessToken') || '';

@@ -6,14 +6,14 @@ interface HelpCardProps {
   iconSrc: string;
   title: string;
   linkText: string;
-  redirection:string
+  redirection: string;
 }
 
 export const HelpCard: React.FC<HelpCardProps> = ({
   iconSrc,
   title,
   linkText,
-  redirection
+  redirection,
 }) => {
   return (
     <div className="help-card">
@@ -21,7 +21,9 @@ export const HelpCard: React.FC<HelpCardProps> = ({
         <img src={iconSrc} alt={title} className="img-fluid" />
       </div>
       <h3>{title}</h3>
-      <a href={redirection}>{linkText}</a>
+      <a className="text-dark cursor-pointer" href={redirection}>
+        {linkText}
+      </a>
     </div>
   );
 };

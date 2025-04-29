@@ -12,33 +12,34 @@ export const metadata: Metadata = {
 
 const Tools = () => {
   const storefrontItems = [
-    {
-      title: 'Storefront',
-      content: (
-        <span>
-          Create a digital identity that helps you brand your business and
-          showcase your agricultural products with no design or coding required.{' '}
-          <span className="text-[#011E2B]">Want to set up a storefront?</span>
-        </span>
-      ),
-      isOpen: true,
-    },
+    // {
+    //   title: 'Storefront',
+    //   content: (
+    //     <span>
+    //       Create a digital identity that helps you brand your business and
+    //       showcase your agricultural products with no design or coding required.{' '}
+    //       <span className="text-[#011E2B]">Want to set up a storefront?</span>
+    //     </span>
+    //   ),
+    //   isOpen: true,
+    // },
     {
       title: 'Product posting',
       content:
         'Communicate with conversations translated into multiple languages, so you can sell to a global buyer base.',
-      isOpen: false,
+      isOpen: true,
     },
     {
       title: 'Suitable Pricing',
-      content: null,
+      content:
+        'WorldTradeX pricing is designed to support businesses of all sizes. From emerging farmers to global exporters, we offer value-driven packages tailored for your success.',
       isOpen: false,
     },
-    {
-      title: 'API integration',
-      content: null,
-      isOpen: false,
-    },
+    // {
+    //   title: 'API integration',
+    //   content: null,
+    //   isOpen: false,
+    // },
   ];
 
   // Communication section
@@ -46,7 +47,7 @@ const Tools = () => {
     {
       title: 'Translation tools',
       content:
-        'Communicate with conversations translated into multiple languages, so you can sell to a global buyer base.',
+        'Communicate with conversations via rfqs translated into multiple languages, so you can sell to a global buyer base.',
       isOpen: true,
     },
     {
@@ -55,16 +56,16 @@ const Tools = () => {
         'Communicate with conversations translated into multiple languages, so you can sell to a global buyer base.',
       isOpen: false,
     },
-    {
-      title: 'Online trade shows',
-      content: null,
-      isOpen: false,
-    },
-    {
-      title: 'WorldTradeX Supplier app',
-      content: null,
-      isOpen: false,
-    },
+    // {
+    //   title: 'Online trade shows',
+    //   content: null,
+    //   isOpen: false,
+    // },
+    // {
+    //   title: 'WorldTradeX Supplier app',
+    //   content: null,
+    //   isOpen: false,
+    // },
   ];
 
   // Ads and Lead Generation section
@@ -94,24 +95,23 @@ const Tools = () => {
   const analyticsItems = [
     {
       title: 'Dashboards',
-      description:
-        'Visualize your store’s metrics and historical data, and get intelligent suggestions based on platform trends.',
+      description: 'Visualize your store’s metrics and historical data',
     },
-    {
-      title: 'Industry analytics',
-      description:
-        'Understand the state of your category and which agricultural products perform best through demand analysis, trend analysis, price comparisons, and more.',
-    },
-    {
-      title: 'One-on-one support',
-      description:
-        'Get assistance when you need it through virtual support and account management services.',
-    },
-    {
-      title: 'Resources',
-      description:
-        'Participate in webinars, read expert articles and industry reports, and more from our Learning Centre to stay ahead.',
-    },
+    // {
+    //   title: 'Industry analytics',
+    //   description:
+    //     'Understand the state of your category and which agricultural products perform best through demand analysis, trend analysis, price comparisons, and more.',
+    // },
+    // {
+    //   title: 'One-on-one support',
+    //   description:
+    //     'Get assistance when you need it through virtual support and account management services.',
+    // },
+    // {
+    //   title: 'Resources',
+    //   description:
+    //     'Participate in webinars, read expert articles and industry reports, and more from our Learning Centre to stay ahead.',
+    // },
   ];
 
   return (
@@ -126,9 +126,9 @@ const Tools = () => {
       </section>
       <section className="container py-14">
         <ToolsCard
-          title="Storefront and Catalog"
+          title="Create Products"
           heading="Bring your agricultural catalog online to attract more customers"
-          description="A robust online product offering is essential for driving ecommerce sales. Set up a storefront within the WorldTradeX marketplace to reach global buyers and optimize product listings for maximum exposure."
+          description="A robust online product offering is essential for driving ecommerce sales. Set up a product list within the WorldTradeX marketplace to reach global buyers and optimize product listings for maximum exposure."
           items={storefrontItems}
           imageSrc="https://cdn.builder.io/api/v1/image/assets/TEMP/94f2588dc7ccbd25c434788690c726a84789f179"
           imageAlt="Laptop"
@@ -148,7 +148,7 @@ const Tools = () => {
           itemType="accordion"
         />
       </section>
-      <section className="container py-14">
+      {/* <section className="container py-14">
         <ToolsCard
           title="Ads and Lead Generation"
           heading="Increase awareness and sales with marketing tools"
@@ -159,8 +159,8 @@ const Tools = () => {
           imageOnRight={false}
           itemType="feature"
         />
-      </section>
-      <section className="py-14" style={{ backgroundColor: '#F2F9FF' }}>
+      </section> */}
+      <section className="py-14">
         <ToolsCard
           title="Analytics and Support"
           heading="Continuously improve your store and sales"
@@ -168,7 +168,7 @@ const Tools = () => {
           items={analyticsItems}
           imageSrc="https://cdn.builder.io/api/v1/image/assets/TEMP/94f2588dc7ccbd25c434788690c726a84789f179"
           imageAlt="Laptop"
-          imageOnRight={true}
+          imageOnRight={false}
           itemType="feature"
         />
       </section>
@@ -182,25 +182,25 @@ const Tools = () => {
           single space. Utilize on-platform tools for a seamless process for you
           and your buyers.
         </p>
-        <div className="row g-4 w-100 mt-8">
+        <div className="row g-4 w-100 mt-8 justify-content-center">
           <div className="col-12 col-md-4">
             <FeatureCard
               title="Protection"
-              description="Accept customer payments through WorldTradeX and protect your shipments and customers with WorldTradeX’s Trade Assurance."
+              description="Accept customer payments through WorldTradeX "
             />
           </div>
           <div className="col-12 col-md-4">
             <FeatureCard
               title="Payments"
-              description="Facilitate secure transactions through financing services, wire transfers, credit cards, or ACH. Transfer funds into your personal account with minimal or no commission fees, depending on your country."
+              description="Facilitate secure transactions through financing services, bank transfer. Transfer funds into your personal account with minimal or no commission fees, depending on your country."
             />
           </div>
-          <div className="col-12 col-md-4">
+          {/* <div className="col-12 col-md-4">
             <FeatureCard
               title="Payments"
               description="Utilize adaptable shipping templates that allow for the usage of WorldTradeX Shipping or your preferred logistics provider for quotations and fulfillment."
             />
-          </div>
+          </div> */}
         </div>
       </section>
     </>

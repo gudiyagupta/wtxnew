@@ -16,3 +16,5 @@ export { default as CONNECT_ICON } from './global-buy-global-sell/connect_icon.p
 export { default as EXPAND_ICON } from './global-buy-global-sell/expand_icon.png'
 export { default as SECURE_ICON } from './global-buy-global-sell/secure_icon.png'
 export { default as TRADE_ICON } from './global-buy-global-sell/trade_icon.png'
+
+export { default as PRODUCT_ICON } from './product.jpg'

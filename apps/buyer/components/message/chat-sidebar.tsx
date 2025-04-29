@@ -46,6 +46,8 @@ const ChatSidebar: React.FC<ChatListProps> = ({
   return (
     <ul className="custom-list-group">
       {mainChatList.map((user, index) => {
+        console.log(user, 'user');
+
         const { id, receiverUser, lastMessage, muted, unreadCount } = user;
         const { image, fullName } = receiverUser || {};
         const { createdAt, content, sender } = lastMessage || {};
@@ -54,7 +56,9 @@ const ChatSidebar: React.FC<ChatListProps> = ({
             ? content.text.slice(0, 50) + '...'
             : content.text
           : '';
-        const formattedTime = createdAt ? formatDate(createdAt, 'hh:mm A') : '';
+        const formattedTime = createdAt
+          ? formatDate(createdAt, 'D-MMM-YY, HH:mm')
+          : '';
         const isSelected = id === selectedUser?.id;
         const isHovered = id === hoveredUser?.id;
         const isMuted =

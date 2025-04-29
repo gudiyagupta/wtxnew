@@ -29,31 +29,18 @@
     "name": "Solutions",
     "items": [
       {
-        "name": "B2B and wholesale business",
+        "name": "Global e-Commerce Markets",
         "href": "/ecommerce"
       },
       {
-        "name": "Wholesale ecommerce",
+        "name": "B2B and wholesale business",
         "href": "/wholesale-business"
-      },
-      {
-        "name": "International trade",
-        "href": "/international-b2b-trade"
       },
       {
         "name": "Global buy, global sell",
         "href": "/global-buy-global-sell"
       }
     ]
-  },
-  {
-    "name": "Resources",
-    "href": "#",
-    "items": [
-      {
-        "name": "Learning center",
-        "href": "/app/training"
-      }
-    ]
   }
+
 ]

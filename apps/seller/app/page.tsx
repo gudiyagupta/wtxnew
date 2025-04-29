@@ -92,7 +92,7 @@ export default async function Index() {
                 </div>
               </div>
             </section>
-            <div className="d-flex justify-content-between align-items-center flex-column flex-lg-row">
+            {/* <div className="d-flex justify-content-between align-items-center flex-column flex-lg-row">
               <div>
                 <h3>
                   Don't wait for buyers to find you! Find them first with RFQ.
@@ -108,11 +108,11 @@ export default async function Index() {
               >
                 Find buyers now
               </button>
-            </div>
+            </div> */}
           </div>
         </div>
       </div>
-      <div className="bg-dark py-8">
+      {/* <div className="bg-dark py-8">
         <div className="p-lg-12 px-3">
           <h1 className="text-center text-white mb-7">
             Check your category data performance on WorldtradeX
@@ -144,8 +144,8 @@ export default async function Index() {
             </div>
           </div>
         </div>
-      </div>
-      <div className="px-lg-16 pb-6  bg-light">
+      </div> */}
+      {/* <div className="px-lg-16 pb-6  bg-light">
         <div className="pt-10 container">
           <h1 className="text-center py-10">
             Success stories from WorldTradeX sellers
@@ -162,9 +162,9 @@ export default async function Index() {
             </button>
           </Link>
         </div>
-      </div>
+      </div> */}
 
-      <div className="bg-white container py-5">
+      {/* <div className="bg-white container py-5">
         <section className="container py-5 mt-3 mt-lg-5">
           <div className="text-center pt-1 pt-xl-3 mb-lg-4">
             <h2 className="h1">Check out the latest articles from our blog</h2>
@@ -218,7 +218,7 @@ export default async function Index() {
             </div>
           </div>
         </section>
-      </div>
+      </div> */}
       <div className="bg-blue py-5">
         <div className="p-15">
           <div className="d-flex flex-column align-items-center justify-content-center">
@@ -226,12 +226,12 @@ export default async function Index() {
               Ready to Grow Your Business?
             </span>
             <div className="d-flex align-items-center gap-3 pt-4">
-              <button
+              {/* <button
                 type="button"
                 className="btn btn-outline-white btn-radius btn-padding py-2"
               >
                 <span className="fs-5">Chat with consultant</span>
-              </button>
+              </button> */}
               <Link href="/register">
                 <button
                   className="btn btn-white btn-radius text-black px-7 py-2"

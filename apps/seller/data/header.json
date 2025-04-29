@@ -22,10 +22,6 @@
       {
         "label": "B2B and Wholesale Business",
         "link": "/wholesale-business"
-      },
-      {
-        "label": "Verified Supplier",
-        "link": "/verified-supplier"
       }
     ]
   },
@@ -37,46 +33,11 @@
         "link": "/b2b-tools"
       },
       {
-        "label": "Open your Online Store",
-        "link": "/store-front"
-      },
-      {
-        "label": "Showcase Popular Products",
-        "link": "/product-showcase"
-      },
-      {
         "label": "Gain Buyer Leads",
         "link": "/rfq"
-      },
-      {
-        "label": "Schedule Demo",
-        "link": "/schedule-demo"
       }
-    ]
-  },
-  {
-    "label": "Pricing",
-    "link": "/pricing",
-    "subMenu": []
-  },
-  {
-    "label": "Resources",
-    "link": "#",
-    "subMenu": [
-      {
-        "label": "Learning Center",
-        "link": "/app/training"
-      },
      
-      {
-        "label": "Get Seller App",
-        "link": "/seller-app"
-      }
     ]
-  },
-  {
-    "label": "Business Blogs",
-    "link": "/blog",
-    "subMenu": []
   }
+
 ]

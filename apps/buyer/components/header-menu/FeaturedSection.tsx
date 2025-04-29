@@ -62,16 +62,16 @@ export function FeaturedSection({ isOpen, onToggle }: FeaturedSectionProps) {
 
           <div className="row mt-3">
             <div className="col-12">
-              <div className="border-top pt-2">
+              {/* <div className="border-top pt-2">
                 <div className="d-flex flex-column">
                   <a href={`${SELLER_URL}`}  className="dropdown-item py-2">
                     Live  Global Suppliers
                   </a>
-                  {/* <a href="/register" className="dropdown-item py-2">
+                  <a href="/register" className="dropdown-item py-2">
                     Global Suppliers
-                  </a> */}
+                  </a>
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>
