@@ -344,7 +344,7 @@ const RfqTabData = (props: any) => {
               TabType={TabType}
             />
           ) : (
-            // Riased list filter
+            // Raised list filter
             <Filters
               customSelected={customSelected}
               setCustomSelected={setCustomSelected}
