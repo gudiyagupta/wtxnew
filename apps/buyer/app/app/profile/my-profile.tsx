@@ -347,7 +347,7 @@ console.log("countriesAndStates",countriesAndStates)
                     onClick={handleAddBankClick}
                     className="btn-filled"
                   >
-                  {AccountData?.country?"Edit Bank":"Add bank"}
+                  {buyerData?.isAccountAdded?"Edit Bank":"Add bank"}
                   </button>
 
                   <button
@@ -710,6 +710,7 @@ console.log("countriesAndStates",countriesAndStates)
             notes={Notes}
             setnotes={setNotes}
             AccounData={AccountData}
+            BuyerData={buyerData}
           
           />
         )}

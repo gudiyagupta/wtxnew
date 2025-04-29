@@ -21,6 +21,7 @@ interface BankDetailsModalProps {
   notes: any;
   setnotes: any;
   AccounData: any;
+  BuyerData:any
 }
 
 const DynamicBundledEditor = dynamic(
@@ -40,6 +41,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
   notes,
   setnotes,
   AccounData,
+  BuyerData
 }) => {
   const [addBankAccount] = useMutation(ADD_MANUAL_BANK);
   const [updateBankAccount] = useMutation(UPDATE_MANUAL_BANK);
@@ -137,7 +139,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
 
             <div className="modal-header border-0 justify-content-center">
               <h5 className="modal-title">
-                {AccounData?.country ? 'Edit Bank Details' : 'Add Bank Details'}
+                {BuyerData?.isAccountAdded ? 'Edit Bank Details' : 'Add Bank Details'}
               </h5>
             </div>
             {modalLoading ? (
@@ -223,7 +225,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
                             disabled={loading}
                           >
                             {!loading ? (
-                              AccounData?.country ? (
+                              BuyerData?.isAccountAdded ? (
                                 'Update Bank Account'
                               ) : (
                                 'Add Bank Account'
