@@ -74,10 +74,8 @@ const BuyerProfile = () => {
   const {
     data:BankDetailData,
   } = useQuery(GET_BANK_ACCOUNT_DETAIL, {
-    variables: {
-      getBankAccountId: buyerId,
-    },
   });
+  const AccountData=BankDetailData?.getBankAccount?.data
   const [imgUrl, setImgUrl] = useState('');
   const [updatedEmail, setUpdatedEmail] = useState('');
   const buyerData = data?.getBuyer?.data;
@@ -349,7 +347,7 @@ console.log("countriesAndStates",countriesAndStates)
                     onClick={handleAddBankClick}
                     className="btn-filled"
                   >
-                    Add Bank
+                  {AccountData?.country?"Edit Bank":"Add bank"}
                   </button>
 
                   <button
@@ -711,7 +709,7 @@ console.log("countriesAndStates",countriesAndStates)
             countriesList={countriesList}
             notes={Notes}
             setnotes={setNotes}
-            BankId="123"
+            AccounData={AccountData}
           
           />
         )}

@@ -65,8 +65,8 @@ mutation UpdateBankAccount($input: UpdateBankAccountInput!) {
 }
 `;
 export const GET_BANK_ACCOUNT_DETAIL=gql`
-query GetBankAccount($getBankAccountId: String!) {
-  getBankAccount(id: $getBankAccountId) {
+query GetBankAccount {
+  getBankAccount {
     data {
       id
       country

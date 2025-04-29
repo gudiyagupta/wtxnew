@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Package, Building2, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import './productStyle.css'; // Import your CSS file for styling
@@ -16,6 +16,9 @@ const ProductSearch = () => {
   const AiData = useSelector((state: any) => state?.AiQueryData);
   const data: any = sessionStorage.getItem('LocalAiData');
   const LocalAiData = data && JSON?.parse(data);
+  const latestResultRef = useRef<HTMLDivElement | null>(null);
+  console.log('latestResultRef', latestResultRef);
+
   const getLoggedUser = () => {
     return window.localStorage.getItem('accessToken') || '';
   };
@@ -41,6 +44,15 @@ const ProductSearch = () => {
     return () => clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    if (!loading && latestResultRef.current) {
+      latestResultRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }
+  }, [productData, loading]);
+
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (searchInput.trim()) {
@@ -50,6 +62,7 @@ const ProductSearch = () => {
         if (response?.source !== 'elasticsearch')
           window.location.href = '/ai-buisenessResearch';
         setLoading(false);
+        setSearchInput('');
       } catch (error) {
         console.error('Error fetching data', error);
         setLoading(false);
@@ -101,11 +114,11 @@ const ProductSearch = () => {
                     <>
                       <h2 className="w-100 my-5">{product?.query}</h2>
                       {product?.response?.map((item: any, index: any) => {
-                        console.log('item', item);
                         return (
                           <>
                             <div
                               key={index}
+                              ref={latestResultRef}
                               className="product-card cursor-pointer"
                               onClick={() => {
                                 window.location.href = `/product/${item?._id}`;

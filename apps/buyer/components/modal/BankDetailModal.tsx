@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
 import CloseIcon from '../../assets/Close.png';
@@ -8,7 +8,10 @@ import ButtonSpinner from '../loader/ButtonSpinner';
 import dynamic from 'next/dynamic';
 import Loader from '../Loader';
 import { useMutation } from '@apollo/client';
-import { ADD_MANUAL_BANK } from 'apps/buyer/graphql/mutation/payx';
+import {
+  ADD_MANUAL_BANK,
+  UPDATE_MANUAL_BANK,
+} from 'apps/buyer/graphql/mutation/payx';
 import toast from 'react-hot-toast';
 
 interface BankDetailsModalProps {
@@ -17,7 +20,7 @@ interface BankDetailsModalProps {
   countriesList: any;
   notes: any;
   setnotes: any;
-  BankId: any;
+  AccounData: any;
 }
 
 const DynamicBundledEditor = dynamic(
@@ -36,17 +39,26 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
   countriesList,
   notes,
   setnotes,
-  BankId,
+  AccounData,
 }) => {
   const [addBankAccount] = useMutation(ADD_MANUAL_BANK);
+  const [updateBankAccount] = useMutation(UPDATE_MANUAL_BANK);
   const [initialValues, setInitialValues] = useState({
     country: '',
     details: '',
   });
-
   const [loading, setLoading] = useState<boolean>(false);
   console.log('country', countriesList);
-  const handleSubmit = async (values: any) => {
+  useEffect(() => {
+    if (AccounData?.country) {
+      setInitialValues({
+        country: AccounData.country || '',
+        details: AccounData.paymentDetails || '', // or another fallback if details exist
+      });
+      setnotes(AccounData.paymentDetails || '')
+    }
+  }, [AccounData]); 
+  const handleAddBank = async (values: any) => {
     try {
       setLoading(true);
       const { data } = await addBankAccount({
@@ -63,6 +75,38 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
       else {
         toast.success(data?.addBankAccount?.message);
         onClose();
+        setTimeout(() => {
+          window.location.reload()
+        }, 1000);
+      }
+
+      setLoading(false);
+    } catch (err: any) {
+      toast.error(err.message);
+      setLoading(false);
+    }
+  };
+  const handleEditBank = async (values: any) => {
+    try {
+      setLoading(true);
+      const { data } = await updateBankAccount({
+        variables: {
+          input: {
+            id: AccounData?.id,
+            country: values?.country,
+            paymentDetails: values?.details,
+          },
+        },
+      });
+
+      if (!data?.updateBankAccount?.success)
+        toast.error(data?.updateBankAccount?.message);
+      else {
+        toast.success(data?.updateBankAccount?.message);
+        onClose();
+        setTimeout(() => {
+          window.location.reload()
+        }, 1000);
       }
 
       setLoading(false);
@@ -93,7 +137,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
 
             <div className="modal-header border-0 justify-content-center">
               <h5 className="modal-title">
-                {BankId ? 'Edit Bank Details' : 'Add Bank Details'}
+                {AccounData?.country ? 'Edit Bank Details' : 'Add Bank Details'}
               </h5>
             </div>
             {modalLoading ? (
@@ -114,7 +158,9 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
                     enableReinitialize
                     onSubmit={(values) => {
                       console.log('Form Values:', values);
-                      handleSubmit(values);
+                      AccounData?.country
+                        ? handleEditBank(values)
+                        : handleAddBank(values);
                       // Call your add/update API here
                     }}
                   >
@@ -155,7 +201,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
                             <span className="form-label-required">*</span>
                           </label>
                           <DynamicBundledEditor
-                            defaultContent={notes}
+                            defaultContent={values?.details}
                             setFieldValue={(field: string, value: any) =>
                               setFieldValue(field, value)
                             }
@@ -177,7 +223,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
                             disabled={loading}
                           >
                             {!loading ? (
-                              BankId ? (
+                              AccounData?.country ? (
                                 'Update Bank Account'
                               ) : (
                                 'Add Bank Account'
