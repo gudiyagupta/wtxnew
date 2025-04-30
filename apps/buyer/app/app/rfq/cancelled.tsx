@@ -9,22 +9,37 @@ import { Spinner } from '@wtx/shared/ui';
 import RFQCard from '../../../components/cards/rfq-card-1';
 import ViewDetailsModal from '../../../components/modal/view-detail-modal';
 import { formatDecimalPrice } from './accepted-action-needed';
+import RFQFilterComponent from './RFQFilterComponent';
+import useRfq from './useRfq';
 
 const CancelledRFQ = (props: any) => {
+  const { getCreatedFor } = useRfq();
+    
   const [CancelListdata, setCancelListData] = useState([]);
   const [detail, setDetail] = useState([]);
   const [open, setOpen] = useState(false);
   const [SearchLoading, setsearchloading] = useState<boolean>(true);
-  const { CancelledFilter, CancelsearchParam, TabType } = props;
+  const { CancelsearchParam, TabType } = props;
+
+  // RFQ filter options  
+  const [CancelledRFQFilter, SetCancelledRFQFilter] = useState<any>({
+      sort: 'NEW_TO_OLD',
+      status: 'Cancelled',
+      createdFor: getCreatedFor(TabType)
+    });
+
+  // API - cancelled RFQ list
   const {
     loading,
     data: RaisedData,
     refetch,
   } = useQuery(BUYER_GET_RFQ_LIST, {
     variables: {
-      input: CancelledFilter,
+      input: CancelledRFQFilter,
     },
+    fetchPolicy: 'network-only',
   });
+
   const handleDetail = (id: any) => {
     setOpen(true);
     const FilterReason = RaisedData?.searchRFQ?.items?.filter(
@@ -34,7 +49,8 @@ const CancelledRFQ = (props: any) => {
   };
   useEffect(() => {
     refetch();
-  }, [TabType, CancelledFilter]);
+  }, [TabType, CancelledRFQFilter]);
+
   const RaisedProduct = RaisedData?.searchRFQ?.items;
   const getCancelledList = () => {
     setsearchloading(true);
@@ -53,8 +69,7 @@ const CancelledRFQ = (props: any) => {
               subtitle2_value: `${item?.quantity} ${item?.unit}`,
               items: item?.openRFQ
                 ? [
-                  TabType !== 'TransX' &&
-                    {
+                    TabType !== 'TransX' && {
                       key: 'Source Quantity: ',
                       value: `${item?.quantity} ${item?.unit}`,
                       index: 0,
@@ -151,8 +166,7 @@ const CancelledRFQ = (props: any) => {
               subtitle2_value: `${item?.quantity} ${item?.unit}`,
               items: item?.openRFQ
                 ? [
-                  TabType !== 'TransX' &&
-                    {
+                    TabType !== 'TransX' && {
                       key: 'Source Quantity: ',
                       value: `${item?.quantity} ${item?.unit}`,
                       index: 0,
@@ -244,35 +258,56 @@ const CancelledRFQ = (props: any) => {
 
   return (
     <>
-      <Spinner show={loading || SearchLoading}>
+      <div>
         <div>
-          <div className="container rfq-container1 p-0 m-0">
-            {CancelListdata?.length !== 0 ? (
-              CancelListdata?.map((item: any) => (
-                <RFQCard
-                  data={item}
-                  type="open"
-                  key={item}
-                  onView={() => {
-                    TabType === 'Seller'
-                      ? (window.location.href = '/app/rfq-details/open-rfq')
-                      : TabType === 'PPD'
-                      ? ''
-                      : TabType === 'TransX'
-                      ? ''
-                      : '';
-                  }}
-                />
-              ))
-            ) : (
-              <div className="d-flex align-items-center justify-content-center py-10">
-                <p className="f-16">No Data To Display</p>
-              </div>
-            )}
+          <div className="row container rfq-container1 p-0 m-0">
+            <div className="col-2 pt-5 border-end">
+              <RFQFilterComponent
+              filterProps={CancelledRFQFilter}
+              setFilterProps={SetCancelledRFQFilter}
+              status="Cancelled"
+              TabType={TabType}
+              />
+            </div>
+            <div
+              className={`col-10 ${
+                CancelListdata && CancelListdata?.length > 0
+                  ? 'vh-100 overflow-scroll'
+                  : ''
+              } `}
+            >
+              <Spinner show={loading || SearchLoading}>
+                {CancelListdata?.length !== 0 ? (
+                  CancelListdata?.map((item: any) => (
+                    <RFQCard
+                      data={item}
+                      type="open"
+                      key={item}
+                      onView={() => {
+                        TabType === 'Seller'
+                          ? (window.location.href = '/app/rfq-details/open-rfq')
+                          : TabType === 'PPD'
+                          ? ''
+                          : TabType === 'TransX'
+                          ? ''
+                          : '';
+                      }}
+                    />
+                  ))
+                ) : (
+                  <div className="align-content-center h-100 justify-content-center py-3 text-center">
+                      <h3 className="m-0 text-muted py-4">
+                        <i className="fa fa-warning me-2" />
+                        No List Found
+                      </h3>
+                    </div>
+                )}
+              </Spinner>
+            </div>
           </div>
           {open && <ViewDetailsModal detail={detail} setOpen={setOpen} />}
         </div>
-      </Spinner>
+      </div>
       <br />
     </>
   );

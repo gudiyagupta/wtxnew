@@ -48,9 +48,9 @@ const VerifiedSupplier: React.FC = () => {
           verified suppliers.
         </p>
       </div>
-      <section className="mt-14">
+      {/* <section className="mt-14">
         <ProductQuality />
-      </section>
+      </section> */}
       <section className="mt-2">
         <OrderProcessSection />
       </section>
