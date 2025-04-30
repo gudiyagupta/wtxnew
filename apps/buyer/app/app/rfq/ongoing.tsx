@@ -9,29 +9,39 @@ import toast from 'react-hot-toast';
 import RFQCard from '../../../components/cards/rfq-card-1';
 import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries/index';
 import { formatDecimalPrice } from './accepted-action-needed';
+import RFQFilterComponent from './RFQFilterComponent';
+import useRfq from './useRfq';
 
 const OngoingRFQ = (props: any) => {
-  const {
-    OngoingFilter,
-    viewDetails,
-    setViewDetails,
-    OngoingsearchParam,
-    TabType,
-  } = props;
+  const { getCreatedFor } = useRfq();
+  
+  const { viewDetails, setViewDetails, OngoingsearchParam, TabType } = props;
   const [OngoingListData, setOngoingListData] = useState([]);
   const [SearchLoading, setsearchloading] = useState<boolean>(true);
+
+  // RFQ filter options
+  const [OngoingRFQFilter, SetOngoingRFQFilter] = useState<any>({
+    sort: 'NEW_TO_OLD',
+    status: 'Ongoing_Discussion',
+    createdFor: getCreatedFor(TabType)
+  });
+
+  // API - ongoing RFQ list
   const {
     loading,
     data: RaisedData,
     refetch,
   } = useQuery(BUYER_GET_RFQ_LIST, {
     variables: {
-      input: OngoingFilter,
+      input: OngoingRFQFilter,
     },
+    fetchPolicy: 'network-only',
   });
+
   useEffect(() => {
     refetch();
-  }, [TabType, OngoingFilter]);
+  }, [TabType, OngoingRFQFilter]);
+
   const RaisedProduct = RaisedData?.searchRFQ?.items;
   const getRaisedList = () => {
     setsearchloading(true);
@@ -45,7 +55,6 @@ const OngoingRFQ = (props: any) => {
                 ? 'Quote Updated'
                 : item?.quote?.newQuote
                 ? 'New Quote Received'
-                
                 : '',
 
               title_value: `# ${item?.id}`,
@@ -54,7 +63,7 @@ const OngoingRFQ = (props: any) => {
               subtitle2_value: `${item?.quantity} ${item?.unit}`,
               items: item?.openRFQ
                 ? [
-                  TabType !== 'TransX' &&  {
+                    TabType !== 'TransX' && {
                       key: 'Source Quantity: ',
                       value: `${item?.quantity} ${item?.unit}`,
                       index: 0,
@@ -106,37 +115,35 @@ const OngoingRFQ = (props: any) => {
                   ],
 
               actions: [
-              
                 TabType === 'Seller' && {
-                      type: 'outlined',
-                      name: 'Message',
-                      handler: () => {
-                        if (item?.quote?.sellerId) {
-                          localStorage.setItem(
-                            'mDetails',
-                            JSON.stringify({
-                              sellerId: item?.quote?.sellerId,
-                              name: item?.quote?.sellerName,
-                              image: item?.quote?.sellerImage?.image,
-                            })
-                          );
-                          window.location.href = '/app/message';
-                        } else {
-                          toast.error('No Seller Exist!');
-                        }
-                      },
-                    },
-                  //  If item.openRFQ is false, include null for the first action
-                  // TabType === 'TransX' &&  {
-                  //   type: 'outlined',
-                  //   name: 'View All Shipment Price',
-                  //   handler: () => {
-                     
-                     
-                  //        (window.location.href = `/app/price_comparison`)
-                       
-                  //   },
-                  // },
+                  type: 'outlined',
+                  name: 'Message',
+                  handler: () => {
+                    if (item?.quote?.sellerId) {
+                      localStorage.setItem(
+                        'mDetails',
+                        JSON.stringify({
+                          sellerId: item?.quote?.sellerId,
+                          name: item?.quote?.sellerName,
+                          image: item?.quote?.sellerImage?.image,
+                        })
+                      );
+                      window.location.href = '/app/message';
+                    } else {
+                      toast.error('No Seller Exist!');
+                    }
+                  },
+                },
+                //  If item.openRFQ is false, include null for the first action
+                // TabType === 'TransX' &&  {
+                //   type: 'outlined',
+                //   name: 'View All Shipment Price',
+                //   handler: () => {
+
+                //        (window.location.href = `/app/price_comparison`)
+
+                //   },
+                // },
                 {
                   type: 'outlined',
                   name: 'View Details',
@@ -152,7 +159,6 @@ const OngoingRFQ = (props: any) => {
                       : '';
                   },
                 },
-
               ],
               labels: [
                 {
@@ -161,13 +167,13 @@ const OngoingRFQ = (props: any) => {
                 },
                 {
                   name:
-                  TabType === 'Seller'
-                    ? 'Seller'
-                    : TabType === 'PPD'
-                    ? 'PPD'
-                    : TabType === 'TransX'
-                    ? 'GoX'
-                    : '',
+                    TabType === 'Seller'
+                      ? 'Seller'
+                      : TabType === 'PPD'
+                      ? 'PPD'
+                      : TabType === 'TransX'
+                      ? 'GoX'
+                      : '',
                   type: 'basic',
                 },
               ],
@@ -195,7 +201,7 @@ const OngoingRFQ = (props: any) => {
               subtitle2_value: `${item?.quantity} ${item?.unit}`,
               items: item?.openRFQ
                 ? [
-                  TabType !== 'TransX' &&    {
+                    TabType !== 'TransX' && {
                       key: 'Source Quantity: ',
                       value: `${item?.quantity} ${item?.unit}`,
                       index: 0,
@@ -282,7 +288,7 @@ const OngoingRFQ = (props: any) => {
                       : TabType === 'PPD'
                       ? (window.location.href = `/app/rfq/view-details/ppd/ongoing/${item?.id}`)
                       : TabType === 'TransX'
-                      ?  (window.location.href = `/app/rfq/view-details/transx/quotes/${item?.id}`)
+                      ? (window.location.href = `/app/rfq/view-details/transx/quotes/${item?.id}`)
                       : '';
                   },
                 },
@@ -294,13 +300,13 @@ const OngoingRFQ = (props: any) => {
                 },
                 {
                   name:
-                  TabType === 'Seller'
-                    ? 'Seller'
-                    : TabType === 'PPD'
-                    ? 'PPD'
-                    : TabType === 'TransX'
-                    ? 'GoX'
-                    : '',
+                    TabType === 'Seller'
+                      ? 'Seller'
+                      : TabType === 'PPD'
+                      ? 'PPD'
+                      : TabType === 'TransX'
+                      ? 'GoX'
+                      : '',
                   type: 'basic',
                 },
               ],
@@ -326,53 +332,71 @@ const OngoingRFQ = (props: any) => {
 
   return (
     <>
-      <Spinner show={loading || SearchLoading}>
-        <div>
-          <div className="container rfq-container1 p-0 m-0">
-            {viewDetails && (
-              <div className="d-flex justify-content-between detail-top-box2 border-0 ms-2 mb-n3">
-                <div
-                  className="d-flex align-items-center cursor-pointer back-arrow-container"
-                  onClick={() => setViewDetails(false)}
-                >
-                  <i
-                    className="fa fa-angle-left back-arrow"
-                    style={{
-                      fontSize: '25px',
-                      marginRight: '10px',
-                      color: '010101',
-                    }}
-                    aria-hidden="true"
-                  ></i>
-                  <h5 className="back-button m-0">Details</h5>
+      <div>
+        <div className="row container rfq-container1 p-0 m-0">
+          <div className="col-2 pt-5 border-end">
+            <RFQFilterComponent
+              filterProps={OngoingRFQFilter}
+              setFilterProps={SetOngoingRFQFilter}
+              showType={TabType === 'Seller'}
+              status="Ongoing_Discussion"
+              TabType={TabType}
+            />
+          </div>
+          <div
+            className={`col-10 ${
+              OngoingListData && OngoingListData?.length > 0 ? 'vh-100 overflow-scroll' : ''
+            } `}
+          >
+            <Spinner show={loading || SearchLoading}>
+              {viewDetails && (
+                <div className="d-flex justify-content-between detail-top-box2 border-0 ms-2 mb-n3">
+                  <div
+                    className="d-flex align-items-center cursor-pointer back-arrow-container"
+                    onClick={() => setViewDetails(false)}
+                  >
+                    <i
+                      className="fa fa-angle-left back-arrow"
+                      style={{
+                        fontSize: '25px',
+                        marginRight: '10px',
+                        color: '010101',
+                      }}
+                      aria-hidden="true"
+                    ></i>
+                    <h5 className="back-button m-0">Details</h5>
+                  </div>
                 </div>
-              </div>
-            )}
-            {!viewDetails && OngoingListData?.length !== 0 ? (
-              OngoingListData?.map((item, index) => (
-                <RFQCard
-                  data={item}
-                  type="open"
-                  key={item}
-                  onView={() => {
-                    TabType === 'Seller'
-                      ? (window.location.href = '/app/rfq-details/open-rfq')
-                      : TabType === 'PPD'
-                      ? ''
-                      : TabType === 'TransX'
-                      ? ''
-                      : '';
-                  }}
-                />
-              ))
-            ) : (
-              <div className="d-flex align-items-center justify-content-center py-10">
-                <p className="f-16">No Data To Display</p>
-              </div>
-            )}
+              )}
+              {!viewDetails && OngoingListData?.length !== 0 ? (
+                OngoingListData?.map((item, index) => (
+                  <RFQCard
+                    data={item}
+                    type="open"
+                    key={item}
+                    onView={() => {
+                      TabType === 'Seller'
+                        ? (window.location.href = '/app/rfq-details/open-rfq')
+                        : TabType === 'PPD'
+                        ? ''
+                        : TabType === 'TransX'
+                        ? ''
+                        : '';
+                    }}
+                  />
+                ))
+              ) : (
+                <div className="align-content-center h-100 justify-content-center py-3 text-center">
+                  <h3 className="m-0 text-muted py-4">
+                    <i className="fa fa-warning me-2" />
+                    No List Found
+                  </h3>
+                </div>
+              )}
+            </Spinner>
           </div>
         </div>
-      </Spinner>
+      </div>
       <br />
     </>
   );

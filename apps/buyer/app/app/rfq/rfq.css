@@ -1,0 +1,6 @@
+.custom-hover{
+  color: #5c6c75 !important;
+}
+.custom-hover:hover {
+    border-color: #5c6c75 !important;
+  }
