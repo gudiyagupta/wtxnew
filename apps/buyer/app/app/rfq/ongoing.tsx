@@ -342,7 +342,11 @@ const OngoingRFQ = (props: any) => {
               TabType={TabType}
             />
           </div>
-          <div className="col-10 vh-100 overflow-scroll">
+          <div
+            className={`col-10 ${
+              OngoingListData && OngoingListData?.length > 0 ? 'vh-100 overflow-scroll' : ''
+            } `}
+          >
             <Spinner show={loading || SearchLoading}>
               {viewDetails && (
                 <div className="d-flex justify-content-between detail-top-box2 border-0 ms-2 mb-n3">

@@ -21,7 +21,7 @@ export const formatDecimalPrice = (price: any) => {
 
 const AcceptedActionNeeded = (props: any) => {
   const { getCreatedFor } = useRfq();
-    
+
   const [SellerAccepredData, setSellerAcceptedData] = useState([]);
   const [SearchLoading, setsearchloading] = useState<boolean>(true);
   const { SellerAccepredsearchParam, TabType } = props;
@@ -31,7 +31,7 @@ const AcceptedActionNeeded = (props: any) => {
   const [acceptedRFQFilter, SetAcceptedRFQFilter] = useState<any>({
     sort: 'NEW_TO_OLD',
     status: 'Accepted',
-    createdFor: getCreatedFor(TabType)
+    createdFor: getCreatedFor(TabType),
   });
 
   // API - accepted RFQ list
@@ -467,7 +467,13 @@ const AcceptedActionNeeded = (props: any) => {
                 TabType={TabType}
               />
             </div>
-            <div className="col-10 vh-100 overflow-scroll">
+            <div
+              className={`col-10 ${
+                SellerAccepredData && SellerAccepredData?.length > 0
+                  ? 'vh-100 overflow-scroll'
+                  : ''
+              } `}
+            >
               <Spinner show={loading || SearchLoading}>
                 <div className="h-100">
                   {SellerAccepredData?.length !== 0 ? (

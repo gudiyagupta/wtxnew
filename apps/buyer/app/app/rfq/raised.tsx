@@ -17,7 +17,7 @@ import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries';
 
 const RaisedRFQ = (props: any) => {
   const { getCreatedFor } = useRfq();
-    
+
   const [RiasedListData, setRaisedListData] = useState([]);
   const [open, setOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -29,7 +29,7 @@ const RaisedRFQ = (props: any) => {
   const [raisedRFQFilter, setRaisedRFQFilter] = useState<any>({
     sort: 'NEW_TO_OLD',
     status: 'Raised',
-    createdFor: getCreatedFor(TabType)
+    createdFor: getCreatedFor(TabType),
   });
 
   const currentDate = new Date();
@@ -414,11 +414,15 @@ const RaisedRFQ = (props: any) => {
               filterProps={raisedRFQFilter}
               setFilterProps={setRaisedRFQFilter}
               showType={TabType === 'Seller'}
-              status='Raised'
+              status="Raised"
               TabType={TabType}
             />
           </div>
-          <div className="col-10 vh-100 overflow-scroll">
+          <div
+            className={`col-10 ${
+              RiasedListData && RiasedListData?.length > 0 ? 'vh-100 overflow-scroll' : ''
+            } `}
+          >
             <Spinner show={loading || SearchLoading}>
               <div className="h-100">
                 {RiasedListData?.length !== 0 ? (

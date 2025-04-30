@@ -268,7 +268,13 @@ const CancelledRFQ = (props: any) => {
               TabType={TabType}
               />
             </div>
-            <div className="col-10 vh-100 overflow-scroll">
+            <div
+              className={`col-10 ${
+                CancelListdata && CancelListdata?.length > 0
+                  ? 'vh-100 overflow-scroll'
+                  : ''
+              } `}
+            >
               <Spinner show={loading || SearchLoading}>
                 {CancelListdata?.length !== 0 ? (
                   CancelListdata?.map((item: any) => (
