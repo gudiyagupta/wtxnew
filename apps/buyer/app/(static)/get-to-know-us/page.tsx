@@ -3,11 +3,11 @@ import { TrustCard } from 'apps/buyer/components/cards/trustcard';
 
 const GetToKnowUs = () => {
   const trustCards = [
-    {
-      title: 'Detailed Assessment Report',
-      description:
-        "Gain customer trust with a comprehensive evaluation of your company's key capabilities.",
-    },
+    // {
+    //   title: 'Detailed Assessment Report',
+    //   description:
+    //     "Gain customer trust with a comprehensive evaluation of your company's key capabilities.",
+    // },
     {
       title: 'Verified Photos & Videos',
       description:
@@ -47,11 +47,11 @@ const GetToKnowUs = () => {
       description:
         'Gain priority access to high-value Request for Quotations (RFQs) and connect with premium buyers.',
     },
-    {
-      title: 'Showcase Advantage',
-      description:
-        'Enjoy 60 showcase spots per month to enhance your product visibility in search results.',
-    },
+    // {
+    //   title: 'Showcase Advantage',
+    //   description:
+    //     'Enjoy 60 showcase spots per month to enhance your product visibility in search results.',
+    // },
   ];
   const featureRight = [
     {
@@ -131,7 +131,7 @@ const GetToKnowUs = () => {
               </p>
             </div>
           </div>
-          <div className="row">
+          <div className="row justify-content-center">
             {trustCards.map((card, index) => (
               <div className="col-md-4 mb-4" key={index}>
                 <TrustCard title={card.title} description={card.description} />
@@ -176,7 +176,7 @@ const GetToKnowUs = () => {
           </div>
         </div>
       </section>
-      <section
+      {/* <section
         className="container-fluid py-10"
         style={{ backgroundColor: '#F2F9FF' }}
       >
@@ -199,8 +199,8 @@ const GetToKnowUs = () => {
             ))}
           </div>
         </div>
-      </section>
-      <section className="bg-white py-5 py-md-5">
+      </section> */}
+      {/* <section className="bg-white py-5 mt-8 py-md-5">
         <div className="container">
           <div className="row">
             <div className="col-lg-6 d-flex justify-content-center">
@@ -236,9 +236,9 @@ const GetToKnowUs = () => {
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
 
-      <section className="py-5 py-md-5" style={{ backgroundColor: '#F2F9FF' }}>
+      {/* <section className="py-5 py-md-5" style={{ backgroundColor: '#F2F9FF' }}>
         <div className="container">
           <div className="row">
             <div className=" d-flex col-lg-6 mb-4 mb-lg-0 justify-content-center align-items-center">
@@ -266,7 +266,7 @@ const GetToKnowUs = () => {
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
       <section
         className=" py-5 py-md-6"
         style={{
@@ -285,16 +285,18 @@ const GetToKnowUs = () => {
                     Ready to Expand Your Business?
                   </h2>
                   <p className="text-white fw-semibold">
-                    Join the Verified Supplier program today and unlock new
-                    growth opportunities on WorldTradeX!
+                    Join WorldTradeX today and unlock new growth opportunities
+                    on WorldTradeX!
                   </p>
                 </div>
-                <button
-                  className="btn btn-light btn-lg fw-semibold px-4 rounded-3 text-capitalize"
-                  style={{ color: '#253D4E', transition: 'all 0.3s ease' }}
-                >
-                  Join Now
-                </button>
+                <a href="https://devseller.worldtradex.com">
+                  <button
+                    className="btn btn-light btn-lg fw-semibold px-4 rounded-3 text-capitalize"
+                    style={{ color: '#253D4E', transition: 'all 0.3s ease' }}
+                  >
+                    Join Now
+                  </button>
+                </a>
               </div>
             </div>
           </div>
