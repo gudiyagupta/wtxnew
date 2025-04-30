@@ -1,15 +1,18 @@
 'use client';
+// third-party
+import { useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { toast } from 'react-hot-toast';
+// custom
 import { Spinner } from '@wtx/shared/ui';
-import React, { useEffect, useState } from 'react';
 import RFQCard from '../../../components/cards/rfq-card-1';
 import ConfirmationModal from '../../../components/modal/confirmation-modal';
-import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries';
 import CancelOpenRfq from '../../../components/modal/cancel-rfq-modal';
 import { formatDecimalPrice } from './accepted-action-needed';
 import RFQFilterComponent from './RFQFilterComponent';
+// api
+import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries';
 
 const RaisedRFQ = (props: any) => {
   const [RiasedListData, setRaisedListData] = useState([]);
@@ -17,20 +20,39 @@ const RaisedRFQ = (props: any) => {
   const [cancelOpen, setCancelOpen] = useState(false);
   const [SearchLoading, setsearchloading] = useState<boolean>(false);
   const [rfqType, setRfqType] = useState<any>({});
-  const { RaisedFilter, RiasedsearchParam, TabType } = props;
+  const { RiasedsearchParam, TabType } = props;
+
+  // RFQ filter options
+  const [raisedRFQFilter, setRaisedRFQFilter] = useState<any>({
+    sort: 'NEW_TO_OLD',
+    status: 'Raised',
+    createdFor:
+      TabType === 'Seller'
+        ? 'Seller'
+        : TabType === 'PPD'
+        ? 'PPD'
+        : TabType === 'TransX'
+        ? 'Transx'
+        : '',
+  });
+
   const currentDate = new Date();
+
+  // API - RFQ list
   const {
     loading,
     data: RaisedData,
     refetch,
   } = useQuery(BUYER_GET_RFQ_LIST, {
     variables: {
-      input: RaisedFilter,
+      input: raisedRFQFilter,
     },
+    fetchPolicy: 'network-only',
   });
+
   useEffect(() => {
     refetch();
-  }, [TabType, RaisedFilter]);
+  }, [TabType, raisedRFQFilter]);
 
   const RaisedProduct = RaisedData?.searchRFQ?.items;
   const getRaisedList = () => {
@@ -386,16 +408,21 @@ const RaisedRFQ = (props: any) => {
       return () => clearTimeout(timer);
     }
   }, [RiasedsearchParam, RaisedProduct]);
+
   return (
     <>
       <div>
         <div className="row container rfq-container1 p-0 m-0">
-          <div className="col-2 pt-5 "> {/* border-end */}
-            <RFQFilterComponent />
+          <div className="col-2 pt-5 ">
+            <RFQFilterComponent
+              filterProps={raisedRFQFilter}
+              setFilterProps={setRaisedRFQFilter}
+              showType={TabType === 'Seller'}
+            />
           </div>
           <div className="col-10">
             <Spinner show={loading || SearchLoading}>
-              <div className='h-100'>
+              <div className="h-100">
                 {RiasedListData?.length !== 0 ? (
                   RiasedListData?.map((item: any) => (
                     <RFQCard

@@ -18,7 +18,7 @@ import RfqFilters from '../../../components/modal/rfq-filter-accepted';
 const RfqTabData = (props: any) => {
   const [open, setOpen] = useState(false);
   const { TabType } = props;
-  const router = useRouter();
+  
   const [viewDetails, setViewDetails] = useState(false);
   const [RiasedsearchParam, setRisedSearchParam] = useState<string>('');
   const [OngoingsearchParam, setOngoingSearchParam] = useState<string>('');

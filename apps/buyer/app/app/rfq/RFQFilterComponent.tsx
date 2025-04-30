@@ -1,21 +1,34 @@
 'use client';
-import { DATEPICKER_ICON } from 'apps/buyer/assets';
-import moment from 'moment';
-import { useState } from 'react';
+// third party
+import Select from 'react-select';
+import { useEffect, useState } from 'react';
 import DatePicker from 'react-datepicker';
-
+import moment from 'moment';
+// custom
+import { DATEPICKER_ICON } from 'apps/buyer/assets';
+import {
+  isoDateToday,
+  ThisMonthDate,
+  ThisWeekDate,
+} from 'apps/buyer/components/number-converter/utils';
+// css
 import 'react-datepicker/dist/react-datepicker.css';
 
-import Select from 'react-select';
+const postedOnOptions = [
+  { value: 'today', label: 'Today' },
+  { value: 'this_week', label: 'This Week' },
+  { value: 'this_month', label: 'This Month' },
+  { value: 'custom', label: 'Custom' },
+];
 
-type OptionType = {
+interface OptionType {
   value: string;
   label: string;
-};
+}
 
 const options: OptionType[] = [
-  { value: 'OLD_TO_NEW', label: 'Oldest To Latest' },
   { value: 'NEW_TO_OLD', label: 'Latest To Oldest' },
+  { value: 'OLD_TO_NEW', label: 'Oldest To Latest' },
 ];
 
 const typeOptions: OptionType[] = [
@@ -23,43 +36,81 @@ const typeOptions: OptionType[] = [
   { value: 'Invited', label: 'Invited RFQ' },
 ];
 
+type PostedOnKey = 'today' | 'this_week' | 'this_month';
+
 interface RFQFilterComponentProps {
   showSortBy?: boolean;
   showDateFilter?: boolean;
   showType?: boolean;
+  filterProps?: any;
+  setFilterProps?: any;
 }
 
 const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
   showSortBy = true,
   showDateFilter = true,
   showType = false,
+  filterProps,
+  setFilterProps,
 }) => {
-  const defaultValue = options[0]; // Recommended
-  const handleChange = (selectedOption: OptionType | null) => {
-    console.log('Selected:', selectedOption);
-    // Handle selected option (you can set it in your state if needed)
-  };
+  const [selectedOption, setSelectedOption] = useState<string>('');
 
-  const postedOnOptions = [
-    { value: 'today', label: 'Today' },
-    { value: 'this_week', label: 'This Week' },
-    { value: 'this_month', label: 'This Month' },
-    { value: 'custom', label: 'Custom' },
-  ];
+  const [dateRange, setDateRange] = useState<{
+    fromDate: Date | null;
+    toDate: Date | null;
+  }>({
+    fromDate: null,
+    toDate: null,
+  });
+  // formatted date range for payload
+  const [formattedDateRange, setFormattedDateRange] = useState<{
+    fromDate: string | null;
+    toDate: string | null;
+  }>({
+    fromDate: null,
+    toDate: null,
+  });
 
-  const [selectedOption, setSelectedOption] = useState<string>('today');
-  const [fromDate, setFromDate] = useState<Date | null>(null);
-  const [toDate, setToDate] = useState<Date | null>(null);
-
-  const handleOptionChange = (value: string) => {
+  // update 'postedOn' filter (!custom)
+  const handleDateChange = (value: string) => {
     setSelectedOption(value);
-    if (value !== 'custom') {
-      setFromDate(null);
-      setToDate(null);
+
+    const postedOnMap: Record<
+      PostedOnKey,
+      { startDate: string; endDate: string }
+    > = {
+      today: isoDateToday,
+      this_week: ThisWeekDate,
+      this_month: ThisMonthDate,
+    };
+
+    if (
+      value !== 'custom' &&
+      (['today', 'this_week', 'this_month'] as string[])?.includes(value)
+    ) {
+      // reset date range
+      setDateRange({ fromDate: null, toDate: null });
+      setFormattedDateRange({ fromDate: null, toDate: null });
+      // update filter (!custom)
+      setFilterProps({
+        ...filterProps,
+        postedOn: postedOnMap[value as PostedOnKey],
+      });
     }
   };
 
-  const [selectedType, setSelectedType] = useState<string>('open_rfq');
+  useEffect(() => {
+    if (formattedDateRange?.fromDate && formattedDateRange?.toDate) {
+      setFilterProps({
+        ...filterProps,
+        postedOn: {
+          startDate: formattedDateRange?.fromDate,
+          endDate: formattedDateRange?.toDate,
+        },
+      });
+    }
+  }, [formattedDateRange]);
+  
 
   return (
     <div>
@@ -67,9 +118,17 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
       <div>
         <label className="fw-bold text-black mb-2">Sort by</label>
         <Select
+          isSearchable={false}
           options={options}
-          defaultValue={defaultValue}
-          onChange={handleChange}
+          defaultValue={
+            options.find((option) => option?.value === filterProps?.sort) || options[0]
+          }
+          onChange={(e) => {
+            setFilterProps({
+              ...filterProps,
+              sort: e?.value,
+            });
+          }}
           styles={{
             control: (provided) => ({
               ...provided,
@@ -95,10 +154,10 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
               name="postedOn"
               id={option.value}
               value={option.value}
-              checked={selectedOption === option.value}
-              onChange={() => handleOptionChange(option.value)}
+              checked={selectedOption === option?.value}
+              onChange={() => handleDateChange(option.value)}
             />
-            <label htmlFor={option.value} style={{ cursor: 'pointer' }}>
+            <label htmlFor={option.value} className="cursor-pointer">
               {option.label}
             </label>
           </div>
@@ -107,12 +166,24 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
         {selectedOption === 'custom' && (
           <div className="d-flex gap-2 flex-column">
             <DatePicker
-              selected={fromDate}
-              onChange={(date: Date) => setFromDate(date)}
+              selected={dateRange?.fromDate}
+              onChange={(date: Date) => {
+                // console.log('🎈 fromDate', date);
+                const formattedFromDate = moment(date)
+                  .startOf('day')
+                  .toISOString();
+                // console.log('🎈 formatted fromDate', formattedFromDate);
+                setDateRange({ fromDate: date, toDate: null });
+                setFormattedDateRange({
+                  fromDate: formattedFromDate,
+                  toDate: null,
+                });
+              }}
               placeholderText="From"
               className="form-control"
               dateFormat="yyyy-MM-dd"
-              maxDate={toDate || undefined}
+              // maxDate={dateRange?.toDate || undefined}
+              maxDate={moment()?.toDate()}
               icon={
                 <img
                   src={DATEPICKER_ICON.src}
@@ -123,16 +194,26 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
               showIcon
             />
             <DatePicker
-              selected={toDate}
-              onChange={(date: Date) => setToDate(date)}
+              selected={dateRange?.toDate}
+              onChange={(date: Date) => {
+                // console.log('🎈 toDate', date);
+
+                const formattedToDate = moment(date).endOf('day').toISOString();
+                // console.log('🎈 formatted toDate', formattedToDate);
+                setDateRange({ ...dateRange, toDate: date });
+                setFormattedDateRange({
+                  ...formattedDateRange,
+                  toDate: formattedToDate,
+                });
+              }}
               placeholderText="To"
               className="form-control"
               dateFormat="yyyy-MM-dd"
-              minDate={fromDate || undefined}
+              minDate={dateRange?.fromDate || undefined}
               icon={
                 <img
                   src={DATEPICKER_ICON.src}
-                  alt="datePciker"
+                  alt="datePicker"
                   className="cursor-pointer"
                 />
               }
@@ -143,25 +224,36 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
       </div>
 
       {/* type */}
-      <div className="mt-3">
-        <label className="fw-bold text-black mb-2">Type</label>
-        {typeOptions.map((option) => (
-          <div key={option.value}>
-            <input
-              className="form-check-input me-2"
-              type="radio"
-              name="type"
-              id={option.value}
-              value={option.value}
-              checked={selectedType === option.value}
-              onChange={() => setSelectedType(option.value)}
-            />
-            <label htmlFor={option.value} style={{ cursor: 'pointer' }}>
-              {option.label}
-            </label>
-          </div>
-        ))}
-      </div>
+      {showType && (
+        <div className="mt-3">
+          <label className="fw-bold text-black mb-2">Type</label>
+          {typeOptions.map((option, index) => (
+            <div key={option.value}>
+              <input
+                className="form-check-input me-2"
+                type="radio"
+                name="type"
+                id={option.value}
+                value={option.value}
+                checked={
+                  filterProps?.type
+                    ? filterProps?.type === option?.value
+                    : false
+                }
+                onChange={() => {
+                  setFilterProps({
+                    ...filterProps,
+                    type: option?.value,
+                  });
+                }}
+              />
+              <label htmlFor={option?.value} className="cursor-pointer">
+                {option?.label}
+              </label>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
