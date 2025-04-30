@@ -37,6 +37,7 @@ const CancelledRFQ = (props: any) => {
     variables: {
       input: CancelledRFQFilter,
     },
+    fetchPolicy: 'network-only',
   });
 
   const handleDetail = (id: any) => {

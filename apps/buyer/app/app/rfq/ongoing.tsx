@@ -35,6 +35,7 @@ const OngoingRFQ = (props: any) => {
     variables: {
       input: OngoingRFQFilter,
     },
+    fetchPolicy: 'network-only',
   });
 
   useEffect(() => {
