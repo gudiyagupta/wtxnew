@@ -1,15 +1,26 @@
+import Link from 'next/link';
 import items from '../../data/footer.json';
 
 export function PublicFooter() {
   return (
     <div>
       <>
-        <footer className="footer dark-mode bg-dark">
+        <footer className="footer dark-mode footer-background">
           <div className="container pt-lg-4 pb-2 text-white">
             <div className="d-lg-flex justify-content-around">
               <div className="col-4">
                 <div className="d-flex align-items-center gap-2">
-                  <h1 className="text-white">WorldTradeX</h1>
+                  {/* <h1 className="text-white">WorldTradeX</h1> */}
+                  <Link className="navbar-brand" href="/">
+                    <img
+                      src="https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png"
+                      alt=""
+                      style={{
+                        filter: 'invert(1)',
+                      }}
+                      width={200}
+                    />
+                  </Link>
                 </div>
                 <br />
                 <div>
@@ -50,7 +61,7 @@ export function PublicFooter() {
           </div>
         </footer>
         <div className="d-flex flex-column align-items-center justify-content-center py-3 text-muted">
-          <p> ©{new Date().getFullYear()} WorldTradeX | All rights reserved</p>
+          <p> ©{new Date().getFullYear()} WorldTradeX. All rights reserved</p>
         </div>
       </>
     </div>

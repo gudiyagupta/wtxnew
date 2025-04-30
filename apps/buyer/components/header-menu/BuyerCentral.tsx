@@ -61,12 +61,12 @@ export function BuyerCentral({ isOpen, onToggle }: BuyerCentralProps) {
                 >
                   Logistics
                 </a>
-                <a
+                {/* <a
                   href="/register"
                   className="dropdown-item py-1 small text-dark"
                 >
                   Letter of credit
-                </a>
+                </a> */}
               </div>
             </div>
 
@@ -74,7 +74,7 @@ export function BuyerCentral({ isOpen, onToggle }: BuyerCentralProps) {
               <h6 className="text-primary fw-bold mb-3 small">Resources</h6>
               <div className="d-flex flex-column gap-2">
                 <a
-                  href="/app/disputes"
+                  href="/contact-us"
                   className="dropdown-item py-1 small text-dark"
                 >
                   Help Center

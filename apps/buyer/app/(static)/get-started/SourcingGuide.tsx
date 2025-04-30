@@ -11,7 +11,7 @@ const SourcingGuide: React.FC = () => {
   ];
 
   return (
-    <section className="container-fluid py-12 bg-light">
+    <section className="container-fluid py-12 ">
       <div className="container">
         <div className="row">
           <div className="col-md-6">
@@ -25,12 +25,12 @@ const SourcingGuide: React.FC = () => {
                 supplies, or customized solutions, WorldTradeX helps you source
                 with confidence.
               </p>
-              <button
+              {/* <button
                 className="rounded text-white btn-primary fw-semibold rounded-2 py-2 px-3"
                 style={{ backgroundColor: '#183B59', borderColor: '#183B59' }}
               >
                 More Stories
-              </button>
+              </button> */}
             </div>
           </div>
           <div className="col-md-6">

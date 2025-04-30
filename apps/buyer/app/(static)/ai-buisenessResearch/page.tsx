@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Package, Building2, Link as LinkIcon, Send } from 'lucide-react';
 import '../ai-product/productStyle.css';
@@ -21,6 +21,7 @@ const BusinessResearch = () => {
   const AiData = useSelector((state: any) => state?.AiQueryData);
   const data: any = sessionStorage.getItem('LocalAiData');
   const LocalAiData = data && JSON?.parse(data);
+  const latestResultRef = useRef<HTMLDivElement | null>(null);
   const getLoggedUser = () => {
     return window.localStorage.getItem('accessToken') || '';
   };
@@ -49,6 +50,15 @@ const BusinessResearch = () => {
 
     return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (!loading && latestResultRef.current) {
+      latestResultRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }
+  }, [businessData, loading]);
 
   const formatSummary: any = (text: string) => {
     const lines = text?.split('\n');
@@ -112,12 +122,14 @@ const BusinessResearch = () => {
         if (response?.source === 'elasticsearch')
           window.location.href = '/ai-product';
         setLoading(false);
+        setFollowUpQuestion('');
       } catch (error) {
         console.error('Error fetching data', error);
         setLoading(false);
       }
     }
   };
+  console.log('businessData', businessData);
 
   const navigateToProductSearch = () => {
     router.push('/ai-product');
@@ -150,16 +162,21 @@ const BusinessResearch = () => {
 
           {buisnessSearch?.length === 0 && !loading && (
             <>
-              <h2 className="text-center">No buisness has been searched yet</h2>
+              <h2 className="text-center">No business has been searched yet</h2>
             </>
           )}
 
           {!loading && businessData?.length > 0 && (
             <div className="research-page">
               {businessData?.map((item: any, index: any) => {
+                const isLastItem = index === businessData.length - 1;
+
                 return item?.source === 'gpt' ? (
                   <>
-                    <div key={`other-${index}`}>
+                    <div
+                      key={`other-${index}`}
+                      ref={isLastItem ? latestResultRef : null}
+                    >
                       <h1 className="research-title mt-3">{item?.query}</h1>
                       <div className="relative research-content">
                         <div className="d-flex justify-content-end mb-3 gap-2">
@@ -178,8 +195,8 @@ const BusinessResearch = () => {
                       </div>
                     </div>
                   </>
-                ) : 
-                (item?.intent === 'Gox' || item?.intent === 'ppd' )? (
+                ) : (item?.intent === 'Gox' || item?.intent === 'ppd') &&
+                  item?.source === 'dynamodb' ? (
                   <>
                     <h1 className="research-title mt-3">{item?.query}</h1>
                     <div
@@ -187,50 +204,60 @@ const BusinessResearch = () => {
                       style={{ maxHeight: '400px', overflowY: 'auto' }}
                     >
                       {item?.response?.map((itemdata: any, index: number) => (
-                        <div key={`dynamo-${index}`}>
+                        <div
+                          key={`dynamo-${index}`}
+                          className="cursor-pointer"
+                          onClick={() => {
+                            window.location.href = '/app/rfq/raise-rfq-ppd';
+                          }}
+                        >
                           <BusinessCard
                             name={itemdata?.businessName}
                             rating={itemdata?.averageRating}
-                            phone={item.intent === 'Gox'?itemdata?.phoneNo:itemdata?.phone}
-                           
+                            phone={
+                              item.intent === 'Gox'
+                                ? itemdata?.phoneNo
+                                : itemdata?.phone
+                            }
                           />
                         </div>
                       ))}
                     </div>
                   </>
-                ) : 
-                (item?.intent === 'price-comparison-product'||item?.intent==="price-comparison")? (
+                ) : (item?.intent === 'price-comparison-product' ||
+                    item?.intent === 'price-comparison') &&
+                  item?.source === 'dynamodb' ? (
                   <>
                     <h1 className="research-title mt-3">{item?.query}</h1>
                     <div
                       className="mt-4 p-3 bg-light rounded"
                       style={{ maxHeight: '400px', overflowY: 'auto' }}
                     >
-                      {item?.response?.map((PackageData: any, index: number) => (
-                        <div key={`dynamo-${index}`}>
-                          <PackageDetailCard
-                            packageName={PackageData?.packageName}
-                            dimensions={`${PackageData?.packageDimensions?.length}x${PackageData?.packageDimensions?.width}x${PackageData?.packageDimensions?.height} ${PackageData?.packageDimensions?.dimensionUnit}`}
-                            weightRange={`${PackageData?.minWeight}- ${PackageData?.maxWeight}`}
-                            pricePerWeight={PackageData?.pricePerWeight}
-                            transitTime={PackageData?.transitEstimatedDays}
-                            shipmentType={PackageData?.shipmentType}
-                            fuelCharge={PackageData?.fuelCharge}
-                            flightType={PackageData?.flightType}
-                            priority={PackageData?.priority}
-                          
-                          />
-                        </div>
-                      ))}
+                      {item?.response?.map(
+                        (PackageData: any, index: number) => (
+                          <div key={`dynamo-${index}`}>
+                            <PackageDetailCard
+                              packageName={PackageData?.packageName}
+                              dimensions={`${PackageData?.packageDimensions?.length}x${PackageData?.packageDimensions?.width}x${PackageData?.packageDimensions?.height} ${PackageData?.packageDimensions?.dimensionUnit}`}
+                              weightRange={`${PackageData?.minWeight}- ${PackageData?.maxWeight}`}
+                              pricePerWeight={PackageData?.pricePerWeight}
+                              transitTime={PackageData?.transitEstimatedDays}
+                              shipmentType={PackageData?.shipmentType}
+                              fuelCharge={PackageData?.fuelCharge}
+                              flightType={PackageData?.flightType}
+                              truckType={PackageData?.truckType}
+                              freightType={PackageData?.frieghtType}
+                              priority={PackageData?.priority}
+                            />
+                          </div>
+                        )
+                      )}
                     </div>
                   </>
-                ) :
-                (
+                ) : (
                   ''
                 );
               })}
-          
-
             </div>
           )}
 

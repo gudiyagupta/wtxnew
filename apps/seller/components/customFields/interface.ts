@@ -12,6 +12,21 @@ export interface customInputProp {
   form: FormikProps<any>;
 }
 
+export interface CustomDropdownProps {
+  label?: string;
+  name: string;
+  value: string;
+  options: { id: number; name: string }[];
+  placeHolder?: string;
+  field: any;
+  form: { touched: any; errors: any };
+  showLabel?: boolean;
+  showError?: boolean;
+  isRequired?: boolean;
+  showSelect? : boolean;
+  handleChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+}
+
 export interface CustomFileInputProps {
   label?: string;
   name: string;

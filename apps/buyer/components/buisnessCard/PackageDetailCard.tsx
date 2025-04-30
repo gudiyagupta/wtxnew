@@ -12,6 +12,8 @@ interface PackageDetailCardProps {
   fuelCharge: string;
   flightType: string;
   priority: string;
+  freightType?:string
+  truckType?:string
 }
 
 const PackageDetailCard: React.FC<PackageDetailCardProps> = ({
@@ -24,6 +26,8 @@ const PackageDetailCard: React.FC<PackageDetailCardProps> = ({
   fuelCharge,
   flightType,
   priority,
+  freightType,
+  truckType
 }) => {
   return (
     <div className="card p-3 shadow-sm rounded border-0 mt-3">
@@ -34,12 +38,15 @@ const PackageDetailCard: React.FC<PackageDetailCardProps> = ({
         </div>
 
         <div className="row">
+          {
+            dimensions &&
           <div className="col-md-6 mb-2">
             <small className="text-muted">Dimensions</small>
             <div>
               <strong>{dimensions}</strong>
             </div>
           </div>
+          }
 
           <div className="col-md-6 mb-2">
             <small className="text-muted">Weight Range</small>
@@ -70,9 +77,19 @@ const PackageDetailCard: React.FC<PackageDetailCardProps> = ({
           </div>
 
           <div className="col-md-6 mb-2">
-            <small className="text-muted">Flight Type</small>
+            <small className="text-muted">{
+              freightType==="Air"?
+              "Flight Typ":
+              freightType==="Road"?
+              "Truck Type":
+              ""
+}</small>
             <div>
-              <strong className="text-uppercase">{flightType}</strong>
+              <strong className="text-uppercase">{    freightType==="Air"?
+              flightType:
+              freightType==="Road"?
+              truckType:
+              ""}</strong>
             </div>
           </div>
 

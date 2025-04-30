@@ -1338,6 +1338,7 @@ export const GET_PROFILE_INFO = gql`
         createdAt
         updatedAt
         zendeskUserId
+        isAccountAdded
       }
     }
   }
