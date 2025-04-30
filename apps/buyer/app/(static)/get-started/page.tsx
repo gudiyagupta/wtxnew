@@ -28,12 +28,12 @@ const page = () => {
       <SourcingGuide />
 
       {/* footer banner */}
-      <JoinBanner
+      {/* <JoinBanner
         imageUrl={GET_STARTED_COVER2}
         title="Order with Confidence"
         subTitle="Ensure product quality and on-time delivery with Trade Protection, the WorldTradeX order assurance service."
         btnText="Learn more"
-      />
+      /> */}
     </div>
   );
 };
