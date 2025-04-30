@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries';
 import RFQCard from '../../../components/cards/rfq-card-1';
 import RFQFilterComponent from './RFQFilterComponent';
+import useRfq from './useRfq';
 export const formatDecimalPrice = (price: any) => {
   // Check if the number is an integer
   if (Number.isInteger(price)) {
@@ -19,23 +20,36 @@ export const formatDecimalPrice = (price: any) => {
 };
 
 const AcceptedActionNeeded = (props: any) => {
+  const { getCreatedFor } = useRfq();
+    
   const [SellerAccepredData, setSellerAcceptedData] = useState([]);
   const [SearchLoading, setsearchloading] = useState<boolean>(true);
-  const { acceptedsellerfilter, SellerAccepredsearchParam, TabType } = props;
+  const { SellerAccepredsearchParam, TabType } = props;
   const currentDate = new Date();
+
+  // RFQ filter options
+  const [acceptedRFQFilter, SetAcceptedRFQFilter] = useState<any>({
+    sort: 'NEW_TO_OLD',
+    status: 'Accepted',
+    createdFor: getCreatedFor(TabType)
+  });
+
+  // API - accepted RFQ list
   const {
     loading,
     data: RaisedData,
     refetch,
   } = useQuery(BUYER_GET_RFQ_LIST, {
     variables: {
-      input: acceptedsellerfilter,
+      input: acceptedRFQFilter,
     },
+    fetchPolicy: 'network-only',
   });
+
   const RaisedProduct = RaisedData?.searchRFQ?.items;
   useEffect(() => {
     refetch();
-  }, [TabType, acceptedsellerfilter]);
+  }, [TabType, acceptedRFQFilter]);
   const getRaisedList = () => {
     setsearchloading(true);
     try {
@@ -443,10 +457,17 @@ const AcceptedActionNeeded = (props: any) => {
       <div>
         <div>
           <div className="row container rfq-container1 p-0 m-0">
-            <div className="col-2 pt-5 ">
-              <RFQFilterComponent />
+            <div className="col-2 pt-5 border-end">
+              <RFQFilterComponent
+                filterProps={acceptedRFQFilter}
+                setFilterProps={SetAcceptedRFQFilter}
+                showType={TabType === 'Seller'}
+                dateLabel="Accepted On"
+                status="Accepted"
+                TabType={TabType}
+              />
             </div>
-            <div className="col-10">
+            <div className="col-10 vh-100 overflow-scroll">
               <Spinner show={loading || SearchLoading}>
                 <div className="h-100">
                   {SellerAccepredData?.length !== 0 ? (

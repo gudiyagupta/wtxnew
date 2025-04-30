@@ -418,7 +418,7 @@ const RaisedRFQ = (props: any) => {
               TabType={TabType}
             />
           </div>
-          <div className="col-10">
+          <div className="col-10 vh-100 overflow-scroll">
             <Spinner show={loading || SearchLoading}>
               <div className="h-100">
                 {RiasedListData?.length !== 0 ? (

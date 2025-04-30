@@ -10,29 +10,37 @@ import RFQCard from '../../../components/cards/rfq-card-1';
 import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries/index';
 import { formatDecimalPrice } from './accepted-action-needed';
 import RFQFilterComponent from './RFQFilterComponent';
+import useRfq from './useRfq';
 
 const OngoingRFQ = (props: any) => {
-  const {
-    OngoingFilter,
-    viewDetails,
-    setViewDetails,
-    OngoingsearchParam,
-    TabType,
-  } = props;
+  const { getCreatedFor } = useRfq();
+  
+  const { viewDetails, setViewDetails, OngoingsearchParam, TabType } = props;
   const [OngoingListData, setOngoingListData] = useState([]);
   const [SearchLoading, setsearchloading] = useState<boolean>(true);
+
+  // RFQ filter options
+  const [OngoingRFQFilter, SetOngoingRFQFilter] = useState<any>({
+    sort: 'NEW_TO_OLD',
+    status: 'Ongoing_Discussion',
+    createdFor: getCreatedFor(TabType)
+  });
+
+  // API - ongoing RFQ list
   const {
     loading,
     data: RaisedData,
     refetch,
   } = useQuery(BUYER_GET_RFQ_LIST, {
     variables: {
-      input: OngoingFilter,
+      input: OngoingRFQFilter,
     },
   });
+
   useEffect(() => {
     refetch();
-  }, [TabType, OngoingFilter]);
+  }, [TabType, OngoingRFQFilter]);
+
   const RaisedProduct = RaisedData?.searchRFQ?.items;
   const getRaisedList = () => {
     setsearchloading(true);
@@ -325,10 +333,16 @@ const OngoingRFQ = (props: any) => {
     <>
       <div>
         <div className="row container rfq-container1 p-0 m-0">
-        <div className="col-2 pt-5 "> {/* border-end */}
-            <RFQFilterComponent />
+          <div className="col-2 pt-5 border-end">
+            <RFQFilterComponent
+              filterProps={OngoingRFQFilter}
+              setFilterProps={SetOngoingRFQFilter}
+              showType={TabType === 'Seller'}
+              status="Ongoing_Discussion"
+              TabType={TabType}
+            />
           </div>
-          <div  className="col-10">
+          <div className="col-10 vh-100 overflow-scroll">
             <Spinner show={loading || SearchLoading}>
               {viewDetails && (
                 <div className="d-flex justify-content-between detail-top-box2 border-0 ms-2 mb-n3">
@@ -368,11 +382,11 @@ const OngoingRFQ = (props: any) => {
                 ))
               ) : (
                 <div className="align-content-center h-100 justify-content-center py-3 text-center">
-                    <h3 className="m-0 text-muted py-4">
-                      <i className="fa fa-warning me-2" />
-                      No List Found
-                    </h3>
-                  </div>
+                  <h3 className="m-0 text-muted py-4">
+                    <i className="fa fa-warning me-2" />
+                    No List Found
+                  </h3>
+                </div>
               )}
             </Spinner>
           </div>
