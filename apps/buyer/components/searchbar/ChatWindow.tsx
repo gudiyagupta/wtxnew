@@ -318,7 +318,20 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
           {msg?.response.map((business: any, index: number) => {
             return (
               <>
-                <div key={`dynamo-${index}`} className="mb-3">
+                <div key={`dynamo-${index}`} className="mb-3"
+                   onClick={() => {
+                    
+                    if(msg?.intent === 'ppd' &&  msg?.source === 'dynamodb'){
+
+                      if(token){
+
+                        window.location.href = '/app/rfq/raise-rfq-ppd';
+                      }
+                      else{
+                        window.location.href = '/login';
+                      }
+                    }
+                  }}>
                   <BusinessCard
                     name={business?.businessName}
                     rating={business?.averageRating}
