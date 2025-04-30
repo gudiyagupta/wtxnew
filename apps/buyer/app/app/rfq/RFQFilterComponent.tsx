@@ -11,8 +11,10 @@ import {
   ThisMonthDate,
   ThisWeekDate,
 } from 'apps/buyer/components/number-converter/utils';
+import useRfq from './useRfq';
 // css
 import 'react-datepicker/dist/react-datepicker.css';
+import './rfq.css';
 
 const postedOnOptions = [
   { value: 'today', label: 'Today' },
@@ -42,6 +44,9 @@ interface RFQFilterComponentProps {
   showSortBy?: boolean;
   showDateFilter?: boolean;
   showType?: boolean;
+  dateLabel?: string;
+  status: string;
+  TabType: string;
   filterProps?: any;
   setFilterProps?: any;
 }
@@ -50,9 +55,13 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
   showSortBy = true,
   showDateFilter = true,
   showType = false,
+  dateLabel = 'Posted On',
+  status = '',
+  TabType = '',
   filterProps,
   setFilterProps,
 }) => {
+  const { getCreatedFor } = useRfq();
   const [selectedOption, setSelectedOption] = useState<string>('');
 
   const [dateRange, setDateRange] = useState<{
@@ -110,7 +119,6 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
       });
     }
   }, [formattedDateRange]);
-  
 
   return (
     <div>
@@ -121,7 +129,8 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
           isSearchable={false}
           options={options}
           defaultValue={
-            options.find((option) => option?.value === filterProps?.sort) || options[0]
+            options?.find((option) => option?.value === filterProps?.sort) ||
+            options?.[0]
           }
           onChange={(e) => {
             setFilterProps({
@@ -145,7 +154,7 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
 
       {/* Posted On */}
       <div className="mt-3">
-        <label className="fw-bold text-black mb-2">Posted On</label>
+        <label className="fw-bold text-black mb-2">{dateLabel}</label>
         {postedOnOptions.map((option) => (
           <div key={option.value}>
             <input
@@ -168,11 +177,9 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
             <DatePicker
               selected={dateRange?.fromDate}
               onChange={(date: Date) => {
-                // console.log('🎈 fromDate', date);
                 const formattedFromDate = moment(date)
                   .startOf('day')
                   .toISOString();
-                // console.log('🎈 formatted fromDate', formattedFromDate);
                 setDateRange({ fromDate: date, toDate: null });
                 setFormattedDateRange({
                   fromDate: formattedFromDate,
@@ -182,12 +189,11 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
               placeholderText="From"
               className="form-control"
               dateFormat="yyyy-MM-dd"
-              // maxDate={dateRange?.toDate || undefined}
               maxDate={moment()?.toDate()}
               icon={
                 <img
                   src={DATEPICKER_ICON.src}
-                  alt="datePciker"
+                  alt="datePicker"
                   className="cursor-pointer"
                 />
               }
@@ -196,10 +202,7 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
             <DatePicker
               selected={dateRange?.toDate}
               onChange={(date: Date) => {
-                // console.log('🎈 toDate', date);
-
                 const formattedToDate = moment(date).endOf('day').toISOString();
-                // console.log('🎈 formatted toDate', formattedToDate);
                 setDateRange({ ...dateRange, toDate: date });
                 setFormattedDateRange({
                   ...formattedDateRange,
@@ -254,6 +257,26 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
           ))}
         </div>
       )}
+
+      {/* Reset Button */}
+      <div className="mt-4">
+        <button
+          type="button"
+          className="p-1 rounded-2 text-bg-white text-black-50 w-100 border custom-hover"
+          onClick={() => {
+            setSelectedOption('');
+            setDateRange({ fromDate: null, toDate: null });
+            setFormattedDateRange({ fromDate: null, toDate: null });
+            setFilterProps({
+              sort: options[0]?.value,
+              status: status,
+              createdFor: getCreatedFor(TabType),
+            });
+          }}
+        >
+          Reset
+        </button>
+      </div>
     </div>
   );
 };

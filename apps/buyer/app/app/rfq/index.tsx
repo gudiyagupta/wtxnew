@@ -1,22 +1,15 @@
 'use client';
-
+// third-party
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-
+// custom
 import { TableHeader } from '../../../components/table-header/TableHeader';
 import Tabs from '../../../components/custom-tab/index';
-import Filters from '../../../components/modal/rfq-filter';
-import CancelFilters from '../../../components/modal/rfq-cancelled';
-import AcceptedSellerFilter from '../../../components/modal/rfq-accepted-seller-filter';
-import OngoingDetailFilter from '../../../components/modal/ongoing-view-detail-filter';
 import RaisedRFQ from './raised';
 import OngoingRFQ from './ongoing';
 import AcceptedActionNeeded from './accepted-action-needed';
 import CancelledRFQ from './cancelled';
-import RfqFilters from '../../../components/modal/rfq-filter-accepted';
 
 const RfqTabData = (props: any) => {
-  const [open, setOpen] = useState(false);
   const { TabType } = props;
   
   const [viewDetails, setViewDetails] = useState(false);
@@ -27,117 +20,7 @@ const RfqTabData = (props: any) => {
     useState<string>('');
   const [selctedTabIndex, setSelctedTabIndex] = useState('0');
   const [selectedAcceptedTab, setSelectedAcceptedTab] = useState('0');
-  const [RaisedFilter, SetRaisedFilter] = useState<any>({
-    sort: 'NEW_TO_OLD',
-    status: 'Raised',
-    createdFor:
-      TabType === 'Seller'
-        ? 'Seller'
-        : TabType === 'PPD'
-        ? 'PPD'
-        : TabType === 'TransX'
-        ? 'Transx'
-        : '',
-    type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : undefined,
-  });
-  const [SelectRaisedFilter, setSelectRaisedFilter] = useState<any>({
-    sort: 'NEW_TO_OLD',
-    status: 'Raised',
-    createdFor:
-      TabType === 'Seller'
-        ? 'Seller'
-        : TabType === 'PPD'
-        ? 'PPD'
-        : TabType === 'TransX'
-        ? 'Transx'
-        : '',
-        type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : undefined,
-  });
-  const [CancelledFilter, SetCancelledFilter] = useState<any>({
-    sort: 'NEW_TO_OLD',
-    status: 'Cancelled',
-    createdFor:
-      TabType === 'Seller'
-        ? 'Seller'
-        : TabType === 'PPD'
-        ? 'PPD'
-        : TabType === 'TransX'
-        ? 'Transx'
-        : '',
-        type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : undefined,
-  });
-  const [SelectCancelledFilter, setSelectCancelledFilter] = useState<any>({
-    sort: 'NEW_TO_OLD',
-    status: 'Cancelled',
-    createdFor:
-      TabType === 'Seller'
-        ? 'Seller'
-        : TabType === 'PPD'
-        ? 'PPD'
-        : TabType === 'TransX'
-        ? 'Transx'
-        : '',
-        type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : undefined,
-  });
-  const [OngoingFilter, SetOngoingFilter] = useState<any>({
-    sort: 'NEW_TO_OLD',
-    status: 'Ongoing_Discussion',
-    createdFor:
-      TabType === 'Seller'
-        ? 'Seller'
-        : TabType === 'PPD'
-        ? 'PPD'
-        : TabType === 'TransX'
-        ? 'Transx'
-        : '',
-        type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : undefined,
-  });
-  const [SelectOngoingFilter, setSelectOngoingFIlter] = useState<any>({
-    sort: 'NEW_TO_OLD',
-    status: 'Ongoing_Discussion',
-    createdFor:
-      TabType === 'Seller'
-        ? 'Seller'
-        : TabType === 'PPD'
-        ? 'PPD'
-        : TabType === 'TransX'
-        ? 'Transx'
-        : '',
-        type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : undefined,
-  });
-  const [acceptedsellerfilter, SetacceptedSellerFilter] = useState<any>({
-    sort: 'NEW_TO_OLD',
-    status: 'Accepted',
-    createdFor:
-      TabType === 'Seller'
-        ? 'Seller'
-        : TabType === 'PPD'
-        ? 'PPD'
-        : TabType === 'TransX'
-        ? 'Transx'
-        : '',
-        type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : undefined,
-  });
-  const [SelectacceptedSellerFilter, setSelectacceptedsellerfilter] =
-    useState<any>({
-      sort: 'NEW_TO_OLD',
-      status: 'Accepted',
-      createdFor:
-        TabType === 'Seller'
-          ? 'Seller'
-          : TabType === 'PPD'
-          ? 'PPD'
-          : TabType === 'TransX'
-          ? 'Transx'
-          : '',
-          type: TabType === 'Seller' ? undefined : TabType === 'PPD' ? 'Open' : undefined,
-    });
-  const [acceptedSellerCustomSelected, setAcceptedSellerCustomSelected] =
-    useState(false);
-  const [customSelected, setCustomSelected] = useState(false);
-  const [CancelleldcustomSelected, setCancelledCustomSelected] =
-    useState(false);
-  const [OngoingcustomSelected, setOngoingCustomSelected] = useState(false);
+  
   const [options, setOptions] = useState([
     {
       name: 'Raised',
@@ -163,7 +46,6 @@ const RfqTabData = (props: any) => {
     });
     window.localStorage.setItem('rfqTabIndex', index.toString());
     setOptions(updatedStatus);
-    setOpen(false);
   };
 
   useEffect(() => {
@@ -202,12 +84,7 @@ const RfqTabData = (props: any) => {
           <div className="w-100 w-sm-75">
             <TableHeader
               isCalendar={false}
-              customFilter
-              statusOptions={['Filter 1']}
-              onFilter={() => {
-                setOpen(!open);
-              }}
-              searchPlaceholder="Search By Name,Id"
+              searchPlaceholder="Search By Name, Id"
               SearchValue={
                 selctedTabIndex === '0'
                   ? RiasedsearchParam
@@ -247,10 +124,10 @@ const RfqTabData = (props: any) => {
                 className="btn-filled width-160px ms-1"
               >
                 {TabType === 'PPD'
-                  ? '   Raise Open PPD  RFQ'
+                  ? 'Raise Open PPD RFQ'
                   : TabType === 'TransX'
                   ? 'Raise Open GoX RFQ'
-                  : '    Raise Open RFQ'}
+                  : 'Raise Open RFQ'}
               </button>
               {TabType === 'TransX' && (
                 <button
@@ -268,7 +145,6 @@ const RfqTabData = (props: any) => {
         {(options[0]?.status || selctedTabIndex === '0') && (
           <>
             <RaisedRFQ
-              RaisedFilter={RaisedFilter}
               RiasedsearchParam={RiasedsearchParam}
               TabType={TabType}
             />
@@ -277,7 +153,6 @@ const RfqTabData = (props: any) => {
         {(options[1]?.status || selctedTabIndex === '1') && (
           <>
             <OngoingRFQ
-              OngoingFilter={OngoingFilter}
               viewDetails={viewDetails}
               setViewDetails={setViewDetails}
               OngoingsearchParam={OngoingsearchParam}
@@ -287,7 +162,6 @@ const RfqTabData = (props: any) => {
         )}
         {(options[2]?.status || selctedTabIndex === '2') && (
           <AcceptedActionNeeded
-            acceptedsellerfilter={acceptedsellerfilter}
             SellerAccepredsearchParam={SellerAccepredsearchParam}
             TabType={TabType}
           />
@@ -295,68 +169,9 @@ const RfqTabData = (props: any) => {
 
         {(options[3]?.status || selctedTabIndex === '3') && (
           <CancelledRFQ
-            CancelledFilter={CancelledFilter}
             CancelsearchParam={CancelsearchParam}
             TabType={TabType}
           />
-        )}
-
-        {/* FIlters  */}
-        {open && (options[3]?.status || selctedTabIndex === '3') ? (
-          // Cancelled List filter
-          <CancelFilters
-            CancelleldcustomSelected={CancelleldcustomSelected}
-            setCancelledCustomSelected={setCancelledCustomSelected}
-            SetCancelledFilter={SetCancelledFilter}
-            SelectCancelledFilter={SelectCancelledFilter}
-            setSelectCancelledFilter={setSelectCancelledFilter}
-            onClose={() => setOpen(false)}
-            TabType={TabType}
-          />
-        ) : open && (options[2]?.status || selctedTabIndex === '2') ? (
-          // Accepted List FIlter
-          <AcceptedSellerFilter
-            acceptedSellerCustomSelected={acceptedSellerCustomSelected}
-            setAcceptedSellerCustomSelected={setAcceptedSellerCustomSelected}
-            SetacceptedSellerFilter={SetacceptedSellerFilter}
-            SelectacceptedSellerFilter={SelectacceptedSellerFilter}
-            setSelectacceptedsellerfilter={setSelectacceptedsellerfilter}
-            onClose={() => setOpen(false)}
-            TabType={TabType}
-          />
-        ) : open &&
-          (options[1]?.status ||
-            selctedTabIndex === '1' ||
-            options[0]?.status ||
-            selctedTabIndex === '0') ? (
-          viewDetails ? (
-            // Ongoing details filter
-            <OngoingDetailFilter onClose={() => setOpen(false)} />
-          ) : options[1]?.status || selctedTabIndex === '1' ? (
-            // Ongoing list filter
-            <RfqFilters
-              OngoingcustomSelected={OngoingcustomSelected}
-              setOngoingCustomSelected={setOngoingCustomSelected}
-              SetOngoingFilter={SetOngoingFilter}
-              SelectOngoingFilter={SelectOngoingFilter}
-              setSelectOngoingFIlter={setSelectOngoingFIlter}
-              onClose={() => setOpen(false)}
-              TabType={TabType}
-            />
-          ) : (
-            // Raised list filter
-            <Filters
-              customSelected={customSelected}
-              setCustomSelected={setCustomSelected}
-              SetRaisedFilter={SetRaisedFilter}
-              SelectRaisedFilter={SelectRaisedFilter}
-              setSelectRaisedFilter={setSelectRaisedFilter}
-              onClose={() => setOpen(false)}
-              TabType={TabType}
-            />
-          )
-        ) : (
-          <></>
         )}
       </div>
     </div>

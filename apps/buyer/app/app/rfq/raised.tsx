@@ -5,6 +5,7 @@ import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { toast } from 'react-hot-toast';
 // custom
+import useRfq from './useRfq';
 import { Spinner } from '@wtx/shared/ui';
 import RFQCard from '../../../components/cards/rfq-card-1';
 import ConfirmationModal from '../../../components/modal/confirmation-modal';
@@ -15,6 +16,8 @@ import RFQFilterComponent from './RFQFilterComponent';
 import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries';
 
 const RaisedRFQ = (props: any) => {
+  const { getCreatedFor } = useRfq();
+    
   const [RiasedListData, setRaisedListData] = useState([]);
   const [open, setOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -26,19 +29,12 @@ const RaisedRFQ = (props: any) => {
   const [raisedRFQFilter, setRaisedRFQFilter] = useState<any>({
     sort: 'NEW_TO_OLD',
     status: 'Raised',
-    createdFor:
-      TabType === 'Seller'
-        ? 'Seller'
-        : TabType === 'PPD'
-        ? 'PPD'
-        : TabType === 'TransX'
-        ? 'Transx'
-        : '',
+    createdFor: getCreatedFor(TabType)
   });
 
   const currentDate = new Date();
 
-  // API - RFQ list
+  // API - raised RFQ list
   const {
     loading,
     data: RaisedData,
@@ -413,11 +409,13 @@ const RaisedRFQ = (props: any) => {
     <>
       <div>
         <div className="row container rfq-container1 p-0 m-0">
-          <div className="col-2 pt-5 ">
+          <div className="col-2 pt-5 border-end">
             <RFQFilterComponent
               filterProps={raisedRFQFilter}
               setFilterProps={setRaisedRFQFilter}
               showType={TabType === 'Seller'}
+              status='Raised'
+              TabType={TabType}
             />
           </div>
           <div className="col-10">
