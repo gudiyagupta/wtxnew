@@ -16,28 +16,6 @@ import useRfq from './useRfq';
 import 'react-datepicker/dist/react-datepicker.css';
 import './rfq.css';
 
-const postedOnOptions = [
-  { value: 'today', label: 'Today' },
-  { value: 'this_week', label: 'This Week' },
-  { value: 'this_month', label: 'This Month' },
-  { value: 'custom', label: 'Custom' },
-];
-
-interface OptionType {
-  value: string;
-  label: string;
-}
-
-const options: OptionType[] = [
-  { value: 'NEW_TO_OLD', label: 'Latest To Oldest' },
-  { value: 'OLD_TO_NEW', label: 'Oldest To Latest' },
-];
-
-const typeOptions: OptionType[] = [
-  { value: 'Open', label: 'Open RFQ' },
-  { value: 'Invited', label: 'Invited RFQ' },
-];
-
 type PostedOnKey = 'today' | 'this_week' | 'this_month';
 
 interface RFQFilterComponentProps {
@@ -61,7 +39,7 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
   filterProps,
   setFilterProps,
 }) => {
-  const { getCreatedFor } = useRfq();
+  const { options, postedOnOptions, typeOptions, getCreatedFor } = useRfq();
   const [selectedOption, setSelectedOption] = useState<string>('');
 
   const [dateRange, setDateRange] = useState<{
