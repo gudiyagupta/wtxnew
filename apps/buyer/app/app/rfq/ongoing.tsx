@@ -107,7 +107,7 @@ const OngoingRFQ = (props: any) => {
 
               actions: [
               
-                TabType === 'Seller' && {
+                TabType === 'Seller' &&   !item.openRFQ && {
                       type: 'outlined',
                       name: 'Message',
                       handler: () => {
