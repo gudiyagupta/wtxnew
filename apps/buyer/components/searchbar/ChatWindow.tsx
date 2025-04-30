@@ -100,23 +100,23 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
 
   useEffect(() => {
     if (!businessData || businessData.length === 0) return;
-
+ 
     setMessages((prevMessages) =>
       prevMessages.map((msg) => {
-        console.log('msg', msg);
-
         const match = businessData?.find(
           (item: any) =>
             item.query.trim().toLowerCase() === msg.text.trim().toLowerCase() &&
-            msg.sender === 'user' &&
-            !msg.response
+          msg.sender === 'user' &&
+          !msg.response
         );
+        console.log("match",match)
         if (match) {
           setLoadingResponseFor(null);
           return {
             ...msg,
             response: match.response,
             source: match.source,
+            intent: match?.intent,
           };
         }
         return msg;
@@ -129,7 +129,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
         const existingTexts = new Set(
           prevMessages.map((msg) => msg.text.trim().toLowerCase())
         );
-
+        console.log("businessData",businessData)
         const restored = businessData
           .filter(
             (item: any) => !existingTexts.has(item.query.trim().toLowerCase())
@@ -230,7 +230,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   // if the source is elasticsearch, it displays product details, otherwise it formats the summary from gpt
   const renderMessageContent = (msg: Message) => {
     const maxDisplay = 5;
-    console.log('message', msg);
 
     // ElasticSearch Products
     if (msg.source === 'elasticsearch' && Array.isArray(msg.response)) {

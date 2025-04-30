@@ -115,35 +115,37 @@ const OngoingRFQ = (props: any) => {
                   ],
 
               actions: [
-                TabType === 'Seller' && {
-                  type: 'outlined',
-                  name: 'Message',
-                  handler: () => {
-                    if (item?.quote?.sellerId) {
-                      localStorage.setItem(
-                        'mDetails',
-                        JSON.stringify({
-                          sellerId: item?.quote?.sellerId,
-                          name: item?.quote?.sellerName,
-                          image: item?.quote?.sellerImage?.image,
-                        })
-                      );
-                      window.location.href = '/app/message';
-                    } else {
-                      toast.error('No Seller Exist!');
-                    }
-                  },
-                },
-                //  If item.openRFQ is false, include null for the first action
-                // TabType === 'TransX' &&  {
-                //   type: 'outlined',
-                //   name: 'View All Shipment Price',
-                //   handler: () => {
-
-                //        (window.location.href = `/app/price_comparison`)
-
-                //   },
-                // },
+              
+                TabType === 'Seller' &&   !item.openRFQ && {
+                      type: 'outlined',
+                      name: 'Message',
+                      handler: () => {
+                        if (item?.quote?.sellerId) {
+                          localStorage.setItem(
+                            'mDetails',
+                            JSON.stringify({
+                              sellerId: item?.quote?.sellerId,
+                              name: item?.quote?.sellerName,
+                              image: item?.quote?.sellerImage?.image,
+                            })
+                          );
+                          window.location.href = '/app/message';
+                        } else {
+                          toast.error('No Seller Exist!');
+                        }
+                      },
+                    },
+                  //  If item.openRFQ is false, include null for the first action
+                  // TabType === 'TransX' &&  {
+                  //   type: 'outlined',
+                  //   name: 'View All Shipment Price',
+                  //   handler: () => {
+                     
+                     
+                  //        (window.location.href = `/app/price_comparison`)
+                       
+                  //   },
+                  // },
                 {
                   type: 'outlined',
                   name: 'View Details',
