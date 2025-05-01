@@ -106,7 +106,7 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
         <Select
           isSearchable={false}
           options={options}
-          defaultValue={
+          value={
             options?.find((option) => option?.value === filterProps?.sort) ||
             options?.[0]
           }
@@ -191,6 +191,7 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
               className="form-control"
               dateFormat="yyyy-MM-dd"
               minDate={dateRange?.fromDate || undefined}
+              maxDate={moment()?.toDate()}
               icon={
                 <img
                   src={DATEPICKER_ICON.src}
