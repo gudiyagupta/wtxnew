@@ -33,6 +33,7 @@ import { PayxSocketListeners } from 'apps/buyer/utils/SocketData';
 import { socket } from 'apps/buyer/utils/socket';
 import PayxConfirmationModal from 'apps/buyer/components/modal/payx-confirmation';
 import PayXPaymentModal from 'apps/buyer/components/modal/PayX-Payment-Modal';
+import DirectBankModal from 'apps/buyer/components/modal/Direct-bank-Modal ';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -42,6 +43,7 @@ export default function Id({ params }: Props) {
   const pathName = usePathname();
   const [open, setOpen] = useState(false);
   const [show, setShow] = useState(false);
+  const [DirectOpen, setDirectOpen] = useState(false);
   const [isComponentVisible, setIsComponentVisible] = useState(false);
   const [loading, setLoading] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
@@ -1145,6 +1147,7 @@ export default function Id({ params }: Props) {
               subtitle="Choose Your Payment Options"
               btnName1="Plaid"
               btnName2="Payx"
+              btnName4="Direct Transfer"
               btnName3="Cancel"
               onClose={() => {
                 setOptionMethod(false);
@@ -1158,6 +1161,12 @@ export default function Id({ params }: Props) {
                 console.log('PayxSuccessHandler triggered!');
                 setPAyxOpen(true);
                 setAcceptOpen(false);
+                setOptionMethod(false);
+              }}
+              DirectBankSuccessHandler={() => {
+                setDirectOpen(true);
+                setAcceptOpen(false);
+                setOptionMethod(false);
               }}
             />
           )}
@@ -1177,6 +1186,7 @@ export default function Id({ params }: Props) {
               successHandler={() => {
                 makeTransferApiCall();
                 setPAyxOpen(false);
+                setDirectOpen(false)
                 setOptionMethod(false);
               }}
               selectedBank={selectedBank}
@@ -1187,6 +1197,14 @@ export default function Id({ params }: Props) {
             <PayXPaymentModal
               onClose={() => {
                 setPAyxOpen(false);
+                setOptionMethod(false);
+              }}
+            />
+          )}
+           {DirectOpen && (
+            <DirectBankModal
+              onClose={() => {
+                setDirectOpen(false);
                 setOptionMethod(false);
               }}
             />
