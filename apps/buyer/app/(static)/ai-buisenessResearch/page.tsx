@@ -208,7 +208,17 @@ const BusinessResearch = () => {
                           key={`dynamo-${index}`}
                           className="cursor-pointer"
                           onClick={() => {
-                            window.location.href = '/app/rfq/raise-rfq-ppd';
+                            const token=getLoggedUser();
+                            if(item?.intent === 'ppd' &&  item?.source === 'dynamodb'){
+
+                              if(token){
+  
+                                window.location.href = '/app/rfq/raise-rfq-ppd';
+                              }
+                              else{
+                                window.location.href = '/login';
+                              }
+                            }
                           }}
                         >
                           <BusinessCard
