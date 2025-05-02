@@ -242,6 +242,7 @@ query SecondaryProductDetails($secondaryProductDetailsId: ID!) {
       id
       productName
       highestBid
+        createdBy
       highestBidderId
       highestBidderName
       description

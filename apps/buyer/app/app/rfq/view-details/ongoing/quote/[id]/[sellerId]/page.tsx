@@ -268,7 +268,6 @@ export default function Id({ params }: Props) {
             image: receiptUrl,
             referenceId: transactionId,
           },
-          userType: 'BUYER',
         },
       });
       if (data?.createPayment?.success) {
