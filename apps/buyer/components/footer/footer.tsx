@@ -44,8 +44,8 @@ function Footer() {
           </div> */}
         </div>
         <div className="border-top py-4">
-          <div className="row align-items-center">
-            <div className="col-lg-3 text-lg-start text-center mb-2 mb-lg-0">
+          <div className="row align-items-center justify-content-center">
+            {/* <div className="col-lg-3 text-lg-start text-center mb-2 mb-lg-0">
               <ul className="list-inline mb-0">
                 <li className="list-inline-item text-dark">Social Media</li>
                 <li className="list-inline-item ">
@@ -80,7 +80,7 @@ function Footer() {
                   </a>
                 </li>
               </ul>
-            </div>
+            </div> */}
             <div className="col-lg-3 d-flex gap-4 text-center justify-content-center">
               <Link className="text-primary" href="/privacy-policy">
                 Privacy Policy

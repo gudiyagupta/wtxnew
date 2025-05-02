@@ -88,7 +88,7 @@ const Why = () => {
             </div>
           </div>
           <hr />
-          <div className="py-16">
+          {/* <div className="py-16">
             <div className="d-flex justify-content-between align-items-center">
               <div className="pe-18">
                 <h2 className="mb-5">
@@ -113,9 +113,9 @@ const Why = () => {
                 />
               </div>
             </div>
-          </div>
+          </div> */}
           <hr />
-          <div className="py-16">
+          {/* <div className="py-16">
             <div className="d-flex justify-content-between align-items-center">
               <div>
                 <img
@@ -140,7 +140,7 @@ const Why = () => {
                 </p>
               </div>
             </div>
-          </div>
+          </div> */}
           <hr />
           {/* <div className="py-10">
             <h1 className="text-center py-5">

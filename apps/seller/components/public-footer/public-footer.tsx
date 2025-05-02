@@ -29,12 +29,12 @@ export function PublicFooter() {
                   </h3>
                 </div>
                 <hr />
-                <div className="d-flex gap-4 fs-3 text-white">
+                {/* <div className="d-flex gap-4 fs-3 text-white">
                   <i className="bi bi-facebook"></i>
                   <i className="bi bi-instagram"></i>
                   <i className="bi bi-linkedin"></i>
                   <i className="bi bi-buildings"></i>
-                </div>
+                </div> */}
                 <div className="fs-7">WorldTradeX Seller App</div>
               </div>
 
