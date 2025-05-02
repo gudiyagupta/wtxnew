@@ -2045,31 +2045,38 @@ query GenerateLabel($poId: String!) {
 // aman
 
 export const BUYER_GET_RFQ_LIST = gql`
-  query Items($input: SearchRFQInput!) {
+  query SearchRFQ($input: SearchRFQInput!) {
     searchRFQ(input: $input) {
       items {
-        poId
-        updateType
-        unit
+        id
+        openRFQ
+        active
         status
+        expiryDate
+        createdAt
         stage
-        sellerPoId
-        sellerName
         reason
+        updateType
+        productName
+        quantity
+        unit
+        minOrderQuantity
+        productUnitPrice
+        sellerName
+        sellerPoId
+        ppdRFQId
+        ppdPoId
+        poId
+        logisticsRFQId
+        logisticsPoId
+        averageRating
         quote {
           id
           productId
-          transxId
-          transxName
-          transxImage {
-            image
-          }
           productName
           productQuotePrice
-          isLogisticAssign
           HSNCode
           categoryId
-          newQuote
           subCategoryId
           category {
             name
@@ -2100,6 +2107,7 @@ export const BUYER_GET_RFQ_LIST = gql`
             width
             measurementUnit
             unit
+            dimensionUnit
           }
           quoteStatus
           newQuote
@@ -2113,21 +2121,54 @@ export const BUYER_GET_RFQ_LIST = gql`
           ppdImage {
             image
           }
+          furtherNegotiationPossible
+          isLogisticAssign
+          canApplyForLogistic
+          productImage
+          productExtraImage {
+            url
+            name
+            type
+          }
+          trackerData {
+            pallets
+            boxesPerPallet
+            trackerPerPallet
+            trackerRequired
+            trackerCost
+            isPayed
+            trackerOrderStatus
+            trackingLink
+          }
+          transxId
+          transxName
+          transxImage {
+            image
+          }
+          additionalRequiredProduct {
+            productId
+            name
+            HSNCode
+            image
+            price
+            unit
+            quantity
+            sellerPoId
+            seller
+            orderStatus
+            isSellerOrderRequired
+            serviceType
+            masterTrackingNumber
+            thirdPartyServiceType
+            thirdPartyOrderType
+            logisticsBy
+            labelData
+          }
         }
-        active
-        createdAt
-        expiryDate
-        id
-        logisticsPoId
-        logisticsRFQId
-        minOrderQuantity
-        openRFQ
-        ppdPoId
-        ppdRFQId
-        productName
-        productUnitPrice
-        quantity
       }
+      success
+      message
+      lastKey
     }
   }
 `;
