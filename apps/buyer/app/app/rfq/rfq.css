@@ -4,3 +4,28 @@
 .custom-hover:hover {
     border-color: #5c6c75 !important;
   }
+
+  /* Track (the filled bar) */
+.gray-slider .rc-slider-track {
+  background-color: gray;
+}
+
+/* Rail (the unfilled bar) */
+.gray-slider .rc-slider-rail {
+  background-color: #e0e0e0; /* lighter gray */
+}
+
+/* Handle (the draggable dots) */
+.gray-slider .rc-slider-handle {
+  border-color: gray;
+  background-color: gray;
+  opacity: 1;
+}
+
+/* Active handle on focus/drag */
+.gray-slider .rc-slider-handle:active,
+.gray-slider .rc-slider-handle:hover {
+  border-color: darkgray !important;
+  box-shadow: 0 0 5px lightgray;
+  border: solid 2px lightgray;
+}

@@ -25,7 +25,7 @@ const RFQCard = (props: any) => {
               "https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
             }
             alt="Grocery Ecommerce Template"
-            className={supportLogo?"purchase-order-img":"p-image"}
+            className={supportLogo?"purchase-order-img":"p-image object-fit-contain"}
           />
         </div>
         <div className="d-flex flex-column prod-detail position-relative h-100 p-image w-100 ms-5">
