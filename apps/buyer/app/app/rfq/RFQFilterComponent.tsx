@@ -4,35 +4,40 @@ import Select from 'react-select';
 import { useEffect, useState } from 'react';
 import DatePicker from 'react-datepicker';
 import moment from 'moment';
+import Slider from 'rc-slider';
 // custom
+import useRfq from './useRfq';
 import { DATEPICKER_ICON } from 'apps/buyer/assets';
 import {
   isoDateToday,
   ThisMonthDate,
   ThisWeekDate,
 } from 'apps/buyer/components/number-converter/utils';
-import useRfq from './useRfq';
+import Star from 'apps/buyer/components/star/star';
 // css
 import 'react-datepicker/dist/react-datepicker.css';
+import 'rc-slider/assets/index.css';
 import './rfq.css';
 
 type PostedOnKey = 'today' | 'this_week' | 'this_month';
 
 interface RFQFilterComponentProps {
-  showSortBy?: boolean;
-  showDateFilter?: boolean;
   showType?: boolean;
+  showRating?: boolean;
+  showPriceRange?: boolean;
+  isQuoteList?: boolean;
   dateLabel?: string;
-  status: string;
-  TabType: string;
+  status?: string;
+  TabType?: string;
   filterProps?: any;
   setFilterProps?: any;
 }
 
 const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
-  showSortBy = true,
-  showDateFilter = true,
   showType = false,
+  showRating = false,
+  showPriceRange = false,
+  isQuoteList = false,
   dateLabel = 'Posted On',
   status = '',
   TabType = '',
@@ -40,8 +45,10 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
   setFilterProps,
 }) => {
   const { options, postedOnOptions, typeOptions, getCreatedFor } = useRfq();
+  // postedOn
   const [selectedOption, setSelectedOption] = useState<string>('');
 
+  // date range to show in input
   const [dateRange, setDateRange] = useState<{
     fromDate: Date | null;
     toDate: Date | null;
@@ -49,6 +56,7 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
     fromDate: null,
     toDate: null,
   });
+
   // formatted date range for payload
   const [formattedDateRange, setFormattedDateRange] = useState<{
     fromDate: string | null;
@@ -57,6 +65,14 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
     fromDate: null,
     toDate: null,
   });
+
+  // rating
+  const [selectedRating, setSelectedRating] = useState<string>('all');
+
+  // price range
+  const [priceRangeValue, setPriceRangeValue] = useState<[number, number]>([
+    0, 100000,
+  ]);
 
   // update 'postedOn' filter (!custom)
   const handleDateChange = (value: string) => {
@@ -86,6 +102,7 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
     }
   };
 
+  // if 'custom' formattedDateRange -> update filterProps
   useEffect(() => {
     if (formattedDateRange?.fromDate && formattedDateRange?.toDate) {
       setFilterProps({
@@ -134,24 +151,25 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
       <div className="mt-3">
         <label className="fw-bold text-black mb-2">{dateLabel}</label>
         {postedOnOptions.map((option) => (
-          <div key={option.value}>
+          <div key={option?.value}>
             <input
               className="form-check-input me-2"
               type="radio"
               name="postedOn"
-              id={option.value}
-              value={option.value}
+              id={option?.value}
+              value={option?.value}
               checked={selectedOption === option?.value}
-              onChange={() => handleDateChange(option.value)}
+              onChange={() => handleDateChange(option?.value)}
             />
             <label htmlFor={option.value} className="cursor-pointer">
-              {option.label}
+              {option?.label}
             </label>
           </div>
         ))}
         {/* Custom Date Range */}
         {selectedOption === 'custom' && (
           <div className="d-flex gap-2 flex-column">
+            {/* From */}
             <DatePicker
               selected={dateRange?.fromDate}
               onChange={(date: Date) => {
@@ -170,13 +188,14 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
               maxDate={moment()?.toDate()}
               icon={
                 <img
-                  src={DATEPICKER_ICON.src}
+                  src={DATEPICKER_ICON?.src}
                   alt="datePicker"
                   className="cursor-pointer"
                 />
               }
               showIcon
             />
+            {/* To */}
             <DatePicker
               selected={dateRange?.toDate}
               onChange={(date: Date) => {
@@ -209,14 +228,14 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
       {showType && (
         <div className="mt-3">
           <label className="fw-bold text-black mb-2">Type</label>
-          {typeOptions.map((option, index) => (
-            <div key={option.value}>
+          {typeOptions?.map((option, index) => (
+            <div key={index}>
               <input
                 className="form-check-input me-2"
                 type="radio"
                 name="type"
-                id={option.value}
-                value={option.value}
+                id={option?.value}
+                value={option?.value}
                 checked={
                   filterProps?.type
                     ? filterProps?.type === option?.value
@@ -237,6 +256,94 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
         </div>
       )}
 
+      {/* price range */}
+      {showPriceRange && (
+        <div className="mt-3">
+          <h2 className="sort-title">Overall Estimated Amount</h2>
+          <div className="mb-2">
+            ₹{priceRangeValue[0]} to ₹{priceRangeValue[1]}
+          </div>
+          <div className="mx-1">
+            <Slider
+              range
+              className="gray-slider"
+              min={0}
+              max={100000}
+              value={priceRangeValue}
+              onChange={(value) => {
+                const [minValue, maxValue] = value as [number, number];
+                setPriceRangeValue([minValue, maxValue]);
+                setFilterProps({
+                  ...filterProps,
+                  price: {
+                    min: minValue,
+                    max: maxValue,
+                  },
+                });
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* rating */}
+      {showRating && (
+        <div className="mt-3">
+          <h2 className="sort-title">Product Rating</h2>
+          <div className="d-flex flex-column">
+            {/* All Ratings option */}
+            <div className="d-flex">
+              <input
+                className="form-check-input"
+                type="radio"
+                name="starRating"
+                id="rating-all"
+                value="all"
+                checked={selectedRating === 'all'}
+                onChange={() => {
+                  setSelectedRating('all');
+                  // remove 'minRating' from the filter state
+                  const { minRating, ...rest } = filterProps;
+                  setFilterProps(rest);
+                }}
+              />
+              <label htmlFor="rating-all" className="ms-1">
+                All Ratings
+              </label>
+            </div>
+            {/* mapping of rating stars */}
+            {[1, 2, 3, 4, 5].reverse().map((star, index) => (
+              <div key={index} className="d-flex">
+                <input
+                  className="form-check-input"
+                  type="radio"
+                  name="starRating"
+                  id={`rating-${star}`}
+                  value={filterProps?.minRating}
+                  checked={
+                    filterProps?.minRating?.toString() === star?.toString()
+                  }
+                  onChange={() => {
+                    setSelectedRating(star?.toString());
+                    setFilterProps({
+                      ...filterProps,
+                      minRating: star,
+                    });
+                  }}
+                />
+
+                {/* rating star */}
+                <Star key={index} rating={star} maxRating={5} />
+                {/* label with the rating number */}
+                <label htmlFor={`rating-${star}`} className="me-1 ms-2">
+                  {star === 5 ? '(5.0)' : `(${star}.0 & up)`}
+                </label>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Reset Button */}
       <div className="mt-4">
         <button
@@ -248,8 +355,10 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
             setFormattedDateRange({ fromDate: null, toDate: null });
             setFilterProps({
               sort: options[0]?.value,
-              status: status,
-              createdFor: getCreatedFor(TabType),
+              ...(!isQuoteList && {
+                status: status,
+                createdFor: getCreatedFor(TabType),
+              }),
             });
           }}
         >
