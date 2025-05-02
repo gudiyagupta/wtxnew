@@ -42,6 +42,7 @@ export default function Id({ params }: Props) {
   });
 
   const OnGoing_Rfq_Detail = QueteData?.getQuotesRFQ?.items;
+  
   const getRaisedList = () => {
     setsearchloading(true);
     try {
@@ -245,6 +246,7 @@ export default function Id({ params }: Props) {
             />
           </div>
         </div>
+
         <div className="d-flex justify-content-between detail-top-box2 ms-2">
           <div
             className="d-flex align-items-center cursor-pointer back-arrow-container mt-2"
@@ -264,7 +266,8 @@ export default function Id({ params }: Props) {
             <h5 className="back-button m-0">View Details</h5>
           </div>
         </div>
-        <div className="row container rfq-container1 p-0 m-0">
+        
+        <div className="row container rfq-container1 p-0 m-0  mt-2">
           {/* RFQ filter */}
           <div className="col-2 pt-5 border-end">
             <RFQFilterComponent
