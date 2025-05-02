@@ -151,9 +151,6 @@ const WorldTradeXSection = () => {
                 trade efficiency—so farmers, manufacturers, and suppliers can
                 focus on growth, not payments! 🚀
               </p>
-              <Button className="bg-accent hover:bg-accent-600 text-white">
-                Learn More <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
             </div>
           </motion.div>
         </motion.div>

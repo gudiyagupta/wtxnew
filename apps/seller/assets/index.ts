@@ -18,3 +18,10 @@ export { default as SECURE_ICON } from './global-buy-global-sell/secure_icon.png
 export { default as TRADE_ICON } from './global-buy-global-sell/trade_icon.png'
 
 export { default as PRODUCT_ICON } from './product.jpg'
+
+//how to sell 
+export { default as ENQUIRIES } from './how to sell/enquiries.png'
+export { default as OPEN_ACCOUNT } from './how to sell/openAccount.png'
+export { default as OPTIMIZE_SALES } from './how to sell/optimizeSales.png'
+export { default as START_SELLING } from './how to sell/startSelling.jpeg'
+export { default as STAY_CONNECTED } from './how to sell/stayConnected.png'

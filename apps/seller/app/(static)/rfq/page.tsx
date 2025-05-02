@@ -54,7 +54,7 @@ const Rfq = () => {
               />
             </div>
             <div className="w-50">
-              <p className="text-blue fs">About WorldTradeX RFQ</p>
+              {/* <p className="text-blue fs">About WorldTradeX RFQ</p> */}
               <h1 className="display-5">What is WorldTradeX RFQ?</h1>
               <p>
                 RFQ flow in WorldtradeX allows sellers to take the initiative to

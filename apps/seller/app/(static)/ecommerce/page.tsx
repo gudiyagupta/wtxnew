@@ -18,13 +18,13 @@ const Ecommerce = () => {
         'The cost of joining WorldTradeX is far lower than attending multiple trade shows but with significantly higher reach and return on investment.',
       imageUrl: '/data/t2.png',
     },
-    {
-      title: 'Comprehensive Tool Suite',
-      description:
-        'Use advanced account management, relationship-building tools, and real-time analytics dashboards to monitor and optimize your agricultural sales.',
+    // {
+    //   title: 'Comprehensive Tool Suite',
+    //   description:
+    //     'Use advanced account management, relationship-building tools, and real-time analytics dashboards to monitor and optimize your agricultural sales.',
 
-      imageUrl: '/data/t3.png',
-    },
+    //   imageUrl: '/data/t3.png',
+    // },
     // {
     //   title: 'Effortless Digital Storefront',
     //   description:
@@ -68,13 +68,13 @@ const Ecommerce = () => {
       description:
         'No more cold calls, lengthy catalogs, or time-consuming travel. Let buyers discover your agricultural products digitally and place orders instantly.',
     },
-    {
-      imageUrl:
-        'https://cdn.builder.io/api/v1/image/assets/fd19377228a342939433510ed6be2aed/309954c2d44f55d309de90e5e57aab5274562aae?placeholderIfAbsent=true',
-      title: 'Showcase Your Brand and Capabilities',
-      description:
-        'Create a dedicated digital storefront to display your products, production capabilities, and brand story to an international audience.',
-    },
+    // {
+    //   imageUrl:
+    //     'https://cdn.builder.io/api/v1/image/assets/fd19377228a342939433510ed6be2aed/309954c2d44f55d309de90e5e57aab5274562aae?placeholderIfAbsent=true',
+    //   title: 'Showcase Your Brand and Capabilities',
+    //   description:
+    //     'Create a dedicated digital storefront to display your products, production capabilities, and brand story to an international audience.',
+    // },
   ];
   return (
     <>
@@ -143,7 +143,7 @@ const Ecommerce = () => {
                   </div>
                 ))}
               </div>
-              <div className="row g-4 mt-2">
+              <div className="row g-4 mt-2 justify-content-center">
                 {features.slice(2).map((feature, index) => (
                   <div className="col-md-6" key={index + 2}>
                     <FeatureCard
