@@ -15,14 +15,12 @@
   {
     "title": "Source on WorldTradeX",
     "links": [
-      { "text": "WorldTradeX Logistics", "url": "https://devgox.worldtradex.com" },
-      { "text": "WorldTradeX Reads", "url": "/reads" }
+      { "text": "WorldTradeX Logistics", "url": "https://devgox.worldtradex.com" }
     ]
   },
   {
     "title": "Sell on WorldTradeX",
     "links": [
-      { "text": "Seller Central", "url": "https://seller.worldtradex.com/signup" },
       { "text": "Become a Verified Supplier", "url": "/verified-supplier" },
       { "text": "Partnerships", "url": "/contact-us" },
       { "text": "Download the app for suppliers", "url": "https://appdistribution.firebase.dev/i/4f8391a88051acde" }

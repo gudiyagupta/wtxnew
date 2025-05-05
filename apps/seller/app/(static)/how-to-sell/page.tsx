@@ -1,5 +1,12 @@
 import { PAGE_TITLE } from '@wtx/helper';
-import { PRODUCT_ICON } from 'apps/seller/assets';
+import {
+  ENQUIRIES,
+  OPEN_ACCOUNT,
+  OPTIMIZE_SALES,
+  PRODUCT_ICON,
+  START_SELLING,
+  STAY_CONNECTED,
+} from 'apps/seller/assets';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -24,12 +31,7 @@ const HowToSell = () => {
               </p>
             </div>
             <div>
-              <img
-                src="https://cdn.worldtradex.com/img/how-to-sell.png"
-                alt=""
-                width={400}
-                height={350}
-              />
+              <img src={START_SELLING.src} alt="" width={400} height={350} />
             </div>
           </div>
         </div>
@@ -93,11 +95,7 @@ const HowToSell = () => {
                   <div className="container p-10">
                     <div className="d-flex justify-content-between align-items-center">
                       <div>
-                        <img
-                          src="https://cdn.worldtradex.com/img/how-to-sell.png"
-                          alt=""
-                          height={400}
-                        />
+                        <img src={OPEN_ACCOUNT.src} alt="" height={200} />
                       </div>
                       <div className="ps-9">
                         <span className="text-blue fs-3">01</span>
@@ -203,11 +201,11 @@ const HowToSell = () => {
               <div>
                 <div className=" containerpy-5 d-flex justify-content-around">
                   <div className="container p-10">
-                    <div className="d-flex justify-content-between">
-                      <div className="ps-9">
+                    <div className="d-flex justify-content-between align-items-center gap-5">
+                      <div className="">
                         <span className="text-blue fs-3">03</span>
                         <h1 className="text-dark pb-2">Reply to inquiries</h1>
-                        <p className="text-dark fs">
+                        <p className="text-dark fs ">
                           After listing your products, you will begin receiving
                           inquiries from potential buyers. As a true B2B
                           platform, WorldTradeX lets you own the relationship
@@ -223,18 +221,14 @@ const HowToSell = () => {
                         </p> */}
                       </div>
                       <div>
-                        <img
-                          src="https://cdn.worldtradex.com/img/how-to-sell.png"
-                          alt=""
-                          height={400}
-                        />
+                        <img src={ENQUIRIES.src} alt="" height={200} />
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div>
+              {/* <div>
                 <div className=" containerpy-5 d-flex justify-content-around">
                   <div className="container p-10">
                     <div className="d-flex justify-content-between align-items-center">
@@ -267,7 +261,7 @@ const HowToSell = () => {
                     </div>
                   </div>
                 </div>
-              </div>
+              </div> */}
 
               {/* <div className='bg-light rounded'>
                                 <div className='p-6'>
@@ -316,11 +310,7 @@ const HowToSell = () => {
                         {/* <p className="pt-7 fs-5 text-blue">Get the app</p> */}
                       </div>
                       <div>
-                        <img
-                          src="https://cdn.worldtradex.com/img/how-to-sell.png"
-                          alt=""
-                          height={400}
-                        />
+                        <img src={STAY_CONNECTED.src} alt="" height={200} />
                       </div>
                     </div>
                   </div>
@@ -377,11 +367,7 @@ const HowToSell = () => {
                         </p>
                       </div>
                       <div>
-                        <img
-                          src="https://cdn.worldtradex.com/img/how-to-sell.png"
-                          alt=""
-                          height={400}
-                        />
+                        <img src={OPTIMIZE_SALES.src} alt="" height={200} />
                       </div>
                     </div>
                   </div>
