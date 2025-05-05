@@ -361,7 +361,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
                 <div key={`dynamo-${index}`} className="mb-3">
                   <PackageDetailCard
                     packageName={PackageData?.packageName}
-                    dimensions={`${PackageData?.packageDimensions?.length}x${PackageData?.packageDimensions?.width}x${PackageData?.packageDimensions?.height} ${PackageData?.packageDimensions?.dimensionUnit}`}
+                    dimensions={PackageData?.packageDimensions?`${PackageData?.packageDimensions?.length}x${PackageData?.packageDimensions?.width}x${PackageData?.packageDimensions?.height} ${PackageData?.packageDimensions?.dimensionUnit}`:""}
                     weightRange={`${PackageData?.minWeight}- ${PackageData?.maxWeight}`}
                     pricePerWeight={PackageData?.pricePerWeight}
                     transitTime={PackageData?.transitEstimatedDays}

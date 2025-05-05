@@ -248,7 +248,7 @@ const BusinessResearch = () => {
                           <div key={`dynamo-${index}`}>
                             <PackageDetailCard
                               packageName={PackageData?.packageName}
-                              dimensions={`${PackageData?.packageDimensions?.length}x${PackageData?.packageDimensions?.width}x${PackageData?.packageDimensions?.height} ${PackageData?.packageDimensions?.dimensionUnit}`}
+                              dimensions={PackageData?.packageDimensions?`${PackageData?.packageDimensions?.length}x${PackageData?.packageDimensions?.width}x${PackageData?.packageDimensions?.height} ${PackageData?.packageDimensions?.dimensionUnit}`:""}
                               weightRange={`${PackageData?.minWeight}- ${PackageData?.maxWeight}`}
                               pricePerWeight={PackageData?.pricePerWeight}
                               transitTime={PackageData?.transitEstimatedDays}

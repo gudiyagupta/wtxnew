@@ -35,6 +35,8 @@ import {
 } from 'apps/buyer/utils/SocketData';
 import { socket } from 'apps/buyer/utils/socket';
 import PayxConfirmationModal from 'apps/buyer/components/modal/payx-confirmation';
+import DirectBankModal from 'apps/buyer/components/modal/Direct-bank-Modal ';
+import { CREATE_DIRECT_PAYMENT } from 'apps/buyer/graphql/queries/direct-bank';
 
 type Props = {
   params: { id: string };
@@ -51,6 +53,7 @@ export default function Id({ params }: Props) {
   const [fetchToken, setFetchToken] = useState('');
   const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
+  const [DirectOpen, setDirectOpen] = useState(false);
 
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
@@ -69,12 +72,17 @@ export default function Id({ params }: Props) {
   const [markQuoteUnread] = useMutation(MARK_UNREAD);
   const [markQuoteRead] = useMutation(MARK_READ);
   useSocketHook(pathName);
+  const getUserId = () => {
+    const UserId = window.localStorage.getItem('userId') || '';
+    return UserId;
+  };
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
   const [makeTransfer] = useMutation(MAKE_TRANSFER, {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
+  const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
   const { loading: dataLoader, data } = useQuery(GET_ONGOING_RFQ_DETAIL, {
     variables: {
       input: {
@@ -196,6 +204,57 @@ export default function Id({ params }: Props) {
         setTranferLoader(false);
       } else {
         toast.error(data?.makeTransfer?.message);
+        toast.dismiss(toastId);
+        setTranferLoader(false);
+        setIsComponentVisible(false);
+      }
+    } catch (err: any) {
+      console.log(err.message);
+      toast.dismiss(toastId);
+      setTranferLoader(false);
+    }
+  };
+  const makeDirectTransferApiCall = async ({
+    transactionId,
+    receiptUrl,
+  }: {
+    transactionId: string;
+    receiptUrl: string;
+  }) => {
+    toastId = toast.loading('Payment Initiated');
+    setIsComponentVisible(true);
+    setTranferLoader(true);
+    const UserId = getUserId();
+    try {
+      const { data } = await createPayment({
+        variables: {
+          input: {
+            accountId: UserId,
+            amount: QuoteDetail?.trackerData?.trackerCost
+              ? (
+                  parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+                  parseFloat(QuoteDetail?.overallPrice)
+                ).toFixed(2)
+              : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
+            receipientEmail: 'vani@yopmail.com', // need to change from admin plaid crdential
+            receipientId: QuoteDetail?.sellerId
+              ? QuoteDetail?.sellerId
+              : QuoteDetail?.ppdId,
+            receipientName: QuoteDetail?.sellerId
+              ? QuoteDetail?.sellerName
+              : QuoteDetail?.ppdName,
+            receipientType: QuoteDetail?.sellerId ? 'SELLER' : 'PPD',
+          },
+            image: receiptUrl,
+            referenceId: transactionId,
+          },
+        
+      });
+      if (data?.createPayment?.success) {
+        acceptRFQHandler(data?.createPayment?.paymentId);
+        setTranferLoader(false);
+      } else {
+        toast.error(data?.createPayment?.message);
         toast.dismiss(toastId);
         setTranferLoader(false);
         setIsComponentVisible(false);
@@ -1071,6 +1130,7 @@ export default function Id({ params }: Props) {
               btnName1="Plaid"
               btnName2="Payx"
               btnName3="Cancel"
+                 btnName4="Direct Transfer"
               onClose={() => {
                 setOptionMethod(false);
                 setAcceptOpen(false);
@@ -1082,6 +1142,11 @@ export default function Id({ params }: Props) {
               PayxSuccessHandler={() => {
                 setPAyxOpen(true);
                 setAcceptOpen(false);
+              }}
+              DirectBankSuccessHandler={() => {
+                setDirectOpen(true);
+                setAcceptOpen(false);
+                setOptionMethod(false);
               }}
             />
           )}
@@ -1102,6 +1167,7 @@ export default function Id({ params }: Props) {
               successHandler={() => {
                 makeTransferApiCall();
                 setPAyxOpen(false);
+                setDirectOpen(false);
                 setOptionMethod(false);
               }}
               selectedBank={selectedBank}
@@ -1114,6 +1180,15 @@ export default function Id({ params }: Props) {
                 setPAyxOpen(false);
                 setOptionMethod(false);
               }}
+            />
+          )}
+            {DirectOpen && (
+            <DirectBankModal
+              onClose={() => {
+                setDirectOpen(false);
+                setOptionMethod(false);
+              }}
+              onSubmit={makeDirectTransferApiCall}
             />
           )}
         </div>

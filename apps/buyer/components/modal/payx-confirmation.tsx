@@ -3,11 +3,13 @@ import React from 'react';
 const PayxConfirmationModal = ({
   successHandler,
   PayxSuccessHandler,
+  DirectBankSuccessHandler,
   title,
   subtitle,
   btnName1,
   btnName2,
   btnName3,
+  btnName4,
   onClose,
   loading,
 }: any) => {
@@ -24,7 +26,7 @@ const PayxConfirmationModal = ({
         <div className="modal-dialog modal-dialog-centered" role="document">
           <div className="modal-content position-relative">
             <div className="modal-body" style={{ padding: '0px 30px' }}>
-              <div className="col-lg-11 mx-auto bac position-relative">
+              <div className="col-lg-12 mx-auto bac position-relative">
                 <div className="mb-4 mt-6">
                   <h2 className="text-center header-main-success-1">{title}</h2>
                   <h3 className="text-center header-main-success-2 mt-3">
@@ -56,6 +58,14 @@ const PayxConfirmationModal = ({
                       className="btn-custom mb-4 mt-6 w-50 btn-btn-primary"
                     >
                       {btnName2}
+                    </button>
+                    <button
+                      type="submit"
+                     
+                      onClick={DirectBankSuccessHandler}
+                      className="btn-custom mb-4 mt-6 w-75 bg-info "
+                    >
+                      {btnName4}
                     </button>
                     <button
                       type="submit"
