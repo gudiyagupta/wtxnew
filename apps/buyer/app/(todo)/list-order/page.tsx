@@ -458,7 +458,7 @@ const ListOrder = () => {
             <h2 className="popup-title">List your Order</h2>
             <div className="popup-content">
               <p>Select Method for Listing</p>
-              <label>
+              {/* <label>
                 <input
                   type="radio"
                   name="listingMethod"
@@ -468,7 +468,7 @@ const ListOrder = () => {
                   }
                 />
                 List on Auction
-              </label>
+              </label> */}
               <label>
                 <input
                   type="radio"
