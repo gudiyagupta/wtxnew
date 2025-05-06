@@ -173,58 +173,98 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     setNewMessage('');
   };
 
-  const formatSummary = (text: string) => {
-    const lines = text?.split('\n');
-
-    return lines?.map((line, index) => {
-      // Match [text](url) style
-      const mdLinkMatch = line.match(/\[([^\]]+)\]\(([^)]+)\)/);
-
-      if (mdLinkMatch) {
-        const linkText = mdLinkMatch[1];
-        let rawUrl = mdLinkMatch[2].trim();
-
-        // Fix malformed scheme like "https:/"
-        if (/^https?:\/[^/]/i.test(rawUrl)) {
-          rawUrl = rawUrl.replace(/^https?:\//, (match) => match + '/');
-        }
-
-        // Ensure URL is valid
-        try {
-          new URL(rawUrl);
-        } catch {
-          return (
-            <div key={index} className="mb-2 text-wrap-anywhere">
-              {line}
-            </div>
-          );
-        }
-
-        const parts = line.split(mdLinkMatch[0]);
-
-        return (
-          <div key={index} className="mb-2 text-wrap-anywhere">
-            {parts[0]}
-            <a
-              href={rawUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary hover:underline"
-            >
-              {linkText}
-            </a>
-            {parts[1]}
-          </div>
-        );
-      }
-
-      return (
-        <div key={index} className="mb-2 text-wrap-anywhere">
-          {line}
-        </div>
-      );
-    });
-  };
+   const formatSummary = (text: string) => {
+     if (!text) return null;
+   
+     const lines = text
+       .split('\n')
+       .map((l) => l.replace(/^-+\s*/, '').trim())
+       .filter(Boolean);
+   
+     const elements: React.ReactNode[] = [];
+   
+     const renderLineWithLinks = (line: string, lineIndex: number) => {
+       const parts: React.ReactNode[] = [];
+       let lastIndex = 0;
+     
+       // Match both Markdown-style links and plain URLs or domains
+       const regex = /\[([^\]]+)\]\(([^)]+)\)|\b(https?:\/\/[^\s)]+|www\.[^\s)]+|[a-z0-9.-]+\.[a-z]{2,})(?![^<]*>)/gi;
+     
+       let match;
+       while ((match = regex.exec(line)) !== null) {
+         const [fullMatch, markdownText, markdownUrl, plainUrl] = match;
+     
+         // Push text before the match
+         if (match.index > lastIndex) {
+           parts.push(line.slice(lastIndex, match.index));
+         }
+     
+         if (markdownText && markdownUrl) {
+           // Markdown link
+           parts.push(
+             <a
+               key={`md-${lineIndex}-${match.index}`}
+               href={markdownUrl}
+               target="_blank"
+               rel="noopener noreferrer"
+               className="text-primary hover:underline"
+             >
+               {markdownText}
+             </a>
+           );
+         } else if (plainUrl) {
+           let url = plainUrl;
+           if (!/^https?:\/\//i.test(url)) {
+             url = 'https://' + url;
+           }
+     
+           parts.push(
+             <a
+               key={`plain-${lineIndex}-${match.index}`}
+               href={url}
+               target="_blank"
+               rel="noopener noreferrer"
+               className="text-primary hover:underline"
+             >
+               {plainUrl}
+             </a>
+           );
+         }
+     
+         lastIndex = regex.lastIndex;
+       }
+     
+       if (lastIndex < line.length) {
+         parts.push(line.slice(lastIndex));
+       }
+     
+       return <>{parts.length > 0 ? parts : [line]}</>;
+     };
+     
+   
+     const fullText = lines.join(' ');
+     const stepMatches = fullText.split(/(?=\d+\.\s)/g);
+   
+     stepMatches.forEach((segment, index) => {
+       const match = segment.match(/^(\d+)\.\s+(.*)/);
+       if (match) {
+         const stepContent = match[2].trim();
+         elements.push(
+           <li key={`step-${index}`} className="mb-2">
+             {renderLineWithLinks(stepContent, index)}
+           </li>
+         );
+       } else {
+         elements.push(
+           <div key={`para-${index}`} className="mb-2">
+             {renderLineWithLinks(segment, index)}
+           </div>
+         );
+       }
+     });
+   
+     return <ol className="list-decimal ml-6">{elements}</ol>;
+   };
 
   // this function renders the message content based on the source of the response
   // if the source is elasticsearch, it displays product details, otherwise it formats the summary from gpt

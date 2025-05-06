@@ -59,60 +59,99 @@ const BusinessResearch = () => {
       });
     }
   }, [businessData, loading]);
-
-  const formatSummary: any = (text: string) => {
-    const lines = text?.split('\n');
-
-    return lines?.map((line, index) => {
-      // Match [text](url) style
-      const mdLinkMatch = line.match(/\[([^\]]+)\]\(([^)]+)\)/);
-
-      if (mdLinkMatch) {
-        const linkText = mdLinkMatch[1];
-        let rawUrl = mdLinkMatch[2].trim();
-
-        // Fix malformed scheme like "https:/"
-        if (/^https?:\/[^/]/i.test(rawUrl)) {
-          rawUrl = rawUrl.replace(/^https?:\//, (match) => match + '/');
+  const formatSummary = (text: string) => {
+    if (!text) return null;
+  
+    const lines = text
+      .split('\n')
+      .map((l) => l.replace(/^-+\s*/, '').trim())
+      .filter(Boolean);
+  
+    const elements: React.ReactNode[] = [];
+  
+    const renderLineWithLinks = (line: string, lineIndex: number) => {
+      const parts: React.ReactNode[] = [];
+      let lastIndex = 0;
+    
+      // Match both Markdown-style links and plain URLs or domains
+      const regex = /\[([^\]]+)\]\(([^)]+)\)|\b(https?:\/\/[^\s)]+|www\.[^\s)]+|[a-z0-9.-]+\.[a-z]{2,})(?![^<]*>)/gi;
+    
+      let match;
+      while ((match = regex.exec(line)) !== null) {
+        const [fullMatch, markdownText, markdownUrl, plainUrl] = match;
+    
+        // Push text before the match
+        if (match.index > lastIndex) {
+          parts.push(line.slice(lastIndex, match.index));
         }
-
-        // Ensure URL is valid
-        try {
-          new URL(rawUrl);
-        } catch {
-          return (
-            <div key={index} className="mb-2">
-              {line}
-            </div>
-          );
-        }
-
-        const parts = line.split(mdLinkMatch[0]);
-
-        return (
-          <div key={index} className="mb-2">
-            {parts[0]}
+    
+        if (markdownText && markdownUrl) {
+          // Markdown link
+          parts.push(
             <a
-              href={rawUrl}
+              key={`md-${lineIndex}-${match.index}`}
+              href={markdownUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary hover:underline"
             >
-              {linkText}
+              {markdownText}
             </a>
-            {parts[1]}
+          );
+        } else if (plainUrl) {
+          let url = plainUrl;
+          if (!/^https?:\/\//i.test(url)) {
+            url = 'https://' + url;
+          }
+    
+          parts.push(
+            <a
+              key={`plain-${lineIndex}-${match.index}`}
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline"
+            >
+              {plainUrl}
+            </a>
+          );
+        }
+    
+        lastIndex = regex.lastIndex;
+      }
+    
+      if (lastIndex < line.length) {
+        parts.push(line.slice(lastIndex));
+      }
+    
+      return <>{parts.length > 0 ? parts : [line]}</>;
+    };
+    
+  
+    const fullText = lines.join(' ');
+    const stepMatches = fullText.split(/(?=\d+\.\s)/g);
+  
+    stepMatches.forEach((segment, index) => {
+      const match = segment.match(/^(\d+)\.\s+(.*)/);
+      if (match) {
+        const stepContent = match[2].trim();
+        elements.push(
+          <li key={`step-${index}`} className="mb-2">
+            {renderLineWithLinks(stepContent, index)}
+          </li>
+        );
+      } else {
+        elements.push(
+          <div key={`para-${index}`} className="mb-2">
+            {renderLineWithLinks(segment, index)}
           </div>
         );
       }
-
-      return (
-        <div key={index} className="mb-2">
-          {line}
-        </div>
-      );
     });
+  
+    return <ol className="list-decimal ml-6">{elements}</ol>;
   };
-
+ 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (followUpQuestion.trim()) {
