@@ -91,6 +91,7 @@ const TransactionList = () => {
                   <th scope="col">Currency</th>
                   <th scope="col">Payment Status</th>
                   <th scope="col">Created On</th>
+                  <th scope="col">Action</th>
                 </tr>
               </thead>
               {currentItems?.length !== 0 ? (
@@ -111,6 +112,16 @@ const TransactionList = () => {
                         <td>
                           {moment(listTransaction?.createdAt)?.format('lll')}
                         </td>
+                        <td
+                              className="link_button view-link cursor-pointer"
+                              onClick={() => {
+                                window.location.href = `/app/transactions/123`;
+                                // GTI
+                                // routerr.push(`/app/orders/${product?.id}`);
+                              }}
+                            >
+                              View
+                            </td>
                       </tr>
                     );
                   })}
