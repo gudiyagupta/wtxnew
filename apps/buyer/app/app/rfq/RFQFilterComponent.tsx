@@ -25,6 +25,8 @@ interface RFQFilterComponentProps {
   showType?: boolean;
   showRating?: boolean;
   showPriceRange?: boolean;
+  showStatus?: boolean;
+  showUpdateType?: boolean;
   isQuoteList?: boolean;
   dateLabel?: string;
   status?: string;
@@ -37,6 +39,8 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
   showType = false,
   showRating = false,
   showPriceRange = false,
+  showStatus = false,
+  showUpdateType = false,
   isQuoteList = false,
   dateLabel = 'Posted On',
   status = '',
@@ -44,7 +48,14 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
   filterProps,
   setFilterProps,
 }) => {
-  const { options, postedOnOptions, typeOptions, getCreatedFor } = useRfq();
+  const {
+    options,
+    postedOnOptions,
+    typeOptions,
+    statusOptions,
+    updateTypeOptions,
+    getCreatedFor,
+  } = useRfq();
   // postedOn
   const [selectedOption, setSelectedOption] = useState<string>('');
 
@@ -256,12 +267,72 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
         </div>
       )}
 
+      {/* status */}
+      {showStatus && (
+        <div className="mt-3">
+          <label className="fw-bold text-black mb-2">Status</label>
+          {statusOptions?.map((option, index) => (
+            <div key={index}>
+              <input
+                className="form-check-input me-2"
+                type="radio"
+                name="active"
+                id={option?.label}
+                value={option?.label}
+                checked={filterProps?.active === option?.value}
+                onChange={() => {
+                  setFilterProps({
+                    ...filterProps,
+                    active: option?.value,
+                  });
+                }}
+              />
+              <label htmlFor={option?.label} className="cursor-pointer">
+                {option?.label}
+              </label>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* update type */}
+      {showUpdateType && (
+        <div className="mt-3">
+          <label className="fw-bold text-black mb-2">Update Type</label>
+          {updateTypeOptions?.map((option, index) => (
+            <div key={index}>
+              <input
+                className="form-check-input me-2"
+                type="radio"
+                name="updateType"
+                id={option?.value}
+                value={option?.value}
+                checked={
+                  filterProps?.updateType
+                    ? filterProps?.updateType === option?.value
+                    : false
+                }
+                onChange={() => {
+                  setFilterProps({
+                    ...filterProps,
+                    updateType: option?.value,
+                  });
+                }}
+              />
+              <label htmlFor={option?.value} className="cursor-pointer">
+                {option?.label}
+              </label>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* price range */}
       {showPriceRange && (
         <div className="mt-3">
           <h2 className="sort-title">Overall Estimated Amount</h2>
           <div className="mb-2">
-            ₹{priceRangeValue[0]} to ₹{priceRangeValue[1]}
+            ${priceRangeValue[0]} to ${priceRangeValue[1]}
           </div>
           <div className="mx-1">
             <Slider

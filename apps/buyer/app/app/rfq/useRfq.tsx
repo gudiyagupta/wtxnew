@@ -2,6 +2,10 @@ interface OptionType {
   value: string;
   label: string;
 }
+interface statusType  {
+  value: boolean;
+  label: string;
+}
 const useRfq = () => {
   const postedOnOptions = [
     { value: 'today', label: 'Today' },
@@ -18,6 +22,16 @@ const useRfq = () => {
   const typeOptions: OptionType[] = [
     { value: 'Open', label: 'Open RFQ' },
     { value: 'Invited', label: 'Invited RFQ' },
+  ];
+
+  const statusOptions: statusType[] = [
+    { value: true, label: 'Active' },
+    { value: false, label: 'Expired' },
+  ];
+    
+  const updateTypeOptions: OptionType[] = [
+    { value: 'New_Quote_Received', label: 'New Quotes Received' },
+    { value: 'Quote_Updated', label: 'Quote Updated' },
   ];
 
   const getCreatedFor = (tabType: string): string => {
@@ -37,6 +51,8 @@ const useRfq = () => {
     postedOnOptions,
     options,
     typeOptions,
+    statusOptions,
+    updateTypeOptions,
     getCreatedFor,
   };
 };
