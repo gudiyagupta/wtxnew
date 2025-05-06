@@ -414,6 +414,7 @@ const RaisedRFQ = (props: any) => {
               filterProps={raisedRFQFilter}
               setFilterProps={setRaisedRFQFilter}
               showType={TabType === 'Seller'}
+              showStatus
               status="Raised"
               TabType={TabType}
             />
