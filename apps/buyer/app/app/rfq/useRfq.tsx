@@ -1,11 +1,5 @@
-interface OptionType {
-  value: string;
-  label: string;
-}
-interface statusType  {
-  value: boolean;
-  label: string;
-}
+import { OptionType, statusType } from "./interface";
+
 const useRfq = () => {
   const postedOnOptions = [
     { value: 'today', label: 'Today' },
