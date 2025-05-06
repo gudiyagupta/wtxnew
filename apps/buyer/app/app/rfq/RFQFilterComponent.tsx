@@ -14,6 +14,7 @@ import {
   ThisWeekDate,
 } from 'apps/buyer/components/number-converter/utils';
 import Star from 'apps/buyer/components/star/star';
+import { RFQFilterProps } from './interface';
 // css
 import 'react-datepicker/dist/react-datepicker.css';
 import 'rc-slider/assets/index.css';
@@ -31,8 +32,8 @@ interface RFQFilterComponentProps {
   dateLabel?: string;
   status?: string;
   TabType?: string;
-  filterProps?: any;
-  setFilterProps?: any;
+  filterProps: RFQFilterProps;
+  setFilterProps: React.Dispatch<React.SetStateAction<RFQFilterProps>>;
 }
 
 const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
@@ -84,6 +85,8 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
   const [priceRangeValue, setPriceRangeValue] = useState<[number, number]>([
     0, 100000,
   ]);
+  const [debouncedPriceRange, setDebouncedPriceRange] =
+    useState<[number, number]>(priceRangeValue);
 
   // update 'postedOn' filter (!custom)
   const handleDateChange = (value: string) => {
@@ -125,6 +128,28 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
       });
     }
   }, [formattedDateRange]);
+
+  // update debouncedPriceRange after 2 seconds
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedPriceRange(priceRangeValue);
+    }, 2000);
+
+    return () => clearTimeout(timer); // clears timeout on new input
+  }, [priceRangeValue]);
+
+  // apply filterProps when debounced range changes
+  useEffect(() => {
+    if (showPriceRange) {
+      setFilterProps({
+        ...filterProps,
+        price: {
+          min: debouncedPriceRange[0],
+          max: debouncedPriceRange[1],
+        },
+      });
+    }
+  }, [showPriceRange, debouncedPriceRange]);
 
   return (
     <div>
@@ -344,13 +369,31 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
               onChange={(value) => {
                 const [minValue, maxValue] = value as [number, number];
                 setPriceRangeValue([minValue, maxValue]);
-                setFilterProps({
-                  ...filterProps,
-                  price: {
-                    min: minValue,
-                    max: maxValue,
-                  },
-                });
+              }}
+            />
+          </div>
+          {/* manual price input */}
+          <div className="d-flex gap-2 mb-2 mt-2">
+            <input
+              type="number"
+              className="form-control"
+              value={priceRangeValue[0]}
+              min={0}
+              max={priceRangeValue[1]}
+              onChange={(e) => {
+                const minValue = Number(e.target.value);
+                setPriceRangeValue([minValue, priceRangeValue[1]]);
+              }}
+            />
+            <input
+              type="number"
+              className="form-control"
+              value={priceRangeValue[1]}
+              min={priceRangeValue[0]}
+              max={100000}
+              onChange={(e) => {
+                const maxValue = Number(e?.target?.value);
+                setPriceRangeValue([priceRangeValue[0], maxValue]);
               }}
             />
           </div>
@@ -424,6 +467,8 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
             setSelectedOption('');
             setDateRange({ fromDate: null, toDate: null });
             setFormattedDateRange({ fromDate: null, toDate: null });
+            setSelectedRating('all');
+            setPriceRangeValue([0, 100000]);
             setFilterProps({
               sort: options[0]?.value,
               ...(!isQuoteList && {
