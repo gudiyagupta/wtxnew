@@ -3261,14 +3261,48 @@ export const GET_TRANSACTIONS = gql`
       success
       message
       items {
-        orderId
-        amount
-        currency
-        transactionStatus
-        createdAt
+       orderId
+      amount
+      currency
+      transactionStatus
+      createdAt
+      id
+      referenceId
+      image
       }
     }
   }
+`;
+export const GET_TRANSACTIONS_DETAIL = gql`
+query GetTransactionById($transactionId: String!) {
+  getTransactionById(transactionId: $transactionId) {
+    success
+    message
+    items {
+      id
+      senderId
+      receipientId
+      amount
+      currency
+      sendBy
+      receipientType
+      status
+      transactionStatus
+      createdAt
+      updatedAt
+      account_id
+      isPayOut
+      changeLog {
+        createdAt
+        status
+      }
+      orderId
+      type
+      referenceId
+      image
+    }
+  }
+}
 `;
 export const GET_NOTIFICATIONS = gql`
   query ListNotifications {

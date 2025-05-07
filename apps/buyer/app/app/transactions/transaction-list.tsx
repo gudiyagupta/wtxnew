@@ -115,7 +115,7 @@ const TransactionList = () => {
                         <td
                               className="link_button view-link cursor-pointer"
                               onClick={() => {
-                                window.location.href = `/app/transactions/123`;
+                                window.location.href = `/app/transactions/${listTransaction?.id}`;
                                 // GTI
                                 // routerr.push(`/app/orders/${product?.id}`);
                               }}

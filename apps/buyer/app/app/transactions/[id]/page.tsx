@@ -1,5 +1,8 @@
 'use client';
 
+import { useQuery } from '@apollo/client';
+import { GET_TRANSACTIONS_DETAIL } from 'apps/buyer/graphql/queries';
+import moment from 'moment';
 import { useRouter } from 'next/navigation';
 
 type Props = {
@@ -10,11 +13,19 @@ type Props = {
 export default function Id({ params }: Props) {
   const router = useRouter();
   const TransactionId: any = params.id;
+  const { data, loading } = useQuery(GET_TRANSACTIONS_DETAIL, {
+    variables: {
+      transactionId: TransactionId,
+    },
+  });
+  const transactionDetail=data?.getTransactionById?.items
 
   const getTransactionStatus = (value: any) => {
     switch (value) {
       case 'INITIATED':
         return { name: 'Initiated', className: 'status_open' };
+        case 'pending':
+          return { name: 'pending', className: 'status_open' };
       case 'FAILED':
         return { name: 'Failed', className: 'status_open' };
       case 'IN_ESCROW':
@@ -47,14 +58,14 @@ export default function Id({ params }: Props) {
         </div>
         <div className="p-2">
           <div className="d-flex align-items-center mb-2 mb-md-0 mt-2">
-            <div className="id-title">PO ID: {TransactionId}</div>
+            <div className="id-title">PO ID: {transactionDetail?.orderId}</div>
 
             <span
               className={`badge ms-2 ${
-                getTransactionStatus('PAID')?.className
+                getTransactionStatus(transactionDetail?.status)?.className
               }`}
             >
-              {getTransactionStatus('PAID')?.name}
+              {getTransactionStatus(transactionDetail?.status)?.name}
             </span>
           </div>
         </div>
@@ -62,7 +73,7 @@ export default function Id({ params }: Props) {
           <div className="card shadow-sm rounded">
             <div className="card-body">
               <div className="mb-4">
-                <strong>Transaction ID:</strong> TXN1234567890
+                <strong>Transaction ID:</strong> {transactionDetail?.referenceId}
               </div>
               <div className="row mb-4">
                 <div className="col-md-6">
@@ -102,14 +113,14 @@ export default function Id({ params }: Props) {
                 <div className="col-sm-4">
                   <strong>Amount:</strong>
                 </div>
-                <div className="col-sm-8">$250.00</div>
+                <div className="col-sm-8">${transactionDetail?.amount}</div>
               </div>
 
               <div className="row mb-2">
                 <div className="col-sm-4">
                   <strong>Date:</strong>
                 </div>
-                <div className="col-sm-8">May 6, 2025</div>
+                <div className="col-sm-8">  {moment(transactionDetail?.createdAt)?.format('lll')}</div>
               </div>
 
               <div className="row">
@@ -117,18 +128,25 @@ export default function Id({ params }: Props) {
                   <strong>Status:</strong>
                 </div>
                 <div className="col-sm-8">
-                  <span className="badge bg-success">Paid</span>
+                <span
+              className={`badge ms-2 ${
+                getTransactionStatus(transactionDetail?.status)?.className
+              }`}
+            >
+              {getTransactionStatus(transactionDetail?.status)?.name}
+            </span>
+                  
                 </div>
               </div>
               <div className="mb-2">
                 <strong>Payment Receipt:</strong>
                 <a
                   id="receiptLink"
-                  href="#"
+                  href={transactionDetail?.image}
                   target="_blank"
                   className="btn btn-outline-primary btn-sm ms-2"
                 >
-                  Download  Receipt
+                  Download Receipt
                 </a>
               </div>
             </div>
