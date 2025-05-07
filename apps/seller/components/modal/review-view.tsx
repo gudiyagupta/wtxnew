@@ -89,7 +89,13 @@ const ReviewView = (props: any) => {
                             <>
                               <div className="row mb-3">
                                 <div className="col-md-12 mt-3">
-                                  <div className={`${productReviewList.length - 1 === index ? '' : 'review_details' }`}>
+                                  <div
+                                    className={`${
+                                      productReviewList.length - 1 === index
+                                        ? ''
+                                        : 'review_details'
+                                    }`}
+                                  >
                                     <div className="row">
                                       <div className="">
                                         <h6>{item?.productName}</h6>
@@ -124,13 +130,19 @@ const ReviewView = (props: any) => {
                                         <div className="d-flex ">
                                           <p>
                                             By:
-                                            <span className="ms-1 review_info">
+                                            <span className="ms-1">
                                               {item?.buyerName}
                                             </span>
                                           </p>
                                           <p className="mx-3">
                                             Order ID:{' '}
-                                            <span className="ms-1 review_info">
+                                            <span
+                                              className="ms-1 review_info cursor-pointer"
+                                              onClick={() => {
+                                                window.location.href =
+                                                  '/app/order/28db10';
+                                              }}
+                                            >
                                               {item?.orderId}
                                             </span>
                                           </p>
