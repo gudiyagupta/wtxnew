@@ -14,19 +14,19 @@ import useRfq from './useRfq';
 
 const CancelledRFQ = (props: any) => {
   const { getCreatedFor } = useRfq();
-    
+
   const [CancelListdata, setCancelListData] = useState([]);
   const [detail, setDetail] = useState([]);
   const [open, setOpen] = useState(false);
   const [SearchLoading, setsearchloading] = useState<boolean>(true);
   const { CancelsearchParam, TabType } = props;
 
-  // RFQ filter options  
+  // RFQ filter options
   const [CancelledRFQFilter, SetCancelledRFQFilter] = useState<any>({
-      sort: 'NEW_TO_OLD',
-      status: 'Cancelled',
-      createdFor: getCreatedFor(TabType)
-    });
+    sort: 'NEW_TO_OLD',
+    status: 'Cancelled',
+    createdFor: getCreatedFor(TabType),
+  });
 
   // API - cancelled RFQ list
   const {
@@ -83,6 +83,14 @@ const CancelledRFQ = (props: any) => {
                         .toString(),
                       index: 1,
                     },
+                    {
+                      key: 'Cancelled On: ',
+                      value: moment(item?.updatedAt)
+                        .local()
+                        .format('D-MMM-YY, HH:mm')
+                        .toString(),
+                      index: 2,
+                    },
                   ]
                 : [
                     {
@@ -102,6 +110,14 @@ const CancelledRFQ = (props: any) => {
                         .format('D-MMM-YY, HH:mm')
                         .toString(),
                       index: 1,
+                    },
+                    {
+                      key: 'Cancelled On: ',
+                      value: moment(item?.updatedAt)
+                        .local()
+                        .format('D-MMM-YY, HH:mm')
+                        .toString(),
+                      index: 2,
                     },
                     {
                       key: 'Overall Estimated Amount: ',
@@ -201,6 +217,14 @@ const CancelledRFQ = (props: any) => {
                       index: 1,
                     },
                     {
+                      key: 'Cancelled On: ',
+                      value: moment(item?.updatedAt)
+                        .local()
+                        .format('D-MMM-YY, HH:mm')
+                        .toString(),
+                      index: 2,
+                    },
+                    {
                       key: 'Overall Estimated Amount: ',
                       value: formatDecimalPrice(
                         item?.productUnitPrice * item?.quantity
@@ -263,10 +287,11 @@ const CancelledRFQ = (props: any) => {
           <div className="row container rfq-container1 p-0 m-0">
             <div className="col-2 pt-5 border-end">
               <RFQFilterComponent
-              filterProps={CancelledRFQFilter}
-              setFilterProps={SetCancelledRFQFilter}
-              status="Cancelled"
-              TabType={TabType}
+                filterProps={CancelledRFQFilter}
+                setFilterProps={SetCancelledRFQFilter}
+                status="Cancelled"
+                TabType={TabType}
+                dateLabel="Cancelled On"
               />
             </div>
             <div
@@ -296,11 +321,11 @@ const CancelledRFQ = (props: any) => {
                   ))
                 ) : (
                   <div className="align-content-center h-100 justify-content-center py-3 text-center">
-                      <h3 className="m-0 text-muted py-4">
-                        <i className="fa fa-warning me-2" />
-                        No List Found
-                      </h3>
-                    </div>
+                    <h3 className="m-0 text-muted py-4">
+                      <i className="fa fa-warning me-2" />
+                      No List Found
+                    </h3>
+                  </div>
                 )}
               </Spinner>
             </div>

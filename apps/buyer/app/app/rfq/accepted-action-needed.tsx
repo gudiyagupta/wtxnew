@@ -92,6 +92,14 @@ const AcceptedActionNeeded = (props: any) => {
                         .toString(),
                       index: 1,
                     },
+                    {
+                      key: 'Accepted On: ',
+                      value: moment(item?.updatedAt)
+                        .local()
+                        .format('D-MMM-YY, HH:mm')
+                        .toString(),
+                      index: 2,
+                    },
                   ]
                 : [
                     {
@@ -111,6 +119,14 @@ const AcceptedActionNeeded = (props: any) => {
                         .format('D-MMM-YY, HH:mm')
                         .toString(),
                       index: 1,
+                    },
+                    {
+                      key: 'Accepted On: ',
+                      value: moment(item?.updatedAt)
+                        .local()
+                        .format('D-MMM-YY, HH:mm')
+                        .toString(),
+                      index: 2,
                     },
                     {
                       key: 'Overall Estimated Amount: ',
@@ -321,6 +337,14 @@ const AcceptedActionNeeded = (props: any) => {
                         .toString(),
                       index: 1,
                     },
+                    {
+                      key: 'Accepted On: ',
+                      value: moment(item?.updatedAt)
+                        .local()
+                        .format('D-MMM-YY, HH:mm')
+                        .toString(),
+                      index: 2,
+                    },
                   ]
                 : [
                     {
@@ -340,6 +364,14 @@ const AcceptedActionNeeded = (props: any) => {
                         .format('D-MMM-YY, HH:mm')
                         .toString(),
                       index: 1,
+                    },
+                    {
+                      key: 'Accepted On: ',
+                      value: moment(item?.updatedAt)
+                        .local()
+                        .format('D-MMM-YY, HH:mm')
+                        .toString(),
+                      index: 2,
                     },
                     {
                       key: 'Overall Estimated Amount: ',

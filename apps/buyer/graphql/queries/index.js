@@ -2055,6 +2055,7 @@ export const BUYER_GET_RFQ_LIST = gql`
         status
         expiryDate
         createdAt
+        updatedAt
         stage
         reason
         updateType
