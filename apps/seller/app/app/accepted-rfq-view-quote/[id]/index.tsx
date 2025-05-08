@@ -350,19 +350,17 @@ const AcceptedRfqViewQuote = (props: any) => {
             receipientType: paymentInputData?.receipientType,
             image: receiptUrl,
             referenceId: transactionId,
+            paymentBy: 'TRACKER'
           },
         },
       });
       if (data?.createPayment?.success) {
-        try {
-          setDirectOpen(false)
-          // refetch accepted list
-          refetchGetProductData()
-        } catch (err: any) {
-          console.log(err.message);
-          toast.dismiss(toastId);
-          setTranferLoader(false);
-        }
+        toast.success(data?.makeTransfer?.message);
+        setDirectOpen(false)
+        // refetch accepted list
+        refetchGetProductData()
+        refetchAcceptedList();
+        toast.dismiss(toastId);
         setTranferLoader(false);
       } else {
         toast.error(data?.createPayment?.message);

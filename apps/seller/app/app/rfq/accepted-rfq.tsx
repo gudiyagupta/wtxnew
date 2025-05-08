@@ -500,6 +500,7 @@ const AcceptedRfq = (props: any) => {
             receipientType: paymentInputData?.receipientType,
             image: receiptUrl,
             referenceId: transactionId,
+            paymentBy: 'TRACKER'
           },
         },
       });
@@ -508,9 +509,9 @@ const AcceptedRfq = (props: any) => {
           setDirectOpen(false)
           // refetch accepted list
           refetchAcceptedList();
+          toast.dismiss(toastId);
         } catch (err: any) {
           console.log(err.message);
-          toast.dismiss(toastId);
           setTranferLoader(false);
         }
         setTranferLoader(false);
