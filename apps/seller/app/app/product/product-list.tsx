@@ -9,8 +9,10 @@ import productListData from '../../../data/product_list.json';
 import TableHeader from '../../../components/table-header/TableHeader';
 import { GET_PRODUCTS } from '../../../graphql/queries/product';
 import PaginatedItems from '../../../../seller/components/pagination/pagination';
-import { capitalizeString, formatDate } from 'apps/seller/utils';
+import { capitalizeString, formatDate, getKycStatus } from 'apps/seller/utils';
 import { UploadCsvModal } from 'apps/seller/components';
+import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
+import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 
 const ProductList = () => {
   const [currentSeller, setcurrentSeller] = useState<any>(null);
@@ -19,6 +21,7 @@ const ProductList = () => {
     field: 'createdAt',
   });
   const [keyName, setKeyName] = useState('');
+  const [showKybPopup, setShowKybPopup] = useState(false);
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -136,7 +139,30 @@ const ProductList = () => {
     ? productList!.slice(indexOfFirstItem, indexOfLastItem)
     : [];
 
+    const { data: profileData } = useQuery(GET_USER_DETAILS, {
+      variables: {
+        sellerId: currentSeller,
+      },
+      skip: !currentSeller,
+    });
+    const sellerData = profileData?.getSellerDetailsById?.data;
+      
+  // handle to check whether status of kyc/kyb is verified
+  const checkKybStatus =()=> {
+    if (sellerData && getKycStatus(sellerData?.kyc)) {
+      setShowKybPopup(true);
+      return true
+    }else {
+      return false
+    }
+  }
+
+  // handle upload bulk product
   const handleUploadBulkProduct = () => {
+    const kycStat = checkKybStatus()
+    if(kycStat){
+      return
+    }
     setOpenUploadCSVModal(true);
   };
 
@@ -338,9 +364,16 @@ const ProductList = () => {
       </div>
 
       {openUploadCSVModal && (
-        <UploadCsvModal 
-          handleSuccess={()=> refetchProductList()}
-          handleClose={() => setOpenUploadCSVModal(false)} 
+        <UploadCsvModal
+          handleSuccess={() => refetchProductList()}
+          handleClose={() => setOpenUploadCSVModal(false)}
+        />
+      )}
+
+      {showKybPopup && (
+        <AddressModal
+          text="Please complete your KYB before upload bulk product."
+          onClose={() => setShowKybPopup(false)}
         />
       )}
     </>

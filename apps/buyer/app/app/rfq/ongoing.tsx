@@ -341,6 +341,7 @@ const OngoingRFQ = (props: any) => {
               filterProps={OngoingRFQFilter}
               setFilterProps={SetOngoingRFQFilter}
               showType={TabType === 'Seller'}
+              showUpdateType
               status="Ongoing_Discussion"
               TabType={TabType}
             />

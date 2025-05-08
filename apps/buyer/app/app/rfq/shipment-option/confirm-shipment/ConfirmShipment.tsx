@@ -41,11 +41,15 @@ import {
 import { SHIPMENT_BOOKING_API } from 'apps/buyer/graphql/mutation/shipment';
 // css
 import './confirmshipment.css';
+import DirectBankModal from 'apps/buyer/components/modal/Direct-bank-Modal ';
+import { CREATE_DIRECT_PAYMENT } from 'apps/buyer/graphql/queries/direct-bank';
 
 const ConfirmShipment = () => {
   const [open, setOpen] = useState(false);
   const searchParams = useSearchParams();
   const dispatch = useDispatch();
+  const [DirectOpen, setDirectOpen] = useState(false);
+  const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
 
   const {
     payerDataInput,
@@ -116,6 +120,10 @@ const ConfirmShipment = () => {
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
+  const getUserId = () => {
+    const UserId = window.localStorage.getItem('userId') || '';
+    return UserId;
+  };
 
   // api - plaid payment
   const [makeTransfer] = useMutation(MAKE_TRANSFER, {
@@ -480,6 +488,48 @@ const ConfirmShipment = () => {
       toast.dismiss(toastId);
     }
   };
+  const makeDirectTransferApiCall = async ({
+    transactionId,
+    receiptUrl,
+  }: {
+    transactionId: string;
+    receiptUrl: string;
+  }) => {
+    toastId = toast.loading('Payment Initiated');
+    const UserId = getUserId();
+    try {
+      const { data } = await createPayment({
+        variables: {
+          input: {
+            accountId: UserId,
+            amount:
+            totalPrice > 100
+              ? (100).toFixed(2).toString()
+              : (totalPrice / 10).toFixed(2).toString(),
+          receipientEmail: 'vani@yopmail.com',
+          receipientId: 'ad3e07ce-c502-40fd-bce2-842616837ac9',
+          receipientName: 'WTX ADMIN',
+          receipientType: 'ADMIN',
+            image: receiptUrl,
+            referenceId: transactionId,
+          },
+        },
+      });
+      if (data?.createPayment?.success) {
+        toast.dismiss(toastId);
+        handleConfirmPayment(data?.createPayment?.paymentId);
+   
+      } else {
+        toast.error(data?.createPayment?.message);
+        toast.dismiss(toastId);
+       
+      }
+    } catch (err: any) {
+      console.log(err.message);
+      toast.dismiss(toastId);
+    
+    }
+  };
 
   //
   const addBankHandler = () => {
@@ -642,6 +692,7 @@ const ConfirmShipment = () => {
             }}
             successHandler={() => {
               makeTransferApiCall();
+              setDirectOpen(false);
             }}
             selectedBank={selectedBank}
             setSelectedBank={setSelectedBank}
@@ -668,6 +719,7 @@ const ConfirmShipment = () => {
             subtitle="Choose Your Payment Options"
             btnName1="Plaid"
             btnName2="PayX"
+           btnName4="Direct Transfer"
             btnName3="Cancel"
             onClose={() => {
               setOpenPaymentOptionModal(false);
@@ -680,6 +732,10 @@ const ConfirmShipment = () => {
               setOpenPaymentOptionModal(false);
               setOpenPayxPaymentModal(true);
             }}
+            DirectBankSuccessHandler={() => {
+              setDirectOpen(true);
+              setOpenPaymentOptionModal(false);
+            }}
           />
         )}
 
@@ -691,6 +747,15 @@ const ConfirmShipment = () => {
             }}
           />
         )}
+          {DirectOpen && (
+                    <DirectBankModal
+                      onClose={() => {
+                        setDirectOpen(false);
+                        setOpenPaymentOptionModal(false);
+                      }}
+                      onSubmit={makeDirectTransferApiCall}
+                    />
+                  )}
       </Spinner>
     </>
   );

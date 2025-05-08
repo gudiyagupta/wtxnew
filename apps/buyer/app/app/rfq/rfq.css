@@ -29,3 +29,6 @@
   box-shadow: 0 0 5px lightgray;
   border: solid 2px lightgray;
 }
+.react-datepicker-popper{
+  z-index: 1000;
+}

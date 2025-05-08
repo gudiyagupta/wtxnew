@@ -180,7 +180,7 @@ export default function RegisterControl() {
   // function to handle normal & usda signup
   const handleUserSignup = async (values: any) => {
     const payload = {
-      fullName: loginViaUSDA ? values?.entityName : values?.name,
+      fullName: values?.name,
       email: values?.email,
       password: values?.password,
       businessName: loginViaUSDA ? values?.entityName : values?.business_name,
@@ -289,6 +289,31 @@ export default function RegisterControl() {
                 resetForm,
               }) => (
                 <form onSubmit={handleSubmit}>
+                  {/* NOTE - client confirmation pending */}
+                  {/* Sign Up with USDA */}
+                  {/* <div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        resetForm();
+                        setLoginViaUSDA(!loginViaUSDA);
+                        if (loginViaUSDA) {
+                          setFieldValue('entityName', '');
+                          setFieldValue('entityAddress', '');
+                        }
+                      }}
+                      className={`text-start w-100 btn-custom1 my-4 h-auto min-h-50px ${
+                        loginViaUSDA ? 'text-white menu-background' : ''
+                      }`}
+                    >
+                      <img
+                        src={USDA_LOGO?.src}
+                        className="h-30 me-1 mt-1"
+                        alt="Google"
+                      />
+                      Sign Up with USDA
+                    </button>
+                  </div> */}
                   <div className="mb-3 position-relative">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Country</span>
@@ -502,7 +527,6 @@ export default function RegisterControl() {
                           type="text"
                           id="business_name"
                           className="form-control custom-input"
-                          // placeholder="email@example.com"
                           name="business_name"
                           onChange={handleChange}
                           onBlur={(e) => handleNameBlur(e, setFieldValue)}
@@ -516,32 +540,30 @@ export default function RegisterControl() {
                             </p>
                           )}
                       </div>
-
-                      {/* Full Name */}
-                      <div className="mb-3">
-                        <label className="form-label-custom" htmlFor="email">
-                          <span className="form-label-custom">Full Name</span>
-                          <span className="form-label-required">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          id="name"
-                          className="form-control custom-input"
-                          // placeholder="email@example.com"
-                          name="name"
-                          onChange={handleChange}
-                          onBlur={(e) => handleNameBlur(e, setFieldValue)}
-                          value={values.name}
-                          disabled={socialData?.displayName ? true : false}
-                        />
-                        {errors.name && touched.name && errors.name && (
-                          <p className="text-danger">
-                            {errors?.name as string}
-                          </p>
-                        )}
-                      </div>
                     </>
                   )}
+                  
+                  {/* Full Name */}
+                  <div className="mb-3">
+                    <label className="form-label-custom" htmlFor="email">
+                      <span className="form-label-custom">Full Name</span>
+                      <span className="form-label-required">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="name"
+                      className="form-control custom-input"
+                      // placeholder="email@example.com"
+                      name="name"
+                      onChange={handleChange}
+                      onBlur={(e) => handleNameBlur(e, setFieldValue)}
+                      value={values.name}
+                      disabled={socialData?.displayName ? true : false}
+                    />
+                    {errors.name && touched.name && errors.name && (
+                      <p className="text-danger">{errors?.name as string}</p>
+                    )}
+                  </div>
 
                   {/* Phone Number */}
                   <div className="mb-4 col-lg-12 d-flex custom-pinput">
