@@ -99,6 +99,20 @@ const RFQCard = (props: any) => {
                 ))}
             </div>
           </div>
+          <div className="container m-0 p-0">
+            <div className="row m-0 p-0">
+              {data?.items
+                ?.filter((item1: any) => item1.index === 2)
+                .map((item: any) => (
+                  <div className="col-12 col-sm-4 m-0 p-0" key={item.key}>
+                    <p className="tit-5">
+                      {item?.key}
+                      <b>{item.value}</b>
+                    </p>
+                  </div>
+                ))}
+            </div>
+          </div>
         </div>
       </div>
       {/* Desktop View */}
