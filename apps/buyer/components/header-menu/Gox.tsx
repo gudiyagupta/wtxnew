@@ -10,9 +10,7 @@ const Gox = ({ isOpen }: Props) => {
   return (
     <div>
       <button
-        onClick={()=>
-           window.location.href = `${TRANSX_URL}` 
-        }
+        onClick={() => window.open(TRANSX_URL, '_blank', 'noopener')}
         className={`btn ${
           isOpen ? 'btn-dark' : 'text-dark'
         } dropdown-toggle px-2 py-1 fw-normal fs-6`}
