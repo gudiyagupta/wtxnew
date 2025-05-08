@@ -355,7 +355,7 @@ const AcceptedRfqViewQuote = (props: any) => {
         },
       });
       if (data?.createPayment?.success) {
-        toast.success(data?.makeTransfer?.message);
+        toast.success(data?.createPayment?.message);
         setDirectOpen(false)
         // refetch accepted list
         refetchGetProductData()

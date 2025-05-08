@@ -505,15 +505,11 @@ const AcceptedRfq = (props: any) => {
         },
       });
       if (data?.createPayment?.success) {
-        try {
-          setDirectOpen(false)
-          // refetch accepted list
-          refetchAcceptedList();
-          toast.dismiss(toastId);
-        } catch (err: any) {
-          console.log(err.message);
-          setTranferLoader(false);
-        }
+        toast.success(data?.createPayment?.message);
+        setDirectOpen(false)
+        // refetch accepted list
+        refetchAcceptedList();
+        toast.dismiss(toastId);
         setTranferLoader(false);
       } else {
         toast.error(data?.createPayment?.message);
