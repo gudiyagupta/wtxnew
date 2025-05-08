@@ -63,7 +63,7 @@ const PayxConfirmationModal = ({
                       type="submit"
                      
                       onClick={DirectBankSuccessHandler}
-                      className="btn-custom mb-4 mt-6 w-75 bg-info "
+                      className="btn-custom mb-4 mt-6 w-100 bg-info "
                     >
                       {btnName4}
                     </button>

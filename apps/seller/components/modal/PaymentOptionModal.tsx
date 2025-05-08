@@ -3,11 +3,13 @@ import React from 'react';
 const PaymentOptionModal = ({
   successHandler,
   PayxSuccessHandler,
+  DirectBankSuccessHandler,
   title,
   subtitle,
   btnName1,
   btnName2,
   btnName3,
+  btnName4,
   onClose,
   loading,
 }: any) => {
@@ -56,6 +58,14 @@ const PaymentOptionModal = ({
                       className="btn-custom mb-4 mt-6 w-50 btn-btn-primary"
                     >
                       {btnName2}
+                    </button>
+                    <button
+                      type="submit"
+                     
+                      onClick={DirectBankSuccessHandler}
+                      className="btn-custom mb-4 mt-6 w-75 bg-info "
+                    >
+                      {btnName4}
                     </button>
                     <button
                       type="submit"
