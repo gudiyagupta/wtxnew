@@ -276,6 +276,7 @@ export default function Id({ params }: Props) {
               showRating
               showPriceRange
               isQuoteList
+              showUpdateType
             />
           </div>
           <div
