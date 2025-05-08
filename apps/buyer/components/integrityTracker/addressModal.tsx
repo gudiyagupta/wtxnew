@@ -27,7 +27,7 @@ const AddressModal = (props: any) => {
           <div
             className="modal-content position-relative"
             style={{
-              height: '170px',
+              height: '220px',
               width: '550px',
             }}
           >
