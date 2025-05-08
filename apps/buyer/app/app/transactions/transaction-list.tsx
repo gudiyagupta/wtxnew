@@ -33,17 +33,23 @@ const TransactionList = () => {
   const getTransactionStatus = (value: any) => {
     switch (value) {
       case 'INITIATED':
-        return { name: 'Initiated', class: 'status_open' };
-        case 'FAILED':
-          return { name: 'Failed', class: 'status_open' };
+        return { name: 'Initiated', className: 'status_open' };
+      case 'PENDING':
+        return { name: 'pending', className: 'status_open' };
+      case 'FAILED':
+        return { name: 'Failed', className: 'status_open' };
+      case 'REJECTED':
+        return { name: 'Rejected', className: 'status_open' };
+      case 'CANCELLED':
+        return { name: 'Cancelled', className: 'status_open' };
       case 'IN_ESCROW':
-        return { name: 'In Escrow', class: 'status_pickup' };
+        return { name: 'In Escrow', className: 'status_pickup' };
       case 'PROCESSING':
-        return { name: 'Processing', class: 'status_transnit' };
+        return { name: 'Processing', className: 'status_transnit' };
       case 'PAID':
-        return { name: 'Paid', class: 'status_open' };
+        return { name: 'Paid', className: 'badge bg-success' };
       case 'REFUNDED':
-        return { name: 'Refunded', class: 'status_pickup' };
+        return { name: 'Refunded', className: 'status_pickup' };
       default:
         return;
     }
@@ -101,7 +107,7 @@ const TransactionList = () => {
                       <tr key={i}>
                         <td className="w-20">{listTransaction.orderId}</td>
                         <td>{formatDecimalPrice(listTransaction?.amount)}</td>
-                        <td>{listTransaction?.currency}</td>
+                        <td>{listTransaction?.currency||'USD'}</td>
                         <td>
                           {
                             getTransactionStatus(

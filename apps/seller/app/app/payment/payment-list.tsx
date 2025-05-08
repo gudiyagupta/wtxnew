@@ -244,6 +244,16 @@ const PaymentList = () => {
                             <td className="text-center">
                               {formatDate(paymnet?.createdAt)}
                             </td>
+                            <td
+                              className="link_button view-link cursor-pointer"
+                              onClick={() => {
+                                window.location.href = `/app/payment/${paymnet?.id}`;
+                                // GTI
+                                // routerr.push(`/app/orders/${product?.id}`);
+                              }}
+                            >
+                              View
+                            </td>
                           </tr>
                         );
                       })

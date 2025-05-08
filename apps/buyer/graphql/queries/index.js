@@ -3261,7 +3261,7 @@ export const GET_TRANSACTIONS = gql`
       success
       message
       items {
-       orderId
+      orderId
       amount
       currency
       transactionStatus
@@ -3292,14 +3292,20 @@ query GetTransactionById($transactionId: String!) {
       updatedAt
       account_id
       isPayOut
-      changeLog {
-        createdAt
-        status
-      }
       orderId
       type
       referenceId
       image
+      paymentFlow
+      paymentBy
+      payoutStatus
+      payOutData {
+        payoutDate
+        accountDetails
+        fullName
+        email
+        payoutTransactionId
+      }
     }
   }
 }

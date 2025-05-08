@@ -1421,14 +1421,54 @@ export const GET_TRANSACTION_DATA = gql`
 query GetTransactions($transactionStatus: PaymentStatusKey) {
   getTransactions(transactionStatus: $transactionStatus) {
     items {
-      amount
-      createdAt
-      currency
       orderId
+      amount
+      currency
       transactionStatus
+      createdAt
+      id
+      referenceId
+      image
     }
     message
     success
+  }
+}
+`
+export const GET_TRANSACTION_DETAIL=gql`
+query GetTransactionById($transactionId: String!) {
+  getTransactionById(transactionId: $transactionId) {
+    success
+    message
+    items {
+      id
+      senderId
+      receipientId
+      amount
+      currency
+      sendBy
+      receipientType
+      status
+      transactionStatus
+      createdAt
+      updatedAt
+      account_id
+      isPayOut
+      orderId
+      type
+      referenceId
+      image
+      payoutStatus
+      payOutData {
+        payoutDate
+        accountDetails
+        fullName
+        email
+        payoutTransactionId
+      }
+      paymentBy
+      paymentFlow
+    }
   }
 }
 `
