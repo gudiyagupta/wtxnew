@@ -325,7 +325,7 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
         <div className="mt-3">
           <label className="fw-bold text-black mb-2">Update Type</label>
           {updateTypeOptions?.map((option, index) => (
-            <div key={index}>
+            <div key={index} className='d-flex'>
               <input
                 className="form-check-input me-2"
                 type="radio"
@@ -447,11 +447,13 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
                 />
 
                 {/* rating star */}
+                <div className='d-flex w-100'>
                 <Star key={index} rating={star} maxRating={5} />
                 {/* label with the rating number */}
-                <label htmlFor={`rating-${star}`} className="me-1 ms-2">
+                <label htmlFor={`rating-${star}`} className="me-1 ms-1">
                   {star === 5 ? '(5.0)' : `(${star}.0 & up)`}
                 </label>
+                  </div>
               </div>
             ))}
           </div>
