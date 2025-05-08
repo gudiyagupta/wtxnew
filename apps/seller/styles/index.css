@@ -1228,3 +1228,43 @@
 .footer-background{
   background-color: black !important;
 }
+.status_open {
+  color: #e9a210 !important;
+  background: #ffbf3a4d !important;
+}
+.status_delivered {
+  color: #2fa677 !important;
+  background: #5fb5864a !important;
+}
+.status_transnit {
+  color: #1161be !important;
+  background: #3a71ff4d !important;
+}
+.status_pickup {
+  color: #5e1af0 !important;
+  background: #913aff4d !important;
+}
+.status_returned {
+  color: rgb(255, 255, 255) !important;
+  background: rgb(222, 20, 20) !important;
+}
+.transaction-box {
+  border: 1px solid #ccc;
+  padding: 20px;
+  margin-top: 30px;
+  background-color: #fff;
+  box-shadow: 0 0 5px rgba(0,0,0,0.1);
+}
+.transaction-detail, .bank-detail {
+  white-space: pre-line;
+}
+.back-arrow {
+  font-size: 25px;
+  margin-right: 10px;
+  color: #010101;
+}
+.arrow-icon {
+  font-size: 25px !important;
+  margin-right: 10px !important;
+  color: #010101;
+}

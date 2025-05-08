@@ -1856,3 +1856,13 @@ body {
 .text-wrap-anywhere {
   overflow-wrap: anywhere;
 }
+.transaction-box {
+  border: 1px solid #ccc;
+  padding: 20px;
+  margin-top: 30px;
+  background-color: #fff;
+  box-shadow: 0 0 5px rgba(0,0,0,0.1);
+}
+.transaction-detail, .bank-detail {
+  white-space: pre-line;
+}
