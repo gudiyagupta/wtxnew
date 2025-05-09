@@ -315,12 +315,17 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
                   {product._source?.name || 'Unnamed Product'}
                 </a>
 
-                {/* Unit Price */}
-                {product._source?.unitPrice && (
+                Unit Price
+                {!isNaN(Number(product._source?.unitPrice)) && (
+  <span style={{ fontSize: 12, color: '#555' }}>
+    ${Number(product._source.unitPrice).toFixed(2)}
+  </span>
+)}
+                {/* {product._source?.unitPrice && (
                   <span style={{ fontSize: 12, color: '#555' }}>
-                    ${product._source.unitPrice.toFixed(2)}
+                    ${product._source?.unitPrice&& product._source?.unitPrice?.toFixed(2)}
                   </span>
-                )}
+                )} */}
               </div>
             </div>
           ))}
