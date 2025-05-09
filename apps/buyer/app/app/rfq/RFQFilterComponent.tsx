@@ -229,6 +229,7 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
                   className="cursor-pointer"
                 />
               }
+              toggleCalendarOnIconClick
               showIcon
             />
             {/* To */}
@@ -254,6 +255,7 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
                   className="cursor-pointer"
                 />
               }
+              toggleCalendarOnIconClick
               showIcon
             />
           </div>
