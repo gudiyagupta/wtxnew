@@ -133,33 +133,18 @@ const GlobalBuyGlobalSell = () => {
             buyers and suppliers from all over the world. Here’s how global
             trade in an online marketplace benefits you:
           </p>
-          <div className="ps-5">
-            <p className="m-0">
-              <span className="fw-bold pe-3 fs-2">.</span>Expand your business
-              scale and speed
-            </p>
-            <p className="m-0">
-              <span
-                className="
-                fw-bold
-                pe-3 fs-2"
-              >
-                .
-              </span>
-              Save time and reduce costs
-            </p>
-            <p className="m-0">
-              <span className="fw-bold pe-3 fs-2">.</span>Unlock more business
-              opportunities with digital tools
-            </p>
-            <p className="m-0">
-              <span className="fw-bold pe-3 fs-2">.</span>Facilitate secure and
-              efficient ordering and fulfillment
-            </p>
-            <p className="m-0">
-              <span className="fw-bold pe-3 fs-2">.</span>Break down
-              communication barriers
-            </p>
+          <div className="ps-5 mt-8">
+            <ul className="d-flex flex-column gap-4 m-0 pe-3">
+              <li className="mb-1">Expand your business scale and speed</li>
+              <li className="mb-1">Save time and reduce costs</li>
+              <li className="mb-1">
+                Unlock more business opportunities with digital tools
+              </li>
+              <li className="mb-1">
+                Facilitate secure and efficient ordering and fulfillment
+              </li>
+              <li className="mb-1">Break down communication barriers</li>
+            </ul>
           </div>
         </div>
         <div>
