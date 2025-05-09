@@ -141,7 +141,7 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
               </div>
 
               <h4 className="modal-title mb-3">
-                Upload Receipt / Transaction ID
+              Upload Receipt and Transaction ID
               </h4>
 
               <Formik
