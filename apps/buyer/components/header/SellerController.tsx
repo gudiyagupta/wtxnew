@@ -469,7 +469,8 @@ const SellerController = () => {
                         className="avatar avatar-md rounded-circle"
                       />
                       {profileName?.length > 0 && (
-                        <p className="m-0 ms-2 text-primary d-none d-sm-block">
+                        <p className="m-0 ms-2 text-primary d-none d-sm-block no-translate"
+                        translate="no">
                           {`${profileName?.slice(0, 20)}${
                             profileName?.length > 20 ? '...' : ''
                           }`}
