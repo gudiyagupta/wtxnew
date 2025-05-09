@@ -74,7 +74,7 @@ export default function SecondaryMarket(props: any) {
           :
           <>
           <div className='bg-light d-flex flex-column justify-content-center align-items-center'style={{height:"200px"}}>
-          <h2>List Your  Secondary market Place Order</h2>
+          <h2>List Your  Secondary Market Place Order</h2>
           <br/>
           <button
             onClick={() => (window.location.href = '/list-order')}
