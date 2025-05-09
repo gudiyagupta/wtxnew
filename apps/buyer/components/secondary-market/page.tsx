@@ -36,7 +36,7 @@ export default function SecondaryMarket(props: any) {
       {loading ? (
         <Loader />
       ) : (
-        SecondaryList?.length > 0 && (
+        SecondaryList?.length > 0 ? (
           <>
             <div className="d-flex mx-3 justify-content-between">
               <h2 className="p-0 mb-5">Secondary Marketplace</h2>
@@ -71,6 +71,21 @@ export default function SecondaryMarket(props: any) {
             </div>
           </>
         )
+          :
+          <>
+          <div className='bg-light d-flex flex-column justify-content-center align-items-center'style={{height:"200px"}}>
+          <h2>List Your  Secondary market Place Order</h2>
+          <br/>
+          <button
+            onClick={() => (window.location.href = '/list-order')}
+            className="btn btn-primary"
+          >
+            List Your Order
+          </button>
+          </div>
+          </>
+
+        
       )}
     </>
   );
