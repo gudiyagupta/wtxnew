@@ -1128,7 +1128,7 @@ export default function Id({ params }: Props) {
               title="Payment Options"
               subtitle="Choose Your Payment Options"
               btnName1="Plaid"
-              btnName2="Payx"
+              btnName2="PayX"
               btnName3="Cancel"
                  btnName4="Direct Transfer"
               onClose={() => {
