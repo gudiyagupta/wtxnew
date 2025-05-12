@@ -384,7 +384,7 @@ export default function RegisterControl() {
 
   return (
     <>
-      <div className="col-12 col-md-12 col-xl-12 onboarding_container p-4  mt-15">
+      <div className="col-12 col-md-12 col-xl-12 onboarding_container p-4  mt-8">
         {fcmCalled && <FcmTokenComp />}
         <div
           className="row col-12 col-md-10 col-xl-10 z-index-100 d-flex align-items-center justify-content-center rounded inner-container mt-15"
