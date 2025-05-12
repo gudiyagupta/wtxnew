@@ -3034,6 +3034,7 @@ export const RAISE_OPEN_RFQ = gql`
     createOpenRFQ(input: $input) {
       message
       success
+      isBankAdded
     }
   }
 `;

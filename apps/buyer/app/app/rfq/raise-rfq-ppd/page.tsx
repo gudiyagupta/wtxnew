@@ -17,6 +17,7 @@ import datepickerImage from '../../../../assets/datepicker.png';
 import { RAISE_RFQ_PPD } from '../../../../graphql/mutation';
 import { GET_RFQ_PPD_QUOTE_DETAIL } from 'apps/buyer/graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
+import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 interface Dimension {
   length: string;
   width: string;
@@ -47,6 +48,7 @@ const RaiseRFQ = () => {
   const [createRaiseRfqPpd] = useMutation(RAISE_RFQ_PPD);
   const [isLoading, setIsLoading] = useState<any>(false);
   const [files, setFiles] = useState<any>([]);
+  const [showBankConfirmation, setShoBankConfimation] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
   const [loading, setLoading] = useState(false);
   const [Notes, setNotes] = useState('');
@@ -211,7 +213,12 @@ const RaiseRFQ = () => {
         toast.success(data?.raiseRFQPPD?.message);
         window.location.href = '/app/rfq';
       } else {
-        toast.error(data?.raiseRFQPPD?.message);
+        if (!data?.raiseRFQPPD?.success){
+          if (!data?.raiseRFQPPD?.isBankAdded) {
+            setShoBankConfimation(true);
+          }
+        }
+        // toast.error(data?.raiseRFQPPD?.message);
       }
       setLoading(false);
     } catch (err: any) {
@@ -1024,6 +1031,9 @@ const RaiseRFQ = () => {
                   </div>
                 </div>
               </form>
+              {showBankConfirmation && (
+                <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
+              )}
             </>
           )}
         </Formik>
