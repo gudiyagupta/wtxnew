@@ -249,6 +249,7 @@ export default function Id({ params }: Props) {
       const { data } = await createPayment({
         variables: {
           input: {
+            paymentBy:"RFQ",
             accountId: UserId,
             amount: QuoteDetail?.trackerData?.trackerCost
               ? (
