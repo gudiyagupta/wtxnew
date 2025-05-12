@@ -1093,6 +1093,7 @@ export default function Id({ params }: Props) {
                 setDirectOpen(false);
                 setOptionMethod(false);
               }}
+              country={Rfq_Ppd_Quote_Detail?.country}
               onSubmit={makeDirectTransferApiCall}
             />
           )}

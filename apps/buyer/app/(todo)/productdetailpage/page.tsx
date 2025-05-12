@@ -712,6 +712,7 @@ export default function ProductDetailsPage() {
                 setDirectOpen(false);
                 setOptionMethod(false);
               }}
+              country={SecondaryProductDetail?.country}
               onSubmit={makeDirectTransferApiCall}
             />
           )}

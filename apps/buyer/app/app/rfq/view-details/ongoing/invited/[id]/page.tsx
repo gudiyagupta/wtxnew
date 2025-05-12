@@ -1188,6 +1188,7 @@ export default function Id({ params }: Props) {
                 setDirectOpen(false);
                 setOptionMethod(false);
               }}
+              country={OngoingInviteDetail?.country}
               onSubmit={makeDirectTransferApiCall}
             />
           )}

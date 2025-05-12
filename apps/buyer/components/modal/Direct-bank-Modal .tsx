@@ -12,6 +12,7 @@ import { toast } from 'react-toastify';
 type PaymentModalProps = {
   onClose: () => void;
   onSubmit: any;
+  country?:any
 };
 
 const validationSchema = Yup.object({
@@ -22,6 +23,7 @@ const validationSchema = Yup.object({
 const DirectBankModal: React.FC<PaymentModalProps> = ({
   onClose,
   onSubmit,
+  country
 }) => {
   const [showReceipt, setShowReceipt] = useState(false);
   const [receiptUrl, setReceiptUrl] = useState<string>('');
@@ -34,7 +36,7 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
   const coountry = getUserCountry();
   const { loading: dataLoader, data } = useQuery(GET_ADMIN_BANK_DETAIL, {
     variables: {
-      country: coountry,
+      country: country?country:coountry,
     },
   });
   const bankData = data?.adminBankDetails?.bankList;
