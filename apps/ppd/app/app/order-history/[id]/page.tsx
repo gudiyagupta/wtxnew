@@ -220,7 +220,7 @@ const page = (props: any) => {
     refetch();
     vehicleRefetch();
   };
-  const getOrderActionButton = (item: any,type?:any) => {
+  const getOrderActionButton = (item: any, type?: any) => {
     switch (item?.orderStatus) {
       case 'IN_TRANSIT':
       case 'PROCESSING':
@@ -232,9 +232,15 @@ const page = (props: any) => {
             className="btn-filled width-160px ms-1 p-2"
             onClick={() => {
               if (item?.logisticsBy === 'ThirdParty') {
-                window.open(`${FEDEX_URL}${item?.masterTrackingNumber}`, '_blank');
+                window.open(
+                  `${FEDEX_URL}${item?.masterTrackingNumber}`,
+                  '_blank'
+                );
               } else {
-                const idParam = type === 'sub-pickup' ? `id=${item?.sellerPoId}` : `id=${item?.id}`;
+                const idParam =
+                  type === 'sub-pickup'
+                    ? `id=${item?.sellerPoId}`
+                    : `id=${item?.id}`;
                 window.location.href = `/app/track-order?${idParam}`;
               }
             }}
@@ -278,14 +284,14 @@ const page = (props: any) => {
                 <p className="mb-0 status-box">{apiData?.orderStatus}</p>
               </div>
               <div>
-                {apiData?.orderStatus === 'OPEN' && (
+                {/* {apiData?.orderStatus === 'OPEN' && (
                   <button
                     className="status-box ps-3 pe-3"
                     onClick={handleCancel}
                   >
                     Cancel Order
                   </button>
-                )}
+                )} */}
                 {apiData?.orderStatus === 'PROCESSING' && (
                   <button
                     className="btn-filled width-140px ms-1"
@@ -294,7 +300,6 @@ const page = (props: any) => {
                     Change Status
                   </button>
                 )}
-                  
 
                 {(apiData?.orderStatus === 'IN_TRANSIT' ||
                   apiData?.orderStatus === 'PROCESSING' ||
@@ -581,7 +586,9 @@ const page = (props: any) => {
                               <td>
                                 {item?.serviceType ? item?.serviceType : 'N/A'}
                               </td>
-                              <td>{getOrderActionButton(item,"sub-pickup")}</td>
+                              <td>
+                                {getOrderActionButton(item, 'sub-pickup')}
+                              </td>
                               <td>
                                 <div
                                   onClick={() =>
