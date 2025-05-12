@@ -316,6 +316,7 @@ export default function Id({ params }: Props) {
       const { data } = await createPayment({
         variables: {
           input: {
+            paymentBy:"RFQ",
             accountId: UserId,
             amount: parseFloat(QuoteDetail?.overallPrice).toFixed(2).toString(),
             // Todo : Harcoded for now - Remove after confirmation with Vipin

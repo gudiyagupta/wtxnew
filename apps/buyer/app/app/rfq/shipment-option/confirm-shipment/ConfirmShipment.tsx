@@ -501,6 +501,7 @@ const ConfirmShipment = () => {
       const { data } = await createPayment({
         variables: {
           input: {
+            paymentBy:"SHIPMENT",
             accountId: UserId,
             amount:
             totalPrice > 100
