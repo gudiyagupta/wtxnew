@@ -1264,6 +1264,7 @@ export default function Id({ params }: Props) {
                 setDirectOpen(false);
                 setOptionMethod(false);
               }}
+              country={Rfq_Quote_Detail?.country}
               onSubmit={makeDirectTransferApiCall}
             />
           )}
