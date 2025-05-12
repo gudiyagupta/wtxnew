@@ -229,7 +229,9 @@ const Why = () => {
                 className="btn btn-white btn-radius text-black px-7 py-2"
                 type="submit"
               >
-                <span className="fs-5">Start Selling</span>
+                <a href="/register">
+                  <span className="fs-5 text-dark">Start Selling</span>
+                </a>{' '}
               </button>
             </div>
           </div>

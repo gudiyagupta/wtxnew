@@ -14,6 +14,7 @@ import {
 import toast from 'react-hot-toast';
 import Link from 'next/link';
 import { formatDate, getProductAttribute } from 'apps/seller/utils/functions';
+import { NO_IMAGE } from 'apps/seller/assets';
 
 interface Product {
   id?: string | null;
@@ -261,7 +262,7 @@ const ProductDetailLayout = () => {
                   <div className="text-center position-relative">
                     <span>
                       <img
-                        src={product?.image ? product?.image : ''}
+                        src={product?.image ? product?.image : NO_IMAGE}
                         alt="product-image"
                         className="my-3 img-fluid mh200px"
                       />

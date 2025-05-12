@@ -1,5 +1,6 @@
 import React from 'react';
 import CloseIcon from '../../assets/Close.png';
+import { formattedAddress } from 'apps/seller/utils';
 
 const ConfirmTracker = (props: any) => {
   const {onClose,productInfo, rfqDetails, handleConfirmPay} = props;
@@ -43,41 +44,38 @@ const ConfirmTracker = (props: any) => {
               style={{ marginTop: '', padding: '0px 30px' }}
             >
               <div className="d-flex justify-content-between align-items-center mt-4">
-                <p className="form-label-custom-1 ">PO ID {productInfo ? productInfo?.sellerPoId: "N/A"}</p>
+                <p className="form-label-custom-1 ">
+                  PO ID {rfqDetails ? rfqDetails?.sellerPoId : 'N/A'}
+                </p>
                 <p className="form-label-custom-1 ">
                   Total Number of Boxes:{' '}
-                   {productInfo ? productInfo?.packageDimensions[0]?.boxCount : 'N/A'}
+                  {productInfo
+                    ? productInfo?.packageDimensions[0]?.boxCount
+                    : 'N/A'}
                 </p>
               </div>
 
               <div className="d-flex justify-content-between align-items-center mt-4">
                 <p className="form-label-custom-1 ">Number of Trackers</p>
-                <p className="form-label-custom-1 ">{productInfo ? productInfo?.trackerData?.pallets : 'N/A'}</p>
+                <p className="form-label-custom-1 ">
+                  {productInfo ? productInfo?.trackerData?.pallets : 'N/A'}
+                </p>
               </div>
               <div className="d-flex justify-content-between align-items-center mt-4">
                 <p className="form-label-custom-1 ">Amount ($)</p>
-                <p className="form-label-custom-1 "> {productInfo ? productInfo?.trackerData?.trackerCost: "N/A"}</p>
+                <p className="form-label-custom-1 ">
+                  {' '}
+                  {productInfo ? productInfo?.trackerData?.trackerCost : 'N/A'}
+                </p>
               </div>
 
               <div className="d-flex justify-content-between align-items-center mt-4">
                 <p className="form-label-custom-1 ">Delivery Address</p>
 
                 <p className="form-label-custom-1 text-end">
-                  {rfqDetails && rfqDetails?.farmLocation ? (
-                      <>
-                        {rfqDetails?.farmLocation?.addressLine1 &&
-                          rfqDetails?.farmLocation?.addressLine1}
-                        {rfqDetails?.farmLocation?.addressLine2 &&
-                          `, ${rfqDetails?.farmLocation?.addressLine2}`}
-                        {rfqDetails?.farmLocation?.city &&
-                          `, ${rfqDetails?.farmLocation?.city}`}
-                        {rfqDetails?.farmLocation?.state &&
-                          `, ${rfqDetails?.farmLocation?.state}`}
-                        {rfqDetails?.farmLocation?.country &&
-                          `, ${rfqDetails?.farmLocation?.country}`}
-                        {rfqDetails?.farmLocation?.zipCode &&
-                          ` - ${rfqDetails?.farmLocation?.zipCode}`}
-                      </>) : 'N/A'}
+                  {rfqDetails && rfqDetails?.farmLocation
+                    ? formattedAddress(rfqDetails?.farmLocation)
+                    : 'N/A'}
                 </p>
               </div>
 
@@ -87,10 +85,10 @@ const ConfirmTracker = (props: any) => {
               >
                 <button
                   className="btn-internal-5 mb-2 w-50"
-                    onClick={() => {
-                      handleConfirmPay();
-                      onClose()
-                    }}
+                  onClick={() => {
+                    handleConfirmPay();
+                    onClose();
+                  }}
                   disabled={!productInfo?.trackerData?.trackerCost}
                 >
                   Confirm and Pay

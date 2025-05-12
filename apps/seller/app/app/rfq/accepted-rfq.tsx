@@ -629,6 +629,7 @@ const AcceptedRfq = (props: any) => {
             onClose={() => setOpenAddTracker(false)}
             setOpenTracker={setOpenConfirmTracker}
             productInfo={productInfo}
+            rfqDetailsID={rfqDetails?.sellerPoId}
             handleAddOrderForTracker={handleAddOrderForTracker}
           />
         )}
