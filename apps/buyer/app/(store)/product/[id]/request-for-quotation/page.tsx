@@ -19,11 +19,13 @@ import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
 import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
 import { getKycStatus } from 'apps/buyer/utils/functions';
 import { Spinner } from '@wtx/shared/ui';
+import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 
 const RequestForQuotation = (props: any) => {
   const id = props?.params?.id;
   const totalItems = window.localStorage.getItem('itemUnit') || 1;
   const [buyerId, setBuyerId] = useState('');
+  const [showBankConfirmation, setShoBankConfimation] = useState(false);
   const [count, setCount] = useState(totalItems);
   const [createInvitedRFQ] = useMutation(CREATE_INVITED_RFQ);
   const [loading, setLoading] = useState(false);
@@ -88,8 +90,12 @@ const RequestForQuotation = (props: any) => {
           },
         },
       });
-      if (!data?.createInvitedRFQ?.success)
-        toast.error(data?.createInvitedRFQ?.message);
+      if (!data?.createInvitedRFQ?.success){
+        if (!data?.createInvitedRFQ?.isBankAdded) {
+          setShoBankConfimation(true);
+        }
+
+      }
       else {
         toast.success('Request for quotation raised successfully');
         router.push(`/product/${id}`);
@@ -470,6 +476,9 @@ const RequestForQuotation = (props: any) => {
                     buyerData={buyerData}
                   />
                 )}
+                  {showBankConfirmation && (
+                <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
+              )}
               </div>
             </Spinner>
           </>
