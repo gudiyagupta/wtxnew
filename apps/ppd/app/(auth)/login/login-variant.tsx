@@ -74,6 +74,10 @@ export default function RegisterControl() {
           'refreshToken',
           data?.socialLogin?.refreshToken
         );
+        localStorage.setItem(
+          'onboardedStatus',
+          data?.socialLogin?.onboardedStatus
+        );
         if (data?.socialLogin?.onboardedStatus === false)
           window.location.href ='/onboarding';
         else router.push('/app/dashboard');
@@ -153,6 +157,10 @@ export default function RegisterControl() {
         localStorage.setItem('accessToken', data?.ppdSignin?.accessToken);
         localStorage.setItem('idToken', data?.ppdSignin?.idToken);
         localStorage.setItem('refreshToken', data?.ppdSignin?.refreshToken);
+        localStorage.setItem(
+          'onboardedStatus',
+          data?.ppdSignin?.onboardedStatus
+        );
         if (data?.ppdSignin?.onboardedStatus) {
           window.location.href ='/app/dashboard';
         } else {          

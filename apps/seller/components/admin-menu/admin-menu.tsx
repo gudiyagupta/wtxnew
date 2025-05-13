@@ -18,6 +18,7 @@ export function AdminMenu() {
     setIsHovered(index);
   };
 
+  // prevent user to access site if onboarding isn't done
   useEffect(() => {
     const onBoardingStatus = window.localStorage.getItem('onboardedStatus');
     if (onBoardingStatus === 'false') {
