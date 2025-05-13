@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import items from '../../data/footer.json';
+import { WTX_LOGO } from 'apps/seller/assets';
 
 export function PublicFooter() {
   return (
@@ -13,8 +14,8 @@ export function PublicFooter() {
                   {/* <h1 className="text-white">WorldTradeX</h1> */}
                   <Link className="navbar-brand" href="/">
                     <img
-                      src="https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png"
-                      alt=""
+                      src={WTX_LOGO}
+                      alt="wtx-logo-public-footer"
                       style={{
                         filter: 'invert(1)',
                       }}

@@ -1,6 +1,8 @@
+'use client'
 import Link from 'next/link';
 import { AdminMenu } from '../../components/admin-menu/admin-menu';
 import SellerController from './seller-controller';
+import { WTX_LOGO } from 'apps/seller/assets';
 
 export default function RootLayout({
   children,
@@ -46,9 +48,9 @@ export default function RootLayout({
               <div className="px-4 py-5">
                 <Link href="/" className="navbar-brand">
                   <img
-                    src="https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png"
+                    src={WTX_LOGO}
                     width={200}
-                    alt=""
+                    alt="wtx-logo"
                   />
                 </Link>
               </div>

@@ -8,6 +8,7 @@ import {
   handleDeleteFCM,
   handleGlobalLogout,
 } from 'apps/seller/utils/functions';
+import { WTX_LOGO } from 'apps/seller/assets';
 
 export function PublicHeader() {
   const client = useApolloClient();
@@ -36,8 +37,8 @@ export function PublicHeader() {
               <div className="d-flex justify-content-between w-100 d-lg-none align-items-center p-mobile">
                 <Link className="navbar-brand" href="/">
                   <img
-                    src="https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png"
-                    alt=""
+                    src={WTX_LOGO}
+                    alt="wtx-logo-public-header"
                     width={200}
                   />
                 </Link>
@@ -136,8 +137,8 @@ export function PublicHeader() {
                   <div className="text-center">
                     <Link className="nav-link" href="/">
                       <img
-                        src="https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png"
-                        alt=""
+                        src={WTX_LOGO}
+                        alt="wtx-logo-public-header1"
                         width={250}
                         height={40}
                       />
@@ -149,8 +150,8 @@ export function PublicHeader() {
                     <li className="nav-item dropdown w-100 w-lg-auto">
                       <Link className="nav-link" href="/">
                         <img
-                          src="https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png"
-                          alt=""
+                          src={WTX_LOGO}
+                          alt="wtx-logo-public-header2"
                           width={200}
                           height={40}
                         />
