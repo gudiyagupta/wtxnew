@@ -102,6 +102,7 @@ const OtpPage = ({
         localStorage.setItem('userId', data?.signupOtpVerify?.userId);
         localStorage.setItem('email', data?.signupOtpVerify?.email);
         localStorage.setItem('userName', data?.signupOtpVerify?.userName);
+        localStorage.setItem('onboardedStatus', data?.signupOtpVerify?.onboardedStatus);
         window.location.href = '/onboarding';
       }
       setLoading(false);
