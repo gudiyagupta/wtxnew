@@ -1,5 +1,3 @@
-'use client';
-
 import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
 
