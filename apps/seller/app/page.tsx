@@ -1,10 +1,10 @@
+'use client';
+
 import { PAGE_TITLE } from '@wtx/helper';
-import { ImageSlider } from '@wtx/shared/ui';
 import { Metadata } from 'next';
+
 import PublicFooter from '../components/public-footer/public-footer';
 import PublicHeader from '../components/public-header/public-header';
-import SliderData from '../data/sliderData.json';
-import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -12,6 +12,22 @@ export const metadata: Metadata = {
 };
 
 export default async function Index() {
+
+  // handle redirection based on logged in user
+  const handleStartSelling = () => {
+    const accessToken = window.localStorage.getItem('accessToken');
+    const onBoardingStatus = window.localStorage.getItem('onboardedStatus');
+    if (accessToken) {
+      if (onBoardingStatus === 'false') {
+        window.location.href = '/onboarding';
+      } else {
+        window.location.href = '/app/dashboard';
+      }
+    } else {
+      window.location.href = '/register';
+    }
+  };
+
   return (
     <section>
       <PublicHeader />
@@ -36,16 +52,24 @@ export default async function Index() {
                     Reach millions of B2B buyers globally
                   </h1>
                   <div className="d-flex gap-5 pt-9">
-                    <Link href="/register">
-                      <button className="btn btn-light btn-radius">
-                        Start Selling
-                      </button>
-                    </Link>
-                    <a href="https://buy.worldtradex.com/" target="_blank">
-                      <button className="btn btn-outline-light btn-radius btn-padding">
-                        Find buyers now
-                      </button>
-                    </a>
+                    <button
+                      className="btn btn-light btn-radius"
+                      onClick={handleStartSelling}
+                    >
+                      Start Selling
+                    </button>
+                    <button
+                      className="btn btn-outline-light btn-radius btn-padding"
+                      onClick={() =>
+                        window.open(
+                          'https://buy.worldtradex.com/',
+                          '_blank',
+                          'noopener,noreferrer'
+                        )
+                      }
+                    >
+                      Find buyers now
+                    </button>
                   </div>
                 </div>
               </div>
@@ -232,14 +256,13 @@ export default async function Index() {
               >
                 <span className="fs-5">Chat with consultant</span>
               </button> */}
-              <Link href="/register">
-                <button
-                  className="btn btn-white btn-radius text-black px-7 py-2"
-                  type="submit"
-                >
-                  <span className="fs-5">Start Selling</span>
-                </button>
-              </Link>
+              <button
+                className="btn btn-white btn-radius text-black px-7 py-2"
+                type="button"
+                onClick={handleStartSelling}
+              >
+                <span className="fs-5">Start Selling</span>
+              </button>
             </div>
           </div>
         </div>
