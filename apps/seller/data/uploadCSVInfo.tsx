@@ -1,0 +1,28 @@
+export const UploadCSVInfocolumns = [
+  { name: 'Product Name', note: 'Text (e.g., Fresh Carrots)' },
+  { name: 'Units', note: 'Text (e.g., Kg, Litre, Bunch)' },
+  { name: 'Stocks (Qty.)', note: 'Integer (e.g., 100)' },
+  { name: 'Stocks (Min. Qty.)', note: 'Integer (e.g., 10)' },
+  { name: 'Unit Price $', note: 'Decimal (e.g., 2.50)' },
+  { name: 'HSN Code', note: 'Alphanumeric (e.g., 0706)' },
+  { name: 'Manufactured Date', note: 'YYYY-MM-DD (e.g., 2025-04-01)' },
+  { name: 'Expiry Date', note: 'YYYY-MM-DD (e.g., 2025-05-01)' },
+  { name: 'Storage Type', note: 'Text (e.g., Refrigerated, Ambient)' },
+  { name: 'Shelf Life (Days)', note: 'Integer (e.g., 30)' },
+  { name: 'SKU', note: 'Alphanumeric (e.g., SKU12345)' },
+  { name: 'Brand', note: 'Text' },
+  { name: 'Product Type', note: 'Text (e.g., Vegetable, Dairy)' },
+  { name: 'Pickup Time MIN', note: 'HH:MM (24-hour format, e.g., 08:00)' },
+  { name: 'Pickup Time MAX', note: 'HH:MM (24-hour format, e.g., 17:00)' },
+  { name: 'Product Description', note: 'Text' },
+  { name: 'Place of Origin', note: 'Text' },
+  { name: 'Farm Name', note: 'Text' },
+  {
+    name: 'Product Keywords',
+    note: 'Comma-separated (e.g., organic,fresh,carrots)',
+  },
+  {
+    name: 'Image',
+    note: 'Publicly accessible image URL (only one allowed per product)',
+  },
+];

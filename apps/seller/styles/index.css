@@ -1203,6 +1203,7 @@
   width: 500px !important;
   right: -745px !important;
   height: 330px !important;
+  overflow-y: auto !important;
 }
 .tooltip {
   visibility: hidden;
@@ -1218,7 +1219,7 @@
   height: 225px;
   border-radius: 4px;
   z-index: 1;
-  top: 0px;
+  top: -50px;
   right: -455px;
   transform: translateX(-50%);
   opacity: 0;

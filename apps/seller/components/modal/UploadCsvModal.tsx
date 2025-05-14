@@ -2,7 +2,7 @@
 // third party
 import { Field, Formik } from 'formik';
 import toast from 'react-hot-toast';
-import { useMutation } from '@apollo/client';
+import { gql, useLazyQuery, useMutation } from '@apollo/client';
 import { useState } from 'react';
 // custom
 import ModalHeader from './ModalHeader';
@@ -11,6 +11,9 @@ import { CustomFileInput } from '../customFields/customComponents';
 import { UPLOAD_CSV_ACTION } from 'apps/seller/graphql';
 import { CSV_TEMPLATE } from 'apps/seller/constants/env';
 import { handleDownload } from 'apps/seller/utils';
+import { UploadCSVInfocolumns } from 'apps/seller/data/uploadCSVInfo';
+import Tooltip from '../tooltip/variant';
+// import Tooltip from '../tooltip';
 
 // props
 interface Props {
@@ -31,7 +34,8 @@ const UploadCsvModal: React.FC<Props> = ({ handleSuccess, handleClose }) => {
   const [csvFile, setCsvFile] = useState<any>(null);
 
   // api - upload csv
-  const [uploadCsvAction, {loading: uploadCsvLoading}] = useMutation(UPLOAD_CSV_ACTION);
+  const [uploadCsvAction, { loading: uploadCsvLoading }] =
+    useMutation(UPLOAD_CSV_ACTION);
 
   // function to handle upload csv
   const handleUploadCSV = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -40,6 +44,39 @@ const UploadCsvModal: React.FC<Props> = ({ handleSuccess, handleClose }) => {
       setCsvFile(fileData);
     }
   };
+  const GENERATE_SELLER_DATA_CSV = gql`
+    query GenerateSellerDataCSV {
+      generateSellerDataCSV {
+        success
+        message
+        data
+      }
+    }
+  `;
+  const [generateCSV, { loading: csvLoading }] = useLazyQuery(
+    GENERATE_SELLER_DATA_CSV,
+    {
+      fetchPolicy: 'network-only',
+      onCompleted: (data) => {
+        console.log('CSV data:', data);
+
+        if (
+          data?.generateSellerDataCSV?.success &&
+          data?.generateSellerDataCSV?.data?.downloadUrl
+        ) {
+          // Open the download URL in a new tab or trigger download
+          window.open(data.generateSellerDataCSV.data.downloadUrl, '_blank');
+        } else {
+          toast.error(
+            data?.generateSellerDataCSV?.message || 'Failed to generate CSV'
+          );
+        }
+      },
+      onError: (err) => {
+        toast.error(err.message || 'Failed to generate CSV');
+      },
+    }
+  );
 
   // api call - upload CSV
   const handleSubmit = async (values: any) => {
@@ -64,7 +101,7 @@ const UploadCsvModal: React.FC<Props> = ({ handleSuccess, handleClose }) => {
                 <div>
                   <strong>Invalid Data: {Name}</strong>
                   <ol style={{ margin: 0, paddingLeft: '1rem' }}>
-                    {errors?.map((err:string, index:number) => (
+                    {errors?.map((err: string, index: number) => (
                       <li key={index}>{err}</li>
                     ))}
                   </ol>
@@ -97,7 +134,7 @@ const UploadCsvModal: React.FC<Props> = ({ handleSuccess, handleClose }) => {
         <div className="modal-dialog modal-dialog-centered" role="document">
           <div className="modal-content position-relative">
             <ModalHeader
-              title="Upload Bulk Product"
+              title="Bulk Product Upload"
               handleClose={handleClose}
             />
             <Formik
@@ -107,10 +144,7 @@ const UploadCsvModal: React.FC<Props> = ({ handleSuccess, handleClose }) => {
                 handleSubmit(values);
               }}
             >
-              {({
-                setFieldValue,
-                handleSubmit,
-              }) => (
+              {({ setFieldValue, handleSubmit }) => (
                 <form onSubmit={handleSubmit}>
                   <div className="modal-body">
                     {/* upload */}
@@ -124,6 +158,19 @@ const UploadCsvModal: React.FC<Props> = ({ handleSuccess, handleClose }) => {
                       setFieldValue={setFieldValue}
                       onChange={(e: any) => handleUploadCSV(e)}
                     />
+
+                    {/* Download Existing Products & Farms CSV */}
+                    <div className="mb-3 d-flex align-items-center">
+                      <span className="me-12">Download CSV</span>
+                      <button
+                        type="button"
+                        className="btn btn-outline-primary"
+                        onClick={() => generateCSV()}
+                        disabled={csvLoading}
+                      >
+                        {csvLoading ? 'Generating CSV...' : 'Download'}
+                      </button>
+                    </div>
 
                     {/* download template */}
                     <div>
@@ -144,14 +191,49 @@ const UploadCsvModal: React.FC<Props> = ({ handleSuccess, handleClose }) => {
                       Note :
                       <ol>
                         <li>
-                          Ensure fields match the standard format and all
-                          dropdowns are selected.
+                          You can upload multiple products via CSV. Please
+                          follow the required format below.
                         </li>
                         <li>
-                          Farm name and address must match the default address
-                          in the account.
+                          Only one image per product is supported, provided as a
+                          publicly accessible URL.
                         </li>
                       </ol>
+                    </div>
+
+                    {/* Required Columns Table with Tooltip */}
+                    <div className="mt-4 mb-3">
+                      <Tooltip>
+                        <table
+                          className="table table-bordered mb-0"
+                          style={{
+                            minWidth: 400,
+                            minHeight: 200,
+                            overflowY: 'auto',
+                          }}
+                        >
+                          <thead>
+                            <tr>
+                              <th>Column Name</th>
+                              <th>Expected Format / Notes</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {UploadCSVInfocolumns.map((col) => (
+                              <tr key={col.name}>
+                                <td>{col.name}</td>
+                                <td>{col.note}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </Tooltip>
+                      <span
+                        className="ms-2 text-primary"
+                        style={{ cursor: 'pointer', fontWeight: 500 }}
+                      >
+                        View Required Columns & Format
+                      </span>
                     </div>
 
                     {/* PayX Login button */}
