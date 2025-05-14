@@ -1,0 +1,520 @@
+'use client';
+import React, { useState, useRef, useEffect } from 'react';
+import { X, Send } from 'lucide-react';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchAiQuery } from 'apps/buyer/utils/functions';
+import { usePathname } from 'next/navigation';
+import './searchBar.css';
+// import BusinessCard from '../buisnessCard/BusinessCard';
+// import PackageDetailCard from '../buisnessCard/PackageDetailCard';
+
+interface Message {
+  id: string;
+  text: string;
+  sender: 'user' | 'ai';
+  response?: any;
+  source?: 'elasticsearch' | 'gpt' | 'dynamodb';
+  intent?: any;
+}
+
+interface ChatWindowProps {
+  initialMessage: string;
+  onClose: () => void;
+  setsearchQuery: (query: string) => void;
+}
+
+const ChatWindow: React.FC<ChatWindowProps> = ({
+  initialMessage,
+  onClose,
+  setsearchQuery,
+}) => {
+  const dispatch = useDispatch();
+  const pathname = usePathname();
+  const isHome = pathname === '/';
+  const [businessData, setBusinessData] = useState<any>([]);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [newMessage, setNewMessage] = useState('');
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const [loadingResponseFor, setLoadingResponseFor] = useState<string | null>(
+    null
+  );
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const chatWindowRef = useRef<HTMLDivElement>(null);
+  const AiData = useSelector((state: any) => state?.AiQueryData);
+  const token = window.localStorage.getItem('accessToken') || '';
+  const chatWindowWidth = 350;
+  const chatWindowHeight = 500;
+  const marginTop = 40;
+  const marginLeft = 80;
+  const marginBottom = 90;
+  const marginRight = 40;
+  const [position, setPosition] = useState(() => {
+    if (typeof window === 'undefined') {
+      return { x: marginLeft, y: marginTop };
+    }
+    if (pathname === '/') {
+      // Home page: top-left with margin
+      return { x: marginLeft, y: marginTop * 4 };
+    } else {
+      // Other pages: bottom-right with margin
+      return {
+        x: Math.max(
+          window.innerWidth - chatWindowWidth - marginRight,
+          marginLeft
+        ),
+        y: Math.max(
+          window.innerHeight - chatWindowHeight - marginBottom,
+          marginTop
+        ),
+      };
+    }
+  });
+
+  const chatStyle = { left: `${position.x}px`, top: `${position.y}px` };
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
+
+  useEffect(() => {
+    if (token && AiData?.length > 0) {
+      setBusinessData(AiData);
+    }
+  }, [AiData]);
+
+  // This effect runs when the component mounts or when the initialMessage prop changes
+  // It sets the initial message in the chat and triggers a query to fetch data
+  useEffect(() => {
+    if (initialMessage) {
+      const initialUserMessage: Message = {
+        id: Date.now().toString(),
+        text: initialMessage,
+        sender: 'user',
+      };
+      setMessages([initialUserMessage]);
+      handleQuery(initialMessage);
+      setsearchQuery('');
+    }
+  }, [initialMessage]);
+
+  useEffect(() => {
+    if (!businessData || businessData.length === 0) return;
+
+    setMessages((prevMessages) =>
+      prevMessages.map((msg) => {
+        const match = businessData?.find(
+          (item: any) =>
+            item.query.trim().toLowerCase() === msg.text.trim().toLowerCase() &&
+            msg.sender === 'user' &&
+            !msg.response
+        );
+        console.log('match', match);
+        if (match) {
+          setLoadingResponseFor(null);
+          return {
+            ...msg,
+            response: match.response,
+            source: match.source,
+            intent: match?.intent,
+          };
+        }
+        return msg;
+      })
+    );
+
+    // Show all previous businessData for loggedIn user
+    if (token) {
+      setMessages((prevMessages) => {
+        const existingTexts = new Set(
+          prevMessages.map((msg) => msg.text.trim().toLowerCase())
+        );
+        console.log('businessData', businessData);
+        const restored = businessData
+          .filter(
+            (item: any) => !existingTexts.has(item.query.trim().toLowerCase())
+          )
+          .map((item: any, i: number) => ({
+            id: `restored-${i}`,
+            text: item.query,
+            sender: 'user',
+            response: item.response,
+            source: item.source,
+            intent: item?.intent,
+          }));
+
+        return [...restored, ...prevMessages];
+      });
+    }
+  }, [businessData]);
+
+  // function to call the ai query and fetch data
+  const handleQuery = async (query: string) => {
+    setLoadingResponseFor(query);
+    await fetchAiQuery(query, dispatch);
+    if (!token) {
+      const data: any = sessionStorage.getItem('LocalAiData');
+      const LocalAiData = data && JSON?.parse(data);
+      setBusinessData(LocalAiData);
+    }
+  };
+
+  const handleSendMessage = async () => {
+    if (!newMessage.trim()) return;
+
+    const message: Message = {
+      id: Date.now().toString(),
+      text: newMessage.trim(),
+      sender: 'user',
+    };
+
+    setMessages((prev) => [...prev, message]);
+    await handleQuery(newMessage.trim());
+    setNewMessage('');
+  };
+
+  const formatSummary = (text: string) => {
+    if (!text) return null;
+
+    const lines = text
+      .split('\n')
+      .map((l) => l.replace(/^-+\s*/, '').trim())
+      .filter(Boolean);
+
+    const elements: React.ReactNode[] = [];
+
+    const renderLineWithLinks = (line: string, lineIndex: number) => {
+      const parts: React.ReactNode[] = [];
+      let lastIndex = 0;
+
+      // Match both Markdown-style links and plain URLs or domains
+      const regex =
+        /\[([^\]]+)\]\(([^)]+)\)|\b(https?:\/\/[^\s)]+|www\.[^\s)]+|[a-z0-9.-]+\.[a-z]{2,})(?![^<]*>)/gi;
+
+      let match;
+      while ((match = regex.exec(line)) !== null) {
+        const [fullMatch, markdownText, markdownUrl, plainUrl] = match;
+
+        // Push text before the match
+        if (match.index > lastIndex) {
+          parts.push(line.slice(lastIndex, match.index));
+        }
+
+        if (markdownText && markdownUrl) {
+          // Markdown link
+          parts.push(
+            <a
+              key={`md-${lineIndex}-${match.index}`}
+              href={markdownUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline"
+            >
+              {markdownText}
+            </a>
+          );
+        } else if (plainUrl) {
+          let url = plainUrl;
+          if (!/^https?:\/\//i.test(url)) {
+            url = 'https://' + url;
+          }
+
+          parts.push(
+            <a
+              key={`plain-${lineIndex}-${match.index}`}
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline"
+            >
+              {plainUrl}
+            </a>
+          );
+        }
+
+        lastIndex = regex.lastIndex;
+      }
+
+      if (lastIndex < line.length) {
+        parts.push(line.slice(lastIndex));
+      }
+
+      return <>{parts.length > 0 ? parts : [line]}</>;
+    };
+
+    const fullText = lines.join(' ');
+    const stepMatches = fullText.split(/(?=\d+\.\s)/g);
+
+    stepMatches.forEach((segment, index) => {
+      const match = segment.match(/^(\d+)\.\s+(.*)/);
+      if (match) {
+        const stepContent = match[2].trim();
+        elements.push(
+          <li key={`step-${index}`} className="mb-2">
+            {renderLineWithLinks(stepContent, index)}
+          </li>
+        );
+      } else {
+        elements.push(
+          <div key={`para-${index}`} className="mb-2">
+            {renderLineWithLinks(segment, index)}
+          </div>
+        );
+      }
+    });
+
+    return <ol className="list-decimal ml-6">{elements}</ol>;
+  };
+
+  // this function renders the message content based on the source of the response
+  // if the source is elasticsearch, it displays product details, otherwise it formats the summary from gpt
+  const renderMessageContent = (msg: Message) => {
+    const maxDisplay = 5;
+
+    // ElasticSearch Products
+    if (msg.source === 'elasticsearch' && Array.isArray(msg.response)) {
+      const visibleProducts: any = msg.response.slice(0, maxDisplay);
+      return (
+        <div className="message-content">
+          {visibleProducts?.map((product: any, index: number) => (
+            <div
+              key={index}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                borderBottom: '1px solid #ccc',
+                padding: '6px 0',
+              }}
+            >
+              {/* Product Image */}
+              {product._source?.image && (
+                <img
+                  src={product._source.image}
+                  alt={product._source.name || 'Product Image'}
+                  style={{
+                    width: 40,
+                    height: 40,
+                    objectFit: 'cover',
+                    marginRight: 8,
+                    borderRadius: 4,
+                  }}
+                />
+              )}
+
+              <div>
+                {/* Product Name */}
+                <a
+                  href={`/product/${product._id}`}
+                  className="product-link"
+                  style={{
+                    textDecoration: 'underline',
+                    color: '#007bff',
+                    display: 'block',
+                  }}
+                >
+                  {product._source?.name || 'Unnamed Product'}
+                </a>
+                Unit Price
+                {!isNaN(Number(product._source?.unitPrice)) && (
+                  <span style={{ fontSize: 12, color: '#555' }}>
+                    ${Number(product._source.unitPrice).toFixed(2)}
+                  </span>
+                )}
+                {/* {product._source?.unitPrice && (
+                  <span style={{ fontSize: 12, color: '#555' }}>
+                    ${product._source?.unitPrice&& product._source?.unitPrice?.toFixed(2)}
+                  </span>
+                )} */}
+              </div>
+            </div>
+          ))}
+          {msg.response.length > maxDisplay && (
+            <div style={{ marginTop: '10px', textAlign: 'center' }}>
+              <a
+                href="/ai-product"
+                style={{ textDecoration: 'underline', color: 'black' }}
+              >
+                See more
+              </a>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // GPT Response
+    if (msg.source === 'gpt') {
+      return (
+        <div className="message-content">
+          {formatSummary(msg.response || '')}
+        </div>
+      );
+    }
+
+    // DynamoDB Business Cards
+    if (
+      (msg.intent === 'Gox' || msg?.intent === 'ppd') &&
+      msg.source === 'dynamodb'
+    ) {
+      return (
+        <div
+          className="message-content bg-light p-3 rounded mt-2"
+          style={{ maxHeight: '300px', overflowY: 'auto' }}
+        >
+          {msg?.response.map((business: any, index: number) => {
+            return (
+              <>
+                <div
+                  key={`dynamo-${index}`}
+                  className="mb-3"
+                  onClick={() => {
+                    if (msg?.intent === 'ppd' && msg?.source === 'dynamodb') {
+                      if (token) {
+                        window.location.href = '/app/rfq/raise-rfq-ppd';
+                      } else {
+                        window.location.href = '/login';
+                      }
+                    }
+                  }}
+                >
+                  {/* <BusinessCard
+                    name={business?.businessName}
+                    rating={business?.averageRating}
+                    phone={
+                      msg.intent === 'Gox' ? business?.phoneNo : business?.phone
+                    }
+                  /> */}
+                </div>
+              </>
+            );
+          })}
+        </div>
+      );
+    }
+    if (
+      (msg?.intent === 'price-comparison-product' ||
+        msg?.intent === 'price-comparison') &&
+      msg.source === 'dynamodb'
+    ) {
+      return (
+        <div
+          className="message-content bg-light p-3 rounded mt-2"
+          style={{ maxHeight: '300px', overflowY: 'auto' }}
+        >
+          {msg?.response.map((PackageData: any, index: number) => {
+            return (
+              <>
+                {/* <div key={`dynamo-${index}`} className="mb-3">
+                  <PackageDetailCard
+                    packageName={PackageData?.packageName}
+                    dimensions={
+                      PackageData?.packageDimensions
+                        ? `${PackageData?.packageDimensions?.length}x${PackageData?.packageDimensions?.width}x${PackageData?.packageDimensions?.height} ${PackageData?.packageDimensions?.dimensionUnit}`
+                        : ''
+                    }
+                    weightRange={`${PackageData?.minWeight}- ${PackageData?.maxWeight}`}
+                    pricePerWeight={PackageData?.pricePerWeight}
+                    transitTime={PackageData?.transitEstimatedDays}
+                    shipmentType={PackageData?.shipmentType}
+                    fuelCharge={PackageData?.fuelCharge}
+                    flightType={PackageData?.flightType}
+                    priority={PackageData?.priority}
+                    truckType={PackageData?.truckType}
+                    freightType={PackageData?.frieghtType}
+                  />
+                </div> */}
+              </>
+            );
+          })}
+        </div>
+      );
+    }
+
+    return null;
+  };
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    const rect = chatWindowRef.current?.getBoundingClientRect();
+    if (rect) {
+      setDragOffset({
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+      });
+      setIsDragging(true);
+    }
+  };
+
+  const handleMouseUp = () => setIsDragging(false);
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (isDragging) {
+      setPosition({
+        x: e.clientX - dragOffset.x,
+        y: e.clientY - dragOffset.y,
+      });
+    }
+  };
+
+  return (
+    <div
+      ref={chatWindowRef}
+      className="chat-window"
+      style={chatStyle}
+      onMouseDown={handleMouseDown}
+      onMouseUp={handleMouseUp}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseUp}
+    >
+      <div className="chat-header-2">
+        <h5 className="m-0 text-white">WorldTradeX AI Assistant</h5>
+        <button className="close-btn" onClick={onClose}>
+          <X size={20} />
+        </button>
+      </div>
+
+      <div className="chat-messages">
+        {messages.map((msg) => (
+          <React.Fragment key={msg.id}>
+            <div
+              className={`message ${
+                msg.sender === 'user' ? 'user-message' : 'ai-message'
+              }`}
+            >
+              <div className="message-content">{msg.text}</div>
+            </div>
+            {msg.response ? (
+              <div className="message ai-message">
+                {renderMessageContent(msg)}
+              </div>
+            ) : loadingResponseFor === msg.text ? (
+              <div className="message ai-message italic text-muted">
+                <div className="message-content">Thinking...</div>
+              </div>
+            ) : null}
+          </React.Fragment>
+        ))}
+        <div ref={messagesEndRef} />
+      </div>
+
+      <div className="chat-input">
+        <input
+          type="text"
+          value={newMessage}
+          onChange={(e) => setNewMessage(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
+          placeholder="Type your message..."
+          className="form-control"
+        />
+        <button
+          className="send-btn"
+          onClick={handleSendMessage}
+          disabled={!newMessage.trim()}
+        >
+          <Send size={20} />
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default ChatWindow;
