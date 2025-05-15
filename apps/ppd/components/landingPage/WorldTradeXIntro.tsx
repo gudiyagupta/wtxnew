@@ -1,4 +1,7 @@
 import React from 'react';
+import GLOBAL_1 from '../../assets/ppd_global-1.jpeg';
+import GLOBAL_2 from '../../assets/ppd_global-2.jpeg';
+import GLOBAL_3 from '../../assets/ppd_global-3.jpeg';
 
 const WorldTradeXIntro = () => {
   return (
@@ -149,7 +152,7 @@ const WorldTradeXIntro = () => {
           <div className="col-lg-6">
             <div className="position-relative">
               <img
-                src="https://images.unsplash.com/photo-1506744038136-46273834b3fb"
+                src={GLOBAL_1.src}
                 alt="WorldTradeX Global Network"
                 className="img-fluid rounded-4 shadow"
               />
@@ -192,14 +195,14 @@ const WorldTradeXIntro = () => {
             <div className="row mt-4 g-3">
               <div className="col-6">
                 <img
-                  src="https://images.unsplash.com/photo-1500673922987-e212871fec22"
+                  src={GLOBAL_2.src}
                   alt="Supply Chain Connectivity"
                   className="img-fluid rounded-3 shadow-sm h-100 object-fit-cover"
                 />
               </div>
               <div className="col-6">
                 <img
-                  src="https://images.unsplash.com/photo-1488590528505-98d2b5aba04b"
+                  src={GLOBAL_3.src}
                   alt="Digital Trade Platform"
                   className="img-fluid rounded-3 shadow-sm h-100 object-fit-cover"
                 />

@@ -1,4 +1,5 @@
 import React from 'react';
+import SUSTAINIBILITY from '../../assets/sustainibilty.jpg';
 
 const Sustainability = () => {
   return (
@@ -12,7 +13,7 @@ const Sustainability = () => {
 
               <div className="position-relative shadow rounded">
                 <img
-                  src="https://images.unsplash.com/photo-1472653525502-fc569e405a74?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80"
+                  src={SUSTAINIBILITY.src}
                   alt="Sustainable agriculture"
                   className="img-fluid rounded"
                 />

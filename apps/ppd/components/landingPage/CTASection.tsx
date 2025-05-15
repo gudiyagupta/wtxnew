@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import React from 'react';
 
 const CTASection = () => {
@@ -21,9 +22,12 @@ const CTASection = () => {
         </p>
 
         <div className="d-flex flex-column flex-sm-row justify-content-center gap-3">
-          <button className="btn btn-lg btn-light text-primary fw-medium px-5 py-3">
+          <Link
+            href="/login"
+            className="btn btn-lg btn-light text-primary fw-medium px-5 py-3"
+          >
             Become a Partner
-          </button>
+          </Link>
         </div>
       </div>
     </div>
