@@ -133,6 +133,10 @@ const ViewRaisedDetails = () => {
         if (!data?.createOpenRFQ?.isBankAdded) {
           setShoBankConfimation(true);
         }
+        else{
+          toast.error(data?.createOpenRFQ?.message);
+        }
+     
 
       }
        else {

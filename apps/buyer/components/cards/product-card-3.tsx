@@ -3,6 +3,9 @@ import ReactCountryFlag from 'react-country-flag';
 import Star from '../star/star';
 import { Galleria } from 'primereact/galleria';
 import { useRouter } from 'next/navigation';
+import mixpanel from 'mixpanel-browser';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_PRODUCT_VIEWED } from 'apps/buyer/constants/mix_panel_constant';
 
 const ProductCard3 = (props: any) => {
   const router = useRouter();
@@ -54,7 +57,20 @@ const ProductCard3 = (props: any) => {
           activeIndex={currentIndex}
         />
 
-        <div className="card-body mt-2">
+        <div className="card-body mt-2"
+            onClick={(e) => {
+              e.preventDefault();
+               trackMixpanelEvent(BUYER_PRODUCT_VIEWED,{
+                product_id: props?.item.id,
+                       })
+                // Mixpanel tracking
+               
+          
+                // Navigate to the product page
+                window.location.href = `/product/${props?.item.id}`;
+              
+            }}
+        >
           <p
             onClick={() => router.push(`/product/${props?.items?.Id}`)}
             className="w-100 multiline-truncate text-left text-title-card"

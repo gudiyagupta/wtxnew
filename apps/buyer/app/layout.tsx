@@ -12,7 +12,6 @@ import { getMainDefinition } from '@apollo/client/utilities';
 import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import { createClient } from 'graphql-ws';
 import { useRouter } from 'next/navigation';
-
 // Static imports
 import Footer from '../components/footer/footer';
 import Header from '../components/header/header';
@@ -27,6 +26,7 @@ import { setContext } from '@apollo/client/link/context';
 import { onError } from '@apollo/client/link/error';
 import { PersistGate } from 'redux-persist/integration/react';
 import { store, persistor } from './(store)/store';
+
 
 // Function to handle logout
 
@@ -91,6 +91,7 @@ import '../styles/index1.css';
 import '../assets/custom.css';
 import Cookies from 'js-cookie';
 import SearchBar from '../components/searchbar/SearchBar';
+import { initMixpanel } from '../utils/mixPanel';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -118,6 +119,8 @@ export default function RootLayout({
     Cookies.remove('refreshAccessToken');
     router.push('/'); // Redirect without reload
   };
+  initMixpanel(process.env?.NEXT_PUBLIC_MIX_PANEL_TOKEN);
+
 
   // Create an error link to handle authentication errors
   const errorLink = onError(({ graphQLErrors, networkError }) => {

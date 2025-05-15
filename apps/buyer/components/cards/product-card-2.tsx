@@ -1,10 +1,26 @@
 import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
+import { BUYER_PRODUCT_VIEWED } from 'apps/buyer/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import mixpanel from 'mixpanel-browser';
 import React from 'react';
 
 const ProductCard2 = (props: any) => {
   const { item } = props;
   return (
-    <a className="card card-2" href={`/product/${item.id}`}>
+    <a className="card card-2" 
+           onClick={(e) => {
+            e.preventDefault();
+            if (item?.id) {
+              // Mixpanel tracking
+              trackMixpanelEvent(BUYER_PRODUCT_VIEWED,{
+                        product_id: item.id,
+                      })
+        
+              // Navigate to the product page
+              window.location.href = `/product/${item.id}`;
+            }
+          }}
+    >
       <div className="container h-100">
         <div className="row p-0 h-auto">
           <div className="col-5 p-0 h-100">

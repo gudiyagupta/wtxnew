@@ -210,9 +210,12 @@ const RFQDetails = (props: any) => {
         toast.success('Quote Updated Successfully');
         window.location.href = '/app/rfq';
       } else {
-        if (!data?.updateQuotation?.success){
-          if (!data?.updateQuotation?.isBankAdded) {
+        if (!successRfq?.updateQuotation?.success){
+          if (!successRfq?.updateQuotation?.isBankAdded) {
             setShoBankConfimation(true);
+          }
+          else{
+            toast.error(successRfq?.updateQuotation?.message);
           }
       }
     }
@@ -294,12 +297,15 @@ const RFQDetails = (props: any) => {
         toast.success('Quote Sent Successfully');
         window.location.href = '/app/rfq';
       } else {
-        if (!data?.sendQuotation?.success){
-          if (!data?.sendQuotation?.isBankAdded) {
+        if (!successRfq?.sendQuotation?.success){
+          if (!successRfq?.sendQuotation?.isBankAdded) {
             setShoBankConfimation(true);
           }
+          else{
+
+            toast.error(successRfq?.sendQuotation?.message);
+          }
       }
-        // toast.error(successRfq?.sendQuotation?.message);
       }
       setisLoading(false);
     } catch (err: any) {
