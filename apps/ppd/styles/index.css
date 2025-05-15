@@ -3532,3 +3532,8 @@ body {
 .transaction-detail, .bank-detail {
   white-space: pre-line;
 }
+
+.gradient-background {
+  background: linear-gradient(180deg, #0d2942 0%, #1a6c92 50%, #27acc7 100%);
+  min-height: 80vh;
+}
