@@ -606,10 +606,12 @@ const CreateProductLayout = () => {
         },
         sampleProductInfo: {
           sampleAvailability: formData?.sampleAvailability,
-          samplePricePerPiece: Number(parseFloat(formData?.samplePricePerPiece).toFixed(2)),
-          sampleUnit: formData?.sampleUnit,
-          sampleQuantityMax: parseInt(formData?.sampleQuantityMax),
-          sampleDescription: formData?.sampleDescription,
+          ...(formData?.sampleAvailability && {
+            samplePricePerPiece: Number(parseFloat(formData?.samplePricePerPiece).toFixed(2)),
+            sampleUnit: formData?.sampleUnit,
+            sampleQuantityMax: parseInt(formData?.sampleQuantityMax),
+            sampleDescription: formData?.sampleDescription,
+          })
         },
       };
 
