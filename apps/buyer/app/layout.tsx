@@ -91,7 +91,7 @@ import '../styles/index1.css';
 import '../assets/custom.css';
 import Cookies from 'js-cookie';
 import SearchBar from '../components/searchbar/SearchBar';
-import { initMixpanel } from '../utils/mixPanel';
+// import mixpanel from 'mixpanel-browser';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -119,7 +119,10 @@ export default function RootLayout({
     Cookies.remove('refreshAccessToken');
     router.push('/'); // Redirect without reload
   };
-  initMixpanel(process.env?.NEXT_PUBLIC_MIX_PANEL_TOKEN);
+//   mixpanel.init(`${process.env.NEXT_PUBLIC_MIX_PANEL_TOKEN}`, {
+//     autocapture: true,    // enable autocapture
+//     debug:true
+// });
 
 
   // Create an error link to handle authentication errors

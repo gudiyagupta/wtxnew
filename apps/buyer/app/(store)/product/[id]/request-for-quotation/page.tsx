@@ -92,10 +92,10 @@ const RequestForQuotation = (props: any) => {
           },
         },
       });
-    trackMixpanelEvent(BUYER_PRODUCT_QUATATAION_RAISED,{
-    product_id: id,
-    status:data?.createInvitedRFQ?.success
-    })
+    // trackMixpanelEvent(BUYER_PRODUCT_QUATATAION_RAISED,{
+    // product_id: id,
+    // status:data?.createInvitedRFQ?.success
+    // })
       if (!data?.createInvitedRFQ?.success){
         if (!data?.createInvitedRFQ?.isBankAdded) {
           setShoBankConfimation(true);

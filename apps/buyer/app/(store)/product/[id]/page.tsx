@@ -385,9 +385,9 @@ export default function Id(props: Props) {
                     <button
                       className="btn bg-orange text-black"
                       onClick={() => {
-                        trackMixpanelEvent(BUYER_PRODUCT_REQUEST_FOR_QUATATION,{
-                          product_id: id,
-                        })
+                        // trackMixpanelEvent(BUYER_PRODUCT_REQUEST_FOR_QUATATION,{
+                        //   product_id: id,
+                        // })
                         if (!buyerToken) {
                           setOpenAuthModal(true);
                           return;

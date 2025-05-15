@@ -110,8 +110,8 @@ const SellerController = () => {
     if (data) {
       // Auth.signOut()
       window.localStorage.clear();
-      trackMixpanelEvent(BUYER_LOGOUT)
-      MixpanelUserReset()
+      // trackMixpanelEvent(BUYER_LOGOUT)
+      // MixpanelUserReset()
       Cookies.remove('accessToken');
       Cookies.remove('iv');
       Cookies.remove('PayxId');
@@ -232,7 +232,7 @@ const SellerController = () => {
 
       // Set cookie
       Cookies.set('googtrans', '/en/en');
-      trackMixpanelEvent(BUYER_PREFERRED_LANGUAGE)
+      // trackMixpanelEvent(BUYER_PREFERRED_LANGUAGE)
 
       // Initialize Google Translate
       // @ts-ignore

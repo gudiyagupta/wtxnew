@@ -120,9 +120,9 @@ export function CategoryDropdown({ isOpen, onToggle }: CategoryDropdownProps) {
                       <li key={subcategory.id}>
                         <a
                         onClick={()=>{
-                          trackMixpanelEvent(BUYER_PRODUCT_SUB_CATEGORY_VIEW,{
-                            sub_category_id:subcategory.id
-                        })
+                        //   trackMixpanelEvent(BUYER_PRODUCT_SUB_CATEGORY_VIEW,{
+                        //     sub_category_id:subcategory.id
+                        // })
                         window.location.href=`/sub-category/${subcategory.id}`
                         }
                             

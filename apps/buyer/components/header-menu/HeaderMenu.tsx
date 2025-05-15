@@ -47,7 +47,7 @@ export function HeaderMenu() {
             <CategoryDropdown
               isOpen={activeDropdown === 'category'}
               onToggle={() =>{ handleDropdownToggle('category')
-                trackMixpanelEvent(BUYER_PRODUCT_CATEGORY_VIEW)
+                // trackMixpanelEvent(BUYER_PRODUCT_CATEGORY_VIEW)
               }}
             />
           </div>
