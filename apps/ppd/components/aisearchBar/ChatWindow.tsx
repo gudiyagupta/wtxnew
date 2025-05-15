@@ -2,7 +2,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { X, Send } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchAiQuery } from 'apps/buyer/utils/functions';
+// import { fetchAiQuery } from 'apps/buyer/utils/functions';
 import { usePathname } from 'next/navigation';
 import './searchBar.css';
 // import BusinessCard from '../buisnessCard/BusinessCard';
@@ -93,7 +93,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
         sender: 'user',
       };
       setMessages([initialUserMessage]);
-      handleQuery(initialMessage);
+      // handleQuery(initialMessage);
       setsearchQuery('');
     }
   }, [initialMessage]);
@@ -149,15 +149,15 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   }, [businessData]);
 
   // function to call the ai query and fetch data
-  const handleQuery = async (query: string) => {
-    setLoadingResponseFor(query);
-    await fetchAiQuery(query, dispatch);
-    if (!token) {
-      const data: any = sessionStorage.getItem('LocalAiData');
-      const LocalAiData = data && JSON?.parse(data);
-      setBusinessData(LocalAiData);
-    }
-  };
+  // const handleQuery = async (query: string) => {
+  //   setLoadingResponseFor(query);
+  //   await fetchAiQuery(query, dispatch);
+  //   if (!token) {
+  //     const data: any = sessionStorage.getItem('LocalAiData');
+  //     const LocalAiData = data && JSON?.parse(data);
+  //     setBusinessData(LocalAiData);
+  //   }
+  // };
 
   const handleSendMessage = async () => {
     if (!newMessage.trim()) return;
@@ -169,7 +169,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     };
 
     setMessages((prev) => [...prev, message]);
-    await handleQuery(newMessage.trim());
+    // await handleQuery(newMessage.trim());
     setNewMessage('');
   };
 
