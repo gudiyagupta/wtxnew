@@ -163,6 +163,10 @@ export const GET_PRODUCT_DETAILS = gql`
         status
         farmName
         productCategoryName
+        sampleAvailability
+        sampleQuantityMax
+        samplePricePerPiece
+        sampleDescription
       }
       success
       message

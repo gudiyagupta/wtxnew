@@ -826,11 +826,11 @@ const CreateProductLayout = () => {
         minDuration: res?.pickupTime?.minimum,
         maxDuration: res?.pickupTime?.maximum,
         // sample product
-        // sampleAvailability: formData?.sampleAvailability,
-        //   samplePricePerPiece: parseFloat(formData?.samplePricePerPiece).toFixed(2),
-        //   sampleUnit: formData?.sampleUnit,
-        //   sampleQuantityMax: formData?.sampleQuantityMax,
-        //   sampleDescription: formData?.sampleDescription,
+        sampleAvailability: res?.sampleAvailability || false,
+        samplePricePerPiece: res?.samplePricePerPiece || '',
+        sampleUnit: res?.sampleUnit || '',
+        sampleQuantityMax: res?.sampleQuantityMax  || '',
+        sampleDescription: res?.sampleDescription  || '',
       });
 
       const updatedAttributes = attributes.map((attribute) => {
