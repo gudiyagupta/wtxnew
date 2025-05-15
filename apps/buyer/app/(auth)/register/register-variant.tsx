@@ -20,6 +20,8 @@ import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import useSocialAuth from 'apps/buyer/hooks/useSocialAuth';
 import Cookies from 'js-cookie';
 import { clearUserData } from 'apps/buyer/utils/functions';
+import { MixPanelRegister, trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_REGISTER } from 'apps/buyer/constants/mix_panel_constant';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -118,6 +120,15 @@ export default function RegisterControl() {
       input: body,
     },
   });
+  MixPanelRegister({
+    "fullName": name,
+    "phone": mobileNumber,
+    "businessName": business_name,
+    "email":email,
+    "country":country,
+    "status":data?.buyerSignup?.success
+  })
+  trackMixpanelEvent(BUYER_REGISTER)
   if (!data?.buyerSignup?.success){
     toast.error(data?.buyerSignup?.message);
     setLoading(false);

@@ -22,6 +22,10 @@ export function MixpanelUserIdentity(identity:string) {
     if (!identity) return;
     mixpanel.identify(identity);
   }
-  export function MixpanelUserReset() {
+export function MixpanelUserReset() {
     mixpanel.reset();
+  }
+  export function MixPanelRegister( properties = {}) {
+    mixpanel.register(
+    properties);
   }
