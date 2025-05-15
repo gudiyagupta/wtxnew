@@ -167,6 +167,7 @@ export const GET_PRODUCT_DETAILS = gql`
         sampleQuantityMax
         samplePricePerPiece
         sampleDescription
+        sampleUnit
       }
       success
       message
