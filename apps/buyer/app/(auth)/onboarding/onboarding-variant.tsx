@@ -141,9 +141,9 @@ export default function RegisterControl() {
       let country: any;
       google.maps.event.addListener(autocomplete, 'place_changed', async () => {
         const place = autocomplete.getPlace();
-        let address: any = place.address_components;
-        let newAdd: any = [];
-        let newAdd1: any = [];
+        const address: any = place.address_components;
+        const newAdd: any = [];
+        const newAdd1: any = [];
         let temp: any;
         const requestOptions = {
           method: 'GET',
@@ -277,7 +277,7 @@ export default function RegisterControl() {
               break;
           }
         }
-        let selectedCountryData: any = await temp.find(
+        const selectedCountryData: any = await temp.find(
           (item: any) => item?.name === country
         );
         setStates(selectedCountryData?.states || []);
@@ -372,6 +372,7 @@ export default function RegisterControl() {
         setFCMCalled(true);
         refetchBuyerDetails();
         toast.success(data?.buyerOnboarding?.message);
+        window.localStorage.setItem('onboardedStatus', 'true');
         handleRequestKyc(RequestKYC);
         router.push('/app/dashboard');
       }
