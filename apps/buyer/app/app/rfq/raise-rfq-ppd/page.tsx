@@ -217,8 +217,11 @@ const RaiseRFQ = () => {
           if (!data?.raiseRFQPPD?.isBankAdded) {
             setShoBankConfimation(true);
           }
+          else{
+
+            toast.error(data?.raiseRFQPPD?.message);
+          }
         }
-        // toast.error(data?.raiseRFQPPD?.message);
       }
       setLoading(false);
     } catch (err: any) {

@@ -5,6 +5,8 @@ import {
   LIST_PRODUCT_CATEGORIES,
   PRODUCT_SUBCATEGORIES_BY_PRODUCT_CATEGORY_ID,
 } from 'apps/buyer/graphql/queries';
+import { BUYER_PRODUCT_SUB_CATEGORY_VIEW } from 'apps/buyer/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 
 interface CategoryDropdownProps {
   isOpen: boolean;
@@ -117,7 +119,15 @@ export function CategoryDropdown({ isOpen, onToggle }: CategoryDropdownProps) {
                     (subcategory: any) => (
                       <li key={subcategory.id}>
                         <a
-                          href={`/sub-category/${subcategory.id}`}
+                        onClick={()=>{
+                        //   trackMixpanelEvent(BUYER_PRODUCT_SUB_CATEGORY_VIEW,{
+                        //     sub_category_id:subcategory.id
+                        // })
+                        window.location.href=`/sub-category/${subcategory.id}`
+                        }
+                            
+                        }
+                          href="#"
                           className="dropdown-item text-wrap"
                         >
                           {subcategory.name}

@@ -7,6 +7,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import SearchProduct from '../search-producet/search-product-variant';
+import { MixpanelUserReset, trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_LOGOUT, BUYER_PREFERRED_LANGUAGE } from 'apps/buyer/constants/mix_panel_constant';
 
 function AuthControl() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -33,6 +35,7 @@ function AuthControl() {
   }
   const googleTranslateElementInit = () => {
     Cookies.set('googtrans', '/en/en');
+      //  trackMixpanelEvent(BUYER_PREFERRED_LANGUAGE)
     // @ts-ignore
     new window.google.translate.TranslateElement(
       {
@@ -103,6 +106,8 @@ function AuthControl() {
     clearUserData();
     Cookies.remove('accessToken');
     Cookies.remove('iv');
+      // trackMixpanelEvent(BUYER_LOGOUT)
+      // MixpanelUserReset()
     Cookies.remove('PayxId');
     Cookies.remove('googtrans');
     Cookies.remove('refreshAccessToken');

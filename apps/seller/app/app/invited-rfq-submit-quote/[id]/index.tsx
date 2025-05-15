@@ -321,9 +321,12 @@ const InvitedRfqSumbitQuote = (props: any) => {
           if (!data?.insertInviteRFQQuote?.isBankAdded) {
             setShoBankConfimation(true);
           }
+          else{
+
+            toast.error(data?.insertInviteRFQQuote?.message);
+          }
   
 
-        // toast.error(data?.insertInviteRFQQuote?.message);
       } else {
         toast.success(data?.insertInviteRFQQuote?.message);
         setTimeout(() => {

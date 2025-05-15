@@ -19,6 +19,8 @@ import moment from 'moment';
 import SearchProduct from '../search-producet/search-product-variant';
 import { useMessageSocketHook } from 'apps/buyer/utils/useMessageSocketHook';
 import { UnReadCountListener } from 'apps/buyer/utils/SocketData';
+import { MixpanelUserReset, trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_LOGOUT, BUYER_PREFERRED_LANGUAGE } from 'apps/buyer/constants/mix_panel_constant';
 
 const SellerController = () => {
   const router = useRouter();
@@ -108,6 +110,8 @@ const SellerController = () => {
     if (data) {
       // Auth.signOut()
       window.localStorage.clear();
+      // trackMixpanelEvent(BUYER_LOGOUT)
+      // MixpanelUserReset()
       Cookies.remove('accessToken');
       Cookies.remove('iv');
       Cookies.remove('PayxId');
@@ -228,6 +232,7 @@ const SellerController = () => {
 
       // Set cookie
       Cookies.set('googtrans', '/en/en');
+      // trackMixpanelEvent(BUYER_PREFERRED_LANGUAGE)
 
       // Initialize Google Translate
       // @ts-ignore

@@ -20,6 +20,8 @@ import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
 import { getKycStatus } from 'apps/buyer/utils/functions';
 import { Spinner } from '@wtx/shared/ui';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_PRODUCT_QUATATAION_RAISED } from 'apps/buyer/constants/mix_panel_constant';
 
 const RequestForQuotation = (props: any) => {
   const id = props?.params?.id;
@@ -90,9 +92,16 @@ const RequestForQuotation = (props: any) => {
           },
         },
       });
+    // trackMixpanelEvent(BUYER_PRODUCT_QUATATAION_RAISED,{
+    // product_id: id,
+    // status:data?.createInvitedRFQ?.success
+    // })
       if (!data?.createInvitedRFQ?.success){
         if (!data?.createInvitedRFQ?.isBankAdded) {
           setShoBankConfimation(true);
+        }
+        else{
+          toast.error(data?.createInvitedRFQ?.message);
         }
 
       }

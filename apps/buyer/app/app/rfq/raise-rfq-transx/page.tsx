@@ -480,9 +480,12 @@ const RaiseRFQ = () => {
           if (!data?.createTransxRFQ?.isBankAdded) {
             setShoBankConfimation(true);
           }
+          else{
+            toast.error(data?.createTransxRFQ?.message);
+          }
   
         }
-        // toast.error(data?.createTransxRFQ?.message);
+
       }
       setLoading(false);
     } catch (err: any) {
