@@ -52,14 +52,13 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
             {/* Sample Per Piece Price */}
             <div className="col-lg-12 mb-3">
               <label className="form-label">
-                Sample Price (Per Unit) <span className="text-danger">*</span>
+                Sample Price (Per Unit){' '} <span className="text-danger">*</span>
               </label>
               <input
                 type="text"
                 className="form-control"
                 value={formData?.samplePricePerPiece}
                 onChange={(e) => {
-                  console.log('🚀 ~ samplePricePerPiece:', e?.target?.value);
                   setFormData((prev: any) => ({
                     ...prev,
                     samplePricePerPiece: e?.target?.value,
@@ -75,7 +74,7 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
             {/* Sample Maximum Number of Quantity */}
             <div className="col-lg-12 mt-3 mb-3">
               <label className="form-label">
-                Maximum Order Quantity <span className="text-danger">*</span>
+                Maximum Order Quantity{' '} <span className="text-danger">*</span>
               </label>
               <input
                 step={1}
@@ -83,7 +82,6 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
                 className="form-control"
                 value={formData?.sampleQuantityMax}
                 onChange={(e) => {
-                  console.log('🚀 ~ sampleQuantityMax:', e?.target?.value);
                   setFormData((prev: any) => ({
                     ...prev,
                     sampleQuantityMax: e?.target?.value,
@@ -98,15 +96,15 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
 
             <div className="col-lg-12 mb-3">
               <label className="form-label">
-                Sample Unit
+                Sample Unit{' '}
                 <span className="text-danger">*</span>
               </label>
               <div className="custom-select-dropdown">
                 <select
                   className="form-control"
                   name="sampleUnit"
+                  value={values?.sampleUnit}
                   onChange={(e) => {
-                    console.log('🚀 ~ sampleUnit:', e?.target?.value);
                     setFormData((prev: any) => ({
                       ...prev,
                       sampleUnit: e.target.value,
@@ -130,14 +128,13 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
             {/* About Sample Description */}
             <div className="col-lg-12 mb-3">
               <label className="form-label">
-                Description <span className="text-danger">*</span>
+                Description{' '} <span className="text-danger">*</span>
               </label>
               <textarea
                 className="form-control"
                 rows={3}
                 value={formData?.sampleDescription}
                 onChange={(e) => {
-                  console.log('🚀 ~ sampleDescription:', e?.target?.value);
                   setFormData((prev: any) => ({
                     ...prev,
                     sampleDescription: e?.target?.value,
