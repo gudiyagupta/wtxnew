@@ -552,9 +552,12 @@ const RfqOpenSendQuote = (props: any) => {
           if (!data?.insertOpenRFQQuote?.isBankAdded) {
             setShoBankConfimation(true);
           }
+          else{
+
+            toast.error(data?.insertOpenRFQQuote?.message);
+          }
   
 
-        // toast.error(data?.insertOpenRFQQuote?.message);
       } else {
         toast.success(data?.insertOpenRFQQuote?.message);
         setTimeout(() => {
