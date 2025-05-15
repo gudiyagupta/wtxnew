@@ -72,6 +72,10 @@ export default function RegisterControl() {
           'refreshToken',
           data?.socialLogin?.refreshToken
         );
+        localStorage.setItem(
+          'onboardedStatus',
+          data?.socialLogin?.onboardedStatus
+        );
         if (data?.socialLogin?.onboardedStatus === 'false') {
           window.location.href = '/onboarding';
         } else {

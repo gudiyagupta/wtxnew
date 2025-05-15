@@ -71,7 +71,10 @@ const OtpPage = ({ backButton, title, email } : IProps) => {
             localStorage.setItem('userId', data?.signupOtpVerify?.userId);
             localStorage.setItem('userName', data?.signupOtpVerify?.userName);
             localStorage.setItem('email', data?.signupOtpVerify?.email);
-        
+            localStorage.setItem(
+              'onboardedStatus',
+              data?.signupOtpVerify?.onboardedStatus
+            );
             if (data?.signupOtpVerify?.onboardedStatus === false) {
               window.location.href = "/onboarding"
             }

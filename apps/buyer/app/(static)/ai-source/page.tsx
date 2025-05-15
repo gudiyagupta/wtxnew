@@ -85,8 +85,8 @@ const SearchPage = () => {
           </div>
           <div className="search-examples mt-4 text-white">
             <p>
-              Examples: "Find suppliers in Asia" • "Import regulations for
-              electronics" • "Shipping costs calculator"
+              Examples: &quot;Find suppliers in Asia&quot; • &quot;Import regulations for
+              electronics&quot; • &quot;Shipping costs calculator&quot;
             </p>
           </div>
         </div>

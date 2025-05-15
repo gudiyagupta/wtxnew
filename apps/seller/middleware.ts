@@ -1,11 +1,16 @@
 import { NextResponse, NextRequest } from 'next/server';
 
-const guestroutes = ['/login','/register','/','/user-selection','/switch-to-seller/:token'];
+const guestroutes = ['/login','/register', '/user-selection','/switch-to-seller/:token'];
 
+const hybridroutes = ['/', '/onboarding'];
 
 export function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const token = request.cookies.get('accessToken');
+
+  if (hybridroutes.filter((el) => path.includes(el)).length > 0) {
+    return callnext(request);
+  }
 
   if (!guestroutes.includes(path) && !token?.value?.length) {
     return NextResponse.redirect(new URL('/login', request.url));

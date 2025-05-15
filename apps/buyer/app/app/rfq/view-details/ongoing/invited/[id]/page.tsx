@@ -229,6 +229,7 @@ export default function Id({ params }: Props) {
       const { data } = await createPayment({
         variables: {
           input: {
+            paymentBy:"RFQ",
             accountId: UserId,
             amount: QuoteDetail?.trackerData?.trackerCost
               ? (
@@ -1188,6 +1189,7 @@ export default function Id({ params }: Props) {
                 setDirectOpen(false);
                 setOptionMethod(false);
               }}
+              country={OngoingInviteDetail?.country}
               onSubmit={makeDirectTransferApiCall}
             />
           )}

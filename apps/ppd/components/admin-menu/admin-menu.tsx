@@ -1,10 +1,21 @@
 "use client"
+// third party
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
+// custom
 import items from '../../data/admin_menu';
 
 export function AdminMenu() {
   const pathname = usePathname();
+  
+  // prevent user to access site if onboarding isn't done
+  useEffect(() => {
+    const onBoardingStatus = window.localStorage.getItem('onboardedStatus') || null;
+    if (onBoardingStatus === 'false') {
+      window.location.href = '/onboarding';
+    }
+  }, []);
 
   return (
     <div className='simplebar-content' style={{ padding: '0px' }}>

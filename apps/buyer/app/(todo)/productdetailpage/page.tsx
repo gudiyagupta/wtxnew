@@ -252,6 +252,7 @@ export default function ProductDetailsPage() {
       const { data } = await createPayment({
         variables: {
           input: {
+            paymentBy:"SECONDARY_ORDER",
             accountId: UserId,
             amount: parseFloat(SecondaryProductDetail?.fixedPriceDetails?.price ).toFixed(2),
             receipientEmail: SecondaryProductDetail?.poDetails?.buyer?.email,
@@ -712,6 +713,7 @@ export default function ProductDetailsPage() {
                 setDirectOpen(false);
                 setOptionMethod(false);
               }}
+              country={SecondaryProductDetail?.country}
               onSubmit={makeDirectTransferApiCall}
             />
           )}

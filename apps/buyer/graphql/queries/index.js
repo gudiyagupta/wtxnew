@@ -240,6 +240,7 @@ query SecondaryProductDetails($secondaryProductDetailsId: ID!) {
     message
     data {
       id
+        country
       productName
       highestBid
         createdBy
@@ -2299,6 +2300,7 @@ export const GET_ONGOING_RFQ_DETAIL = gql`
           type
           url
         }
+        country
         HSNCode
         additionalNotes
         attachments {
@@ -2777,6 +2779,7 @@ export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
     getPPDRFQDetails(input: $input) {
       data {
         productName
+        country
         createdAt
         unit
         quantity
@@ -2842,6 +2845,7 @@ export const GET_RFQ_TRANSX_DETAIL = gql`
     getTransxRFQDetails(input: $input) {
       data {
         productName
+          country
           PackageDimesions {
         boxCount
         height

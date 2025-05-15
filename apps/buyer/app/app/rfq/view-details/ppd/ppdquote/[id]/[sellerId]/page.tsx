@@ -211,6 +211,7 @@ export default function Id({ params }: Props) {
       const { data } = await createPayment({
         variables: {
           input: {
+            paymentBy:"RFQ",
             accountId: UserId,
             amount: parseFloat(QuoteDetail?.overallPrice).toFixed(2).toString(),
             // Todo : Harcoded for now - Remove after confirmation with Vipin
@@ -1093,6 +1094,7 @@ export default function Id({ params }: Props) {
                 setDirectOpen(false);
                 setOptionMethod(false);
               }}
+              country={Rfq_Ppd_Quote_Detail?.country}
               onSubmit={makeDirectTransferApiCall}
             />
           )}
