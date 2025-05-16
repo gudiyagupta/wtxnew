@@ -17,6 +17,8 @@ import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeg
 import { clearUserData } from 'apps/buyer/utils/functions';
 // api
 import { LOGIN_USER, SEND_OTP, SOCIAL_SIGNIN_USER } from '../../../graphql/mutation/auth';
+import { BUYER_SIGN_IN, BUYER_USER_ID } from 'apps/buyer/constants/mix_panel_constant';
+import { MixpanelUserIdentity, trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -146,6 +148,9 @@ export default function RegisterControl() {
           'onboardedStatus',
           data?.buyerSignin?.onboardedStatus
         );
+        // trackMixpanelEvent(BUYER_SIGN_IN)
+        // MixpanelUserIdentity(data?.buyerSignin?.userId)
+      
         if (data?.buyerSignin?.onboardedStatus) {
           router.push('/');
         } else {

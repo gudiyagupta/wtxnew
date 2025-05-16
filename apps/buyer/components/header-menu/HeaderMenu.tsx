@@ -10,6 +10,8 @@ import { GetApp } from './GetApp';
 import Payx from './Payx';
 import Gox from './Gox';
 import AskAi from './AskAi';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_PRODUCT_CATEGORY_VIEW } from 'apps/buyer/constants/mix_panel_constant';
 
 export function HeaderMenu() {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -44,7 +46,9 @@ export function HeaderMenu() {
           <div className="me-3 category-dropdown-container">
             <CategoryDropdown
               isOpen={activeDropdown === 'category'}
-              onToggle={() => handleDropdownToggle('category')}
+              onToggle={() =>{ handleDropdownToggle('category')
+                // trackMixpanelEvent(BUYER_PRODUCT_CATEGORY_VIEW)
+              }}
             />
           </div>
 

@@ -3,6 +3,8 @@
 import { algolia } from '@wtx/helper';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ProductSlider from '../product-slider/ProductSlider';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_PRODUCT_SEARCH } from 'apps/buyer/constants/mix_panel_constant';
 
 const SearchProduct = () => {
   const [products, setProducts] = useState<any>();
@@ -102,6 +104,11 @@ const SearchProduct = () => {
               if (e.key === 'Enter') {
                 if (search.length) {
                   window.location.href = `/search-page/${search}`;
+                  // trackMixpanelEvent(BUYER_PRODUCT_SEARCH,{
+
+                  //   searchKeyword:search
+                  // }
+                  // )
                 }
               }
             }}
@@ -120,6 +127,10 @@ const SearchProduct = () => {
             if (search.length) {
               window.location.href = `/search-page/${search}`;
             }
+            // trackMixpanelEvent(BUYER_PRODUCT_SEARCH,{
+
+            //   searchKeyword:search
+            // })
           }}
           // GTI
           // search.length && routerr.push(`/search-page/${search}`);

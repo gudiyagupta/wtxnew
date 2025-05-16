@@ -319,6 +319,7 @@ export default function RegisterControl() {
         toast.error(data?.ppdOnboarding?.message);
       else {
         toast.success(data?.ppdOnboarding?.message);
+        window.localStorage.setItem('onboardedStatus', 'true');
         handleRequestKyc(RequestKYC);
         router.push('/app/dashboard');
       }

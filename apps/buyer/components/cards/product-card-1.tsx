@@ -1,3 +1,6 @@
+import { BUYER_PRODUCT_VIEWED } from 'apps/buyer/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import mixpanel from 'mixpanel-browser';
 import React from 'react';
 
 export const ProductCard1 = (props: any) => {
@@ -9,7 +12,19 @@ export const ProductCard1 = (props: any) => {
       } col-lg-4 col-md-6 col-12 mb-4 m-0 p-1`}
     >
       <a
-        href={`${item?.id ? `/product/${item?.id}` : '#'}`}
+       onClick={(e) => {
+        e.preventDefault();
+        if (item?.id) {
+          // Mixpanel tracking
+          // trackMixpanelEvent(BUYER_PRODUCT_VIEWED,{
+          //   product_id: item.id,
+          // })
+    
+          // Navigate to the product page
+          window.location.href = `/product/${item.id}`;
+        }
+      }}
+        href="#"
         className="text-decoration-none text-inherit"
       >
         <div className="card card-product card-1">
