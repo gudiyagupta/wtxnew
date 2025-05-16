@@ -2,123 +2,126 @@
 // third party
 import { Field, Formik } from 'formik';
 import toast from 'react-hot-toast';
-import { gql, useLazyQuery, useMutation } from '@apollo/client';
+import { useLazyQuery, useMutation } from '@apollo/client';
 import { useState } from 'react';
 // custom
 import ModalHeader from './ModalHeader';
-import PrimaryButton from '../buttons/PrimaryButton';
 import { CustomFileInput } from '../customFields/customComponents';
-import { UPLOAD_CSV_ACTION } from 'apps/seller/graphql';
 import { CSV_TEMPLATE } from 'apps/seller/constants/env';
 import { handleDownload } from 'apps/seller/utils';
-import { UploadCSVInfocolumns } from 'apps/seller/data/uploadCSVInfo';
-import Tooltip from '../tooltip/variant';
-// import Tooltip from '../tooltip';
+import RequiredFormatModal from './RequiredFormatModal';
+// queries
+import { GENERATE_SELLER_DATA_CSV } from 'apps/seller/graphql/queries';
+import { VALIDATE_CSV } from 'apps/seller/graphql/mutation';
+// context
+import { useProduct } from 'apps/seller/app/app/product/useProduct';
 
 // props
 interface Props {
-  handleSuccess: () => void;
   handleClose: () => void;
+  onValidateSuccess: () => void;
 }
 
-interface InvalidDataItem {
-  Name: string;
-  errors: string[];
-}
-
-const UploadCsvModal: React.FC<Props> = ({ handleSuccess, handleClose }) => {
+const UploadCsvModal: React.FC<Props> = ({
+  handleClose,
+  onValidateSuccess,
+}) => {
   const initialValues = {
     productCSV: null,
   };
 
+  const { setParsedProducts, setSessionId, setInvalidProductsCSVLink } =
+    useProduct();
+
   const [csvFile, setCsvFile] = useState<any>(null);
+  const [showRequiredFormatModal, setShowRequiredFormatModal] = useState(false);
 
-  // api - upload csv
-  const [uploadCsvAction, { loading: uploadCsvLoading }] =
-    useMutation(UPLOAD_CSV_ACTION);
+  // api - validate csv
+  const [validateCSV, { loading: validateLoading }] = useMutation(VALIDATE_CSV);
 
-  // function to handle upload csv
+  // api - generate csv
+  const [generateCSV] = useLazyQuery(GENERATE_SELLER_DATA_CSV, {
+    fetchPolicy: 'network-only',
+    onCompleted: (data) => {
+      toast.dismiss('generate-csv');
+      if (
+        data?.generateSellerDataCSV?.success &&
+        data?.generateSellerDataCSV?.data?.downloadUrl
+      ) {
+        window.open(data.generateSellerDataCSV.data.downloadUrl, '_blank');
+      } else {
+        toast.error(
+          data?.generateSellerDataCSV?.message || 'Failed to generate CSV'
+        );
+      }
+    },
+    onError: (err) => {
+      toast.dismiss('generate-csv');
+      toast.error(err.message || 'Failed to generate CSV');
+    },
+  });
+
+  // function to handle upload csv file
   const handleUploadCSV = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      const fileData = e?.target?.files?.[0];
+      const fileData = e.target.files[0];
+      const maxSize = 5 * 1024 * 1024;
+      if (fileData.size > maxSize) {
+        toast.error('File size should not exceed 5MB.');
+        e.target.value = '';
+        return;
+      }
       setCsvFile(fileData);
     }
   };
-  const GENERATE_SELLER_DATA_CSV = gql`
-    query GenerateSellerDataCSV {
-      generateSellerDataCSV {
-        success
-        message
-        data
-      }
-    }
-  `;
-  const [generateCSV, { loading: csvLoading }] = useLazyQuery(
-    GENERATE_SELLER_DATA_CSV,
-    {
-      fetchPolicy: 'network-only',
-      onCompleted: (data) => {
-        console.log('CSV data:', data);
 
-        if (
-          data?.generateSellerDataCSV?.success &&
-          data?.generateSellerDataCSV?.data?.downloadUrl
-        ) {
-          // Open the download URL in a new tab or trigger download
-          window.open(data.generateSellerDataCSV.data.downloadUrl, '_blank');
-        } else {
-          toast.error(
-            data?.generateSellerDataCSV?.message || 'Failed to generate CSV'
-          );
-        }
-      },
-      onError: (err) => {
-        toast.error(err.message || 'Failed to generate CSV');
-      },
+  // handle validate CSV
+  const handleValidateCsv = async () => {
+    if (!csvFile) {
+      toast.error('Please select a CSV file.');
+      return;
     }
-  );
-
-  // api call - upload CSV
-  const handleSubmit = async (values: any) => {
     try {
-      // call api - upload csv
-      const { data } = await uploadCsvAction({
-        variables: {
-          doc: csvFile,
-        },
+      toast.loading('Validating CSV...', { id: 'validate-csv' });
+
+      const { data } = await validateCSV({
+        variables: { doc: csvFile },
       });
-      // handle success
-      if (data?.uploadCSV?.success) {
-        if (data?.uploadCSV?.existingProducts?.length > 0) {
-          data?.uploadCSV?.existingProducts?.forEach((message: string) =>
-            toast.error(message)
-          );
-        } else if (data?.uploadCSV?.invalidData?.length > 0) {
-          (data?.uploadCSV?.invalidData as InvalidDataItem[])?.forEach(
-            (item: InvalidDataItem) => {
-              const { Name, errors } = item;
-              toast.error(
-                <div>
-                  <strong>Invalid Data: {Name}</strong>
-                  <ol style={{ margin: 0, paddingLeft: '1rem' }}>
-                    {errors?.map((err: string, index: number) => (
-                      <li key={index}>{err}</li>
-                    ))}
-                  </ol>
-                </div>
-              );
-            }
-          );
-        } else {
-          toast.success(data?.uploadCSV?.message);
-        }
-        handleSuccess();
-        handleClose();
+      toast.dismiss('validate-csv');
+
+      if (data?.validateCSV?.success) {
+        // map valid and invalid Data
+        const valid = (data.validateCSV.validData || []).map((item: any) => ({
+          name: item['Product Name'] || '',
+          unit: item['Units'] || '',
+          price: item['Unit Price ($)'] || '',
+          type: item['Product Type'] || '',
+          storage: item['Storage Type'] || '',
+          farm: item['Farm Name'],
+        }));
+
+        const invalid = (data.validateCSV.invalidData || []).map(
+          (item: any) => ({
+            name: item['Product Name'] || '',
+            unit: item['Units'] || '',
+            price: item['Unit Price ($)'] || '',
+            type: item['Product Type'] || '',
+            storage: item['Storage Type'] || '',
+            farm: item['Farm Name'],
+            errors: item.errors || [],
+          })
+        );
+
+        setParsedProducts({ valid, invalid });
+        setSessionId(data.validateCSV.sessionId);
+        setInvalidProductsCSVLink(data.validateCSV.invalidProductsCSVLink);
+        onValidateSuccess();
       } else {
-        toast.error(data?.uploadCSV?.message);
+        toast.error(data?.validateCSV?.message || 'Validation failed');
       }
     } catch (error: any) {
-      toast.error(error?.message);
+      toast.dismiss('validate-csv');
+      toast.error(error?.message || 'Validation failed');
     }
   };
 
@@ -140,9 +143,7 @@ const UploadCsvModal: React.FC<Props> = ({ handleSuccess, handleClose }) => {
             <Formik
               initialValues={initialValues}
               enableReinitialize
-              onSubmit={(values, { resetForm }) => {
-                handleSubmit(values);
-              }}
+              onSubmit={() => {}}
             >
               {({ setFieldValue, handleSubmit }) => (
                 <form onSubmit={handleSubmit}>
@@ -160,16 +161,20 @@ const UploadCsvModal: React.FC<Props> = ({ handleSuccess, handleClose }) => {
                     />
 
                     {/* Download Existing Products & Farms CSV */}
-                    <div className="mb-3 d-flex align-items-center">
-                      <span className="me-12">Download CSV</span>
-                      <button
-                        type="button"
-                        className="btn btn-outline-primary"
-                        onClick={() => generateCSV()}
-                        disabled={csvLoading}
+                    <div className="mb-2 d-flex align-items-center">
+                      Download a list of your{' '}
+                      <span
+                        className="text-info cursor-pointer ms-1 me-1"
+                        onClick={() => {
+                          toast.loading('Generating...', {
+                            id: 'generate-csv',
+                          });
+                          generateCSV();
+                        }}
                       >
-                        {csvLoading ? 'Generating CSV...' : 'Download'}
-                      </button>
+                        existing products and farms
+                      </span>{' '}
+                      for reference
                     </div>
 
                     {/* download template */}
@@ -201,51 +206,33 @@ const UploadCsvModal: React.FC<Props> = ({ handleSuccess, handleClose }) => {
                       </ol>
                     </div>
 
-                    {/* Required Columns Table with Tooltip */}
-                    <div className="mt-4 mb-3">
-                      <Tooltip>
-                        <table
-                          className="table table-bordered mb-0"
-                          style={{
-                            minWidth: 400,
-                            minHeight: 200,
-                            overflowY: 'auto',
-                          }}
-                        >
-                          <thead>
-                            <tr>
-                              <th>Column Name</th>
-                              <th>Expected Format / Notes</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {UploadCSVInfocolumns.map((col) => (
-                              <tr key={col.name}>
-                                <td>{col.name}</td>
-                                <td>{col.note}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </Tooltip>
-                      <span
-                        className="ms-2 text-primary"
-                        style={{ cursor: 'pointer', fontWeight: 500 }}
-                      >
+                    {/* Required Columns Table */}
+                    <span
+                      className="cursor-pointer d-flex align-item-center gap-2"
+                      onClick={() => setShowRequiredFormatModal(true)}
+                    >
+                      <i className="bi bi-info-circle fs-4"></i>
+                      <span className="mt-1">
                         View Required Columns & Format
                       </span>
-                    </div>
-
-                    {/* PayX Login button */}
-                    <PrimaryButton
-                      btnText="Upload CSV"
-                      isLoading={uploadCsvLoading}
-                      isDisable={!csvFile}
-                    />
+                    </span>
+                    {/* validate Button */}
+                    <button
+                      className="btn btn-dark mx-auto d-block mt-4"
+                      onClick={handleValidateCsv}
+                      disabled={validateLoading}
+                    >
+                      {validateLoading ? 'Validating...' : 'Validate & Review'}
+                    </button>
                   </div>
                 </form>
               )}
             </Formik>
+            {showRequiredFormatModal && (
+              <RequiredFormatModal
+                onClose={() => setShowRequiredFormatModal(false)}
+              />
+            )}
           </div>
         </div>
       </div>

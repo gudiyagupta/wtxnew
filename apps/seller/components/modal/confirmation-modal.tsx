@@ -8,6 +8,7 @@ const ConfirmationModal = ({
   btnName2,
   onClose,
   loading,
+  loadingtext,
 }: any) => {
   return (
     <div>
@@ -23,7 +24,6 @@ const ConfirmationModal = ({
           <div className="modal-content position-relative">
             <div className="modal-body" style={{ padding: '0px 30px' }}>
               <div className="col-lg-11 mx-auto bac position-relative">
-                
                 <div className="mb-4 mt-6">
                   <h2 className="text-center header-main-success-1">{title}</h2>
                   <h3 className="text-center header-main-success-2 mt-3">
@@ -45,7 +45,9 @@ const ConfirmationModal = ({
                             role="status"
                             aria-hidden="true"
                           ></span>
-                          <span className="sr-only"> Loading...</span>
+                          <span className="sr-only">
+                            {loadingtext ? loadingtext : 'Loading...'}{' '}
+                          </span>
                         </>
                       )}
                     </button>
