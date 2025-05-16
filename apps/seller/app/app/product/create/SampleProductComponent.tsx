@@ -25,7 +25,7 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
   return (
     <>
       <div className="col-lg-12 mt-5">
-        {/* Sample Product Available checkbox */}
+        {/* Sample Product Available */}
         <div className="col-lg-12">
           <div className="d-flex justify-content-between align-items-center">
             <h4 className="mb-0">Sample Product Details</h4>
@@ -49,7 +49,7 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
 
         {values?.sampleAvailability && (
           <div>
-            {/* Sample Per Piece Price */}
+            {/* Sample Price (Per Unit) */}
             <div className="col-lg-12 mb-3">
               <label className="form-label">
                 Sample Price (Per Unit){' '} <span className="text-danger">*</span>
@@ -71,7 +71,7 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
               )}
             </div>
 
-            {/* Sample Maximum Number of Quantity */}
+            {/* Maximum Order Quantity */}
             <div className="col-lg-12 mt-3 mb-3">
               <label className="form-label">
                 Maximum Order Quantity{' '} <span className="text-danger">*</span>
@@ -94,6 +94,7 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
               )}
             </div>
 
+            {/* Sample Unit */}
             <div className="col-lg-12 mb-3">
               <label className="form-label">
                 Sample Unit{' '}
@@ -125,7 +126,7 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
               )}
             </div>
 
-            {/* About Sample Description */}
+            {/* Description */}
             <div className="col-lg-12 mb-3">
               <label className="form-label">
                 Description{' '} <span className="text-danger">*</span>

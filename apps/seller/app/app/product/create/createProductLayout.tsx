@@ -607,7 +607,7 @@ const CreateProductLayout = () => {
         sampleProductInfo: {
           sampleAvailability: formData?.sampleAvailability,
           ...(formData?.sampleAvailability && {
-            samplePricePerPiece: Number(parseFloat(formData?.samplePricePerPiece).toFixed(2)),
+            samplePricePerPiece: Number(parseFloat(formData?.samplePricePerPiece)?.toFixed(2)),
             sampleUnit: formData?.sampleUnit,
             sampleQuantityMax: parseInt(formData?.sampleQuantityMax),
             sampleDescription: formData?.sampleDescription,
@@ -1379,14 +1379,14 @@ const CreateProductLayout = () => {
                                       {unitsDropdownOption?.map(
                                         (item, index: number) => (
                                           <option
-                                            value={item.value}
+                                            value={item?.value}
                                             key={index}
                                             selected={
-                                              item.value === selectedUnitType
+                                              item?.value === selectedUnitType
                                             }
                                             disabled={disableForm}
                                           >
-                                            {item.label ? item.label : ''}
+                                            {item?.label ? item?.label : ''}
                                           </option>
                                         )
                                       )}
