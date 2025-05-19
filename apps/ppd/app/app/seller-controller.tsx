@@ -86,11 +86,11 @@ const SellerController = () => {
     return cleanup;
   }, [Messagesocket, pathname]);
 
-  useEffect(() => {
-    if (data && data.unreadCount) {
-      setUnreadCount(data.unreadCount.total);
-    }
-  }, [data]);
+  // useEffect(() => {
+  //   if (data && data.unreadCount) {
+  //     setUnreadCount(data.unreadCount.total);
+  //   }
+  // }, [data]);
 
   const handleGetPresentSeller = async (data: any) => {
     try {

@@ -20,6 +20,9 @@ import { LOGOUTFCMTOEKN } from 'apps/ppd/graphql/mutation/auth';
 import { getKycStatus, handleRequestKyc, KycStatus } from 'apps/ppd/utils';
 import { REQUEST_KYC } from 'apps/ppd/graphql/mutation/shufti-pro';
 import { BankListModal, PayXLoginModal } from 'apps/ppd/components';
+import Reviews from './reviews';
+import BankDetailsModal from 'apps/ppd/components/modal/BankDetailModal';
+import { GET_BANK_ACCOUNT_DETAIL } from 'apps/ppd/graphql/queries/disputes';
 
 const ProfileControl = () => {
   const router = useRouter();
@@ -29,6 +32,7 @@ const ProfileControl = () => {
     useMutation(SWITCH_TO_SELLER_ACTION);
   const [RequestKYC] = useMutation(REQUEST_KYC);
   const [userId, setUserId] = useState<string | null>(null);
+  const [addbankModal, setAddBankModal] = useState(false);
   const [options, setOptions] = useState([
     {
       name: 'Personal Details',
@@ -46,16 +50,53 @@ const ProfileControl = () => {
       name: 'Bank Details',
       status: false,
     },
+    {
+      name: 'Reviews',
+      status: false,
+    },
   ]);
 
-  const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX')
-  const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false)
-  const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false)
+  const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX');
+  const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
+  const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
+  const [Notes, setNotes] = useState('');
+  const [countriesList, setCountrieesList] = useState<any>([]);
+  const [modalLoading, setModalLoading] = useState(false);
+  const handleAddBankClick = () => {
+    setModalLoading(true);  // Show loader immediately
+    setAddBankModal(true);  // Open the modal
+  
+    setTimeout(() => {
+      setModalLoading(false); // After 1 second, hide loader
+    }, 1000);
+  };
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
       setUserId(window.localStorage.getItem('userId'));
     }
+  }, []);
+  useEffect(() => {
+    // Get list of countries and states logic start here
+    const requestOptions: any = {
+      method: 'GET',
+      redirect: 'follow',
+    };
+
+    fetch(
+      'https://countriesnow.space/api/v0.1/countries/states',
+      requestOptions
+    )
+      .then((response) => response.json())
+      .then((result) => {
+        const mappedCountries = result?.data?.map((country: any) => ({
+          name: country.name,
+          label: country.name,
+        }));
+        setCountrieesList(mappedCountries)
+      })
+      .catch((error) => console.log('error', error));
+    // Get list of countries and states logic end here
   }, []);
 
   const { data, loading, error } = useQuery(GET_USER_DATA, {
@@ -65,7 +106,11 @@ const ProfileControl = () => {
     skip: !userId,
     errorPolicy: 'all',
   });
-
+  const {
+    data:BankDetailData,
+  } = useQuery(GET_BANK_ACCOUNT_DETAIL, {
+  });
+  const AccountData=BankDetailData?.getBankAccount?.data
   const updateOptions = (index: number) => {
     const updatedStatus = options.map((opt: any, index1: number) => {
       if (index === index1) return { ...opt, status: true };
@@ -123,31 +168,28 @@ const ProfileControl = () => {
   // function to handle which payX modal to open
   const handlePayXModal = () => {
     // if payxUserId null - login to payX
-    if (payXButtonText === 'Link PayX')
-      setOpenPayXLoginModal(true)
-    else
-      setOpenPayXBankList(true)
+    if (payXButtonText === 'Link PayX') setOpenPayXLoginModal(true);
+    else setOpenPayXBankList(true);
     // if payxUserId - update payX
 
-    // 
-  }
+    //
+  };
 
   // function to handle PayX Login success & open acc list
   const handleSuccessPayXLogin = () => {
-    setOpenPayXLoginModal(false)
-    toast.success("Logged in successfully")
+    setOpenPayXLoginModal(false);
+    toast.success('Logged in successfully');
     setTimeout(() => {
-      setOpenPayXBankList(true)
-    }, 1000)
-  }
+      setOpenPayXBankList(true);
+    }, 1000);
+  };
 
   // function to handle success link account
   const handleLinkAccount = () => {
-    setPayXButtonText('Update PayX')
-    toast.success("Bank account linked successfully")
-    setOpenPayXBankList(false)
-  }
-
+    setPayXButtonText('Update PayX');
+    toast.success('Bank account linked successfully');
+    setOpenPayXBankList(false);
+  };
 
   return (
     <>
@@ -168,10 +210,14 @@ const ProfileControl = () => {
                   className="spinner-border spinner-border-sm loader-btn"
                   role="status"
                   aria-hidden="true"
-                >{' '}</span>
+                >
+                  {' '}
+                </span>
               </>
-            ) : ''}
-            {' '}Switch To Seller Profile
+            ) : (
+              ''
+            )}{' '}
+            Switch To Seller Profile
           </button>
           {/* link payX */}
           <button
@@ -191,6 +237,15 @@ const ProfileControl = () => {
           >
             Edit Profile
           </button>
+          <button
+              id="profile_btn"
+                    type="submit"
+                    onClick={handleAddBankClick}
+                    className="btn-edit edit-profile-btn d-block"
+                    style={{ background: '#183B59' }}
+                  >
+                  {AccountData?.country?"Edit Bank":"Add bank"}
+                  </button>
         </div>
       </div>
       <div className="table-tabs rounded profile mt-3 mx-5">
@@ -325,26 +380,22 @@ const ProfileControl = () => {
                   </div>
                 </div>
               </div>
-              <h2 className='table-title1 mt-7'>
-                KYB Status
-              </h2>
-              <div className='container mb-10'>
-                <div className='row'>
-                  <div className='col-lg-6'>
-                    <div className='w-100'>
-                      <div className='d-flex align-items-center info-item1 '>
-                        <div className='row w-100 mt-3'>
-                          <div className='col-4'>
-                            <p className='tit-8'>KYB Status</p>
+              <h2 className="table-title1 mt-7">KYB Status</h2>
+              <div className="container mb-10">
+                <div className="row">
+                  <div className="col-lg-6">
+                    <div className="w-100">
+                      <div className="d-flex align-items-center info-item1 ">
+                        <div className="row w-100 mt-3">
+                          <div className="col-4">
+                            <p className="tit-8">KYB Status</p>
                           </div>
-                          <div className='col-4'>
+                          <div className="col-4">
                             <p className="tit-7 mt-2">
                               {KycStatus(data?.getUser?.data?.kyc?.status)}
-
                             </p>
                           </div>
-                          {
-                            getKycStatus(data?.getUser?.data?.kyc) &&
+                          {getKycStatus(data?.getUser?.data?.kyc) && (
                             <div className="col-4">
                               <button
                                 className="btn-filled width-100px"
@@ -355,11 +406,9 @@ const ProfileControl = () => {
                                 Verify Profile
                               </button>
                             </div>
-                          }
+                          )}
                         </div>
                       </div>
-
-
                     </div>
                   </div>
                 </div>
@@ -578,7 +627,7 @@ const ProfileControl = () => {
                                     {item}{' '}
                                     {data?.getUser?.data?.serviceProvidedIn
                                       .length ===
-                                      idx + 1
+                                    idx + 1
                                       ? ''
                                       : ','}{' '}
                                   </span>
@@ -672,35 +721,35 @@ const ProfileControl = () => {
               </div>
               {data?.getUser?.data?.taxInformation?.vatGstApplicable !==
                 'NO' && (
-                  <>
-                    <h2 className="table-title1 mt-4">Tax Information</h2>
-                    <div className="container">
-                      <div className="row">
-                        <div className="col-lg-6">
-                          <div className="w-100">
-                            <div className="d-flex align-items-center info-item1">
-                              <div className="row w-100">
-                                <div className="col-6">
-                                  <p className="tit-8">
-                                    VAT/GST Registration Number
-                                  </p>
-                                </div>
-                                <div className="col-6">
-                                  <p className="tit-7">
-                                    {
-                                      data?.getUser?.data?.taxInformation
-                                        ?.vatGstRegistrationNo
-                                    }
-                                  </p>
-                                </div>
+                <>
+                  <h2 className="table-title1 mt-4">Tax Information</h2>
+                  <div className="container">
+                    <div className="row">
+                      <div className="col-lg-6">
+                        <div className="w-100">
+                          <div className="d-flex align-items-center info-item1">
+                            <div className="row w-100">
+                              <div className="col-6">
+                                <p className="tit-8">
+                                  VAT/GST Registration Number
+                                </p>
+                              </div>
+                              <div className="col-6">
+                                <p className="tit-7">
+                                  {
+                                    data?.getUser?.data?.taxInformation
+                                      ?.vatGstRegistrationNo
+                                  }
+                                </p>
                               </div>
                             </div>
                           </div>
                         </div>
                       </div>
                     </div>
-                  </>
-                )}
+                  </div>
+                </>
+              )}
             </div>
           </div>
         )}
@@ -708,22 +757,35 @@ const ProfileControl = () => {
           <Files data={data?.getUser?.data} loading={loading} error={error} />
         )}
         {options[3]?.status && <BankDetails />}
+        {options[4]?.status && <Reviews />}
         {/* payX login */}
-        {openPayXLoginModal &&
+        {openPayXLoginModal && (
           <PayXLoginModal
             handleSuccess={handleSuccessPayXLogin}
             handleClose={() => setOpenPayXLoginModal(false)}
-          />}
+          />
+        )}
 
         {/* payX bank-list */}
-        {openPayXBankList &&
+        {openPayXBankList && (
           <BankListModal
             banks={[]}
             btnText="Link Bank Account"
             handleLinkAccount={handleLinkAccount}
             onClose={() => setOpenPayXBankList(false)}
           />
-        }
+        )}
+       {addbankModal && (
+          <BankDetailsModal
+            modalLoading={modalLoading}
+            onClose={() => setAddBankModal(false)}
+            countriesList={countriesList}
+            notes={Notes}
+            setnotes={setNotes}
+            AccounData={AccountData}
+          
+          />
+       )}
       </div>
     </>
   );

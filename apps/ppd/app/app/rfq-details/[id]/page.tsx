@@ -27,6 +27,7 @@ import rawMaterialValidation from 'apps/ppd/validations/rawMaterialValidation';
 import './style.css';
 import { getKycStatus } from 'apps/ppd/utils';
 import AddressModal from 'apps/ppd/components/modal/addressModal';
+import BankConfirmationModal from 'apps/ppd/components/modal/bankConfirmationModal';
 interface Dimension {
   name: string;
 }
@@ -53,6 +54,8 @@ const RFQDetails = (props: any) => {
   const [overAllPrice, setOverallPrice] = useState<any>(0);
   const [estimateTime, setEstimateTime] = useState<any>(0);
   const [bankList, setBankList] = useState([]);
+  const [showAddressPopUp, setShowAddressPopup] = useState(false);
+  const [showBankConfirmation, setShoBankConfimation] = useState(false);
   const [showKybPopup, setShowKybPopup] = useState(false);
   const [overAllPriceOpenRFQ, setOverallPriceOpenRFQ] = useState<any>('');
   const [estimateTimeOpenRFQ, setEstimateTimeOpenRFQ] = useState<any>('');
@@ -176,13 +179,13 @@ const RFQDetails = (props: any) => {
       toast.error('Estimated Delivery Time (Days) cannot be 0 or negative');
       return;
     }
-    if (bankList?.length === 0) {
-      toast.error('please add bank account before sending any quote !');
-      setTimeout(() => {
-        window.location.href = '/app/profile';
-      }, 1000);
-      return;
-    }
+    // if (bankList?.length === 0) {
+    //   toast.error('please add bank account before sending any quote !');
+    //   setTimeout(() => {
+    //     window.location.href = '/app/profile';
+    //   }, 1000);
+    //   return;
+    // }
     const newPackageDimensions = packages.map((obj) => ({
       name: obj.dimension.name,
       unit: obj.weight.unit,
@@ -207,8 +210,15 @@ const RFQDetails = (props: any) => {
         toast.success('Quote Updated Successfully');
         window.location.href = '/app/rfq';
       } else {
-        toast.error(successRfq?.updateQuotation?.message);
+        if (!successRfq?.updateQuotation?.success){
+          if (!successRfq?.updateQuotation?.isBankAdded) {
+            setShoBankConfimation(true);
+          }
+          else{
+            toast.error(successRfq?.updateQuotation?.message);
+          }
       }
+    }
       setisLoading(false);
     } catch (err: any) {
       console.log(err);
@@ -243,14 +253,14 @@ const RFQDetails = (props: any) => {
       toast.error('Please add estimated delivery time (Days).');
       return;
     }
-    if (bankList?.length === 0) {
-      toast.error('please add bank account before sending any quote !');
-      setTimeout(() => {
-        window.location.href = '/app/profile';
-      }, 1000);
+    // if (bankList?.length === 0) {
+    //   toast.error('please add bank account before sending any quote !');
+    //   setTimeout(() => {
+    //     window.location.href = '/app/profile';
+    //   }, 1000);
 
-      return;
-    }
+    //   return;
+    // }
     setisLoading(true);
 
     const newPackageDimensions = packages.map((obj) => ({
@@ -287,7 +297,15 @@ const RFQDetails = (props: any) => {
         toast.success('Quote Sent Successfully');
         window.location.href = '/app/rfq';
       } else {
-        toast.error(successRfq?.sendQuotation?.message);
+        if (!successRfq?.sendQuotation?.success){
+          if (!successRfq?.sendQuotation?.isBankAdded) {
+            setShoBankConfimation(true);
+          }
+          else{
+
+            toast.error(successRfq?.sendQuotation?.message);
+          }
+      }
       }
       setisLoading(false);
     } catch (err: any) {
@@ -2598,6 +2616,9 @@ const RFQDetails = (props: any) => {
         />
       )}
       {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}
+      {showBankConfirmation && (
+                <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
+              )}
       {/* VIEW FULL SCREEN MODDAL */}
     </div>
   );

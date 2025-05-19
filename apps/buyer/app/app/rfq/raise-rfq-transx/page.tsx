@@ -20,6 +20,7 @@ import ViewRaiseRFQ from '../raise-rfq-shipment/[id]';
 import SellerShipmentDetail from 'apps/buyer/components/sellerShip/SellerShipDetail';
 import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
 import goXRfqValidation from 'apps/buyer/validations/goXRfqValidation';
+import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 
 const DynamicBundledEditor = dynamic(
   () => import('../../../../components/text-editor/variant'),
@@ -61,6 +62,7 @@ const RaiseRFQ = () => {
   const [openTracker, setOpenTracker] = useState(false);
   const [SellerStatus, setSellerStatus] = useState('');
   const [sellerQuantity, setSellerQuantity] = useState('');
+  const [showBankConfirmation, setShoBankConfimation] = useState(false);
   const [sellerUnit, setSellerUnit] = useState('');
   const [orderFIlter, SetOrderFilter] = useState<any>({
     asc: false,
@@ -104,7 +106,9 @@ const RaiseRFQ = () => {
     },
     skip: !UserId,
   });
-  const OrderListData = OrderList?.searchOrders?.items;
+  const OrderListData = Id?OrderList?.searchOrders?.items:OrderList?.searchOrders?.items?.filter(
+    (order: any) => !order.transxPo?.rfqId
+  );
   const [deliveryData, setDeliveryData] = useState<DeliveryData[]>([
     {
       deliveryAddress: {
@@ -472,7 +476,16 @@ const RaiseRFQ = () => {
         toast.success(data?.createTransxRFQ?.message);
         window.location.href = '/app/rfq';
       } else {
-        toast.error(data?.createTransxRFQ?.message);
+        if (!data?.createTransxRFQ?.success){
+          if (!data?.createTransxRFQ?.isBankAdded) {
+            setShoBankConfimation(true);
+          }
+          else{
+            toast.error(data?.createTransxRFQ?.message);
+          }
+  
+        }
+
       }
       setLoading(false);
     } catch (err: any) {
@@ -590,6 +603,7 @@ const RaiseRFQ = () => {
                               className="form-check-input"
                               type="radio"
                               value={poSelectionType}
+                           
                               checked={poSelectionType === 'Seller'}
                               id="inlineRadio1"
                               onChange={(e) => {
@@ -1594,6 +1608,9 @@ const RaiseRFQ = () => {
                   setFieldValue={setFieldValue}
                   setOpenTracker={setOpenTracker}
                 />
+              )}
+                {showBankConfirmation && (
+                <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
               )}
             </>
           )}

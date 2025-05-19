@@ -1,8 +1,8 @@
 import { NextResponse, NextRequest } from 'next/server';
 
-const guestroutes = ['/login','/register','/','/user-selection', '/switch-to-ppd/:token'];
+const guestroutes = ['/login','/register','/user-selection', '/switch-to-ppd/:token'];
 
-const hybridroutes = ['/onboarding'];
+const hybridroutes = ['/onboarding','/'];
 
 export function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
@@ -68,7 +68,7 @@ export const config = {
     '/app/edit-profile',
     '/app/master',
     '/app/message',
-    '/app/notificatios',
+    '/app/notifications',
     '/app/onboarding',
     '/app/order-history/:id',
     '/app/payment-confirmation',

@@ -1,3 +1,30 @@
+export const NO_IMAGE = 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
+export const WTX_LOGO = 'https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png'
+
 export { default as ALERT_ICON } from './alert.png'
 export { default as AT_ICON } from './at_icon.png'
 export { default as LINK_ICON } from './link_icon.png'
+export { default as USDA_LOGO } from './USDA_logo.png'
+
+// Get to know Us
+export { default as GET_TO_KNOW_US } from './get_to_know_cover.png'
+export { default as B2B_TOOL_COVER } from './b2b_tool_cover.png'
+
+// storefront
+export { default as STORE_FRONT_COVER } from './storefront_cover.png'
+export { default as BULB_ICON } from './bulb_icon.png'
+
+// global-buy-global-sell
+export { default as CONNECT_ICON } from './global-buy-global-sell/connect_icon.png'
+export { default as EXPAND_ICON } from './global-buy-global-sell/expand_icon.png'
+export { default as SECURE_ICON } from './global-buy-global-sell/secure_icon.png'
+export { default as TRADE_ICON } from './global-buy-global-sell/trade_icon.png'
+
+export { default as PRODUCT_ICON } from './product.jpg'
+
+//how to sell 
+export { default as ENQUIRIES } from './how to sell/enquiries.png'
+export { default as OPEN_ACCOUNT } from './how to sell/openAccount.png'
+export { default as OPTIMIZE_SALES } from './how to sell/optimizeSales.png'
+export { default as START_SELLING } from './how to sell/startSelling.jpeg'
+export { default as STAY_CONNECTED } from './how to sell/stayConnected.png'

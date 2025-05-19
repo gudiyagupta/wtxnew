@@ -7,8 +7,8 @@ import CloseIcon from '../../assets/Close.png';
 import { GET_TOTAL_COST } from 'apps/seller/graphql/mutation/rfq';
 
 const AddIntegrityTracker = (props: any) => {
-  const { onClose, setOpenTracker, productInfo, handleAddOrderForTracker } = props;
-
+  const { onClose, setOpenTracker,rfqDetailsID,  productInfo, handleAddOrderForTracker } = props;
+  
   // tracker error state
   const [trackerDetailsError, setTrackerDetailsError] = useState('');
   // initial values for add tracker form
@@ -127,7 +127,7 @@ const AddIntegrityTracker = (props: any) => {
               style={{ marginTop: '', padding: '0px 30px' }}
             >
               <div className="d-flex justify-content-between align-items-center mt-4">
-                <p className="form-label-custom-1 ">PO ID #xxx</p>
+                <p className="form-label-custom-1 ">PO ID #{rfqDetailsID}</p>
                 <p className="form-label-custom-1 ">
                   Total Number of Boxes:{' '}
                   {productInfo?.packageDimensions[0]?.boxCount || 'N/A'}

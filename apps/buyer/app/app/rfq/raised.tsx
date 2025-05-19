@@ -1,35 +1,54 @@
 'use client';
+// third-party
+import { useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
 import moment from 'moment';
 import { toast } from 'react-hot-toast';
+// custom
+import useRfq from './useRfq';
 import { Spinner } from '@wtx/shared/ui';
-import React, { useEffect, useState } from 'react';
 import RFQCard from '../../../components/cards/rfq-card-1';
 import ConfirmationModal from '../../../components/modal/confirmation-modal';
-import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries';
 import CancelOpenRfq from '../../../components/modal/cancel-rfq-modal';
 import { formatDecimalPrice } from './accepted-action-needed';
+import RFQFilterComponent from './RFQFilterComponent';
+// api
+import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries';
 
 const RaisedRFQ = (props: any) => {
+  const { getCreatedFor } = useRfq();
+
   const [RiasedListData, setRaisedListData] = useState([]);
   const [open, setOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [SearchLoading, setsearchloading] = useState<boolean>(false);
   const [rfqType, setRfqType] = useState<any>({});
-  const { RaisedFilter, RiasedsearchParam, TabType } = props;
+  const { RiasedsearchParam, TabType } = props;
+
+  // RFQ filter options
+  const [raisedRFQFilter, setRaisedRFQFilter] = useState<any>({
+    sort: 'NEW_TO_OLD',
+    status: 'Raised',
+    createdFor: getCreatedFor(TabType),
+  });
+
   const currentDate = new Date();
+
+  // API - raised RFQ list
   const {
     loading,
     data: RaisedData,
     refetch,
   } = useQuery(BUYER_GET_RFQ_LIST, {
     variables: {
-      input: RaisedFilter,
+      input: raisedRFQFilter,
     },
+    fetchPolicy: 'network-only',
   });
+
   useEffect(() => {
     refetch();
-  }, [TabType, RaisedFilter]);
+  }, [TabType, raisedRFQFilter]);
 
   const RaisedProduct = RaisedData?.searchRFQ?.items;
   const getRaisedList = () => {
@@ -217,11 +236,11 @@ const RaisedRFQ = (props: any) => {
               subtitle2: 'Quantity Ordered: ',
               items: item?.openRFQ
                 ? [
-                  TabType !== 'TransX' && {
-                    key: 'Source Quantity: ',
-                    value: `${item?.quantity} ${item?.unit}`,
-                    index: 0,
-                  },
+                    TabType !== 'TransX' && {
+                      key: 'Source Quantity: ',
+                      value: `${item?.quantity} ${item?.unit}`,
+                      index: 0,
+                    },
                     {
                       key: 'Posted on: ',
                       value: moment(item?.createdAt)
@@ -288,9 +307,9 @@ const RaisedRFQ = (props: any) => {
                         TabType === 'Seller'
                           ? (window.location.href = `/app/rfq/view-details/raised/open/${item?.id}`)
                           : TabType === 'PPD'
-                          ?  (window.location.href = `/app/rfq/raise-rfq-ppd?id=${item?.id}`)
+                          ? (window.location.href = `/app/rfq/raise-rfq-ppd?id=${item?.id}`)
                           : TabType === 'TransX'
-                          ?  (window.location.href = `/app/rfq/raise-rfq-transx?id=${item?.id}`)
+                          ? (window.location.href = `/app/rfq/raise-rfq-transx?id=${item?.id}`)
                           : '';
                       },
                     },
@@ -385,33 +404,57 @@ const RaisedRFQ = (props: any) => {
       return () => clearTimeout(timer);
     }
   }, [RiasedsearchParam, RaisedProduct]);
+
   return (
     <>
-      <Spinner show={loading || SearchLoading}>
-        <div className="container rfq-container1 p-0 m-0">
-          {RiasedListData?.length !== 0 ? (
-            RiasedListData?.map((item: any) => (
-              <RFQCard
-                data={item}
-                type="open"
-                key={item}
-                TabType={TabType}
-                onView={() => {
-                  TabType === 'Seller'
-                    ? (window.location.href = '/app/rfq-details/open-rfq')
-                    : TabType === 'PPD'
-                    ? ''
-                    : TabType === 'TransX'
-                    ? ''
-                    : '';
-                }}
-              />
-            ))
-          ) : (
-            <div className="d-flex align-items-center justify-content-center py-10">
-              <p className="f-16">No Data To Display</p>
-            </div>
-          )}
+      <div>
+        <div className="row container rfq-container1 p-0 m-0">
+          <div className="col-2 pt-5 border-end">
+            <RFQFilterComponent
+              filterProps={raisedRFQFilter}
+              setFilterProps={setRaisedRFQFilter}
+              showType={TabType === 'Seller'}
+              showStatus
+              status="Raised"
+              TabType={TabType}
+            />
+          </div>
+          <div
+            className={`col-10 ${
+              RiasedListData && RiasedListData?.length > 0 ? 'vh-100 overflow-scroll' : ''
+            } `}
+          >
+            <Spinner show={loading || SearchLoading}>
+              <div className="h-100">
+                {RiasedListData?.length !== 0 ? (
+                  RiasedListData?.map((item: any) => (
+                    <RFQCard
+                      data={item}
+                      type="open"
+                      key={item}
+                      TabType={TabType}
+                      onView={() => {
+                        TabType === 'Seller'
+                          ? (window.location.href = '/app/rfq-details/open-rfq')
+                          : TabType === 'PPD'
+                          ? ''
+                          : TabType === 'TransX'
+                          ? ''
+                          : '';
+                      }}
+                    />
+                  ))
+                ) : (
+                  <div className="align-content-center h-100 justify-content-center py-3 text-center">
+                    <h3 className="m-0 text-muted py-4">
+                      <i className="fa fa-warning me-2" />
+                      No List Found
+                    </h3>
+                  </div>
+                )}
+              </div>
+            </Spinner>
+          </div>
         </div>
         {open && (
           <ConfirmationModal
@@ -445,7 +488,7 @@ const RaisedRFQ = (props: any) => {
             }}
           />
         )}
-      </Spinner>
+      </div>
     </>
   );
 };

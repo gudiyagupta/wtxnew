@@ -28,6 +28,8 @@ import { initializeSocketListeners, PayxSocketListeners } from 'apps/buyer/utils
 import PayXPaymentModal from 'apps/buyer/components/modal/PayX-Payment-Modal';
 import PayxConfirmationModal from 'apps/buyer/components/modal/payx-confirmation';
 import moment from 'moment';
+import { CREATE_DIRECT_PAYMENT } from 'apps/buyer/graphql/queries/direct-bank';
+import DirectBankModal from 'apps/buyer/components/modal/Direct-bank-Modal ';
 
 const endTime = new Date();
 endTime.setHours(endTime.getHours() + 2);
@@ -39,6 +41,7 @@ export default function ProductDetailsPage() {
   const [bankListOpen, setBankListOpen] = useState(false);
   const [fetchToken, setFetchToken] = useState('');
   const [existingModal, setExistingModal] = useState(false);
+  const [DirectOpen, setDirectOpen] = useState(false);
   const [acceptOpen, setAcceptOpen] = useState(false);
   const [PayxOpen, setPAyxOpen] = useState(false);
   const [optionMethod, setOptionMethod] = useState(false);
@@ -53,6 +56,10 @@ export default function ProductDetailsPage() {
   const [open, setOpen] = useState(false);
   const currentTime = new Date();
   const pathName = usePathname();
+  const getUserId = () => {
+    const UserId = window.localStorage.getItem('userId') || '';
+    return UserId;
+  };
   // Called custom socket connection Hook based on path
   useSocketHook(pathName);
 
@@ -83,6 +90,7 @@ export default function ProductDetailsPage() {
   });
   const [confirmOrder] = useMutation(CONFIRM_SECONDARY_ORDER);
   const [placeBid] = useMutation(PLACE_BID);
+  const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
 
   const {
     loading: bankLoader,
@@ -167,6 +175,7 @@ export default function ProductDetailsPage() {
           input: {
             accountId: selectedBank?.account_id,
             orderId: id,
+            "paymentBy": "PLAID",
           },
         },
       });
@@ -229,7 +238,74 @@ export default function ProductDetailsPage() {
       setTranferLoader(false);
     }
   };
+  const makeDirectTransferApiCall = async ({
+    transactionId,
+    receiptUrl,
+  }: {
+    transactionId: string;
+    receiptUrl: string;
+  }) => {
+    toastId = toast.loading('Payment Initiated');
+    setTranferLoader(true);
+    const UserId = getUserId();
+    try {
+      const { data } = await createPayment({
+        variables: {
+          input: {
+            paymentBy:"SECONDARY_ORDER",
+            accountId: UserId,
+            amount: parseFloat(SecondaryProductDetail?.fixedPriceDetails?.price ).toFixed(2),
+            receipientEmail: SecondaryProductDetail?.poDetails?.buyer?.email,
+            receipientId: SecondaryProductDetail?.createdBy,
+            receipientName:SecondaryProductDetail?.poDetails?.buyer?.fullName,
+            receipientType: "BUYER",
+            image: receiptUrl,
+            referenceId: transactionId,
+          },
+        },
+      });
+      if (data?.createPayment?.success) {
+        try {
+          const { data:confirm } = await confirmOrder({
+            variables: {
+              input: {
+                accountId: UserId,
+                orderId: id,
+                "paymentBy": "MANUAL",
+                "paymentId": data?.createPayment?.paymentId
+              },
+            },
+          });
+          if (confirm?.confirmOrder?.success) {
+            setTranferLoader(false);
+            toast.dismiss(toastId);
+            setOpen(true);
+            setTimeout(() => {
+              window.location.href = '/secondary-market';
+            }, 1500);
+          } else {
+            toast.error(confirm?.confirmOrder?.message);
+            toast.dismiss(toastId);
+            setTranferLoader(false);
+          }
+        } catch (err: any) {
+          console.log(err.message);
+          toast.dismiss(toastId);
+          setTranferLoader(false);
+        }
+        setTranferLoader(false);
+      } else {
+        toast.error(data?.createPayment?.message);
+        toast.dismiss(toastId);
+        setTranferLoader(false);
 
+      }
+    } catch (err: any) {
+      console.log(err.message);
+      toast.dismiss(toastId);
+      setTranferLoader(false);
+    }
+  };
   const addBankHandler = () => {
     if (ready && fetchToken.length) {
       setAcceptOpen(false);
@@ -598,8 +674,9 @@ export default function ProductDetailsPage() {
               title="Payment Options"
               subtitle="Choose Your Payment Options"
               btnName1="Plaid"
-              btnName2="Payx"
+              btnName2="PayX"
               btnName3="Cancel"
+              btnName4="Direct Transfer"
               onClose={() =>{ setOptionMethod(false);
                 setAcceptOpen(false)
               }
@@ -613,6 +690,11 @@ export default function ProductDetailsPage() {
                  setPAyxOpen(true);
                 setAcceptOpen(false)
               }}
+              DirectBankSuccessHandler={() => {
+                setDirectOpen(true);
+                setAcceptOpen(false);
+                setOptionMethod(false);
+              }}
             />
           )}
    {PayxOpen && (
@@ -622,7 +704,18 @@ export default function ProductDetailsPage() {
                 setOptionMethod(false)
               }}
             />
+            
            
+          )}
+           {DirectOpen && (
+            <DirectBankModal
+              onClose={() => {
+                setDirectOpen(false);
+                setOptionMethod(false);
+              }}
+              country={SecondaryProductDetail?.country}
+              onSubmit={makeDirectTransferApiCall}
+            />
           )}
           {bankListOpen && (
             <BankListModal
@@ -642,6 +735,7 @@ export default function ProductDetailsPage() {
                   ? handlePlaceBid()
                   : handleConfirmOrder();
                   setPAyxOpen(false)
+                  setDirectOpen(false)
                   setOptionMethod(false)
               }}
               selectedBank={selectedBank}

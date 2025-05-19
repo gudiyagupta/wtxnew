@@ -71,6 +71,10 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
           'refreshToken',
           data?.signupOtpVerify?.refreshToken
         );
+        localStorage.setItem(
+          'onboardedStatus',
+          data?.signupOtpVerify?.onboardedStatus
+        );
         window.location.href = '/onboarding';
         // successHandler()
       }

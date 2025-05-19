@@ -7,15 +7,26 @@ import { Storage } from 'aws-amplify';
 import 'react-datepicker/dist/react-datepicker.css';
 import CloseIcon from '../../../assets/Close.png';
 import { ADD_RATING } from '../../../graphql/mutation';
+import * as yup from 'yup';
+const validationSchema = yup.object().shape({
+  description: yup.string().max(500, 'Comment must be at most 500 characters'),
+  reg_certificate: yup.array(),
+});
 
 interface AddReviewProps {
   userId?: string;
   productId: string;
   openModal: any;
   SetOpenModel: any;
-  OrderID:any
+  OrderID: any;
+  PoType: any;
 }
-const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel,OrderID }) => {
+const AddReview: React.FC<AddReviewProps> = ({
+  productId,
+  SetOpenModel,
+  OrderID,
+  PoType,
+}) => {
   const [addReview] = useMutation(ADD_RATING);
   const [rating, setRating] = useState<any>(0);
   const [isLoading, setIsLoading] = useState(false);
@@ -56,11 +67,23 @@ const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel,OrderID }
   ) => {
     if (e.target.files && e.target.files[0]) {
       console.log('files', e.target.files[0]);
+      if (e.target.files[0].size === 0) {
+        toast.error('File is empty.');
+        return;
+      }
+      if (values.reg_certificate.length >= 6) {
+        toast.error('You can only upload up to 6 attachments.');
+        return;
+      }
+
       if (e.target.files[0].size > 10485760) {
         toast.error('The file is too large.');
         return;
       }
-      if (e.target.files[0].type === "application/pdf"||e.target.files[0].type === "application/msword") {
+      if (
+        e.target.files[0].type === 'application/pdf' ||
+        e.target.files[0].type === 'application/msword'
+      ) {
         toast.error('File type not supported');
         return;
       }
@@ -68,7 +91,7 @@ const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel,OrderID }
         toast.error('File type not supported');
         return;
       }
-     
+    
       const toastId = toast.loading('Uploading...');
       try {
         setIsLoading(true);
@@ -112,9 +135,12 @@ const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel,OrderID }
       ...(values?.reg_certificate?.length && {
         media: values?.reg_certificate,
       }),
-      productId: productId,
+      ...(PoType === 'Seller' && {
+        productId: productId,
+      }),
       rating: rating,
-      orderId: OrderID
+      orderId: OrderID,
+      reviewType: PoType === 'Transx' ? 'Delivery' : 'Product',
     };
     try {
       const { data } = await addReview({
@@ -166,7 +192,11 @@ const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel,OrderID }
             </div>
             <div className="modal-header">
               <h5 className="modal-header" id="exampleModalLongTitle">
-                Product Review
+                {PoType === 'Seller'
+                  ? 'Product Review'
+                  : PoType === 'Transx'
+                  ? 'Delivery Review'
+                  : 'Order Review'}
               </h5>
             </div>
             <div className="modal-body m-body">
@@ -175,10 +205,18 @@ const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel,OrderID }
                   description: '',
                   reg_certificate: [],
                 }}
+                validationSchema={validationSchema}
                 enableReinitialize
                 onSubmit={(values) => {
+                  if (!rating) {
+                    toast.error('Rating is required');
+                    return;
+                  }
                   handleSubmit(values);
                 }}
+                // onSubmit={(values) => {
+                //   handleSubmit(values);
+                // }}
               >
                 {({
                   values,
@@ -196,6 +234,7 @@ const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel,OrderID }
                         className="form-label"
                       >
                         Rate Product
+                        <span className="form-label-required"> *</span>
                       </label>
                       <div>{renderStars()}</div>
                     </div>
@@ -213,10 +252,14 @@ const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel,OrderID }
                         placeholder=""
                         name="description"
                         rows={6}
-                        required
                         value={values.description}
                         onChange={handleChange}
                       />
+                      {errors.description &&
+                        touched.description &&
+                        errors.description && (
+                          <p className="text-danger">{errors?.description}</p>
+                        )}
                     </div>
                     <div className="mb-3 mt-2">
                       <label
@@ -227,7 +270,6 @@ const AddReview: React.FC<AddReviewProps> = ({ productId, SetOpenModel,OrderID }
                       </label>
                       <p className="text-danger font-size-14">
                         Max File Size: 10MB, Types Supported: jpg, jpeg, png.
-                      
                       </p>
                       <label
                         htmlFor={'idx_reg'}

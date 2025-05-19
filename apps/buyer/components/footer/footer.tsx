@@ -3,13 +3,13 @@ import footer from '../../data/footer.json';
 
 function Footer() {
   const token = localStorage.getItem('accessToken');
-  const modifiedFooter = footer?.map((section:any) => ({
+  const modifiedFooter = footer?.map((section: any) => ({
     ...section,
-    links: section?.links?.map((link:any) => ({
+    links: section?.links?.map((link: any) => ({
       ...link,
       url:
-        ["/app/disputes", "/app/orders"]?.includes(link.url) && !token
-          ? "/login"
+        ['/app/disputes', '/app/orders']?.includes(link.url) && !token
+          ? '/login'
           : link.url,
     })),
   }));
@@ -24,7 +24,7 @@ function Footer() {
               className="col-6 col-sm-6 col-md-4 col-sm-4 col-lg-2"
               key={index}
             >
-              <h6 className="mb-4">{data.title}</h6>
+              <h6 className="mb-4 fs-5 ">{data.title}</h6>
               <div className="row">
                 <div className="col-12">
                   <ul className="nav flex-column">
@@ -44,8 +44,8 @@ function Footer() {
           </div> */}
         </div>
         <div className="border-top py-4">
-          <div className="row align-items-center">
-            <div className="col-lg-3 text-lg-start text-center mb-2 mb-lg-0">
+          <div className="row align-items-center justify-content-center">
+            {/* <div className="col-lg-3 text-lg-start text-center mb-2 mb-lg-0">
               <ul className="list-inline mb-0">
                 <li className="list-inline-item text-dark">Social Media</li>
                 <li className="list-inline-item ">
@@ -80,7 +80,7 @@ function Footer() {
                   </a>
                 </li>
               </ul>
-            </div>
+            </div> */}
             <div className="col-lg-3 d-flex gap-4 text-center justify-content-center">
               <Link className="text-primary" href="/privacy-policy">
                 Privacy Policy
@@ -113,7 +113,7 @@ function Footer() {
         </div>
         <div className="border-top py-4 text-center">
           <div className="row align-items-center grid-center">
-            <div className="flex-column align-items-center">
+            <div className="flex-column align-items-center text-secondary">
               © {new Date().getFullYear()}{' '}
               <Link href="/" className="text-primary">
                 WorldTradeX

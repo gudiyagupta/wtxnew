@@ -11,7 +11,9 @@ export function GetApp({ isOpen, onToggle }: GetAppProps) {
     <div className="dropdown">
       <button
         onClick={onToggle}
-        className="btn btn-link text-primary dropdown-toggle fw-normal px-2 py-1 text-decoration-none"
+        className={`btn ${
+          isOpen ? 'btn-dark' : 'text-dark'
+        } dropdown-toggle fw-normal px-2 py-1 fs-6`}
         type="button"
         data-bs-toggle="dropdown"
         aria-expanded={isOpen ? 'true' : 'false'}

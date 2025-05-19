@@ -105,6 +105,16 @@ const RFQ = () => {
                       <td>
                         {moment(transaction?.createdAt).format('MM/DD/YYYY')}
                       </td>
+                      <td
+                              className="link_button view-link cursor-pointer"
+                              onClick={() => {
+                                window.location.href = `/app/transactions/${transaction?.id}`;
+                                // GTI
+                                // routerr.push(`/app/orders/${product?.id}`);
+                              }}
+                            >
+                              View
+                            </td>
                     </tr>
                   ))
                 ) : (

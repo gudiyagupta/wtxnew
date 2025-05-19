@@ -28,11 +28,13 @@ import {
 } from '../../open-rfq-quote-form/interfaces';
 import AddressComponent from '../../open-rfq-quote-form/AddressComponent';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
+import BankConfirmationModal from 'apps/seller/components/integrityTracker/bankConfirmationModal';
 
 const InvitedRfqSumbitQuote = (props: any) => {
   const { id } = useParams();
   const [loading, setLoading] = useState(false);
   const [showSpinner, setShowSpinner] = useState(false);
+  const [showBankConfirmation, setShoBankConfimation] = useState(false);
   const [productId, setProductId] = useState('');
   const [rfqStatus, setRfqStatus] = useState('');
   const [rfqDetails, setRfqDetails] = useState<InvitedRfqProps>();
@@ -246,13 +248,13 @@ const InvitedRfqSumbitQuote = (props: any) => {
     }
 
     // check if bank details available - required to send quote
-    if (bankList?.length === 0) {
-      toast.error('please add bank account before sending any quote !');
-      setTimeout(() => {
-        window.location.href = '/app/profile';
-      }, 1000);
-      return;
-    }
+    // if (bankList?.length === 0) {
+    //   toast.error('please add bank account before sending any quote !');
+    //   setTimeout(() => {
+    //     window.location.href = '/app/profile';
+    //   }, 1000);
+    //   return;
+    // }
 
     setLoading(true);
     const toastId = toast.loading('Loading...');
@@ -315,13 +317,22 @@ const InvitedRfqSumbitQuote = (props: any) => {
         },
       });
       if (data?.insertInviteRFQQuote?.success === false) {
-        toast.error(data?.insertInviteRFQQuote?.message);
+
+          if (!data?.insertInviteRFQQuote?.isBankAdded) {
+            setShoBankConfimation(true);
+          }
+          else{
+
+            toast.error(data?.insertInviteRFQQuote?.message);
+          }
+  
+
       } else {
         toast.success(data?.insertInviteRFQQuote?.message);
+        setTimeout(() => {
+          window.location.href = '/app/rfq';
+        }, 1000);
       }
-      setTimeout(() => {
-        window.location.href = '/app/rfq';
-      }, 1000);
       setLoading(false);
     } catch (err: any) {
       toast.dismiss(toastId);
@@ -1660,6 +1671,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                       </Formik>
                     </div>
                   </div>
+                  {showBankConfirmation && (
+                <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
+              )}
                 </Spinner>
               </div>
             </div>

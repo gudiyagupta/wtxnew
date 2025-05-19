@@ -35,10 +35,11 @@ import DetailsModal from 'apps/seller/components/modal/DetailsModal';
 import SelectBankModal from 'apps/seller/components/modal/SelectBankModal';
 import PaymentModal from 'apps/seller/components/modal/PayX-Payment-Modal';
 import PaymentOptionModal from 'apps/seller/components/modal/PaymentOptionModal';
+import DirectBankModal from 'apps/seller/components/modal/Direct-bank-Modal ';
 
 const AcceptedRfq = (props: any) => {
   const router = useRouter();
-  const { payxRefreshToken } = useRfq();
+  const { payxRefreshToken, SellerDetail, currentSellerID, createPaymentAction } = useRfq();
   const { Acceptedfilter, currentSeller, acceptedsearchParam } = props;
 
   const [spinner, showSpinner] = useState<boolean>(true);
@@ -54,6 +55,8 @@ const AcceptedRfq = (props: any) => {
     useState<boolean>(false);
   const [openPaymentOptionModal, setOpenPaymentOptionModal] =
     useState<boolean>(false);
+  const [DirectOpen, setDirectOpen] = useState(false);
+  const [acceptOpen, setAcceptOpen] = useState(false);
 
   // plaid states
   const [openBankListModal, setOpenBankListModal] = useState<boolean>(false);
@@ -129,7 +132,7 @@ const AcceptedRfq = (props: any) => {
       userType: 'SELLER',
     },
     context: { clientName: 'plaid' }, // Set the endpoint context
-  });
+  });  
 
   // state to manage payment input
   const [paymentInputData, setPaymentInputData] = useState({
@@ -472,6 +475,55 @@ const AcceptedRfq = (props: any) => {
     }
   };
 
+  // function to handle DBT 
+  const makeDirectTransferApiCall = async ({
+    transactionId,
+    receiptUrl,
+  }: {
+    transactionId: string;
+    receiptUrl: string;
+  }) => {
+    toastId = toast.loading('Payment Initiated');
+    setTranferLoader(true);
+    
+    try {
+      const { data } = await createPaymentAction({
+        variables: {
+          input: {
+            accountId: currentSellerID,
+            amount: paymentInputData?.amount,
+            quoteId: paymentInputData?.quoteId,
+            orderId: paymentInputData?.orderId,
+            receipientEmail: paymentInputData?.receipientEmail,
+            receipientId : paymentInputData?.receipientName,
+            receipientName: paymentInputData?.receipientName,
+            receipientType: paymentInputData?.receipientType,
+            image: receiptUrl,
+            referenceId: transactionId,
+            paymentBy: 'TRACKER'
+          },
+        },
+      });
+      if (data?.createPayment?.success) {
+        toast.success(data?.createPayment?.message);
+        setDirectOpen(false)
+        // refetch accepted list
+        refetchAcceptedList();
+        toast.dismiss(toastId);
+        setTranferLoader(false);
+      } else {
+        toast.error(data?.createPayment?.message);
+        toast.dismiss(toastId);
+        setTranferLoader(false);
+
+      }
+    } catch (err: any) {
+      console.log(err.message);
+      toast.dismiss(toastId);
+      setTranferLoader(false);
+    }
+  };
+
   useEffect(() => {
     if (openPayxPaymentModal) {
       // initialize socket listeners
@@ -534,8 +586,6 @@ const AcceptedRfq = (props: any) => {
                   onSendQuote={
                     () =>
                       (window.location.href = `/app/accepted-rfq-view-quote/${item.id}`)
-                    // GTI
-                    // routerr.push(`/app/accepted-rfq-view-quote/${item.id}`)
                   }
                   onSendMessage={() => {
                     if (item?.buyerId) {
@@ -579,6 +629,7 @@ const AcceptedRfq = (props: any) => {
             onClose={() => setOpenAddTracker(false)}
             setOpenTracker={setOpenConfirmTracker}
             productInfo={productInfo}
+            rfqDetailsID={rfqDetails?.sellerPoId}
             handleAddOrderForTracker={handleAddOrderForTracker}
           />
         )}
@@ -590,7 +641,6 @@ const AcceptedRfq = (props: any) => {
             setOpenTracker={setOpenConfirmTracker}
             productInfo={productInfo}
             rfqDetails={rfqDetails}
-            // handleConfirmPay={() => setOpenBankListModal(true)}
             handleConfirmPay={() => setOpenPaymentOptionModal(true)}
           />
         )}
@@ -642,6 +692,7 @@ const AcceptedRfq = (props: any) => {
             btnName1="Plaid"
             btnName2="PayX"
             btnName3="Cancel"
+            btnName4="Direct Transfer"
             onClose={() => {
               setOpenPaymentOptionModal(false);
             }}
@@ -657,6 +708,22 @@ const AcceptedRfq = (props: any) => {
                 toast.error('Please link your PayX account');
               }
             }}
+            DirectBankSuccessHandler={() => {
+              setOpenPaymentOptionModal(false);
+              setDirectOpen(true);
+              setAcceptOpen(false);
+            }}
+          />
+        )}
+
+        {DirectOpen && (
+          <DirectBankModal
+            onClose={() => {
+              setDirectOpen(false);
+              setOpenPaymentOptionModal(false);
+            }}
+            SellerDetail={SellerDetail?.getSellerDetailsById?.data}
+            onSubmit={makeDirectTransferApiCall}
           />
         )}
       </div>

@@ -1,10 +1,21 @@
-import { signOut } from "firebase/auth";
-import moment from "moment";
-import { auth } from "../firebase";
-import { FEDEX_TRACKING_URL } from "../constants/env";
-import toast from "react-hot-toast";
+import { signOut } from 'firebase/auth';
+import moment from 'moment';
+import { auth } from '../firebase';
+import { FEDEX_TRACKING_URL } from '../constants/env';
+import toast from 'react-hot-toast';
 import * as crypto from 'crypto';
 import Cookies from 'js-cookie';
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+import axios from 'axios'; // Import Axios
+import {
+  SET_AI_HISTORY_DATA,
+  SET_AI_LOCAL_DATA,
+} from '../app/(store)/constant';
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
 export const formatDate = (dateValue: any, format?: any) => {
   const dateFormat = format ? format : 'MM/DD/YYYY, HH:mm';
   return dateValue ? moment(dateValue).format(dateFormat) : 'N/A';
@@ -17,7 +28,7 @@ export const selectColor = (theme: any) => ({
     primary25: '#ececec',
     primary: 'black',
   },
-})
+});
 // function to map product attributes
 export const getProductAttribute = (attr: string) => {
   const attributes: any = {
@@ -42,60 +53,59 @@ export const getProductAttribute = (attr: string) => {
 export const clearUserData = async () => {
   try {
     // Clear Realtime Database data
-    await signOut(auth)
+    await signOut(auth);
 
-    console.log("User logout from social firebase");
+    console.log('User logout from social firebase');
   } catch (error) {
-    console.error("Error clearing user data or storage:", error);
+    console.error('Error clearing user data or storage:', error);
   }
-}
+};
 
 export const formattedAddress = (addressVal: any): string => {
-  if (!addressVal) return 'N/A'
+  if (!addressVal) return 'N/A';
 
   const addr = [
     addressVal?.addressLine1,
     addressVal?.addressLine2,
     addressVal?.city,
     addressVal?.state,
-    addressVal?.country
-  ]
+    addressVal?.country,
+  ];
 
-  const postalCodes = [addressVal?.zipCode, addressVal?.pinCode]
+  const postalCodes = [addressVal?.zipCode, addressVal?.pinCode];
 
-  const formattedAddr =
-    addr.filter(Boolean).join(', ')
+  const formattedAddr = addr.filter(Boolean).join(', ');
 
-  const formattedPostal = postalCodes.filter(Boolean)
+  const formattedPostal = postalCodes.filter(Boolean);
 
   return [formattedAddr, formattedPostal].filter(Boolean).join(' - ');
-}
-  // Function to format date
- export  const formatChatDate = (date: any) => {
-    const today = moment().format('YYYY-MM-DD');
-    const yesterday = moment().subtract(1, 'day').format('YYYY-MM-DD');
-    if (date === today) {
-      return 'Today';
-    } else if (date === yesterday) {
-      return 'Yesterday';
-    } else {
-      return moment(date).format('YYYY-MM-DD');
+};
+// Function to format date
+export const formatChatDate = (date: any) => {
+  const today = moment().format('YYYY-MM-DD');
+  const yesterday = moment().subtract(1, 'day').format('YYYY-MM-DD');
+  if (date === today) {
+    return 'Today';
+  } else if (date === yesterday) {
+    return 'Yesterday';
+  } else {
+    return moment(date).format('YYYY-MM-DD');
+  }
+};
+// Function to find common dates
+export const findCommonDates = (messagesByDate: any) => {
+  const commonDates = [];
+  for (const date in messagesByDate) {
+    if (messagesByDate[date].length >= 1) {
+      commonDates.push(date);
     }
-  };
-   // Function to find common dates
-  export const findCommonDates = (messagesByDate: any) => {
-    const commonDates = [];
-    for (const date in messagesByDate) {
-      if (messagesByDate[date].length >= 1) {
-        commonDates.push(date);
-      }
-    }
-    return commonDates;
-  };
-  // Handle FIle Upload
-  
+  }
+  return commonDates;
+};
+// Handle FIle Upload
+
 export const formatPackageDimensions = (packageObj: any) => {
-  if (!packageObj) return "No package information available";
+  if (!packageObj) return 'No package information available';
 
   const {
     boxCount,
@@ -103,24 +113,24 @@ export const formatPackageDimensions = (packageObj: any) => {
     length,
     weight,
     width,
-    measurementUnit = "unit",
-    unit = "weight",
+    measurementUnit = 'unit',
+    unit = 'weight',
   } = packageObj;
 
   const dimensionString = `${length}L x ${width}W x ${height}H ${measurementUnit}`;
   const weightString = `${weight} ${unit}`;
-  const boxCountString = boxCount ? `${boxCount} box(es)` : "";
+  const boxCountString = boxCount ? `${boxCount} box(es)` : '';
 
   return `${boxCountString} | Dimensions: ${dimensionString} | Weight: ${weightString}`;
 };
 
 export const TransxStatusType = (status: string): string => {
   if (status === "Transx_Main") {
-    return "Gox_Main";
+    return "GoX_Main";
   } else if (status === "Transx_Delivery") {
-    return "Gox_Delivery";
+    return "GoX_Delivery";
   } else if (status === "Transx_Pickup") {
-    return "Gox_Pickup"; // Handle other cases if needed
+    return "GoX_Pickup"; // Handle other cases if needed
   }
   else {
     return "GoX"
@@ -128,27 +138,30 @@ export const TransxStatusType = (status: string): string => {
 };
 
 // function to return third-party tracking URL
-export const ThirdPartyTrackingURL = (thirdParty: string, trackingNumber: string) => {
-  if (thirdParty === "FEDEX") {
-    return window.open(`${FEDEX_TRACKING_URL}${trackingNumber}`, '_blank')
+export const ThirdPartyTrackingURL = (
+  thirdParty: string,
+  trackingNumber: string
+) => {
+  if (thirdParty === 'FEDEX') {
+    return window.open(`${FEDEX_TRACKING_URL}${trackingNumber}`, '_blank');
   }
-}
+};
 
 // funtion to return list of unique third-party names
 export const getThirdPartyList = (thirdPartyList: any) => {
   if (thirdPartyList?.length) {
-    const thirdParty = (thirdPartyList?.map((item: any) => item?.serviceType))
-    return [... new Set(thirdParty)].join(', ')
+    const thirdParty = thirdPartyList?.map((item: any) => item?.serviceType);
+    return [...new Set(thirdParty)].join(', ');
   } else {
-    return "N/A"
+    return 'N/A';
   }
-}
-  // Handle the kyc request call using kyc request api
-export const handleRequestKyc = async (kycHandler:any) => {
+};
+// Handle the kyc request call using kyc request api
+export const handleRequestKyc = async (kycHandler: any) => {
   try {
     const { data } = await kycHandler();
     if (data?.requestKYC?.success) {
-      window.open(data?.requestKYC?.data?.kyc?.verification_url, "_blank");
+      window.open(data?.requestKYC?.data?.kyc?.verification_url, '_blank');
     } else {
       toast.error(data?.requestKYC?.message);
     }
@@ -161,47 +174,43 @@ export const handleRequestKyc = async (kycHandler:any) => {
 export const getKycStatus = (kyc: { status?: string } | null): boolean => {
   if (!kyc || !kyc.status) return true; // Handle null kyc or null status.
   const invalidStatuses = [
-    "request.pending",
-    "request.timeout",
-    "verification.expired",
-    "verification.declined",
-    "verification.canceled",
+    'request.pending',
+    'request.timeout',
+    'verification.expired',
+    'verification.declined',
+    'verification.canceled',
   ];
-  
+
   return invalidStatuses.includes(kyc.status);
 };
 
 export const KycStatus = (status: string): string => {
-  if (status === "request.pending") {
-    return "Not Verified";
-  } else if (status === "verification.canceled") {
-    return "Verification Cancelled";
-  } else if (status === "verification.expired") {
-    return "Verification Expired"; // Handle other cases if needed
-  }
-  else if (status === "verification.accepted") {
-    return "Verified"; // Handle other cases if needed
-  }
-  else if (status === "verification.pending") {
-    return "Verification Pending"; 
-  }
-  else {
-    return "Not Verified"
+  if (status === 'request.pending') {
+    return 'Not Verified';
+  } else if (status === 'verification.canceled') {
+    return 'Verification Cancelled';
+  } else if (status === 'verification.expired') {
+    return 'Verification Expired'; // Handle other cases if needed
+  } else if (status === 'verification.accepted') {
+    return 'Verified'; // Handle other cases if needed
+  } else if (status === 'verification.pending') {
+    return 'Verification Pending';
+  } else {
+    return 'Not Verified';
   }
 };
 export const GetVerificationStatus = (businessType: string): string => {
-  if (businessType === "Individual"||businessType === "Farmer") {
-    return "KYC";
-  } 
-  else {
-    return "KYB";
+  if (businessType === 'Individual' || businessType === 'Farmer') {
+    return 'KYC';
+  } else {
+    return 'KYB';
   }
 };
 // capitalize string
 export const capitalizeString = (str: string) => {
   if (!str) return '';
-  return str.charAt(0).toUpperCase() + str.slice(1); 
-}
+  return str.charAt(0).toUpperCase() + str.slice(1);
+};
 
 const algorithm = 'aes-256-cbc';
 // Encrypt function
@@ -227,7 +236,6 @@ const algorithm = 'aes-256-cbc';
 //     return JSON.parse(decrypted);
 // }
 
-
 interface EncryptionResult {
   success: boolean;
   encryptedData: string;
@@ -241,29 +249,29 @@ interface DecryptionResult {
 function bytesToHex(bytes: Buffer): string {
   return bytes.toString('hex');
 }
-export function generateIV(): string  {
+export function generateIV(): string {
   const ivBytes = crypto.randomBytes(16);
   const ivString = bytesToHex(ivBytes);
-  return ivString ;
+  return ivString;
 }
 export function ivHexToBuffer(ivHex: string): Buffer {
   return Buffer.from(ivHex, 'hex');
 }
 // Encryption Function for data encryption
-export function encryptAES256CBC( data: any): EncryptionResult {
-  const payAccountId:any = Cookies.get('PayxId');
-  const iv:any = Cookies.get('iv');
+export function encryptAES256CBC(data: any): EncryptionResult {
+  const payAccountId: any = Cookies.get('PayxId');
+  const iv: any = Cookies.get('iv');
   try {
     // Convert data to JSON string
     const jsonString = JSON.stringify(data);
 
     // Generate key from payAccountId using SHA-256 (matches Dart implementation)
     const keyBytes = crypto.createHash('sha256').update(payAccountId).digest();
-    const ivbuffer:any=ivHexToBuffer(iv);
-    
+    const ivbuffer: any = ivHexToBuffer(iv);
+
     // Create cipher with CBC mode
     const cipher = crypto.createCipheriv(algorithm, keyBytes, ivbuffer);
-    
+
     // Encrypt the data (PKCS7 padding is automatic in Node.js)
     let encrypted = cipher.update(jsonString, 'utf8', 'hex');
     encrypted += cipher.final('hex');
@@ -271,41 +279,45 @@ export function encryptAES256CBC( data: any): EncryptionResult {
     return {
       success: true,
       encryptedData: encrypted,
-      iv: iv
+      iv: iv,
     };
   } catch (e) {
     console.error('Encryption Error:', e);
     return {
       success: false,
       encryptedData: '',
-      iv: ''
+      iv: '',
     };
   }
 }
-export const decryptAES256CBC = async (body:string) => {
-  const payAccountId:any = Cookies.get('PayxId');
-  const iv:any = Cookies.get('iv');
- try{
-		if (!payAccountId) {
-			return null
-		}
-		const bufferKey = crypto.createHash('sha256').update(payAccountId).digest();
-		const decipher = crypto.createDecipheriv(algorithm, bufferKey, Buffer.from(iv, 'hex'))
-		let decrypted = decipher.update(body, 'hex', 'utf8')
-		decrypted += decipher.final('utf8')
-    console.log("descryption success",decrypted)
-		return decrypted
-	} catch (error:any) {
-    console.log("descryption error",error)
-		console.error('Decryption failed:', error.message)
-		return null
-	}
-}
+export const decryptAES256CBC = async (body: string) => {
+  const payAccountId: any = Cookies.get('PayxId');
+  const iv: any = Cookies.get('iv');
+  try {
+    if (!payAccountId) {
+      return null;
+    }
+    const bufferKey = crypto.createHash('sha256').update(payAccountId).digest();
+    const decipher = crypto.createDecipheriv(
+      algorithm,
+      bufferKey,
+      Buffer.from(iv, 'hex')
+    );
+    let decrypted = decipher.update(body, 'hex', 'utf8');
+    decrypted += decipher.final('utf8');
+    console.log('descryption success', decrypted);
+    return decrypted;
+  } catch (error: any) {
+    console.log('descryption error', error);
+    console.error('Decryption failed:', error.message);
+    return null;
+  }
+};
 
 // function to get file Type
 type FileType = 'image' | 'pdf' | 'doc' | 'unknown';
 
-export const getFileType = (url:string):FileType => {
+export const getFileType = (url: string): FileType => {
   const extension = (url.split('.').pop() || '').toLowerCase();
   const imageExtensions = ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'svg', 'webp'];
 
@@ -313,4 +325,129 @@ export const getFileType = (url:string):FileType => {
   if (['pdf'].includes(extension)) return 'pdf';
   if (['doc', 'docx'].includes(extension)) return 'doc';
   return 'unknown';
+};
+export const GetAiHistory = async (dispatch?: any) => {
+  const authToken: any = localStorage.getItem('accessToken');
+  try {
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_SOCKET_URL}/ai-chats`,
+      {
+        headers: {
+          Authorization: `Bearer ${authToken}`,
+        },
+      }
+    );
+    const groupedBySession = response.data?.items?.reduce((acc: any, msg: any) => {
+      const session = msg.sessionId;
+      if (!acc[session]) acc[session] = [];
+      acc[session].push(msg);
+      return acc;
+    }, {});
+
+    const mappedData = Object.entries(groupedBySession)?.flatMap(
+      ([sessionId, messages]: any) => {
+        const userMessages = messages.filter((m: any) => m.source === null);
+
+        return userMessages.map((userMsg: any) => {
+          const matchedResponse = messages.find(
+            (m: any) => m.promptId === userMsg.id && m.source
+          );
+          let response:any = '';
+          if (matchedResponse?.source === 'gpt') {
+            response = matchedResponse.message;
+          }
+          else if ((matchedResponse?.intent ==="ppd"||matchedResponse?.intent ==="price-comparison") && matchedResponse?.source === "dynamodb" ) {
+            const parsed = JSON.parse(matchedResponse.message);
+            console.log("parsed",parsed)
+            response = parsed.response;
+          }
+          
+          else if (matchedResponse?.intent === 'Gox' && matchedResponse?.source === "dynamodb") {
+            const parsed = JSON.parse(matchedResponse.message);
+            response = parsed.results;
+          }
+           else if (matchedResponse?.source === 'elasticsearch') {
+            try {
+              const parsed = JSON.parse(matchedResponse.message);
+              response = parsed.hits?.hits ?? [];
+            } catch (e) {
+              console.error('Failed to parse elastic search response:', e);
+              response = matchedResponse.message;
+            }
+          }
+    
+          return {
+            query: userMsg.message,
+            response:response,
+            source: matchedResponse?.source ?? null,
+            SessionId: sessionId,
+            intent: matchedResponse?.intent
+          };
+        });
+      }
+    );
+    
+    dispatch({
+      type: SET_AI_LOCAL_DATA,
+      payload: mappedData,
+      source: 'history',
+    });
+  } catch (error) {
+    console.error('Error fetching products ', error);
+  }
+};
+
+export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
+  const authToken: any = localStorage.getItem('accessToken');
+  const SessionId: any = sessionStorage.getItem('SessionId');
+  const body = {
+    sessionId: SessionId ? SessionId : undefined,
+    query: searchQuery.trim(),
+  };
+  try {
+    const response = await axios.post(
+      `${process.env.NEXT_PUBLIC_AI_ASSISTANCE_QUERY}search/products`,
+      body,
+      {
+        headers: {
+          token: authToken ? authToken : undefined,
+        },
+      }
+    );
+    if (response?.data?.sessionId && !SessionId) {
+      sessionStorage.setItem('SessionId', response.data.sessionId);
+    }
+    console.log("response",response?.data)
+    const data = {
+      query:
+        response?.data?.source === 'elasticsearch'
+          ? searchQuery
+          : response?.data?.query,
+      response:
+        response?.data?.source === 'elasticsearch'
+          ? response?.data?.hits?.hits
+          : (response?.data?.intent === "Gox" && response?.data?.source==="dynamodb")?
+          response?.data?.results
+          : response.data?.response,
+      source: response?.data?.source,
+      SessionId: response?.data?.sessionId,
+      intent: response?.data?.intent
+    };
+    console.log('data', data);
+    if (authToken) {
+      dispatch({
+        type: SET_AI_LOCAL_DATA,
+        payload: data,
+        source:"AiQueries"
+      });
+    } else {
+      const existingData = sessionStorage.getItem('LocalAiData');
+      const parsedData = existingData ? JSON.parse(existingData) : [];
+      const updatedData = [...parsedData, data];
+      sessionStorage.setItem('LocalAiData', JSON.stringify(updatedData));
+    }
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching products ', error);
+  }
 };

@@ -10,3 +10,11 @@ export const RESET_CHOOSE_SHIPMENT_DATA = 'RESET_CHOOSE_SHIPMENT_DATA'
 // used to store selected shipment data
 export const SET_SELECTED_SHIPMENT_DATA = 'SET_SELECTED_SHIPMENT_DATA'
 export const RESET_SELECTED_SHIPMENT_DATA = 'RESET_SELECTED_SHIPMENT_DATA'
+// buyer details
+export const SET_BUYER_DATA = 'SET_BUYER_DATA'
+export const RESET_BUYER_DATA = 'RESET_BUYER_DATA'
+// additional package details - international shipment
+export const SET_PACKAGE_DETAILS_DATA = 'SET_PACKAGE_DETAILS_DATA'
+export const RESET_PACKAGE_DETAILS_DATA = 'RESET_PACKAGE_DETAILS_DATA'
+export const SET_AI_LOCAL_DATA= 'SET_AI_LOCAL_DATA'
+export const SET_AI_HISTORY_DATA= 'SET_AI_HISTORY_DATA'

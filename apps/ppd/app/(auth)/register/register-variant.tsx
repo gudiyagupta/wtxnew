@@ -47,7 +47,7 @@ export default function RegisterControl() {
     new: false,
   });
   const [accessToken, setAccessToken] = useState('');
-  
+
   const [initialValues, setInitialValues] = useState({
     business_name: '',
     country: 'US',
@@ -68,7 +68,7 @@ export default function RegisterControl() {
         email: socialData?.email,
         mobileNumber: socialData?.phoneNumber,
         name: socialData?.displayName,
-        socialToken:socialData.accessToken
+        socialToken: socialData.accessToken,
       }));
     }
   }, [socialData]);
@@ -83,7 +83,7 @@ export default function RegisterControl() {
 
   useEffect(() => {
     getCountry();
-    clearUserData()
+    clearUserData();
   }, []);
 
   const getCountry = async () => {
@@ -147,7 +147,7 @@ export default function RegisterControl() {
         } else if (data?.socialSignUp?.isEmailVerified === true) {
           localStorage.setItem('userId', data?.socialSignUp?.userId);
           localStorage.setItem('userName', data?.socialSignUp?.userName);
-          localStorage.setItem('email', data?.socialSignUp?.email);    
+          localStorage.setItem('email', data?.socialSignUp?.email);
           localStorage.setItem('accessToken', data?.socialSignUp?.accessToken);
           Cookies.set('accessToken', data?.socialSignUp?.accessToken, {
             expires: 1,
@@ -158,9 +158,9 @@ export default function RegisterControl() {
             'refreshToken',
             data?.socialSignUp?.refreshToken
           );
-          setFCMCalled(true)
-          clearUserData()
-          window.location.href ='/onboarding'
+          setFCMCalled(true);
+          clearUserData();
+          window.location.href = '/onboarding';
         } else {
           toast.success('Otp sent successfully!');
           setLoading(false);
@@ -199,7 +199,7 @@ export default function RegisterControl() {
         className="row bg-white col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 z-index-100 d-flex align-items-center justify-content-center rounded"
         style={{ margin: '40px 20px' }}
       >
-      {fcmCalled && <FcmTokenComp />}
+        {fcmCalled && <FcmTokenComp />}
         {!showVerification ? (
           <div className="col-lg-11 mx-auto bac">
             <div className="d-flex justify-content-center mb-4 mt-6">
@@ -422,7 +422,9 @@ export default function RegisterControl() {
                       {errors.mobileNumber &&
                         touched.mobileNumber &&
                         errors.mobileNumber && (
-                          <p className="text-danger">{errors?.mobileNumber as string}</p>
+                          <p className="text-danger">
+                            {errors?.mobileNumber as string}
+                          </p>
                         )}
                       {/* {(values?.mobileNumber?.length >= 8 && values?.mobileNumber?.length <= 13) && !values.isMobileVerified && (
                       <p className="text-danger">Mobile Number not verified!</p>
@@ -466,7 +468,7 @@ export default function RegisterControl() {
                     </div>
                   )}
 
-                  <div className="form-check custom-check w-auto">
+                  <div className="form-check custom-check mb-4 w-auto">
                     <input
                       className="form-check-input"
                       type="checkbox"
@@ -479,7 +481,7 @@ export default function RegisterControl() {
                       }}
                       // onBlur={handleBlur}
                     />
-                    <label className="form-check-label  ps-3" htmlFor="tc">
+                    <label className="form-check-label ps-3" htmlFor="tc">
                       <div className="row">
                         <p className="checkbox-label1 m-0">
                           {' '}
@@ -496,7 +498,7 @@ export default function RegisterControl() {
                     </label>
                   </div>
                   {errors.tc && touched.tc && errors.tc && (
-                    <p className="text-danger">
+                    <p className="text-danger mt-6 mt-md-0">
                       Please agree to the above terms and conditions
                     </p>
                   )}

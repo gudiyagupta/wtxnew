@@ -29,33 +29,13 @@ import {
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import { getKycStatus } from 'apps/seller/utils/functions';
 import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
-
-interface Category {
-  name: string;
-  id: string;
-}
-interface subCategory {
-  name: string;
-  id: string;
-}
-interface Storage {
-  name: string;
-  id: string;
-  type: string;
-}
-interface farm {
-  farmName: string;
-  id: string;
-}
+import { Category, farm, Option, subCategory } from '../interface';
+import { unitsDropdownOption } from 'apps/seller/utils';
+import SampleProductComponent from './SampleProductComponent';
 
 const components = {
   DropdownIndicator: null,
 };
-
-interface Option {
-  readonly label: string;
-  readonly value: string;
-}
 
 const createOption = (label: string) => ({
   label,
@@ -132,6 +112,11 @@ const CreateProductLayout = () => {
     certificates: [],
     minDuration: '',
     maxDuration: '',
+    sampleAvailability: false,
+    samplePricePerPiece: '', // float
+    sampleUnit: '', // unit type
+    sampleQuantityMax: '', // int
+    sampleDescription: '', // string
   });
 
   const [medias, setMedias] = useState([]);
@@ -236,15 +221,6 @@ const CreateProductLayout = () => {
       label: item?.productName,
       value: item?.productName,
     }));
-    // setting product name for accepted status on edit page
-    const acceptedProductName = adminProducts
-      ?.map((item: any) => ({
-        id: item?.id,
-        label: item?.productName,
-        value: item?.productName,
-      }))
-      .filter((item: any) => item.id === id);
-    setSelectedAdminProduct(acceptedProductName);
     setAdminProductNamesList([...tempList, ...adminProductNamesList]);
   };
 
@@ -500,6 +476,8 @@ const CreateProductLayout = () => {
       router.push('/app/product');
     }, 2000);
   };
+
+  // handle form submit 
   const onSubmit = async (e: any) => {
     // check for user Kyb is done or not
     if (getKycStatus(sellerData?.kyc)) {
@@ -558,6 +536,7 @@ const CreateProductLayout = () => {
     if (!productValue || !/^[a-zA-Z0-9\s]*$/.test(productValue.value)) {
       valueError = 'Value can only contain text or numbers.';
     }
+    // show errors
     if (
       manufacturerDateError ||
       expiryDateError ||
@@ -624,6 +603,15 @@ const CreateProductLayout = () => {
         keySpecification: {
           ...newData,
           keywords: keywordsData,
+        },
+        sampleProductInfo: {
+          sampleAvailability: formData?.sampleAvailability,
+          ...(formData?.sampleAvailability && {
+            samplePricePerPiece: Number(parseFloat(formData?.samplePricePerPiece)?.toFixed(2)),
+            sampleUnit: formData?.sampleUnit,
+            sampleQuantityMax: parseInt(formData?.sampleQuantityMax),
+            sampleDescription: formData?.sampleDescription,
+          })
         },
       };
 
@@ -839,6 +827,12 @@ const CreateProductLayout = () => {
         certificates: res?.documents ? res?.documents : [],
         minDuration: res?.pickupTime?.minimum,
         maxDuration: res?.pickupTime?.maximum,
+        // sample product
+        sampleAvailability: res?.sampleAvailability || false,
+        samplePricePerPiece: res?.samplePricePerPiece || '',
+        sampleUnit: res?.sampleUnit || '',
+        sampleQuantityMax: res?.sampleQuantityMax  || '',
+        sampleDescription: res?.sampleDescription  || '',
       });
 
       const updatedAttributes = attributes.map((attribute) => {
@@ -875,29 +869,6 @@ const CreateProductLayout = () => {
       setCurrentSellerId(getToken);
     }
   }, []);
-
-  const unitData = [
-    {
-      name: 'Tons',
-      value: 'tons',
-    },
-    {
-      name: 'Kilogram',
-      value: 'kilograms',
-    },
-    {
-      name: 'Meters',
-      value: 'meters',
-    },
-    {
-      name: 'Units',
-      value: 'units',
-    },
-    {
-      name: 'Litres',
-      value: 'litres',
-    },
-  ];
 
   const handleSelectFarm = (e: any) => {
     if (e.target.value === 'Add Farm') {
@@ -1389,7 +1360,7 @@ const CreateProductLayout = () => {
                               <div className="col-lg-6">
                                 <div className="form-group pb-3">
                                   <label className="form-label">
-                                    Unit<span className="text-danger">*</span>
+                                    Units<span className="text-danger">*</span>
                                   </label>
                                   <div className="custom-select-dropdown">
                                     <select
@@ -1404,19 +1375,21 @@ const CreateProductLayout = () => {
                                       defaultValue={selectedUnitType}
                                       disabled={disableForm}
                                     >
-                                      <option value="">Select Unit</option>
-                                      {unitData?.map((item, index) => (
-                                        <option
-                                          value={item.value}
-                                          key={index}
-                                          selected={
-                                            item.value === selectedUnitType
-                                          }
-                                          disabled={disableForm}
-                                        >
-                                          {item.name ? item.name : ''}
-                                        </option>
-                                      ))}
+                                      <option value="">Select Units</option>
+                                      {unitsDropdownOption?.map(
+                                        (item, index: number) => (
+                                          <option
+                                            value={item?.value}
+                                            key={index}
+                                            selected={
+                                              item?.value === selectedUnitType
+                                            }
+                                            disabled={disableForm}
+                                          >
+                                            {item?.label ? item?.label : ''}
+                                          </option>
+                                        )
+                                      )}
                                     </select>
                                   </div>
                                   {errors.unitType && touched.unitType && (
@@ -1895,11 +1868,10 @@ const CreateProductLayout = () => {
                                           </option>
                                           {storageList?.map((item, index) => (
                                             <option
-                                              value={item.name}
+                                              value={item.id}
                                               key={index}
                                               selected={
-                                                item.name ===
-                                                selectedStorageType
+                                                item.id === selectedStorageType
                                               }
                                             >
                                               {item.type ? item.type : ''}
@@ -2066,6 +2038,16 @@ const CreateProductLayout = () => {
                                 )}
                               </div>
                             </div>
+
+                            {/* sample product */}
+                            <SampleProductComponent
+                              disableForm={disableForm}
+                              formData={formData}
+                              setFormData={setFormData}
+                              values={values}
+                              errors={errors}
+                              touched={touched}
+                            />
                           </div>
                         </div>
                       </div>

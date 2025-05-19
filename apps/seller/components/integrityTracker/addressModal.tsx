@@ -6,7 +6,7 @@ import { REQUEST_KYC } from 'apps/seller/graphql/mutation/shufti-pro';
 
 const AddressModal = (props: any) => {
   const [RequestKYC] = useMutation(REQUEST_KYC);
-  const { onClose } = props;
+  const { text, onClose } = props;
   return (
     <div>
       <div
@@ -42,7 +42,7 @@ const AddressModal = (props: any) => {
 
             <p className="text-center mt-5">
               {' '}
-              Please complete your KYB before creating any product.
+              {text ? text : 'Please complete your KYB before creating any product.'}
               <br />
               To complete KYB, please click yes.
             </p>

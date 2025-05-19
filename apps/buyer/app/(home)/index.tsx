@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Globe } from 'lucide-react';
+
 import TopRanking from '../../components/top-ranking-new/page';
 import NewArrivalProducts from '../../components/new-arrivals/page';
 import SearchProduct from '../../components/search-producet/search-product-variant';
@@ -17,12 +19,33 @@ import Cookies from 'js-cookie';
 import { useQuery } from '@apollo/client';
 import { GET_PROFILE_INFO } from 'apps/buyer/graphql/queries';
 import { usePathname } from 'next/navigation';
-import { BUYER_BANNER, GOX_BANNER, PPD_BANNER, SELLER_BANNER } from 'apps/buyer/assets';
+import {
+  BUYER_BANNER,
+  GOX_BANNER,
+  PPD_BANNER,
+  SELLER_BANNER,
+} from 'apps/buyer/assets';
+import SearchBar from 'apps/buyer/components/searchbar/SearchBar';
+import ChatbotButton from 'apps/buyer/components/chatbot-button/ChatbotButton';
+import { useDispatch, useSelector } from 'react-redux';
+import { GetAiHistory } from 'apps/buyer/utils/functions';
 
 export default function Home() {
   const pathname = usePathname();
-
+  const dispatch=useDispatch()
   const [buyerId, setBuyerId] = useState('');
+    const AiData = useSelector((state: any) => state?.AiQueryData);
+    const getLoggedUser = () => {
+      return window.localStorage.getItem('accessToken') || '';
+    };
+    console.log("AiData",AiData)
+    console.log("getBuyerID",getLoggedUser())
+    useEffect(() => {
+      if (getLoggedUser() && AiData?.length === 0) {
+        GetAiHistory(dispatch);
+      }
+    }, [AiData]);
+
   const getBuyerID = () => {
     const userID = window.localStorage.getItem('userId') || '';
     setBuyerId(userID);
@@ -106,11 +129,9 @@ export default function Home() {
               buttonLink={`${TRANSX_URL}/register`}
             />
           </div>
-       
         </div>
       </div>
-      <div>
-        {/* <div className="container-fluid">
+      {/* <div className="container-fluid">
           <div className="mt-10 container" id="new-arrivals">
             <div className="mx-3 ">
               <div className="w-100 d-flex justify-content-center search-container1">
@@ -124,7 +145,39 @@ export default function Home() {
             </div>
           </div>
         </div> */}
+
+      <div className="gradient-background d-flex flex-column align-items-center justify-content-center">
+        {/* Pill Badge */}
+        <div className="container d-flex flex-column align-items-center justify-content-center">
+          <div className="pill-badge mb-6">
+            <Globe size={16} />
+            <span>The Future of Global B2B Commerce</span>
+          </div>
+
+          {/* Main Heading */}
+          <h1
+            className="fs-1 text-white fw-bold mb-6"
+            // style={{ fontSize: 'calc(1.5rem + 2vw)' }}
+          >
+            WorldTradeX AI Assistant
+          </h1>
+
+          {/* Subheading */}
+          <p
+            className="fs-4 text-white mb-6"
+            // style={{ maxWidth: '800px' }}
+          >
+            Your intelligent guide to global trade, procurement, manufacturing,
+            and logistics
+          </p>
+
+          {/* Search Bar */}
+          <div className="w-100 mb-5" style={{ maxWidth: '800px' }}>
+            <SearchBar id="search-section" />
+          </div>
+        </div>
       </div>
+
       <div className="container-fluid">
         <div className="mt-7 container" id="top-ranking">
           <TopRanking limit={4} />
@@ -420,6 +473,8 @@ export default function Home() {
           </div>
         </div>
       </div>
+      {/* Chatbot Button */}
+      <ChatbotButton targetId="search-section" />
     </>
   );
 }

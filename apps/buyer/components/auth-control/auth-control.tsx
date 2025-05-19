@@ -7,6 +7,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import SearchProduct from '../search-producet/search-product-variant';
+import { MixpanelUserReset, trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_LOGOUT, BUYER_PREFERRED_LANGUAGE } from 'apps/buyer/constants/mix_panel_constant';
 
 function AuthControl() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -33,6 +35,7 @@ function AuthControl() {
   }
   const googleTranslateElementInit = () => {
     Cookies.set('googtrans', '/en/en');
+      //  trackMixpanelEvent(BUYER_PREFERRED_LANGUAGE)
     // @ts-ignore
     new window.google.translate.TranslateElement(
       {
@@ -42,7 +45,6 @@ function AuthControl() {
       'google_translate_element'
     );
   };
-
   useEffect(() => {
     var addScript = document.createElement('script');
 
@@ -69,6 +71,24 @@ function AuthControl() {
     // return () => {
     //   // clearTimeout(hideTranslateWidget);
     // };
+    // Remove raw text nodes like "Powered by"
+    const removePoweredBy = setInterval(() => {
+      const treeWalker = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT,
+        null
+      );
+
+      let node;
+      while ((node = treeWalker.nextNode())) {
+        if (node.textContent && node.textContent.includes('Powered by')) {
+          node.textContent = '';
+        }
+      }
+    }, 300);
+
+    // Stop checking after a few seconds
+    setTimeout(() => clearInterval(removePoweredBy), 5000);
   }, []);
 
   const getCurrentUser = async () => {
@@ -86,6 +106,8 @@ function AuthControl() {
     clearUserData();
     Cookies.remove('accessToken');
     Cookies.remove('iv');
+      // trackMixpanelEvent(BUYER_LOGOUT)
+      // MixpanelUserReset()
     Cookies.remove('PayxId');
     Cookies.remove('googtrans');
     Cookies.remove('refreshAccessToken');

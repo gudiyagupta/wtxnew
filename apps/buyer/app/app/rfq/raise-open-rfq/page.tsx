@@ -19,6 +19,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
 import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
 import { getKycStatus } from 'apps/buyer/utils/functions';
+import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 
 const ViewRaisedDetails = () => {
   const router = useRouter();
@@ -28,6 +29,7 @@ const ViewRaisedDetails = () => {
   const [open, setOpen] = useState(false);
   const [openTracker, setOpenTracker] = useState(false);
   const [showAddressPopUp, setShowAddressPopup] = useState(false);
+  const [showBankConfirmation, setShoBankConfimation] = useState(false);
   const [createOpenRFQ] = useMutation(RAISE_OPEN_RFQ);
   const [loading, setLoading] = useState(false);
   const [profileAddress, setrofileAddress] = useState<any>();
@@ -127,12 +129,20 @@ const ViewRaisedDetails = () => {
           },
         },
       });
-      if (!data?.createOpenRFQ?.success)
-        toast.error(data?.createOpenRFQ?.message);
-      else {
-        toast.success('Open RFQ Raised Successfully!');
-        setOpen(true);
+      if (!data?.createOpenRFQ?.success){
+        if (!data?.createOpenRFQ?.isBankAdded) {
+          setShoBankConfimation(true);
+        }
+        else{
+          toast.error(data?.createOpenRFQ?.message);
+        }
+     
+
       }
+       else {
+          toast.success('Open RFQ Raised Successfully!');
+          setOpen(true);
+        }
       setLoading(false);
     } catch (err: any) {
       toast.error(err.message);
@@ -605,6 +615,9 @@ const ViewRaisedDetails = () => {
                   onClose={() => setShowAddressPopup(false)}
                   buyerData={buyerData}
                 />
+              )}
+              {showBankConfirmation && (
+                <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
               )}
             </>
           )}

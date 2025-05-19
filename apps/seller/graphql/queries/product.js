@@ -163,6 +163,11 @@ export const GET_PRODUCT_DETAILS = gql`
         status
         farmName
         productCategoryName
+        sampleAvailability
+        sampleQuantityMax
+        samplePricePerPiece
+        sampleDescription
+        sampleUnit
       }
       success
       message
@@ -189,6 +194,8 @@ export const GET_PRODUCT_REVIEWS = gql`
         updatedAt
         productName
         buyerName
+        orderId
+        productId
       }
       success
       message

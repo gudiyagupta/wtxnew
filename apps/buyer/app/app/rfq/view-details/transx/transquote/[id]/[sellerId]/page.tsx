@@ -40,6 +40,8 @@ import PayXPaymentModal from 'apps/buyer/components/modal/PayX-Payment-Modal';
 import { PayxSocketListeners } from 'apps/buyer/utils/SocketData';
 import { socket } from 'apps/buyer/utils/socket';
 import PayxConfirmationModal from 'apps/buyer/components/modal/payx-confirmation';
+import { CREATE_DIRECT_PAYMENT } from 'apps/buyer/graphql/queries/direct-bank';
+import DirectBankModal from 'apps/buyer/components/modal/Direct-bank-Modal ';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -54,6 +56,7 @@ export default function Id({ params }: Props) {
   >([]);
   const [selectedStates, setSelectedStates] = useState([]);
   const [selectedCities, setSelectedCities] = useState([]);
+  const [DirectOpen, setDirectOpen] = useState(false);
   const [Fullscreenopen, setFullscreenopen] = useState<boolean>(false);
   const [requestOpen, setRequestOpen] = useState(false);
   const [acceptOpen, setAcceptOpen] = useState(false);
@@ -69,6 +72,7 @@ export default function Id({ params }: Props) {
   const [markQuoteRead] = useMutation(MARK_READ);
   useSocketHook(pathName);
   let toastId: any;
+  const [createPayment] = useMutation(CREATE_DIRECT_PAYMENT);
   const [initialValues, setInitialValues] = useState({
     addressLine1: '',
     addressLine2: '',
@@ -205,7 +209,10 @@ export default function Id({ params }: Props) {
   }, [bankListData]);
 
   // Plaid logic starts here
-
+  const getUserId = () => {
+    const UserId = window.localStorage.getItem('userId') || '';
+    return UserId;
+  };
   const config = {
     token: fetchToken,
     onSuccess: async (public_token: any, metadata: any) => {
@@ -287,6 +294,50 @@ export default function Id({ params }: Props) {
         toast.error(data?.makeTransfer?.message);
         toast.dismiss(toastId);
         setTranferLoader(false);
+      }
+    } catch (err: any) {
+      console.log(err.message);
+      toast.dismiss(toastId);
+      setTranferLoader(false);
+    }
+  };
+  const makeDirectTransferApiCall = async ({
+    transactionId,
+    receiptUrl,
+  }: {
+    transactionId: string;
+    receiptUrl: string;
+  }) => {
+    toastId = toast.loading('Payment Initiated');
+ 
+    setTranferLoader(true);
+    const UserId = getUserId();
+    try {
+      const { data } = await createPayment({
+        variables: {
+          input: {
+            paymentBy:"RFQ",
+            accountId: UserId,
+            amount: parseFloat(QuoteDetail?.overallPrice).toFixed(2).toString(),
+            // Todo : Harcoded for now - Remove after confirmation with Vipin
+            receipientEmail: 'vani@yopmail.com',
+            receipientId: TransXQuoteDetailData?.TransxInfo?.id,
+            receipientName: TransXQuoteDetailData?.TransxInfo?.fullName,
+            receipientType: 'TRANSX',
+            image: receiptUrl,
+            referenceId: transactionId,
+          },
+          userType: 'BUYER',
+        },
+      });
+      if (data?.createPayment?.success) {
+        acceptRFQHandler(data?.createPayment?.paymentId);
+        setTranferLoader(false);
+      } else {
+        toast.error(data?.createPayment?.message);
+        toast.dismiss(toastId);
+        setTranferLoader(false);
+      
       }
     } catch (err: any) {
       console.log(err.message);
@@ -1348,8 +1399,9 @@ export default function Id({ params }: Props) {
               title="Payment Options"
               subtitle="Choose Your Payment Options"
               btnName1="Plaid"
-              btnName2="Payx"
+              btnName2="PayX"
               btnName3="Cancel"
+                 btnName4="Direct Transfer"
               onClose={() => {
                 setOptionMethod(false);
                 setAcceptOpen(false);
@@ -1363,6 +1415,11 @@ export default function Id({ params }: Props) {
                 setPAyxOpen(true);
                 setAcceptOpen(false);
               }}
+              DirectBankSuccessHandler={() => {
+                setDirectOpen(true);
+                setAcceptOpen(false);
+                setOptionMethod(false);
+              }}
             />
           )}
           {PayxOpen && (
@@ -1371,6 +1428,16 @@ export default function Id({ params }: Props) {
                 setPAyxOpen(false);
                 setOptionMethod(false);
               }}
+            />
+          )}
+            {DirectOpen && (
+            <DirectBankModal
+              onClose={() => {
+                setDirectOpen(false);
+                setOptionMethod(false);
+              }}
+              country={Rfq_Ppd_Quote_Detail?.country}
+              onSubmit={makeDirectTransferApiCall}
             />
           )}
           {bankListOpen && (
@@ -1390,6 +1457,7 @@ export default function Id({ params }: Props) {
                 makeTransferApiCall();
                 setPAyxOpen(false);
                 setOptionMethod(false);
+                setDirectOpen(false)
               }}
               selectedBank={selectedBank}
               setSelectedBank={setSelectedBank}

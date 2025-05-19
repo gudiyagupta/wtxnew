@@ -9,6 +9,27 @@ export const VERIFY_SOCIAL_LOGIN = gql`
     }
   }
 `;
+export const GET_REVIE_LIST=gql`
+query GetReviewsList($skip: String, $limit: String) {
+  getReviewsList(skip: $skip, limit: $limit) {
+    data {
+      createdAt
+      media {
+        id
+        name
+        type
+        url
+      }
+      orderId
+      rating
+      comment
+      buyerId
+      buyerName
+    }
+  }
+}
+
+`
 export const ADD_LOGISTIC = gql`
 mutation AddLogisticOrder($orderId: String!, $shippingDetails: ShipmentDetails!, $paymentId: String) {
   addLogisticOrder(orderId: $orderId, shippingDetails: $shippingDetails, paymentId: $paymentId) {
@@ -1400,14 +1421,54 @@ export const GET_TRANSACTION_DATA = gql`
 query GetTransactions($transactionStatus: PaymentStatusKey) {
   getTransactions(transactionStatus: $transactionStatus) {
     items {
-      amount
-      createdAt
-      currency
       orderId
+      amount
+      currency
       transactionStatus
+      createdAt
+      id
+      referenceId
+      image
     }
     message
     success
+  }
+}
+`
+export const GET_TRANSACTION_DETAIL=gql`
+query GetTransactionById($transactionId: String!) {
+  getTransactionById(transactionId: $transactionId) {
+    success
+    message
+    items {
+      id
+      senderId
+      receipientId
+      amount
+      currency
+      sendBy
+      receipientType
+      status
+      transactionStatus
+      createdAt
+      updatedAt
+      account_id
+      isPayOut
+      orderId
+      type
+      referenceId
+      image
+      payoutStatus
+      payOutData {
+        payoutDate
+        accountDetails
+        fullName
+        email
+        payoutTransactionId
+      }
+      paymentBy
+      paymentFlow
+    }
   }
 }
 `

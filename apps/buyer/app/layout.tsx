@@ -12,7 +12,6 @@ import { getMainDefinition } from '@apollo/client/utilities';
 import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import { createClient } from 'graphql-ws';
 import { useRouter } from 'next/navigation';
-
 // Static imports
 import Footer from '../components/footer/footer';
 import Header from '../components/header/header';
@@ -27,6 +26,7 @@ import { setContext } from '@apollo/client/link/context';
 import { onError } from '@apollo/client/link/error';
 import { PersistGate } from 'redux-persist/integration/react';
 import { store, persistor } from './(store)/store';
+
 
 // Function to handle logout
 
@@ -90,6 +90,8 @@ import '../styles/index1.css';
 
 import '../assets/custom.css';
 import Cookies from 'js-cookie';
+import SearchBar from '../components/searchbar/SearchBar';
+// import mixpanel from 'mixpanel-browser';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -109,6 +111,7 @@ export default function RootLayout({
   const logout = () => {
     // Perform logout actions: clear tokens, reset local state, etc.
     localStorage.clear();
+    sessionStorage.clear();
     Cookies.remove('accessToken');
     Cookies.remove('googtrans');
     Cookies.remove('iv');
@@ -116,6 +119,11 @@ export default function RootLayout({
     Cookies.remove('refreshAccessToken');
     router.push('/'); // Redirect without reload
   };
+//   mixpanel.init(`${process.env.NEXT_PUBLIC_MIX_PANEL_TOKEN}`, {
+//     autocapture: true,    // enable autocapture
+//     debug:true
+// });
+
 
   // Create an error link to handle authentication errors
   const errorLink = onError(({ graphQLErrors, networkError }) => {
@@ -145,26 +153,56 @@ export default function RootLayout({
       addTypename: false,
     }),
   });
-
   useEffect(() => {
-    // Check if window is defined (ensuring this code runs only in the browser)
     if (typeof window !== 'undefined') {
-      // Set initial width
+      // Resize logic
       setWidth(window.innerWidth);
-
-      // Define the resize handler
       function handleResize() {
         setWidth(window.innerWidth);
       }
-
-      // Add event listener
       window.addEventListener('resize', handleResize);
 
-      // Clean up the event listener on component unmount
-      return () => window.removeEventListener('resize', handleResize);
-    }
-  }, []);
+      // Dynamic Tailwind CSS injection
+      const tailwindId = 'tailwind-css';
+      const existing = document.getElementById(tailwindId);
 
+      if (pathname.includes('/payx') && !existing) {
+        const link = document.createElement('link');
+        link.id = tailwindId;
+        link.rel = 'stylesheet';
+        link.href =
+          'https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css';
+        document.head.appendChild(link);
+      } else if (!pathname.includes('/payx') && existing) {
+        existing.remove();
+      }
+
+      return () => {
+        window.removeEventListener('resize', handleResize);
+      };
+    }
+  }, [pathname]);
+
+  // useEffect(() => {
+  //   // Check if window is defined (ensuring this code runs only in the browser)
+  //   if (typeof window !== 'undefined') {
+  //     // Set initial width
+  //     setWidth(window.innerWidth);
+
+  //     // Define the resize handler
+  //     // eslint-disable-next-line no-inner-declarations
+  //     function handleResize() {
+  //       setWidth(window.innerWidth);
+  //     }
+
+  //     // Add event listener
+  //     window.addEventListener('resize', handleResize);
+
+  //     // Clean up the event listener on component unmount
+  //     return () => window.removeEventListener('resize', handleResize);
+  //   }
+  // }, []);
+  console.log('pathname', pathname);
   return (
     <html lang="en">
       <head>
@@ -187,12 +225,16 @@ export default function RootLayout({
         />
         {/* LOCAL WEB File */}
         {/* <link href="/assets/css/theme.min.css" rel="stylesheet" />
-            <link href="/assets/css/custom.css" rel="stylesheet" />
-            <link href="/assets/css/bootstrap-icon.css" rel="stylesheet" /> */}
+        <link href="/assets/css/custom.css" rel="stylesheet" />
+        <link href="/assets/css/bootstrap-icon.css" rel="stylesheet" /> */}
+        {/* tailwind */}
+        {/* <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script> */}
         <link
           rel="stylesheet"
           href="https://wtx-cdn.s3.amazonaws.com/css/feather-icons.css"
         />
+        {/* Tailwind  */}
+        {/* <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script> */}
         <link
           rel="stylesheet"
           href="https://wtx-cdn.s3.amazonaws.com/css/custom.css"
@@ -238,18 +280,33 @@ export default function RootLayout({
             <ApolloProvider client={client}>
               <>
                 <Header />
-                {width < 800 && pathname !== '/' && (
-                  <div className="mobile-warning">
-                    For the best experience with [World Trade X], download our
-                    mobile app and enjoy seamless browsing and enhanced
-                    features!
-                  </div>
-                )}
+                {width < 800 &&
+                  pathname !== '/' &&
+                  pathname !== '/register' &&
+                  pathname !== '/onboarding' && (
+                    <div className="mobile-warning">
+                      For the best experience with [World Trade X], download our
+                      mobile app and enjoy seamless browsing and enhanced
+                      features!
+                    </div>
+                  )}
                 <main className={`${pathname.includes('/app') ? 'mt-15' : ''}`}>
                   {children}
                 </main>
                 <Toaster containerStyle={{ zIndex: 9999999999 }} />
                 {!pathname.includes('/app') && <Footer />}
+                {!pathname.includes('/ai') && pathname !== '/' && (
+                  <div
+                    style={{
+                      position: 'fixed',
+                      bottom: '20px',
+                      right: '20px',
+                      zIndex: 1000,
+                    }}
+                  >
+                    <SearchBar />
+                  </div>
+                )}
               </>
             </ApolloProvider>
           </PersistGate>

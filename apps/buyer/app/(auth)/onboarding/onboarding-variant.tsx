@@ -141,9 +141,9 @@ export default function RegisterControl() {
       let country: any;
       google.maps.event.addListener(autocomplete, 'place_changed', async () => {
         const place = autocomplete.getPlace();
-        let address: any = place.address_components;
-        let newAdd: any = [];
-        let newAdd1: any = [];
+        const address: any = place.address_components;
+        const newAdd: any = [];
+        const newAdd1: any = [];
         let temp: any;
         const requestOptions = {
           method: 'GET',
@@ -277,7 +277,7 @@ export default function RegisterControl() {
               break;
           }
         }
-        let selectedCountryData: any = await temp.find(
+        const selectedCountryData: any = await temp.find(
           (item: any) => item?.name === country
         );
         setStates(selectedCountryData?.states || []);
@@ -372,6 +372,7 @@ export default function RegisterControl() {
         setFCMCalled(true);
         refetchBuyerDetails();
         toast.success(data?.buyerOnboarding?.message);
+        window.localStorage.setItem('onboardedStatus', 'true');
         handleRequestKyc(RequestKYC);
         router.push('/app/dashboard');
       }
@@ -384,7 +385,7 @@ export default function RegisterControl() {
 
   return (
     <>
-      <div className="col-12 col-md-12 col-xl-12 onboarding_container p-4  mt-15">
+      <div className="col-12 col-md-12 col-xl-12 onboarding_container p-4  mt-8">
         {fcmCalled && <FcmTokenComp />}
         <div
           className="row col-12 col-md-10 col-xl-10 z-index-100 d-flex align-items-center justify-content-center rounded inner-container mt-15"

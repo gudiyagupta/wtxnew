@@ -1,8 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
-import LogoutBtn from './Logout';
+import { usePathname } from 'next/navigation';
 import items from '../../data/admin_menu';
 
 export function AdminMenu() {
@@ -18,6 +17,7 @@ export function AdminMenu() {
     setIsHovered(index);
   };
 
+  // prevent user to access site if onboarding isn't done
   useEffect(() => {
     const onBoardingStatus = window.localStorage.getItem('onboardedStatus');
     if (onBoardingStatus === 'false') {

@@ -17,6 +17,7 @@ import datepickerImage from '../../../../assets/datepicker.png';
 import { RAISE_RFQ_PPD } from '../../../../graphql/mutation';
 import { GET_RFQ_PPD_QUOTE_DETAIL } from 'apps/buyer/graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
+import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 interface Dimension {
   length: string;
   width: string;
@@ -47,6 +48,7 @@ const RaiseRFQ = () => {
   const [createRaiseRfqPpd] = useMutation(RAISE_RFQ_PPD);
   const [isLoading, setIsLoading] = useState<any>(false);
   const [files, setFiles] = useState<any>([]);
+  const [showBankConfirmation, setShoBankConfimation] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
   const [loading, setLoading] = useState(false);
   const [Notes, setNotes] = useState('');
@@ -211,7 +213,15 @@ const RaiseRFQ = () => {
         toast.success(data?.raiseRFQPPD?.message);
         window.location.href = '/app/rfq';
       } else {
-        toast.error(data?.raiseRFQPPD?.message);
+        if (!data?.raiseRFQPPD?.success){
+          if (!data?.raiseRFQPPD?.isBankAdded) {
+            setShoBankConfimation(true);
+          }
+          else{
+
+            toast.error(data?.raiseRFQPPD?.message);
+          }
+        }
       }
       setLoading(false);
     } catch (err: any) {
@@ -636,7 +646,10 @@ const RaiseRFQ = () => {
                   <div className="col-12 col-md-12 col-lg-12 mt-3">
                     <div className="row mb-2">
                       <div className="">
-                        <h5 className="mt-5">Packaging Requirements</h5>
+                        <h5 className="mt-5">
+                          Packaging Requirements{' '}
+                          <span className="text-danger">*</span>
+                        </h5>
                         {packages.map((packageItem, index) => (
                           <>
                             <div className="row align-items-center mb-3 dimensions_section position-relative">
@@ -1021,6 +1034,9 @@ const RaiseRFQ = () => {
                   </div>
                 </div>
               </form>
+              {showBankConfirmation && (
+                <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
+              )}
             </>
           )}
         </Formik>

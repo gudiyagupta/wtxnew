@@ -240,8 +240,10 @@ query SecondaryProductDetails($secondaryProductDetailsId: ID!) {
     message
     data {
       id
+        country
       productName
       highestBid
+        createdBy
       highestBidderId
       highestBidderName
       description
@@ -1338,6 +1340,7 @@ export const GET_PROFILE_INFO = gql`
         createdAt
         updatedAt
         zendeskUserId
+        isAccountAdded
       }
     }
   }
@@ -1626,6 +1629,8 @@ export const GET_ORDER_DETAILS = gql`query GetOrder($getOrderId: String!) {
           }
         }
       }
+      isPPDReviewAdded
+      isTransxReviewAdded
       isReviewAdded
       reviewAt
       farmData {
@@ -2042,31 +2047,39 @@ query GenerateLabel($poId: String!) {
 // aman
 
 export const BUYER_GET_RFQ_LIST = gql`
-  query Items($input: SearchRFQInput!) {
+  query SearchRFQ($input: SearchRFQInput!) {
     searchRFQ(input: $input) {
       items {
-        poId
-        updateType
-        unit
+        id
+        openRFQ
+        active
         status
+        expiryDate
+        createdAt
+        updatedAt
         stage
-        sellerPoId
-        sellerName
         reason
+        updateType
+        productName
+        quantity
+        unit
+        minOrderQuantity
+        productUnitPrice
+        sellerName
+        sellerPoId
+        ppdRFQId
+        ppdPoId
+        poId
+        logisticsRFQId
+        logisticsPoId
+        averageRating
         quote {
           id
           productId
-          transxId
-          transxName
-          transxImage {
-            image
-          }
           productName
           productQuotePrice
-          isLogisticAssign
           HSNCode
           categoryId
-          newQuote
           subCategoryId
           category {
             name
@@ -2097,6 +2110,7 @@ export const BUYER_GET_RFQ_LIST = gql`
             width
             measurementUnit
             unit
+            dimensionUnit
           }
           quoteStatus
           newQuote
@@ -2110,21 +2124,54 @@ export const BUYER_GET_RFQ_LIST = gql`
           ppdImage {
             image
           }
+          furtherNegotiationPossible
+          isLogisticAssign
+          canApplyForLogistic
+          productImage
+          productExtraImage {
+            url
+            name
+            type
+          }
+          trackerData {
+            pallets
+            boxesPerPallet
+            trackerPerPallet
+            trackerRequired
+            trackerCost
+            isPayed
+            trackerOrderStatus
+            trackingLink
+          }
+          transxId
+          transxName
+          transxImage {
+            image
+          }
+          additionalRequiredProduct {
+            productId
+            name
+            HSNCode
+            image
+            price
+            unit
+            quantity
+            sellerPoId
+            seller
+            orderStatus
+            isSellerOrderRequired
+            serviceType
+            masterTrackingNumber
+            thirdPartyServiceType
+            thirdPartyOrderType
+            logisticsBy
+            labelData
+          }
         }
-        active
-        createdAt
-        expiryDate
-        id
-        logisticsPoId
-        logisticsRFQId
-        minOrderQuantity
-        openRFQ
-        ppdPoId
-        ppdRFQId
-        productName
-        productUnitPrice
-        quantity
       }
+      success
+      message
+      lastKey
     }
   }
 `;
@@ -2253,6 +2300,7 @@ export const GET_ONGOING_RFQ_DETAIL = gql`
           type
           url
         }
+        country
         HSNCode
         additionalNotes
         attachments {
@@ -2350,40 +2398,42 @@ export const GET_ONGOING_RFQ_DETAIL = gql`
     }
   }
 `;
-export const GET_ONGOING_OPEN_RFQ_QUOTE = gql`query GetQuotesRFQ($input: GetQuotesRFQInput!) {
-  getQuotesRFQ(input: $input) {
-    items {
-      id
-      sellerName
-      sellerId
-      sellerImage {
-        image
+export const GET_ONGOING_OPEN_RFQ_QUOTE = gql`
+  query GetQuotesRFQ($input: GetQuotesRFQInput!) {
+    getQuotesRFQ(input: $input) {
+      items {
+        id
+        sellerName
+        sellerId
+        sellerImage {
+          image
+        }
+        ppdName
+        ppdId
+        ppdImage {
+          image
+        }
+        productId
+        productImage
+        productName
+        productRating
+        averageRating
+        overallPrice
+        createdAt
+        sellerVerified
+        newQuote
+        quoteUpdated
+        quoteStatus
+        transxName
+        transxId
+        transxImage {
+          image
+        }
       }
-      ppdName
-      ppdId
-      ppdImage {
-        image
-      }
-      productId
-      productImage
-      productName
-      productRating
-      overallPrice
-      createdAt
-      sellerVerified
-      newQuote
-      quoteUpdated
-      quoteStatus
-      transxName
-      transxId
-      transxImage {
-        image
-      }
+      success
+      message
     }
-    success
-    message
   }
-}
 `;
 export const ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL = gql`
 query GetPoById($poId: String!) {
@@ -2729,6 +2779,7 @@ export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
     getPPDRFQDetails(input: $input) {
       data {
         productName
+        country
         createdAt
         unit
         quantity
@@ -2794,6 +2845,7 @@ export const GET_RFQ_TRANSX_DETAIL = gql`
     getTransxRFQDetails(input: $input) {
       data {
         productName
+          country
           PackageDimesions {
         boxCount
         height
@@ -2986,6 +3038,7 @@ export const RAISE_OPEN_RFQ = gql`
     createOpenRFQ(input: $input) {
       message
       success
+      isBankAdded
     }
   }
 `;
@@ -3214,14 +3267,54 @@ export const GET_TRANSACTIONS = gql`
       success
       message
       items {
-        orderId
-        amount
-        currency
-        transactionStatus
-        createdAt
+      orderId
+      amount
+      currency
+      transactionStatus
+      createdAt
+      id
+      referenceId
+      image
       }
     }
   }
+`;
+export const GET_TRANSACTIONS_DETAIL = gql`
+query GetTransactionById($transactionId: String!) {
+  getTransactionById(transactionId: $transactionId) {
+    success
+    message
+    items {
+      id
+      senderId
+      receipientId
+      amount
+      currency
+      sendBy
+      receipientType
+      status
+      transactionStatus
+      createdAt
+      updatedAt
+      account_id
+      isPayOut
+      orderId
+      type
+      referenceId
+      image
+      paymentFlow
+      paymentBy
+      payoutStatus
+      payOutData {
+        payoutDate
+        accountDetails
+        fullName
+        email
+        payoutTransactionId
+      }
+    }
+  }
+}
 `;
 export const GET_NOTIFICATIONS = gql`
   query ListNotifications {

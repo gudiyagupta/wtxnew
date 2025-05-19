@@ -7,6 +7,8 @@ import toast from 'react-hot-toast';
 
 import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries';
 import RFQCard from '../../../components/cards/rfq-card-1';
+import RFQFilterComponent from './RFQFilterComponent';
+import useRfq from './useRfq';
 export const formatDecimalPrice = (price: any) => {
   // Check if the number is an integer
   if (Number.isInteger(price)) {
@@ -18,23 +20,36 @@ export const formatDecimalPrice = (price: any) => {
 };
 
 const AcceptedActionNeeded = (props: any) => {
+  const { getCreatedFor } = useRfq();
+
   const [SellerAccepredData, setSellerAcceptedData] = useState([]);
   const [SearchLoading, setsearchloading] = useState<boolean>(true);
-  const { acceptedsellerfilter, SellerAccepredsearchParam, TabType } = props;
+  const { SellerAccepredsearchParam, TabType } = props;
   const currentDate = new Date();
+
+  // RFQ filter options
+  const [acceptedRFQFilter, SetAcceptedRFQFilter] = useState<any>({
+    sort: 'NEW_TO_OLD',
+    status: 'Accepted',
+    createdFor: getCreatedFor(TabType),
+  });
+
+  // API - accepted RFQ list
   const {
     loading,
     data: RaisedData,
     refetch,
   } = useQuery(BUYER_GET_RFQ_LIST, {
     variables: {
-      input: acceptedsellerfilter,
+      input: acceptedRFQFilter,
     },
+    fetchPolicy: 'network-only',
   });
+
   const RaisedProduct = RaisedData?.searchRFQ?.items;
   useEffect(() => {
     refetch();
-  }, [TabType, acceptedsellerfilter]);
+  }, [TabType, acceptedRFQFilter]);
   const getRaisedList = () => {
     setsearchloading(true);
     try {
@@ -77,6 +92,14 @@ const AcceptedActionNeeded = (props: any) => {
                         .toString(),
                       index: 1,
                     },
+                    {
+                      key: 'Accepted On: ',
+                      value: moment(item?.updatedAt)
+                        .local()
+                        .format('D-MMM-YY, HH:mm')
+                        .toString(),
+                      index: 2,
+                    },
                   ]
                 : [
                     {
@@ -96,6 +119,14 @@ const AcceptedActionNeeded = (props: any) => {
                         .format('D-MMM-YY, HH:mm')
                         .toString(),
                       index: 1,
+                    },
+                    {
+                      key: 'Accepted On: ',
+                      value: moment(item?.updatedAt)
+                        .local()
+                        .format('D-MMM-YY, HH:mm')
+                        .toString(),
+                      index: 2,
                     },
                     {
                       key: 'Overall Estimated Amount: ',
@@ -306,6 +337,14 @@ const AcceptedActionNeeded = (props: any) => {
                         .toString(),
                       index: 1,
                     },
+                    {
+                      key: 'Accepted On: ',
+                      value: moment(item?.updatedAt)
+                        .local()
+                        .format('D-MMM-YY, HH:mm')
+                        .toString(),
+                      index: 2,
+                    },
                   ]
                 : [
                     {
@@ -325,6 +364,14 @@ const AcceptedActionNeeded = (props: any) => {
                         .format('D-MMM-YY, HH:mm')
                         .toString(),
                       index: 1,
+                    },
+                    {
+                      key: 'Accepted On: ',
+                      value: moment(item?.updatedAt)
+                        .local()
+                        .format('D-MMM-YY, HH:mm')
+                        .toString(),
+                      index: 2,
                     },
                     {
                       key: 'Overall Estimated Amount: ',
@@ -439,34 +486,60 @@ const AcceptedActionNeeded = (props: any) => {
 
   return (
     <>
-      <Spinner show={loading || SearchLoading}>
+      <div>
         <div>
-          <div className="container rfq-container1 p-0 m-0">
-            {SellerAccepredData?.length !== 0 ? (
-              SellerAccepredData?.map((item) => (
-                <RFQCard
-                  data={item}
-                  type="open"
-                  key={item}
-                  onView={() => {
-                    TabType === 'Seller'
-                      ? (window.location.href = '/app/rfq-details/open-rfq')
-                      : TabType === 'PPD'
-                      ? ''
-                      : TabType === 'TransX'
-                      ? ''
-                      : '';
-                  }}
-                />
-              ))
-            ) : (
-              <div className="d-flex align-items-center justify-content-center py-10">
-                <p className="f-16">No Data To Display</p>
-              </div>
-            )}
+          <div className="row container rfq-container1 p-0 m-0">
+            <div className="col-2 pt-5 border-end">
+              <RFQFilterComponent
+                filterProps={acceptedRFQFilter}
+                setFilterProps={SetAcceptedRFQFilter}
+                showType={TabType === 'Seller'}
+                dateLabel="Accepted On"
+                status="Accepted"
+                TabType={TabType}
+              />
+            </div>
+            <div
+              className={`col-10 ${
+                SellerAccepredData && SellerAccepredData?.length > 0
+                  ? 'vh-100 overflow-scroll'
+                  : ''
+              } `}
+            >
+              <Spinner show={loading || SearchLoading}>
+                <div className="h-100">
+                  {SellerAccepredData?.length !== 0 ? (
+                    SellerAccepredData?.map((item) => (
+                      <RFQCard
+                        data={item}
+                        type="open"
+                        key={item}
+                        onView={() => {
+                          TabType === 'Seller'
+                            ? (window.location.href =
+                                '/app/rfq-details/open-rfq')
+                            : TabType === 'PPD'
+                            ? ''
+                            : TabType === 'TransX'
+                            ? ''
+                            : '';
+                        }}
+                      />
+                    ))
+                  ) : (
+                    <div className="align-content-center h-100 justify-content-center py-3 text-center">
+                      <h3 className="m-0 text-muted py-4">
+                        <i className="fa fa-warning me-2" />
+                        No List Found
+                      </h3>
+                    </div>
+                  )}
+                </div>
+              </Spinner>
+            </div>
           </div>
         </div>
-      </Spinner>
+      </div>
     </>
   );
 };

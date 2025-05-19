@@ -82,6 +82,7 @@ const ShipmentOption = () => {
   const [initialValues, setInitialValues] = useState({
     exceptedAmount: '',
     PoId: '',
+    createdAt: '',
     // productId: '',
     attachments: files,
     estimateTime: '',
@@ -445,7 +446,7 @@ const ShipmentOption = () => {
       !pickupData?.country ||
       !pickupData?.zipCode;
 
-    if (hasInvalidPickupData) {
+    if (poSelectionType === 'Seller'&& hasInvalidPickupData) {
       toast.error('Please ensure all required fields in pickup address are filled');
       return;
     }
@@ -478,6 +479,7 @@ const ShipmentOption = () => {
 
     const newBody = {
       poId: initialValues?.PoId,
+      createdAt: initialValues?.createdAt ?? '',
       preferredLogistic: preferredLogistic,
     };
     // store in redux
@@ -491,7 +493,6 @@ const ShipmentOption = () => {
       pickupAddress: pickupData
     };
 
-    // console.log('🚀 ~ handleSaveShipment ~ input:', input);
     try {
       // api call - save shipment
       const { data } = await saveShipmentAction({
@@ -546,9 +547,7 @@ const ShipmentOption = () => {
             handleChange,
             handleBlur,
             handleSubmit,
-            setFieldValue,
-          }: /* and other goodies */
-          any) => {
+          }) => {
             return (
               <>
                 <form onSubmit={handleSubmit} className="p-2">
@@ -755,14 +754,14 @@ const ShipmentOption = () => {
                                 const selectedOrder = OrderListData?.find(
                                   (order: any) => order?.id === selectedId
                                 );
-                                // console.log('selectedOrder', selectedOrder);
-
+                                
                                 // setFieldValue('productName', selectedOrder?.item?.name
                                 //   ? selectedOrder?.item?.name
                                 //   : selectedOrder?.productName)
                                 setInitialValues((prev: any) => ({
                                   ...prev,
                                   PoId: selectedId,
+                                  createdAt : selectedOrder?.createdAt,
                                   // productId: '',
                                   productName: selectedOrder?.item?.name
                                     ? selectedOrder?.item?.name

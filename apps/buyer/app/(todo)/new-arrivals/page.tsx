@@ -45,23 +45,27 @@ export default function TopRanking(props: any) {
   const [lastKey, setLastKey] = useState<string | null>(null);
   const observer = useRef<IntersectionObserver>();
 
-  const { data: productCategories } = useQuery<CategoryData>(LIST_PRODUCT_CATEGORIES, {
-    variables: {
-      input: {
-        // limit: 100,
+  const { data: productCategories } = useQuery<CategoryData>(
+    LIST_PRODUCT_CATEGORIES,
+    {
+      variables: {
+        input: {
+          // limit: 100,
+        },
       },
-    },
-  });
+    }
+  );
 
-  const [fetchProducts, { data, loading, fetchMore }] = useLazyQuery<ProductData>(SEARCH_PRODUCTS, {
-    variables: {
-      input: {
-        sort: { direction: 'desc', field: 'createdAt' },
-        categoryId: selectedCategory || '',
-        lastKey: null,
+  const [fetchProducts, { data, loading, fetchMore }] =
+    useLazyQuery<ProductData>(SEARCH_PRODUCTS, {
+      variables: {
+        input: {
+          sort: { direction: 'desc', field: 'createdAt' },
+          categoryId: selectedCategory || '',
+          lastKey: null,
+        },
       },
-    },
-  });
+    });
 
   useEffect(() => {
     fetchProducts();
@@ -69,11 +73,13 @@ export default function TopRanking(props: any) {
 
   useEffect(() => {
     if (productCategories?.listProductCategories?.items.length) {
-      const categories = productCategories.listProductCategories.items.map((item: any) => ({
-        name: item?.name,
-        id: item?.id,
-        status: false,
-      }));
+      const categories = productCategories.listProductCategories.items.map(
+        (item: any) => ({
+          name: item?.name,
+          id: item?.id,
+          status: false,
+        })
+      );
 
       setOptions([
         {
@@ -98,16 +104,16 @@ export default function TopRanking(props: any) {
   useEffect(() => {
     if (data) {
       const newData = data?.searchProducts?.items || [];
-      setListData(prevData => [...prevData, ...newData]);
+      setListData((prevData) => [...prevData, ...newData]);
       setLastKey(data?.searchProducts?.lastKey);
     }
   }, [data]);
 
   const lastElementRef = useCallback(
-    (node:any) => {
+    (node: any) => {
       if (loading) return;
       if (observer.current) observer.current.disconnect();
-      observer.current = new IntersectionObserver(entries => {
+      observer.current = new IntersectionObserver((entries) => {
         if (entries[0].isIntersecting && lastKey) {
           fetchMore({
             variables: {
@@ -119,7 +125,7 @@ export default function TopRanking(props: any) {
             },
           }).then((fetchMoreResult: ApolloQueryResult<ProductData>) => {
             const newData = fetchMoreResult.data.searchProducts.items || [];
-            setListData(prevData => [...prevData, ...newData]);
+            setListData((prevData) => [...prevData, ...newData]);
             setLastKey(fetchMoreResult.data.searchProducts.lastKey);
           });
         }
@@ -133,11 +139,16 @@ export default function TopRanking(props: any) {
     if (subcategorySearch === '') {
       setListData(data?.searchProducts?.items || []);
     } else {
-      const filteredData = data?.searchProducts?.items?.filter((product: Product) => {
-        const searchTerm = subcategorySearch.toLowerCase();
-        const matchesName = product.name.toLowerCase().includes(searchTerm);
-        return matchesName;
-      });
+      const filteredData = data?.searchProducts?.items?.filter(
+        (product: Product) => {
+          const searchTerm = subcategorySearch?.toLowerCase();
+          const matchesName = product?.name
+            ?.toLowerCase()
+            ?.includes(searchTerm);
+          return matchesName;
+        }
+      );
+      console.log('filterwed', filteredData);
       setListData(filteredData || []);
     }
   }, [subcategorySearch, data]);
@@ -145,7 +156,9 @@ export default function TopRanking(props: any) {
   return (
     <>
       <div
-        className={`container-fluid custom-tab-container-1 mt-15 ${!props?.limit && 'my-5'} px-7`}
+        className={`container-fluid custom-tab-container-1 mt-15 ${
+          !props?.limit && 'my-5'
+        } px-7`}
       >
         <div className="d-flex align-items-center w-100 mb-8">
           <div className="container p-0 m-0 max-width-none">
@@ -180,22 +193,32 @@ export default function TopRanking(props: any) {
         <div className="container mt-0 p-3 m-0 w-100 mb-10 max-width-none">
           <div className="row p-0">
             {listData?.map((item: Product, index: number) => {
-              if (listData.length === index + 1) {
+              if (listData?.length === index + 1) {
                 return (
                   <div ref={lastElementRef} key={item.key}>
-                    <ProductCard1 subCategory={true} item={item} limit={5} />
+                    <ProductCard1
+                      subCategory={true}
+                      item={item}
+                      limit={5}
+                      key={item.key}
+                    />
                   </div>
                 );
               } else {
                 return (
-                  <ProductCard1 subCategory={true} key={item.key} item={item} limit={5} />
+                  <ProductCard1
+                    subCategory={true}
+                    key={item.key}
+                    item={item}
+                    limit={5}
+                  />
                 );
               }
             })}
           </div>
         </div>
         {loading && <Loader />}
-        {!loading && !listData.length && <NoDataFound />}
+        {!loading && !listData?.length && <NoDataFound />}
       </div>
     </>
   );

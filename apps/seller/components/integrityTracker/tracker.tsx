@@ -79,7 +79,7 @@ const IntegrityTracker = (props: any) => {
                 style={{ justifyContent: 'center' }}
               >
                 <button className="btn-internal-4 mb-2 w-25" onClick={onClose}>
-                  No
+                  Yes
                 </button>
                 <button
                   className="btn-internal-5 mb-2 w-25"
@@ -88,7 +88,7 @@ const IntegrityTracker = (props: any) => {
                     onClose();
                   }}
                 >
-                  Yes
+                  No
                 </button>
               </div>
             </div>

@@ -23,6 +23,8 @@ export const USERNAME_REQUIRED = "Username is required";
 export const EMAIL_VALID = "Incorrect email id";
 export const EMAIL_OR_PHONE_VALID = "Email/Phone no. must be valid";
 export const PHONE_NOT_VERIFIED = "Phone number is not verified";
+export const ENTITY_NAME_REQUIRED = 'Entity name is required'
+export const ENTITY_ADDRESS_REQUIRED = 'Entity address is required'
 
 export const PHONE_REQUIRED = "Phone Number is required";
 export const COUNTRYCODE_REQUIRED = "Country code is required";

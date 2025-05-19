@@ -9,6 +9,9 @@ import { HelpCenter } from './HelpCenter';
 import { GetApp } from './GetApp';
 import Payx from './Payx';
 import Gox from './Gox';
+import AskAi from './AskAi';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_PRODUCT_CATEGORY_VIEW } from 'apps/buyer/constants/mix_panel_constant';
 
 export function HeaderMenu() {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -43,7 +46,9 @@ export function HeaderMenu() {
           <div className="me-3 category-dropdown-container">
             <CategoryDropdown
               isOpen={activeDropdown === 'category'}
-              onToggle={() => handleDropdownToggle('category')}
+              onToggle={() =>{ handleDropdownToggle('category')
+                // trackMixpanelEvent(BUYER_PRODUCT_CATEGORY_VIEW)
+              }}
             />
           </div>
 
@@ -75,14 +80,14 @@ export function HeaderMenu() {
             <div className="nav-item mx-1">
               <Gox
                 isOpen={activeDropdown === 'gox'}
-                onToggle={() => handleDropdownToggle('gox')}
+                // onToggle={() => handleDropdownToggle('gox')}
               />
             </div>
             <div className="nav-item mx-1">
-              <Payx
-                isOpen={activeDropdown === 'payx'}
-                onToggle={() => handleDropdownToggle('payx')}
-              />
+              <Payx isOpen={activeDropdown === 'payx'} />
+            </div>
+            <div className="nav-item mx-1">
+              <AskAi isOpen={activeDropdown === 'askai'} />
             </div>
             <div className="nav-item mx-1">
               <HelpCenter

@@ -135,6 +135,11 @@
       "name": "Created On",
       "key": "createdAt",
       "status": true
+    },
+    {
+      "name": "Action",
+      "key": "action",
+      "status": true
     }
 ]
 }

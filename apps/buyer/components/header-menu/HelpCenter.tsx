@@ -11,7 +11,9 @@ export function HelpCenter({ isOpen, onToggle }: HelpCenterProps) {
     <div className="dropdown">
       <button
         onClick={onToggle}
-        className="btn btn-link text-primary dropdown-toggle px-2 py-2 text-decoration-none fw-normal"
+        className={`btn ${
+          isOpen ? 'btn-dark' : 'text-dark'
+        } dropdown-toggle px-2 py-1 fw-normal fs-6`}
         type="button"
         data-bs-toggle="dropdown"
         aria-expanded={isOpen ? 'true' : 'false'}
@@ -25,7 +27,7 @@ export function HelpCenter({ isOpen, onToggle }: HelpCenterProps) {
       >
         <div className="container-fluid p-3">
           <div className="row g-3">
-            <div className="col-6 col-md-4">
+            {/* <div className="col-6 col-md-4">
               <a href="/register" className="text-decoration-none">
                 <div className="card text-center p-2 h-100">
                   <div className="d-flex justify-content-center mb-2">
@@ -39,9 +41,9 @@ export function HelpCenter({ isOpen, onToggle }: HelpCenterProps) {
                   <h6 className="mb-0 small">For Sellers</h6>
                 </div>
               </a>
-            </div>
+            </div> */}
 
-            <div className="col-6 col-md-4">
+            {/* <div className="col-6 col-md-4">
               <a href="/register" className="text-decoration-none">
                 <div className="card text-center p-2 h-100">
                   <div className="d-flex justify-content-center mb-2">
@@ -55,9 +57,9 @@ export function HelpCenter({ isOpen, onToggle }: HelpCenterProps) {
                   <h6 className="mb-0 small">For Buyers</h6>
                 </div>
               </a>
-            </div>
+            </div> */}
 
-            <div className="col-6 col-md-4">
+            {/* <div className="col-6 col-md-4">
               <a href="/register" className="text-decoration-none">
                 <div className="card text-center p-2 h-100">
                   <div className="d-flex justify-content-center mb-2">
@@ -71,9 +73,9 @@ export function HelpCenter({ isOpen, onToggle }: HelpCenterProps) {
                   <h6 className="mb-0 small">For Investors</h6>
                 </div>
               </a>
-            </div>
+            </div> */}
 
-            <div className="col-12 col-md-6 mx-auto">
+            {/* <div className="col-12 col-md-6 mx-auto">
               <a href="/register" className="text-decoration-none">
                 <div className="card text-center p-2">
                   <div className="d-flex justify-content-center mb-2">
@@ -87,20 +89,20 @@ export function HelpCenter({ isOpen, onToggle }: HelpCenterProps) {
                   <h6 className="mb-0 small">Packers & Distributors</h6>
                 </div>
               </a>
-            </div>
+            </div> */}
 
             <div className="col-12 mt-1">
-              <div className="border-top pt-2">
+              <div className="pt-2">
                 <div className="d-flex flex-column">
-                  <a href="/register" className="dropdown-item py-1 small">
+                  <a href="/app/disputes" className="dropdown-item py-1 small">
                     Open a dispute
                   </a>
-                  <a href="/register" className="dropdown-item py-1 small">
+                  {/* <a href="/register" className="dropdown-item py-1 small">
                     Report IPR infringement
                   </a>
                   <a href="/register" className="dropdown-item py-1 small">
                     Report Abuse
-                  </a>
+                  </a> */}
                 </div>
               </div>
             </div>

@@ -8,11 +8,14 @@ import {
   GET_PRODUCT_DETAILS,
   GET_PRODUCT_REVIEWS,
   GET_SELLER_DETAIL_FOR_PRODUCT,
+  GET_STORAGE_DETAILS,
   UPDATE_SELLER_PRODUCT_STATUS,
 } from '../../../../graphql/queries/product';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
-import { formatDate, getProductAttribute } from 'apps/seller/utils/functions';
+import { capitalizeString, formatDate, getProductAttribute } from 'apps/seller/utils/functions';
+import { NO_IMAGE } from 'apps/seller/assets';
+import useProduct from '../useProduct';
 
 interface Product {
   id?: string | null;
@@ -33,6 +36,11 @@ interface Product {
   farmId?: string | null;
   status: any;
   farmName?: string | null;
+  sampleAvailability: boolean;
+  samplePricePerPiece: string | null;
+  sampleUnit: string | null;
+  sampleQuantityMax: number | null;
+  sampleDescription: number | null;
 }
 interface Attribute {
   name: string;
@@ -73,11 +81,14 @@ interface Rating {
   updatedAt: string;
   rating: number;
   media: any;
+  orderId: string | null;
+  productId: string | null;
 }
 // type Attribute = { name: string | null; value: string };
 
 const ProductDetailLayout = () => {
   const router = useRouter();
+  const { productDetailsRow } = useProduct();
   const [tab, setTab] = useState('details');
   const [showAll, setShowAll] = useState(false);
   const [product, setProduct] = useState<Product>();
@@ -124,12 +135,15 @@ const ProductDetailLayout = () => {
     skip: !Id,
   });
 
+  const { data: StorageData } = useQuery(GET_STORAGE_DETAILS, {
+    variables: {},
+  });
+
   useEffect(() => {
     if (productDetailData || productReviewsData || getSellerData) {
       fetchProduct();
     }
   }, [productDetailData, productReviewsData, getSellerData]);
-
   const fetchProduct = async () => {
     setIsLoading(true);
     try {
@@ -255,7 +269,7 @@ const ProductDetailLayout = () => {
                   <div className="text-center position-relative">
                     <span>
                       <img
-                        src={product?.image ? product?.image : ''}
+                        src={product?.image ? product?.image : NO_IMAGE}
                         alt="product-image"
                         className="my-3 img-fluid mh200px"
                       />
@@ -375,26 +389,34 @@ const ProductDetailLayout = () => {
                               )}
                             </ul>
                             <ul className="list-group rounded-0 w-50">
-                              {Object.values(attributes || {}).map(
-                                (value, index) => (
-                                  <>
-                                    {value === '' || value === null ? (
-                                      <li
-                                        key={index}
-                                        className="list-group-item border-left-0"
-                                      >
-                                        {'N/A'}
-                                      </li>
-                                    ) : (
-                                      <li
-                                        key={index}
-                                        className="list-group-item border-left-0"
-                                      >
-                                        {value}
-                                      </li>
-                                    )}
-                                  </>
-                                )
+                              {Object.entries(attributes || {}).map(
+                                ([key, value], index) => {
+                                  let displayValue = value;
+
+                                  // Replace storageTypeId with its readable name
+                                  if (
+                                    key === 'storageTypeId' &&
+                                    StorageData?.getStorageDetails?.data
+                                  ) {
+                                    const matched =
+                                      StorageData.getStorageDetails?.data.find(
+                                        (item: any) => item.id === value
+                                      );
+                                    displayValue = matched?.type || 'N/A';
+                                  }
+
+                                  return (
+                                    <li
+                                      key={index}
+                                      className="list-group-item border-left-0"
+                                    >
+                                      {displayValue === '' ||
+                                      displayValue === null
+                                        ? 'N/A'
+                                        : displayValue}
+                                    </li>
+                                  );
+                                }
                               )}
                             </ul>
                           </div>
@@ -404,49 +426,94 @@ const ProductDetailLayout = () => {
                   </div>
                   <div className="col-1"></div>
 
+                  {/* sample product details */}
+                  {product?.sampleAvailability && (
+                    <div className="col-5">
+                      <h5 className="mt-5">Sample Product Details</h5>
+                      {productDetailsRow(
+                        'Sample Price (Per Unit)',
+                        product?.samplePricePerPiece ? `$${product?.samplePricePerPiece}` : 'N/A'
+                      )}
+                      {productDetailsRow(
+                        'Maximum Order Quantity',
+                        product?.sampleQuantityMax
+                      )}
+                      {productDetailsRow('Sample Unit', product?.sampleUnit ? capitalizeString(product?.sampleUnit) : 'N/A')}
+                      {productDetailsRow(
+                        'Description',
+                        product?.sampleDescription
+                      )}
+                    </div>
+                  )}
+
+                  {/* reviews */}
                   <div className="col-5">
                     <h5 className="mt-5">Reviews</h5>
                     {sellerRating && sellerRating?.length > 0 ? (
                       <div
-                        className="review_container"
+                        className="review_container custom_scrollbar"
                         style={{ maxHeight: '592px', overflowY: 'auto' }}
                       >
                         {sellerRating?.map((item, index) => (
-                          <div className="row mb-2" key={index}>
+                          <div
+                            className={`row mb-2 ${
+                              sellerRating?.length - 1 === index
+                                ? ''
+                                : 'review_details'
+                            }`}
+                            key={index}
+                          >
+                            {/* comment */}
                             <div className="d-flex justify-content-between mt-3">
-                              <h5>{item?.comment}</h5>
-                              <p className="mb-0">
-                                {item?.updatedAt
-                                  ? formatDate(item?.updatedAt)
-                                  : 'N/A'}
+                              <p className="overflow-auto overflow_break_word">
+                                {item?.comment}
                               </p>
                             </div>
+
+                            {/* details */}
                             <div className="d-flex mt-1">
-                              <p className="mb-0">Product Rating</p>
-                              <div className="mx-5">
-                                <Star
-                                  rating={item?.rating || 0}
-                                  maxRating={5}
-                                />
+                              <p>
+                                By:
+                                <span className="ms-1 review_info">
+                                  {item?.buyerName}
+                                </span>
+                              </p>
+                              <p className="mx-3">
+                                Order ID:{' '}
+                                <span className="ms-1 review_info">
+                                  {item?.orderId}
+                                </span>
+                              </p>
+                              <div className="d-flex">
+                                <p>Rating </p>{' '}
+                                <Star rating={item?.rating} maxRating={5} />
                               </div>
                             </div>
-                            <div>
-                              <p className="reviewer_name pb-0 mb-0">
-                                {item?.buyerName}
-                              </p>
-                            </div>
-                            <div className="d-flex gap-2 overflow-auto col-12 mt-2">
+
+                            {/* image */}
+                            <div className="d-flex gap-2 overflow-auto col-12 mt-1">
                               {item?.media &&
-                                item?.media.map(
+                                item?.media?.map(
                                   (item: any) =>
                                     item?.type === 'image' && (
                                       <img
+                                        key={item?.id}
                                         src={item?.url}
-                                        alt="review_img"
+                                        alt={item?.name || 'review_img'}
                                         height={100}
                                       />
                                     )
                                 )}
+                            </div>
+
+                            {/* posted on */}
+                            <div>
+                              <p>
+                                Posted On:{' '}
+                                {item?.createdAt
+                                  ? formatDate(item?.createdAt)
+                                  : 'N/A'}
+                              </p>
                             </div>
                           </div>
                         ))}

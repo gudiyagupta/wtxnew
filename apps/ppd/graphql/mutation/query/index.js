@@ -9,6 +9,14 @@ export const CREATE_VEHICLE_MUTATION = gql`
     }
   }
 `;
+export const ADD_RATING = gql`
+  mutation AddFeedback($input: FeedbackInputs!) {
+    addFeedback(input: $input) {
+      message
+      success
+    }
+  }
+`;
 export const UPDATE_VEHICLE_MUTATION = gql`
  mutation UpdateVehicles($input: UpdateVehicleInputs!) {
   updateVehicles(input: $input) {

@@ -23,6 +23,7 @@ import useOpenRfqQuote from '../useOpenRfqQuote';
 import RFQDetails from '../RFQDetails';
 import AddressComponent from '../AddressComponent';
 import { PACKAGE_DETAILS_REQUIRED } from 'apps/seller/constants/error_constants';
+import BankConfirmationModal from 'apps/seller/components/integrityTracker/bankConfirmationModal';
 
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
@@ -52,6 +53,7 @@ const RfqOpenSendQuote = (props: any) => {
   const [selectedSubCategoryId, setSelectedSubCategoryId] = useState('');
   const [selectedSubCategory, setSelectedSubCategory] = useState('');
   const [attachments, setAttachments] = useState<attachmentProps[]>();
+  const [showBankConfirmation, setShoBankConfimation] = useState(false);
 
   const [countriesAndStates, setCountriesAndStates] = useState<any>([]);
   const [states, setStates] = useState<any>([]);
@@ -476,13 +478,14 @@ const RfqOpenSendQuote = (props: any) => {
     }
 
     // check if bank details available - required to send quote
-    if (bankList?.length === 0) {
-      toast.error('please add bank account before sending any quote !');
-      setTimeout(() => {
-        window.location.href = '/app/profile';
-      }, 1000);
-      return;
-    }
+    // if (bankList?.length === 0) {
+    //   toast.error('please add bank account before sending any quote !');
+    //   setTimeout(() => {
+    //     window.location.href = '/app/profile';
+    //   }, 1000);
+    //   return;
+    // }
+
 
     setLoading(true);
     const toastId = toast.loading('Loading...');
@@ -546,7 +549,15 @@ const RfqOpenSendQuote = (props: any) => {
         },
       });
       if (data?.insertOpenRFQQuote?.success === false) {
-        toast.error(data?.insertOpenRFQQuote?.message);
+          if (!data?.insertOpenRFQQuote?.isBankAdded) {
+            setShoBankConfimation(true);
+          }
+          else{
+
+            toast.error(data?.insertOpenRFQQuote?.message);
+          }
+  
+
       } else {
         toast.success(data?.insertOpenRFQQuote?.message);
         setTimeout(() => {
@@ -1582,6 +1593,9 @@ const RfqOpenSendQuote = (props: any) => {
                         )}
                       </Formik>
                     </div>
+                        {showBankConfirmation && (
+              <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
+            )}
                   </div>
                 </Spinner>
               </div>

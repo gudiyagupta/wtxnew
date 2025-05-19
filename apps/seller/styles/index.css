@@ -15,7 +15,12 @@
   transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
   width: 100%;
 }
-
+.ql-container {
+  min-height: 10rem;
+}
+.text-prim{
+  color: #253D4E;
+}
 .form-control:focus {
   border: 2px solid black !important;
   box-shadow: none !important;
@@ -32,6 +37,9 @@
 }
 .h130px {
   height: 130px;
+}
+.min-h-50px{
+  min-height: 50px;
 }
 
 .btn:focus {
@@ -479,7 +487,7 @@
 
 /* aditi css on 5/10/2024 */
 .menu-background {
-  background: #183b59;
+  background: #183b59 !important;
 }
 
 .navbar-vertical-nav .navbar-vertical .navbar-nav .nav-item .nav-link:hover {
@@ -646,6 +654,20 @@
       top: 100px;
   }
 }
+/* custom scrollbar */
+.custom_scrollbar {
+  scrollbar-width: thin; /* Firefox */
+}
+
+.custom_scrollbar::-webkit-scrollbar {
+  width: 6px; /* For Chrome, Edge, and Safari */
+}
+
+.custom_scrollbar::-webkit-scrollbar-thumb {
+  background-color: lightslategrey; /* Optional: thumb color */
+  border-radius: 10px;
+}
+
 .hide_scrollbar{
   scrollbar-width: none !important;
 }
@@ -1202,4 +1224,47 @@
   opacity: 0;
   transition: opacity 0.3s;
   padding: 10px;
+}
+.footer-background{
+  background-color: black !important;
+}
+.status_open {
+  color: #e9a210 !important;
+  background: #ffbf3a4d !important;
+}
+.status_delivered {
+  color: #2fa677 !important;
+  background: #5fb5864a !important;
+}
+.status_transnit {
+  color: #1161be !important;
+  background: #3a71ff4d !important;
+}
+.status_pickup {
+  color: #5e1af0 !important;
+  background: #913aff4d !important;
+}
+.status_returned {
+  color: rgb(255, 255, 255) !important;
+  background: rgb(222, 20, 20) !important;
+}
+.transaction-box {
+  border: 1px solid #ccc;
+  padding: 20px;
+  margin-top: 30px;
+  background-color: #fff;
+  box-shadow: 0 0 5px rgba(0,0,0,0.1);
+}
+.transaction-detail, .bank-detail {
+  white-space: pre-line;
+}
+.back-arrow {
+  font-size: 25px;
+  margin-right: 10px;
+  color: #010101;
+}
+.arrow-icon {
+  font-size: 25px !important;
+  margin-right: 10px !important;
+  color: #010101;
 }
