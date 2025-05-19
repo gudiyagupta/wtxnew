@@ -11,10 +11,17 @@ import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries/index';
 import { formatDecimalPrice } from './accepted-action-needed';
 import RFQFilterComponent from './RFQFilterComponent';
 import useRfq from './useRfq';
+import {
+  BUYER_RFQGOX_ACCEPTED_DETAIL,
+  BUYER_RFQGOX_ONGOINGDETAIL,
+  BUYER_RFQPPD_ONGOINGDETAIL,
+  BUYER_RFQSELLER_ONGOINGDETAIL,
+} from 'apps/buyer/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 
 const OngoingRFQ = (props: any) => {
   const { getCreatedFor } = useRfq();
-  
+
   const { viewDetails, setViewDetails, OngoingsearchParam, TabType } = props;
   const [OngoingListData, setOngoingListData] = useState([]);
   const [SearchLoading, setsearchloading] = useState<boolean>(true);
@@ -23,7 +30,7 @@ const OngoingRFQ = (props: any) => {
   const [OngoingRFQFilter, SetOngoingRFQFilter] = useState<any>({
     sort: 'NEW_TO_OLD',
     status: 'Ongoing_Discussion',
-    createdFor: getCreatedFor(TabType)
+    createdFor: getCreatedFor(TabType),
   });
 
   // API - ongoing RFQ list
@@ -115,37 +122,36 @@ const OngoingRFQ = (props: any) => {
                   ],
 
               actions: [
-              
-                TabType === 'Seller' &&   !item.openRFQ && {
-                      type: 'outlined',
-                      name: 'Message',
-                      handler: () => {
-                        if (item?.quote?.sellerId) {
-                          localStorage.setItem(
-                            'mDetails',
-                            JSON.stringify({
-                              sellerId: item?.quote?.sellerId,
-                              name: item?.quote?.sellerName,
-                              image: item?.quote?.sellerImage?.image,
-                            })
-                          );
-                          window.location.href = '/app/message';
-                        } else {
-                          toast.error('No Seller Exist!');
-                        }
-                      },
+                TabType === 'Seller' &&
+                  !item.openRFQ && {
+                    type: 'outlined',
+                    name: 'Message',
+                    handler: () => {
+                      if (item?.quote?.sellerId) {
+                        localStorage.setItem(
+                          'mDetails',
+                          JSON.stringify({
+                            sellerId: item?.quote?.sellerId,
+                            name: item?.quote?.sellerName,
+                            image: item?.quote?.sellerImage?.image,
+                          })
+                        );
+                        window.location.href = '/app/message';
+                      } else {
+                        toast.error('No Seller Exist!');
+                      }
                     },
-                  //  If item.openRFQ is false, include null for the first action
-                  // TabType === 'TransX' &&  {
-                  //   type: 'outlined',
-                  //   name: 'View All Shipment Price',
-                  //   handler: () => {
-                     
-                     
-                  //        (window.location.href = `/app/price_comparison`)
-                       
-                  //   },
-                  // },
+                  },
+                //  If item.openRFQ is false, include null for the first action
+                // TabType === 'TransX' &&  {
+                //   type: 'outlined',
+                //   name: 'View All Shipment Price',
+                //   handler: () => {
+
+                //        (window.location.href = `/app/price_comparison`)
+
+                //   },
+                // },
                 {
                   type: 'outlined',
                   name: 'View Details',
@@ -159,6 +165,20 @@ const OngoingRFQ = (props: any) => {
                       : TabType === 'TransX'
                       ? (window.location.href = `/app/rfq/view-details/transx/quotes/${item?.id}`)
                       : '';
+                    let eventName = '';
+
+                    if (TabType === 'TransX') {
+                      eventName = BUYER_RFQGOX_ONGOINGDETAIL;
+                    } else if (TabType === 'PPD') {
+                      eventName = BUYER_RFQPPD_ONGOINGDETAIL;
+                    } else {
+                      eventName = BUYER_RFQSELLER_ONGOINGDETAIL;
+                    }
+
+                    trackMixpanelEvent(eventName, {
+                      rfqId: item?.id,
+                      rfqType: item?.openRFQ ? 'Open' : 'Invited',
+                    });
                   },
                 },
               ],
@@ -292,6 +312,20 @@ const OngoingRFQ = (props: any) => {
                       : TabType === 'TransX'
                       ? (window.location.href = `/app/rfq/view-details/transx/quotes/${item?.id}`)
                       : '';
+                    let eventName = '';
+
+                    if (TabType === 'TransX') {
+                      eventName = BUYER_RFQGOX_ONGOINGDETAIL;
+                    } else if (TabType === 'PPD') {
+                      eventName = BUYER_RFQPPD_ONGOINGDETAIL;
+                    } else {
+                      eventName = BUYER_RFQSELLER_ONGOINGDETAIL;
+                    }
+
+                    trackMixpanelEvent(eventName, {
+                      rfqId: item?.id,
+                      rfqType: item?.openRFQ ? 'Open' : 'Invited',
+                    });
                   },
                 },
               ],
@@ -348,7 +382,9 @@ const OngoingRFQ = (props: any) => {
           </div>
           <div
             className={`col-10 ${
-              OngoingListData && OngoingListData?.length > 0 ? 'vh-100 overflow-scroll' : ''
+              OngoingListData && OngoingListData?.length > 0
+                ? 'vh-100 overflow-scroll'
+                : ''
             } `}
           >
             <Spinner show={loading || SearchLoading}>

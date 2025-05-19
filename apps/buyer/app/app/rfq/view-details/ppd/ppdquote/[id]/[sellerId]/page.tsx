@@ -35,6 +35,8 @@ import { socket } from 'apps/buyer/utils/socket';
 import PayxConfirmationModal from 'apps/buyer/components/modal/payx-confirmation';
 import DirectBankModal from 'apps/buyer/components/modal/Direct-bank-Modal ';
 import { CREATE_DIRECT_PAYMENT } from 'apps/buyer/graphql/queries/direct-bank';
+import { BUYER_RFQ_GOX_ONGOING_CHANGE_REQUEST, BUYER_RFQ_GOX_ONGOING_MARKUNREAD, BUYER_RFQ_PPD_ONGOING_QUOTEACCEPT, BUYER_RFQ_PPD_ONGOING_QUOTEREJECT, BUYER_RFQPPD_ONGOING_QUOTE_ACCEPTED } from 'apps/buyer/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -273,6 +275,11 @@ export default function Id({ params }: Props) {
           paymentId: paymentId,
         },
       });
+       trackMixpanelEvent(BUYER_RFQPPD_ONGOING_QUOTE_ACCEPTED,{
+                            quoteId:QuoteDetail?.id,
+                            status:data?.acceptRFQPPD?.success,
+                            type:"open"
+                          })
       if (data?.acceptRFQPPD?.success) {
         toast.success(data?.acceptRFQPPD?.message);
         // redirect to ppd accepted rfq details
@@ -362,6 +369,10 @@ export default function Id({ params }: Props) {
                 className="btn-relative me-2 bg-accept mt-1"
                 onClick={() => {
                   setAcceptOpen(true);
+                    trackMixpanelEvent(BUYER_RFQ_PPD_ONGOING_QUOTEACCEPT, {
+                                      quoteId: QuoteDetail?.id,
+                                      rfqType: 'open',
+                                    });
                 }}
                 disabled={transferLoader}
               >
@@ -369,7 +380,12 @@ export default function Id({ params }: Props) {
               </button>
               <button
                 className="btn-relative me-2 bg-reject mt-1"
-                onClick={() => setOpen(true)}
+                onClick={() => {setOpen(true)
+                   trackMixpanelEvent(BUYER_RFQ_PPD_ONGOING_QUOTEREJECT, {
+                                      quoteId: QuoteDetail?.id,
+                                      rfqType: 'open',
+                                    });
+                }}
                 disabled={transferLoader}
               >
                 Reject
@@ -377,7 +393,12 @@ export default function Id({ params }: Props) {
               {QuoteDetail?.furtherNegotiationPossible && (
                 <button
                   className="btn-relative me-2 mt-1"
-                  onClick={() => setRequestOpen(true)}
+                  onClick={() => {setRequestOpen(true)
+                      trackMixpanelEvent(BUYER_RFQ_GOX_ONGOING_CHANGE_REQUEST, {
+                                      quoteId: QuoteDetail?.id,
+                                      rfqType: 'open',
+                                    });
+                  }}
                   disabled={transferLoader}
                 >
                   Change Request
@@ -386,7 +407,12 @@ export default function Id({ params }: Props) {
 
               <button
                 className="btn-relative mt-1 cursor-pointer"
-                onClick={() => MarkQuoteUnread(RfqId)}
+                onClick={() => {MarkQuoteUnread(RfqId)
+                      trackMixpanelEvent(BUYER_RFQ_GOX_ONGOING_MARKUNREAD, {
+                                      quoteId: QuoteDetail?.id,
+                                      rfqType: 'open',
+                                    });
+                }}
               >
                 Mark Unread
               </button>

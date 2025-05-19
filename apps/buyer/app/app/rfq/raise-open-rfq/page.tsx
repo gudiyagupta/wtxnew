@@ -20,6 +20,8 @@ import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
 import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
 import { getKycStatus } from 'apps/buyer/utils/functions';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_RFQSELLER_RAISEDRFQ } from 'apps/buyer/constants/mix_panel_constant';
 
 const ViewRaisedDetails = () => {
   const router = useRouter();
@@ -129,6 +131,9 @@ const ViewRaisedDetails = () => {
           },
         },
       });
+      trackMixpanelEvent(BUYER_RFQSELLER_RAISEDRFQ,{
+        status:data?.createOpenRFQ?.success
+      })
       if (!data?.createOpenRFQ?.success){
         if (!data?.createOpenRFQ?.isBankAdded) {
           setShoBankConfimation(true);

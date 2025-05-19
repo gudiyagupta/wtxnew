@@ -12,6 +12,8 @@ import { formatDecimalPrice } from '../../../../accepted-action-needed';
 import RFQFilterComponent from '../../../../RFQFilterComponent';
 // api
 import { GET_ONGOING_OPEN_RFQ_QUOTE } from '../../../../../../../graphql/queries';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_RFQSELLER_ONGOINGVIEWQUOTE } from 'apps/buyer/constants/mix_panel_constant';
 
 type Props = {
   params: { id: string };
@@ -206,6 +208,9 @@ export default function Id({ params }: Props) {
                   name: 'View Quote',
                   handler: () => {
                     window.location.href = `/app/rfq/view-details/ongoing/quote/${RfqId}/${item?.id}`;
+                    trackMixpanelEvent(BUYER_RFQSELLER_ONGOINGVIEWQUOTE,{
+                      quoteId:item?.id
+                    })
                   },
                 },
               ],
