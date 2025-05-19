@@ -2,6 +2,8 @@ import React from 'react';
 import './secondaryMarket-card.css';
 import { NFTCard } from '../nft-card/NftCard';
 import { useCountdownTimer } from 'apps/buyer/hooks/useCountdownTimer';
+import { BUYER_SECONDARY_ORDER_VIEWDETAIL } from 'apps/buyer/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 export const SecondaryMarketCard = (props: any) => {
   const { item, endTime, startTime } = props;
 
@@ -14,7 +16,12 @@ export const SecondaryMarketCard = (props: any) => {
   return (
     <div>
       <a
-        href={`/productdetailpage?id=${item?.id}`}
+        onClick={() => {
+          trackMixpanelEvent(BUYER_SECONDARY_ORDER_VIEWDETAIL, {
+            orderId: item?.id,
+          });
+        }}
+        href="#"
         className="custom-card-link"
       >
         <div className="custom-card position-relative">
@@ -29,14 +36,14 @@ export const SecondaryMarketCard = (props: any) => {
           {/* Timer for Auction */}
           {item?.orderType === 'AUCTION' && (
             <span className="badge-2 position-absolute top-0 end-0">
-            {/* //   Ending in {days}d:{hours}h:{minutes}m:{seconds}s */}
-            {days === 0 && hours === 0 && minutes === 0 && seconds === 0 ? (
-              <span className='text-danger'>Order Expired</span>
-            ) : (
-              <>
-                Ending in {days}d:{hours}h:{minutes}m:{seconds}s
-              </>
-            )}
+              {/* //   Ending in {days}d:{hours}h:{minutes}m:{seconds}s */}
+              {days === 0 && hours === 0 && minutes === 0 && seconds === 0 ? (
+                <span className="text-danger">Order Expired</span>
+              ) : (
+                <>
+                  Ending in {days}d:{hours}h:{minutes}m:{seconds}s
+                </>
+              )}
             </span>
           )}
           <div className="custom-card-body">

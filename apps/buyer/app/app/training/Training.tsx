@@ -7,6 +7,7 @@ import React, { useEffect, useState } from 'react';
 import parse from 'html-react-parser';
 import './trainingMod.css';
 import {
+  BUYER_TRAINING_MANAGEMENT_FILTER,
   BUYER_TRAINING_MANAGEMENT_VIEW_DETAIL,
   BUYER_TRAINING_MANAGEMENT_VIEWLIST,
 } from 'apps/buyer/constants/mix_panel_constant';
@@ -49,7 +50,11 @@ const Training = () => {
                 onChange={(e: any) => {
                   setSearchParam(e.target.value);
                 }}
-                handleChange={(e: any) => setSelectFilter(e.target.value)}
+                handleChange={(e: any) => {setSelectFilter(e.target.value)
+                  trackMixpanelEvent(BUYER_TRAINING_MANAGEMENT_FILTER,{
+                    filterKeyword:e.target.value
+                  })
+                }}
               />
             </div>
           </div>

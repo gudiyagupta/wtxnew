@@ -10,6 +10,8 @@ import { socket } from 'apps/buyer/utils/socket';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
+import { BUYER_LIST_YOUR_SECONDARY_ORDER, BUYER_SECONDARY_ORDER_FILTER, BUYER_SECONDARY_ORDER_SEARCH } from 'apps/buyer/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 export default function SecondaryProductData(props: any) {
   const router = useRouter();
   const pathName = usePathname();
@@ -100,7 +102,11 @@ export default function SecondaryProductData(props: any) {
                     className="form-select me-2"
                     aria-label="Filter by Price Type"
                     value={filters}
-                    onChange={(e) => setFilters(e.target.value)}
+                    onChange={(e) => {setFilters(e.target.value)
+                          trackMixpanelEvent(BUYER_SECONDARY_ORDER_FILTER,{
+                            filterKeyword:e.target.value
+                          })
+                    }}
                   >
                     <option value="">All</option>
                     <option value="FIXED_PRICE">On Fixed Price</option>
@@ -114,6 +120,9 @@ export default function SecondaryProductData(props: any) {
                     aria-label="Search"
                     onChange={(e) => {
                       setSearch(e.target.value);
+                        trackMixpanelEvent(BUYER_SECONDARY_ORDER_SEARCH,{
+                            searchKeyword:e.target.value
+                          })
                     }}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
@@ -128,7 +137,9 @@ export default function SecondaryProductData(props: any) {
         </div>
         <div className="d-flex justify-content-end">
           <button
-            onClick={() => (window.location.href = '/list-order')}
+            onClick={() => {(window.location.href = '/list-order')
+                  trackMixpanelEvent(BUYER_LIST_YOUR_SECONDARY_ORDER)
+            }}
             className="btn btn-primary"
           >
             List Your Order

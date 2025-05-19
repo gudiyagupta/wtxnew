@@ -81,9 +81,22 @@ export const BUYER_DASHBOARD_VIEW_ORDER="buyer_dashboard_vieworder"
 // TransactionHistory
 export const BUYER_TRANSACTION_HISTORY_VIEWLIST="buyer_transactionhistory_viewlist"
 export const BUYER_TRANSACTION_HISTORY_VIEW_DETAIL="buyer_transactionhistory_viewdetail"
+export const BUYER_TRANSACTION_HISTORY_FILTER="buyer_transactionhistory_filter"
 // Training management
 export const BUYER_TRAINING_MANAGEMENT_VIEWLIST="buyer_trainingmanagement_viewlist"
 export const BUYER_TRAINING_MANAGEMENT_VIEW_DETAIL="buyer_trainingmanagement_viewdetail"
+export const BUYER_TRAINING_MANAGEMENT_FILTER="buyer_trainingmanagement_filter"
+// Secondary market place
+
+export const BUYER_SECONDARY_ORDER_VIEWLIST="buyer_secondaryorder_listview"
+export const BUYER_SECONDARY_ORDER_VIEWDETAIL="buyer_secondaryorder_viewdetail"
+export const BUYER_LIST_YOUR_SECONDARY_ORDER="buyer_list_your_secondaryorder"
+export const BUYER_CREATE_SECONDARY_ORDER_FIXED_TYPE="buyer_create_secondaryorder"
+export const BUYER_SECONDARY_ORDER_SEARCH="buyer_secondary_order_search"
+export const BUYER_SECONDARY_ORDER_FILTER="buyer_secondary_order_filter"
+export const BUYER_SECONDARY_ORDER_BUYNOW="buyer_secondary_order_buynow"
+export const BUYER_SECONDARY_ORDER_CONFIRM_PAYMENT="buyer_secondary_order_confirmayment"
+export const BUYER_CONFIRM_SECONDARY_ORDER_FIXED_TYPE="buyer_confirm_secondaryorder"
  
 
 

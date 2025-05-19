@@ -9,6 +9,7 @@ import PaginatedItems from 'apps/buyer/components/pagination/pagination';
 import { formatDecimalPrice } from '../rfq/accepted-action-needed';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import {
+  BUYER_TRANSACTION_HISTORY_FILTER,
   BUYER_TRANSACTION_HISTORY_VIEW_DETAIL,
   BUYER_TRANSACTION_HISTORY_VIEWLIST,
 } from 'apps/buyer/constants/mix_panel_constant';
@@ -79,7 +80,12 @@ const TransactionList = () => {
               <select
                 className="form-select w-50 ms-auto"
                 value={selectFilter}
-                onChange={(e) => setSelectFilter(e.target.value)}
+                onChange={(e) => {
+                  setSelectFilter(e.target.value);
+                  trackMixpanelEvent(BUYER_TRANSACTION_HISTORY_FILTER, {
+                    filterKeyword: e.target.value,
+                  });
+                }}
               >
                 <option value="">All</option>
                 <option value="INITIATED">Initiated</option>

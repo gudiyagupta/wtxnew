@@ -9,6 +9,8 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 import { initializeSocketListeners } from 'apps/buyer/utils/SocketData';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_LIST_YOUR_SECONDARY_ORDER } from 'apps/buyer/constants/mix_panel_constant';
 
 export default function SecondaryMarket(props: any) {
   const pathName = usePathname();
@@ -77,7 +79,9 @@ export default function SecondaryMarket(props: any) {
           <h2>List Your  Secondary Market Place Order</h2>
           <br/>
           <button
-            onClick={() => (window.location.href = '/list-order')}
+            onClick={() => {(window.location.href = '/list-order')
+              trackMixpanelEvent(BUYER_LIST_YOUR_SECONDARY_ORDER)
+            }}
             className="btn btn-primary"
           >
             List Your Order
