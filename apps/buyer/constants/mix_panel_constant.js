@@ -31,7 +31,6 @@ export const BUYER_RFQ_SELLER_ONGOING_QUOTEACCEPT="buyer_rfqseller_ongoingquotea
 export const BUYER_RFQ_SELLER_ONGOING_QUOTEREJECT="buyer_rfqseller_ongoingquotereject"
 export const BUYER_RFQ_SELLER_ONGOING_MARKUNREAD="buyer_rfqseller_ongoingquoteunread"
 export const BUYER_RFQSELLER_ONGOING_QUOTE_ACCEPTED="buyer_rfqseller_ongoingquoteaccepted"
-export const BUYER_RFQSELLER_ACCEPTED_DETAIL="buyer_rfqseller_accepted_detail"
 export const BUYER_RFQSELLER_REJECTED_DETAIL="buyer_rfqseller_rejected_Detail"
 // PPD
 export const BUYER_RFQPPD_TABVIEW="buyer_rfqppd_tabview"
@@ -52,7 +51,6 @@ export const BUYER_RFQ_PPD_ONGOING_QUOTEACCEPT="buyer_rfqppd_ongoingquoteaccept"
 export const BUYER_RFQ_PPD_ONGOING_QUOTEREJECT="buyer_rfqppd_ongoingquotereject"
 export const BUYER_RFQ_PPD_ONGOING_MARKUNREAD="buyer_rfqppd_ongoingquoteunread"
 export const BUYER_RFQPPD_ONGOING_QUOTE_ACCEPTED="buyer_rfqppd_ongoingquoteaccepted"
-export const BUYER_RFQPPD_ACCEPTED_DETAIL="buyer_rfqppd_accepted_detail"
 export const BUYER_RFQPPD_REJECTED_DETAIL="buyer_rfqppd_rejected_Detail"
 // GOX
 export const BUYER_RFQGOX_TABVIEW="buyer_rfqgox_tabview"
@@ -75,8 +73,17 @@ export const BUYER_RFQ_GOX_ONGOING_QUOTEACCEPT="buyer_rfqgox_ongoingquoteaccept"
 export const BUYER_RFQ_GOX_ONGOING_QUOTEREJECT="buyer_rfqgox_ongoingquotereject"
 export const BUYER_RFQ_GOX_ONGOING_MARKUNREAD="buyer_rfqgox_ongoingquoteunread"
 export const BUYER_RFQGOX_ONGOING_QUOTE_ACCEPTED="buyer_rfqgox_ongoingquoteaccepted"
-export const BUYER_RFQGOX_ACCEPTED_DETAIL="buyer_rfqgox_accepted_detail"
 export const BUYER_RFQGOX_REJECTED_DETAIL="buyer_rfqgox_rejected_Detail"
+
+// DASHBOARD
+export const BUYER_DASHBOARD_VIEW="buyer_dashboard_view"
+export const BUYER_DASHBOARD_VIEW_ORDER="buyer_dashboard_vieworder"
+// TransactionHistory
+export const BUYER_TRANSACTION_HISTORY_VIEWLIST="buyer_transactionhistory_viewlist"
+export const BUYER_TRANSACTION_HISTORY_VIEW_DETAIL="buyer_transactionhistory_viewdetail"
+// Training management
+export const BUYER_TRAINING_MANAGEMENT_VIEWLIST="buyer_trainingmanagement_viewlist"
+export const BUYER_TRAINING_MANAGEMENT_VIEW_DETAIL="buyer_trainingmanagement_viewdetail"
  
 
 

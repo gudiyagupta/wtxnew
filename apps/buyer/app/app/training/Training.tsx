@@ -3,9 +3,14 @@ import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import TableHeader from 'apps/buyer/components/table-header/TableHeader';
 import { GET_TRAINING_LIST } from 'apps/buyer/graphql/queries';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import parse from 'html-react-parser';
 import './trainingMod.css';
+import {
+  BUYER_TRAINING_MANAGEMENT_VIEW_DETAIL,
+  BUYER_TRAINING_MANAGEMENT_VIEWLIST,
+} from 'apps/buyer/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 
 const Training = () => {
   const [searchParam, setSearchParam] = useState<string>('');
@@ -23,6 +28,9 @@ const Training = () => {
     },
     // fetchPolicy: 'network-only',
   });
+  useEffect(() => {
+    trackMixpanelEvent(BUYER_TRAINING_MANAGEMENT_VIEWLIST);
+  }, []);
   const tutorials = data?.getTutorialDetails?.data;
   return (
     <>
@@ -101,6 +109,12 @@ const Training = () => {
                           <p
                             onClick={() => {
                               window.location.href = `/app/training/detail?id=${tutorial?.id}`;
+                              trackMixpanelEvent(
+                                BUYER_TRAINING_MANAGEMENT_VIEW_DETAIL,
+                                {
+                                  tutorialId: tutorial?.id,
+                                }
+                              );
                             }}
                             className="see-more"
                           >
