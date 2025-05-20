@@ -1,6 +1,6 @@
 export const UploadCSVInfocolumns = [
   { name: 'Product Name', note: 'Text (e.g., Fresh Carrots)' },
-  { name: 'Units', note: 'Text (e.g., Kilograms, Litre, Tons, Litres )' },
+  { name: 'Units', note: 'Text (e.g., Kilograms, Litre, Tons, Litres, Meters, Count, Units )' },
   { name: 'Stocks (Qty.)', note: 'Integer (e.g., 100)' },
   { name: 'Stocks (Min. Qty.)', note: 'Integer (e.g., 10)' },
   { name: 'Unit Price $', note: 'Decimal (e.g., 2.50)' },
@@ -12,8 +12,8 @@ export const UploadCSVInfocolumns = [
   { name: 'SKU', note: 'Alphanumeric (e.g., SKU12345)' },
   { name: 'Brand', note: 'Text' },
   { name: 'Product Type', note: 'Text (e.g., Vegetable, Dairy)' },
-  { name: 'Pickup Time MIN', note: 'Expected Pick up duration (Hours) (e.g., 4)' },
-  { name: 'Pickup Time MAX', note: 'Expected Pick up duration (Hours) (e.g., 8)' },
+  { name: 'Pickup Time MIN', note: 'Integer (e.g., 4)' },
+  { name: 'Pickup Time MAX', note: 'Integer (e.g., 8)' },
   { name: 'Product Description', note: 'Text' },
   { name: 'Place of Origin', note: 'Text' },
   { name: 'Farm Name', note: 'Text' },

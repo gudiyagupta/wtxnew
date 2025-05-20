@@ -32,13 +32,19 @@ export const removeEmptyKeys = (obj: any) => {
 };
 
 // function to handle download
-export const handleDownload = (url: any, name: any) => {
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+export const handleDownload = async (url: string, name: string) => {
+  try {
+    const response = await fetch(url);
+    const blob = await response.blob();
+    const link = document.createElement('a');
+    link.href = window.URL.createObjectURL(blob);
+    link.download = name;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(link.href);
+  } catch (err) {
+  }
 };
 
 export const openImageInNewTab = (url: any) => {

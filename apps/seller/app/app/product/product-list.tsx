@@ -234,7 +234,7 @@ const ProductList = () => {
       if (data?.confirmSession?.success) {
         toast.success(data.confirmSession.message || 'Upload successful!');
         setShowConfirmationModal(false);
-        await refetchProductList();
+        refetchProductList();
       } else {
         toast.error(data?.confirmSession?.message || 'Upload failed.');
       }

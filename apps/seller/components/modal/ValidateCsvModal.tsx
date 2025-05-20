@@ -6,6 +6,7 @@ import PaginatedItems from '../pagination/pagination';
 import Tabs from '../tabs';
 // context
 import { useProduct } from 'apps/seller/app/app/product/useProduct';
+import { handleDownload } from 'apps/seller/utils';
 
 interface ValidateCsvModalProps {
   onClose: () => void;
@@ -69,7 +70,10 @@ const ValidateCsvModal: React.FC<ValidateCsvModalProps> = ({
   // download handler:
   const handleDownloadInvalid = () => {
     if (invalidProductsCSVLink) {
-      window.open(invalidProductsCSVLink, '_blank');
+      handleDownload(
+        invalidProductsCSVLink,
+        'Invalid_Products_With_Reasons.csv'
+      );
     } else {
       toast.error('No download link available.');
     }

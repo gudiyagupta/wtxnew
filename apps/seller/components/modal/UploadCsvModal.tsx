@@ -48,7 +48,10 @@ const UploadCsvModal: React.FC<Props> = ({
         data?.generateSellerDataCSV?.success &&
         data?.generateSellerDataCSV?.data?.downloadUrl
       ) {
-        window.open(data.generateSellerDataCSV.data.downloadUrl, '_blank');
+        handleDownload(
+          data.generateSellerDataCSV.data.downloadUrl,
+          'Existing_Products_and_Farms.csv'
+        );
       } else {
         toast.error(
           data?.generateSellerDataCSV?.message || 'Failed to generate CSV'
@@ -182,9 +185,16 @@ const UploadCsvModal: React.FC<Props> = ({
                       Download a
                       <span
                         className="text-info cursor-pointer ms-1 me-1"
-                        onClick={() =>
-                          handleDownload(CSV_TEMPLATE, 'CSV_template')
-                        }
+                        onClick={() => {
+                          if (CSV_TEMPLATE) {
+                            handleDownload(
+                              CSV_TEMPLATE,
+                              'Sample_Bulk_Product_Template.csv'
+                            );
+                          } else {
+                            toast.error('CSV template URL is not available.');
+                          }
+                        }}
                       >
                         sample CSV template
                       </span>
