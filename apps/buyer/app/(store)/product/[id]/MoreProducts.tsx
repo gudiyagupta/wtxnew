@@ -9,13 +9,17 @@ import { ProductCard1 } from '../../../../components/cards/product-card-1';
 import { useCallback, useEffect, useState } from 'react';
 
 export default function MoreProducts(props: any) {
+  
   const [loading, setLoading] = useState<boolean>(false);
   const [lastKey, setLastKey] = useState<string | null>(null);
   const [ProductListData, setProductListData] = useState<any>([]);
   const [ListProducts] = useLazyQuery(SEARCH_PRODUCT_LIST_DATA);
+
   const { data } = useQuery(GET_PRODUCT, {
     variables: { getProductId: props?.sellerId },
+    skip: props?.sellerId
   });
+
   const product = data?.getProduct?.data?.moreProducts;
   const getProductList = async (isLoadMore: any = false) => {
     setLoading(true);

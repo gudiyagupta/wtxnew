@@ -1,5 +1,6 @@
 /* eslint-disable no-case-declarations */
 'use client';
+// third party
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import moment from 'moment';
@@ -8,26 +9,25 @@ import { useQuery } from '@apollo/client';
 import ReactImageGallery from 'react-image-gallery';
 import Modal from 'react-bootstrap/Modal';
 import ReactCountryFlag from 'react-country-flag';
-import { Paginator, PaginatorPageChangeEvent } from 'primereact/paginator';
+import { PaginatorPageChangeEvent } from 'primereact/paginator';
 import toast from 'react-hot-toast';
-
 // Static imports
 import MoreProducts from './MoreProducts';
-import SellerChat from './[sellerId]/sellerChat';
 import Counter from '../../../../components/cartCounter/cartCounter';
-import { GET_PRODUCT } from '../../../../graphql/queries';
 import Star from '../../../../components/star/star';
 import NoDataFound from '../../../../components/no-data-found';
 import Loading from '../../category/loading';
-// import Loader from '../../../../components/Loader';
+import AuthModal from 'apps/buyer/components/integrityTracker/authModal';
+import useProduct from '../useProduct';
+import SampleProduct from './SampleProduct';
+// API
+import { GET_PRODUCT } from '../../../../graphql/queries';
+// css
 import 'react-image-gallery/styles/css/image-gallery.css';
 import 'primeicons/primeicons.css';
 import 'primeflex/primeflex.css';
 import 'primereact/resources/primereact.css';
 import 'primereact/resources/themes/lara-light-indigo/theme.css';
-import AuthModal from 'apps/buyer/components/integrityTracker/authModal';
-import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
-import { BUYER_PRODUCT_REQUEST_FOR_QUATATION } from 'apps/buyer/constants/mix_panel_constant';
 
 interface Props {
   params: { id: string };
@@ -37,6 +37,8 @@ interface Props {
 export default function Id(props: Props) {
   const router = useRouter();
   const id = props?.params?.id;
+
+  const { attributeArray } = useProduct()
   const [reviewImage, setReviewImage] = useState('');
   const [buyerToken, setBuyerToken] = useState('');
   const [reviewType, setReviewType] = useState('all');
@@ -48,9 +50,13 @@ export default function Id(props: Props) {
   const [first, setFirst] = useState(0);
   const [rows, setRows] = useState(10);
   const [isMediumScreen, setIsMediumScreen] = useState<boolean>(false);
+
+  // api - get product details
   const { data, loading } = useQuery(GET_PRODUCT, {
     variables: { getProductId: id },
+    skip: !id
   });
+
   const [show, setShow] = useState(false);
 
   const handleClose = () => setShow(false);
@@ -136,108 +142,6 @@ export default function Id(props: Props) {
       })
     : [];
 
-  const attributeArray = [
-    {
-      name: 'HSN Code',
-      key: 'hsnCode',
-      id: 'rc7wtsk366',
-      type: 'text',
-      value: '#123456',
-    },
-    {
-      name: 'Category',
-      key: 'hsnCode',
-      id: 'rc7wtsk363',
-      type: 'text',
-      value: 'Agriculture',
-      custom: true,
-    },
-    {
-      name: 'Sub Category',
-      key: 'hsnCode',
-      id: 'rc7wtsk3683',
-      type: 'text',
-      value: 'Editable',
-      custom: true,
-    },
-    {
-      name: 'Manufactured Date',
-      key: 'manufacturerDate',
-      id: 'mitLDQPsJGT',
-      type: 'date',
-      value: '07-05-2023',
-    },
-    {
-      name: 'Expiry Date',
-      key: 'expiryDate',
-      id: 'mitLDQPsJG',
-      type: 'date',
-      value: '07-05-2023',
-    },
-    {
-      name: 'SKU',
-      key: 'sku',
-      id: 'bEKR7zfctR',
-      type: 'text',
-      value: 'BRAND123-BLK-M',
-    },
-    {
-      name: 'Brand',
-      key: 'brand',
-      id: 'bEKR7zf245',
-      type: 'text',
-      value: 'Own Brand',
-    },
-    {
-      name: 'Storage type ',
-      key: 'storageTypeId',
-      id: '8xzVIxxI0M',
-      type: 'text',
-      value: 'Dry Place',
-    },
-    {
-      name: 'Shelf Life (Days)',
-      key: 'shelfLife',
-      id: 'sy4Of8d5lG',
-      type: 'text',
-      value: '20',
-    },
-    {
-      name: 'Place of Origin',
-      key: 'placeOfOrigin',
-      id: 'nET7uPUxRW',
-      type: 'text',
-      value: 'Shen CN',
-    },
-    {
-      name: 'Product Type',
-      key: 'productType',
-      id: 'zyqjbee8SD',
-      type: 'text',
-      value: 'Agriculture',
-    },
-    {
-      name: 'Cultivation Type',
-      key: 'cultivationType',
-      id: '2SiG8B16Wg',
-      type: 'text',
-      value: 'Normal',
-    },
-    {
-      name: 'Variety ',
-      key: 'variety',
-      id: 'q2JQu39vwh',
-      type: 'text',
-      value: 'High Quality',
-    },
-    {
-      name: 'Packing ',
-      key: 'packing',
-      id: 'q2JQu39234hg',
-      type: 'custom',
-      value: '10 in a pack',
-    },
-  ];
 
   const fetchCount = (option: string, rawData: boolean) => {
     switch (option) {
@@ -322,7 +226,7 @@ export default function Id(props: Props) {
               />
             </div>
             <div className="col-lg-4 col-md-6 col-sm-12">
-              <div className="ps-lg-10 mt-6 mt-md-0">
+              <div className="d-flex flex-column gap-5 mt-6 mt-md-0 ps-lg-10">
                 <div className="card shadow-sm p-4">
                   <small>
                     Minimum order quantity: {product?.minQuantity || '0'}{' '}
@@ -407,10 +311,11 @@ export default function Id(props: Props) {
                     </div> */}
                   </div>
                 </div>
+                {/* sample product detail */}
+                {product?.sampleAvailability && <SampleProduct productData={product} />}
               </div>
             </div>
           </div>
-
           <ul
             className="nav nav-pills nav-lb-tab mt-5"
             id="myTab"
