@@ -209,23 +209,15 @@ const ProductList = () => {
       return;
     }
     try {
-      const { data } = await closeSession({
+      await closeSession({
         variables: { sessionId },
       });
-      if (data?.closeSession?.success) {
-        toast.success(data.closeSession.message || 'Session closed!');
-      } else {
-        toast.error(data?.closeSession?.message || 'Failed to close session.');
-      }
-    } catch (error: any) {
-      toast.error(error?.message || 'Failed to close session.');
-    }
+    } catch (error: any) {}
     // clear state and close modals
     setParsedProducts({ valid: [], invalid: [] });
     setSessionId(null);
     setInvalidProductsCSVLink(null);
     setShowValidateModal(false);
-    setOpenUploadCSVModal(false);
     setShowConfirmationModal(false);
   };
 
@@ -243,7 +235,6 @@ const ProductList = () => {
         toast.success(data.confirmSession.message || 'Upload successful!');
         setShowConfirmationModal(false);
         await refetchProductList();
-        handleCloseSession();
       } else {
         toast.error(data?.confirmSession?.message || 'Upload failed.');
       }

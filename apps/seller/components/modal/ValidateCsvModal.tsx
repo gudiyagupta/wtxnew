@@ -17,8 +17,6 @@ const ValidateCsvModal: React.FC<ValidateCsvModalProps> = ({
   onContinue,
 }) => {
   const { parsedProducts, invalidProductsCSVLink } = useProduct();
-  console.log('parse', parsedProducts);
-
   const validProducts = parsedProducts.valid;
   const invalidProducts = parsedProducts.invalid;
   const ITEMS_PER_PAGE = 5;
@@ -106,7 +104,7 @@ const ValidateCsvModal: React.FC<ValidateCsvModalProps> = ({
             className="modal-body"
             style={{ maxHeight: '400px', overflowY: 'auto' }}
           >
-            <div className="mb-3 bg-secondary text-white p-4 rounded-4">
+            <div className="mb-3 bg-secondary text-white px-4 py-2 rounded-4">
               You will be importing approximately&nbsp;
               <b>{validProducts.length + invalidProducts.length}</b>
               &nbsp;products. There are&nbsp;<b>{invalidProducts.length}</b>
@@ -140,7 +138,9 @@ const ValidateCsvModal: React.FC<ValidateCsvModalProps> = ({
                   <thead>
                     <tr>
                       {columns.map((col) => (
-                        <th key={col.key}>{col.label}</th>
+                        <th key={col.key} className="text-dark">
+                          {col.label}
+                        </th>
                       ))}
                     </tr>
                   </thead>

@@ -213,7 +213,7 @@ const UploadCsvModal: React.FC<Props> = ({
                     >
                       <i className="bi bi-info-circle fs-4"></i>
                       <span className="mt-1">
-                        View Required Columns & Format
+                        View required columns & format
                       </span>
                     </span>
                     {/* validate Button */}

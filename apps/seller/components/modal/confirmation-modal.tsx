@@ -54,6 +54,7 @@ const ConfirmationModal = ({
                     <button
                       type="submit"
                       onClick={onClose}
+                      disabled={loading}
                       className="btn-custom mb-4 mt-6 w-50 bg-danger"
                     >
                       {btnName2}

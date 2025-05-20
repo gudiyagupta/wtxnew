@@ -1,6 +1,5 @@
 import React from 'react';
 import { UploadCSVInfocolumns } from 'apps/seller/data/uploadCSVInfo';
-
 interface Props {
   onClose: () => void;
 }
@@ -20,7 +19,7 @@ const RequiredFormatModal: React.FC<Props> = ({ onClose }) => (
     >
       <div className="modal-content" style={{ maxHeight: '600px' }}>
         <div className="modal-header">
-          <h5 className="modal-title">Required Columns & Format</h5>
+          <h5 className="modal-title">Required columns & format</h5>
           <button
             type="button"
             className="btn-close"
@@ -31,8 +30,8 @@ const RequiredFormatModal: React.FC<Props> = ({ onClose }) => (
           <table className="table table-bordered mb-0">
             <thead>
               <tr>
-                <th>Column Name</th>
-                <th>Expected Format / Notes</th>
+                <th className="text-dark">Column Name</th>
+                <th className="text-dark">Expected Format / Notes</th>
               </tr>
             </thead>
             <tbody>
