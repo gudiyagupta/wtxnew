@@ -1269,3 +1269,18 @@
   margin-right: 10px !important;
   color: #010101;
 }
+
+.custom-scrollbar {
+  margin: 10px 0px;
+  max-height: 450px;
+  overflow: auto;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: lightgray;
+  border-radius: 5px;
+}
