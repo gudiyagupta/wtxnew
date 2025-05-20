@@ -13,9 +13,13 @@ import {
 } from '../../../../graphql/queries/product';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
-import { capitalizeString, formatDate, getProductAttribute } from 'apps/seller/utils/functions';
+import {
+  capitalizeString,
+  formatDate,
+  getProductAttribute,
+} from 'apps/seller/utils/functions';
 import { NO_IMAGE } from 'apps/seller/assets';
-import useProduct from '../useProduct';
+import { useProduct } from '../useProduct';
 
 interface Product {
   id?: string | null;
@@ -432,13 +436,20 @@ const ProductDetailLayout = () => {
                       <h5 className="mt-5">Sample Product Details</h5>
                       {productDetailsRow(
                         'Sample Price (Per Unit)',
-                        product?.samplePricePerPiece ? `$${product?.samplePricePerPiece}` : 'N/A'
+                        product?.samplePricePerPiece
+                          ? `$${product?.samplePricePerPiece}`
+                          : 'N/A'
                       )}
                       {productDetailsRow(
                         'Maximum Order Quantity',
                         product?.sampleQuantityMax
                       )}
-                      {productDetailsRow('Sample Unit', product?.sampleUnit ? capitalizeString(product?.sampleUnit) : 'N/A')}
+                      {productDetailsRow(
+                        'Sample Unit',
+                        product?.sampleUnit
+                          ? capitalizeString(product?.sampleUnit)
+                          : 'N/A'
+                      )}
                       {productDetailsRow(
                         'Description',
                         product?.sampleDescription
