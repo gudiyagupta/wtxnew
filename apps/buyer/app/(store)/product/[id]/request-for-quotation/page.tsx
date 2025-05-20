@@ -283,9 +283,10 @@ const RequestForQuotation = (props: any) => {
                           <h6 className="d-flex align-items-center me-5 rfq-title3">
                             {isSampleProduct ? (
                               <>
-                                USD&nbsp;
+                                <p className="rfq-title3 m-0">
+                                USD
+                                &nbsp;
                                 {product?.samplePricePerPiece}{' '}
-                                <p className="rfq-title1 m-0">
                                   / {product?.sampleUnit}
                                 </p>
                               </>

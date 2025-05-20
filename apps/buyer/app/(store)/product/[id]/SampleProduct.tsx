@@ -1,7 +1,8 @@
 'use client';
-import { Counter } from 'apps/buyer/components';
-import { useState } from 'react';
+// third party
+import { useEffect, useState } from 'react';
 // custom
+import { Counter } from 'apps/buyer/components';
 
 interface SampleProductProps {
   productData: any;
@@ -13,6 +14,18 @@ const SampleProduct: React.FC<SampleProductProps> = ({ productData }) => {
 
   const [sampleCount, setSampleCount] = useState<number>(1);
 
+  // function to handle get sample 
+  const handleGetSample = () => {
+    setShowSampleDetail(!showSampleDetail);
+    if(!showSampleDetail){
+      localStorage.setItem('itemUnit', sampleCount.toString());
+    }
+  }
+
+  useEffect(() => {
+  setItemTotal(sampleCount * productData?.samplePricePerPiece);
+}, [sampleCount, productData]);
+
   return (
     <>
       <div className="card shadow-sm p-4">
@@ -22,13 +35,11 @@ const SampleProduct: React.FC<SampleProductProps> = ({ productData }) => {
             <strong>
               <i className="bi bi-box me-1"></i> Sample price:
             </strong>{' '}
-            ${productData?.samplePricePerPiece}
+            ${productData?.samplePricePerPiece}/{productData?.sampleUnit}
           </div>
           <button
             className="btn btn-outline-dark btn-sm bg-white text-black"
-            onClick={() => {
-              setShowSampleDetail(!showSampleDetail);
-            }}
+            onClick={handleGetSample}
           >
             Get sample
           </button>
@@ -48,10 +59,8 @@ const SampleProduct: React.FC<SampleProductProps> = ({ productData }) => {
             <div className="d-flex align-items-center mb-3">
               <Counter
                 price={productData?.samplePricePerPiece}
-                setItemTotal={setItemTotal}
                 count={sampleCount}
                 setCount={setSampleCount}
-                ProductID={1}
                 minQuantity={1}
                 disableIncrement={
                   sampleCount === productData?.sampleQuantityMax
@@ -66,7 +75,6 @@ const SampleProduct: React.FC<SampleProductProps> = ({ productData }) => {
               </label>
               <textarea
                 id="sampleDesc"
-                // rows={3}
                 className="form-control overflow-auto"
                 readOnly
                 overflow-auto
@@ -79,8 +87,8 @@ const SampleProduct: React.FC<SampleProductProps> = ({ productData }) => {
             <div className="mb-3">
               <h6 className="mb-2">Price</h6>
               <div className="d-flex justify-content-between">
-                <span>Item subtotal (0 variations {sampleCount} items)</span>
-                <span>${itemTotal}</span>
+                <span>Item subtotal ({sampleCount} items)</span>
+                <span key={itemTotal}>${itemTotal.toFixed(2)}</span>
               </div>
               <div className="d-flex justify-content-between">
                 <span>Shipping total</span>
@@ -89,7 +97,7 @@ const SampleProduct: React.FC<SampleProductProps> = ({ productData }) => {
               <hr />
               <div className="d-flex justify-content-between fw-bold">
                 <span>Subtotal</span>
-                <span>${itemTotal}</span>
+                <span key={itemTotal}>${itemTotal.toFixed(2)}</span>
               </div>
             </div>
 

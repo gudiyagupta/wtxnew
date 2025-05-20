@@ -84,10 +84,7 @@ export default function MoreProducts(props: any) {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, [handleScroll]);
-  console.log('product', product);
-  console.log('ProductListData', ProductListData);
-  console.log('ProductDetail', props?.ProductDetail);
-
+  
   return (
     <>
       {loading ? (

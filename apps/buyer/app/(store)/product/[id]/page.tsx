@@ -38,7 +38,7 @@ export default function Id(props: Props) {
   const router = useRouter();
   const id = props?.params?.id;
 
-  const { attributeArray } = useProduct()
+  const { attributeArray } = useProduct();
   const [reviewImage, setReviewImage] = useState('');
   const [buyerToken, setBuyerToken] = useState('');
   const [reviewType, setReviewType] = useState('all');
@@ -54,7 +54,7 @@ export default function Id(props: Props) {
   // api - get product details
   const { data, loading } = useQuery(GET_PRODUCT, {
     variables: { getProductId: id },
-    skip: !id
+    skip: !id,
   });
 
   const [show, setShow] = useState(false);
@@ -68,7 +68,7 @@ export default function Id(props: Props) {
     setShow(true);
     setReviewImage(image);
   };
-  console.log('buyerToken', buyerToken);
+
   const onPageChange = (event: PaginatorPageChangeEvent) => {
     setFirst(event.first);
     setRows(event.rows);
@@ -87,17 +87,6 @@ export default function Id(props: Props) {
   }, []);
 
   const product = data?.getProduct?.data;
-  useEffect(() => {
-    const itemUnit = window.localStorage.getItem('itemUnit');
-    if (product?.minQuantity) {
-      const price = product?.discountedPrice
-        ? product?.discountedPrice
-        : product?.unitPrice;
-      setCount(product?.minQuantity);
-      localStorage.setItem('itemUnit', product?.minQuantity);
-      setItemTotal(price * product?.minQuantity);
-    }
-  }, [product]);
 
   const renderVideo = (item: any) => {
     return (
@@ -142,7 +131,6 @@ export default function Id(props: Props) {
       })
     : [];
 
-
   const fetchCount = (option: string, rawData: boolean) => {
     switch (option) {
       case 'media':
@@ -173,6 +161,25 @@ export default function Id(props: Props) {
     initialValue
   );
   const FinalAverage = Math.round(AverageRating / product?.feedbacks?.length);
+
+  useEffect(() => {
+    if (product?.minQuantity) {
+      const price = product?.discountedPrice
+        ? product?.discountedPrice
+        : product?.unitPrice;
+      setCount(product?.minQuantity);
+      localStorage.setItem('itemUnit', product?.minQuantity);
+      setItemTotal(price * product?.minQuantity);
+    }
+  }, [product]);
+
+  useEffect(() => {
+    const price = product?.discountedPrice
+      ? product?.discountedPrice
+      : product?.unitPrice;
+    setItemTotal(count * price);
+  }, [count, product]);
+
   return (
     <>
       {!loading ? (
@@ -254,10 +261,8 @@ export default function Id(props: Props) {
                         ? product?.discountedPrice
                         : product?.unitPrice
                     }
-                    setItemTotal={setItemTotal}
                     count={count}
                     setCount={setCount}
-                    ProductID={product?.id}
                     minQuantity={product?.minQuantity}
                   />
                   <hr className="table my-3" />
@@ -265,7 +270,7 @@ export default function Id(props: Props) {
                     <tbody>
                       <tr className="d-flex justify-content-between">
                         <td colSpan={4}>Item subtotal</td>
-                        <td className="text-right">
+                        <td className="text-right" key={itemTotal}>
                           ${parseFloat(itemTotal?.toString()).toFixed(2)}
                         </td>
                       </tr>
@@ -275,7 +280,7 @@ export default function Id(props: Props) {
                       </tr>
                       <tr className="fw-bold d-flex justify-content-between">
                         <td colSpan={4}>Subtotal</td>
-                        <td className="text-right">
+                        <td className="text-right" key={itemTotal}>
                           $
                           {parseFloat(
                             (itemTotal + subTotal)?.toString()
@@ -312,7 +317,9 @@ export default function Id(props: Props) {
                   </div>
                 </div>
                 {/* sample product detail */}
-                {product?.sampleAvailability && <SampleProduct productData={product} />}
+                {product?.sampleAvailability && (
+                  <SampleProduct productData={product} />
+                )}
               </div>
             </div>
           </div>
