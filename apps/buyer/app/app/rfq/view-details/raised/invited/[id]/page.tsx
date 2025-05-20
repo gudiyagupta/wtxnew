@@ -193,7 +193,7 @@ export default function Id({ params }: Props) {
                     />
                   </div>
                   {RaisedOpenDetail?.isSampleOrder &&
-                    RaisedOpenDetail?.customizationDetail?.length > 0 && (
+                    RaisedOpenDetail?.customizationDetails?.length > 0 && (
                       <div className="mb-3">
                         <label className="form-label-custom" htmlFor="name">
                           <span className="form-label-custom">
@@ -201,7 +201,7 @@ export default function Id({ params }: Props) {
                           </span>
                         </label>
                         <div className="d-flex">
-                          {RaisedOpenDetail?.attachments?.map(
+                          {RaisedOpenDetail?.customizationDetails?.map(
                             (item: any, index: any) => {
                               const fileType = getFileType(item?.url);
                               let fileIcon = '';

@@ -2300,7 +2300,7 @@ export const GET_RAISED_RFQ_DETAIL = gql`
         sampleQuantityMax
         samplePricePerPiece
         sampleDescription
-        customizationDetail {
+        customizationDetails {
           id
           name
           type
