@@ -41,6 +41,8 @@ import { socket } from 'apps/buyer/utils/socket';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 import {
   BUYER_ORDER_HISTORY_DELETE_SECONDARY_ORDER,
+  BUYER_ORDER_HISTORY_GOX_PURCHASE_ORDER,
+  BUYER_ORDER_HISTORY_PPD_PURCHASE_ORDER,
   BUYER_ORDER_HISTORY_PRIMARY_ORDER_ADD_REVIEW,
   BUYER_ORDER_HISTORY_PRIMARY_ORDER_CHANGE_STATUS,
   BUYER_ORDER_HISTORY_PRIMARY_ORDER_GENERATE_LABEL,
@@ -48,6 +50,7 @@ import {
   BUYER_ORDER_HISTORY_SECONDARY_ORDER_PLACE_BID_AGAIN,
   BUYER_ORDER_HISTORY_SECONDARY_ORDER_RAISE_GOX_RFQ,
   BUYER_ORDER_HISTORY_SECONDARY_ORDER_RELIST,
+  BUYER_ORDER_HISTORY_SELLER_PURCHASE_ORDER,
   BUYER_ORDER_HISTORY_VIEW_PRIMARY_NFTCARD_DETAIL,
   BUYER_ORDER_HISTORY_VIEW_PRIMARY_TRACKORDER_DETAIL,
 } from 'apps/buyer/constants/mix_panel_constant';
@@ -1181,7 +1184,16 @@ export default function Id({ params }: Props) {
               {PoType === 'Transx' && (
                 <div className="d-flex align-items-center gap-10 mt-2">
                   <p className="purchase-title">GoX Purchase Order</p>
-                  <p>
+                  <p
+                    onClick={() => {
+                      trackMixpanelEvent(
+                        BUYER_ORDER_HISTORY_GOX_PURCHASE_ORDER,
+                        {
+                          orderId: order?.id,
+                        }
+                      );
+                    }}
+                  >
                     {' '}
                     <Link
                       href={`/app/rfq/view-details/accepted/transx/${order?.id}`}
@@ -1195,7 +1207,16 @@ export default function Id({ params }: Props) {
               {order?.sellerPo && (
                 <div className="d-flex align-items-center gap-9">
                   <p className="purchase-title">Seller Purchase Order</p>
-                  <p>
+                  <p
+                    onClick={() => {
+                      trackMixpanelEvent(
+                        BUYER_ORDER_HISTORY_SELLER_PURCHASE_ORDER,
+                        {
+                          orderId: order?.sellerPo?.poId,
+                        }
+                      );
+                    }}
+                  >
                     {' '}
                     <Link
                       href={`/app/rfq/view-details/accepted/seller/${order?.sellerPo?.poId}`}
@@ -1209,7 +1230,16 @@ export default function Id({ params }: Props) {
               {order?.ppdPo && (
                 <div className="d-flex align-items-center gap-10">
                   <p className="purchase-title">PPD Purchase Order</p>
-                  <p>
+                  <p
+                    onClick={() => {
+                      trackMixpanelEvent(
+                        BUYER_ORDER_HISTORY_PPD_PURCHASE_ORDER,
+                        {
+                          orderId: order?.ppdPo?.poId,
+                        }
+                      );
+                    }}
+                  >
                     {' '}
                     <Link
                       href={`/app/rfq/view-details/accepted/ppd/received/${order?.ppdPo?.poId}`}
