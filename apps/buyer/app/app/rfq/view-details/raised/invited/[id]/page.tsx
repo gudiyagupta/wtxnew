@@ -14,6 +14,7 @@ import { GET_RAISED_RFQ_DETAIL } from '../../../../../../../graphql/queries';
 import Counter from '../../../../../../../components/cartCounter/cartCounter';
 import CancelOpenRfq from '../../../../../../../components/modal/cancel-rfq-modal';
 import { formatDecimalPrice } from '../../../../accepted-action-needed';
+import { getFileType } from 'apps/buyer/utils/functions';
 
 type Props = {
   params: { id: string };
@@ -32,6 +33,7 @@ export default function Id({ params }: Props) {
         rfqType: 'Invited',
       },
     },
+    skip: !RfqId,
   });
   const RaisedOpenDetail = data?.getRFQDetails?.data;
 
@@ -41,7 +43,9 @@ export default function Id({ params }: Props) {
 
   const initialState = {
     quantity: RaisedOpenDetail?.estimateTime || 'N/A',
-    details: RaisedOpenDetail?.additionalNotes || 'N/A',
+    details: RaisedOpenDetail?.isSampleOrder
+      ? RaisedOpenDetail?.sampleDescription
+      : RaisedOpenDetail?.additionalNotes || 'N/A',
     integrity_tracker: RaisedOpenDetail?.integrityTracker,
     date: moment(RaisedOpenDetail?.expiryDate)
       .local()
@@ -82,15 +86,22 @@ export default function Id({ params }: Props) {
             <>
               <div className="p-5">
                 <form>
-                  <div className="mt-5">
-                    <h3 className="rfq-title">Product Details</h3>
-                    <p className="rfq-title1">
-                      Specify your purchase details and let the supplier know
-                      your requirements.
-                    </p>
-                    <p className="rfq-title2">
-                      {RaisedOpenDetail?.sellerName || 'N/A'}
-                    </p>
+                  <div className="mt-5 d-flex justify-content-between">
+                    <div>
+                      <h3 className="rfq-title">Product Details</h3>
+                      <p className="rfq-title1">
+                        Specify your purchase details and let the supplier know
+                        your requirements.
+                      </p>
+                      <p className="rfq-title2">
+                        {RaisedOpenDetail?.sellerName || 'N/A'}
+                      </p>
+                    </div>
+                    <div>
+                      <button className="basic-button mt-2 mt-sm-0">
+                        Sample Product
+                      </button>
+                    </div>
                   </div>
                   <div className="row">
                     <div className="col-4 col-md-2">
@@ -166,7 +177,9 @@ export default function Id({ params }: Props) {
                   </div>
                   <div className="mb-3 mt-3">
                     <label htmlFor="textarea-input" className="form-big-label">
-                      Additional notes to seller
+                      {RaisedOpenDetail?.isSampleOrder
+                        ? 'Customization details'
+                        : 'Additional notes to seller'}
                     </label>
                     <textarea
                       name="details"
@@ -179,6 +192,56 @@ export default function Id({ params }: Props) {
                       onChange={handleChange}
                     />
                   </div>
+                  {RaisedOpenDetail?.isSampleOrder &&
+                    RaisedOpenDetail?.customizationDetail?.length > 0 && (
+                      <div className="mb-3">
+                        <label className="form-label-custom" htmlFor="name">
+                          <span className="form-label-custom">
+                            <b>Attached</b>
+                          </span>
+                        </label>
+                        <div className="d-flex">
+                          {RaisedOpenDetail?.attachments?.map(
+                            (item: any, index: any) => {
+                              const fileType = getFileType(item?.url);
+                              let fileIcon = '';
+
+                              // Assign appropriate icons based on file type
+                              if (fileType === 'image') {
+                                fileIcon = item.url;
+                              } else if (fileType === 'pdf') {
+                                fileIcon =
+                                  'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png';
+                              } else if (fileType === 'doc') {
+                                fileIcon =
+                                  'https://cdn-icons-png.flaticon.com/512/3997/3997559.png';
+                              }
+                              return (
+                                <>
+                                  <a
+                                    key={index}
+                                    href={item.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    <img
+                                      src={fileIcon}
+                                      alt={
+                                        fileType === 'image'
+                                          ? 'attached-image'
+                                          : fileType.toUpperCase()
+                                      }
+                                      height={100}
+                                      width={100}
+                                    />
+                                  </a>
+                                </>
+                              );
+                            }
+                          )}
+                        </div>
+                      </div>
+                    )}
                   <label className="form-small-label" htmlFor="textInput">
                     Integrity Tracker
                   </label>

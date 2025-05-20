@@ -27,6 +27,7 @@ export default function Id({ params }: Props) {
         rfqType: 'Open',
       },
     },
+    skip: !RfqId
   });
   const RaisedOpenDetail = data?.getRFQDetails?.data;
   return (
