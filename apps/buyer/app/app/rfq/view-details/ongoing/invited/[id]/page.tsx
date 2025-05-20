@@ -91,7 +91,7 @@ export default function Id({ params }: Props) {
         rfqType: 'Invited',
       },
     },
-    skip: !RfqId
+    skip: !RfqId,
   });
   const {
     loading: bankLoader,
@@ -231,7 +231,7 @@ export default function Id({ params }: Props) {
       const { data } = await createPayment({
         variables: {
           input: {
-            paymentBy:"RFQ",
+            paymentBy: 'RFQ',
             accountId: UserId,
             amount: QuoteDetail?.trackerData?.trackerCost
               ? (
@@ -248,10 +248,9 @@ export default function Id({ params }: Props) {
               : QuoteDetail?.ppdName,
             receipientType: QuoteDetail?.sellerId ? 'SELLER' : 'PPD',
           },
-            image: receiptUrl,
-            referenceId: transactionId,
-          },
-        
+          image: receiptUrl,
+          referenceId: transactionId,
+        },
       });
       if (data?.createPayment?.success) {
         acceptRFQHandler(data?.createPayment?.paymentId);
@@ -511,11 +510,7 @@ export default function Id({ params }: Props) {
             <div className="d-flex justify-content-between">
               <h2 className="table-title1 mt-2">RFQ/Product Details</h2>
               <div>
-                <button
-                  // key={item2.name}
-                  className="basic-button mt-2 mt-sm-0"
-                  // style={{ marginLeft: '10px' }}
-                >
+                <button className="basic-button mt-2 mt-sm-0">
                   Sample Product
                 </button>
               </div>
