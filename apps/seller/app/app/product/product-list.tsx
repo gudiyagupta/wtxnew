@@ -232,7 +232,7 @@ const ProductList = () => {
         variables: { sessionId },
       });
       if (data?.confirmSession?.success) {
-        toast.success(data.confirmSession.message || 'Upload successful!');
+        toast.success(data.confirmSession.message || 'Uploaded successfully!');
         setShowConfirmationModal(false);
         refetchProductList();
       } else {
