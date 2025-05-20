@@ -1219,7 +1219,7 @@
   height: 225px;
   border-radius: 4px;
   z-index: 1;
-  top: -50px;
+  top: 0px;
   right: -455px;
   transform: translateX(-50%);
   opacity: 0;
