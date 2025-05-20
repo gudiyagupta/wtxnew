@@ -2415,6 +2415,17 @@ export const GET_ONGOING_RFQ_DETAIL = gql`
         productUnitPrice
         quantity
         quoteId
+        isSampleOrder
+        sampleAvailability
+        sampleQuantityMax
+        samplePricePerPiece
+        sampleDescription
+        customizationDetails {
+          id
+          name
+          type
+          url
+        }
       }
     }
   }

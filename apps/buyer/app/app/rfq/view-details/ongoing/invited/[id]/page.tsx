@@ -509,11 +509,11 @@ export default function Id({ params }: Props) {
           <div className="p-2">
             <div className="d-flex justify-content-between">
               <h2 className="table-title1 mt-2">RFQ/Product Details</h2>
-              <div>
+              {OngoingInviteDetail?.isSampleOrder && <div>
                 <button className="basic-button mt-2 mt-sm-0">
                   Sample Product
                 </button>
-              </div>
+              </div>}
             </div>
             <div className="container max-width-none">
               <div className="row">
@@ -715,15 +715,15 @@ export default function Id({ params }: Props) {
                     />
                   </div>
                   {OngoingInviteDetail?.isSampleOrder &&
-                    OngoingInviteDetail?.customizationDetail?.length > 0 && (
-                      <div className="mb-3">
+                    OngoingInviteDetail?.customizationDetails?.length > 0 && (
+                      <div className="mb-5">
                         <label className="form-label-custom" htmlFor="name">
                           <span className="form-label-custom">
                             <b>Attached</b>
                           </span>
                         </label>
                         <div className="d-flex">
-                          {OngoingInviteDetail?.customizationDetail?.map(
+                          {OngoingInviteDetail?.customizationDetails?.map(
                             (item: any, index: any) => {
                               const fileType = getFileType(item?.url);
                               let fileIcon = '';
