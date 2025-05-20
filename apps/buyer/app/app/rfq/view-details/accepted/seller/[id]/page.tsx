@@ -46,11 +46,13 @@ export default function Id({ params }: Props) {
                 alt="WTX Logo"
                 className="purchase-order-img"
               />
-              <div>
-                <button className="basic-button mt-2 mt-sm-0">
-                  Sample Product
-                </button>
-              </div>
+              {Accepted_Seller_Deytail?.isSampleOrder && (
+                <div>
+                  <button className="basic-button mt-2 mt-sm-0">
+                    Sample Product
+                  </button>
+                </div>
+              )}
             </div>
           </div>
           <div className="container max-width-none mt-5">
