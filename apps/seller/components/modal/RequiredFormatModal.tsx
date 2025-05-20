@@ -26,8 +26,8 @@ const RequiredFormatModal: React.FC<Props> = ({ onClose }) => (
             onClick={onClose}
           ></button>
         </div>
-        <div className="modal-body overflow-auto">
-          <table className="table table-bordered mb-0">
+        <div className="custom-scrollbar">
+          <table className="table table-bordered mb-0 ">
             <thead>
               <tr>
                 <th className="text-dark">Column Name</th>
