@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-sync-scripts */
-"use client";
+'use client';
 
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
@@ -20,7 +20,7 @@ import { onError } from '@apollo/client/link/error';
 import { getMainDefinition } from '@apollo/client/utilities';
 import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import { createClient } from 'graphql-ws';
-import createUploadLink from "apollo-upload-client/createUploadLink.mjs";
+import createUploadLink from 'apollo-upload-client/createUploadLink.mjs';
 
 import { GRAPHQL_DEV_URL, GRAPHQL_PROD_URL } from '../constants/env';
 
@@ -60,17 +60,16 @@ const wsLink = new GraphQLWsLink(
 );
 
 const authLink = setContext((_, { headers }) => {
-  const accessToken = localStorage.getItem("accessToken");
-  const idToken = localStorage.getItem("idToken");
+  const accessToken = localStorage.getItem('accessToken');
+  const idToken = localStorage.getItem('idToken');
   return {
     headers: {
       ...headers,
-      Authorization: accessToken ? accessToken : '', 
-      IdToken: idToken ? idToken : ''
+      Authorization: accessToken ? accessToken : '',
+      IdToken: idToken ? idToken : '',
     },
   };
 });
-
 
 const httpLink = new HttpLink({
   uri:
@@ -82,43 +81,47 @@ const httpLink = new HttpLink({
 // Create Upload Link (Supports File Uploads)
 const uploadLink = createUploadLink({
   uri:
-    process.env.NODE_ENV === 'development'
-      ? GRAPHQL_DEV_URL
-      : GRAPHQL_PROD_URL,
+    process.env.NODE_ENV === 'development' ? GRAPHQL_DEV_URL : GRAPHQL_PROD_URL,
   headers: {
     'keep-alive': 'true', // Optional for keeping connections open
   },
 });
 
 const plaidLink = new HttpLink({
-  uri:process.env.NEXT_PUBLIC_PLAID_URL,
+  uri: process.env.NEXT_PUBLIC_PLAID_URL,
 });
 
 const payxLink = new HttpLink({
-  uri:process.env.NEXT_PUBLIC_PAYX_URL,
+  uri: process.env.NEXT_PUBLIC_PAYX_URL,
 });
 
 // Determine which link to use
 const link = ApolloLink.split(
   ({ query }) => {
     const definition = getMainDefinition(query);
-    return definition.kind === "OperationDefinition" && definition.operation === "subscription";
+    return (
+      definition.kind === 'OperationDefinition' &&
+      definition.operation === 'subscription'
+    );
   },
   wsLink, // Use WebSocket for subscriptions
   ApolloLink.split(
-    (operation) => operation.getContext().clientName === "payx",
+    (operation) => operation.getContext().clientName === 'payx',
     payxLink,
     ApolloLink.split(
-      (operation) => operation.getContext().clientName === "plaid",
+      (operation) => operation.getContext().clientName === 'plaid',
       plaidLink,
       ApolloLink.split(
         ({ query }) => {
           const definition = getMainDefinition(query);
           return (
-            definition.kind === "OperationDefinition" &&
-            definition.operation === "mutation" &&
-            query.definitions.some((def:any) =>
-              "name" in def && def.name?.value.toLowerCase().includes("upload")
+            definition.kind === 'OperationDefinition' &&
+            definition.operation === 'mutation' &&
+            query.definitions.some(
+              (def: any) =>
+                'name' in def &&
+                (def.name?.value.toLowerCase().includes('upload') ||
+                  def.name?.value.toLowerCase().includes('validate'))
             )
           );
         },
@@ -139,19 +142,24 @@ const client = new ApolloClient({
 import '@aws-amplify/ui-react/styles.css';
 import 'react-phone-number-input/style.css';
 import 'react-toastify/dist/ReactToastify.css';
-import '../styles/index.css'
-import '../styles/index1.css'
+import '../styles/index.css';
+import '../styles/index1.css';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
-awsExports.oauth.redirectSignIn = process.env.NX_AUTH_SIGN_IN_REDIRECT || 'http://localhost:4200/sso';
-awsExports.oauth.redirectSignOut = process.env.NX_AUTH_SIGN_OUT_REDIRECT || 'http://localhost:4200/logout';
+awsExports.oauth.redirectSignIn =
+  process.env.NX_AUTH_SIGN_IN_REDIRECT || 'http://localhost:4200/sso';
+awsExports.oauth.redirectSignOut =
+  process.env.NX_AUTH_SIGN_OUT_REDIRECT || 'http://localhost:4200/logout';
 Amplify.configure(awsExports);
 
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
   const pathname = usePathname();
-  
+
   const pathNameArray = [
     '/',
     '/login',
@@ -163,7 +171,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     '/onboarding',
     '/app/dashboard',
   ];
-  
+
   useEffect(() => {
     // Check if window is defined (ensuring this code runs only in the browser)
     if (typeof window !== 'undefined') {
@@ -181,7 +189,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       // Clean up the event listener on component unmount
       return () => window.removeEventListener('resize', handleResize);
     }
-  }, []); 
+  }, []);
 
   return (
     <html lang="en">
@@ -228,7 +236,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <ApolloProvider client={client}>
           <ClientHeader />
-          {width < 800 && !pathNameArray?.includes(pathname)  ? (
+          {width < 800 && !pathNameArray?.includes(pathname) ? (
             <div className="mobile-warning">
               For the best experience with World Trade X, we recommend using the
               web view.

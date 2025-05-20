@@ -6,12 +6,8 @@ import { ALERT_ICON } from 'apps/seller/assets';
 const Tooltip = ({ text, children }: any) => {
   const [showTooltip, setShowTooltip] = useState(false);
 
-  const handleMouseEnter = () => {
-    setShowTooltip(true);
-  };
-
-  const handleMouseLeave = () => {
-    setShowTooltip(false);
+  const handleMouseClick = () => {
+    setShowTooltip((prev) => !prev);
   };
 
   return (
@@ -22,7 +18,7 @@ const Tooltip = ({ text, children }: any) => {
       >
         {children}
       </div>
-      <span onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
+      <span onClick={handleMouseClick} className="cursor-pointer">
         <Image src={ALERT_ICON} height={24} width={24} alt="help" />
       </span>
     </div>
