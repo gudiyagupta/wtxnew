@@ -97,11 +97,13 @@ export default function Id({ params }: Props) {
                         {RaisedOpenDetail?.sellerName || 'N/A'}
                       </p>
                     </div>
-                    <div>
-                      <button className="basic-button mt-2 mt-sm-0">
-                        Sample Product
-                      </button>
-                    </div>
+                    {RaisedOpenDetail?.isSampleOrder && (
+                      <div>
+                        <button className="basic-button mt-2 mt-sm-0">
+                          Sample Product
+                        </button>
+                      </div>
+                    )}
                   </div>
                   <div className="row">
                     <div className="col-4 col-md-2">

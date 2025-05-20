@@ -17,7 +17,7 @@ export default function MoreProducts(props: any) {
 
   const { data } = useQuery(GET_PRODUCT, {
     variables: { getProductId: props?.sellerId },
-    skip: props?.sellerId
+    skip: !props?.sellerId
   });
 
   const product = data?.getProduct?.data?.moreProducts;
