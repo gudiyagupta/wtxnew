@@ -154,6 +154,14 @@ const CancelledRFQ = (props: any) => {
                       : '',
                   type: 'basic',
                 },
+                ...(item?.isSampleOrder
+                  ? [
+                      {
+                        name: 'Sample Product',
+                        type: 'basic',
+                      },
+                    ]
+                  : []),
               ],
             };
           });

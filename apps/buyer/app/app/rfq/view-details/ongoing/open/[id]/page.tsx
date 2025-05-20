@@ -92,6 +92,16 @@ export default function Id({ params }: Props) {
                   index: 2,
                 },
               ],
+              labels: [
+                ...(item?.isSampleOrder
+                  ? [
+                      {
+                        name: 'Sample Product',
+                        type: 'basic',
+                      },
+                    ]
+                  : []),
+              ],
               actions: [
                 {
                   type: 'outlined',
@@ -177,6 +187,16 @@ export default function Id({ params }: Props) {
                   value: formatDecimalPrice(item?.overallPrice) || 'N/A',
                   index: 2,
                 },
+              ],
+              labels: [
+                ...(item?.isSampleOrder
+                  ? [
+                      {
+                        name: 'Sample Product',
+                        type: 'basic',
+                      },
+                    ]
+                  : []),
               ],
               actions: [
                 {

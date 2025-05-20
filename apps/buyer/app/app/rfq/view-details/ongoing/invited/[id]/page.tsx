@@ -37,6 +37,7 @@ import { socket } from 'apps/buyer/utils/socket';
 import PayxConfirmationModal from 'apps/buyer/components/modal/payx-confirmation';
 import DirectBankModal from 'apps/buyer/components/modal/Direct-bank-Modal ';
 import { CREATE_DIRECT_PAYMENT } from 'apps/buyer/graphql/queries/direct-bank';
+import { getFileType } from 'apps/buyer/utils/functions';
 
 type Props = {
   params: { id: string };
@@ -90,6 +91,7 @@ export default function Id({ params }: Props) {
         rfqType: 'Invited',
       },
     },
+    skip: !RfqId,
   });
   const {
     loading: bankLoader,
@@ -229,7 +231,7 @@ export default function Id({ params }: Props) {
       const { data } = await createPayment({
         variables: {
           input: {
-            paymentBy:"RFQ",
+            paymentBy: 'RFQ',
             accountId: UserId,
             amount: QuoteDetail?.trackerData?.trackerCost
               ? (
@@ -246,10 +248,9 @@ export default function Id({ params }: Props) {
               : QuoteDetail?.ppdName,
             receipientType: QuoteDetail?.sellerId ? 'SELLER' : 'PPD',
           },
-            image: receiptUrl,
-            referenceId: transactionId,
-          },
-        
+          image: receiptUrl,
+          referenceId: transactionId,
+        },
       });
       if (data?.createPayment?.success) {
         acceptRFQHandler(data?.createPayment?.paymentId);
@@ -506,7 +507,14 @@ export default function Id({ params }: Props) {
             </div>
           </div>
           <div className="p-2">
-            <h2 className="table-title1 mt-2">RFQ/Product Details</h2>
+            <div className="d-flex justify-content-between">
+              <h2 className="table-title1 mt-2">RFQ/Product Details</h2>
+              {OngoingInviteDetail?.isSampleOrder && <div>
+                <button className="basic-button mt-2 mt-sm-0">
+                  Sample Product
+                </button>
+              </div>}
+            </div>
             <div className="container max-width-none">
               <div className="row">
                 <div className="col-lg-4">
@@ -687,7 +695,9 @@ export default function Id({ params }: Props) {
                 <form onSubmit={handleSubmit} className="p-2">
                   <div className="mb-3 mt-3">
                     <label htmlFor="textarea-input" className="form-big-label">
-                      Additional notes by Buyer
+                      {OngoingInviteDetail?.isSampleOrder
+                        ? 'Customization details'
+                        : 'Additional notes by Buyer'}
                     </label>
                     <textarea
                       name="details"
@@ -696,10 +706,64 @@ export default function Id({ params }: Props) {
                       rows={5}
                       disabled
                       placeholder="Enter Description"
-                      value={OngoingInviteDetail?.additionalNotes || 'N/A'}
+                      value={
+                        OngoingInviteDetail?.isSampleOrder
+                          ? OngoingInviteDetail?.sampleDescription
+                          : OngoingInviteDetail?.additionalNotes || 'N/A'
+                      }
                       onChange={handleChange}
                     />
                   </div>
+                  {OngoingInviteDetail?.isSampleOrder &&
+                    OngoingInviteDetail?.customizationDetails?.length > 0 && (
+                      <div className="mb-5">
+                        <label className="form-label-custom" htmlFor="name">
+                          <span className="form-label-custom">
+                            <b>Attached</b>
+                          </span>
+                        </label>
+                        <div className="d-flex">
+                          {OngoingInviteDetail?.customizationDetails?.map(
+                            (item: any, index: any) => {
+                              const fileType = getFileType(item?.url);
+                              let fileIcon = '';
+
+                              // Assign appropriate icons based on file type
+                              if (fileType === 'image') {
+                                fileIcon = item.url;
+                              } else if (fileType === 'pdf') {
+                                fileIcon =
+                                  'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png';
+                              } else if (fileType === 'doc') {
+                                fileIcon =
+                                  'https://cdn-icons-png.flaticon.com/512/3997/3997559.png';
+                              }
+                              return (
+                                <>
+                                  <a
+                                    key={index}
+                                    href={item.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    <img
+                                      src={fileIcon}
+                                      alt={
+                                        fileType === 'image'
+                                          ? 'attached-image'
+                                          : fileType.toUpperCase()
+                                      }
+                                      height={100}
+                                      width={100}
+                                    />
+                                  </a>
+                                </>
+                              );
+                            }
+                          )}
+                        </div>
+                      </div>
+                    )}
                   <label htmlFor="textarea-input" className="form-big-label">
                     Quote Details
                   </label>
@@ -1131,7 +1195,7 @@ export default function Id({ params }: Props) {
               btnName1="Plaid"
               btnName2="PayX"
               btnName3="Cancel"
-                 btnName4="Direct Transfer"
+              btnName4="Direct Transfer"
               onClose={() => {
                 setOptionMethod(false);
                 setAcceptOpen(false);
@@ -1183,7 +1247,7 @@ export default function Id({ params }: Props) {
               }}
             />
           )}
-            {DirectOpen && (
+          {DirectOpen && (
             <DirectBankModal
               onClose={() => {
                 setDirectOpen(false);

@@ -3,7 +3,7 @@
 import { Formik } from 'formik';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import DatePicker from 'react-datepicker';
 import moment from 'moment';
 import { useQuery, useMutation } from '@apollo/client';
@@ -22,9 +22,17 @@ import { Spinner } from '@wtx/shared/ui';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_QUATATAION_RAISED } from 'apps/buyer/constants/mix_panel_constant';
+import { Storage } from 'aws-amplify';
 
 const RequestForQuotation = (props: any) => {
   const id = props?.params?.id;
+  const router = useRouter();
+  // check if sample product
+  const searchParams = useSearchParams();
+  const isSampleProduct = searchParams.get('isSampleProduct') === 'true';
+  
+  const [isLoading, setIsLoading] = useState(false);
+  const [files, setFiles] = useState<any>([]);
   const totalItems = window.localStorage.getItem('itemUnit') || 1;
   const [buyerId, setBuyerId] = useState('');
   const [showBankConfirmation, setShoBankConfimation] = useState(false);
@@ -56,24 +64,26 @@ const RequestForQuotation = (props: any) => {
     date: '',
     specification: '',
     integrity_tracker: 'Yes',
+    attachments: files,
   };
 
+  // product details
   const product = data ? data.getProduct.data : {};
 
-  const router = useRouter();
   // For showing the kyb/kyc status to user
   useEffect(() => {
     if (buyerData && getKycStatus(buyerData.kyc)) {
       setShowAddressPopup(true);
     }
   }, [buyerData]);
+
   const handleRaiseRequest = async (values: any) => {
     // handle kyc status logic
     if (getKycStatus(buyerData?.kyc)) {
       setShowAddressPopup(true);
       return;
     }
-    if (Number(count) < product?.minQuantity) {
+    if (!isSampleProduct && Number(count) < product?.minQuantity) {
       toast.error('Please add quantity greater than minimum order quantity');
       return;
     }
@@ -89,23 +99,24 @@ const RequestForQuotation = (props: any) => {
             quantity: Number(count),
             integrityTracker:
               values?.integrity_tracker === 'Yes' ? true : false,
+            isSampleOrder: isSampleProduct,
+            ...(isSampleProduct && {
+              customizationDetails: files,
+            }),
           },
         },
       });
-    // trackMixpanelEvent(BUYER_PRODUCT_QUATATAION_RAISED,{
-    // product_id: id,
-    // status:data?.createInvitedRFQ?.success
-    // })
-      if (!data?.createInvitedRFQ?.success){
+      // trackMixpanelEvent(BUYER_PRODUCT_QUATATAION_RAISED,{
+      // product_id: id,
+      // status:data?.createInvitedRFQ?.success
+      // })
+      if (!data?.createInvitedRFQ?.success) {
         if (!data?.createInvitedRFQ?.isBankAdded) {
           setShoBankConfimation(true);
-        }
-        else{
+        } else {
           toast.error(data?.createInvitedRFQ?.message);
         }
-
-      }
-      else {
+      } else {
         toast.success('Request for quotation raised successfully');
         router.push(`/product/${id}`);
       }
@@ -117,8 +128,67 @@ const RequestForQuotation = (props: any) => {
     }
   };
 
+  const handleUploadDocx = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    values: any,
+    setFieldValue: any
+  ) => {
+    if (e.target.files && e.target.files[0]) {
+      if (e.target.files[0].size === 0) {
+        toast.error('File is empty.');
+        return;
+      }
+      if (e.target.files[0].size > 10485760) {
+        toast.error('The file is too large.');
+        return;
+      }
+      if (values.attachments.length >= 6) {
+        toast.error('You can only upload up to 6 attachments.');
+        return;
+      }
+      console.log('e.target.files', e.target.files[0]);
+      if (e.target.files[0].type === 'video/mp4') {
+        toast.error('File type not supported');
+        return;
+      }
+      const toastId = toast.loading('Uploading...');
+      try {
+        setIsLoading(true);
+        const file = e.target.files[0];
+        const result: any = await Storage.put(
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${
+            file.name.split('.')[1]
+          }`,
+          file,
+          { contentType: file.type }
+        );
+        const url = await Storage.get(result.key, { level: 'public' });
+        const ImageUrl = url.split('?')[0];
+
+        const newState = structuredClone(values?.attachments);
+        const temp: any = {};
+        temp.id = result.key;
+        temp.name = result.key;
+        temp.type = file?.type.substring(0, file?.type.indexOf('/'));
+        temp.url = ImageUrl;
+        newState?.push(temp);
+        toast.success('Uploaded');
+        setFiles(newState);
+        setFieldValue('attachments', newState);
+        setIsLoading(false);
+      } catch (error) {
+        setIsLoading(false);
+        toast.error('Failed to upload ! Try again .');
+      } finally {
+        toast.dismiss(toastId);
+      }
+    }
+  };
+
   return (
-    <div className={`container-fluid custom-tab-container mt-15 px-0 px-lg-7 py-5`}>
+    <div
+      className={`container-fluid custom-tab-container mt-15 px-0 px-lg-7 py-5`}
+    >
       <div className="container p-0 m-0 max-width-none">
         <div className="row p-0 m-0">
           <div className="col-lg-12 col-md-12 col-12 pl-2 p-lg-0 d-flex align-items-center">
@@ -185,7 +255,11 @@ const RequestForQuotation = (props: any) => {
                       <p className="rfq-title5">
                         MOQ:{' '}
                         <b>
-                          {product?.minQuantity || 'N/A'} {product?.unitType}
+                          {isSampleProduct
+                            ? `${product?.sampleQuantityMax} ${product?.sampleUnit}`
+                            : `${product?.minQuantity || 'N/A'} ${
+                                product?.unitType
+                              }`}
                         </b>
                       </p>
                     </div>
@@ -207,13 +281,26 @@ const RequestForQuotation = (props: any) => {
                         </div>
                         <div className="col-md-7 p-0 m-0 d-flex align-items-center justify-space-between flex-column flex-sm-row">
                           <h6 className="d-flex align-items-center me-5 rfq-title3">
-                            USD&nbsp;
-                            {product?.discountedPrice
-                              ? product?.discountedPrice
-                              : product?.unitPrice}{' '}
-                            <p className="rfq-title1 m-0">
-                              / {product?.unitType}
-                            </p>
+                            {isSampleProduct ? (
+                              <>
+                                <p className="rfq-title3 m-0">
+                                USD
+                                &nbsp;
+                                {product?.samplePricePerPiece}{' '}
+                                  / {product?.sampleUnit}
+                                </p>
+                              </>
+                            ) : (
+                              <>
+                                USD&nbsp;
+                                {product?.discountedPrice
+                                  ? product?.discountedPrice
+                                  : product?.unitPrice}{' '}
+                                <p className="rfq-title1 m-0">
+                                  / {product?.unitType}
+                                </p>
+                              </>
+                            )}
                           </h6>
                           <Counter
                             price={
@@ -227,13 +314,28 @@ const RequestForQuotation = (props: any) => {
                             }}
                             setCount={setCount}
                             ProductID={product?.id}
-                            minQuantity={product?.minQuantity}
-                            unitType={product?.unitType}
+                            minQuantity={
+                              isSampleProduct ? 1 : product?.minQuantity
+                            }
+                            unitType={
+                              isSampleProduct
+                                ? product?.sampleUnit
+                                : product?.unitType
+                            }
                             readOnly={false}
+                            disableIncrement={
+                              count === product?.sampleQuantityMax
+                            }
                           />
                           <h6 className="d-flex ms-5 me-5 rfq-title3">
                             USD&nbsp;
-                            {product?.discountedPrice
+                            {isSampleProduct
+                              ? parseFloat(
+                                  (
+                                    product?.samplePricePerPiece * Number(count)
+                                  ).toString()
+                                ).toFixed(2)
+                              : product?.discountedPrice
                               ? parseFloat(
                                   (
                                     product?.discountedPrice * Number(count)
@@ -251,7 +353,9 @@ const RequestForQuotation = (props: any) => {
                   </div>
                   <div className="mb-3 mt-3">
                     <label htmlFor="textarea-input" className="form-big-label">
-                      Additional notes to seller
+                      {isSampleProduct
+                        ? 'Add customization details'
+                        : 'Additional notes to seller'}
                     </label>
                     <textarea
                       name="details"
@@ -264,6 +368,165 @@ const RequestForQuotation = (props: any) => {
                     />
                     {/* <span className="text-danger">{errors && errors?.details}</span> */}
                   </div>
+                  {/* sample product attachment */}
+                  {isSampleProduct && (
+                    <div className="mb-3">
+                      <label
+                        htmlFor="textarea-input"
+                        className="form-label-custom"
+                      >
+                        Attachments
+                      </label>
+                      <p className="text-danger font-size-14">
+                        Max File Size: 10MB, Types Supported: jpg, jpeg, png,
+                        pdf, docx, doc
+                      </p>
+                      <label
+                        htmlFor={'idx_reg'}
+                        // style={{ cursor: 'pointer' }}
+                        className="bg-white d-block w-100"
+                      ></label>
+                      <div>
+                        <div className="d-flex flex-column gap-2 flex-wrap">
+                          <input
+                            className="cursor-pointer"
+                            id={'idx_reg'}
+                            type="file"
+                            disabled={isLoading}
+                            style={{ display: 'none' }}
+                            accept=".png, .jpeg,.pdf, .jpg, .docx, .doc "
+                            onChange={(e) =>
+                              handleUploadDocx(e, values, setFieldValue)
+                            }
+                          />
+                          <>
+                            <label
+                              htmlFor={'idx_reg'}
+                              style={{
+                                height: 60,
+                                width: 60,
+                                borderRadius: '50%',
+                                boxShadow: '0px 4px 4px 0px #00000012',
+                                border: '1px solid #00000012',
+                                cursor: 'pointer',
+                              }}
+                              className="bg-white d-flex justify-content-center align-items-center"
+                            >
+                              <strong>
+                                <i className="fs-5 bi bi-upload" />{' '}
+                              </strong>
+                            </label>
+                            <label className="bg-white d-block">
+                              <p className="upload-text ms-2">Upload</p>
+                            </label>
+                          </>
+                          {values?.attachments?.map((media: any, i: any) => (
+                            <div key={i} className="mb-6">
+                              {media?.type === 'image' ? (
+                                <div className="position-relative ">
+                                  <a href={media?.url} target="_blank">
+                                    <img
+                                      alt="docx"
+                                      src={media?.url}
+                                      height={100}
+                                      width={100}
+                                      style={{
+                                        cursor: 'pointer',
+                                        objectFit: 'cover',
+                                        borderRadius: 7,
+                                      }}
+                                    />
+                                  </a>
+                                  <i
+                                    className="bi bi-x-circle-fill px-1 bg-white rounded-circle position-absolute top-0 cursor-pointer"
+                                    onClick={() => {
+                                      const updatedMedias =
+                                        values?.attachments?.filter(
+                                          (item: any, ind: any) => ind !== i
+                                        );
+
+                                      setFiles(updatedMedias);
+                                      setFieldValue(
+                                        'attachments',
+                                        updatedMedias
+                                      );
+                                    }}
+                                  ></i>
+                                </div>
+                              ) : media?.name?.toLowerCase().includes('doc') ||
+                                media?.name?.toLowerCase().includes('docx') ? (
+                                <div className="position-relative ">
+                                  <a href={media?.url} target="_blank">
+                                    <img
+                                      alt="docx"
+                                      src={
+                                        'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'
+                                      }
+                                      height={100}
+                                      width={100}
+                                      style={{
+                                        cursor: 'pointer',
+                                        objectFit: 'contain',
+                                        borderRadius: 7,
+                                      }}
+                                    />
+                                  </a>
+                                  <i
+                                    className="bi bi-x-circle-fill p-1 position-absolute top-0 cursor-pointer"
+                                    onClick={() => {
+                                      const updatedMedias =
+                                        values?.attachments?.filter(
+                                          (item: any, ind: any) => ind !== i
+                                        );
+                                      setFiles(updatedMedias);
+                                      setFieldValue(
+                                        'attachments',
+                                        updatedMedias
+                                      );
+                                    }}
+                                  ></i>
+                                </div>
+                              ) : (
+                                <div className="position-relative ">
+                                  <a href={media?.url} target="_blank">
+                                    <img
+                                      alt="pdf"
+                                      src={
+                                        'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                                      }
+                                      height={100}
+                                      width={100}
+                                      style={{
+                                        cursor: 'pointer',
+                                        objectFit: 'contain',
+                                        borderRadius: 7,
+                                      }}
+                                    />
+                                  </a>
+                                  <i
+                                    className="bi bi-x-circle-fill p-1 position-absolute top-0 cursor-pointer"
+                                    onClick={() => {
+                                      const updatedMedias =
+                                        values?.attachments?.filter(
+                                          (item: any, ind: any) => ind !== i
+                                        );
+                                      setFiles(updatedMedias);
+                                      setFieldValue(
+                                        'attachments',
+                                        updatedMedias
+                                      );
+                                    }}
+                                  ></i>
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Integrity Tracker required */}
                   <label className="form-label-custom mt-1" htmlFor="name">
                     <div className="d-flex align-items-center">
                       <span className="form-big-label me-2">
@@ -485,9 +748,11 @@ const RequestForQuotation = (props: any) => {
                     buyerData={buyerData}
                   />
                 )}
-                  {showBankConfirmation && (
-                <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
-              )}
+                {showBankConfirmation && (
+                  <BankConfirmationModal
+                    onClose={() => setShoBankConfimation(false)}
+                  />
+                )}
               </div>
             </Spinner>
           </>
