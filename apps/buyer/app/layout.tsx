@@ -91,7 +91,8 @@ import '../styles/index1.css';
 import '../assets/custom.css';
 import Cookies from 'js-cookie';
 import SearchBar from '../components/searchbar/SearchBar';
-// import mixpanel from 'mixpanel-browser';
+import mixpanel from 'mixpanel-browser';
+import { MixpanelUserReset } from '../utils/mixPanel';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -117,12 +118,13 @@ export default function RootLayout({
     Cookies.remove('iv');
     Cookies.remove('PayxId');
     Cookies.remove('refreshAccessToken');
+    MixpanelUserReset()
     router.push('/'); // Redirect without reload
   };
-//   mixpanel.init(`${process.env.NEXT_PUBLIC_MIX_PANEL_TOKEN}`, {
-//     autocapture: true,    // enable autocapture
-//     debug:true
-// });
+  mixpanel.init(`${process.env.NEXT_PUBLIC_MIX_PANEL_TOKEN}`, {
+    autocapture: true,    // enable autocapture
+    debug:true
+});
 
 
   // Create an error link to handle authentication errors
