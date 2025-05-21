@@ -1246,6 +1246,12 @@ export default function Id({ params }: Props) {
               btnName2="PayX"
               btnName4="Direct Transfer"
               btnName3="Cancel"
+              orderAmount={QuoteDetail?.trackerData?.trackerCost
+              ? (
+                  parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+                  parseFloat(QuoteDetail?.overallPrice)
+                ).toFixed(2)
+              : parseFloat(QuoteDetail?.overallPrice).toFixed(2)}
               onClose={() => {
                 setOptionMethod(false);
                 setAcceptOpen(false);

@@ -2462,16 +2462,7 @@ export const GET_ONGOING_OPEN_RFQ_QUOTE = gql`
           image
         }
         isSampleOrder
-        sampleAvailability
-        sampleQuantityMax
-        samplePricePerPiece
-        sampleDescription
-        customizationDetail {
-          id
-          name
-          type
-          url
-        }
+      
       }
       success
       message
