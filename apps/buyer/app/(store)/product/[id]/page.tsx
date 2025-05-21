@@ -28,6 +28,8 @@ import 'primeicons/primeicons.css';
 import 'primeflex/primeflex.css';
 import 'primereact/resources/primereact.css';
 import 'primereact/resources/themes/lara-light-indigo/theme.css';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_PRODUCT_REQUEST_FOR_QUATATION } from 'apps/buyer/constants/mix_panel_constant';
 
 interface Props {
   params: { id: string };
@@ -294,9 +296,9 @@ export default function Id(props: Props) {
                     <button
                       className="btn bg-orange text-black"
                       onClick={() => {
-                        // trackMixpanelEvent(BUYER_PRODUCT_REQUEST_FOR_QUATATION,{
-                        //   product_id: id,
-                        // })
+                        trackMixpanelEvent(BUYER_PRODUCT_REQUEST_FOR_QUATATION,{
+                          product_id: id,
+                        })
                         if (!buyerToken) {
                           setOpenAuthModal(true);
                           return;

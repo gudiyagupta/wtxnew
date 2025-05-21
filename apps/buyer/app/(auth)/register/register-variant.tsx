@@ -120,15 +120,15 @@ export default function RegisterControl() {
       input: body,
     },
   });
-  // MixPanelRegister({
-  //   "fullName": name,
-  //   "phone": mobileNumber,
-  //   "businessName": business_name,
-  //   "email":email,
-  //   "country":country,
-  //   "status":data?.buyerSignup?.success
-  // })
-  // trackMixpanelEvent(BUYER_REGISTER)
+  MixPanelRegister({
+    "fullName": name,
+    "phone": mobileNumber,
+    "businessName": business_name,
+    "email":email,
+    "country":country,
+    "status":data?.buyerSignup?.success
+  })
+  trackMixpanelEvent(BUYER_REGISTER)
   if (!data?.buyerSignup?.success){
     toast.error(data?.buyerSignup?.message);
     setLoading(false);

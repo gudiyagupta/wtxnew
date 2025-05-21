@@ -12,9 +12,9 @@ const ProductCard2 = (props: any) => {
             e.preventDefault();
             if (item?.id) {
               // Mixpanel tracking
-              // trackMixpanelEvent(BUYER_PRODUCT_VIEWED,{
-              //           product_id: item.id,
-              //         })
+              trackMixpanelEvent(BUYER_PRODUCT_VIEWED,{
+                        product_id: item.id,
+                      })
         
               // Navigate to the product page
               window.location.href = `/product/${item.id}`;
