@@ -37,6 +37,14 @@ import { socket } from 'apps/buyer/utils/socket';
 import PayxConfirmationModal from 'apps/buyer/components/modal/payx-confirmation';
 import DirectBankModal from 'apps/buyer/components/modal/Direct-bank-Modal ';
 import { CREATE_DIRECT_PAYMENT } from 'apps/buyer/graphql/queries/direct-bank';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import {
+  BUYER_RFQ_SELLER_ONGOING_CHANGE_REQUEST,
+  BUYER_RFQ_SELLER_ONGOING_MARKUNREAD,
+  BUYER_RFQ_SELLER_ONGOING_QUOTEACCEPT,
+  BUYER_RFQ_SELLER_ONGOING_QUOTEREJECT,
+  BUYER_RFQSELLER_ONGOING_QUOTE_ACCEPTED,
+} from 'apps/buyer/constants/mix_panel_constant';
 import { getFileType } from 'apps/buyer/utils/functions';
 
 type Props = {
@@ -302,6 +310,11 @@ export default function Id({ params }: Props) {
         console.log('script remove');
         element.remove();
       }
+      trackMixpanelEvent(BUYER_RFQSELLER_ONGOING_QUOTE_ACCEPTED, {
+        quoteId: QuoteDetail?.id,
+        status: data?.acceptRFQ?.success,
+        type: 'Invited',
+      });
       if (data?.acceptRFQ?.success) {
         setLoading(false);
 
@@ -442,6 +455,10 @@ export default function Id({ params }: Props) {
                 disabled={transferLoader}
                 onClick={() => {
                   setAcceptOpen(true);
+                  trackMixpanelEvent(BUYER_RFQ_SELLER_ONGOING_QUOTEACCEPT, {
+                    quoteId: QuoteDetail?.id,
+                    rfqType: 'Invited',
+                  });
                 }}
               >
                 Accept
@@ -483,7 +500,13 @@ export default function Id({ params }: Props) {
               </button> */}
               <button
                 className="btn-relative me-2 bg-reject mt-2"
-                onClick={() => setOpen(true)}
+                onClick={() => {
+                  setOpen(true);
+                  trackMixpanelEvent(BUYER_RFQ_SELLER_ONGOING_QUOTEREJECT, {
+                    quoteId: QuoteDetail?.id,
+                    rfqType: 'Invited',
+                  });
+                }}
                 disabled={transferLoader}
               >
                 Reject
@@ -491,7 +514,16 @@ export default function Id({ params }: Props) {
               {QuoteDetail?.furtherNegotiationPossible && (
                 <button
                   className="btn-relative me-2 mt-2"
-                  onClick={() => setRequestOpen(true)}
+                  onClick={() => {
+                    setRequestOpen(true);
+                    trackMixpanelEvent(
+                      BUYER_RFQ_SELLER_ONGOING_CHANGE_REQUEST,
+                      {
+                        quoteId: QuoteDetail?.id,
+                        rfqType: 'Invited',
+                      }
+                    );
+                  }}
                   disabled={transferLoader}
                 >
                   Change Request
@@ -500,7 +532,13 @@ export default function Id({ params }: Props) {
 
               <button
                 className="btn-relative mt-2 cursor-pointer"
-                onClick={() => MarkQuoteUnread(OngoingInviteDetail?.quoteId)}
+                onClick={() => {
+                  MarkQuoteUnread(OngoingInviteDetail?.quoteId);
+                  trackMixpanelEvent(BUYER_RFQ_SELLER_ONGOING_MARKUNREAD, {
+                    quoteId: QuoteDetail?.id,
+                    rfqType: 'Invited',
+                  });
+                }}
               >
                 Mark Unread
               </button>
