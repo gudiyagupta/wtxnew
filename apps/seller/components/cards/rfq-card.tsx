@@ -67,11 +67,11 @@ const RFQCard = (props: any) => {
               {type === 'on-going-rfq' ? (
                 <>
                   {data?.btn_value === 'Invited' ? (
-                    <button className="btn btn-danger mx-4">
+                    <button className="btn btn-danger mx-2">
                       {data?.btn_value} RFQ
                     </button>
                   ) : (
-                    <button className="btn btn-success mx-4">
+                    <button className="btn btn-success mx-2">
                       {data?.btn_value} RFQ
                     </button>
                   )}
@@ -79,11 +79,11 @@ const RFQCard = (props: any) => {
               ) : type === 'accepted-rfq' ? (
                 <>
                   {data?.btn_value === 'Invited' ? (
-                    <button className="btn btn-danger mx-4">
+                    <button className="btn btn-danger mx-2">
                       {data?.btn_value} RFQ
                     </button>
                   ) : (
-                    <button className="btn btn-success mx-4">
+                    <button className="btn btn-success mx-2">
                       {data?.btn_value} RFQ
                     </button>
                   )}
@@ -98,11 +98,11 @@ const RFQCard = (props: any) => {
                     <button className="btn btn-success mx-4">Open RFQ</button>
                   )} */}
                   {data?.btn_value === 'Invited' ? (
-                    <button className="btn btn-danger mx-4">
+                    <button className="btn btn-danger mx-2">
                       {data?.btn_value} RFQ
                     </button>
                   ) : (
-                    <button className="btn btn-success mx-4">
+                    <button className="btn btn-success mx-2">
                       {data?.btn_value} RFQ
                     </button>
                   )}
@@ -110,7 +110,7 @@ const RFQCard = (props: any) => {
               ) : (
                 ' '
               )}
-              {data?.isSampleOrder && <button className="btn btn-light-secondary mx-4" disabled>
+              {data?.isSampleOrder && <button className="btn btn-light-secondary mx-2" disabled>
                 Sample Product
               </button>}
             </div>
