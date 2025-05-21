@@ -42,6 +42,7 @@ const RejectedRfq = (props: any) => {
       subtitle3_value: item?.overallPrice
         ? ` $${item?.overallPrice?.toFixed(2)}`
         : ' N/A',
+      isSampleOrder: item?.isSampleOrder,        
       items: [
         {
           key: 'RFQ Posted By: ',

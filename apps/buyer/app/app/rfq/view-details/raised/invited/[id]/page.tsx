@@ -202,7 +202,7 @@ export default function Id({ params }: Props) {
                             <b>Attached</b>
                           </span>
                         </label>
-                        <div className="d-flex">
+                        <div className="d-flex gap-2">
                           {RaisedOpenDetail?.customizationDetails?.map(
                             (item: any, index: any) => {
                               const fileType = getFileType(item?.url);
