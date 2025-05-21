@@ -212,6 +212,7 @@ const AcceptedRfq = (props: any) => {
           ? ` $${(item.productUnitPrice * item.quantity).toFixed(2)}`
           : ' N/A'
       }`,
+      isSampleOrder: item?.isSampleOrder,
       buyerId: item?.buyerId,
       buyerName: item?.buyerName,
       buyerImage: item?.buyerData?.image,

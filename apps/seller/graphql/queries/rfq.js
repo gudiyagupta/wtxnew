@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
 
 export const GET_OPEN_RFQ_LIST = gql`
-  query Query($filter: RFQFilter) {
+  query GetOpenRFQList($filter: RFQFilter) {
     getOpenRFQList(filter: $filter) {
       success
       message
@@ -47,6 +47,17 @@ export const GET_OPEN_RFQ_LIST = gql`
           userStatus
         }
         attachments {
+          id
+          name
+          type
+          url
+        }
+        isSampleOrder
+        sampleQuantityMax
+        samplePricePerPiece
+        sampleDescription
+        sampleTotalPrice
+        customizationDetails {
           id
           name
           type
@@ -133,6 +144,17 @@ export const GET__INVITED_RFQ_LIST = gql`
         unit
         updatedAt
         updateType
+        isSampleOrder
+        sampleQuantityMax
+        samplePricePerPiece
+        sampleDescription
+        sampleTotalPrice
+        customizationDetails {
+          id
+          name
+          type
+          url
+        }
       }
     }
   }
@@ -224,6 +246,17 @@ query GetOngoingDiscussionRFQList($sellerId: ID!, $filter: RFQFilter) {
         trackerRequired
         trackerCost
         isPayed
+      }
+      isSampleOrder
+      sampleQuantityMax
+      samplePricePerPiece
+      sampleDescription
+      sampleTotalPrice
+      customizationDetails {
+        id
+        name
+        type
+        url
       }     
     }
     message
@@ -323,77 +356,23 @@ query GetAcceptedRFQList($sellerId: ID!, $filter: RFQFilter) {
         trackingLink
         trackerOrderDate
       }
+      isSampleOrder
+      sampleQuantityMax
+      samplePricePerPiece
+      sampleDescription
+      sampleTotalPrice
+      customizationDetails {
+        id
+        name
+        type
+        url
+      }
     }
     message
     success
   }
 }`;
 
-// export const GET_REJECTED_RFQ_LIST = gql`
-//   query GetRejectedRFQList($sellerId: ID!, $filter: RFQFilter) {
-//     getRejectedRFQList(sellerId: $sellerId,filter: $filter) {
-//       success
-//       message
-//       data {
-//         id
-//         buyerId
-//         createdAt
-//         detailRequirements
-//         expiryDate
-//         productImage
-//         productName
-//         quantity
-//         status
-//         unit
-//         updatedAt
-//         buyerName
-//         buyerData {
-//           name
-//           fullName
-//           businessName
-//           businessType
-//           createdAt
-//           address {
-//             address_line1
-//             address_line2
-//             city
-//             country
-//             country_code
-//             label
-//             latitude
-//             location
-//             longitude
-//             postal_code
-//             state
-//             state_code
-//           }
-//           phone
-//           registeredEmail
-//           userStatus
-//           updatedAt
-//           onboardedStatus
-//         }
-//         additionalNotes
-//         categoryName
-//         deleted
-//         estimateTime
-//         HSNCode
-//         integrityTracker
-//         minOrderQuantity
-//         productId
-//         productUnitPrice
-//         quoteId
-//         reason
-//         sellerId
-//         sellerName
-//         sellerPoId
-//         stage
-//         subCategoryName
-//         updateType
-//       }
-//     }
-//   }
-// `;
 export const GET_REJECTED_RFQ_LIST = gql`
 query GetRejectedRFQList($sellerId: ID!, $filter: FilterRFQInput!) {
   getRejectedRFQList(sellerId: $sellerId, filter: $filter) {
@@ -416,6 +395,12 @@ query GetRejectedRFQList($sellerId: ID!, $filter: FilterRFQInput!) {
       estimateTime
       stage
       createdAt
+      isSampleOrder
+      sampleAvailability
+      sampleQuantityMax
+      samplePricePerPiece
+      sampleDescription
+      sampleTotalPrice
     }
   }
 }

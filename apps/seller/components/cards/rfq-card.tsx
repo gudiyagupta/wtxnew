@@ -63,7 +63,7 @@ const RFQCard = (props: any) => {
               {' '}
               {data?.title_value ? `#${data?.title_value}` : '#xxxxxx'}
             </span>
-            <div className="status-btn">
+            <div className="status-btn d-flex">
               {type === 'on-going-rfq' ? (
                 <>
                   {data?.btn_value === 'Invited' ? (
@@ -110,6 +110,9 @@ const RFQCard = (props: any) => {
               ) : (
                 ' '
               )}
+              {data?.isSampleOrder && <button className="btn btn-light-secondary mx-4">
+                Sample Product
+              </button>}
             </div>
           </div>
           <div>
