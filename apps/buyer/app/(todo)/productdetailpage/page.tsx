@@ -24,12 +24,20 @@ import CountTimer from 'apps/buyer/components/timer/timer';
 import { formatDate } from 'apps/buyer/utils/functions';
 import { socket } from 'apps/buyer/utils/socket';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
-import { initializeSocketListeners, PayxSocketListeners } from 'apps/buyer/utils/SocketData';
+import {
+  initializeSocketListeners,
+  PayxSocketListeners,
+} from 'apps/buyer/utils/SocketData';
 import PayXPaymentModal from 'apps/buyer/components/modal/PayX-Payment-Modal';
 import PayxConfirmationModal from 'apps/buyer/components/modal/payx-confirmation';
 import moment from 'moment';
 import { CREATE_DIRECT_PAYMENT } from 'apps/buyer/graphql/queries/direct-bank';
 import DirectBankModal from 'apps/buyer/components/modal/Direct-bank-Modal ';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import {
+  BUYER_CONFIRM_SECONDARY_ORDER_FIXED_TYPE,
+  BUYER_SECONDARY_ORDER_BUYNOW,
+} from 'apps/buyer/constants/mix_panel_constant';
 
 const endTime = new Date();
 endTime.setHours(endTime.getHours() + 2);
@@ -175,7 +183,7 @@ export default function ProductDetailsPage() {
           input: {
             accountId: selectedBank?.account_id,
             orderId: id,
-            "paymentBy": "PLAID",
+            paymentBy: 'PLAID',
           },
         },
       });
@@ -252,13 +260,15 @@ export default function ProductDetailsPage() {
       const { data } = await createPayment({
         variables: {
           input: {
-            paymentBy:"SECONDARY_ORDER",
+            paymentBy: 'SECONDARY_ORDER',
             accountId: UserId,
-            amount: parseFloat(SecondaryProductDetail?.fixedPriceDetails?.price ).toFixed(2),
+            amount: parseFloat(
+              SecondaryProductDetail?.fixedPriceDetails?.price
+            ).toFixed(2),
             receipientEmail: SecondaryProductDetail?.poDetails?.buyer?.email,
             receipientId: SecondaryProductDetail?.createdBy,
-            receipientName:SecondaryProductDetail?.poDetails?.buyer?.fullName,
-            receipientType: "BUYER",
+            receipientName: SecondaryProductDetail?.poDetails?.buyer?.fullName,
+            receipientType: 'BUYER',
             image: receiptUrl,
             referenceId: transactionId,
           },
@@ -266,15 +276,19 @@ export default function ProductDetailsPage() {
       });
       if (data?.createPayment?.success) {
         try {
-          const { data:confirm } = await confirmOrder({
+          const { data: confirm } = await confirmOrder({
             variables: {
               input: {
                 accountId: UserId,
                 orderId: id,
-                "paymentBy": "MANUAL",
-                "paymentId": data?.createPayment?.paymentId
+                paymentBy: 'MANUAL',
+                paymentId: data?.createPayment?.paymentId,
               },
             },
+          });
+          trackMixpanelEvent(BUYER_CONFIRM_SECONDARY_ORDER_FIXED_TYPE, {
+            orderId: id,
+            status: confirm?.confirmOrder?.success,
           });
           if (confirm?.confirmOrder?.success) {
             setTranferLoader(false);
@@ -298,7 +312,6 @@ export default function ProductDetailsPage() {
         toast.error(data?.createPayment?.message);
         toast.dismiss(toastId);
         setTranferLoader(false);
-
       }
     } catch (err: any) {
       console.log(err.message);
@@ -314,23 +327,27 @@ export default function ProductDetailsPage() {
     }
   };
   useEffect(() => {
-    if (PayxOpen){
+    if (PayxOpen) {
       const price =
-      SecondaryProductDetail?.orderType === "AUCTION"
-        ? SecondaryProductDetail?.highestBid === "0"
-          ? SecondaryProductDetail?.auctionDetails?.startingBid
-          : SecondaryProductDetail?.highestBid 
-        : SecondaryProductDetail?.fixedPriceDetails?.price;
+        SecondaryProductDetail?.orderType === 'AUCTION'
+          ? SecondaryProductDetail?.highestBid === '0'
+            ? SecondaryProductDetail?.auctionDetails?.startingBid
+            : SecondaryProductDetail?.highestBid
+          : SecondaryProductDetail?.fixedPriceDetails?.price;
       // Initialize socket listeners
-      const cleanup = PayxSocketListeners(socket,id,price, moment( SecondaryProductDetail?.poDetails?.createdAt)
+      const cleanup = PayxSocketListeners(
+        socket,
+        id,
+        price,
+        moment(SecondaryProductDetail?.poDetails?.createdAt)
           .local()
           .format('YYYY-MM-DD')
-          .toString());
-       // Cleanup listeners on unmount or socket change
+          .toString()
+      );
+      // Cleanup listeners on unmount or socket change
       return cleanup;
-
     }
-  }, [socket,PayxOpen,SecondaryProductDetail]);
+  }, [socket, PayxOpen, SecondaryProductDetail]);
   // Using Socket Function and Update APi Data based on different Event
   useEffect(() => {
     // Initialize socket listeners
@@ -459,6 +476,9 @@ export default function ProductDetailsPage() {
                   <button
                     onClick={() => {
                       setAcceptOpen(true);
+                      trackMixpanelEvent(BUYER_SECONDARY_ORDER_BUYNOW, {
+                        orderId: id,
+                      });
                     }}
                     disabled={transferLoader}
                     className="btn btn-primary mt-3"
@@ -664,12 +684,12 @@ export default function ProductDetailsPage() {
               onClose={() => setAcceptOpen(false)}
               loading={loading}
               successHandler={() => {
-                setOptionMethod(true)
+                setOptionMethod(true);
                 // addBankHandler();
               }}
             />
           )}
-              {optionMethod && (
+          {optionMethod && (
             <PayxConfirmationModal
               title="Payment Options"
               subtitle="Choose Your Payment Options"
@@ -677,18 +697,18 @@ export default function ProductDetailsPage() {
               btnName2="PayX"
               btnName3="Cancel"
               btnName4="Direct Transfer"
-              onClose={() =>{ setOptionMethod(false);
-                setAcceptOpen(false)
-              }
-            }
+              onClose={() => {
+                setOptionMethod(false);
+                setAcceptOpen(false);
+              }}
               loading={loading}
               successHandler={() => {
                 addBankHandler();
               }}
               PayxSuccessHandler={() => {
-                console.log("PayxSuccessHandler triggered!");
-                 setPAyxOpen(true);
-                setAcceptOpen(false)
+                console.log('PayxSuccessHandler triggered!');
+                setPAyxOpen(true);
+                setAcceptOpen(false);
               }}
               DirectBankSuccessHandler={() => {
                 setDirectOpen(true);
@@ -697,17 +717,15 @@ export default function ProductDetailsPage() {
               }}
             />
           )}
-   {PayxOpen && (
+          {PayxOpen && (
             <PayXPaymentModal
               onClose={() => {
                 setPAyxOpen(false);
-                setOptionMethod(false)
+                setOptionMethod(false);
               }}
             />
-            
-           
           )}
-           {DirectOpen && (
+          {DirectOpen && (
             <DirectBankModal
               onClose={() => {
                 setDirectOpen(false);
@@ -734,9 +752,9 @@ export default function ProductDetailsPage() {
                 SecondaryProductDetail?.orderType === 'AUCTION'
                   ? handlePlaceBid()
                   : handleConfirmOrder();
-                  setPAyxOpen(false)
-                  setDirectOpen(false)
-                  setOptionMethod(false)
+                setPAyxOpen(false);
+                setDirectOpen(false);
+                setOptionMethod(false);
               }}
               selectedBank={selectedBank}
               setSelectedBank={setSelectedBank}

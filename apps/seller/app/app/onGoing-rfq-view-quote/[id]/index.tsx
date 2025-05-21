@@ -26,7 +26,7 @@ import {
   ONGOING_RFQ_UPDATE,
 } from '../../../../graphql/mutation/rfq';
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
-import { formatDate } from 'apps/seller/utils/functions';
+import { formatDate, getFileType } from 'apps/seller/utils/functions';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
 // import { handleDownload } from '../../../../../seller/utils/functions';
 
@@ -50,6 +50,9 @@ interface RfqProps {
   subCategoryName: string;
   updatedAt: string;
   productUnitPrice: number;
+  isSampleOrder?: boolean;
+  sampleDescription?: string;
+  customizationDetails?: any;
 }
 
 interface Dimension {
@@ -129,7 +132,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
     BoxesPerPallet: '',
     TrackerPerPallet: '',
     TrackersRequired: '',
-    trackerCost: ''
+    trackerCost: '',
   });
 
   // state to handle is update form
@@ -684,7 +687,17 @@ const OngoingRfqSumbitQuote = (props: any) => {
                   </div>
                   <div className="row mb-3">
                     <div className="mt-2">
-                      <h3 className="mb-2 mt-4">RFQ/Product Details</h3>
+                      <div className="d-flex justify-content-between align-items-baseline mb-2 mt-4">
+                        <h3>RFQ/Product Details</h3>
+                        {rfqDetails?.isSampleOrder && (
+                          <button
+                            className="btn btn-light-secondary mx-4"
+                            disabled
+                          >
+                            Sample Product
+                          </button>
+                        )}
+                      </div>
 
                       <div className="row">
                         <div className="col-12 col-md-6 col-lg-5">
@@ -696,7 +709,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               <p className="tit-2-a">#{rfqDetails?.id}</p>
                             </div>
                           </div>
-                          
+
                           <div className="row">
                             <div className="col-md-6 col-6">
                               <p className="tit-8"> Quotation ID</p>
@@ -722,7 +735,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               </p>
                             </div>
                           </div>
-                            
+
                           <div className="row">
                             <div className="col-md-6 col-6">
                               <p className="tit-8">Product Name</p>
@@ -893,20 +906,76 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         </div>
                       </div>
 
-                      {rfqDetails?.additionalNotes ? (
+                      {rfqDetails?.sampleDescription ||
+                      rfqDetails?.additionalNotes ? (
                         <div className="row">
                           <h5 className="mb-2 mt-4">
-                            Additional Notes by Buyer
+                            {rfqDetails?.isSampleOrder
+                              ? 'Customization Details'
+                              : 'Additional Notes by Buyer'}
                           </h5>
                           <div className="col-md-12">
-                            <p className="tit-2-a">
-                              {rfqDetails?.additionalNotes}
+                            <p className="">
+                              {rfqDetails?.isSampleOrder
+                                ? rfqDetails?.sampleDescription
+                                : rfqDetails?.additionalNotes}
                             </p>
                           </div>
                         </div>
                       ) : (
                         ''
                       )}
+                      {/* attached */}
+                      {rfqDetails?.isSampleOrder &&
+                        rfqDetails?.customizationDetails?.length > 0 && (
+                          <div className="mb-3 ">
+                            <label className="" htmlFor="name">
+                              <span className="tit-1">
+                                <b>Attached</b>
+                              </span>
+                            </label>
+                            <div className="d-flex gap-2 overflow-auto">
+                              {rfqDetails?.customizationDetails?.map(
+                                (item: any, index: any) => {
+                                  const fileType = getFileType(item?.url);
+                                  let fileIcon = '';
+
+                                  // Assign appropriate icons based on file type
+                                  if (fileType === 'image') {
+                                    fileIcon = item.url;
+                                  } else if (fileType === 'pdf') {
+                                    fileIcon =
+                                      'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png';
+                                  } else if (fileType === 'doc') {
+                                    fileIcon =
+                                      'https://cdn-icons-png.flaticon.com/512/3997/3997559.png';
+                                  }
+                                  return (
+                                    <>
+                                      <a
+                                        key={index}
+                                        href={item.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                      >
+                                        <img
+                                          src={fileIcon}
+                                          alt={
+                                            fileType === 'image'
+                                              ? 'attached-image'
+                                              : fileType.toUpperCase()
+                                          }
+                                          height={100}
+                                          width={100}
+                                        />
+                                      </a>
+                                    </>
+                                  );
+                                }
+                              )}
+                            </div>
+                          </div>
+                        )}
 
                       {/* detail Requirements - open RFQ */}
                       {rfqDetails?.detailRequirements ? (

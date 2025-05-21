@@ -40,6 +40,7 @@ const InvitedRfq = (props: any) => {
       subtitle3: 'Amount:',
       subtitle3_value:
         ` $${(item?.productUnitPrice * item?.quantity).toFixed(2)}` || ' N/A',
+      isSampleOrder: item?.isSampleOrder,
       items: [
         {
           key: 'RFQ Posted By: ',

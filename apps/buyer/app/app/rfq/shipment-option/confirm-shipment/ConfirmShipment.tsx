@@ -43,6 +43,8 @@ import { SHIPMENT_BOOKING_API } from 'apps/buyer/graphql/mutation/shipment';
 import './confirmshipment.css';
 import DirectBankModal from 'apps/buyer/components/modal/Direct-bank-Modal ';
 import { CREATE_DIRECT_PAYMENT } from 'apps/buyer/graphql/queries/direct-bank';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_RFQGOX_RAISEDLOGISTICS } from 'apps/buyer/constants/mix_panel_constant';
 
 const ConfirmShipment = () => {
   const [open, setOpen] = useState(false);
@@ -389,7 +391,9 @@ const ConfirmShipment = () => {
       const { data } = await shipmentBookingAction({
         variables: inputPayload,
       });
-
+  trackMixpanelEvent(BUYER_RFQGOX_RAISEDLOGISTICS,{
+           status:data?.confirmBooking?.succes             
+                        })
       // handle response
       if (data?.confirmBooking?.success) {
         toast.success(data?.confirmBooking?.message);

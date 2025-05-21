@@ -40,11 +40,20 @@ export default function Id({ params }: Props) {
             <h2 className="table-title1 mt-2 mb-5 text-center font-size-24">
               Purchase Order
             </h2>
-            <img
-              src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
-              alt="WTX Logo"
-              className="purchase-order-img"
-            />
+            <div className="d-flex justify-content-between">
+              <img
+                src="https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png"
+                alt="WTX Logo"
+                className="purchase-order-img"
+              />
+              {Accepted_Seller_Deytail?.isSampleOrder && (
+                <div>
+                  <button className="basic-button mt-2 mt-sm-0">
+                    Sample Product
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
           <div className="container max-width-none mt-5">
             <div className="row">

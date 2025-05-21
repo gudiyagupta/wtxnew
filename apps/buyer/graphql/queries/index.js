@@ -1201,6 +1201,11 @@ export const GET_PRODUCT = gql`
           buyerId
           rating
         }
+        sampleUnit
+        sampleAvailability
+        sampleQuantityMax
+        samplePricePerPiece
+        sampleDescription
       }
     }
   }
@@ -2168,6 +2173,7 @@ export const BUYER_GET_RFQ_LIST = gql`
             labelData
           }
         }
+        isSampleOrder
       }
       success
       message
@@ -2285,6 +2291,17 @@ export const GET_RAISED_RFQ_DETAIL = gql`
             unit
           }
         }
+        isSampleOrder
+        sampleAvailability
+        sampleQuantityMax
+        samplePricePerPiece
+        sampleDescription
+        customizationDetails {
+          id
+          name
+          type
+          url
+        }
       }
       success
       message
@@ -2394,6 +2411,17 @@ export const GET_ONGOING_RFQ_DETAIL = gql`
         productUnitPrice
         quantity
         quoteId
+        isSampleOrder
+        sampleAvailability
+        sampleQuantityMax
+        samplePricePerPiece
+        sampleDescription
+        customizationDetails {
+          id
+          name
+          type
+          url
+        }
       }
     }
   }
@@ -2429,6 +2457,7 @@ export const GET_ONGOING_OPEN_RFQ_QUOTE = gql`
         transxImage {
           image
         }
+        isSampleOrder
       }
       success
       message
@@ -2769,6 +2798,13 @@ query GetPoById($poId: String!) {
             value
           }
         }
+      }
+      isSampleOrder
+      customizationDetails {
+        id
+        name
+        type
+        url
       }
     }
   }

@@ -18,6 +18,8 @@ import { RAISE_RFQ_PPD } from '../../../../graphql/mutation';
 import { GET_RFQ_PPD_QUOTE_DETAIL } from 'apps/buyer/graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
+import { BUYER_RFQPPD_RAISEDPPDRFQ } from 'apps/buyer/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 interface Dimension {
   length: string;
   width: string;
@@ -209,6 +211,9 @@ const RaiseRFQ = () => {
           input: body,
         },
       });
+         trackMixpanelEvent(BUYER_RFQPPD_RAISEDPPDRFQ,{
+              status:data?.raiseRFQPPD?.success
+            })
       if (data?.raiseRFQPPD?.success) {
         toast.success(data?.raiseRFQPPD?.message);
         window.location.href = '/app/rfq';
