@@ -1,14 +1,17 @@
-'use client'
+'use client';
 import Link from 'next/link';
 import { AdminMenu } from '../../components/admin-menu/admin-menu';
 import SellerController from './seller-controller';
 import { WTX_LOGO } from 'apps/seller/assets';
+import { usePathname } from 'next/navigation';
+import SearchBar from 'apps/seller/components/aisearchBar/SearchBar';
 
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
   return (
     <>
       {/* <PublicHeader /> */}
@@ -47,11 +50,7 @@ export default function RootLayout({
             <div className="navbar-vertical z-1">
               <div className="px-4 py-5">
                 <Link href="/" className="navbar-brand">
-                  <img
-                    src={WTX_LOGO}
-                    width={200}
-                    alt="wtx-logo"
-                  />
+                  <img src={WTX_LOGO} width={200} alt="wtx-logo" />
                 </Link>
               </div>
               <div className="simplebar-wrapper" style={{ margin: '0px' }}>
@@ -185,6 +184,14 @@ export default function RootLayout({
           </main>
         </div>
       </div>
+      {pathname !== '/' && (
+        <div
+          className="position-fixed bottom-0 end-0 mb-3 me-3"
+          style={{ zIndex: 1000 }}
+        >
+          <SearchBar />
+        </div>
+      )}
     </>
   );
 }
