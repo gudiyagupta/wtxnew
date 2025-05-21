@@ -875,7 +875,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                         <div className="row">
                           <h5 className="mb-2 mt-4">
                             {rfqDetails?.isSampleOrder
-                              ? 'Customization details'
+                              ? 'Customization Details'
                               : 'Additional Notes by Buyer'}
                           </h5>
                           <div className="col-md-12">
