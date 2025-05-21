@@ -12,6 +12,8 @@ import {
   GET_ORDERS,
 } from '../../../graphql/queries';
 import productListData from '../../../data/buyer-order.json';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_DASHBOARD_VIEW, BUYER_DASHBOARD_VIEW_ORDER } from 'apps/buyer/constants/mix_panel_constant';
 
 const Dashboard = () => {
   const router = useRouter();
@@ -52,6 +54,7 @@ const Dashboard = () => {
     // Fetch userid
     const userid = window.localStorage.getItem('userId') || '';
     setBuyerId(userid);
+      trackMixpanelEvent(BUYER_DASHBOARD_VIEW);
     SetOrderFilter({ ...orderFIlter, buyerId: userid });
     setUserId(userid);
   }, []);
@@ -233,6 +236,10 @@ const Dashboard = () => {
                               className="link_button view-link"
                               onClick={() => {
                                 window.location.href = `/app/orders/${product?.id}?PoType=${product?.poType}`;
+                                  trackMixpanelEvent(BUYER_DASHBOARD_VIEW_ORDER,{
+                                    PoId:product?.id,
+                                    PoType:product?.poType
+                                  });
                                 // GTI
                               }}
                             >

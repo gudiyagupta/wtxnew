@@ -9,6 +9,8 @@ import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries';
 import RFQCard from '../../../components/cards/rfq-card-1';
 import RFQFilterComponent from './RFQFilterComponent';
 import useRfq from './useRfq';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_RFQGOX_ACCEPTED_MESSAGE, BUYER_RFQGOX_ACCEPTEDVIEW_DETAIL, BUYER_RFQPPD_ACCEPTED_MESSAGE, BUYER_RFQPPD_ACCEPTEDVIEW_DETAIL, BUYER_RFQSELLER_ACCEPTED_MESSAGE, BUYER_RFQSELLER_ACCEPTEDVIEW_DETAIL } from 'apps/buyer/constants/mix_panel_constant';
 export const formatDecimalPrice = (price: any) => {
   // Check if the number is an integer
   if (Number.isInteger(price)) {
@@ -191,6 +193,10 @@ const AcceptedActionNeeded = (props: any) => {
                             image: item?.quote?.sellerImage?.image,
                           })
                         );
+                             trackMixpanelEvent(BUYER_RFQSELLER_ACCEPTED_MESSAGE,{
+                            sellerId: item?.quote?.sellerId,
+                            name: item?.quote?.sellerName,
+                             });
                         window.location.href = '/app/message';
                         // router.push('/app/message');
                       } else {
@@ -206,6 +212,10 @@ const AcceptedActionNeeded = (props: any) => {
                             image: item?.quote?.ppdImage?.image,
                           })
                         );
+                          trackMixpanelEvent(BUYER_RFQPPD_ACCEPTED_MESSAGE,{
+                          ppdId: item?.quote?.ppdId,
+                            name: item?.quote?.ppdName,
+                             });
                         window.location.href = '/app/message';
                         // router.push('/app/message');
                       } else {
@@ -221,6 +231,10 @@ const AcceptedActionNeeded = (props: any) => {
                             image: item?.quote?.transxImage?.image,
                           })
                         );
+                         trackMixpanelEvent(BUYER_RFQGOX_ACCEPTED_MESSAGE,{
+                          transxId: item?.quote?.transxId,
+                            name: item?.quote?.transxName,
+                             });
                         window.location.href = '/app/message';
                       } else {
                         toast.error('No GoX ID Exist!');
@@ -239,6 +253,20 @@ const AcceptedActionNeeded = (props: any) => {
                       : TabType === 'TransX'
                       ? (window.location.href = `/app/rfq/view-details/accepted/transx/${item?.poId}`)
                       : '';
+                        let eventName = '';
+
+                        if (TabType === 'TransX') {
+                          eventName =BUYER_RFQGOX_ACCEPTEDVIEW_DETAIL;
+                        } else if (TabType === 'PPD') {
+                          eventName = BUYER_RFQPPD_ACCEPTEDVIEW_DETAIL;
+                        } else {
+                          eventName = BUYER_RFQSELLER_ACCEPTEDVIEW_DETAIL;
+                        }
+
+                        trackMixpanelEvent(eventName, {
+                          rfqId: item?.id,
+                          rfqType: item?.openRFQ ? 'Open' : 'Invited',
+                        });
                   },
                 },
               ],
@@ -421,19 +449,62 @@ const AcceptedActionNeeded = (props: any) => {
                   name: 'Message',
                   handler: () => {
                     // Handler function for the Message action when item.openRFQ is true
-                    if (item?.quote?.sellerId) {
-                      localStorage.setItem(
-                        'mDetails',
-                        JSON.stringify({
-                          sellerId: item?.quote?.sellerId,
-                          name: item?.quote?.sellerName,
-                          image: item?.quote?.sellerImage?.image,
-                        })
-                      );
-                      window.location.href = '/app/message';
-                      // router.push('/app/message');
-                    } else {
-                      toast.error('No Seller Exist!');
+                    if (TabType === 'Seller') {
+                      if (item?.quote?.sellerId) {
+                        localStorage.setItem(
+                          'mDetails',
+                          JSON.stringify({
+                            sellerId: item?.quote?.sellerId,
+                            name: item?.quote?.sellerName,
+                            image: item?.quote?.sellerImage?.image,
+                          })
+                        );
+                             trackMixpanelEvent(BUYER_RFQSELLER_ACCEPTED_MESSAGE,{
+                            sellerId: item?.quote?.sellerId,
+                            name: item?.quote?.sellerName,
+                             });
+                        window.location.href = '/app/message';
+                        // router.push('/app/message');
+                      } else {
+                        toast.error('No Seller Exist!');
+                      }
+                    } else if (TabType === 'PPD') {
+                      if (item?.quote?.ppdId) {
+                        localStorage.setItem(
+                          'mDetails',
+                          JSON.stringify({
+                            ppdId: item?.quote?.ppdId,
+                            name: item?.quote?.ppdName,
+                            image: item?.quote?.ppdImage?.image,
+                          })
+                        );
+                          trackMixpanelEvent(BUYER_RFQPPD_ACCEPTED_MESSAGE,{
+                          ppdId: item?.quote?.ppdId,
+                            name: item?.quote?.ppdName,
+                             });
+                        window.location.href = '/app/message';
+                        // router.push('/app/message');
+                      } else {
+                        toast.error('No PPD Exist!');
+                      }
+                    } else if (TabType === 'TransX') {
+                      if (item?.quote?.transxId) {
+                        localStorage.setItem(
+                          'mDetails',
+                          JSON.stringify({
+                            transxId: item?.quote?.transxId,
+                            name: item?.quote?.transxName,
+                            image: item?.quote?.transxImage?.image,
+                          })
+                        );
+                         trackMixpanelEvent(BUYER_RFQGOX_ACCEPTED_MESSAGE,{
+                          transxId: item?.quote?.transxId,
+                            name: item?.quote?.transxName,
+                             });
+                        window.location.href = '/app/message';
+                      } else {
+                        toast.error('No GoX ID Exist!');
+                      }
                     }
                   },
                 },
@@ -448,6 +519,20 @@ const AcceptedActionNeeded = (props: any) => {
                       : TabType === 'TransX'
                       ? (window.location.href = `/app/rfq/view-details/accepted/transx/${item?.poId}`)
                       : '';
+                        let eventName = '';
+
+                        if (TabType === 'TransX') {
+                          eventName =BUYER_RFQGOX_ACCEPTEDVIEW_DETAIL;
+                        } else if (TabType === 'PPD') {
+                          eventName = BUYER_RFQPPD_ACCEPTEDVIEW_DETAIL;
+                        } else {
+                          eventName = BUYER_RFQSELLER_ACCEPTEDVIEW_DETAIL;
+                        }
+
+                        trackMixpanelEvent(eventName, {
+                          rfqId: item?.id,
+                          rfqType: item?.openRFQ ? 'Open' : 'Invited',
+                        });
                   },
                 },
               ],

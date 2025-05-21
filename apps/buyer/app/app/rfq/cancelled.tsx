@@ -11,6 +11,12 @@ import ViewDetailsModal from '../../../components/modal/view-detail-modal';
 import { formatDecimalPrice } from './accepted-action-needed';
 import RFQFilterComponent from './RFQFilterComponent';
 import useRfq from './useRfq';
+import {
+  BUYER_RFQGOX_REJECTED_DETAIL,
+  BUYER_RFQPPD_REJECTED_DETAIL,
+  BUYER_RFQSELLER_REJECTED_DETAIL,
+} from 'apps/buyer/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 
 const CancelledRFQ = (props: any) => {
   const { getCreatedFor } = useRfq();
@@ -134,6 +140,20 @@ const CancelledRFQ = (props: any) => {
                   name: 'View Details',
                   handler: () => {
                     handleDetail(item?.id);
+                    let eventName = '';
+
+                    if (TabType === 'TransX') {
+                      eventName = BUYER_RFQGOX_REJECTED_DETAIL;
+                    } else if (TabType === 'PPD') {
+                      eventName = BUYER_RFQPPD_REJECTED_DETAIL;
+                    } else {
+                      eventName = BUYER_RFQSELLER_REJECTED_DETAIL;
+                    }
+
+                    trackMixpanelEvent(eventName, {
+                      rfqId: item?.id,
+                      rfqType: item?.openRFQ ? 'Open' : 'Invited',
+                    });
                   },
                 },
               ],

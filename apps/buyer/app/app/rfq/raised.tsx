@@ -14,6 +14,16 @@ import { formatDecimalPrice } from './accepted-action-needed';
 import RFQFilterComponent from './RFQFilterComponent';
 // api
 import { BUYER_GET_RFQ_LIST } from '../../../graphql/queries';
+import {
+  BUYER_RFQGOX_RAISECANCELRFQ,
+  BUYER_RFQGOX_RAISEOPENGOXRFQVIEW_DETAIL,
+  BUYER_RFQPPD_RAISECANCELRFQ,
+  BUYER_RFQPPD_RAISEOPENPPDRFQVIEW_DETAIL,
+  BUYER_RFQSELLER_RAISECANCELRFQ,
+  BUYER_RFQSELLER_RAISEINVITEDPPDRFQVIEW_DETAIL,
+  BUYER_RFQSELLER_RAISEOPENRFQVIEW_DETAIL,
+} from 'apps/buyer/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 
 const RaisedRFQ = (props: any) => {
   const { getCreatedFor } = useRfq();
@@ -126,6 +136,20 @@ const RaisedRFQ = (props: any) => {
                           id: item?.id,
                           type: item?.openRFQ ? 'Open' : 'Invited',
                         });
+                        let eventName = '';
+
+                        if (TabType === 'TransX') {
+                          eventName = BUYER_RFQGOX_RAISECANCELRFQ;
+                        } else if (TabType === 'PPD') {
+                          eventName = BUYER_RFQPPD_RAISECANCELRFQ;
+                        } else {
+                          eventName = BUYER_RFQSELLER_RAISECANCELRFQ;
+                        }
+
+                        trackMixpanelEvent(eventName, {
+                          rfqId: item?.id,
+                          rfqType: item?.openRFQ ? 'Open' : 'Invited',
+                        });
                       },
                     },
                     {
@@ -139,6 +163,20 @@ const RaisedRFQ = (props: any) => {
                           : TabType === 'TransX'
                           ? (window.location.href = `/app/rfq/raise-rfq-transx?id=${item?.id}`)
                           : '';
+                        let eventName = '';
+
+                        if (TabType === 'TransX') {
+                          eventName = BUYER_RFQGOX_RAISEOPENGOXRFQVIEW_DETAIL;
+                        } else if (TabType === 'PPD') {
+                          eventName = BUYER_RFQPPD_RAISEOPENPPDRFQVIEW_DETAIL;
+                        } else {
+                          eventName = BUYER_RFQSELLER_RAISEOPENRFQVIEW_DETAIL;
+                        }
+
+                        trackMixpanelEvent(eventName, {
+                          rfqId: item?.id,
+                          rfqType: item?.openRFQ ? 'Open' : 'Invited',
+                        });
                       },
                     },
                   ]
@@ -180,6 +218,13 @@ const RaisedRFQ = (props: any) => {
                           : TabType === 'TransX'
                           ? ''
                           : '';
+                        trackMixpanelEvent(
+                          BUYER_RFQSELLER_RAISEINVITEDPPDRFQVIEW_DETAIL,
+                          {
+                            rfqId: item?.id,
+                            rfqType: item?.openRFQ ? 'Open' : 'Invited',
+                          }
+                        );
                       },
                     },
                   ],
@@ -306,6 +351,20 @@ const RaisedRFQ = (props: any) => {
                           id: item?.id,
                           type: item?.openRFQ ? 'Open' : 'Invited',
                         });
+                        let eventName = '';
+
+                        if (TabType === 'TransX') {
+                          eventName = BUYER_RFQGOX_RAISECANCELRFQ;
+                        } else if (TabType === 'PPD') {
+                          eventName = BUYER_RFQPPD_RAISECANCELRFQ;
+                        } else {
+                          eventName = BUYER_RFQSELLER_RAISECANCELRFQ;
+                        }
+
+                        trackMixpanelEvent(eventName, {
+                          rfqId: item?.id,
+                          rfqType: item?.openRFQ ? 'Open' : 'Invited',
+                        });
                       },
                     },
                     {
@@ -319,6 +378,20 @@ const RaisedRFQ = (props: any) => {
                           : TabType === 'TransX'
                           ? (window.location.href = `/app/rfq/raise-rfq-transx?id=${item?.id}`)
                           : '';
+                        let eventName = '';
+
+                        if (TabType === 'TransX') {
+                          eventName = BUYER_RFQGOX_RAISEOPENGOXRFQVIEW_DETAIL;
+                        } else if (TabType === 'PPD') {
+                          eventName = BUYER_RFQPPD_RAISEOPENPPDRFQVIEW_DETAIL;
+                        } else {
+                          eventName = BUYER_RFQSELLER_RAISEOPENRFQVIEW_DETAIL;
+                        }
+
+                        trackMixpanelEvent(eventName, {
+                          rfqId: item?.id,
+                          rfqType: item?.openRFQ ? 'Open' : 'Invited',
+                        });
                       },
                     },
                   ]
@@ -360,6 +433,13 @@ const RaisedRFQ = (props: any) => {
                           : TabType === 'TransX'
                           ? ''
                           : '';
+                        trackMixpanelEvent(
+                          BUYER_RFQSELLER_RAISEINVITEDPPDRFQVIEW_DETAIL,
+                          {
+                            rfqId: item?.id,
+                            rfqType: item?.openRFQ ? 'Open' : 'Invited',
+                          }
+                        );
                       },
                     },
                   ],
@@ -429,7 +509,9 @@ const RaisedRFQ = (props: any) => {
           </div>
           <div
             className={`col-10 ${
-              RiasedListData && RiasedListData?.length > 0 ? 'vh-100 overflow-scroll' : ''
+              RiasedListData && RiasedListData?.length > 0
+                ? 'vh-100 overflow-scroll'
+                : ''
             } `}
           >
             <Spinner show={loading || SearchLoading}>

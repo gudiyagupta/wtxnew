@@ -8,10 +8,29 @@ import RaisedRFQ from './raised';
 import OngoingRFQ from './ongoing';
 import AcceptedActionNeeded from './accepted-action-needed';
 import CancelledRFQ from './cancelled';
+import {
+  BUYER_RFQGOX_ACCEPTEDVIEW,
+  BUYER_RFQGOX_ONGOINGVIEW,
+  BUYER_RFQGOX_RAISEARRANGELOGISTICS,
+  BUYER_RFQGOX_RAISEDVIEW,
+  BUYER_RFQGOX_RAISEOPENRFQ,
+  BUYER_RFQGOX_REJECTEDVIEW,
+  BUYER_RFQPPD_ACCEPTEDVIEW,
+  BUYER_RFQPPD_ONGOINGVIEW,
+  BUYER_RFQPPD_RAISEDPPDRFQ,
+  BUYER_RFQPPD_RAISEDVIEW,
+  BUYER_RFQPPD_REJECTEDVIEW,
+  BUYER_RFQSELLER_ACCEPTEDVIEW,
+  BUYER_RFQSELLER_ONGOINGVIEW,
+  BUYER_RFQSELLER_RAISEDVIEW,
+  BUYER_RFQSELLER_RAISEOPENRFQ,
+  BUYER_RFQSELLER_REJECTEDVIEW,
+} from 'apps/buyer/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 
 const RfqTabData = (props: any) => {
   const { TabType } = props;
-  
+
   const [viewDetails, setViewDetails] = useState(false);
   const [RiasedsearchParam, setRisedSearchParam] = useState<string>('');
   const [OngoingsearchParam, setOngoingSearchParam] = useState<string>('');
@@ -20,7 +39,7 @@ const RfqTabData = (props: any) => {
     useState<string>('');
   const [selctedTabIndex, setSelctedTabIndex] = useState('0');
   const [selectedAcceptedTab, setSelectedAcceptedTab] = useState('0');
-  
+
   const [options, setOptions] = useState([
     {
       name: 'Raised',
@@ -39,13 +58,48 @@ const RfqTabData = (props: any) => {
       status: false,
     },
   ]);
+  const trackTabView = (index: number, updatedStatus: any) => {
+    let eventName = '';
+
+    const eventMap: Record<string, string[]> = {
+      TransX: [
+        BUYER_RFQGOX_RAISEDVIEW,
+        BUYER_RFQGOX_ONGOINGVIEW,
+        BUYER_RFQGOX_ACCEPTEDVIEW,
+        BUYER_RFQGOX_REJECTEDVIEW,
+      ],
+      PPD: [
+        BUYER_RFQPPD_RAISEDVIEW,
+        BUYER_RFQPPD_ONGOINGVIEW,
+        BUYER_RFQPPD_ACCEPTEDVIEW,
+        BUYER_RFQPPD_REJECTEDVIEW,
+      ],
+      Seller: [
+        BUYER_RFQSELLER_RAISEDVIEW,
+        BUYER_RFQSELLER_ONGOINGVIEW,
+        BUYER_RFQSELLER_ACCEPTEDVIEW,
+        BUYER_RFQSELLER_REJECTEDVIEW,
+      ],
+    };
+
+    if (eventMap[TabType] && eventMap[TabType][index]) {
+      eventName = eventMap[TabType][index];
+      trackMixpanelEvent(eventName, {
+        Tab: updatedStatus,
+      });
+    }
+  };
+
   const updateOptions = (index: number) => {
     const updatedStatus = options.map((opt: any, index1: number) => {
       if (index === index1) return { ...opt, status: true };
       else return { ...opt, status: false };
     });
+
     window.localStorage.setItem('rfqTabIndex', index.toString());
     setOptions(updatedStatus);
+    // Trigger Mixpanel event
+    trackTabView(index, updatedStatus);
   };
 
   useEffect(() => {
@@ -120,6 +174,17 @@ const RfqTabData = (props: any) => {
                       ? (window.location.href = '/app/rfq/raise-rfq-ppd')
                       : (window.location.href = '/app/rfq/raise-rfq-transx');
                   }
+                  let eventName = '';
+
+                  if (TabType === 'TransX') {
+                    eventName = BUYER_RFQGOX_RAISEOPENRFQ;
+                  } else if (TabType === 'PPD') {
+                    eventName = BUYER_RFQPPD_RAISEDPPDRFQ;
+                  } else {
+                    eventName = BUYER_RFQSELLER_RAISEOPENRFQ;
+                  }
+
+                  trackMixpanelEvent(eventName);
                 }}
                 className="btn-filled width-160px ms-1"
               >
@@ -132,9 +197,10 @@ const RfqTabData = (props: any) => {
               {TabType === 'TransX' && (
                 <button
                   className="btn-filled width-160px"
-                  onClick={() =>
-                    (window.location.href = '/app/rfq/shipment-option')
-                  }
+                  onClick={() => {
+                    window.location.href = '/app/rfq/shipment-option';
+                    trackMixpanelEvent(BUYER_RFQGOX_RAISEARRANGELOGISTICS);
+                  }}
                 >
                   Arrange Logistics
                 </button>

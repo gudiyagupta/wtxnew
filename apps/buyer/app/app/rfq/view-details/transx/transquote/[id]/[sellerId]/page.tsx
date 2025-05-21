@@ -42,6 +42,14 @@ import { socket } from 'apps/buyer/utils/socket';
 import PayxConfirmationModal from 'apps/buyer/components/modal/payx-confirmation';
 import { CREATE_DIRECT_PAYMENT } from 'apps/buyer/graphql/queries/direct-bank';
 import DirectBankModal from 'apps/buyer/components/modal/Direct-bank-Modal ';
+import {
+  BUYER_RFQ_GOX_ONGOING_CHANGE_REQUEST,
+  BUYER_RFQ_GOX_ONGOING_MARKUNREAD,
+  BUYER_RFQ_GOX_ONGOING_QUOTEACCEPT,
+  BUYER_RFQ_GOX_ONGOING_QUOTEREJECT,
+  BUYER_RFQGOX_ONGOING_QUOTE_ACCEPTED,
+} from 'apps/buyer/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -309,14 +317,14 @@ export default function Id({ params }: Props) {
     receiptUrl: string;
   }) => {
     toastId = toast.loading('Payment Initiated');
- 
+
     setTranferLoader(true);
     const UserId = getUserId();
     try {
       const { data } = await createPayment({
         variables: {
           input: {
-            paymentBy:"RFQ",
+            paymentBy: 'RFQ',
             accountId: UserId,
             amount: parseFloat(QuoteDetail?.overallPrice).toFixed(2).toString(),
             // Todo : Harcoded for now - Remove after confirmation with Vipin
@@ -337,7 +345,6 @@ export default function Id({ params }: Props) {
         toast.error(data?.createPayment?.message);
         toast.dismiss(toastId);
         setTranferLoader(false);
-      
       }
     } catch (err: any) {
       console.log(err.message);
@@ -361,6 +368,10 @@ export default function Id({ params }: Props) {
         variables: {
           input: { quoteId: RfqId, rfqId: QuoteId, paymentId: paymentId },
         },
+      });
+      trackMixpanelEvent(BUYER_RFQGOX_ONGOING_QUOTE_ACCEPTED, {
+        quoteId: QuoteDetail?.id,
+        status: data?.acceptTransxRFQ?.success,
       });
       if (data?.acceptTransxRFQ?.success) {
         toast.success(data?.acceptTransxRFQ?.message);
@@ -468,6 +479,10 @@ export default function Id({ params }: Props) {
                 className="btn-relative me-2 bg-accept mt-1"
                 onClick={() => {
                   setAcceptOpen(true);
+                  trackMixpanelEvent(BUYER_RFQ_GOX_ONGOING_QUOTEACCEPT, {
+                    quoteId: QuoteDetail?.id,
+                    rfqType: 'open',
+                  });
                 }}
                 disabled={transferLoader}
               >
@@ -475,7 +490,13 @@ export default function Id({ params }: Props) {
               </button>
               <button
                 className="btn-relative me-2 bg-reject mt-1"
-                onClick={() => setOpen(true)}
+                onClick={() => {
+                  setOpen(true);
+                  trackMixpanelEvent(BUYER_RFQ_GOX_ONGOING_QUOTEREJECT, {
+                    quoteId: QuoteDetail?.id,
+                    rfqType: 'open',
+                  });
+                }}
                 disabled={transferLoader}
               >
                 Reject
@@ -483,7 +504,13 @@ export default function Id({ params }: Props) {
               {QuoteDetail?.furtherNegotiationPossible && (
                 <button
                   className="btn-relative me-2 mt-1"
-                  onClick={() => setRequestOpen(true)}
+                  onClick={() => {
+                    setRequestOpen(true);
+                    trackMixpanelEvent(BUYER_RFQ_GOX_ONGOING_CHANGE_REQUEST, {
+                      quoteId: QuoteDetail?.id,
+                      rfqType: 'open',
+                    });
+                  }}
                   disabled={transferLoader}
                 >
                   Change Request
@@ -492,7 +519,13 @@ export default function Id({ params }: Props) {
 
               <button
                 className="btn-relative mt-1 cursor-pointer"
-                onClick={() => MarkQuoteUnread(RfqId)}
+                onClick={() => {
+                  MarkQuoteUnread(RfqId);
+                  trackMixpanelEvent(BUYER_RFQ_GOX_ONGOING_MARKUNREAD, {
+                    quoteId: QuoteDetail?.id,
+                    rfqType: 'open',
+                  });
+                }}
               >
                 Mark Unread
               </button>
@@ -1401,7 +1434,7 @@ export default function Id({ params }: Props) {
               btnName1="Plaid"
               btnName2="PayX"
               btnName3="Cancel"
-                 btnName4="Direct Transfer"
+              btnName4="Direct Transfer"
               onClose={() => {
                 setOptionMethod(false);
                 setAcceptOpen(false);
@@ -1430,7 +1463,7 @@ export default function Id({ params }: Props) {
               }}
             />
           )}
-            {DirectOpen && (
+          {DirectOpen && (
             <DirectBankModal
               onClose={() => {
                 setDirectOpen(false);
@@ -1457,7 +1490,7 @@ export default function Id({ params }: Props) {
                 makeTransferApiCall();
                 setPAyxOpen(false);
                 setOptionMethod(false);
-                setDirectOpen(false)
+                setDirectOpen(false);
               }}
               selectedBank={selectedBank}
               setSelectedBank={setSelectedBank}

@@ -21,6 +21,8 @@ import SellerShipmentDetail from 'apps/buyer/components/sellerShip/SellerShipDet
 import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
 import goXRfqValidation from 'apps/buyer/validations/goXRfqValidation';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
+import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { BUYER_RFQGOX_RAISEDGOXRFQ } from 'apps/buyer/constants/mix_panel_constant';
 
 const DynamicBundledEditor = dynamic(
   () => import('../../../../components/text-editor/variant'),
@@ -472,6 +474,9 @@ const RaiseRFQ = () => {
           input: poSelectionType === 'Seller' ? Sellerbody : Ppdbody,
         },
       });
+       trackMixpanelEvent(BUYER_RFQGOX_RAISEDGOXRFQ,{
+                    status:data?.createTransxRFQ?.success
+                  })
       if (data?.createTransxRFQ?.success) {
         toast.success(data?.createTransxRFQ?.message);
         window.location.href = '/app/rfq';
