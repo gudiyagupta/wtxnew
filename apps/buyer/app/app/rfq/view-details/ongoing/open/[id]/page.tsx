@@ -132,6 +132,9 @@ export default function Id({ params }: Props) {
                   name: 'View Quote',
                   handler: () => {
                     window.location.href = `/app/rfq/view-details/ongoing/quote/${RfqId}/${item?.id}`;
+                     trackMixpanelEvent(BUYER_RFQSELLER_ONGOINGVIEWQUOTE,{
+                      quoteId:item?.id
+                    })
                   },
                 },
               ],
