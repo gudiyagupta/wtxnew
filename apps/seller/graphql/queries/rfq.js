@@ -451,6 +451,12 @@ query getProductByQuoteID($rfqId: ID!, $status: Status) {
         trackerCost
         isPayed
       }
+      customizationDetails {
+        id
+        name
+        type
+        url
+      }
     }
     message
     success

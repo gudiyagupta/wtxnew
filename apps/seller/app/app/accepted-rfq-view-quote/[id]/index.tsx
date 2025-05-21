@@ -8,7 +8,7 @@ import toast from 'react-hot-toast';
 import moment from 'moment';
 // static imports
 import backButton from '../../../../assets/Chevron-left.png';
-import { formatDate } from 'apps/seller/utils/functions';
+import { formatDate, getFileType } from 'apps/seller/utils/functions';
 import { businessAddressProps, businessProps } from './interface';
 import { useSocketHook } from 'apps/seller/utils/useSocketHook';
 import { initializeSocketListeners } from 'apps/seller/utils/socketData';
@@ -448,6 +448,14 @@ const AcceptedRfqViewQuote = (props: any) => {
                         <div className="mt-2">
                           <div className="d-flex align-items-center justify-content-between">
                             <h3 className="mb-2 mt-4">RFQ/Product Details</h3>
+                            {rfqDetails?.isSampleOrder && (
+                              <button
+                                className="btn btn-light-secondary mx-4"
+                                disabled
+                              >
+                                Sample Product
+                              </button>
+                            )}
                             {rfqDetails?.orderStatus === 'OPEN' && (
                               <button
                                 type="button"
@@ -723,23 +731,78 @@ const AcceptedRfqViewQuote = (props: any) => {
                             )}
                           </div>
                           {productInfo?.getProductByQuoteID?.data
-                            ?.additionalNotes ? (
+                            ?.additionalNotes ||
+                          rfqDetails?.sampleDescription ? (
                             <div className="row">
                               <h5 className="mb-2 mt-4">
-                                Additional Notes by Buyer
+                                {rfqDetails?.isSampleOrder
+                                  ? 'Customization Details'
+                                  : 'Additional Notes by Buyer'}
                               </h5>
                               <div className="col-md-12">
-                                <p className="tit-2-a">
-                                  {
-                                    productInfo?.getProductByQuoteID?.data
-                                      ?.additionalNotes
-                                  }
+                                <p>
+                                  {rfqDetails?.isSampleOrder
+                                    ? rfqDetails?.sampleDescription
+                                    : productInfo?.getProductByQuoteID?.data
+                                        ?.additionalNotes}
                                 </p>
                               </div>
                             </div>
                           ) : (
                             ''
                           )}
+
+                          {/* attached */}
+                          {rfqDetails?.isSampleOrder &&
+                            rfqDetails?.customizationDetails?.length > 0 && (
+                              <div className="mb-3 ">
+                                <label className="" htmlFor="name">
+                                  <span className="tit-1">
+                                    <b>Attached</b>
+                                  </span>
+                                </label>
+                                <div className="d-flex gap-2 overflow-auto">
+                                  {rfqDetails?.customizationDetails?.map(
+                                    (item: any, index: any) => {
+                                      const fileType = getFileType(item?.url);
+                                      let fileIcon = '';
+
+                                      // Assign appropriate icons based on file type
+                                      if (fileType === 'image') {
+                                        fileIcon = item.url;
+                                      } else if (fileType === 'pdf') {
+                                        fileIcon =
+                                          'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png';
+                                      } else if (fileType === 'doc') {
+                                        fileIcon =
+                                          'https://cdn-icons-png.flaticon.com/512/3997/3997559.png';
+                                      }
+                                      return (
+                                        <>
+                                          <a
+                                            key={index}
+                                            href={item.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                          >
+                                            <img
+                                              src={fileIcon}
+                                              alt={
+                                                fileType === 'image'
+                                                  ? 'attached-image'
+                                                  : fileType.toUpperCase()
+                                              }
+                                              height={100}
+                                              width={100}
+                                            />
+                                          </a>
+                                        </>
+                                      );
+                                    }
+                                  )}
+                                </div>
+                              </div>
+                            )}
                           <h3 className="mb-2 mt-4">User Details</h3>
                           <div className="row">
                             <div className="col-12 col-md-6 col-lg-5">
