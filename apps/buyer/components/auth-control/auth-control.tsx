@@ -35,7 +35,7 @@ function AuthControl() {
   }
   const googleTranslateElementInit = () => {
     Cookies.set('googtrans', '/en/en');
-       trackMixpanelEvent(BUYER_PREFERRED_LANGUAGE)
+      //  trackMixpanelEvent(BUYER_PREFERRED_LANGUAGE)
     // @ts-ignore
     new window.google.translate.TranslateElement(
       {
@@ -106,8 +106,8 @@ function AuthControl() {
     clearUserData();
     Cookies.remove('accessToken');
     Cookies.remove('iv');
-      trackMixpanelEvent(BUYER_LOGOUT)
-      MixpanelUserReset()
+      // trackMixpanelEvent(BUYER_LOGOUT)
+      // MixpanelUserReset()
     Cookies.remove('PayxId');
     Cookies.remove('googtrans');
     Cookies.remove('refreshAccessToken');

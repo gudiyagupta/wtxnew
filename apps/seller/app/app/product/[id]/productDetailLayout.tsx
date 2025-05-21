@@ -13,8 +13,13 @@ import {
 } from '../../../../graphql/queries/product';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
-import { formatDate, getProductAttribute } from 'apps/seller/utils/functions';
+import {
+  capitalizeString,
+  formatDate,
+  getProductAttribute,
+} from 'apps/seller/utils/functions';
 import { NO_IMAGE } from 'apps/seller/assets';
+import { useProduct } from '../useProduct';
 
 interface Product {
   id?: string | null;
@@ -35,6 +40,11 @@ interface Product {
   farmId?: string | null;
   status: any;
   farmName?: string | null;
+  sampleAvailability: boolean;
+  samplePricePerPiece: string | null;
+  sampleUnit: string | null;
+  sampleQuantityMax: number | null;
+  sampleDescription: number | null;
 }
 interface Attribute {
   name: string;
@@ -75,13 +85,14 @@ interface Rating {
   updatedAt: string;
   rating: number;
   media: any;
-  orderId: string | null
-  productId: string | null
+  orderId: string | null;
+  productId: string | null;
 }
 // type Attribute = { name: string | null; value: string };
 
 const ProductDetailLayout = () => {
   const router = useRouter();
+  const { productDetailsRow } = useProduct();
   const [tab, setTab] = useState('details');
   const [showAll, setShowAll] = useState(false);
   const [product, setProduct] = useState<Product>();
@@ -419,6 +430,34 @@ const ProductDetailLayout = () => {
                   </div>
                   <div className="col-1"></div>
 
+                  {/* sample product details */}
+                  {product?.sampleAvailability && (
+                    <div className="col-5">
+                      <h5 className="mt-5">Sample Product Details</h5>
+                      {productDetailsRow(
+                        'Sample Price (Per Unit)',
+                        product?.samplePricePerPiece
+                          ? `$${product?.samplePricePerPiece}`
+                          : 'N/A'
+                      )}
+                      {productDetailsRow(
+                        'Maximum Order Quantity',
+                        product?.sampleQuantityMax
+                      )}
+                      {productDetailsRow(
+                        'Sample Unit',
+                        product?.sampleUnit
+                          ? capitalizeString(product?.sampleUnit)
+                          : 'N/A'
+                      )}
+                      {productDetailsRow(
+                        'Description',
+                        product?.sampleDescription
+                      )}
+                    </div>
+                  )}
+
+                  {/* reviews */}
                   <div className="col-5">
                     <h5 className="mt-5">Reviews</h5>
                     {sellerRating && sellerRating?.length > 0 ? (

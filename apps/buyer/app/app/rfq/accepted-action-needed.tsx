@@ -276,6 +276,14 @@ const AcceptedActionNeeded = (props: any) => {
                   name: item?.openRFQ ? 'Open RFQ' : 'Invited RFQ',
                   type: 'basic',
                 },
+                ...(item?.isSampleOrder
+                  ? [
+                      {
+                        name: 'Sample Product',
+                        type: 'basic',
+                      },
+                    ]
+                  : []),
                 // {
                 //   name:
                 //     TabType === 'Seller'

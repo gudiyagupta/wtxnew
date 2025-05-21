@@ -104,11 +104,11 @@ const SearchProduct = () => {
               if (e.key === 'Enter') {
                 if (search.length) {
                   window.location.href = `/search-page/${search}`;
-                  trackMixpanelEvent(BUYER_PRODUCT_SEARCH,{
+                  // trackMixpanelEvent(BUYER_PRODUCT_SEARCH,{
 
-                    searchKeyword:search
-                  }
-                  )
+                  //   searchKeyword:search
+                  // }
+                  // )
                 }
               }
             }}
@@ -127,10 +127,10 @@ const SearchProduct = () => {
             if (search.length) {
               window.location.href = `/search-page/${search}`;
             }
-            trackMixpanelEvent(BUYER_PRODUCT_SEARCH,{
+            // trackMixpanelEvent(BUYER_PRODUCT_SEARCH,{
 
-              searchKeyword:search
-            })
+            //   searchKeyword:search
+            // })
           }}
           // GTI
           // search.length && routerr.push(`/search-page/${search}`);

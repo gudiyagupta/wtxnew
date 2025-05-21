@@ -148,8 +148,8 @@ export default function RegisterControl() {
           'onboardedStatus',
           data?.buyerSignin?.onboardedStatus
         );
-        trackMixpanelEvent(BUYER_SIGN_IN)
-        MixpanelUserIdentity(data?.buyerSignin?.userId)
+        // trackMixpanelEvent(BUYER_SIGN_IN)
+        // MixpanelUserIdentity(data?.buyerSignin?.userId)
       
         if (data?.buyerSignin?.onboardedStatus) {
           router.push('/');
