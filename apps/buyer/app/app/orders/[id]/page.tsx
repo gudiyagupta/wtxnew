@@ -55,6 +55,7 @@ import {
   BUYER_ORDER_HISTORY_VIEW_PRIMARY_TRACKORDER_DETAIL,
 } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { PriceBreakDownCard } from 'apps/buyer/components/cards/price-breakdown';
 
 type Props = {
   params: { id: string };
@@ -719,6 +720,8 @@ export default function Id({ params }: Props) {
                   </table>
                 </div>
               </div>
+              {/* Price Breakdown */}
+              <PriceBreakDownCard orderType="primary"/>
               {/* sub order */}
               {!order?.isBST && (
                 <div className="mt-4 ms-3">
@@ -1610,7 +1613,8 @@ export default function Id({ params }: Props) {
                   </div>
                 </div>
               </div>
-
+            {/* pricebreakdown */}
+                  <PriceBreakDownCard orderType="secondary"/>
               <div className="mt-4 ms-3">
                 <div className="table-responsive mt-4">
                   <h5>Secondary Po Detail</h5>

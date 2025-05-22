@@ -8,6 +8,7 @@ import React from 'react';
 import { ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL } from 'apps/buyer/graphql/queries';
 import { convertAmountToWords } from 'apps/buyer/components/number-converter/page';
 import { formatDecimalPrice } from '../../../../accepted-action-needed';
+import { PriceBreakDownCard } from 'apps/buyer/components/cards/price-breakdown';
 
 type Props = {
   params: { id: string };
@@ -273,9 +274,9 @@ export default function Id({ params }: Props) {
               </div>
             </div>
           </div>
-          <div className="container max-width-none mt-7">
+          <div className="max-width-none mt-7">
             <div className="row">
-              <div className="col-12">
+              {/* <div className="col-12">
                 <h2 className="table-title1 p-0 mt-n-15">Billing Details</h2>
                 <div className="d-flex align-items-center info-item1">
                   <div className="row w-100">
@@ -306,7 +307,9 @@ export default function Id({ params }: Props) {
                     </div>
                   </div>
                 </div>
-              </div>
+              </div> */}
+              {/* Price Breakdown */}
+                            <PriceBreakDownCard orderType="primary"/>
             </div>
           </div>
           <div className="container max-width-none mt-7">
