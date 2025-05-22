@@ -74,6 +74,7 @@ const ConfirmShipment = () => {
   const [bankList, setBankList] = useState([]);
   const [existingModal, setExistingModal] = useState(false);
   const [fetchToken, setFetchToken] = useState('');
+  const [amount, setamount] = useState('');
   const [deliveryDataInput, setDeliveryDataInput] = useState<any>([]);
   const [subOrderDataInput, setSubOrderDataInput] = useState<any>([]);
   const [isRedirecting, setIsRedirecting] = useState<boolean>(false);
@@ -391,9 +392,9 @@ const ConfirmShipment = () => {
       const { data } = await shipmentBookingAction({
         variables: inputPayload,
       });
-  trackMixpanelEvent(BUYER_RFQGOX_RAISEDLOGISTICS,{
-           status:data?.confirmBooking?.succes             
-                        })
+      trackMixpanelEvent(BUYER_RFQGOX_RAISEDLOGISTICS, {
+        status: data?.confirmBooking?.succes,
+      });
       // handle response
       if (data?.confirmBooking?.success) {
         toast.success(data?.confirmBooking?.message);
@@ -467,10 +468,7 @@ const ConfirmShipment = () => {
             accountId: selectedBank?.account_id,
             // note: added divide by 10 as plaid have max balance 200
             // need to change this later
-            amount:
-              totalPrice > 100
-                ? (100).toFixed(2).toString()
-                : (totalPrice / 10).toFixed(2).toString(),
+            amount: amount,
             receipientEmail: 'vani@yopmail.com',
             receipientId: 'ad3e07ce-c502-40fd-bce2-842616837ac9',
             receipientName: 'WTX ADMIN',
@@ -505,16 +503,13 @@ const ConfirmShipment = () => {
       const { data } = await createPayment({
         variables: {
           input: {
-            paymentBy:"SHIPMENT",
+            paymentBy: 'SHIPMENT',
             accountId: UserId,
-            amount:
-            totalPrice > 100
-              ? (100).toFixed(2).toString()
-              : (totalPrice / 10).toFixed(2).toString(),
-          receipientEmail: 'vani@yopmail.com',
-          receipientId: 'ad3e07ce-c502-40fd-bce2-842616837ac9',
-          receipientName: 'WTX ADMIN',
-          receipientType: 'ADMIN',
+            amount: amount,
+            receipientEmail: 'vani@yopmail.com',
+            receipientId: 'ad3e07ce-c502-40fd-bce2-842616837ac9',
+            receipientName: 'WTX ADMIN',
+            receipientType: 'ADMIN',
             image: receiptUrl,
             referenceId: transactionId,
           },
@@ -523,16 +518,13 @@ const ConfirmShipment = () => {
       if (data?.createPayment?.success) {
         toast.dismiss(toastId);
         handleConfirmPayment(data?.createPayment?.paymentId);
-   
       } else {
         toast.error(data?.createPayment?.message);
         toast.dismiss(toastId);
-       
       }
     } catch (err: any) {
       console.log(err.message);
       toast.dismiss(toastId);
-    
     }
   };
 
@@ -724,8 +716,14 @@ const ConfirmShipment = () => {
             subtitle="Choose Your Payment Options"
             btnName1="Plaid"
             btnName2="PayX"
-           btnName4="Direct Transfer"
+            btnName4="Direct Transfer"
             btnName3="Cancel"
+            ordertype="rfq"
+            setamount={setamount}
+            orderAmount={
+              totalPrice > 100 ? (100).toFixed(2) : (totalPrice / 10).toFixed(2)
+            }
+            integrityTracker={false}
             onClose={() => {
               setOpenPaymentOptionModal(false);
             }}
@@ -752,15 +750,15 @@ const ConfirmShipment = () => {
             }}
           />
         )}
-          {DirectOpen && (
-                    <DirectBankModal
-                      onClose={() => {
-                        setDirectOpen(false);
-                        setOpenPaymentOptionModal(false);
-                      }}
-                      onSubmit={makeDirectTransferApiCall}
-                    />
-                  )}
+        {DirectOpen && (
+          <DirectBankModal
+            onClose={() => {
+              setDirectOpen(false);
+              setOpenPaymentOptionModal(false);
+            }}
+            onSubmit={makeDirectTransferApiCall}
+          />
+        )}
       </Spinner>
     </>
   );

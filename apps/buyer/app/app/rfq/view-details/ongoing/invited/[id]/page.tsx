@@ -63,7 +63,7 @@ export default function Id({ params }: Props) {
   const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [DirectOpen, setDirectOpen] = useState(false);
-
+  const [amount, setamount] = useState('');
   const [bankList, setBankList] = useState([]);
   const [transferLoader, setTranferLoader] = useState(false);
   const [isComponentVisible, setIsComponentVisible] = useState(false);
@@ -191,12 +191,7 @@ export default function Id({ params }: Props) {
         variables: {
           input: {
             accountId: selectedBank?.account_id,
-            amount: QuoteDetail?.trackerData?.trackerCost
-              ? (
-                  parseFloat(QuoteDetail?.trackerData?.trackerCost) +
-                  parseFloat(QuoteDetail?.overallPrice)
-                ).toFixed(2)
-              : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
+            amount: amount,
             receipientEmail: 'vani@yopmail.com', // need to change from admin plaid crdential
             receipientId: QuoteDetail?.sellerId
               ? QuoteDetail?.sellerId
@@ -241,12 +236,7 @@ export default function Id({ params }: Props) {
           input: {
             paymentBy: 'RFQ',
             accountId: UserId,
-            amount: QuoteDetail?.trackerData?.trackerCost
-              ? (
-                  parseFloat(QuoteDetail?.trackerData?.trackerCost) +
-                  parseFloat(QuoteDetail?.overallPrice)
-                ).toFixed(2)
-              : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
+            amount: amount,
             receipientEmail: 'vani@yopmail.com', // need to change from admin plaid crdential
             receipientId: QuoteDetail?.sellerId
               ? QuoteDetail?.sellerId
@@ -547,11 +537,13 @@ export default function Id({ params }: Props) {
           <div className="p-2">
             <div className="d-flex justify-content-between">
               <h2 className="table-title1 mt-2">RFQ/Product Details</h2>
-              {OngoingInviteDetail?.isSampleOrder && <div>
-                <button className="basic-button mt-2 mt-sm-0">
-                  Sample Product
-                </button>
-              </div>}
+              {OngoingInviteDetail?.isSampleOrder && (
+                <div>
+                  <button className="basic-button mt-2 mt-sm-0">
+                    Sample Product
+                  </button>
+                </div>
+              )}
             </div>
             <div className="container max-width-none">
               <div className="row">
@@ -1234,6 +1226,17 @@ export default function Id({ params }: Props) {
               btnName2="PayX"
               btnName3="Cancel"
               btnName4="Direct Transfer"
+              ordertype="rfq"
+              setamount={setamount}
+              orderAmount={
+                QuoteDetail?.trackerData?.trackerCost
+                  ? (
+                      parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+                      parseFloat(QuoteDetail?.overallPrice)
+                    ).toFixed(2)
+                  : parseFloat(QuoteDetail?.overallPrice).toFixed(2)
+              }
+              integrityTracker={OngoingInviteDetail?.integrityTracker}
               onClose={() => {
                 setOptionMethod(false);
                 setAcceptOpen(false);

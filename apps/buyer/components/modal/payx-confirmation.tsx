@@ -1,6 +1,6 @@
 import { useQuery } from '@apollo/client';
 import { GET_PLATFORM_FEE } from 'apps/buyer/graphql/queries/direct-bank';
-import React from 'react';
+import React, { useEffect } from 'react';
 
 const PayxConfirmationModal = ({
   successHandler,
@@ -8,6 +8,9 @@ const PayxConfirmationModal = ({
   DirectBankSuccessHandler,
   title,
   orderAmount,
+  ordertype,
+  setamount,
+  integrityTracker,
   subtitle,
   btnName1,
   btnName2,
@@ -26,8 +29,30 @@ const PayxConfirmationModal = ({
   const trackerformFeeItem = Feedetail?.find(
     (fee: any) => fee.feeType === 'Tracker Fee'
   );
+  const trackerFee = integrityTracker
+    ? parseFloat(trackerformFeeItem?.feeValue) // make sure this is "20" or 20
+    : 0;
+
+  const baseAmount: any = parseFloat(orderAmount) + trackerFee;
   const dsrFeeItem = Feedetail?.find((fee: any) => fee.feeType === 'dsrFee');
-  console.log('data', platformFeeItem);
+  const TotalDsrFee = ((orderAmount * dsrFeeItem?.feeValue) / 100).toFixed(2);
+  const TotalPlatformFee = (
+    (baseAmount * platformFeeItem?.feeValue) /
+    100
+  ).toFixed(2);
+  const TotalDsrOrderAmount = (
+    parseFloat(baseAmount) + parseFloat(TotalDsrFee)
+  ).toFixed(2);
+  const TotalRfqOrderAmount = (
+    parseFloat(baseAmount) + parseFloat(TotalPlatformFee)
+  ).toFixed(2);
+  useEffect(() => {
+    if (ordertype === 'secondary' && TotalDsrOrderAmount) {
+      setamount(TotalDsrOrderAmount);
+    } else {
+      setamount(TotalRfqOrderAmount);
+    }
+  }, [ordertype, TotalDsrOrderAmount, TotalRfqOrderAmount]);
   return (
     <div>
       <div
@@ -70,38 +95,48 @@ const PayxConfirmationModal = ({
                                 <span>Order Amount</span>
                                 <span>${orderAmount}</span>
                               </li>
-                              {trackerformFeeItem?.feeValue > 0 && (
-                                <li className="d-flex justify-content-between">
-                                  <span>Tracker Fee</span>
-                                  <span>$ {trackerformFeeItem?.feeValue}</span>
-                                </li>
-                              )}
-                              {platformFeeItem?.feeValue > 0 && (
+                              {integrityTracker &&
+                                trackerformFeeItem?.feeValue > 0 && (
+                                  <li className="d-flex justify-content-between">
+                                    <span>Tracker Fee</span>
+                                    <span>
+                                      $ {trackerformFeeItem?.feeValue}
+                                    </span>
+                                  </li>
+                                )}
+                              {ordertype!=="secondary" && platformFeeItem?.feeValue > 0 && (
                                 <li className="d-flex justify-content-between text-muted">
-                                  <span>Platform Fee (2.5%)</span>
-                                  <span>$ {platformFeeItem?.feeValue}</span>
+                                  <span>
+                                    Platform Fee ({platformFeeItem?.feeValue}%)
+                                  </span>
+                                  <span>$ {TotalPlatformFee}</span>
                                 </li>
                               )}
+                              {ordertype === 'secondary' &&
+                                dsrFeeItem?.feeValue > 0 && (
+                                  <li className="d-flex justify-content-between text-muted">
+                                    <span>Dsr Fee ({dsrFeeItem?.feeValue}%) </span>
+                                    <span>$ {TotalDsrFee}</span>
+                                  </li>
+                                )}
                               <hr />
                               <li className="d-flex justify-content-between fw-bold">
                                 <span>To Pay</span>
 
                                 <span>
                                   ${' '}
-                                  {(
-                                    parseFloat(orderAmount) +
-                                    parseFloat(platformFeeItem?.feeValue) +
-                                    parseFloat(trackerformFeeItem?.feeValue)
-                                  ).toFixed(2)}
+                                  {ordertype === 'secondary' ? (
+                                    <>{TotalDsrOrderAmount}</>
+                                  ) : (
+                                    <>{TotalRfqOrderAmount}</>
+                                  )}
                                 </span>
                               </li>
                             </ul>
                           </div>
                         </div>
                       </div>
-                      <h3 className="text-center header-main-success-2 mt-3">
-                        {subtitle}
-                      </h3>
+                      <h4 className="text-center  mt-3">{subtitle}</h4>
                       <div className="d-flex gap-2">
                         <button
                           type="submit"
