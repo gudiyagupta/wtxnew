@@ -284,10 +284,9 @@ const RequestForQuotation = (props: any) => {
                             {isSampleProduct ? (
                               <>
                                 <p className="rfq-title3 m-0">
-                                USD
-                                &nbsp;
-                                {product?.samplePricePerPiece}{' '}
-                                  / {product?.sampleUnit}
+                                  USD &nbsp;
+                                  {product?.samplePricePerPiece} /{' '}
+                                  {product?.sampleUnit}
                                 </p>
                               </>
                             ) : (
@@ -420,8 +419,9 @@ const RequestForQuotation = (props: any) => {
                               <p className="upload-text ms-2">Upload</p>
                             </label>
                           </>
-                          {values?.attachments?.map((media: any, i: any) => (
-                            <div className='d-flex gap-10 overflow-auto'>
+
+                          <div className="d-flex gap-10">
+                            {values?.attachments?.map((media: any, i: any) => (
                               <div key={i} className="mb-6">
                                 {media?.type === 'image' ? (
                                   <div className="position-relative ">
@@ -454,8 +454,12 @@ const RequestForQuotation = (props: any) => {
                                       }}
                                     ></i>
                                   </div>
-                                ) : media?.name?.toLowerCase().includes('doc') ||
-                                  media?.name?.toLowerCase().includes('docx') ? (
+                                ) : media?.name
+                                    ?.toLowerCase()
+                                    .includes('doc') ||
+                                  media?.name
+                                    ?.toLowerCase()
+                                    .includes('docx') ? (
                                   <div className="position-relative ">
                                     <a href={media?.url} target="_blank">
                                       <img
@@ -521,8 +525,8 @@ const RequestForQuotation = (props: any) => {
                                   </div>
                                 )}
                               </div>
-                            </div>
-                          ))}
+                            ))}
+                          </div>
                         </div>
                       </div>
                     </div>
