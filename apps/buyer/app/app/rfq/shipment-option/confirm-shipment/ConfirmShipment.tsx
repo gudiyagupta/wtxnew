@@ -468,7 +468,7 @@ const ConfirmShipment = () => {
             accountId: selectedBank?.account_id,
             // note: added divide by 10 as plaid have max balance 200
             // need to change this later
-            amount: amount,
+            amount:  totalPrice > 100 ? (100).toFixed(2) : (totalPrice / 10).toFixed(2)?.toString(),
             receipientEmail: 'vani@yopmail.com',
             receipientId: 'ad3e07ce-c502-40fd-bce2-842616837ac9',
             receipientName: 'WTX ADMIN',
@@ -505,7 +505,7 @@ const ConfirmShipment = () => {
           input: {
             paymentBy: 'SHIPMENT',
             accountId: UserId,
-            amount: amount,
+            amount:  totalPrice > 100 ? (100).toFixed(2) : (totalPrice / 10).toFixed(2)?.toString(),
             receipientEmail: 'vani@yopmail.com',
             receipientId: 'ad3e07ce-c502-40fd-bce2-842616837ac9',
             receipientName: 'WTX ADMIN',

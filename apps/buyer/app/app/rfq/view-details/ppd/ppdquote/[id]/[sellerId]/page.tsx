@@ -169,7 +169,7 @@ export default function Id({ params }: Props) {
         variables: {
           input: {
             accountId: selectedBank?.account_id,
-            amount: amount,
+            amount: parseFloat(QuoteDetail?.overallPrice).toFixed(2)?.toString(),
             // Todo : Harcoded for now - Remove after confirmation with Vipin
             receipientEmail: 'vani@yopmail.com',
             receipientId: QuoteDetail?.sellerId
@@ -216,7 +216,8 @@ export default function Id({ params }: Props) {
           input: {
             paymentBy:"RFQ",
             accountId: UserId,
-            amount: amount,
+            amount: parseFloat(QuoteDetail?.overallPrice).toFixed(2)?.toString(),
+            quoteId:RfqId,
             // Todo : Harcoded for now - Remove after confirmation with Vipin
             receipientEmail: 'vani@yopmail.com',
             receipientId: QuoteDetail?.sellerId

@@ -209,7 +209,12 @@ export default function Id({ params }: Props) {
         variables: {
           input: {
             accountId: selectedBank?.account_id,
-            amount: amount,
+            amount: QuoteDetail?.trackerData?.trackerCost
+              ? (
+                  parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+                  parseFloat(QuoteDetail?.overallPrice)
+                ).toFixed(2)
+              : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
 
             receipientEmail: 'vani@yopmail.com',
             receipientId: QuoteDetail?.sellerId
@@ -255,8 +260,13 @@ export default function Id({ params }: Props) {
           input: {
             paymentBy: 'RFQ',
             accountId: UserId,
-            amount: amount,
-
+            amount: QuoteDetail?.trackerData?.trackerCost
+              ? (
+                  parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+                  parseFloat(QuoteDetail?.overallPrice)
+                ).toFixed(2)
+              : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
+            quoteId:QuoteDetail?.id,
             receipientEmail: 'vani@yopmail.com',
             receipientId: QuoteDetail?.sellerId
               ? QuoteDetail?.sellerId

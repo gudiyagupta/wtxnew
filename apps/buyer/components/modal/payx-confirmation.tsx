@@ -29,11 +29,11 @@ const PayxConfirmationModal = ({
   const trackerformFeeItem = Feedetail?.find(
     (fee: any) => fee.feeType === 'Tracker Fee'
   );
-  const trackerFee = integrityTracker
+  const trackerFee:any = integrityTracker
     ? parseFloat(trackerformFeeItem?.feeValue) // make sure this is "20" or 20
     : 0;
 
-  const baseAmount: any = parseFloat(orderAmount) + trackerFee;
+  const baseAmount: any = parseFloat(orderAmount);
   const dsrFeeItem = Feedetail?.find((fee: any) => fee.feeType === 'dsrFee');
   const TotalDsrFee = ((orderAmount * dsrFeeItem?.feeValue) / 100).toFixed(2);
   const TotalPlatformFee = (
@@ -44,7 +44,7 @@ const PayxConfirmationModal = ({
     parseFloat(baseAmount) + parseFloat(TotalDsrFee)
   ).toFixed(2);
   const TotalRfqOrderAmount = (
-    parseFloat(baseAmount) + parseFloat(TotalPlatformFee)
+    parseFloat(baseAmount) + parseFloat(TotalPlatformFee)+parseFloat(trackerFee)
   ).toFixed(2);
   useEffect(() => {
     if (ordertype === 'secondary' && TotalDsrOrderAmount) {

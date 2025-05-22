@@ -263,7 +263,9 @@ export default function ProductDetailsPage() {
           input: {
             paymentBy: 'SECONDARY_ORDER',
             accountId: UserId,
-            amount: amount,
+            amount:parseFloat(
+                SecondaryProductDetail?.fixedPriceDetails?.price
+              ).toFixed(2)?.toString() ,
             receipientEmail: SecondaryProductDetail?.poDetails?.buyer?.email,
             receipientId: SecondaryProductDetail?.createdBy,
             receipientName: SecondaryProductDetail?.poDetails?.buyer?.fullName,

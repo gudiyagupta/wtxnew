@@ -1753,6 +1753,8 @@ export const GET_ORDER_DETAILS = gql`query GetOrder($getOrderId: String!) {
       thirdPartyOrderType
       logisticsBy
       labelData
+      paymentFees
+      trackerFee
     }
   }
 }`;
