@@ -1,8 +1,10 @@
 'use client';
 import React, { useState } from 'react';
 import { Globe } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import './searchBar.css';
-import ChatWindow from './ChatWindow';
+
+const ChatWindow = dynamic(() => import('./ChatWindow'), { ssr: false });
 interface SearchBarProps {
   id?: string;
 }
@@ -18,13 +20,13 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
     }
   };
   const getLoggedUser = () => {
-    return window.localStorage.getItem('accessToken') || '';
+    return typeof window !== 'undefined'
+      ? window.localStorage.getItem('accessToken') || ''
+      : '';
   };
   const handleCloseChatWindow = () => {
-    if (getLoggedUser()) {
-      setIsChatOpen(false);
-    } else {
-      setIsChatOpen(false);
+    setIsChatOpen(false);
+    if (!getLoggedUser()) {
       sessionStorage.clear();
     }
   };

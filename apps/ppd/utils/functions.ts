@@ -1,6 +1,7 @@
 import { ApolloClient } from "@apollo/client";
 import toast from "react-hot-toast";
 import Cookies from "js-cookie";
+import axios from "axios";
 // custom
 import { signOut } from "firebase/auth";
 import { auth } from "../firebase";
@@ -68,3 +69,53 @@ export const handleDeleteFCM = async (client: ApolloClient<any>) => {
     }
     return commonDates;
   };
+
+// ai queries
+export const fetchAiQuery = async (user_query: string) => {
+  const authToken = typeof window !== "undefined" ? localStorage.getItem("accessToken") : "";
+  const sessionId = typeof window !== "undefined" ? sessionStorage.getItem("SessionId") : "";
+  const body: Record<string, any> = { user_query };
+  if (sessionId) body.sessionId = sessionId;
+  console.log(authToken);
+  
+  const headers: Record<string, string> = {};
+  if (authToken) headers.token = authToken;
+
+  const response = await axios.post(
+    `${process.env.NEXT_PUBLIC_AI_ASSISTANCE_QUERY}chat-ppd/`,
+    body,
+    { headers }
+  );
+  
+  // Store sessionId for subsequent queries
+  if (response?.data?.session_id
+    && !sessionId) {
+    sessionStorage.setItem("SessionId", response.data.session_id
+    );
+  }
+
+  return response.data;
+};
+
+export const GetAiHistory = async () => {
+  const authToken = typeof window !== "undefined" ? localStorage.getItem("accessToken") : "";
+  const response = await axios.get(
+    `${process.env.NEXT_PUBLIC_SOCKET_URL}ai-chats`,
+    {
+      headers: {
+        Authorization: `Bearer ${authToken}`,
+      },
+    }
+  );
+
+  // map to preserve the order of chats
+  const mappedData = response.data?.items?.map((item: any, idx: number) => ({
+    id: item.id || `${item.source}-${idx}`,
+    text: item.message,
+    sender: item.source === null || item.source === 'user' ? 'user' : 'ai',
+    response: item.source === 'gpt' ? item.message : undefined,
+    source: item.source,
+  })) || [];
+
+  return mappedData;
+};

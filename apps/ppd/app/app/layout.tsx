@@ -1,12 +1,17 @@
+'use client';
 import Link from 'next/link';
 import { AdminMenu } from '../../components/admin-menu/admin-menu';
 import SellerController from './seller-controller';
+import SearchBar from 'apps/ppd/components/aisearchBar/SearchBar';
+import { usePathname } from 'next/navigation';
 
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+
   return (
     <>
       {/* <PublicHeader /> */}
@@ -172,10 +177,17 @@ export default function RootLayout({
             </div>
           </nav>
           <main className="w-100">
-            <section className="container-fluid back-content" style={{ paddingTop: "60px", paddingBottom: "30px"}}>{children}</section>
+            <section className="container-fluid back-content">
+              {children}
+            </section>
           </main>
         </div>
       </div>
+      {pathname !== '/' && (
+        <div className="position-fixed bottom-0 end-0 mb-3 me-3 z-3">
+          <SearchBar />
+        </div>
+      )}
     </>
   );
 }

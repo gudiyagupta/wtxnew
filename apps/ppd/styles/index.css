@@ -1599,6 +1599,8 @@
 
 .back-content {
   background-color: #eeeeee;
+  padding-top: 60px;
+  padding-bottom: 30px;
 }
 
 .table-tabs {

@@ -1,7 +1,8 @@
-import { signOut } from "firebase/auth";
-import moment from "moment";
-import { auth } from "../firebase";
-import toast from "react-hot-toast";
+import { signOut } from 'firebase/auth';
+import moment from 'moment';
+import { auth } from '../firebase';
+import toast from 'react-hot-toast';
+import { AI_QUERY_RESPONSE_REGEX } from '../constants/regex';
 
 export const isValidImageFileUploaded = (file: any, type: string) => {
   let validExtensions;
@@ -34,17 +35,17 @@ export const isValidImageFileUploaded = (file: any, type: string) => {
     'mpeg',
     'avi',
   ];
-  const docs = ['pdf','PDF'];
+  const docs = ['pdf', 'PDF'];
 
   if (type === '1') {
     validExtensions = img;
   } else if (type === '2') {
     validExtensions = img.concat(video);
-  } else if(type === '3'){
+  } else if (type === '3') {
     validExtensions = img.concat(video, docs);
-  } else if(type === '4'){
-    validExtensions = docs
-  }else{
+  } else if (type === '4') {
+    validExtensions = docs;
+  } else {
     validExtensions = video;
   }
 
@@ -56,14 +57,14 @@ export const formatDate = (dateValue: any, format?: any) => {
   const dateFormat = format ? format : 'MM/DD/YYYY, HH:mm';
   return dateValue ? moment(dateValue).format(dateFormat) : 'N/A';
 };
-export const selectColor = (theme:any) => ({
+export const selectColor = (theme: any) => ({
   ...theme,
   colors: {
     ...theme.colors,
     primary25: '#ececec',
     primary: 'black',
   },
-})
+});
 
 // function to map product attributes
 export const getProductAttribute = (attr: string) => {
@@ -86,31 +87,31 @@ export const getProductAttribute = (attr: string) => {
   return attributes[attr];
 };
 
-export const validateDate = (date:any) => {
+export const validateDate = (date: any) => {
   const sevenDaysFromToday = moment().add(7, 'days'); // Calculate 7 days from today
   // Check if the selected date is within 7 days from today
   if (moment(date).isAfter(sevenDaysFromToday)) {
-    return false
+    return false;
   } else {
-    return true
+    return true;
   }
 };
 
-export const clearUserData = async () =>{
+export const clearUserData = async () => {
   try {
     // Clear Realtime Database data
-   await signOut(auth)
+    await signOut(auth);
 
-    console.log("User logout from social firebase");
+    console.log('User logout from social firebase');
   } catch (error) {
-    console.error("Error clearing user data or storage:", error);
+    console.error('Error clearing user data or storage:', error);
   }
-}
-export const handleRequestKyc = async (kycHandler:any) => {
+};
+export const handleRequestKyc = async (kycHandler: any) => {
   try {
     const { data } = await kycHandler();
     if (data?.requestKYC?.success) {
-      window.open(data?.requestKYC?.data?.kyc?.verification_url, "_blank");
+      window.open(data?.requestKYC?.data?.kyc?.verification_url, '_blank');
     } else {
       toast.error(data?.requestKYC?.message);
     }
@@ -123,35 +124,125 @@ export const handleRequestKyc = async (kycHandler:any) => {
 export const getKycStatus = (kyc: { status?: string } | null): boolean => {
   if (!kyc || !kyc.status) return true; // Handle null kyc or null status.
   const invalidStatuses = [
-    "request.pending",
-    "request.timeout",
-    "verification.expired",
-    "verification.declined",
-    "verification.canceled",
+    'request.pending',
+    'request.timeout',
+    'verification.expired',
+    'verification.declined',
+    'verification.canceled',
   ];
-  
+
   return invalidStatuses.includes(kyc.status);
 };
 export const KycStatus = (status: string): string => {
-  if (status === "request.pending") {
-    return "Not Verified";
-  } else if (status === "verification.canceled") {
-    return "Verification Cancelled";
-  } else if (status === "verification.expired") {
-    return "Verification Expired"; // Handle other cases if needed
-  }
-  else if (status === "verification.accepted") {
-    return "Verified"; // Handle other cases if needed
-  }
-  else if (status === "verification.pending") {
-    return "Verification Pending"; 
-  }
-  else {
-    return "Not Verified"
+  if (status === 'request.pending') {
+    return 'Not Verified';
+  } else if (status === 'verification.canceled') {
+    return 'Verification Cancelled';
+  } else if (status === 'verification.expired') {
+    return 'Verification Expired'; // Handle other cases if needed
+  } else if (status === 'verification.accepted') {
+    return 'Verified'; // Handle other cases if needed
+  } else if (status === 'verification.pending') {
+    return 'Verification Pending';
+  } else {
+    return 'Not Verified';
   }
 };
 // capitalize string
 export const capitalizeString = (str: string) => {
   if (!str) return '';
-  return str.charAt(0).toUpperCase() + str.slice(1); 
-}
+  return str.charAt(0).toUpperCase() + str.slice(1);
+};
+
+// format summary
+
+export const formatSummary = (text: string) => {
+  if (!text) return null;
+
+  const lines = text
+    .split('\n')
+    .map((l) => l.replace(/^-+\s*/, '').trim())
+    .filter(Boolean);
+
+  const elements: React.ReactNode[] = [];
+
+  const renderLineWithLinks = (line: string, lineIndex: number) => {
+    const parts: React.ReactNode[] = [];
+    let lastIndex = 0;
+
+    // Match both Markdown-style links and plain URLs or domains
+    const regex = AI_QUERY_RESPONSE_REGEX;
+    let match;
+    while ((match = regex.exec(line)) !== null) {
+      const [fullMatch, markdownText, markdownUrl, plainUrl] = match;
+
+      // Push text before the match
+      if (match.index > lastIndex) {
+        parts.push(line.slice(lastIndex, match.index));
+      }
+
+      if (markdownText && markdownUrl) {
+        // Markdown link
+        parts.push(
+          <a
+            key={`md-${lineIndex}-${match.index}`}
+            href={markdownUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary hover:underline"
+          >
+            {markdownText}
+          </a>
+        );
+      } else if (plainUrl) {
+        let url = plainUrl;
+        if (!/^https?:\/\//i.test(url)) {
+          url = 'https://' + url;
+        }
+
+        parts.push(
+          <a
+            key={`plain-${lineIndex}-${match.index}`}
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary hover:underline"
+          >
+            {plainUrl}
+          </a>
+        );
+      }
+
+      lastIndex = regex.lastIndex;
+    }
+
+    if (lastIndex < line.length) {
+      parts.push(line.slice(lastIndex));
+    }
+
+    return <>{parts.length > 0 ? parts : [line]}</>;
+  };
+
+  const fullText = lines.join(' ');
+  const stepMatches = fullText.split(/(?=\d+\.\s)/g);
+
+  stepMatches.forEach((segment, index) => {
+    const match = segment.match(/^(\d+)\.\s+(.*)/);
+    if (match) {
+      const stepContent = match[2].trim();
+      elements.push(
+        <li key={`step-${index}`} className="mb-2">
+          {renderLineWithLinks(stepContent, index)}
+        </li>
+      );
+    } else {
+      elements.push(
+        <div key={`para-${index}`} className="mb-2">
+          {renderLineWithLinks(segment, index)}
+        </div>
+      );
+    }
+  });
+
+  return <ol className="list-decimal ml-6">{elements}</ol>;
+};

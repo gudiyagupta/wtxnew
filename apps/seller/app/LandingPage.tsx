@@ -1,6 +1,9 @@
 'use client';
+import { Globe } from 'lucide-react';
 import PublicFooter from '../components/public-footer/public-footer';
 import PublicHeader from '../components/public-header/public-header';
+import SearchBar from '../components/aisearchBar/SearchBar';
+import ChatbotButton from '../components/chatbotButton/ChatbotButton';
 
 const LandingPage = () => {
   // handle redirection based on logged in user
@@ -65,6 +68,28 @@ const LandingPage = () => {
             </section>
           </div>
 
+          <div className="gradient-background d-flex flex-column align-items-center justify-content-center mt-12">
+            {/* Pill Badge */}
+            <div className="container d-flex flex-column align-items-center justify-content-center">
+              <div className="pill-badge mb-6">
+                <Globe size={16} />
+                <span>The Future of Global B2B Commerce</span>
+              </div>
+              <h1 className="fs-1 text-white fw-bold mb-6">
+                WorldTradeX AI Assistant
+              </h1>
+              <p className="fs-4 text-white mb-6">
+                Your intelligent guide to global trade, procurement,
+                manufacturing, and logistics
+              </p>
+
+              {/* Search Bar */}
+              <div className="w-100 mb-5" style={{ maxWidth: '800px' }}>
+                <SearchBar id="search-section" />
+              </div>
+            </div>
+          </div>
+
           <div className="pt-12 container">
             <section className="container mb-10">
               <div className="card bg-white border-gray shadow-sm p-6 px-lg-12">
@@ -125,6 +150,7 @@ const LandingPage = () => {
           </div>
         </div>
       </div>
+
       {/* <div className="bg-dark py-8">
         <div className="p-lg-12 px-3">
           <h1 className="text-center text-white mb-7">
@@ -232,7 +258,7 @@ const LandingPage = () => {
           </div>
         </section>
       </div> */}
-      <div className="bg-blue py-5">
+      <div className="bg-blue py-5 mt-14">
         <div className="p-15">
           <div className="d-flex flex-column align-items-center justify-content-center">
             <span className="fs-1 text-white">
@@ -268,6 +294,7 @@ const LandingPage = () => {
           </div>
         </Modal> */}
       <PublicFooter />
+      <ChatbotButton targetId="search-section" />
     </>
   );
 };

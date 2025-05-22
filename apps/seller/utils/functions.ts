@@ -5,6 +5,7 @@ import { auth } from '../firebase';
 import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
 import { ApolloClient } from '@apollo/client';
+import axios from 'axios';
 
 import { LOGOUTFCMTOEKN } from '../graphql/queries';
 
@@ -279,4 +280,56 @@ export const formattedAddress = (addressVal: any): string => {
   const formattedPostal = postalCodes.filter(Boolean);
 
   return [formattedAddr, formattedPostal].filter(Boolean).join(' - ');
+};
+
+// ai queries
+export const fetchAiQuery = async (query: string) => {
+  const authToken = typeof window !== "undefined" ? localStorage.getItem("accessToken") : "";
+  const sessionId = typeof window !== "undefined" ? sessionStorage.getItem("SessionId") : "";
+  const body: Record<string, any> = { query };
+  if (sessionId) body.sessionId = sessionId;
+  console.log(authToken);
+  
+  const headers: Record<string, string> = {};
+  if (authToken) headers.token = authToken;
+
+  const response = await axios.post(
+    `${process.env.NEXT_PUBLIC_AI_ASSISTANCE_QUERY}chat_seller/`,
+    body,
+    { headers }
+  );
+  
+  // Store sessionId
+  if (response?.data?.session_id
+    && !sessionId) {
+    sessionStorage.setItem("SessionId", response.data.session_id
+    );
+  }
+
+  return response.data;
+};
+
+export const GetAiHistory = async () => {
+  const authToken = typeof window !== "undefined" ? localStorage.getItem("accessToken") : "";
+  const response = await axios.get(
+    `${process.env.NEXT_PUBLIC_SOCKET_URL}ai-chats`,
+    {
+      headers: {
+        Authorization: `Bearer ${authToken}`,
+      },
+    }
+  );
+
+  // map to preserve order of ai chat
+  const mappedData = response.data?.items?.map((item: any, idx: number) => ({
+    id: item.id || `${item.source}-${idx}`,
+    text: item.message,
+    sender: item.source === null || item.source === 'user' ? 'user' : 'ai',
+    response: item.source === 'gpt' ? item.message : undefined,
+    source: item.source,
+    intent: item.intent,
+    sessionId: item.sessionId,
+  })) || [];
+
+  return mappedData;
 };
