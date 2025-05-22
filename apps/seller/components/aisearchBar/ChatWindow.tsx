@@ -1,8 +1,11 @@
 'use client';
+// third-party
 import React, { useState, useRef, useEffect } from 'react';
 import { X, Send } from 'lucide-react';
 import { usePathname } from 'next/navigation';
+// query
 import { fetchAiQuery, formatSummary, GetAiHistory } from 'apps/seller/utils';
+// css
 import './searchBar.css';
 
 interface Message {

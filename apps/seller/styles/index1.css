@@ -390,6 +390,8 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 .back-content {
   background-color: #eeeeee;
+  padding-top: 91px;
+  padding-bottom: 30px;
 }
 .date-picker input {
   height: 41px;

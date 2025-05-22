@@ -2,6 +2,7 @@ import { signOut } from 'firebase/auth';
 import moment from 'moment';
 import { auth } from '../firebase';
 import toast from 'react-hot-toast';
+import { AI_QUERY_RESPONSE_REGEX } from '../constants/regex';
 
 export const isValidImageFileUploaded = (file: any, type: string) => {
   let validExtensions;
@@ -170,9 +171,7 @@ export const formatSummary = (text: string) => {
     let lastIndex = 0;
 
     // Match both Markdown-style links and plain URLs or domains
-    const regex =
-      /\[([^\]]+)\]\(([^)]+)\)|\b(https?:\/\/[^\s)]+|www\.[^\s)]+|[a-z0-9.-]+\.[a-z]{2,})(?![^<]*>)/gi;
-
+    const regex = AI_QUERY_RESPONSE_REGEX;
     let match;
     while ((match = regex.exec(line)) !== null) {
       const [fullMatch, markdownText, markdownUrl, plainUrl] = match;

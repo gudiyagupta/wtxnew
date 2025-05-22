@@ -1,10 +1,13 @@
 'use client';
+// third party
 import React, { useState, useRef, useEffect } from 'react';
 import { X, Send } from 'lucide-react';
 import { usePathname } from 'next/navigation';
+// query
 import { fetchAiQuery, GetAiHistory } from 'apps/ppd/utils/functions';
-import './searchBar.css';
 import { formatSummary } from 'apps/ppd/utils';
+// css
+import './searchBar.css';
 
 interface Message {
   id: string;

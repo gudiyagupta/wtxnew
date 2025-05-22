@@ -5,6 +5,7 @@ import io, { Socket } from 'socket.io-client';
 // custom
 import { generateIV } from './socketFunctions';
 import { PAYX_SOCKET_URL, SOCKET_URL } from '../constants/env';
+import { AI_QUERY_RESPONSE_REGEX } from '../constants/regex';
 
 // Main Dev URl
 const baseURL = SOCKET_URL as string;
@@ -64,8 +65,7 @@ export const formatSummary = (text: string) => {
     let lastIndex = 0;
 
     // Match both Markdown-style links and plain URLs or domains
-    const regex =
-      /\[([^\]]+)\]\(([^)]+)\)|\b(https?:\/\/[^\s)]+|www\.[^\s)]+|[a-z0-9.-]+\.[a-z]{2,})(?![^<]*>)/gi;
+    const regex = AI_QUERY_RESPONSE_REGEX;
 
     let match;
     while ((match = regex.exec(line)) !== null) {

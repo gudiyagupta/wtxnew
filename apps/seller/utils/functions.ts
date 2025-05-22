@@ -298,7 +298,6 @@ export const fetchAiQuery = async (query: string) => {
     body,
     { headers }
   );
-  console.log('response',response);
   
   // Store sessionId
   if (response?.data?.session_id

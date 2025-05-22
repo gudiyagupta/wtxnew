@@ -177,20 +177,14 @@ export default function RootLayout({
             </div>
           </nav>
           <main className="w-100">
-            <section
-              className="container-fluid back-content"
-              style={{ paddingTop: '60px', paddingBottom: '30px' }}
-            >
+            <section className="container-fluid back-content">
               {children}
             </section>
           </main>
         </div>
       </div>
       {pathname !== '/' && (
-        <div
-          className="position-fixed bottom-0 end-0 mb-3 me-3"
-          style={{ zIndex: 1000 }}
-        >
+        <div className="position-fixed bottom-0 end-0 mb-3 me-3 z-3">
           <SearchBar />
         </div>
       )}
