@@ -7,7 +7,7 @@ export const UploadCSVInfocolumns = [
   { name: 'HSN Code', note: 'Alphanumeric (e.g. 0706)' },
   { name: 'Manufactured Date', note: 'YYYY-MM-DD (e.g. 2025-04-01)' },
   { name: 'Expiry Date', note: 'YYYY-MM-DD (e.g. 2025-05-01)' },
-  { name: 'Storage Type', note: 'Text (e.g., Cold Storage, Dry Storage, Humidity Controlled)' },
+  { name: 'Storage Type', note: 'Text (e.g. Cold Storage, Dry Storage, Humidity Controlled)' },
   { name: 'Shelf Life (Days)', note: 'Integer (e.g. 30)' },
   { name: 'SKU', note: 'Alphanumeric (e.g. SKU12345)' },
   { name: 'Brand', note: 'Text' },

@@ -182,7 +182,11 @@ const ValidateCsvModal: React.FC<ValidateCsvModalProps> = ({
             <button className="btn btn-secondary" onClick={onClose}>
               Back to Upload
             </button>
-            <button className="btn btn-dark" onClick={onContinue}>
+            <button
+              className="btn btn-dark"
+              onClick={onContinue}
+              disabled={validProducts.length === 0}
+            >
               Continue to Confirmation
             </button>
           </div>
