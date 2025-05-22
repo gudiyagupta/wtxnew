@@ -56,6 +56,7 @@ export default function ProductDetailsPage() {
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
   const [time, setTime] = useState<any>(null);
+  const [amount, setamount] = useState('');
   const [transferLoader, setTranferLoader] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [bidAmount, setBidAmount] = useState('');
@@ -262,9 +263,9 @@ export default function ProductDetailsPage() {
           input: {
             paymentBy: 'SECONDARY_ORDER',
             accountId: UserId,
-            amount: parseFloat(
-              SecondaryProductDetail?.fixedPriceDetails?.price
-            ).toFixed(2),
+            amount:parseFloat(
+                SecondaryProductDetail?.fixedPriceDetails?.price
+              ).toFixed(2)?.toString() ,
             receipientEmail: SecondaryProductDetail?.poDetails?.buyer?.email,
             receipientId: SecondaryProductDetail?.createdBy,
             receipientName: SecondaryProductDetail?.poDetails?.buyer?.fullName,
@@ -697,6 +698,12 @@ export default function ProductDetailsPage() {
               btnName2="PayX"
               btnName3="Cancel"
               btnName4="Direct Transfer"
+              ordertype="secondary"
+              setamount={setamount}
+              orderAmount={parseFloat(
+                SecondaryProductDetail?.fixedPriceDetails?.price
+              ).toFixed(2)}
+              integrityTracker={false}
               onClose={() => {
                 setOptionMethod(false);
                 setAcceptOpen(false);
