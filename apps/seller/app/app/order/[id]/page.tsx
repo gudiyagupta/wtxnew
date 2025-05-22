@@ -383,11 +383,14 @@ export default function OrderDetails({ params }: any) {
                             )?.search_value
                           }
                         </span>
+                        {orderDetails?.isSampleOrder && 
+                          <span className='badge bg-light text-dark ms-2 mb-6'>Sample Product</span>
+                        }
                       </div>
                     </div>
 
                     {/* order option buttons */}
-                    <div className="d-flex flex-column align-items-end">
+                    <div className="d-flex flex-column align-items-end gap-2">
                       {/* Change Status Button */}
                       {orderDetails?.orderStatus === 'OPEN' && (
                         <>

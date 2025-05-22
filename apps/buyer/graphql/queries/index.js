@@ -2173,10 +2173,6 @@ export const BUYER_GET_RFQ_LIST = gql`
             labelData
           }
         }
-        sampleUnit
-        sampleQuantityMax
-        samplePricePerPiece
-        sampleDescription
         isSampleOrder
       }
       success
@@ -2462,7 +2458,6 @@ export const GET_ONGOING_OPEN_RFQ_QUOTE = gql`
           image
         }
         isSampleOrder
-      
       }
       success
       message

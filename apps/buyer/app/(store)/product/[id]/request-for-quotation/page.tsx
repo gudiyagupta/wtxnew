@@ -106,10 +106,10 @@ const RequestForQuotation = (props: any) => {
           },
         },
       });
-      // trackMixpanelEvent(BUYER_PRODUCT_QUATATAION_RAISED,{
-      // product_id: id,
-      // status:data?.createInvitedRFQ?.success
-      // })
+      trackMixpanelEvent(BUYER_PRODUCT_QUATATAION_RAISED,{
+      product_id: id,
+      status:data?.createInvitedRFQ?.success
+      })
       if (!data?.createInvitedRFQ?.success) {
         if (!data?.createInvitedRFQ?.isBankAdded) {
           setShoBankConfimation(true);
@@ -284,10 +284,9 @@ const RequestForQuotation = (props: any) => {
                             {isSampleProduct ? (
                               <>
                                 <p className="rfq-title3 m-0">
-                                USD
-                                &nbsp;
-                                {product?.samplePricePerPiece}{' '}
-                                  / {product?.sampleUnit}
+                                  USD &nbsp;
+                                  {product?.samplePricePerPiece} /{' '}
+                                  {product?.sampleUnit}
                                 </p>
                               </>
                             ) : (
@@ -324,7 +323,7 @@ const RequestForQuotation = (props: any) => {
                             }
                             readOnly={false}
                             disableIncrement={
-                              count === product?.sampleQuantityMax
+                              count >= product?.sampleQuantityMax
                             }
                           />
                           <h6 className="d-flex ms-5 me-5 rfq-title3">
@@ -420,107 +419,114 @@ const RequestForQuotation = (props: any) => {
                               <p className="upload-text ms-2">Upload</p>
                             </label>
                           </>
-                          {values?.attachments?.map((media: any, i: any) => (
-                            <div key={i} className="mb-6">
-                              {media?.type === 'image' ? (
-                                <div className="position-relative ">
-                                  <a href={media?.url} target="_blank">
-                                    <img
-                                      alt="docx"
-                                      src={media?.url}
-                                      height={100}
-                                      width={100}
-                                      style={{
-                                        cursor: 'pointer',
-                                        objectFit: 'cover',
-                                        borderRadius: 7,
-                                      }}
-                                    />
-                                  </a>
-                                  <i
-                                    className="bi bi-x-circle-fill px-1 bg-white rounded-circle position-absolute top-0 cursor-pointer"
-                                    onClick={() => {
-                                      const updatedMedias =
-                                        values?.attachments?.filter(
-                                          (item: any, ind: any) => ind !== i
-                                        );
 
-                                      setFiles(updatedMedias);
-                                      setFieldValue(
-                                        'attachments',
-                                        updatedMedias
-                                      );
-                                    }}
-                                  ></i>
-                                </div>
-                              ) : media?.name?.toLowerCase().includes('doc') ||
-                                media?.name?.toLowerCase().includes('docx') ? (
-                                <div className="position-relative ">
-                                  <a href={media?.url} target="_blank">
-                                    <img
-                                      alt="docx"
-                                      src={
-                                        'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'
-                                      }
-                                      height={100}
-                                      width={100}
-                                      style={{
-                                        cursor: 'pointer',
-                                        objectFit: 'contain',
-                                        borderRadius: 7,
-                                      }}
-                                    />
-                                  </a>
-                                  <i
-                                    className="bi bi-x-circle-fill p-1 position-absolute top-0 cursor-pointer"
-                                    onClick={() => {
-                                      const updatedMedias =
-                                        values?.attachments?.filter(
-                                          (item: any, ind: any) => ind !== i
+                          <div className="d-flex gap-10">
+                            {values?.attachments?.map((media: any, i: any) => (
+                              <div key={i} className="mb-6">
+                                {media?.type === 'image' ? (
+                                  <div className="position-relative ">
+                                    <a href={media?.url} target="_blank">
+                                      <img
+                                        alt="docx"
+                                        src={media?.url}
+                                        height={100}
+                                        width={100}
+                                        style={{
+                                          cursor: 'pointer',
+                                          objectFit: 'cover',
+                                          borderRadius: 7,
+                                        }}
+                                      />
+                                    </a>
+                                    <i
+                                      className="bi bi-x-circle-fill px-1 bg-white rounded-circle position-absolute top-0 cursor-pointer"
+                                      onClick={() => {
+                                        const updatedMedias =
+                                          values?.attachments?.filter(
+                                            (item: any, ind: any) => ind !== i
+                                          );
+
+                                        setFiles(updatedMedias);
+                                        setFieldValue(
+                                          'attachments',
+                                          updatedMedias
                                         );
-                                      setFiles(updatedMedias);
-                                      setFieldValue(
-                                        'attachments',
-                                        updatedMedias
-                                      );
-                                    }}
-                                  ></i>
-                                </div>
-                              ) : (
-                                <div className="position-relative ">
-                                  <a href={media?.url} target="_blank">
-                                    <img
-                                      alt="pdf"
-                                      src={
-                                        'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
-                                      }
-                                      height={100}
-                                      width={100}
-                                      style={{
-                                        cursor: 'pointer',
-                                        objectFit: 'contain',
-                                        borderRadius: 7,
                                       }}
-                                    />
-                                  </a>
-                                  <i
-                                    className="bi bi-x-circle-fill p-1 position-absolute top-0 cursor-pointer"
-                                    onClick={() => {
-                                      const updatedMedias =
-                                        values?.attachments?.filter(
-                                          (item: any, ind: any) => ind !== i
+                                    ></i>
+                                  </div>
+                                ) : media?.name
+                                    ?.toLowerCase()
+                                    .includes('doc') ||
+                                  media?.name
+                                    ?.toLowerCase()
+                                    .includes('docx') ? (
+                                  <div className="position-relative ">
+                                    <a href={media?.url} target="_blank">
+                                      <img
+                                        alt="docx"
+                                        src={
+                                          'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'
+                                        }
+                                        height={100}
+                                        width={100}
+                                        style={{
+                                          cursor: 'pointer',
+                                          objectFit: 'contain',
+                                          borderRadius: 7,
+                                        }}
+                                      />
+                                    </a>
+                                    <i
+                                      className="bi bi-x-circle-fill p-1 position-absolute top-0 cursor-pointer"
+                                      onClick={() => {
+                                        const updatedMedias =
+                                          values?.attachments?.filter(
+                                            (item: any, ind: any) => ind !== i
+                                          );
+                                        setFiles(updatedMedias);
+                                        setFieldValue(
+                                          'attachments',
+                                          updatedMedias
                                         );
-                                      setFiles(updatedMedias);
-                                      setFieldValue(
-                                        'attachments',
-                                        updatedMedias
-                                      );
-                                    }}
-                                  ></i>
-                                </div>
-                              )}
-                            </div>
-                          ))}
+                                      }}
+                                    ></i>
+                                  </div>
+                                ) : (
+                                  <div className="position-relative ">
+                                    <a href={media?.url} target="_blank">
+                                      <img
+                                        alt="pdf"
+                                        src={
+                                          'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                                        }
+                                        height={100}
+                                        width={100}
+                                        style={{
+                                          cursor: 'pointer',
+                                          objectFit: 'contain',
+                                          borderRadius: 7,
+                                        }}
+                                      />
+                                    </a>
+                                    <i
+                                      className="bi bi-x-circle-fill p-1 position-absolute top-0 cursor-pointer"
+                                      onClick={() => {
+                                        const updatedMedias =
+                                          values?.attachments?.filter(
+                                            (item: any, ind: any) => ind !== i
+                                          );
+                                        setFiles(updatedMedias);
+                                        setFieldValue(
+                                          'attachments',
+                                          updatedMedias
+                                        );
+                                      }}
+                                    ></i>
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                          </div>
                         </div>
                       </div>
                     </div>

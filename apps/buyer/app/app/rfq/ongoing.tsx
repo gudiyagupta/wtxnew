@@ -12,7 +12,6 @@ import { formatDecimalPrice } from './accepted-action-needed';
 import RFQFilterComponent from './RFQFilterComponent';
 import useRfq from './useRfq';
 import {
-  BUYER_RFQGOX_ACCEPTED_DETAIL,
   BUYER_RFQGOX_ONGOINGDETAIL,
   BUYER_RFQPPD_ONGOINGDETAIL,
   BUYER_RFQSELLER_ONGOINGDETAIL,

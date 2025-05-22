@@ -60,14 +60,14 @@ const ProductCard3 = (props: any) => {
         <div className="card-body mt-2"
             onClick={(e) => {
               e.preventDefault();
-              //  trackMixpanelEvent(BUYER_PRODUCT_VIEWED,{
-              //   product_id: props?.item.id,
-              //          })
+               trackMixpanelEvent(BUYER_PRODUCT_VIEWED,{
+                product_id: props?.items?.Id,
+                       })
                 // Mixpanel tracking
                
           
                 // Navigate to the product page
-                window.location.href = `/product/${props?.item.id}`;
+                window.location.href = `/product/${props?.items?.Id}`;
               
             }}
         >

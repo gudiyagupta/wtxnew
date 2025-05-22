@@ -539,6 +539,7 @@ export const GET_ORDER_DETAIL = gql`query GetOrderDetailsById($orderId: String!)
         battery
         temperature
       }
+      isSampleOrder
     }
     success
     message

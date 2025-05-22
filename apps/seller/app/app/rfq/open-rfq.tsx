@@ -10,7 +10,6 @@ import { GET_OPEN_RFQ_LIST } from '../../../../seller/graphql/queries/rfq';
 import { formatDate } from 'apps/seller/utils/functions';
 
 const OpenRFQ = (props: any) => {
-  const router = useRouter();
   const [spinner, showSpinner] = useState<boolean>(false);
   const [newArray, setNewArray] = useState<any[]>([]);
 

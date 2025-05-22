@@ -232,7 +232,7 @@ const SellerController = () => {
 
       // Set cookie
       Cookies.set('googtrans', '/en/en');
-      // trackMixpanelEvent(BUYER_PREFERRED_LANGUAGE)
+      trackMixpanelEvent(BUYER_PREFERRED_LANGUAGE)
 
       // Initialize Google Translate
       // @ts-ignore
