@@ -71,6 +71,7 @@ export default function Id({ params }: Props) {
   const [showRedirectButton, setShowRedirectButton] = useState(false);
   const [isCardMove, setCardMove] = useState(true);
   const [showNFTCard, setShowNFTCard] = useState(false);
+  const [amount,setamount]=useState("")
   const [markQuoteUnread] = useMutation(MARK_UNREAD);
   const [markQuoteRead] = useMutation(MARK_READ);
   let toastId: any;
@@ -265,7 +266,7 @@ export default function Id({ params }: Props) {
                   parseFloat(QuoteDetail?.overallPrice)
                 ).toFixed(2)
               : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
-
+            quoteId:QuoteDetail?.id,
             receipientEmail: 'vani@yopmail.com',
             receipientId: QuoteDetail?.sellerId
               ? QuoteDetail?.sellerId
@@ -425,6 +426,7 @@ export default function Id({ params }: Props) {
       MarkQuoteRead();
     }
   }, [QuoteDetail]);
+  console.log("totalOrderAmount",amount)
 
   return (
     <>
@@ -1246,6 +1248,15 @@ export default function Id({ params }: Props) {
               btnName2="PayX"
               btnName4="Direct Transfer"
               btnName3="Cancel"
+              ordertype="rfq"
+              setamount={setamount}
+              orderAmount={QuoteDetail?.trackerData?.trackerCost
+              ? (
+                  parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+                  parseFloat(QuoteDetail?.overallPrice)
+                ).toFixed(2)
+              : parseFloat(QuoteDetail?.overallPrice).toFixed(2)}
+              integrityTracker={Rfq_Quote_Detail?.integrityTracker}
               onClose={() => {
                 setOptionMethod(false);
                 setAcceptOpen(false);

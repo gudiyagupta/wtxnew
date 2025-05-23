@@ -244,5 +244,5 @@ export const formatSummary = (text: string) => {
     }
   });
 
-  return <ol className="list-decimal ml-6">{elements}</ol>;
+  return <ol className="p-0">{elements}</ol>;
 };

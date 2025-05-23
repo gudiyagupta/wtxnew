@@ -20,6 +20,7 @@ import PoModal from 'apps/buyer/components/integrityTracker/poModal';
 import SubOrderDetails from 'apps/buyer/components/suborderDetail/page';
 import SellerShipmentDetail from 'apps/buyer/components/sellerShip/SellerShipDetail';
 import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
+import { PriceBreakDownCard } from 'apps/buyer/components/cards/price-breakdown';
 type Props = {
   params: { id: string };
 };
@@ -770,9 +771,9 @@ export default function Id({ params }: Props) {
                         </div>
                       </div>
                     )}
-                    <div className="container max-width-none mt-7">
+                    <div className=" max-width-none mt-7">
                       <div className="row">
-                        <div className="col-12">
+                        {/* <div className="col-12">
                           <h2 className="table-title1 p-0 mt-n-15">
                             Billing Details
                           </h2>
@@ -807,7 +808,9 @@ export default function Id({ params }: Props) {
                               </div>
                             </div>
                           </div>
-                        </div>
+                        </div> */}
+                               {/* Price Breakdown */}
+                                                          <PriceBreakDownCard orderType="primary"/>
                       </div>
                     </div>
                     <div className="container max-width-none mt-7">

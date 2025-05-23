@@ -69,6 +69,7 @@ export default function Id({ params }: Props) {
   const [requestOpen, setRequestOpen] = useState(false);
   const [acceptOpen, setAcceptOpen] = useState(false);
   const [bankListOpen, setBankListOpen] = useState(false);
+  const [amount, setamount] = useState('');
   const [PayxOpen, setPAyxOpen] = useState(false);
   const [optionMethod, setOptionMethod] = useState(false);
   const [fetchToken, setFetchToken] = useState('');
@@ -282,7 +283,7 @@ export default function Id({ params }: Props) {
         variables: {
           input: {
             accountId: selectedBank?.account_id,
-            amount: parseFloat(QuoteDetail?.overallPrice).toFixed(2).toString(),
+            amount: parseFloat(QuoteDetail?.overallPrice).toFixed(2)?.toString(),
             // Todo : Harcoded for now - Remove after confirmation with Vipin
             receipientEmail: 'vani@yopmail.com',
             receipientId: TransXQuoteDetailData?.TransxInfo?.id,
@@ -326,7 +327,8 @@ export default function Id({ params }: Props) {
           input: {
             paymentBy: 'RFQ',
             accountId: UserId,
-            amount: parseFloat(QuoteDetail?.overallPrice).toFixed(2).toString(),
+            amount: parseFloat(QuoteDetail?.overallPrice).toFixed(2)?.toString(),
+              quoteId:RfqId,
             // Todo : Harcoded for now - Remove after confirmation with Vipin
             receipientEmail: 'vani@yopmail.com',
             receipientId: TransXQuoteDetailData?.TransxInfo?.id,
@@ -1435,6 +1437,10 @@ export default function Id({ params }: Props) {
               btnName2="PayX"
               btnName3="Cancel"
               btnName4="Direct Transfer"
+              ordertype="rfq"
+              setamount={setamount}
+              orderAmount={parseFloat(QuoteDetail?.overallPrice).toFixed(2)}
+              integrityTracker={false}
               onClose={() => {
                 setOptionMethod(false);
                 setAcceptOpen(false);
