@@ -165,7 +165,7 @@ const UploadCsvModal: React.FC<Props> = ({
 
                     {/* Download Existing Products & Farms CSV */}
                     <div className="mb-2 d-flex align-items-center">
-                      Download a list of your{' '}
+                      Download a list of{' '}
                       <span
                         className="text-info cursor-pointer ms-1 me-1"
                         onClick={() => {
@@ -175,7 +175,7 @@ const UploadCsvModal: React.FC<Props> = ({
                           generateCSV();
                         }}
                       >
-                        existing products and farms
+                        existing products and your farms
                       </span>{' '}
                       for reference
                     </div>
