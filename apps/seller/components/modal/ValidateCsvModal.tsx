@@ -110,15 +110,15 @@ const ValidateCsvModal: React.FC<ValidateCsvModalProps> = ({
           >
             <div className="mb-3 bg-secondary text-white px-4 py-2 rounded-4">
               You will be importing approximately&nbsp;
-              <b>{validProducts.length + invalidProducts.length}</b>
-              &nbsp;products. There are&nbsp;<b>{invalidProducts.length}</b>
+              <b>{validProducts?.length + invalidProducts?.length}</b>
+              &nbsp;products. There are&nbsp;<b>{invalidProducts?.length}</b>
               &nbsp;invalid rows which will not be uploaded. All the products
               will be in unpublished state.
             </div>
 
             <Tabs options={tabOptions} updateState={handleTabChange} />
-            {(activeTab === 'valid' && validProducts.length === 0) ||
-            (activeTab === 'invalid' && invalidProducts.length === 0) ? (
+            {(activeTab === 'valid' && validProducts?.length === 0) ||
+            (activeTab === 'invalid' && invalidProducts?.length === 0) ? (
               <div className="text-center text-muted mt-8">
                 <b>No product found</b>
               </div>
@@ -185,7 +185,7 @@ const ValidateCsvModal: React.FC<ValidateCsvModalProps> = ({
             <button
               className="btn btn-dark"
               onClick={onContinue}
-              disabled={validProducts.length === 0}
+              disabled={validProducts?.length === 0}
             >
               Continue to Confirmation
             </button>
