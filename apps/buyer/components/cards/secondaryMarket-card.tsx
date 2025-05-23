@@ -20,8 +20,9 @@ export const SecondaryMarketCard = (props: any) => {
           trackMixpanelEvent(BUYER_SECONDARY_ORDER_VIEWDETAIL, {
             orderId: item?.id,
           });
+          window.location.href=`/productdetailpage?id=${item?.id}`
         }}
-        href="#"
+        // href="#"
         className="custom-card-link"
       >
         <div className="custom-card position-relative">

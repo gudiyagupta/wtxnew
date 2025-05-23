@@ -18,6 +18,7 @@ import PoModal from 'apps/buyer/components/integrityTracker/poModal';
 import AlertModal from 'apps/buyer/components/modal/AlertModal';
 import { SKIP_UNSKIP_PO } from 'apps/buyer/graphql/mutation';
 import toast from 'react-hot-toast';
+import { PriceBreakDownCard } from 'apps/buyer/components/cards/price-breakdown';
 
 type Props = {
   params: { id: string };
@@ -435,7 +436,7 @@ export default function Id({ params }: Props) {
                 </div>
                 <div className="d-flex align-items-center info-item1">
                   <div className="row w-100">
-                    <div className="col-2">
+                    {/* <div className="col-2">
                       <p className="tit-8">Total Amount (In Words)</p>
                     </div>
                     <div className="col-2 d-flex justify-content-end">
@@ -446,7 +447,9 @@ export default function Id({ params }: Props) {
                           )}{' '}
                         only
                       </p>
-                    </div>
+                    </div> */}
+                    {/* Price Breakdown */}
+                                  <PriceBreakDownCard orderType="primary"/>
                   </div>
                 </div>
               </div>
