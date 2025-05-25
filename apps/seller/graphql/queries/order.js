@@ -213,6 +213,8 @@ export const GET_ORDER_DETAIL = gql`query GetOrderDetailsById($orderId: String!)
       id
       assignedDriverId
       assignedVehicleId
+      paymentFees
+      trackerFee
       buyer {
         address {
           addressLine1
