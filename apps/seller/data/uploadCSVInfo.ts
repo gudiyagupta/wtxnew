@@ -1,6 +1,6 @@
 export const UploadCSVInfocolumns = [
   { name: 'Product Name', note: 'Text (e.g. Fresh Carrots)' },
-  { name: 'Units', note: 'Text (e.g. kilograms, liters, tons, litres, meters, count, units)' },
+  { name: 'Units', note: 'Text (e.g. kilograms, tons, litres, meters, count, units)' },
   { name: 'Stocks (Qty.)', note: 'Integer (e.g. 100)' },
   { name: 'Stocks (Min. Qty.)', note: 'Integer (e.g. 10)' },
   { name: 'Unit Price $', note: 'Decimal (e.g. 2.50)' },
