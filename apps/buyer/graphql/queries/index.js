@@ -1865,6 +1865,8 @@ query SecondaryOrderDetailsForBuyer($secondaryOrderDetailsForBuyerId: ID!) {
           categoryName
           subCategoryName
         }
+        paymentFees
+        trackerFee
         isBuyerToBuyerDelivery
         isBST
         bstPOId
@@ -2808,7 +2810,10 @@ query GetPoById($poId: String!) {
         type
         url
       }
+     trackerFee
+      paymentFees       
     }
+    
   }
 }
 `;

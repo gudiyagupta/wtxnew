@@ -22,6 +22,7 @@ import NftCardPreview from 'apps/seller/app/(todo)/nft-preview/page';
 import OrderDetailModal from '../OrderDetailModal';
 import DetailsModal from 'apps/seller/components/modal/DetailsModal';
 import AlertModal from 'apps/seller/components/modal/AlertModal';
+import { PriceBreakDownCard } from 'apps/seller/components/cards/price-breakdown';
 // import { GENERATE_LABEL } from 'apps/seller/graphql/queries';
 
 interface buyerProps {
@@ -684,7 +685,13 @@ export default function OrderDetails({ params }: any) {
                   </div>
                 </>
               </div>
-
+<PriceBreakDownCard orderType="primary"
+              IntegrityTracker={orderDetails?.integrityTracker}
+              TrackerFee={orderDetails?.trackerFee}
+              platformFee={orderDetails?.paymentFees}
+              trackerCost={orderDetails?.trackerData?.trackerCost}
+              total={orderDetails?.total}
+              orderAmoount={orderDetails?.subTotal}/>
               <div className="row">
                 <div className="col-12">
                   <div className="table-responsive">
@@ -770,14 +777,14 @@ export default function OrderDetails({ params }: any) {
                             )}
                           </td>
                           <td className="border-bottom-0 pb-2" />
-                          <td colSpan={1} className="fw-medium text-dark ">
+                          {/* <td colSpan={1} className="fw-medium text-dark ">
                             Overall Estimated Invoice Amount
                           </td>
                           <td className="fw-medium text-dark pb-2">
                             {orderDetails?.total
                               ? `$${orderDetails.total.toFixed(2)}`
                               : 'N/A'}
-                          </td>
+                          </td> */}
                         </tr>
                         {/* <tr>
                           <td className="border-bottom-0 pb-2" />
@@ -799,7 +806,7 @@ export default function OrderDetails({ params }: any) {
                             ${orderCharges.deliveryTotal ?? 0}
                           </td>
                         </tr> */}
-                        <tr>
+                        {/* <tr>
                           <td />
                           <td />
                           <td
@@ -815,7 +822,7 @@ export default function OrderDetails({ params }: any) {
                                 : 'N/A'}
                             </strong>
                           </td>
-                        </tr>
+                        </tr> */}
                       </tbody>
                     </table>
                   </div>

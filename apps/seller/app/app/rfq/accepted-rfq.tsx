@@ -39,7 +39,12 @@ import DirectBankModal from 'apps/seller/components/modal/Direct-bank-Modal ';
 
 const AcceptedRfq = (props: any) => {
   const router = useRouter();
-  const { payxRefreshToken, SellerDetail, currentSellerID, createPaymentAction } = useRfq();
+  const {
+    payxRefreshToken,
+    SellerDetail,
+    currentSellerID,
+    createPaymentAction,
+  } = useRfq();
   const { Acceptedfilter, currentSeller, acceptedsearchParam } = props;
 
   const [spinner, showSpinner] = useState<boolean>(true);
@@ -132,7 +137,7 @@ const AcceptedRfq = (props: any) => {
       userType: 'SELLER',
     },
     context: { clientName: 'plaid' }, // Set the endpoint context
-  });  
+  });
 
   // state to manage payment input
   const [paymentInputData, setPaymentInputData] = useState({
@@ -476,7 +481,7 @@ const AcceptedRfq = (props: any) => {
     }
   };
 
-  // function to handle DBT 
+  // function to handle DBT
   const makeDirectTransferApiCall = async ({
     transactionId,
     receiptUrl,
@@ -486,7 +491,7 @@ const AcceptedRfq = (props: any) => {
   }) => {
     toastId = toast.loading('Payment Initiated');
     setTranferLoader(true);
-    
+
     try {
       const { data } = await createPaymentAction({
         variables: {
@@ -496,18 +501,18 @@ const AcceptedRfq = (props: any) => {
             quoteId: paymentInputData?.quoteId,
             orderId: paymentInputData?.orderId,
             receipientEmail: paymentInputData?.receipientEmail,
-            receipientId : paymentInputData?.receipientName,
+            receipientId: paymentInputData?.receipientName,
             receipientName: paymentInputData?.receipientName,
             receipientType: paymentInputData?.receipientType,
             image: receiptUrl,
             referenceId: transactionId,
-            paymentBy: 'TRACKER'
+            paymentBy: 'TRACKER',
           },
         },
       });
       if (data?.createPayment?.success) {
         toast.success(data?.createPayment?.message);
-        setDirectOpen(false)
+        setDirectOpen(false);
         // refetch accepted list
         refetchAcceptedList();
         toast.dismiss(toastId);
@@ -516,7 +521,6 @@ const AcceptedRfq = (props: any) => {
         toast.error(data?.createPayment?.message);
         toast.dismiss(toastId);
         setTranferLoader(false);
-
       }
     } catch (err: any) {
       console.log(err.message);
@@ -584,9 +588,8 @@ const AcceptedRfq = (props: any) => {
                   status="seller-ongoing-rfq"
                   index={index}
                   handlePlaceTrackOrder={() => handlePlaceTrackOrder(item)}
-                  onSendQuote={
-                    () =>
-                      (window.location.href = `/app/accepted-rfq-view-quote/${item.id}`)
+                  onSendQuote={() =>
+                    (window.location.href = `/app/accepted-rfq-view-quote/${item.id}`)
                   }
                   onSendMessage={() => {
                     if (item?.buyerId) {
@@ -694,6 +697,9 @@ const AcceptedRfq = (props: any) => {
             btnName2="PayX"
             btnName3="Cancel"
             btnName4="Direct Transfer"
+            ordertype="rfq"
+            orderAmount={paymentInputData?.amount}
+            integrityTracker={true}
             onClose={() => {
               setOpenPaymentOptionModal(false);
             }}
