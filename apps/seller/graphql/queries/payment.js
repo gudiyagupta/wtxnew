@@ -112,3 +112,15 @@ query GetPaymentDetailsById($sellerId: ID!, $paymentId: ID!) {
   }
 }
 `
+export const GET_PLATFORM_FEE=gql`
+query GetPlatFormFee {
+  getPlatFormFee {
+    success
+    message
+    data {
+      feeType
+      feeValue
+    }
+  }
+}
+  `
