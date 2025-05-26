@@ -48,7 +48,7 @@ const SampleProductComponent: React.FC<SampleProductProps> = ({
         </div>
 
         {values?.sampleAvailability && (
-          <div>
+          <div className='mt-3'>
             {/* Sample Price (Per Unit) */}
             <div className="col-lg-12 mb-3">
               <label className="form-label">
