@@ -1,6 +1,7 @@
 export * from './constants'
 export * from './functions'
 export * from './messageSocket'
+export * from './mixPanel'
 export * from './socket_constant'
 export * from './socket'
 export * from './socketData'

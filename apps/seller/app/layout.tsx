@@ -21,14 +21,20 @@ import { getMainDefinition } from '@apollo/client/utilities';
 import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import { createClient } from 'graphql-ws';
 import createUploadLink from 'apollo-upload-client/createUploadLink.mjs';
+import mixpanel from 'mixpanel-browser';
 
-import { GRAPHQL_DEV_URL, GRAPHQL_PROD_URL } from '../constants/env';
+import { MixpanelUserReset, trackMixpanelEvent } from '../utils';
+import { GRAPHQL_DEV_URL, GRAPHQL_PROD_URL, MIX_PANEL_TOKEN } from '../constants/env';
 
 // Function to handle logout
 const logout = () => {
   // Perform logout actions: clear tokens, reset local state, etc.
   window.location.href = '/login';
   localStorage.clear();
+  
+  // track mixpanel event
+  trackMixpanelEvent(TRACK_LOGOUT);
+  MixpanelUserReset();
   toast.error('Session Timeout! Please Login.');
 };
 
@@ -144,6 +150,7 @@ import 'react-phone-number-input/style.css';
 import 'react-toastify/dist/ReactToastify.css';
 import '../styles/index.css';
 import '../styles/index1.css';
+import { TRACK_LOGOUT } from '../constants';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -171,6 +178,15 @@ export default function RootLayout({
     '/onboarding',
     '/app/dashboard',
   ];
+
+  // initialize mixpanel
+  mixpanel.init(`${MIX_PANEL_TOKEN}`, {
+    autocapture: true,
+    debug: true,
+    // ip: false,
+    // 'secure_cookie': true,
+    // cookie_expiration: 90
+  });
 
   useEffect(() => {
     // Check if window is defined (ensuring this code runs only in the browser)

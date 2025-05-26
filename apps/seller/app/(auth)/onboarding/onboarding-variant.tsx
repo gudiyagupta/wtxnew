@@ -20,6 +20,8 @@ import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseFore
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import { handleRequestKyc } from 'apps/seller/utils/functions';
 import { REQUEST_KYC } from 'apps/seller/graphql/mutation/shufti-pro';
+import { TRACK_ONBOARDED } from 'apps/seller/constants';
+import { trackMixpanelEvent } from 'apps/seller/utils';
 
 export default function RegisterControl() {
   const [onBoardUser] = useMutation(ONBOARDING_USER);
@@ -336,6 +338,12 @@ export default function RegisterControl() {
         variables: {
           input: body,
         },
+      });
+
+      
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_ONBOARDED, {
+        success: data?.sellerOnboarding?.success
       });
 
       if (!data?.sellerOnboarding?.success)
