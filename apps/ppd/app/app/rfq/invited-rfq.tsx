@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card';
 import RejectInvitedRfq from '../../../components/modal/rejected-invited-rfq';
 import moment from 'moment';
+import { PPD_RFQ_ONGOINING_VIEW_QUOTE } from 'apps/ppd/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 
 const InvitedRFQ = (props: any) => {
   const apiData = props?.data?.getRfqList?.list;
@@ -78,6 +80,9 @@ const InvitedRFQ = (props: any) => {
                 onView={() =>
                 {
                   window.location.href=`/app/rfq-details/invited-${item.title_value}`
+                    trackMixpanelEvent(PPD_RFQ_ONGOINING_VIEW_QUOTE,{
+                                        id:item.title_value
+                                       })
                 }
                   // router.push(`/app/rfq-details/invited-${item.title_value}`)
                 }

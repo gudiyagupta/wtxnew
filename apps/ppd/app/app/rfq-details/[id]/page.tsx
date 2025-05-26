@@ -28,6 +28,12 @@ import './style.css';
 import { getKycStatus } from 'apps/ppd/utils';
 import AddressModal from 'apps/ppd/components/modal/addressModal';
 import BankConfirmationModal from 'apps/ppd/components/modal/bankConfirmationModal';
+import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import {
+  PPD_RFQ_ONGOINING_QUOTE_UPDATED,
+  PPD_RFQ_ONGOINING_VIEW_MESSAGE,
+  PPD_RFQ_OPEN_QUOTE_SUBMISSION,
+} from 'apps/ppd/constants/mix_panel_constant';
 interface Dimension {
   name: string;
 }
@@ -169,6 +175,7 @@ const RFQDetails = (props: any) => {
   }, [bankListData]);
 
   const handleNavToMessage = () => {
+    trackMixpanelEvent(PPD_RFQ_ONGOINING_VIEW_MESSAGE)
     router.push('/app/message');
   };
   const updateRFQHandler = async () => {
@@ -206,19 +213,21 @@ const RFQDetails = (props: any) => {
           },
         },
       });
+      trackMixpanelEvent(PPD_RFQ_ONGOINING_QUOTE_UPDATED, {
+        status: successRfq?.updateQuotation?.success,
+      });
       if (successRfq?.updateQuotation?.success) {
         toast.success('Quote Updated Successfully');
         window.location.href = '/app/rfq';
       } else {
-        if (!successRfq?.updateQuotation?.success){
+        if (!successRfq?.updateQuotation?.success) {
           if (!successRfq?.updateQuotation?.isBankAdded) {
             setShoBankConfimation(true);
-          }
-          else{
+          } else {
             toast.error(successRfq?.updateQuotation?.message);
           }
+        }
       }
-    }
       setisLoading(false);
     } catch (err: any) {
       console.log(err);
@@ -292,20 +301,20 @@ const RFQDetails = (props: any) => {
           },
         },
       });
-
+      trackMixpanelEvent(PPD_RFQ_OPEN_QUOTE_SUBMISSION, {
+        status: successRfq?.sendQuotation?.success,
+      });
       if (successRfq?.sendQuotation?.success) {
         toast.success('Quote Sent Successfully');
         window.location.href = '/app/rfq';
       } else {
-        if (!successRfq?.sendQuotation?.success){
+        if (!successRfq?.sendQuotation?.success) {
           if (!successRfq?.sendQuotation?.isBankAdded) {
             setShoBankConfimation(true);
-          }
-          else{
-
+          } else {
             toast.error(successRfq?.sendQuotation?.message);
           }
-      }
+        }
       }
       setisLoading(false);
     } catch (err: any) {
@@ -2617,8 +2626,8 @@ const RFQDetails = (props: any) => {
       )}
       {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}
       {showBankConfirmation && (
-                <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
-              )}
+        <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
+      )}
       {/* VIEW FULL SCREEN MODDAL */}
     </div>
   );

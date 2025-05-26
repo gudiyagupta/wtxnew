@@ -3,6 +3,8 @@ import React, { useEffect, useState } from 'react';
 
 import { formatDate } from 'apps/ppd/utils';
 import AcceptedRFQCard from '../../../components/cards/accepted-rfq-card';
+import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import { PPD_RFQ_ACCEPTED_VIEW_DETAIL } from 'apps/ppd/constants/mix_panel_constant';
 
 const AppliedRFQ = (props: any) => {
   const apiData = props?.data?.getRfqList?.list;
@@ -86,6 +88,9 @@ const AppliedRFQ = (props: any) => {
                 onView={() =>
                 {
                   window.location.href=`/app/rfq-details/applied-${item?.title_value}`
+                   trackMixpanelEvent(PPD_RFQ_ACCEPTED_VIEW_DETAIL,{
+                                                          id:item.title_value
+                                                         })
                 }
                 }
                 selctedTabIndex={selctedTabIndex}

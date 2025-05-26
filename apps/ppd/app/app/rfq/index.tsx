@@ -15,6 +15,16 @@ import { GET_RFQ_LIST } from '../../../graphql/queries/index';
 import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import RFQAcceptedFilter from 'apps/ppd/components/modal/rfq-accepted-filter';
+import {
+  PPD_RFQ_ACCEPTED_SEARCH,
+  PPD_RFQ_ACCEPTED_VIEW,
+  PPD_RFQ_ONGOING_SEARCH,
+  PPD_RFQ_ONGOINING_VIEW,
+  PPD_RFQ_OPEN_SEARCH,
+  PPD_RFQ_OPEN_VIEW,
+  PPD_RFQ_REJECTED_VIEW,
+} from 'apps/ppd/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 
 const RFQ = () => {
   const [open, setOpen] = useState(false);
@@ -26,21 +36,21 @@ const RFQ = () => {
   const [acceptedSearch, setAcceptedSearch] = useState(null);
 
   const [formOpenRfqData, setFormOpenRfqData] = useState({
-    sortBy: "NEW_TO_OLD",
+    sortBy: 'NEW_TO_OLD',
     deliveryDate: null,
     customFromDate: null,
     customToDate: null,
   });
 
   const [formOnDiscussRfqData, setFormOnDiscussRfqData] = useState({
-    sortBy: "NEW_TO_OLD",
+    sortBy: 'NEW_TO_OLD',
     deliveryDate: null,
     customFromDate: null,
     customToDate: null,
   });
 
   const [formAcceptedRfqData, setFormAcceptedRfqData] = useState({
-    sortBy: "NEW_TO_OLD",
+    sortBy: 'NEW_TO_OLD',
     deliveryDate: null,
     customFromDate: null,
     customToDate: null,
@@ -64,7 +74,22 @@ const RFQ = () => {
       status: false,
     },
   ]);
+  const trackTabView = (index: number, updatedStatus: any) => {
+    const eventNames = [
+      PPD_RFQ_OPEN_VIEW,
+      PPD_RFQ_ONGOINING_VIEW,
+      PPD_RFQ_ACCEPTED_VIEW,
+      PPD_RFQ_REJECTED_VIEW,
+    ];
 
+    const eventName = eventNames[index];
+
+    if (eventName) {
+      trackMixpanelEvent(eventName, {
+        Tab: updatedStatus,
+      });
+    }
+  };
   const updateOptions = (index: number) => {
     const updatedStatus = options.map((opt: any, index1: number) => {
       if (index === index1) return { ...opt, status: true };
@@ -72,6 +97,7 @@ const RFQ = () => {
     });
     window.localStorage.setItem('rfqTabIndex', index.toString());
     setOptions(updatedStatus);
+    trackTabView(index, updatedStatus);
   };
 
   useEffect(() => {
@@ -91,7 +117,7 @@ const RFQ = () => {
               to: formOpenRfqData.customToDate,
             },
           },
-          sort: formOpenRfqData.sortBy? formOpenRfqData.sortBy : 'NEW_TO_OLD',
+          sort: formOpenRfqData.sortBy ? formOpenRfqData.sortBy : 'NEW_TO_OLD',
         }
       : selctedTabIndex === '1'
       ? {
@@ -119,24 +145,26 @@ const RFQ = () => {
           },
           sort: formOnDiscussRfqData.sortBy || 'NEW_TO_OLD',
         }
-      : selctedTabIndex === '3' ? {
-        status: 'Rejected',
-        search: acceptedSearch,
-        filter: {
-          deliveryDate: formOpenRfqData.deliveryDate,
-          customDeliveryDate: {
-            from: formOpenRfqData.customFromDate,
-            to: formOpenRfqData.customToDate,
+      : selctedTabIndex === '3'
+      ? {
+          status: 'Rejected',
+          search: acceptedSearch,
+          filter: {
+            deliveryDate: formOpenRfqData.deliveryDate,
+            customDeliveryDate: {
+              from: formOpenRfqData.customFromDate,
+              to: formOpenRfqData.customToDate,
+            },
           },
-        },
-        sort: formOpenRfqData.sortBy || 'NEW_TO_OLD',
-      }:{};
+          sort: formOpenRfqData.sortBy || 'NEW_TO_OLD',
+        }
+      : {};
 
   const { data, loading, error } = useQuery(GET_RFQ_LIST, {
     variables,
     skip: selctedTabIndex === '4',
     errorPolicy: 'all',
-    fetchPolicy:'network-only'
+    fetchPolicy: 'network-only',
   });
 
   return (
@@ -164,9 +192,18 @@ const RFQ = () => {
           }}
           selctedTabIndex={selctedTabIndex}
           searchPlaceholder="Search"
-          setOnDiscussSearch={setOnDiscussSearch}
-          setOpenSearch={setOpenSearch}
-          setAcceptedSearch={setAcceptedSearch}
+          setOnDiscussSearch={() => {
+            setOnDiscussSearch;
+            trackMixpanelEvent(PPD_RFQ_ONGOING_SEARCH);
+          }}
+          setOpenSearch={() => {
+            trackMixpanelEvent(PPD_RFQ_OPEN_SEARCH);
+            setOpenSearch;
+          }}
+          setAcceptedSearch={() => {
+            setAcceptedSearch;
+            trackMixpanelEvent(PPD_RFQ_ACCEPTED_SEARCH);
+          }}
         />
         {(options[0]?.status || selctedTabIndex === '0') && (
           <Spinner show={loading}>
@@ -196,13 +233,13 @@ const RFQ = () => {
           </Spinner>
         )}
         {(options[3]?.status || selctedTabIndex === '3') && (
-        <Spinner show={loading}>
-          <CancelledRFQ  
-            data={data}
-            error={error} 
-            selctedTabIndex={selctedTabIndex} 
+          <Spinner show={loading}>
+            <CancelledRFQ
+              data={data}
+              error={error}
+              selctedTabIndex={selctedTabIndex}
             />
-        </Spinner>
+          </Spinner>
         )}
 
         {open && (
