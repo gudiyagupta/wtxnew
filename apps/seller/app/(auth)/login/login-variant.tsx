@@ -18,7 +18,7 @@ import {
 import validationSchema from '../../../validations/loginValidation';
 import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
 import { clearUserData } from 'apps/seller/utils/functions';
-import { AUTH_LOGIN, TRACK_RESEND_OTP } from 'apps/seller/constants';
+import { TRACK_RESEND_OTP, TRACK_AUTH_LOGIN } from 'apps/seller/constants';
 import { MixpanelUserIdentity, trackMixpanelEvent } from 'apps/seller/utils';
 
 export default function RegisterControl() {
@@ -51,7 +51,7 @@ export default function RegisterControl() {
         },
       });
       // track login event
-      trackMixpanelEvent(AUTH_LOGIN, {
+      trackMixpanelEvent(TRACK_AUTH_LOGIN, {
         via: provider,
         success: data?.socialLogin?.success,
       });
@@ -141,7 +141,7 @@ export default function RegisterControl() {
         },
       });
       // track login event
-      trackMixpanelEvent(AUTH_LOGIN, {
+      trackMixpanelEvent(TRACK_AUTH_LOGIN, {
         via: 'Email',
         success: data?.sellerSignin?.success,
       });

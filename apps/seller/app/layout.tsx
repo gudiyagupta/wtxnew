@@ -23,7 +23,7 @@ import { createClient } from 'graphql-ws';
 import createUploadLink from 'apollo-upload-client/createUploadLink.mjs';
 import mixpanel from 'mixpanel-browser';
 
-import { MixpanelUserReset } from '../utils';
+import { MixpanelUserReset, trackMixpanelEvent } from '../utils';
 import { GRAPHQL_DEV_URL, GRAPHQL_PROD_URL, MIX_PANEL_TOKEN } from '../constants/env';
 
 // Function to handle logout
@@ -31,6 +31,9 @@ const logout = () => {
   // Perform logout actions: clear tokens, reset local state, etc.
   window.location.href = '/login';
   localStorage.clear();
+  
+  // track mixpanel event
+  trackMixpanelEvent(TRACK_LOGOUT);
   MixpanelUserReset();
   toast.error('Session Timeout! Please Login.');
 };
@@ -147,6 +150,7 @@ import 'react-phone-number-input/style.css';
 import 'react-toastify/dist/ReactToastify.css';
 import '../styles/index.css';
 import '../styles/index1.css';
+import { TRACK_LOGOUT } from '../constants';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =

@@ -21,7 +21,7 @@ import useSocialAuth from 'apps/seller/hooks/useSocialAuth';
 import { USDA_LOGO } from 'apps/seller/assets';
 import { trackMixpanelEvent } from 'apps/seller/utils';
 import usdaValidationSchema from 'apps/seller/validations/usdaSignupValidation';
-import { AUTH_SIGNUP } from 'apps/seller/constants';
+import { TRACK_AUTH_SIGNUP } from 'apps/seller/constants';
 // api
 import {
   SIGNUP_USER,
@@ -157,7 +157,7 @@ export default function RegisterControl() {
       },
     });
     // track signup event 
-    trackMixpanelEvent(AUTH_SIGNUP, {
+    trackMixpanelEvent(TRACK_AUTH_SIGNUP, {
       via: isSocial?.provider,
       success: data?.sellerSignup?.success,
     });
@@ -216,7 +216,7 @@ export default function RegisterControl() {
     });
 
     // track signup event 
-    trackMixpanelEvent(AUTH_SIGNUP, {
+    trackMixpanelEvent(TRACK_AUTH_SIGNUP, {
       via: loginViaUSDA ? 'USDA' : 'Email',
       success: data?.sellerSignup?.success,
     });

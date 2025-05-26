@@ -8,7 +8,8 @@ import { ApolloClient } from '@apollo/client';
 import axios from 'axios';
 
 import { LOGOUTFCMTOEKN } from '../graphql/queries';
-import { MixpanelUserReset } from './mixPanel';
+import { MixpanelUserReset, trackMixpanelEvent } from './mixPanel';
+import { TRACK_LOGOUT } from '../constants';
 
 export const decodeJWTToken = (jwtToken: string) => {
   const decodedToken = jwtDecode(jwtToken);
@@ -122,7 +123,9 @@ export const handleDeleteFCM = async (client: ApolloClient<any>) => {
 // fucntion to handle logout 
 export const handleGlobalLogout = () => {
   try {
+    // track mixpanel event
     MixpanelUserReset();
+    trackMixpanelEvent(TRACK_LOGOUT);
     toast.success('Logout Success!');
     localStorage.clear();
     clearUserData();
