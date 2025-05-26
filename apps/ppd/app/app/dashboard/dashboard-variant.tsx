@@ -5,8 +5,13 @@ import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 
 import RecentIcon from '../../../assets/recentIcon.png';
-import { GET_DASHBOARD_STATS, GET_MSG_UNREAD_COUNT } from '../../../../ppd/graphql/queries';
+import {
+  GET_DASHBOARD_STATS,
+  GET_MSG_UNREAD_COUNT,
+} from '../../../../ppd/graphql/queries';
 import { useSocketHook } from 'apps/ppd/utils/useSocketHook';
+import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import { PPD_DASHBOARD_VIEW } from 'apps/ppd/constants/mix_panel_constant';
 
 const Dashboard = () => {
   const router = useRouter();
@@ -18,14 +23,16 @@ const Dashboard = () => {
 
   // api to get dashboard stats
   const { data: dashboardStatsData } = useQuery(GET_DASHBOARD_STATS);
-useSocketHook()
+  useSocketHook();
   useEffect(() => {
     if (!validateAuth()) {
       router.push('/login');
     }
   }, []);
 
-
+  useEffect(() => {
+    trackMixpanelEvent(PPD_DASHBOARD_VIEW);
+  }, []);
   const data = [
     {
       text: 'You have new RFQ change request to <user Name>',
@@ -65,20 +72,23 @@ useSocketHook()
     },
   ];
 
-
   return (
     <div className="mt-10">
       <div className="container">
         <div className="row">
           <div className="col-12 col-md-4 col-lg-3 mb-4">
             <div className="cardDiv">
-              <h2>{dashboardStatsData?.getDashboardData?.data?.rfqRequest || 0}</h2>
+              <h2>
+                {dashboardStatsData?.getDashboardData?.data?.rfqRequest || 0}
+              </h2>
               <p className="mb-0 text-dark">RFQ Requests</p>
             </div>
           </div>
           <div className="col-12 col-md-4 col-lg-3 mb-4">
             <div className="cardDiv">
-              <h2>{dashboardStatsData?.getDashboardData?.data?.poReceived || 0}</h2>
+              <h2>
+                {dashboardStatsData?.getDashboardData?.data?.poReceived || 0}
+              </h2>
               <p className="mb-0 text-dark">PO Received</p>
             </div>
           </div>
@@ -87,7 +97,9 @@ useSocketHook()
               <h2>
                 $
                 {dashboardStatsData?.getDashboardData?.data?.totalEarnings
-                  ? dashboardStatsData?.getDashboardData?.data?.totalEarnings.toFixed(2)
+                  ? dashboardStatsData?.getDashboardData?.data?.totalEarnings.toFixed(
+                      2
+                    )
                   : 0}
               </h2>
               <p className="mb-0 text-dark">Earning</p>

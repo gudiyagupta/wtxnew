@@ -7,6 +7,8 @@ import { useMutation } from '@apollo/client';
 import OtpInput from 'react-otp-input';
 import FcmTokenComp from '../firebaseForeground/firebaseForeground';
 import Cookies from 'js-cookie';
+import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import { PPD_AUTH_OTP_VERIFY } from 'apps/ppd/constants/mix_panel_constant';
 
 interface IProps {
   backButton: any;
@@ -56,6 +58,10 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
           },
         },
       });
+       trackMixpanelEvent(PPD_AUTH_OTP_VERIFY,{
+        status:data?.signupOtpVerify?.success,
+        onboardStatus: data?.signupOtpVerify?.onboardedStatus
+      })
       if (!data?.signupOtpVerify?.success) {
         toast.error(data?.signupOtpVerify?.message);
       } else {

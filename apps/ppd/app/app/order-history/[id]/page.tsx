@@ -30,6 +30,16 @@ import QRCodeModal from '../../../../components/modal/qr-code-modal';
 import OrderDetailModal from '../OrderDetailModal';
 import viewIcon from '../../../../assets/eyeIcon.png';
 import { FEDEX_URL } from 'apps/ppd/utils/constants';
+import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import {
+  PPD_ORDER_HISTORY_ORDER_CHANGE_STATUS,
+  PPD_ORDER_HISTORY_PPD_PURCHASE_ORDER,
+  PPD_ORDER_HISTORY_PRIMARY_ORDER_GENERATE_QR,
+  PPD_ORDER_HISTORY_PRIMARY_ORDER_SCAN_QR,
+  PPD_ORDER_HISTORY_VIEW_LABEL,
+  PPD_ORDER_HISTORY_VIEW_NFTCARD_DETAIL,
+  PPD_ORDER_HISTORY_VIEW_TRACKORDER_DETAIL,
+} from 'apps/ppd/constants/mix_panel_constant';
 
 const ASSIGN_DRIVER_STATUS = [
   'READY_FOR_PICKUP_SELLER',
@@ -178,6 +188,9 @@ const page = (props: any) => {
   const generateQrCodeHandler = async (SubPoId: any) => {
     setIsloading(true);
     try {
+      trackMixpanelEvent(PPD_ORDER_HISTORY_PRIMARY_ORDER_GENERATE_QR, {
+        poId: SubPoId,
+      });
       const { data } = await generateQRDataPPD({
         variables: {
           poId: SubPoId,
@@ -213,6 +226,9 @@ const page = (props: any) => {
   };
 
   const handleChangeStatus = () => {
+    trackMixpanelEvent(PPD_ORDER_HISTORY_ORDER_CHANGE_STATUS, {
+      poId: apiData?.id,
+    });
     chnageOrderStatus({ variables: { poId: apiData?.id } });
   };
   const handleUpdate = () => {
@@ -232,6 +248,9 @@ const page = (props: any) => {
             className="btn-filled width-160px ms-1 p-2"
             onClick={() => {
               if (item?.logisticsBy === 'ThirdParty') {
+                trackMixpanelEvent(PPD_ORDER_HISTORY_VIEW_TRACKORDER_DETAIL, {
+                  poId: item?.masterTrackingNumber,
+                });
                 window.open(
                   `${FEDEX_URL}${item?.masterTrackingNumber}`,
                   '_blank'
@@ -241,6 +260,9 @@ const page = (props: any) => {
                   type === 'sub-pickup'
                     ? `id=${item?.sellerPoId}`
                     : `id=${item?.id}`;
+                trackMixpanelEvent(PPD_ORDER_HISTORY_VIEW_TRACKORDER_DETAIL, {
+                  poId: idParam,
+                });
                 window.location.href = `/app/track-order?${idParam}`;
               }
             }}
@@ -311,6 +333,12 @@ const page = (props: any) => {
                       className="btn-filled width-140px ms-1"
                       onClick={() => {
                         window.location.href = `/app/track-order?id=${apiData?.id}`;
+                        trackMixpanelEvent(
+                          PPD_ORDER_HISTORY_VIEW_TRACKORDER_DETAIL,
+                          {
+                            poId: apiData?.id,
+                          }
+                        );
                       }}
                     >
                       Track Order
@@ -384,6 +412,9 @@ const page = (props: any) => {
                   className="link_button view-link mt-1 cursor-pointer"
                   onClick={() => {
                     setShowNft(true);
+                    trackMixpanelEvent(PPD_ORDER_HISTORY_VIEW_NFTCARD_DETAIL, {
+                      poId: apiData?.id,
+                    });
                   }}
                 >
                   {' '}
@@ -625,7 +656,13 @@ const page = (props: any) => {
             <div className="d-flex align-items-center">
               <h5 className="mb-0">
                 PPD Purchase Order:{' '}
-                <span>
+                <span
+                  onClick={() => {
+                    trackMixpanelEvent(PPD_ORDER_HISTORY_PPD_PURCHASE_ORDER, {
+                      poId: apiData?.id,
+                    });
+                  }}
+                >
                   <Link
                     href={`/app/rfq-details/applied-${apiData?.id}`}
                     className="fs-6 order-history-link"
@@ -648,7 +685,14 @@ const page = (props: any) => {
                       <div className="d-flex align-items-center ">
                         <h5 className="mb-0">
                           Logistics Label:{' '}
-                          <span>
+                          <span
+                            onClick={() => {
+                              trackMixpanelEvent(PPD_ORDER_HISTORY_VIEW_LABEL, {
+                                href = apiData?.shipmentDetails?.labelDownload
+                                  ?.pdf,
+                              });
+                            }}
+                          >
                             <Link
                               href={
                                 apiData?.shipmentDetails?.labelDownload?.pdf ||
@@ -677,7 +721,13 @@ const page = (props: any) => {
                     <div className="d-flex align-items-center ">
                       <h5 className="mb-0">
                         Logistics Label:{' '}
-                        <span>
+                        <span
+                          onClick={() => {
+                            trackMixpanelEvent(PPD_ORDER_HISTORY_VIEW_LABEL, {
+                              href = apiData?.labelData?.[0]?.url,
+                            });
+                          }}
+                        >
                           <Link
                             href={apiData?.labelData?.[0]?.url || ''}
                             className="fs-6 order-history-link"
@@ -702,7 +752,10 @@ const page = (props: any) => {
             <button
               className="btn btn-secondary pb-2"
               disabled={isloading}
-              onClick={() => setOpenQRModal(true)}
+              onClick={() => {
+                setOpenQRModal(true);
+                trackMixpanelEvent(PPD_ORDER_HISTORY_PRIMARY_ORDER_SCAN_QR);
+              }}
             >
               {!isloading ? (
                 'Scan QR from driver'
