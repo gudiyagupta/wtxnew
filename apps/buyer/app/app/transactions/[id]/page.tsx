@@ -139,12 +139,12 @@ export default function Id({ params }: Props) {
                       <strong>Amount:</strong>
                     </div>
                     <PriceBreakDownCard orderType="primary"
-                     
+                       type="transaction"
                       IntegrityTracker={transactionDetail?.integrityTracker}
                       TrackerFee={transactionDetail?.trackerFee}
                       platformFee={transactionDetail?.fees}
                       trackerCost={transactionDetail?.trackerData?.trackerCost}
-                      total={transactionDetail?.total}
+                      total={transactionDetail?.amount}
                       orderAmoount={transactionDetail?.subTotal} />
                     {/* <div className="col-sm-8">${transactionDetail?.amount}</div> */}
                   </div>
@@ -212,11 +212,12 @@ export default function Id({ params }: Props) {
                     </p>
                     <PriceBreakDownCard
                       orderType="primary"
+                      type="transaction"
                       IntegrityTracker={transactionDetail?.integrityTracker}
                       TrackerFee={transactionDetail?.trackerFee}
                       platformFee={transactionDetail?.fees}
                       trackerCost={transactionDetail?.trackerData?.trackerCost}
-                      total={transactionDetail?.total}
+                      total={transactionDetail?.amount}
                       orderAmoount={transactionDetail?.subTotal}
                     />
                     {/* <p>Transaction Amount : $ {transactionDetail?.amount}</p> */}
