@@ -37,7 +37,7 @@ const OtpPage = ({ backButton, title, email } : IProps) => {
 
       // track mixpanel event
       trackMixpanelEvent(TRACK_RESEND_OTP, {
-        success: data?.resendOtp?.message
+        success: data?.resendOtp?.success
       });
     
       if (!data?.resendOtp?.success)
@@ -61,7 +61,7 @@ const OtpPage = ({ backButton, title, email } : IProps) => {
         
         // track mixpanel event
         trackMixpanelEvent(TRACK_VERIFY_OTP, {
-          success: data?.signupOtpVerify?.message
+          success: data?.signupOtpVerify?.success
         });
         
         if (!data?.signupOtpVerify?.success){

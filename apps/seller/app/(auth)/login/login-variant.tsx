@@ -63,9 +63,9 @@ export default function RegisterControl() {
         toast.success('Logged in Successfully');
         // track user id
         MixpanelUserIdentity(
-          data?.sellerSignin?.userId,
-          data?.sellerSignin?.userName,
-          data?.sellerSignin?.email
+          data?.socialLogin?.userId,
+          data?.socialLogin?.userName,
+          data?.socialLogin?.email
         );
         localStorage.setItem('userId', data?.socialLogin?.userId);
         localStorage.setItem('userName', data?.socialLogin?.userName);
@@ -114,7 +114,7 @@ export default function RegisterControl() {
     
     // track mixpanel event
     trackMixpanelEvent(TRACK_RESEND_OTP, {
-      success: data?.resendOtp?.message
+      success: data?.resendOtp?.success
     });
 
     if (!data?.resendOtp?.success) toast.error(data?.resendOtp?.message);
