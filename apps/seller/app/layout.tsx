@@ -179,6 +179,9 @@ export default function RootLayout({
   mixpanel.init(`${MIX_PANEL_TOKEN}`, {
     autocapture: true,
     debug: true,
+    // ip: false,
+    // 'secure_cookie': true,
+    // cookie_expiration: 90
   });
 
   useEffect(() => {
