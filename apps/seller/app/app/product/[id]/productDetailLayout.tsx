@@ -20,7 +20,8 @@ import {
 } from 'apps/seller/utils/functions';
 import { NO_IMAGE } from 'apps/seller/assets';
 import { useProduct } from '../useProduct';
-
+// css
+import '../product.css';
 interface Product {
   id?: string | null;
   active?: boolean | null;
@@ -434,26 +435,30 @@ const ProductDetailLayout = () => {
                   {product?.sampleAvailability && (
                     <div className="col-5">
                       <h5 className="mt-5">Sample Product Details</h5>
-                      {productDetailsRow(
-                        'Sample Price (Per Unit)',
-                        product?.samplePricePerPiece
-                          ? `$${product?.samplePricePerPiece}`
-                          : 'N/A'
-                      )}
-                      {productDetailsRow(
-                        'Maximum Order Quantity',
-                        product?.sampleQuantityMax
-                      )}
-                      {productDetailsRow(
-                        'Sample Unit',
-                        product?.sampleUnit
-                          ? capitalizeString(product?.sampleUnit)
-                          : 'N/A'
-                      )}
-                      {productDetailsRow(
-                        'Description',
-                        product?.sampleDescription
-                      )}
+                      <table className="table table-bordered product-details-table border-gray-400">
+                        <tbody>
+                          {productDetailsRow(
+                            'Sample Price (Per Unit)',
+                            product?.samplePricePerPiece
+                              ? `$${product?.samplePricePerPiece}`
+                              : 'N/A'
+                          )}
+                          {productDetailsRow(
+                            'Maximum Order Quantity',
+                            product?.sampleQuantityMax
+                          )}
+                          {productDetailsRow(
+                            'Sample Unit',
+                            product?.sampleUnit
+                              ? capitalizeString(product?.sampleUnit)
+                              : 'N/A'
+                          )}
+                          {productDetailsRow(
+                            'Description',
+                            product?.sampleDescription
+                          )}
+                        </tbody>
+                      </table>
                     </div>
                   )}
 

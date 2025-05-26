@@ -1828,6 +1828,8 @@ query SecondaryOrderDetailsForBuyer($secondaryOrderDetailsForBuyerId: ID!) {
     success
     data {
       createdBy
+      totalAmount
+      dsrFees
       productName
       orderId
       description
@@ -1865,6 +1867,8 @@ query SecondaryOrderDetailsForBuyer($secondaryOrderDetailsForBuyerId: ID!) {
           categoryName
           subCategoryName
         }
+        paymentFees
+        trackerFee
         isBuyerToBuyerDelivery
         isBST
         bstPOId
@@ -2808,7 +2812,10 @@ query GetPoById($poId: String!) {
         type
         url
       }
+     trackerFee
+      paymentFees       
     }
+    
   }
 }
 `;
@@ -3324,6 +3331,8 @@ query GetTransactionById($transactionId: String!) {
     message
     items {
       id
+        fees
+      trackerFee
       senderId
       receipientId
       amount
