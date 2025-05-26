@@ -1828,6 +1828,8 @@ query SecondaryOrderDetailsForBuyer($secondaryOrderDetailsForBuyerId: ID!) {
     success
     data {
       createdBy
+      totalAmount
+      dsrFees
       productName
       orderId
       description
@@ -3329,6 +3331,8 @@ query GetTransactionById($transactionId: String!) {
     message
     items {
       id
+        fees
+      trackerFee
       senderId
       receipientId
       amount
