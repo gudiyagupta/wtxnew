@@ -20,8 +20,8 @@ export function MixpanelUserIdentity(
       mixpanel.identify(identity);
     }
     mixpanel.people.set({
-      name: name,
-      email: email
+      '$name': name,
+      '$email': email
     });
   } catch (error) {
     // Silently ignore any error from mixpanel
