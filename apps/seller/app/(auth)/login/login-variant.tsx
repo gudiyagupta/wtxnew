@@ -18,7 +18,7 @@ import {
 import validationSchema from '../../../validations/loginValidation';
 import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
 import { clearUserData } from 'apps/seller/utils/functions';
-import { AUTH_LOGIN } from 'apps/seller/constants';
+import { AUTH_LOGIN, TRACK_RESEND_OTP } from 'apps/seller/constants';
 import { MixpanelUserIdentity, trackMixpanelEvent } from 'apps/seller/utils';
 
 export default function RegisterControl() {
@@ -111,6 +111,12 @@ export default function RegisterControl() {
         },
       },
     });
+    
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_RESEND_OTP, {
+      success: data?.resendOtp?.message
+    });
+
     if (!data?.resendOtp?.success) toast.error(data?.resendOtp?.message);
     else {
       toast.success('Otp sent successfully!');
