@@ -19,15 +19,15 @@ import { clearUserData, handleNameBlur } from 'apps/seller/utils/functions';
 import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
 import useSocialAuth from 'apps/seller/hooks/useSocialAuth';
 import { USDA_LOGO } from 'apps/seller/assets';
-import { MixPanelRegister, trackMixpanelEvent } from 'apps/seller/utils';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import usdaValidationSchema from 'apps/seller/validations/usdaSignupValidation';
+import { AUTH_SIGNUP } from 'apps/seller/constants';
 // api
 import {
   SIGNUP_USER,
   SOCIAL_SIGNUP_USER,
   FIND_USDA_ACTION,
 } from '../../../graphql/mutation/auth';
-import usdaValidationSchema from 'apps/seller/validations/usdaSignupValidation';
-import { AUTH_SIGNUP } from 'apps/seller/constants';
 // css
 // import 'react-slider-verify/dist/index.css';
 
@@ -179,14 +179,6 @@ export default function RegisterControl() {
       localStorage.setItem('refreshToken', data?.socialSignUp?.refreshToken);
       setFCMCalled(true);
       clearUserData();
-       // store signup data
-      MixPanelRegister({
-        fullName: values?.name,
-        phone: values?.mobileNumber,
-        businessName: values?.business_name,
-        email: values?.email,
-        country: values?.country,
-      });
       window.location.href = '/onboarding';
     } else {
       setLoading(false);
@@ -239,15 +231,6 @@ export default function RegisterControl() {
       setShowVerification(true);
       setInitialValues(values);
       setLoading(false);
-
-      // store signup data
-      MixPanelRegister({
-        fullName: values?.name,
-        phone: values?.mobileNumber,
-        businessName: loginViaUSDA ? values?.entityName : values?.business_name,
-        email: values?.email,
-        country: values?.country,
-      });
     }
   };
 

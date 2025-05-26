@@ -10,11 +10,19 @@ export function MixPanelRegister(properties = {}) {
 }
 
 // login ID
-export function MixpanelUserIdentity(identity: string) {
+export function MixpanelUserIdentity(
+  identity: string,
+  name: string,
+  email: string
+) {
   try {
     if (identity) {
       mixpanel.identify(identity);
     }
+    mixpanel.people.set({
+      name: name,
+      email: email
+    });
   } catch (error) {
     // Silently ignore any error from mixpanel
   }
