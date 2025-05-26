@@ -192,17 +192,17 @@ const RFQ = () => {
           }}
           selctedTabIndex={selctedTabIndex}
           searchPlaceholder="Search"
-          setOnDiscussSearch={() => {
-            setOnDiscussSearch;
-            trackMixpanelEvent(PPD_RFQ_ONGOING_SEARCH);
+          setOnDiscussSearch={setOnDiscussSearch}
+          setOpenSearch={setOpenSearch}
+          setAcceptedSearch={setAcceptedSearch}
+          openTrack={()=>{
+            trackMixpanelEvent(PPD_RFQ_OPEN_SEARCH)
           }}
-          setOpenSearch={() => {
-            trackMixpanelEvent(PPD_RFQ_OPEN_SEARCH);
-            setOpenSearch;
+            ongoingTrack={()=>{
+            trackMixpanelEvent(PPD_RFQ_ONGOING_SEARCH)
           }}
-          setAcceptedSearch={() => {
-            setAcceptedSearch;
-            trackMixpanelEvent(PPD_RFQ_ACCEPTED_SEARCH);
+            acceptedTrack={()=>{
+            trackMixpanelEvent(PPD_RFQ_ACCEPTED_SEARCH)
           }}
         />
         {(options[0]?.status || selctedTabIndex === '0') && (
