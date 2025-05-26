@@ -22,6 +22,11 @@ import useSocialAuth from 'apps/ppd/hooks/useSocialAuth';
 import SocialValidationSchema from 'apps/ppd/validations/socialSignupValidator';
 import FcmTokenComp from 'apps/ppd/components/firebaseForeground/firebaseForeground';
 import { clearUserData } from 'apps/ppd/utils';
+import { MixPanelRegister, trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import {
+  PPD_AUTH_REGISTER,
+  PPD_AUTH_SOCIAL_REGISTER,
+} from 'apps/ppd/constants/mix_panel_constant';
 
 export default function RegisterControl() {
   const [signupUser] = useMutation(SIGNUP_USER, {
@@ -140,6 +145,16 @@ export default function RegisterControl() {
             input: body,
           },
         });
+        MixPanelRegister({
+          fullName: values.name,
+          phone: values.mobileNumber,
+          email: values.email,
+          accessToken: values?.socialToken,
+          businessName: values.business_name,
+          country: values.country,
+          status: data?.socialSignUp?.success,
+        });
+        trackMixpanelEvent(PPD_AUTH_SOCIAL_REGISTER);
         if (!data?.socialSignUp?.success) {
           toast.error(data?.socialSignUp?.message);
           setLoading(false);
@@ -173,6 +188,16 @@ export default function RegisterControl() {
             input: body,
           },
         });
+        MixPanelRegister({
+          fullName: name,
+          phone: mobileNumber,
+          businessName: business_name,
+          email: email,
+          country: country,
+          status: data?.ppdSignup?.success,
+        });
+        trackMixpanelEvent(PPD_AUTH_REGISTER);
+
         if (!data?.ppdSignup?.success) {
           toast.error(data?.ppdSignup?.message);
           setLoading(false);

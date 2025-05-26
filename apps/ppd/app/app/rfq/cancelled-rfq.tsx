@@ -6,6 +6,8 @@ import RFQCard from '../../../components/cards/rfq-card';
 import ViewCancelReason from '../../../components/modal/view-cancel-reason';
 import { WTX_LOGO_URL } from 'apps/ppd/utils/constants';
 import { formatDate } from 'apps/ppd/utils';
+import { PPD_RFQ_REJECTED_VIEW_DETAIL } from 'apps/ppd/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 
 const CancelledRFQ = (props: any) => {
   const apiData = props?.data?.getRfqList?.list;
@@ -15,10 +17,10 @@ const CancelledRFQ = (props: any) => {
     subtitle1: string;
     subtitle2: string;
     subtitle2_value: string;
-    image:string;
-    isShowBtn:boolean;
-    items:{ key: string, value: string }[];
-    features:{ key: string, value: string }[];
+    image: string;
+    isShowBtn: boolean;
+    items: { key: string; value: string }[];
+    features: { key: string; value: string }[];
   }[] = [];
   const router = useRouter();
   const [viewReason, setViewReason] = useState(false);
@@ -31,18 +33,22 @@ const CancelledRFQ = (props: any) => {
       subtitle2: 'RFQ Posted By:',
       subtitle2_value: `${item?.buyerName}`,
       image: item?.productImage || WTX_LOGO_URL,
-      isShowBtn:false,
-      items:[
+      isShowBtn: false,
+      items: [
         {
           key: 'Cancelled By: ',
           value: `${item?.buyerName}`,
         },
         {
           key: 'Reason to Cancel: ',
-          value: `${item?.reason?.length > 29 ? item?.reason.substring(1,30) + '...' : item?.reason}`,
+          value: `${
+            item?.reason?.length > 29
+              ? item?.reason.substring(1, 30) + '...'
+              : item?.reason
+          }`,
         },
       ],
-      features:[
+      features: [
         {
           key: 'Cancelled On',
           value: formatDate(item?.expiryDate),
@@ -51,7 +57,6 @@ const CancelledRFQ = (props: any) => {
     };
     newArray.push(newItem);
   });
-
 
   // const data = {
   //   title: 'RFQ ID:',
@@ -88,22 +93,29 @@ const CancelledRFQ = (props: any) => {
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        {newArray?.length > 0 ? newArray?.map((item: any) => (
-          <RFQCard
-            onCancel={() => setViewReason(true)}
-            data={item}
-            key={item.title_value}
-            type="cancel"
-            onView={() => router.push(`/app/rfq-details/cancel-${item.title_value}`)}
-          />
-        ))
-      :    <div className="text-center py-3">
-      <h3 className="m-0 text-muted py-4">
-        <i className="fa fa-warning me-2" />
-        No List Found
-      </h3>
-    </div>
-      }
+        {newArray?.length > 0 ? (
+          newArray?.map((item: any) => (
+            <RFQCard
+              onCancel={() => setViewReason(true)}
+              data={item}
+              key={item.title_value}
+              type="cancel"
+              onView={() => {
+                router.push(`/app/rfq-details/cancel-${item.title_value}`);
+                trackMixpanelEvent(PPD_RFQ_REJECTED_VIEW_DETAIL, {
+                  id: item.title_value,
+                });
+              }}
+            />
+          ))
+        ) : (
+          <div className="text-center py-3">
+            <h3 className="m-0 text-muted py-4">
+              <i className="fa fa-warning me-2" />
+              No List Found
+            </h3>
+          </div>
+        )}
       </div>
       {viewReason && <ViewCancelReason onClose={() => setViewReason(false)} />}
     </div>

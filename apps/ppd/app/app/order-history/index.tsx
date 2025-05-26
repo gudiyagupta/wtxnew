@@ -13,6 +13,8 @@ import { useQuery } from '@apollo/client';
 import { GET_ORDER_HISTORY } from '../../../../ppd/graphql/queries';
 import moment from 'moment';
 import PaginatedItems from 'apps/ppd/components/pagination/pagination';
+import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import { PPD_ORDER_HISTORY_FILTER_ORDER_LIST, PPD_ORDER_HISTORY_SEARCH_ORDER_LIST, PPD_ORDER_HISTORY_VIEW_ORDER_DETAIL, PPD_ORDER_HISTORY_VIEW_ORDER_LIST } from 'apps/ppd/constants/mix_panel_constant';
 
 function OrderHistory(props: any) {
   const router = useRouter();
@@ -115,6 +117,9 @@ function OrderHistory(props: any) {
     indexOfFirstItem,
     indexOfLastItem
   );
+  useEffect(()=>{
+    trackMixpanelEvent(PPD_ORDER_HISTORY_VIEW_ORDER_LIST)
+  },[])
   return (
     <div className="container-fluid mt-5 mb-5 bg-white">
       <div className="w-100">
@@ -132,8 +137,15 @@ function OrderHistory(props: any) {
               searchPlaceholder="Search By Name,Id"
               onChange={(e: any) => {
                 setSearchParam(e.target.value);
+                trackMixpanelEvent(PPD_ORDER_HISTORY_SEARCH_ORDER_LIST,{
+                  value:e.target.value
+                })
               }}
-              handleChange={(e: any) => setSelectFilter(e.target.value)}
+              handleChange={(e: any) => {setSelectFilter(e.target.value)
+                trackMixpanelEvent(PPD_ORDER_HISTORY_FILTER_ORDER_LIST,{
+                  value:e.target.value
+                })
+              }}
               customFilter
               onFilter={() => {
                 setOpen(true);
@@ -202,10 +214,14 @@ function OrderHistory(props: any) {
                         <td>
                           <div
                             onClick={() =>
+                              {
+
                               window.location.href =  `/app/order-history/${order?.id}?ppd-poID=${order?.ppdPo?.poId}`
-                              // router.push(
-                              //   `/app/order-history/${order?.id}?ppd-poID=${order?.ppdPo?.poId}`
-                              // )
+                               trackMixpanelEvent(PPD_ORDER_HISTORY_VIEW_ORDER_DETAIL,{
+                                 orderId:order?.id
+                            })}
+                              
+        
                             }
                           >
                             <img

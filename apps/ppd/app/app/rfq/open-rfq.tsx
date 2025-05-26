@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation';
 import RFQCard from '../../../components/cards/rfq-card';
 import moment from 'moment';
 import toast from 'react-hot-toast';
+import { PPD_RFQ_OPEN_VIEW_SEND_QUOTE } from 'apps/ppd/constants/mix_panel_constant';
+import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 
 const OpenRFQ = (props: any) => {
   const router = useRouter();
@@ -89,6 +91,9 @@ const OpenRFQ = (props: any) => {
                 id={item.title_value}
                 onView={() => {
                   window.location.href = `/app/rfq-details/open-rfq-${item.id}/`;
+                     trackMixpanelEvent(PPD_RFQ_OPEN_VIEW_SEND_QUOTE,{
+                      id:item?.id
+                     })
                   // router.push(`/app/rfq-details/open-rfq-${item.id}/`);
                 }}
               />

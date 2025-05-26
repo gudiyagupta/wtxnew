@@ -1623,9 +1623,9 @@ export default function Id({ params }: Props) {
             {/* pricebreakdown */}
               <PriceBreakDownCard orderType="secondary"
               IntegrityTracker={false}
-              platformFee={order?.poDetails?.paymentFees}
-              total={order?.poDetails?.total}
-              orderAmoount={order?.poDetails?.subTotal}/>
+              platformFee={order?.dsrFees}
+              total={order?.totalAmount}
+              orderAmoount={order?.fixedPriceDetails?.price}/>
               <div className="mt-4 ms-3">
                 <div className="table-responsive mt-4">
                   <h5>Secondary Po Detail</h5>
