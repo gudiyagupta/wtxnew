@@ -687,10 +687,9 @@ const page = (props: any) => {
                           Logistics Label:{' '}
                           <span
                             onClick={() => {
-                              trackMixpanelEvent(PPD_ORDER_HISTORY_VIEW_LABEL, {
-                                href = apiData?.shipmentDetails?.labelDownload
-                                  ?.pdf,
-                              });
+                              trackMixpanelEvent(PPD_ORDER_HISTORY_VIEW_LABEL
+                                
+                              );
                             }}
                           >
                             <Link
@@ -723,9 +722,7 @@ const page = (props: any) => {
                         Logistics Label:{' '}
                         <span
                           onClick={() => {
-                            trackMixpanelEvent(PPD_ORDER_HISTORY_VIEW_LABEL, {
-                              href = apiData?.labelData?.[0]?.url,
-                            });
+                            trackMixpanelEvent(PPD_ORDER_HISTORY_VIEW_LABEL);
                           }}
                         >
                           <Link
