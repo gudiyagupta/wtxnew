@@ -39,6 +39,7 @@ export default function RegisterControl() {
     });
     // track mixpanel event
     trackMixpanelEvent(TRACK_FORGOT_PASSWORD, {
+      email: email,
       success: data?.forgotPassword?.success,
     });
     if (!data?.forgotPassword?.success)
