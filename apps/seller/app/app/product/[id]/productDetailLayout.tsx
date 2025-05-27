@@ -21,7 +21,7 @@ import {
 import { NO_IMAGE } from 'apps/seller/assets';
 import { useProduct } from '../useProduct';
 import { trackMixpanelEvent } from 'apps/seller/utils';
-import { PRODUCT_DETAILS_PRODUCT_DETAILS_TAB_VIEW, PRODUCT_DETAILS_SELLER__DETAILS_TAB_VIEW, PRODUCT_DETAILS_UPDATE_STATUS } from 'apps/seller/constants';
+import { PRODUCT_DETAILS_PRODUCT_DETAILS_TAB_VIEW, PRODUCT_DETAILS_SELLER_DETAILS_TAB_VIEW, PRODUCT_DETAILS_UPDATE_STATUS } from 'apps/seller/constants';
 // css
 import '../product.css';
 interface Product {
@@ -220,7 +220,7 @@ const ProductDetailLayout = () => {
       trackMixpanelEvent(PRODUCT_DETAILS_PRODUCT_DETAILS_TAB_VIEW);
     }else {
       // track mixpanel event - details tab view
-      trackMixpanelEvent(PRODUCT_DETAILS_SELLER__DETAILS_TAB_VIEW);
+      trackMixpanelEvent(PRODUCT_DETAILS_SELLER_DETAILS_TAB_VIEW);
     }
   },[tab])
 
