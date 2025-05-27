@@ -1,10 +1,17 @@
 'use client';
+// third party
+import { useState } from 'react';
+import parse from 'html-react-parser';
 import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
+// custom
 import TableHeader from 'apps/seller/components/table-header/TableHeader';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import { TRACK_TRAINING_FILTER, TRACK_TRAINING_SEARCH } from 'apps/seller/constants';
+import { WTX_LOGO } from 'apps/seller/assets';
+// api
 import { GET_TRAINING_LIST } from 'apps/seller/graphql/queries/training';
-import React, { useState } from 'react';
-import parse from 'html-react-parser';
+// css
 import './training.css';
 
 const Training = () => {
@@ -39,9 +46,15 @@ const Training = () => {
                 statusOptions={['Latest to Oldest', 'Oldest to Latest']}
                 searchPlaceholder="Search By Title"
                 onChange={(e: any) => {
-                  setSearchParam(e.target.value);
+                  setSearchParam(e?.target?.value);
+                  // track mixpanel event
+                  trackMixpanelEvent(TRACK_TRAINING_SEARCH);
                 }}
-                handleChange={(e: any) => setSelectFilter(e.target.value)}
+                handleChange={(e: any) => {
+                  setSelectFilter(e?.target?.value);
+                  // track mixpanel event
+                  trackMixpanelEvent(TRACK_TRAINING_FILTER);
+                }}
               />
             </div>
           </div>
@@ -57,7 +70,6 @@ const Training = () => {
                       (attachment: any) => attachment?.type === 'image'
                     );
 
-                    console.log('imageAtatchment', imageAtatchment);
                     return (
                       <div
                         className={`tutorial-card ${'card-left'}`}
@@ -69,7 +81,7 @@ const Training = () => {
                               href={
                                 imageAtatchment
                                   ? imageAtatchment?.url
-                                  : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png'
+                                  : WTX_LOGO
                               }
                               target="_blank"
                             >
@@ -78,7 +90,7 @@ const Training = () => {
                                 src={
                                   imageAtatchment
                                     ? imageAtatchment?.url
-                                    : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png'
+                                    : WTX_LOGO
                                 }
                                 height={200}
                                 width={300}
