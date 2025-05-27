@@ -1,5 +1,5 @@
 'use client';
-import { AdminPageHeader, Spinner } from '@wtx/shared/ui';
+import { Spinner } from '@wtx/shared/ui';
 import Star from '../../../../components/star/star';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -20,6 +20,8 @@ import {
 } from 'apps/seller/utils/functions';
 import { NO_IMAGE } from 'apps/seller/assets';
 import { useProduct } from '../useProduct';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import { PRODUCT_DETAILS_PRODUCT_DETAILS_TAB_VIEW, PRODUCT_DETAILS_SELLER__DETAILS_TAB_VIEW, PRODUCT_DETAILS_UPDATE_STATUS } from 'apps/seller/constants';
 // css
 import '../product.css';
 interface Product {
@@ -178,6 +180,11 @@ const ProductDetailLayout = () => {
           status: StatusFlag === true ? false : true,
         },
       });
+      // track mixpanel event
+      trackMixpanelEvent(PRODUCT_DETAILS_UPDATE_STATUS, {
+          publish: !StatusFlag,
+          success: data?.updateProductStatus?.success
+      });
       if (data?.updateProductStatus?.success) {
         toast.success(data?.updateProductStatus?.message);
         setTimeout(() => {
@@ -205,6 +212,17 @@ const ProductDetailLayout = () => {
       setAvgRatingValue(averageRating);
     }
   }, [sellerRating]);
+
+  // track mixpanel for tab view
+  useEffect(()=>{
+    if(tab==='products') {
+      // track mixpanel event - products tab view 
+      trackMixpanelEvent(PRODUCT_DETAILS_PRODUCT_DETAILS_TAB_VIEW);
+    }else {
+      // track mixpanel event - details tab view
+      trackMixpanelEvent(PRODUCT_DETAILS_SELLER__DETAILS_TAB_VIEW);
+    }
+  },[tab])
 
   return (
     <>
@@ -256,14 +274,7 @@ const ProductDetailLayout = () => {
             </div>
           </div>
         </div>
-        {/* <AdminPageHeader
-          handler={updateProductStatusHandler()}
-          isloading={isLoading}
-          name={'Product Details'}
-          buttonName="Back"
-          link="/app/product"
-          subButton="Publish Product"
-        /> */}
+        
       </div>
       <Spinner show={isLoading || loading}>
         <div className="d-lg-flex pb-1">

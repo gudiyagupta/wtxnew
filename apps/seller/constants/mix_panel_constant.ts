@@ -35,10 +35,12 @@ export const TRACK_PRODUCT_BULK_UPLOAD_DOWNLOAD_INVALID_PRODUCT_CSV =
   'seller_product_bulkUploadDownloadInvalidProductsCsv';
 
 //Product Details
-export const PRODUCT_DETAILS_PUBLISHED =
-  'seller_product_detailsPublished_clicked';
-export const PRODUCT_DETAILS_UNPUBLISHED =
-  'seller_product_detailsUnpublished_clicked';
+// export const PRODUCT_DETAILS_PUBLISHED =
+//   'seller_product_detailsPublished_clicked';
+// export const PRODUCT_DETAILS_UNPUBLISHED =
+//   'seller_product_detailsUnpublished_clicked';
+export const PRODUCT_DETAILS_UPDATE_STATUS =
+  'seller_product_details_updateStatus';
 export const PRODUCT_DETAILS_PRODUCT_DETAILS_TAB_VIEW =
   'seller_product_detailsProductDetailsTabView'; // modified
 export const PRODUCT_DETAILS_SELLER__DETAILS_TAB_VIEW =
