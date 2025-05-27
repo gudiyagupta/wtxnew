@@ -27,6 +27,8 @@ import { useSocketHook } from 'apps/seller/utils/useSocketHook';
 import { initializeSocketListeners } from 'apps/seller/utils/socketData';
 import { socket } from 'apps/seller/utils/socket';
 import useRfq from './useRfq';
+import { TRACK_RFQ_ACCEPTED_TAB_VIEW } from 'apps/seller/constants';
+import { trackMixpanelEvent } from 'apps/seller/utils';
 // modals
 import IntegrityTracker from 'apps/seller/components/integrityTracker/tracker';
 import AddIntegrityTracker from 'apps/seller/components/integrityTracker/trackerAddDetail';
@@ -573,6 +575,11 @@ const AcceptedRfq = (props: any) => {
       return () => clearTimeout(timer);
     }
   }, [acceptedsearchParam, Acceptedfilter, acceptedRFQListData]);
+
+  useEffect(() => {
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_RFQ_ACCEPTED_TAB_VIEW);
+  }, []);
 
   return (
     <div>

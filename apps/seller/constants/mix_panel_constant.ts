@@ -65,3 +65,10 @@ export const TRACK_ORDER_DETAILS_TRACKER_DETAILS_CLICKED =
 // training
 export const TRACK_TRAINING_SEARCH = 'seller_training_search';
 export const TRACK_TRAINING_FILTER = 'seller_training_filter';
+
+// RFQ events
+export const TRACK_RFQ_OPEN_TAB_VIEW = 'seller_rfq_openTabView';
+export const TRACK_RFQ_INVITED_TAB_VIEW = 'seller_rfq_invitedTabView';
+export const TRACK_RFQ_ONGOING_TAB_VIEW = 'seller_rfq_ongoingTabView';
+export const TRACK_RFQ_ACCEPTED_TAB_VIEW = 'seller_rfq_acceptedTabView';
+export const TRACK_RFQ_REJECTED_TAB_VIEW = 'seller_rfq_rejectedTabView';

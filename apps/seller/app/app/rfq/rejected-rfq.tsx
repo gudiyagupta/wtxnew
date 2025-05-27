@@ -1,13 +1,16 @@
 'use client';
-import React, { useState, useEffect } from 'react';
-
-import RFQCard from '../../../components/cards/rfq-card';
-import { GET_REJECTED_RFQ_LIST } from '../../../graphql/queries/rfq';
+import { useState, useEffect } from 'react';
 import { useQuery } from '@apollo/client';
-
+// custom
+import RFQCard from '../../../components/cards/rfq-card';
 import { Spinner } from '@wtx/shared/ui';
 import ViewDetailsModal from '../../../components/modal/view-detail-modal';
 import { formatDate } from 'apps/seller/utils/functions';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import { TRACK_RFQ_REJECTED_TAB_VIEW } from 'apps/seller/constants';
+// api
+import { GET_REJECTED_RFQ_LIST } from '../../../graphql/queries/rfq';
+
 const RejectedRfq = (props: any) => {
   const [spinner, showSpinner] = useState<boolean>(true);
   const [newArray, setNewArray] = useState<any[]>([]);
@@ -42,7 +45,7 @@ const RejectedRfq = (props: any) => {
       subtitle3_value: item?.overallPrice
         ? ` $${item?.overallPrice?.toFixed(2)}`
         : ' N/A',
-      isSampleOrder: item?.isSampleOrder,        
+      isSampleOrder: item?.isSampleOrder,
       items: [
         {
           key: 'RFQ Posted By: ',
@@ -146,6 +149,11 @@ const RejectedRfq = (props: any) => {
       return () => clearTimeout(timer);
     }
   }, [cancelsearchParam, Rejectedfilter, rejectedListData]);
+
+  useEffect(() => {
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_RFQ_REJECTED_TAB_VIEW);
+  }, []);
 
   return (
     <>

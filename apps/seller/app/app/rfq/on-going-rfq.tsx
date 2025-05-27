@@ -2,13 +2,16 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
-import { Spinner } from '@wtx/shared/ui';
+import toast from 'react-hot-toast';
 
 // static imports
+import { Spinner } from '@wtx/shared/ui';
 import RFQCard from '../../../components/cards/rfq-card';
-import { GET_ONGOING_RFQ_LIST } from '../../../graphql/queries/rfq';
-import toast from 'react-hot-toast';
 import { formatDate } from 'apps/seller/utils/functions';
+import { TRACK_RFQ_ONGOING_TAB_VIEW } from 'apps/seller/constants';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+// api
+import { GET_ONGOING_RFQ_LIST } from '../../../graphql/queries/rfq';
 
 const OnGoingRfq = (props: any) => {
   const router = useRouter();
@@ -146,6 +149,11 @@ const OnGoingRfq = (props: any) => {
       return () => clearTimeout(timer);
     }
   }, [OngoingsearchParam, Ongoingfilter, ongoingListData]);
+
+  useEffect(() => {
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_RFQ_ONGOING_TAB_VIEW);
+  }, []);
 
   return (
     <div>
