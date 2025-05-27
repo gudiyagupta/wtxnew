@@ -8,6 +8,7 @@ import { Spinner } from '@wtx/shared/ui';
 import TableHeader from 'apps/seller/components/table-header/TableHeader';
 import { trackMixpanelEvent } from 'apps/seller/utils';
 import { TRACK_TRAINING_FILTER, TRACK_TRAINING_SEARCH } from 'apps/seller/constants';
+import { WTX_LOGO } from 'apps/seller/assets';
 // api
 import { GET_TRAINING_LIST } from 'apps/seller/graphql/queries/training';
 // css
@@ -69,7 +70,6 @@ const Training = () => {
                       (attachment: any) => attachment?.type === 'image'
                     );
 
-                    console.log('imageAtatchment', imageAtatchment);
                     return (
                       <div
                         className={`tutorial-card ${'card-left'}`}
@@ -81,7 +81,7 @@ const Training = () => {
                               href={
                                 imageAtatchment
                                   ? imageAtatchment?.url
-                                  : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png'
+                                  : WTX_LOGO
                               }
                               target="_blank"
                             >
@@ -90,7 +90,7 @@ const Training = () => {
                                 src={
                                   imageAtatchment
                                     ? imageAtatchment?.url
-                                    : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png'
+                                    : WTX_LOGO
                                 }
                                 height={200}
                                 width={300}
