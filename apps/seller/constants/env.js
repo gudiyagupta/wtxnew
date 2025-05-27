@@ -30,3 +30,6 @@ export const FIREBASR_VAPID_KEY = process.env.NEXT_PUBLIC_FIREBASR_VAPID_KEY;
 
 // CSV template
 export const CSV_TEMPLATE = process.env.NEXT_PUBLIC_CSV_TEMPLATE
+
+// mixpanel
+export const MIX_PANEL_TOKEN = process.env.NEXT_PUBLIC_MIX_PANEL_TOKEN

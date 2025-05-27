@@ -19,18 +19,10 @@ export const ProductProvider = ({
   >(null);
 
   const productDetailsRow = (label: string, value: any) => (
-    <div className="d-flex w-100">
-      <ul className="list-group rounded-0 w-50">
-        <li className="list-group-item list-group-item-secondary border-right-0">
-          {label}
-        </li>
-      </ul>
-      <ul className="list-group rounded-0 w-50">
-        <li className="list-group-item border-left-0 h-100">
-          {value || 'N/A'}
-        </li>
-      </ul>
-    </div>
+    <tr>
+      <td className="product_table_title py-2 px-3">{label}</td>
+      <td className="product_table_value py-2 px-3">{value}</td>
+    </tr>
   );
 
   return (

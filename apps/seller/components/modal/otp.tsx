@@ -6,6 +6,8 @@ import { VERIFY_OTP, SEND_OTP } from '../../graphql/mutation/auth';
 import { useMutation } from '@apollo/client';
 import OtpInput from 'react-otp-input';
 import Cookies from 'js-cookie';
+import { TRACK_RESEND_OTP, TRACK_VERIFY_OTP } from 'apps/seller/constants';
+import { trackMixpanelEvent } from 'apps/seller/utils';
 
 interface IProps {
     backButton: any
@@ -32,6 +34,12 @@ const OtpPage = ({ backButton, title, email } : IProps) => {
           },
         },
       });
+
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_RESEND_OTP, {
+        success: data?.resendOtp?.success
+      });
+    
       if (!data?.resendOtp?.success)
           toast.error(data?.resendOtp?.message);
         else {
@@ -50,6 +58,12 @@ const OtpPage = ({ backButton, title, email } : IProps) => {
             },
           },
         });
+        
+        // track mixpanel event
+        trackMixpanelEvent(TRACK_VERIFY_OTP, {
+          success: data?.signupOtpVerify?.success
+        });
+        
         if (!data?.signupOtpVerify?.success){
             toast.error(data?.signupOtpVerify?.message);
         }

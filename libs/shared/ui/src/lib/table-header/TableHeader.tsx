@@ -31,7 +31,8 @@ export function TableHeader(props: any) {
     props.setOpenSearch(event.target.value);
     if (props.onChange) {
       props.onChange(event);
-    }
+    } 
+    props?.openTrack()
   };
 
   const handleOnChange1 = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -39,6 +40,7 @@ export function TableHeader(props: any) {
     if (props.onChange) {
       props.onChange(event);
     }
+     props?.ongoingTrack()
   };
 
   const handleOnChange2 = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -46,6 +48,7 @@ export function TableHeader(props: any) {
     if (props.onChange) {
       props.onChange(event);
     }
+     props?.acceptedTrack()
   };
   const handleOnChange3 = (event: React.ChangeEvent<HTMLInputElement>) => {
     props.setAcceptedSearch(event.target.value);

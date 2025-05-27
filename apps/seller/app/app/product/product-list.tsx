@@ -9,7 +9,12 @@ import toast from 'react-hot-toast';
 import productListData from '../../../data/product_list.json';
 import TableHeader from '../../../components/table-header/TableHeader';
 import PaginatedItems from '../../../../seller/components/pagination/pagination';
-import { capitalizeString, formatDate, getKycStatus } from 'apps/seller/utils';
+import {
+  capitalizeString,
+  formatDate,
+  getKycStatus,
+  trackMixpanelEvent,
+} from 'apps/seller/utils';
 import { UploadCsvModal } from 'apps/seller/components';
 import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
 import ConfirmationModal from 'apps/seller/components/modal/confirmation-modal';
@@ -20,6 +25,14 @@ import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 import { CLOSE_SESSION, CONFIRM_SESSION } from 'apps/seller/graphql/mutation';
 // context
 import { useProduct } from './useProduct';
+import {
+  TRACK_PRODUCT_BULK_UPLOAD_CLICK,
+  TRACK_PRODUCT_BULK_UPLOAD_CONFIRM,
+  TRACK_PRODUCT_CREATE_CLICK,
+  TRACK_PRODUCT_EDIT_PRODUCT_CLICK,
+  TRACK_PRODUCT_FILTER,
+  TRACK_PRODUCT_SEARCH,
+} from 'apps/seller/constants';
 
 const ProductList = () => {
   // states
@@ -185,8 +198,18 @@ const ProductList = () => {
     }
   };
 
+  // handle create product
+  const handleCreateProductClick = () => {
+    window.location.href = '/app/product/create';
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_PRODUCT_CREATE_CLICK);
+  };
+
   // handle upload bulk product
   const handleUploadBulkProduct = () => {
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_PRODUCT_BULK_UPLOAD_CLICK);
+
     const kycStat = checkKybStatus();
     if (kycStat) {
       return;
@@ -231,6 +254,10 @@ const ProductList = () => {
       const { data } = await confirmSession({
         variables: { sessionId },
       });
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_PRODUCT_BULK_UPLOAD_CONFIRM, {
+          success: data?.confirmSession?.success
+      });
       if (data?.confirmSession?.success) {
         toast.success(data.confirmSession.message || 'Uploaded successfully!');
         setShowConfirmationModal(false);
@@ -250,7 +277,7 @@ const ProductList = () => {
         buttonName={'Create Product'}
         subButton="Bulk Product Upload"
         handleSubButton={handleUploadBulkProduct}
-        link="/app/product/create"
+        handleButton={handleCreateProductClick}
       />
       <div className="row ">
         <div className="col-xl-12 col-12 mb-5">
@@ -264,8 +291,14 @@ const ProductList = () => {
               searchPlaceholder="Search By Product Name"
               onChange={(e: any) => {
                 setSearchParam(e.target.value);
+                // track mixpanel event
+                trackMixpanelEvent(TRACK_PRODUCT_SEARCH);
               }}
-              handleChange={(e: any) => setSelectFilter(e.target.value)}
+              handleChange={(e: any) => {
+                setSelectFilter(e.target.value);
+                // track mixpanel event
+                trackMixpanelEvent(TRACK_PRODUCT_FILTER);
+              }}
             />
 
             <Spinner show={isLoading || productLoading}>
@@ -403,8 +436,12 @@ const ProductList = () => {
                                   e.preventDefault();
                                   e.stopPropagation();
                                   window.location.href = `/app/product/edit/${product?.id}`;
-                                  // GTI
-                                  // routerr.push(`/app/product/${product?.id}`);
+                                  // track mixpanel event
+                                  trackMixpanelEvent(
+                                    TRACK_PRODUCT_EDIT_PRODUCT_CLICK, {
+                                      id: product?.id
+                                    }
+                                  );
                                 }}
                               >
                                 <i className="bi bi-pencil"></i>

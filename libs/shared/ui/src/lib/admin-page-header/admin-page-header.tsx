@@ -6,6 +6,7 @@ export interface AdminPageHeaderProps {
   buttonName?: string
   link?: string
   subButton?: string
+  handleButton?: () => void
   handleSubButton?: () => void
 }
 
@@ -25,7 +26,7 @@ export function AdminPageHeader(props: AdminPageHeaderProps) {
           }
           {
             props.buttonName && <div>
-              <Link href={(props?.link as string)} className="btn btn-dark mb-1">{props.buttonName}</Link>
+              <button className="btn btn-dark mb-1" onClick={props?.handleButton}>{props?.buttonName}</button>
             </div>
           }
           </div>

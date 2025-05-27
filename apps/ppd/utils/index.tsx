@@ -3,6 +3,8 @@ import moment from 'moment';
 import { auth } from '../firebase';
 import toast from 'react-hot-toast';
 import { AI_QUERY_RESPONSE_REGEX } from '../constants/regex';
+import { trackMixpanelEvent } from './mixPanel';
+import { PPD_AUTH_KYB_VERIFICATION } from '../constants/mix_panel_constant';
 
 export const isValidImageFileUploaded = (file: any, type: string) => {
   let validExtensions;
@@ -110,6 +112,9 @@ export const clearUserData = async () => {
 export const handleRequestKyc = async (kycHandler: any) => {
   try {
     const { data } = await kycHandler();
+    trackMixpanelEvent(PPD_AUTH_KYB_VERIFICATION, {
+    status:data?.requestKYC?.success,
+     });
     if (data?.requestKYC?.success) {
       window.open(data?.requestKYC?.data?.kyc?.verification_url, '_blank');
     } else {

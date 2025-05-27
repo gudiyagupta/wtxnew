@@ -3,9 +3,11 @@ import { useQuery } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import { GET_TRAINING_LIST } from 'apps/ppd/graphql/queries';
 import {TableHeader} from '@wtx/shared/ui';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import parse from 'html-react-parser';
 import './trainingModule.css';
+import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import { PPD_TRAINING_MANAGEMENT_FILTER, PPD_TRAINING_MANAGEMENT_VIEW_DETAIL, PPD_TRAINING_MANAGEMENT_VIEWLIST } from 'apps/ppd/constants/mix_panel_constant';
 
 const Training = () => {
   const [searchParam, setSearchParam] = useState<string>('');
@@ -25,6 +27,9 @@ const Training = () => {
     // fetchPolicy: 'network-only',
   });
   const tutorials = data?.getTutorialDetails?.data;
+  useEffect(()=>{
+    trackMixpanelEvent(PPD_TRAINING_MANAGEMENT_VIEWLIST)
+  },[])
   return (
     <>
       <div className="container mt-4 mb-4 bg-white">
@@ -42,7 +47,11 @@ const Training = () => {
                 onChange={(e: any) => {
                   setSearchParam(e.target.value);
                 }}
-                handleChange={(e: any) => setSelectFilter(e.target.value)}
+                handleChange={(e: any) => {setSelectFilter(e.target.value)
+                  trackMixpanelEvent(PPD_TRAINING_MANAGEMENT_FILTER,{
+                    value:e.target.value
+                  })
+                }}
                 setSearch={setSearch}
               />
             </div>
@@ -104,6 +113,9 @@ const Training = () => {
                           <p
                             onClick={() => {
                               window.location.href = `/app/training/detail?id=${tutorial?.id}`;
+                              trackMixpanelEvent(PPD_TRAINING_MANAGEMENT_VIEW_DETAIL,{
+                                id:tutorial?.id
+                              })
                             }}
                             className="see-more"
                           >

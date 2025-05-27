@@ -26,6 +26,8 @@ const logout = () => {
   // Perform logout actions: clear tokens, reset local state, etc.
   Cookies.remove('accessToken')
   localStorage.clear();
+  MixpanelUserReset()
+  trackMixpanelEvent(PPD_AUTH_LOGOUT)
   clearUserData()
   toast.error('Session Timeout! Please Login.');
   window.location.href = '/login';
@@ -113,6 +115,9 @@ import '../styles/index1.css';
 import '../assets/custom.css';
 import Cookies from 'js-cookie';
 import { clearUserData } from '../utils';
+import mixpanel from 'mixpanel-browser';
+import { MixpanelUserReset, trackMixpanelEvent } from '../utils/mixPanel';
+import { PPD_AUTH_LOGOUT } from '../constants/mix_panel_constant';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -139,7 +144,10 @@ export default function RootLayout({
     '/onboarding',
     '/app/dashboard',
   ];
-  
+    mixpanel.init(`${process.env.NEXT_PUBLIC_MIX_PANEL_TOKEN}`, {
+    autocapture: true,    // enable autocapture
+    debug:true
+});
   useEffect(() => {
     // Check if window is defined (ensuring this code runs only in the browser)
     if (typeof window !== 'undefined') {

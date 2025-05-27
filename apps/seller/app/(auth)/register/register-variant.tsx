@@ -19,13 +19,15 @@ import { clearUserData, handleNameBlur } from 'apps/seller/utils/functions';
 import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
 import useSocialAuth from 'apps/seller/hooks/useSocialAuth';
 import { USDA_LOGO } from 'apps/seller/assets';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import usdaValidationSchema from 'apps/seller/validations/usdaSignupValidation';
+import { TRACK_AUTH_SIGNUP } from 'apps/seller/constants';
 // api
 import {
   SIGNUP_USER,
   SOCIAL_SIGNUP_USER,
   FIND_USDA_ACTION,
 } from '../../../graphql/mutation/auth';
-import usdaValidationSchema from 'apps/seller/validations/usdaSignupValidation';
 // css
 // import 'react-slider-verify/dist/index.css';
 
@@ -33,7 +35,8 @@ export default function RegisterControl() {
   const socialData: any = useSocialAuth();
 
   const [accessToken, setAccessToken] = useState('');
-  const [isSocial, setIsSocial] = useState(false);
+  
+  const [isSocial, setIsSocial] = useState({social:false, provider:''});
   const [fcmCalled, setFCMCalled] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loginViaUSDA, setLoginViaUSDA] = useState<boolean>(false);
@@ -77,6 +80,7 @@ export default function RegisterControl() {
   // login via USDA
   const [entityNameOptions, setEntityNameOptions] = useState([]);
   const [selectedEntityData, setSelectedEntityData] = useState<any>({});
+
   // api - find USDA entity address based on entity name
   const [findUSDAAction] = useLazyQuery(FIND_USDA_ACTION, {
     onCompleted: (data) => {
@@ -152,6 +156,11 @@ export default function RegisterControl() {
         input: body,
       },
     });
+    // track signup event 
+    trackMixpanelEvent(TRACK_AUTH_SIGNUP, {
+      via: isSocial?.provider,
+      success: data?.sellerSignup?.success,
+    });
 
     if (!data?.socialSignUp?.success) {
       toast.error(data?.socialSignUp?.message);
@@ -206,6 +215,12 @@ export default function RegisterControl() {
       },
     });
 
+    // track signup event 
+    trackMixpanelEvent(TRACK_AUTH_SIGNUP, {
+      via: loginViaUSDA ? 'USDA' : 'Email',
+      success: data?.sellerSignup?.success,
+    });
+
     if (!data?.sellerSignup?.success) {
       toast.error(data?.sellerSignup?.message);
       setLoading(false);
@@ -222,7 +237,7 @@ export default function RegisterControl() {
   const submitForm = async (values: any) => {
     try {
       setLoading(true);
-      if (isSocial) {
+      if (isSocial?.social) {
         handleSocialSignup(values);
       } else {
         handleUserSignup(values);
@@ -270,7 +285,7 @@ export default function RegisterControl() {
               validationSchema={
                 loginViaUSDA
                   ? usdaValidationSchema
-                  : isSocial
+                  : isSocial?.social
                   ? socialValidationSchema
                   : validationSchema
               }
@@ -362,7 +377,7 @@ export default function RegisterControl() {
                   </div>
 
                   {/* password */}
-                  {!isSocial && (
+                  {!isSocial?.social && (
                     <>
                       {/* login password */}
                       <div className="mb-3">
@@ -542,7 +557,7 @@ export default function RegisterControl() {
                       </div>
                     </>
                   )}
-                  
+
                   {/* Full Name */}
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="email">
@@ -658,7 +673,7 @@ export default function RegisterControl() {
                       )}
                     </button>
                   </div>
-                  {!isSocial && (
+                  {!isSocial?.social && (
                     <>
                       <div className="d-flex align-items-center justify-content-center">
                         <h2 className="fs-5 fw-normal">or</h2>
@@ -673,7 +688,7 @@ export default function RegisterControl() {
                             try {
                               signInWithPopup(auth, provider)
                                 .then((data: any) => {
-                                  setIsSocial(true);
+                                  setIsSocial({social: true, provider: 'Google' });
                                   setAccessToken(data.user.accessToken);
                                 })
                                 .catch((err) => console.log('err', err));
@@ -696,7 +711,7 @@ export default function RegisterControl() {
                               e.preventDefault();
                               signInWithPopup(auth, appleProvider)
                                 .then((data: any) => {
-                                  setIsSocial(true);
+                                  setIsSocial({social: true, provider: 'Apple' });
                                   setAccessToken(data.user.accessToken);
                                 })
                                 .catch((error) => {

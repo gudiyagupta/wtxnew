@@ -6,16 +6,20 @@ export const PriceBreakDownCard = ({
   platformFee,
   total,
   orderAmoount,
+  type
 }: any) => {
   return (
     <>
       <div className="container mt-4">
         <h5 className="fw-bold">Price Breakdown</h5>
         <div className="card p-3">
+          {
+            type!=="transaction" &&
           <div className="d-flex justify-content-between py-1">
             <span>Order Amount</span>
             <span>$ {orderAmoount}</span>
           </div>
+          }
           {orderType === 'primary' && IntegrityTracker && (
             <div className="d-flex justify-content-between py-1">
               <span>Tracker Cost</span>

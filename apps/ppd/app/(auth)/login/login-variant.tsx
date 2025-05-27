@@ -17,6 +17,8 @@ import { signInWithPopup } from 'firebase/auth';
 import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import FcmTokenComp from 'apps/ppd/components/firebaseForeground/firebaseForeground';
 import { clearUserData } from 'apps/ppd/utils';
+import { MixpanelUserIdentity, trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import { PPD_AUTH_GOOGLE_SIGN_IN, PPD_AUTH_SIGN_IN } from 'apps/ppd/constants/mix_panel_constant';
 
 export default function RegisterControl() {
   const router = useRouter();
@@ -54,6 +56,11 @@ export default function RegisterControl() {
         variables: {
           input: {token : body},
         },
+      });
+         MixpanelUserIdentity(data?.socialLogin?.userId)
+         trackMixpanelEvent(PPD_AUTH_GOOGLE_SIGN_IN, {
+         status: data?.socialLogin?.success,
+
       });
       if (!data?.socialLogin?.success) {
         toast.error(data?.socialLogin?.message);
@@ -146,6 +153,11 @@ export default function RegisterControl() {
             password,
           },
         },
+      });
+      MixpanelUserIdentity(data?.ppdSignin?.userId)
+       trackMixpanelEvent(PPD_AUTH_SIGN_IN, {
+        status: data?.ppdSignin?.success,
+        email:email,
       });
       if (data?.ppdSignin?.success) {
         setFCMCalled(true);
