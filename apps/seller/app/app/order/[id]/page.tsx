@@ -15,7 +15,7 @@ import {
   UPDATE_ORDER_STATUS,
   CheckOrderStatus,
 } from '../../../../graphql/queries/order';
-import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import { formatDate } from 'apps/seller/utils/functions';
 import NftSentCard from 'apps/seller/app/(todo)/nft-sent/page';
 import NftCardPreview from 'apps/seller/app/(todo)/nft-preview/page';
@@ -23,6 +23,15 @@ import OrderDetailModal from '../OrderDetailModal';
 import DetailsModal from 'apps/seller/components/modal/DetailsModal';
 import AlertModal from 'apps/seller/components/modal/AlertModal';
 import { PriceBreakDownCard } from 'apps/seller/components/cards/price-breakdown';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import {
+  TRACK_ORDER_DETAILS_ASSIGN_TRACKER_CLICKED,
+  TRACK_ORDER_DETAILS_MESSAGE_CLICKED,
+  TRACK_ORDER_DETAILS_SHOW_QR_CLICKED,
+  TRACK_ORDER_DETAILS_TRACKER_DETAILS_CLICKED,
+  TRACK_ORDER_DETAILS_VIEW_NFT_CARD_CLICKED,
+  TRACK_ORDER_READY_FOR_PICKUP_CLICKED,
+} from 'apps/seller/constants';
 // import { GENERATE_LABEL } from 'apps/seller/graphql/queries';
 
 interface buyerProps {
@@ -168,6 +177,9 @@ export default function OrderDetails({ params }: any) {
 
   // function to handel 'change status to ready for pickup' button
   const UpdateOrderStstus = async () => {
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_ORDER_READY_FOR_PICKUP_CLICKED);
+
     if (orderDetails?.integrityTracker === true) {
       if (
         orderDetails?.trackerData?.isPayed === false ||
@@ -237,6 +249,9 @@ export default function OrderDetails({ params }: any) {
   }, []);
   let toastId: any;
   const generateQrCodeHandler = async () => {
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_ORDER_DETAILS_SHOW_QR_CLICKED);
+
     setloading(true);
     toastId = toast.loading('Nft generating');
     try {
@@ -277,6 +292,9 @@ export default function OrderDetails({ params }: any) {
 
   // function to handle view card preview
   const handleViewCardClick = () => {
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_ORDER_DETAILS_VIEW_NFT_CARD_CLICKED);
+
     if (isLoadingFirst) {
       const toastId = toast.loading('Loading..');
       setTimeout(() => {
@@ -292,6 +310,8 @@ export default function OrderDetails({ params }: any) {
   // function to handle view details of tracker
   const handleViewDetailsClick = () => {
     setOpenViewDetailsModal(true);
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_ORDER_DETAILS_TRACKER_DETAILS_CLICKED);
   };
 
   useEffect(() => {
@@ -384,9 +404,11 @@ export default function OrderDetails({ params }: any) {
                             )?.search_value
                           }
                         </span>
-                        {orderDetails?.isSampleOrder && 
-                          <span className='badge bg-light text-dark ms-2 mb-6'>Sample Product</span>
-                        }
+                        {orderDetails?.isSampleOrder && (
+                          <span className="badge bg-light text-dark ms-2 mb-6">
+                            Sample Product
+                          </span>
+                        )}
                       </div>
                     </div>
 
@@ -431,6 +453,10 @@ export default function OrderDetails({ params }: any) {
                                 })
                               );
                               router.push('/app/message');
+                              // track mixpanel event
+                              trackMixpanelEvent(
+                                TRACK_ORDER_DETAILS_MESSAGE_CLICKED
+                              );
                             } else {
                               toast.error('Buyer ID not found');
                             }
@@ -673,6 +699,10 @@ export default function OrderDetails({ params }: any) {
                           <button
                             className="btn btn-outline-dark sub_button pb-2 mb-2 "
                             onClick={() => {
+                              // track mixpanel event
+                              trackMixpanelEvent(
+                                TRACK_ORDER_DETAILS_ASSIGN_TRACKER_CLICKED
+                              );
                               toast.error(
                                 'Please switch to mobile app to assign trackers'
                               );
@@ -685,13 +715,15 @@ export default function OrderDetails({ params }: any) {
                   </div>
                 </>
               </div>
-<PriceBreakDownCard orderType="primary"
-              IntegrityTracker={orderDetails?.integrityTracker}
-              TrackerFee={orderDetails?.trackerFee}
-              platformFee={orderDetails?.paymentFees}
-              trackerCost={orderDetails?.trackerData?.trackerCost}
-              total={orderDetails?.total}
-              orderAmoount={orderDetails?.subTotal}/>
+              <PriceBreakDownCard
+                orderType="primary"
+                IntegrityTracker={orderDetails?.integrityTracker}
+                TrackerFee={orderDetails?.trackerFee}
+                platformFee={orderDetails?.paymentFees}
+                trackerCost={orderDetails?.trackerData?.trackerCost}
+                total={orderDetails?.total}
+                orderAmoount={orderDetails?.subTotal}
+              />
               <div className="row">
                 <div className="col-12">
                   <div className="table-responsive">
