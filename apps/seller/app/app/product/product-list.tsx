@@ -27,6 +27,7 @@ import { CLOSE_SESSION, CONFIRM_SESSION } from 'apps/seller/graphql/mutation';
 import { useProduct } from './useProduct';
 import {
   TRACK_PRODUCT_BULK_UPLOAD_CLICK,
+  TRACK_PRODUCT_BULK_UPLOAD_CONFIRM,
   TRACK_PRODUCT_CREATE_CLICK,
   TRACK_PRODUCT_EDIT_PRODUCT_CLICK,
   TRACK_PRODUCT_FILTER,
@@ -252,6 +253,10 @@ const ProductList = () => {
     try {
       const { data } = await confirmSession({
         variables: { sessionId },
+      });
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_PRODUCT_BULK_UPLOAD_CONFIRM, {
+          success: data?.confirmSession?.success
       });
       if (data?.confirmSession?.success) {
         toast.success(data.confirmSession.message || 'Uploaded successfully!');
