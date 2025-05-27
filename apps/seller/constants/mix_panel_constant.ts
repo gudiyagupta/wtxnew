@@ -43,5 +43,5 @@ export const PRODUCT_DETAILS_UPDATE_STATUS =
   'seller_product_details_updateStatus';
 export const PRODUCT_DETAILS_PRODUCT_DETAILS_TAB_VIEW =
   'seller_product_detailsProductDetailsTabView'; // modified
-export const PRODUCT_DETAILS_SELLER__DETAILS_TAB_VIEW =
+export const PRODUCT_DETAILS_SELLER_DETAILS_TAB_VIEW =
   'seller_product_detailsSellerDetailsTabView'; // modified
