@@ -16,6 +16,14 @@ import AcceptedRfq from './accepted-rfq';
 import RfqFilterAccepted from '../../../components/modal/rfq-filter-accepted';
 import TableHeader from '../../../components/table-header/TableHeader';
 import RejectedRfq from './rejected-rfq';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import {
+  TRACK_ACCEPTED_RFQ_SEARCH,
+  TRACK_INVITED_RFQ_SEARCH,
+  TRACK_ONGOING_RFQ_SEARCH,
+  TRACK_OPEN_RFQ_SEARCH,
+  TRACK_REJECTED_RFQ_SEARCH,
+} from 'apps/seller/constants';
 
 const RFQDashboard = () => {
   const defaultFilter = {
@@ -90,6 +98,26 @@ const RFQDashboard = () => {
     });
     window.localStorage.setItem('rfqIndex', index.toString());
     setOptions(updatedStatus);
+  };
+
+  // handle track RFQ search event
+  const handleTrackRFQSearch = (searchVal: string) => {
+    if (selctedTabIndex === '0') {
+      setOpenSearchParam(searchVal);
+      trackMixpanelEvent(TRACK_OPEN_RFQ_SEARCH);
+    } else if (selctedTabIndex === '1') {
+      setInvitedSearchParam(searchVal);
+      trackMixpanelEvent(TRACK_INVITED_RFQ_SEARCH);
+    } else if (selctedTabIndex === '2') {
+      setOngoingSearchParam(searchVal);
+      trackMixpanelEvent(TRACK_ONGOING_RFQ_SEARCH);
+    } else if (selctedTabIndex === '3') {
+      setAcceptedSearchParam(searchVal);
+      trackMixpanelEvent(TRACK_ACCEPTED_RFQ_SEARCH);
+    } else {
+      setCancelSearchParam(searchVal);
+      trackMixpanelEvent(TRACK_REJECTED_RFQ_SEARCH);
+    }
   };
 
   useEffect(() => {
@@ -173,15 +201,7 @@ const RFQDashboard = () => {
                       : cancelsearchParam
                   }
                   onChange={(e: any) => {
-                    selctedTabIndex === '0'
-                      ? setOpenSearchParam(e.target.value)
-                      : selctedTabIndex === '1'
-                      ? setInvitedSearchParam(e.target.value)
-                      : selctedTabIndex === '2'
-                      ? setOngoingSearchParam(e.target.value)
-                      : selctedTabIndex === '3'
-                      ? setAcceptedSearchParam(e.target.value)
-                      : setCancelSearchParam(e.target.value);
+                    handleTrackRFQSearch(e?.target?.value);
                   }}
                 />
               </div>

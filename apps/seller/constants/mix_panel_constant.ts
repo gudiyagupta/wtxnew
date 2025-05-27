@@ -72,3 +72,28 @@ export const TRACK_RFQ_INVITED_TAB_VIEW = 'seller_rfq_invitedTabView';
 export const TRACK_RFQ_ONGOING_TAB_VIEW = 'seller_rfq_ongoingTabView';
 export const TRACK_RFQ_ACCEPTED_TAB_VIEW = 'seller_rfq_acceptedTabView';
 export const TRACK_RFQ_REJECTED_TAB_VIEW = 'seller_rfq_rejectedTabView';
+
+// Open RFQ
+export const TRACK_OPEN_RFQ_SEARCH = 'seller_rfq_openRfqSearch';
+export const TRACK_OPEN_RFQ_FILTER = 'seller_rfq_openRfqFilter';
+export const TRACK_OPEN_RFQ_QUOTE_SUBMIT = 'seller_rfq_openRfqQuoteSubmit';
+
+// invited RFQ
+export const TRACK_INVITED_RFQ_SEARCH = 'seller_rfq_invitedRfqSearch';
+export const TRACK_INVITED_RFQ_FILTER = 'seller_rfq_invitedRfqFilter';
+export const TRACK_INVITED_RFQ_QUOTE_SUBMIT = 'seller_rfq_invitedRfqQuoteSubmit';
+
+// ongoing RFQ
+export const TRACK_ONGOING_RFQ_SEARCH = 'seller_rfq_ongoingRfqSearch';
+export const TRACK_ONGOING_RFQ_FILTER = 'seller_rfq_ongoingRfqFilter';
+export const TRACK_ONGOING_RFQ_QUOTE_UPDATE = 'seller_rfq_ongoingRfqUpdateQuote';
+
+// accepted RFQ
+export const TRACK_ACCEPTED_RFQ_SEARCH = 'seller_rfq_acceptedRfqSearch';
+export const TRACK_ACCEPTED_RFQ_FILTER = 'seller_rfq_acceptedRfqFilter';
+export const TRACK_ACCEPTED_RFQ_QUOTE_SUBMIT = 'seller_rfq_acceptedRfqTrackerOrderPlaced';
+
+// rejected RFQ
+export const TRACK_REJECTED_RFQ_SEARCH = 'seller_rfq_rejectedRfqSearch';
+export const TRACK_REJECTED_RFQ_FILTER = 'seller_rfq_rejectedRfqFilter';
+export const TRACK_REJECTED_RFQ_QUOTE_DETAILS = 'seller_rfq_rejectedRfqViewDetails';
