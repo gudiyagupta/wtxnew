@@ -21,7 +21,11 @@ import {
 import { NO_IMAGE } from 'apps/seller/assets';
 import { useProduct } from '../useProduct';
 import { trackMixpanelEvent } from 'apps/seller/utils';
-import { PRODUCT_DETAILS_PRODUCT_DETAILS_TAB_VIEW, PRODUCT_DETAILS_SELLER_DETAILS_TAB_VIEW, PRODUCT_DETAILS_UPDATE_STATUS } from 'apps/seller/constants';
+import {
+  TRACK_PRODUCT_DETAILS_PRODUCT_DETAILS_TAB_VIEW,
+  TRACK_PRODUCT_DETAILS_SELLER_DETAILS_TAB_VIEW,
+  TRACK_PRODUCT_DETAILS_UPDATE_STATUS,
+} from 'apps/seller/constants';
 // css
 import '../product.css';
 interface Product {
@@ -181,9 +185,9 @@ const ProductDetailLayout = () => {
         },
       });
       // track mixpanel event
-      trackMixpanelEvent(PRODUCT_DETAILS_UPDATE_STATUS, {
-          publish: !StatusFlag,
-          success: data?.updateProductStatus?.success
+      trackMixpanelEvent(TRACK_PRODUCT_DETAILS_UPDATE_STATUS, {
+        publish: !StatusFlag,
+        success: data?.updateProductStatus?.success,
       });
       if (data?.updateProductStatus?.success) {
         toast.success(data?.updateProductStatus?.message);
@@ -214,15 +218,15 @@ const ProductDetailLayout = () => {
   }, [sellerRating]);
 
   // track mixpanel for tab view
-  useEffect(()=>{
-    if(tab==='products') {
-      // track mixpanel event - products tab view 
-      trackMixpanelEvent(PRODUCT_DETAILS_PRODUCT_DETAILS_TAB_VIEW);
-    }else {
+  useEffect(() => {
+    if (tab === 'products') {
+      // track mixpanel event - products tab view
+      trackMixpanelEvent(TRACK_PRODUCT_DETAILS_PRODUCT_DETAILS_TAB_VIEW);
+    } else {
       // track mixpanel event - details tab view
-      trackMixpanelEvent(PRODUCT_DETAILS_SELLER_DETAILS_TAB_VIEW);
+      trackMixpanelEvent(TRACK_PRODUCT_DETAILS_SELLER_DETAILS_TAB_VIEW);
     }
-  },[tab])
+  }, [tab]);
 
   return (
     <>
@@ -274,7 +278,6 @@ const ProductDetailLayout = () => {
             </div>
           </div>
         </div>
-        
       </div>
       <Spinner show={isLoading || loading}>
         <div className="d-lg-flex pb-1">

@@ -17,6 +17,8 @@ import TableHeader from '../../../components/table-header/TableHeader';
 import useOrder from './useOrder';
 import { formatDate, removeEmptyKeys } from 'apps/seller/utils/functions';
 import PaginatedItems from '../../../../seller/components/pagination/pagination';
+import { TRACK_ORDER_SEARCH, TRACK_ORDER_FILTER } from 'apps/seller/constants';
+import { trackMixpanelEvent } from 'apps/seller/utils';
 
 interface buyerProps {
   name: string;
@@ -225,9 +227,15 @@ function OrderList() {
             searchType="number"
             searchPlaceholder="Search By Order Number"
             onChange={(e: any) => {
-              setSearchParam(e.target.value.toString().trim());
+              setSearchParam(e?.target?.value?.toString()?.trim());
+              // track mixpanel event
+              trackMixpanelEvent(TRACK_ORDER_SEARCH);
             }}
-            handleChange={(e: any) => setSelectFilter(e.target.value)}
+            handleChange={(e: any) => {
+              setSelectFilter(e.target.value);
+              // track mixpanel event
+              trackMixpanelEvent(TRACK_ORDER_FILTER);
+            }}
           />
           {isLoading ? (
             <div

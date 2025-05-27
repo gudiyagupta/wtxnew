@@ -114,6 +114,7 @@ export default function RegisterControl() {
     
     // track mixpanel event
     trackMixpanelEvent(TRACK_RESEND_OTP, {
+      email: values.email,
       success: data?.resendOtp?.success
     });
 

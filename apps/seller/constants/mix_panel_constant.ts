@@ -39,9 +39,25 @@ export const TRACK_PRODUCT_BULK_UPLOAD_DOWNLOAD_INVALID_PRODUCT_CSV =
 //   'seller_product_detailsPublished_clicked';
 // export const PRODUCT_DETAILS_UNPUBLISHED =
 //   'seller_product_detailsUnpublished_clicked';
-export const PRODUCT_DETAILS_UPDATE_STATUS =
+export const TRACK_PRODUCT_DETAILS_UPDATE_STATUS =
   'seller_product_details_updateStatus';
-export const PRODUCT_DETAILS_PRODUCT_DETAILS_TAB_VIEW =
+export const TRACK_PRODUCT_DETAILS_PRODUCT_DETAILS_TAB_VIEW =
   'seller_product_detailsProductDetailsTabView'; // modified
-export const PRODUCT_DETAILS_SELLER_DETAILS_TAB_VIEW =
+export const TRACK_PRODUCT_DETAILS_SELLER_DETAILS_TAB_VIEW =
   'seller_product_detailsSellerDetailsTabView'; // modified
+
+// Order
+export const TRACK_ORDER_SEARCH = 'seller_order_search';
+export const TRACK_ORDER_FILTER = 'seller_order_filter';
+export const TRACK_ORDER_READY_FOR_PICKUP_CLICKED =
+  'seller_order_readyForPickup_clicked';
+export const TRACK_ORDER_DETAILS_MESSAGE_CLICKED =
+ 'seller_order_detailsMessage_clicked';
+export const TRACK_ORDER_DETAILS_VIEW_NFT_CARD_CLICKED =
+ 'seller_order_details_viewNFTCardClicked'
+export const TRACK_ORDER_DETAILS_SHOW_QR_CLICKED =
+ 'seller_order_detailsShowQrForPickup_clicked'
+export const TRACK_ORDER_DETAILS_ASSIGN_TRACKER_CLICKED =
+ 'seller_order_detailsAssignTrackers_clicked'
+export const TRACK_ORDER_DETAILS_TRACKER_DETAILS_CLICKED =
+ 'seller_order_details_TrackersDetails_clicked'

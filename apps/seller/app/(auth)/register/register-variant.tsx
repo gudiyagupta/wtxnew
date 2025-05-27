@@ -159,6 +159,7 @@ export default function RegisterControl() {
     // track signup event 
     trackMixpanelEvent(TRACK_AUTH_SIGNUP, {
       via: isSocial?.provider,
+      email: values?.email,
       success: data?.sellerSignup?.success,
     });
 
@@ -218,6 +219,7 @@ export default function RegisterControl() {
     // track signup event 
     trackMixpanelEvent(TRACK_AUTH_SIGNUP, {
       via: loginViaUSDA ? 'USDA' : 'Email',
+      email: values?.email,
       success: data?.sellerSignup?.success,
     });
 
