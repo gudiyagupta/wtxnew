@@ -7,3 +7,41 @@ export const TRACK_RESET_PASSWORD = 'seller_auth_resetPassword';
 export const TRACK_VERIFY_OTP = 'seller_auth_verifyOtp';
 export const TRACK_RESEND_OTP = 'seller_auth_resendOtp';
 export const TRACK_ONBOARDED = 'seller_auth_onboarded';
+
+//Products
+export const TRACK_PRODUCT_CREATE_CLICK =
+  'seller_product_createProduct_clicked';
+export const TRACK_PRODUCT_BULK_UPLOAD_CLICK =
+  'seller_product_bulkUpload_clicked';
+export const TRACK_PRODUCT_EDIT_PRODUCT_CLICK =
+  'seller_product_editProduct_clicked';
+export const TRACK_PRODUCT_SEARCH = 'seller_product_search';
+export const TRACK_PRODUCT_FILTER = 'seller_product_filter';
+export const TRACK_PRODUCT_CREATED = 'seller_product_created';
+export const TRACK_PRODUCT_REQUEST_CUSTOM_PRODUCT =
+  'seller_product_requestCustomProduct';
+export const TRACK_PRODUCT_UPDATED = 'seller_product_updated';
+export const TRACK_PRODUCT_DOWNLOAD_PRODUCTS_FARMS_CSV =
+  'seller_product_downloadExistingProductsAndFarmsCsv'; // modified
+export const TRACK_PRODUCT_DOWNLOAD_SAMPLE_CSV =
+  'seller_product_bulkUploadDownloadSampleCsv';
+export const TRACK_PRODUCT_BULK_UPLOAD_FILE_UPLOAD =
+  'seller_product_bulkUploadCsvFileUploaded';
+export const TRACK_PRODUCT_BULK_UPLOAD_VALIDATE_CSV =
+  'seller_product_bulkUploadValidateCsvFile';
+export const TRACK_PRODUCT_BULK_UPLOAD_CONFIRM =
+  'seller_product_bulkUploadConfirm'; // can be removed
+export const TRACK_PRODUCT_BULK_UPLOAD_DOWNLOAD_INVALID_PRODUCT_CSV =
+  'seller_product_bulkUploadDownloadInvalidProductsCsv';
+
+//Product Details
+// export const PRODUCT_DETAILS_PUBLISHED =
+//   'seller_product_detailsPublished_clicked';
+// export const PRODUCT_DETAILS_UNPUBLISHED =
+//   'seller_product_detailsUnpublished_clicked';
+export const PRODUCT_DETAILS_UPDATE_STATUS =
+  'seller_product_details_updateStatus';
+export const PRODUCT_DETAILS_PRODUCT_DETAILS_TAB_VIEW =
+  'seller_product_detailsProductDetailsTabView'; // modified
+export const PRODUCT_DETAILS_SELLER__DETAILS_TAB_VIEW =
+  'seller_product_detailsSellerDetailsTabView'; // modified

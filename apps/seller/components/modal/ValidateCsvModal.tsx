@@ -6,7 +6,8 @@ import PaginatedItems from '../pagination/pagination';
 import Tabs from '../tabs';
 // context
 import { useProduct } from 'apps/seller/app/app/product/useProduct';
-import { handleDownload } from 'apps/seller/utils';
+import { handleDownload, trackMixpanelEvent } from 'apps/seller/utils';
+import { TRACK_PRODUCT_BULK_UPLOAD_DOWNLOAD_INVALID_PRODUCT_CSV } from 'apps/seller/constants';
 
 interface ValidateCsvModalProps {
   onClose: () => void;
@@ -69,6 +70,10 @@ const ValidateCsvModal: React.FC<ValidateCsvModalProps> = ({
 
   // download handler:
   const handleDownloadInvalid = () => {
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_PRODUCT_BULK_UPLOAD_DOWNLOAD_INVALID_PRODUCT_CSV, {
+      success: !!invalidProductsCSVLink,
+    });
     if (invalidProductsCSVLink) {
       handleDownload(
         invalidProductsCSVLink,

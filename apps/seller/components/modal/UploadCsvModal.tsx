@@ -8,13 +8,18 @@ import { useState } from 'react';
 import ModalHeader from './ModalHeader';
 import { CustomFileInput } from '../customFields/customComponents';
 import { CSV_TEMPLATE } from 'apps/seller/constants/env';
-import { handleDownload } from 'apps/seller/utils';
+import { handleDownload, trackMixpanelEvent } from 'apps/seller/utils';
 import RequiredFormatModal from './RequiredFormatModal';
 // queries
 import { GENERATE_SELLER_DATA_CSV } from 'apps/seller/graphql/queries';
 import { VALIDATE_CSV } from 'apps/seller/graphql/mutation';
 // context
 import { useProduct } from 'apps/seller/app/app/product/useProduct';
+import {
+  TRACK_PRODUCT_BULK_UPLOAD_VALIDATE_CSV,
+  TRACK_PRODUCT_DOWNLOAD_PRODUCTS_FARMS_CSV,
+  TRACK_PRODUCT_DOWNLOAD_SAMPLE_CSV,
+} from 'apps/seller/constants';
 
 // props
 interface Props {
@@ -44,6 +49,11 @@ const UploadCsvModal: React.FC<Props> = ({
     fetchPolicy: 'network-only',
     onCompleted: (data) => {
       toast.dismiss('generate-csv');
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_PRODUCT_DOWNLOAD_PRODUCTS_FARMS_CSV, {
+        success: data?.generateSellerDataCSV?.success,
+      });
+      // handle response
       if (
         data?.generateSellerDataCSV?.success &&
         data?.generateSellerDataCSV?.data?.downloadUrl
@@ -91,7 +101,10 @@ const UploadCsvModal: React.FC<Props> = ({
         variables: { doc: csvFile },
       });
       toast.dismiss('validate-csv');
-
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_PRODUCT_BULK_UPLOAD_VALIDATE_CSV, {
+        success: data?.validateCSV?.success,
+      });
       if (data?.validateCSV?.success) {
         // map valid and invalid Data
         const valid = (data.validateCSV.validData || []).map((item: any) => ({
@@ -186,6 +199,14 @@ const UploadCsvModal: React.FC<Props> = ({
                       <span
                         className="text-info cursor-pointer ms-1 me-1"
                         onClick={() => {
+                          // track mixpanel event
+                          trackMixpanelEvent(
+                            TRACK_PRODUCT_DOWNLOAD_SAMPLE_CSV,
+                            {
+                              success: !!CSV_TEMPLATE,
+                            }
+                          );
+
                           if (CSV_TEMPLATE) {
                             handleDownload(
                               CSV_TEMPLATE,
