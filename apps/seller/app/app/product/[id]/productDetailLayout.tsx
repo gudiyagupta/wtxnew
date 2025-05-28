@@ -549,7 +549,7 @@ const ProductDetailLayout = () => {
                         ))}
                       </div>
                     ) : (
-                      'No Rating Found'
+                      'No Reviews Found'
                     )}
                   </div>
                 </div>
