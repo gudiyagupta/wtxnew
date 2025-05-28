@@ -278,7 +278,7 @@ export const formattedAddress = (addressVal: any): string => {
     addressVal?.country,
   ];
 
-  const postalCodes = [addressVal?.zipCode, addressVal?.pinCode];
+  const postalCodes = [addressVal?.zipCode, addressVal?.pinCode, addressVal?.postalCode];
 
   const formattedAddr = addr.filter(Boolean).join(', ');
 
