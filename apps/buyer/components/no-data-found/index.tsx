@@ -12,7 +12,7 @@ const NoDataFound = ({ type }: any) => {
         alt="no-data"
         className="no-data-found"
       /> */}
-      <h4>Not {type === 'review' ? 'Reviews' : type} Found !</h4>
+      <h4>No {type === 'review' ? 'Reviews' : type} Found !</h4>
     </div>
   );
 };
