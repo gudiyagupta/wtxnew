@@ -24,6 +24,8 @@ import RFQDetails from '../RFQDetails';
 import AddressComponent from '../AddressComponent';
 import { PACKAGE_DETAILS_REQUIRED } from 'apps/seller/constants/error_constants';
 import BankConfirmationModal from 'apps/seller/components/integrityTracker/bankConfirmationModal';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import { TRACK_OPEN_RFQ_QUOTE_SUBMIT } from 'apps/seller/constants';
 
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
@@ -548,6 +550,12 @@ const RfqOpenSendQuote = (props: any) => {
           sellerId: currentSeller,
         },
       });
+      
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_OPEN_RFQ_QUOTE_SUBMIT, {
+        success: data?.insertOpenRFQQuote?.success
+      });
+
       if (data?.insertOpenRFQQuote?.success === false) {
           if (!data?.insertOpenRFQQuote?.isBankAdded) {
             setShoBankConfimation(true);

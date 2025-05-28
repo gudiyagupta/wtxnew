@@ -27,7 +27,12 @@ import { useSocketHook } from 'apps/seller/utils/useSocketHook';
 import { initializeSocketListeners } from 'apps/seller/utils/socketData';
 import { socket } from 'apps/seller/utils/socket';
 import useRfq from './useRfq';
-import { TRACK_RFQ_ACCEPTED_TAB_VIEW } from 'apps/seller/constants';
+import {
+  TRACK_ACCEPTED_RFQ_TRACKER_ORDER_CLICKED,
+  TRACK_ACCEPTED_RFQ_TRACKER_ORDER_DETAILS_VIEW,
+  TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED,
+  TRACK_RFQ_ACCEPTED_TAB_VIEW,
+} from 'apps/seller/constants';
 import { trackMixpanelEvent } from 'apps/seller/utils';
 // modals
 import IntegrityTracker from 'apps/seller/components/integrityTracker/tracker';
@@ -362,6 +367,10 @@ const AcceptedRfq = (props: any) => {
           userType: 'SELLER',
         },
       });
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED, {
+        success: data?.makeTransfer?.success,
+      });
       if (data?.makeTransfer?.success) {
         toast.success(data?.makeTransfer?.message);
         // refetch accepted list
@@ -462,8 +471,15 @@ const AcceptedRfq = (props: any) => {
         item?.trackerData?.trackerOrderStatus === 'Payment_Initiated')
     ) {
       setOpenViewDetailsModal(true);
+
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_DETAILS_VIEW);
+
       return;
     }
+
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_CLICKED);
 
     setPaymentInputData({
       ...paymentInputData,
@@ -512,6 +528,12 @@ const AcceptedRfq = (props: any) => {
           },
         },
       });
+
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED, {
+        success: data?.createPayment?.success,
+      });
+
       if (data?.createPayment?.success) {
         toast.success(data?.createPayment?.message);
         setDirectOpen(false);

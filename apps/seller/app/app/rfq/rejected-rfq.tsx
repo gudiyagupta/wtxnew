@@ -7,7 +7,10 @@ import { Spinner } from '@wtx/shared/ui';
 import ViewDetailsModal from '../../../components/modal/view-detail-modal';
 import { formatDate } from 'apps/seller/utils/functions';
 import { trackMixpanelEvent } from 'apps/seller/utils';
-import { TRACK_RFQ_REJECTED_TAB_VIEW } from 'apps/seller/constants';
+import {
+  TRACK_REJECTED_RFQ_QUOTE_DETAILS,
+  TRACK_RFQ_REJECTED_TAB_VIEW,
+} from 'apps/seller/constants';
 // api
 import { GET_REJECTED_RFQ_LIST } from '../../../graphql/queries/rfq';
 
@@ -133,6 +136,9 @@ const RejectedRfq = (props: any) => {
 
   // handle popup details
   const handleDetail = (id: any) => {
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_REJECTED_RFQ_QUOTE_DETAILS);
+
     setOpen(true);
     const FilterReason = rejectedListData?.filter(
       (item: any) => item?.id === id
