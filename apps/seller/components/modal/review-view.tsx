@@ -140,7 +140,7 @@ const ReviewView = (props: any) => {
                                               className="ms-1 review_info cursor-pointer"
                                               onClick={() => {
                                                 window.location.href =
-                                                  '/app/order/28db10';
+                                                  `/app/order/${item?.orderId}`;
                                               }}
                                             >
                                               {item?.orderId}
