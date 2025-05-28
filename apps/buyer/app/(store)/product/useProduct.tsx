@@ -53,7 +53,7 @@ const useProduct = () => {
           value: 'Own Brand',
         },
         {
-          name: 'Storage type ',
+          name: 'Storage type',
           key: 'storageTypeId',
           id: '8xzVIxxI0M',
           type: 'text',

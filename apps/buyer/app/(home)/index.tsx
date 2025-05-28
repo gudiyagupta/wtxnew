@@ -190,7 +190,7 @@ export default function Home() {
           <NewArrivalProducts limit={4} />
         </div>
         <div className="mt-7 container" id="new-arrivals">
-          <SecondaryMarket limit={4} />
+          <SecondaryMarket limit={4} buyertoken={getLoggedUser()} />
         </div>
       </div>
       <div className="container-fluid bg-light py-12 mt-12 ">
