@@ -7,7 +7,8 @@ export const TRACK_RESET_PASSWORD = 'seller_auth_resetPassword';
 export const TRACK_VERIFY_OTP = 'seller_auth_verifyOtp';
 export const TRACK_RESEND_OTP = 'seller_auth_resendOtp';
 export const TRACK_ONBOARDED = 'seller_auth_onboarded';
-
+// language
+export const TRACK_PREFERRED_LANGUAGE = 'seller_preferred_language';
 //Products
 export const TRACK_PRODUCT_CREATE_CLICK =
   'seller_product_createProduct_clicked';
@@ -100,9 +101,9 @@ export const TRACK_REJECTED_RFQ_SEARCH = 'seller_rfq_rejectedRfqSearch';
 export const TRACK_REJECTED_RFQ_FILTER = 'seller_rfq_rejectedRfqFilter';
 export const TRACK_REJECTED_RFQ_QUOTE_DETAILS = 'seller_rfq_rejectedRfqViewDetails';
 
-  // RFQ Download Events
-  // static const String rfqDownloadAttachment = 'seller_rfq_downloadAttachment';
+// RFQ Download Events
+// static const String rfqDownloadAttachment = 'seller_rfq_downloadAttachment';
 
-  // RFQ Tracker Events
-  // static const String rfqTrackerCostCalculated =
-  //     'seller_rfq_trackerCostCalculated';
+// RFQ Tracker Events
+// static const String rfqTrackerCostCalculated =
+//     'seller_rfq_trackerCostCalculated';
