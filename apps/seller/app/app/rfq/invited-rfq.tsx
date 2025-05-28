@@ -8,6 +8,8 @@ import { Spinner } from '@wtx/shared/ui';
 import RFQCard from '../../../components/cards/rfq-card';
 import { GET__INVITED_RFQ_LIST } from '../../../graphql/queries/rfq';
 import { formatDate } from 'apps/seller/utils/functions';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import { TRACK_RFQ_INVITED_TAB_VIEW } from 'apps/seller/constants';
 
 const InvitedRfq = (props: any) => {
   const router = useRouter();
@@ -123,6 +125,11 @@ const InvitedRfq = (props: any) => {
       return () => clearTimeout(timer);
     }
   }, [invitedSearchParam, invitedfilterr, invitedRFQListData]);
+
+  useEffect(() => {
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_RFQ_INVITED_TAB_VIEW);
+  }, []);
 
   return (
     <div>

@@ -33,6 +33,8 @@ import {
   GET_LINK_TOKEN,
 } from 'apps/seller/graphql/queries/plaid';
 import DirectBankModal from 'apps/seller/components/modal/Direct-bank-Modal ';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import { TRACK_ACCEPTED_RFQ_TRACKER_ORDER_CLICKED, TRACK_ACCEPTED_RFQ_TRACKER_ORDER_DETAILS_VIEW, TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED } from 'apps/seller/constants';
 
 const AcceptedRfqViewQuote = (props: any) => {
   const {
@@ -195,6 +197,10 @@ const AcceptedRfqViewQuote = (props: any) => {
           userType: 'SELLER',
         },
       });
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED, {
+          success: data?.makeTransfer?.success
+      });
       if (data?.makeTransfer?.success) {
         toast.success(data?.makeTransfer?.message);
         // refetch accepted list
@@ -276,6 +282,9 @@ const AcceptedRfqViewQuote = (props: any) => {
 
   // function to handle place tracker order button
   const handlePlaceTrackOrder = async (item: any) => {
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_DETAILS_VIEW);
+    
     // if tracker is placed, show tracker details modal
     if (
       item?.trackerData &&
@@ -285,7 +294,10 @@ const AcceptedRfqViewQuote = (props: any) => {
       setOpenViewDetailsModal(true);
       return;
     }
-
+    
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_CLICKED);
+    
     setPaymentInputData({
       ...paymentInputData,
       amount: parseFloat(item?.trackerData?.trackerCost).toFixed(2),
@@ -354,6 +366,12 @@ const AcceptedRfqViewQuote = (props: any) => {
           },
         },
       });
+
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED, {
+        success: data?.createPayment?.success,
+      });
+
       if (data?.createPayment?.success) {
         toast.success(data?.createPayment?.message);
         setDirectOpen(false)

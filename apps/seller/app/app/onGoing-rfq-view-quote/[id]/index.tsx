@@ -28,6 +28,8 @@ import {
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
 import { formatDate, getFileType } from 'apps/seller/utils/functions';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import { TRACK_ONGOING_RFQ_QUOTE_UPDATE } from 'apps/seller/constants';
 // import { handleDownload } from '../../../../../seller/utils/functions';
 
 interface RfqProps {
@@ -480,6 +482,12 @@ const OngoingRfqSumbitQuote = (props: any) => {
             sellerId: currentSeller,
           },
         });
+        
+        // track mixpanel event
+        trackMixpanelEvent(TRACK_ONGOING_RFQ_QUOTE_UPDATE, {
+          success: data?.insertOpenRFQQuote?.success
+        });
+
         if (data?.insertOngoingDiscussionRFQDetailsById?.success === false) {
           toast.error(data?.insertOngoingDiscussionRFQDetailsById?.message);
         } else {

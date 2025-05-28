@@ -13,9 +13,11 @@ import {
   formatDate,
   handleDeleteFCM,
   handleGlobalLogout,
+  trackMixpanelEvent,
   UnReadCountListener,
   useMessageSocketHook,
 } from 'apps/seller/utils';
+import { TRACK_PREFERRED_LANGUAGE } from 'apps/seller/constants';
 // api
 import { GET_NOTIFICATION_LIST } from 'apps/seller/graphql/queries/notifications';
 import { MARK_AS_READ_NOTIFICATION } from 'apps/seller/graphql/mutation/notifications';
@@ -164,6 +166,7 @@ const SellerController = () => {
 
   const googleTranslateElementInit = () => {
     Cookies.set('googtrans', '/en/en');
+    trackMixpanelEvent(TRACK_PREFERRED_LANGUAGE);
     // @ts-ignore
     new window.google.translate.TranslateElement(
       {
