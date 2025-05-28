@@ -80,7 +80,7 @@ const OrderDetailModal = (props: any) => {
                   )}
                   {OrderValueCard(
                     'Integrity Tracker Required',
-                    orderDetails?.integrityTracker === 'true' ? 'Yes' : 'No'
+                    orderDetails?.integrityTracker === true ? 'Yes' : 'No'
                   )}
 
                   {/* package dimensions */}
