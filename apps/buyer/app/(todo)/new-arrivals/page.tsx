@@ -218,7 +218,7 @@ export default function TopRanking(props: any) {
           </div>
         </div>
         {loading && <Loader />}
-        {!loading && !listData?.length && <NoDataFound />}
+        {!loading && !listData?.length && <NoDataFound  type="Data"/>}
       </div>
     </>
   );

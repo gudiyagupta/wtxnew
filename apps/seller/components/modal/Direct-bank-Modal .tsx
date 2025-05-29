@@ -197,7 +197,8 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
                       )} */}
                     </div>
 
-                    <button type="submit" className="btn btn-success px-5 py-2">
+                    <button type="submit" className="btn btn-success px-5 py-2"
+                      disabled={receiptUrl===""}>
                       Submit
                     </button>
                   </Form>
