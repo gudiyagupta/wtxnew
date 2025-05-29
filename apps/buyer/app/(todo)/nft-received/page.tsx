@@ -8,6 +8,8 @@ import QR from '../../../assets/qr.png';
 const NftReceivedCard = (props: any) => {
   const {
     flipped,
+    id,
+    name,
     setFlipped,
     vanished,
     setVanished,
@@ -82,7 +84,7 @@ const NftReceivedCard = (props: any) => {
                         <Image src={Logo} height={150} width={150} alt="logo" />
                         <p className="nft-title">{order?.item?.name}</p>
                         <p className="nft-subtitle">
-                          PO ID: # {order?.sellerPo?.poId}
+                          PO ID: # {id}
                         </p>
                         <div className="container mt-2">
                           <div className="row">
@@ -92,7 +94,7 @@ const NftReceivedCard = (props: any) => {
                                 {order?.item?.unit}
                               </p>
                               <p className="nft-subtitle">
-                                Sold By:{order?.seller?.businessName}
+                                Sold By:{name}
                               </p>
                             </div>
                             <div className="col-4">
