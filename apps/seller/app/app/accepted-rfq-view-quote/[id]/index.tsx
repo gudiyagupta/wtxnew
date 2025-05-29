@@ -476,7 +476,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                             <h3 className="mb-2 mt-4">RFQ/Product Details</h3>
                             {rfqDetails?.isSampleOrder && (
                               <button
-                                className="btn btn-light-secondary mx-4"
+                                className="btn btn-light-info mx-4"
                                 disabled
                               >
                                 Sample Product

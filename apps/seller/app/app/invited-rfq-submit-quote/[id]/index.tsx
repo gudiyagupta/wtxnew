@@ -724,7 +724,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                         <h3 className="">RFQ/Product Details</h3>
                         {rfqDetails?.isSampleOrder && (
                           <button
-                            className="btn btn-light-secondary mx-4"
+                            className="btn btn-light-info mx-4"
                             disabled
                           >
                             Sample Product
