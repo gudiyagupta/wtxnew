@@ -67,7 +67,8 @@ const createProductValidation = yup.object({
     then: (schema) =>
       schema
         .required('Maximum order quantity is required')
-        .min(1, 'Quantity must be at least 1'),
+        .min(1, 'Quantity must be at least 1')
+        .integer('Only integer values are allowed'),
     otherwise: (schema) => schema.notRequired(),
   }),
 
@@ -75,11 +76,11 @@ const createProductValidation = yup.object({
     is: true,
     then: (schema) =>
       schema
-        .required('Description is required')
-        .max(256, 'Max 256 characters allowed'),
+        .max(256, 'Must be of maximum 256 letters')
+        .trim()
+        .required('Description is required'),
     otherwise: (schema) => schema.notRequired(),
   }),
 });
-
 
 export default createProductValidation;
