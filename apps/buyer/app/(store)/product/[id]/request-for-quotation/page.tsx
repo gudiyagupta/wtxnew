@@ -683,17 +683,21 @@ const RequestForQuotation = (props: any) => {
                                 autoComplete="off"
                                 // minDate=}
                                 filterTime={(time) => {
-                                  const currentDate = new Date();
-                                  const selectedDate = new Date(time);
+                                const now = new Date();
+                                const selectedDate = new Date(time);
 
-                                  // Ensure the selected time is not earlier than the current time if the day matches
-                                  return (
-                                    selectedDate.getTime() >
-                                      currentDate.getTime() ||
-                                    selectedDate.toDateString() !==
-                                      currentDate.toDateString()
-                                  );
-                                }}
+                                const isToday =
+                                  selectedDate.toDateString() ===
+                                  now.toDateString();
+
+                                // If today, allow only future times
+                                if (isToday) {
+                                  return selectedDate.getTime() > now.getTime();
+                                }
+
+                                // If not today, allow all times
+                                return true;
+                              }}
                                 name="reg_date"
                                 dateFormat="dd/MM/YYYY HH:mm:ss"
                                 icon={
@@ -706,9 +710,24 @@ const RequestForQuotation = (props: any) => {
                                 selected={
                                   values.date ? new Date(values.date) : null
                                 } // Set selected prop to value in Formik's state
-                                onChange={(date) => {
-                                  setFieldValue('date', date); // Update Formik's state with selected date
-                                }}
+                                   onChange={(date: any) => {
+                                const now = new Date();
+
+                                // If selected date is today and time is in the past, adjust to now
+                                const isToday =
+                                  date.toDateString() === now.toDateString();
+                                if (
+                                  isToday &&
+                                  date.getTime() <= now.getTime()
+                                ) {
+                                  date = new Date(
+                                    now.getTime() + 5 * 60 * 1000
+                                  ); // Add 5 minutes buffer
+                                }
+
+                                 setFieldValue('date', date);
+                              }}
+                                
                               />
                             </label>
                           </div>
