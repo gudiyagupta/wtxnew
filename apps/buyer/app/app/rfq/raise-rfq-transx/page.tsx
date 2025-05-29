@@ -108,9 +108,11 @@ const RaiseRFQ = () => {
     },
     skip: !UserId,
   });
-  const OrderListData = Id?OrderList?.searchOrders?.items:OrderList?.searchOrders?.items?.filter(
-    (order: any) => !order.transxPo?.rfqId
-  );
+  const OrderListData = Id
+    ? OrderList?.searchOrders?.items
+    : OrderList?.searchOrders?.items?.filter(
+        (order: any) => !order.transxPo?.rfqId
+      );
   const [deliveryData, setDeliveryData] = useState<DeliveryData[]>([
     {
       deliveryAddress: {
@@ -337,6 +339,10 @@ const RaiseRFQ = () => {
         updatedData[index].deliveryAddress.zipCode = addressComponents.zipCode;
         return updatedData;
       });
+      setInitialValues((prev: any) => ({
+        ...prev,
+        attachments: files,
+      }));
 
       // Update states and cities based on the fetched country and state
       handleCountryChange(index, addressComponents.country);
@@ -474,23 +480,20 @@ const RaiseRFQ = () => {
           input: poSelectionType === 'Seller' ? Sellerbody : Ppdbody,
         },
       });
-       trackMixpanelEvent(BUYER_RFQGOX_RAISEDGOXRFQ,{
-                    status:data?.createTransxRFQ?.success
-                  })
+      trackMixpanelEvent(BUYER_RFQGOX_RAISEDGOXRFQ, {
+        status: data?.createTransxRFQ?.success,
+      });
       if (data?.createTransxRFQ?.success) {
         toast.success(data?.createTransxRFQ?.message);
         window.location.href = '/app/rfq';
       } else {
-        if (!data?.createTransxRFQ?.success){
+        if (!data?.createTransxRFQ?.success) {
           if (!data?.createTransxRFQ?.isBankAdded) {
             setShoBankConfimation(true);
-          }
-          else{
+          } else {
             toast.error(data?.createTransxRFQ?.message);
           }
-  
         }
-
       }
       setLoading(false);
     } catch (err: any) {
@@ -608,7 +611,6 @@ const RaiseRFQ = () => {
                               className="form-check-input"
                               type="radio"
                               value={poSelectionType}
-                           
                               checked={poSelectionType === 'Seller'}
                               id="inlineRadio1"
                               onChange={(e) => {
@@ -916,7 +918,7 @@ const RaiseRFQ = () => {
                         </label>
                       </>
                       <div className="d-flex flex-row gap-4 cursor-pointer flex-wrap">
-                        {values?.attachments?.map((media: any, i: any) => (
+                        {files?.map((media: any, i: any) => (
                           <div key={i} className="mb-6">
                             {media?.type === 'image' ? (
                               <div className="position-relative ">
@@ -1021,6 +1023,7 @@ const RaiseRFQ = () => {
                     setInitialValues={setInitialValues}
                     SellerStatus={SellerStatus}
                     initialValue={initialValues}
+                    files={files}
                     ID={Id}
                   />
                 )}
@@ -1483,17 +1486,33 @@ const RaiseRFQ = () => {
                               timeFormat="HH:mm:ss"
                               autoComplete="off"
                               // minDate=}
+                              // filterTime={(time) => {
+                              //   const currentDate = new Date();
+                              //   const selectedDate = new Date(time);
+
+                              //   // Ensure the selected time is not earlier than the current time if the day matches
+                              //   return (
+                              //     selectedDate.getTime() >
+                              //       currentDate.getTime() ||
+                              //     selectedDate.toDateString() !==
+                              //       currentDate.toDateString()
+                              //   );
+                              // }}
                               filterTime={(time) => {
-                                const currentDate = new Date();
+                                const now = new Date();
                                 const selectedDate = new Date(time);
 
-                                // Ensure the selected time is not earlier than the current time if the day matches
-                                return (
-                                  selectedDate.getTime() >
-                                    currentDate.getTime() ||
-                                  selectedDate.toDateString() !==
-                                    currentDate.toDateString()
-                                );
+                                const isToday =
+                                  selectedDate.toDateString() ===
+                                  now.toDateString();
+
+                                // If today, allow only future times
+                                if (isToday) {
+                                  return selectedDate.getTime() > now.getTime();
+                                }
+
+                                // If not today, allow all times
+                                return true;
                               }}
                               name="expiryDate"
                               dateFormat="MM/dd/yyyy HH:mm"
@@ -1509,12 +1528,32 @@ const RaiseRFQ = () => {
                                   ? new Date(values.expiryDate)
                                   : null
                               } // Set selected prop to value in Formik's state
-                              onChange={(date) => {
+                              // onChange={(date) => {
+                              //   setInitialValues((prev: any) => ({
+                              //     ...prev,
+                              //     expiryDate: date,
+                              //   }));
+                              //   // setFieldValue('expiryDate', date); // Update Formik's state with selected date
+                              // }}
+                              onChange={(date: any) => {
+                                const now = new Date();
+
+                                // If selected date is today and time is in the past, adjust to now
+                                const isToday =
+                                  date.toDateString() === now.toDateString();
+                                if (
+                                  isToday &&
+                                  date.getTime() <= now.getTime()
+                                ) {
+                                  date = new Date(
+                                    now.getTime() + 5 * 60 * 1000
+                                  ); // Add 5 minutes buffer
+                                }
+
                                 setInitialValues((prev: any) => ({
                                   ...prev,
                                   expiryDate: date,
                                 }));
-                                // setFieldValue('expiryDate', date); // Update Formik's state with selected date
                               }}
                             />
                             {errors.expiryDate &&
@@ -1614,8 +1653,10 @@ const RaiseRFQ = () => {
                   setOpenTracker={setOpenTracker}
                 />
               )}
-                {showBankConfirmation && (
-                <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
+              {showBankConfirmation && (
+                <BankConfirmationModal
+                  onClose={() => setShoBankConfimation(false)}
+                />
               )}
             </>
           )}

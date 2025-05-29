@@ -161,7 +161,7 @@ export const handleRequestKyc = async (kycHandler: any) => {
   try {
     const { data } = await kycHandler();
     if (data?.requestKYC?.success) {
-      window.open(data?.requestKYC?.data?.kyc?.verification_url, '_blank');
+      window.open(data?.requestKYC?.data?.kyc?.verification_url, '_self');
     } else {
       toast.error(data?.requestKYC?.message);
     }

@@ -721,13 +721,14 @@ export default function Id({ params }: Props) {
                 </div>
               </div>
               {/* Price Breakdown */}
-             <PriceBreakDownCard orderType="primary" 
-              IntegrityTracker={order?.integrityTracker}
-              TrackerFee={order?.trackerFee}
-              platformFee={order?.paymentFees}
-              trackerCost={order?.trackerData?.trackerCost}
-              total={order?.total}
-              orderAmoount={order?.subTotal}
+              <PriceBreakDownCard
+                orderType="primary"
+                IntegrityTracker={order?.integrityTracker}
+                TrackerFee={order?.trackerFee}
+                platformFee={order?.paymentFees}
+                trackerCost={order?.trackerData?.trackerCost}
+                total={order?.total}
+                orderAmoount={order?.subTotal}
               />
               {/* sub order */}
               {!order?.isBST && (
@@ -861,7 +862,11 @@ export default function Id({ params }: Props) {
                                             {item?.quantity} {item?.unit}
                                           </td>
                                           {/* Status */}
-                                          <td>{item?.orderStatus || 'N/A'}</td>
+                                          <td>
+                                            {item?.orderStatus
+                                              ? item?.orderStatus
+                                              : 'Skipped Po'}
+                                          </td>
                                           {order?.logisticsBy ===
                                             'ThirdParty' && (
                                             <>
@@ -893,20 +898,42 @@ export default function Id({ params }: Props) {
                                           )}
                                           {/* action */}
                                           <td>
+  <div
+    onClick={() => {
+      if (item?.sellerPoId) {
+        window.location.href = `/app/orders/${item.sellerPoId}?PoType=Seller`;
+      }
+    }}
+    className={`cursor-pointer ${!item?.sellerPoId ? 'pointer-events-none opacity-50' : ''}`}
+    title={!item?.sellerPoId ? 'This item was skipped from the PO' : 'View Order'}
+  >
+    <img
+      src={viewIcon?.src}
+      alt="view_order"
+      height={24}
+      width={24}
+    />
+  </div>
+</td>
+
+                                          {/* <td>
                                             <div
+                                             
                                               onClick={() =>
                                                 (window.location.href = `/app/orders/${item?.sellerPoId}?PoType=Seller`)
                                               }
                                             >
                                               <img
                                                 src={viewIcon?.src}
+                                               
                                                 className="cursor-pointer"
                                                 alt="view_order"
                                                 height={24}
                                                 width={24}
                                               />
+                        
                                             </div>
-                                          </td>
+                                          </td> */}
                                         </tr>
                                       </>
                                     );
@@ -1620,12 +1647,14 @@ export default function Id({ params }: Props) {
                   </div>
                 </div>
               </div>
-            {/* pricebreakdown */}
-              <PriceBreakDownCard orderType="secondary"
-              IntegrityTracker={false}
-              platformFee={order?.dsrFees}
-              total={order?.totalAmount}
-              orderAmoount={order?.fixedPriceDetails?.price}/>
+              {/* pricebreakdown */}
+              <PriceBreakDownCard
+                orderType="secondary"
+                IntegrityTracker={false}
+                platformFee={order?.dsrFees}
+                total={order?.totalAmount}
+                orderAmoount={order?.fixedPriceDetails?.price}
+              />
               <div className="mt-4 ms-3">
                 <div className="table-responsive mt-4">
                   <h5>Secondary Po Detail</h5>
@@ -1750,6 +1779,16 @@ export default function Id({ params }: Props) {
             setInitial={setInitial}
             handleClick={handleClick}
             order={order}
+            id={order?.id}
+            name={
+              PoType === 'Seller'
+                ? order?.seller?.businessName
+                : PoType === 'Ppd'
+                ? order?.ppd?.businessName
+                : PoType === 'Transx'
+                ? order?.transx?.businessName
+                : ''
+            }
             setshowNftReceivedCard={setshowNftReceivedCard}
             isfly={isflyDown}
           />
