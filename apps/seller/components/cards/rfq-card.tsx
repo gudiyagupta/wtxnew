@@ -111,7 +111,7 @@ const RFQCard = (props: any) => {
                 ' '
               )}
               {data?.isSampleOrder && (
-                <button className="btn btn-light-info mx-2" disabled>
+                <button className="bg-light-info border-0 btn mx-2 opacity-100 text-black" disabled>
                   Sample Product
                 </button>
               )}

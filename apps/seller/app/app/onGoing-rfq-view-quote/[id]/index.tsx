@@ -699,7 +699,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         <h3>RFQ/Product Details</h3>
                         {rfqDetails?.isSampleOrder && (
                           <button
-                            className="btn btn-light-info mx-4"
+                            className="bg-light-info border-0 mx-4 order_sample_tag text-black"
                             disabled
                           >
                             Sample Product

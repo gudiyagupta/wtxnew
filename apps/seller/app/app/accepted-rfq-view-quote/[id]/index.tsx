@@ -474,9 +474,10 @@ const AcceptedRfqViewQuote = (props: any) => {
                         <div className="mt-2">
                           <div className="d-flex align-items-center justify-content-between">
                             <h3 className="mb-2 mt-4">RFQ/Product Details</h3>
+                            <div className='d-flex'>
                             {rfqDetails?.isSampleOrder && (
                               <button
-                                className="btn btn-light-info mx-4"
+                                className="bg-light-info border-0 mx-4 order_sample_tag text-black"
                                 disabled
                               >
                                 Sample Product
@@ -506,6 +507,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                   : 'Place Tracker Order'}
                               </button>
                             )}
+                            </div>
                           </div>
 
                           <div className="row">
