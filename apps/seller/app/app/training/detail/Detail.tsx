@@ -28,30 +28,30 @@ const Detail = () => {
     return (
       <>
         <div className="mb-6">
-          {item?.type.startsWith('image') ? (
+          {item?.type?.startsWith('image') ? (
             <div className="position-relative">
               <a
                 target="_blank"
                 rel="noopener noreferrer"
-                href={(item as any).url}
+                href={(item as any)?.url}
               >
                 <img
                   alt="Uploaded File"
-                  src={(item as any).url}
+                  src={(item as any)?.url}
                   className="training-attachment"
                 />
               </a>
             </div>
-          ) : item.type.startsWith('video') ? (
+          ) : item?.type?.startsWith('video') ? (
             <div className="position-relative">
               <video height={100} controls className="training-attachment">
-                <source src={(item as any).url} />
+                <source src={(item as any)?.url} />
               </video>
             </div>
-          ) : item.type.startsWith('audio') ? (
+          ) : item?.type?.startsWith('audio') ? (
             <div className="position-relative">
               <audio controls className="training-attachment">
-                <source src={(item as any).url} />
+                <source src={(item as any)?.url} />
               </audio>
             </div>
           ) : item?.url?.split('.')?.pop()?.toLowerCase() === 'doc' ? (
@@ -59,7 +59,7 @@ const Detail = () => {
               <a
                 target="_blank"
                 rel="noopener noreferrer"
-                href={(item as any).url}
+                href={(item as any)?.url}
               >
                 <img
                   alt="Document"
@@ -73,7 +73,7 @@ const Detail = () => {
               <a
                 target="_blank"
                 rel="noopener noreferrer"
-                href={(item as any).url}
+                href={(item as any)?.url}
               >
                 <img
                   alt="Document"

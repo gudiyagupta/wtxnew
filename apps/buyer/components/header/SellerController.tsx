@@ -351,11 +351,11 @@ const SellerController = () => {
                       <img src={notification.src} alt="bell" />
                       {CountNumber > 0 && (
                         <span
-                          className={
+                          className={`notification-count ${
                             pathname === '/payx'
-                              ? 'notification-count notification-count-payx'
-                              : 'notification-count notification-count-buyer'
-                          }
+                              ? 'notification-count-payx'
+                              : 'notification-count-buyer'
+                          }`}
                         >
                           {CountNumber > 99 ? '99+' : CountNumber}
                         </span>
