@@ -15,6 +15,15 @@
   transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
   width: 100%;
 }
+.order_sample_tag{
+  height: 32px;
+  border-radius: 4px !important;
+  padding: 8px 15px !important;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0em;
+}
 .ql-container {
   min-height: 10rem;
 }

@@ -205,23 +205,23 @@ const AcceptedRfq = (props: any) => {
   // map updated list
   const getUpdatedList = (listData: any) => {
     const updatedArray = listData?.map((item: any) => ({
-      id: `${item.id}`,
+      id: `${item?.id}`,
       title: 'PO ID:',
       image:
         item?.status === 'Invited'
-          ? `${item.productImage}`
-          : item?.attachments[0]?.url
-          ? item?.attachments[0]?.url
+          ? `${item?.productImage}`
+          : item?.attachments?.[0]?.url
+          ? item?.attachments?.[0]?.url
           : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
-      title_value: `${item.sellerPoId}`,
-      btn_value: `${item.status}`,
-      subtitle1: `${item.productName}`,
+      title_value: `${item?.sellerPoId}`,
+      btn_value: `${item?.status}`,
+      subtitle1: `${item?.productName}`,
       subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: `${item.quantity} ${item.unit}`,
+      subtitle2_value: `${item?.quantity} ${item?.unit}`,
       subtitle3: 'Amount:',
       subtitle3_value: `${
-        item.productUnitPrice
-          ? ` $${(item.productUnitPrice * item.quantity).toFixed(2)}`
+        item?.productUnitPrice
+          ? ` $${(item?.productUnitPrice * item?.quantity)?.toFixed(2)}`
           : ' N/A'
       }`,
       isSampleOrder: item?.isSampleOrder,

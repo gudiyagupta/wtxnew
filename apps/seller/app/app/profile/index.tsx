@@ -36,6 +36,7 @@ import { REQUEST_KYC } from 'apps/seller/graphql/mutation/shufti-pro';
 import { PayXLoginModal } from 'apps/seller/components';
 import BankDetailsModal from 'apps/seller/components/modal/BankDetailModal';
 import { GET_BANK_ACCOUNT_DETAIL } from 'apps/seller/graphql/mutation/payx';
+import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
 
 const UserProfile = () => {
   const router = useRouter();
@@ -51,7 +52,7 @@ const UserProfile = () => {
     accountNumber: '',
     bankName: '',
   });
-
+  const [showKybPopup, setShowKybPopup] = useState(false);
   const [payxAccountId, setPayxAccountId] = useState<any>(null);
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
   const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
@@ -104,11 +105,8 @@ const UserProfile = () => {
   const [reviewImage, setReviewImage] = useState('');
   const [countriesList, setCountrieesList] = useState<any>([]);
   const [modalLoading, setModalLoading] = useState(false);
-  const {
-    data:BankDetailData,
-  } = useQuery(GET_BANK_ACCOUNT_DETAIL, {
-  });
-  const AccountData=BankDetailData?.getBankAccount?.data
+  const { data: BankDetailData } = useQuery(GET_BANK_ACCOUNT_DETAIL, {});
+  const AccountData = BankDetailData?.getBankAccount?.data;
 
   const handleClose = () => setShow(false);
 
@@ -192,7 +190,7 @@ const UserProfile = () => {
           name: country.name,
           label: country.name,
         }));
-        setCountrieesList(mappedCountries)
+        setCountrieesList(mappedCountries);
       })
       .catch((error) => console.log('error', error));
     // Get list of countries and states logic end here
@@ -384,9 +382,15 @@ const UserProfile = () => {
     setOpenPayXBankList(false);
   };
   const handleAddBankClick = () => {
-    setModalLoading(true);  // Show loader immediately
-    setAddBankModal(true);  // Open the modal
-  
+    
+    if (getKycStatus(SellerDetail?.kyc)) {
+      setShowKybPopup(true);
+      return;
+    }
+
+    setModalLoading(true); // Show loader immediately
+    setAddBankModal(true); // Open the modal
+
     setTimeout(() => {
       setModalLoading(false); // After 1 second, hide loader
     }, 1000);
@@ -464,12 +468,12 @@ const UserProfile = () => {
                               Update Password
                             </button>
                             <button
-                    type="submit"
-                    onClick={handleAddBankClick}
-                     className="btn-add cursor-pointer ms-0"
-                  >
-                  {AccountData?.country?"Edit Bank":"Add bank"}
-                  </button>
+                              type="submit"
+                              onClick={handleAddBankClick}
+                              className="btn-add cursor-pointer ms-0"
+                            >
+                              {AccountData?.country ? 'Edit Bank' : 'Add bank'}
+                            </button>
                             <button
                               className="btn-add cursor-pointer ms-0"
                               type="button"
@@ -1199,17 +1203,17 @@ const UserProfile = () => {
           onClose={() => setOpenPayXBankList(false)}
         />
       )}
-         {addbankModal && (
-               <BankDetailsModal
-                 modalLoading={modalLoading}
-                 onClose={() => setAddBankModal(false)}
-                 countriesList={countriesList}
-                 notes={Notes}
-                 setnotes={setNotes}
-                 AccounData={AccountData}
-               
-               />
-             )}
+      {addbankModal && (
+        <BankDetailsModal
+          modalLoading={modalLoading}
+          onClose={() => setAddBankModal(false)}
+          countriesList={countriesList}
+          notes={Notes}
+          setnotes={setNotes}
+          AccounData={AccountData}
+        />
+      )}
+      {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}
     </Spinner>
   );
 };
