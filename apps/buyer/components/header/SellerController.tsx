@@ -19,8 +19,14 @@ import moment from 'moment';
 import SearchProduct from '../search-producet/search-product-variant';
 import { useMessageSocketHook } from 'apps/buyer/utils/useMessageSocketHook';
 import { UnReadCountListener } from 'apps/buyer/utils/SocketData';
-import { MixpanelUserReset, trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
-import { BUYER_LOGOUT, BUYER_PREFERRED_LANGUAGE } from 'apps/buyer/constants/mix_panel_constant';
+import {
+  MixpanelUserReset,
+  trackMixpanelEvent,
+} from 'apps/buyer/utils/mixPanel';
+import {
+  BUYER_LOGOUT,
+  BUYER_PREFERRED_LANGUAGE,
+} from 'apps/buyer/constants/mix_panel_constant';
 
 const SellerController = () => {
   const router = useRouter();
@@ -232,7 +238,7 @@ const SellerController = () => {
 
       // Set cookie
       Cookies.set('googtrans', '/en/en');
-      trackMixpanelEvent(BUYER_PREFERRED_LANGUAGE)
+      trackMixpanelEvent(BUYER_PREFERRED_LANGUAGE);
 
       // Initialize Google Translate
       // @ts-ignore
@@ -344,7 +350,13 @@ const SellerController = () => {
                     <div className="notification-icon">
                       <img src={notification.src} alt="bell" />
                       {CountNumber > 0 && (
-                        <span className="notification-count">
+                        <span
+                          className={`notification-count ${
+                            pathname === '/payx'
+                              ? 'notification-count-payx'
+                              : 'notification-count-buyer'
+                          }`}
+                        >
                           {CountNumber > 99 ? '99+' : CountNumber}
                         </span>
                       )}
@@ -474,8 +486,10 @@ const SellerController = () => {
                         className="avatar avatar-md rounded-circle"
                       />
                       {profileName?.length > 0 && (
-                        <p className="m-0 ms-2 text-primary d-none d-sm-block no-translate"
-                        translate="no">
+                        <p
+                          className="m-0 ms-2 text-primary d-none d-sm-block no-translate"
+                          translate="no"
+                        >
                           {`${profileName?.slice(0, 20)}${
                             profileName?.length > 20 ? '...' : ''
                           }`}
