@@ -117,8 +117,7 @@ const ValidateCsvModal: React.FC<ValidateCsvModalProps> = ({
               You will be importing&nbsp;
               <b>{validProducts?.length}</b>
               &nbsp;products. There are&nbsp;<b>{invalidProducts?.length}</b>
-              &nbsp;invalid rows which will not be uploaded. All the products
-              will be in unpublished state.
+              &nbsp;invalid rows which will not be uploaded.
             </div>
 
             <Tabs options={tabOptions} updateState={handleTabChange} />
@@ -184,7 +183,7 @@ const ValidateCsvModal: React.FC<ValidateCsvModalProps> = ({
             )}
           </div>
           <div className="modal-footer d-flex justify-content-between align-items-center">
-            <button className="btn btn-secondary" onClick={onClose}>
+            <button className="btn btn-outline-dark" onClick={onClose}>
               Back to Upload
             </button>
             <button
