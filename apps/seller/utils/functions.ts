@@ -317,7 +317,7 @@ export const fetchAiQuery = async (query: string) => {
 export const GetAiHistory = async () => {
   const authToken = typeof window !== "undefined" ? localStorage.getItem("accessToken") : "";
   const response = await axios.get(
-    `${process.env.NEXT_PUBLIC_SOCKET_URL}ai-chats`,
+    `${process.env.NEXT_PUBLIC_SOCKET_URL}/ai-chats`,
     {
       headers: {
         Authorization: `Bearer ${authToken}`,
