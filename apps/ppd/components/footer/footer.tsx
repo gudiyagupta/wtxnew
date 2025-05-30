@@ -67,7 +67,7 @@ function Footer() {
                 </li>
               </ul>
             </div>
-            <div className="col-lg-3 d-flex gap-4 text-center">
+            <div className="col-lg-3 d-flex gap-4 text-center justify-content-center">
               <Link className="text-primary" href="/privacy-policy">
                 Privacy Policy
               </Link>

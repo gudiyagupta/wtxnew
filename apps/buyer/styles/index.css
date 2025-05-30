@@ -1191,8 +1191,6 @@ td {
 }
 .notification-count {
   position: absolute;
-  top: 4px;
-  right: -4px;
   background-color: red;
   color: white;
   border-radius: 50%;
@@ -1203,6 +1201,15 @@ td {
   align-items: center;
   font-size: 8px;
   font-weight: bold;
+}
+
+.notification-count-buyer{
+  top: 4px;
+  right: -4px;
+}
+.notification-count-payx{
+  top: -6px;
+  right: -6px;
 }
 /* animation css */
 /* styles.css */
