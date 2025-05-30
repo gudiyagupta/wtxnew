@@ -117,8 +117,7 @@ const ValidateCsvModal: React.FC<ValidateCsvModalProps> = ({
               You will be importing&nbsp;
               <b>{validProducts?.length}</b>
               &nbsp;products. There are&nbsp;<b>{invalidProducts?.length}</b>
-              &nbsp;invalid rows which will not be uploaded. All the products
-              will be in unpublished state.
+              &nbsp;invalid rows which will not be uploaded.
             </div>
 
             <Tabs options={tabOptions} updateState={handleTabChange} />
