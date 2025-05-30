@@ -30,44 +30,57 @@ const Detail = () => {
         <div className="mb-6">
           {item?.type.startsWith('image') ? (
             <div className="position-relative">
-              <img
-                alt="Uploaded File"
-                src={(item as any).url}
-                className="training-attachment"
-              />
-            
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
+                href={(item as any).url}
+              >
+                <img
+                  alt="Uploaded File"
+                  src={(item as any).url}
+                  className="training-attachment"
+                />
+              </a>
             </div>
           ) : item.type.startsWith('video') ? (
             <div className="position-relative">
               <video height={100} controls className="training-attachment">
                 <source src={(item as any).url} />
               </video>
-             
             </div>
           ) : item.type.startsWith('audio') ? (
             <div className="position-relative">
               <audio controls className="training-attachment">
                 <source src={(item as any).url} />
               </audio>
-            
             </div>
           ) : item?.url?.split('.')?.pop()?.toLowerCase() === 'doc' ? (
             <div className="position-relative">
-              <img
-                alt="Document"
-                src="https://cdn-icons-png.flaticon.com/512/3997/3997559.png"
-                className="training-attachment"
-              />
-            
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
+                href={(item as any).url}
+              >
+                <img
+                  alt="Document"
+                  src="https://cdn-icons-png.flaticon.com/512/3997/3997559.png"
+                  className="training-attachment"
+                />
+              </a>
             </div>
           ) : item?.url?.split('.')?.pop()?.toLowerCase() === 'pdf' ? (
             <div className="position-relative">
-              <img
-                alt="Document"
-                src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"
-                className="training-attachment"
-              />
-            
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
+                href={(item as any).url}
+              >
+                <img
+                  alt="Document"
+                  src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"
+                  className="training-attachment"
+                />
+              </a>
             </div>
           ) : null}
         </div>
