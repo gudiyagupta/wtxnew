@@ -28,6 +28,8 @@ import {
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
 import { formatDate, getFileType } from 'apps/seller/utils/functions';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import { TRACK_ONGOING_RFQ_QUOTE_UPDATE } from 'apps/seller/constants';
 // import { handleDownload } from '../../../../../seller/utils/functions';
 
 interface RfqProps {
@@ -480,6 +482,12 @@ const OngoingRfqSumbitQuote = (props: any) => {
             sellerId: currentSeller,
           },
         });
+        
+        // track mixpanel event
+        trackMixpanelEvent(TRACK_ONGOING_RFQ_QUOTE_UPDATE, {
+          success: data?.insertOpenRFQQuote?.success
+        });
+
         if (data?.insertOngoingDiscussionRFQDetailsById?.success === false) {
           toast.error(data?.insertOngoingDiscussionRFQDetailsById?.message);
         } else {
@@ -691,7 +699,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                         <h3>RFQ/Product Details</h3>
                         {rfqDetails?.isSampleOrder && (
                           <button
-                            className="btn btn-light-secondary mx-4"
+                            className="bg-light-info border-0 mx-4 order_sample_tag text-black"
                             disabled
                           >
                             Sample Product

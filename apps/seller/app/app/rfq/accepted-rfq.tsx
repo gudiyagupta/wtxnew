@@ -27,6 +27,13 @@ import { useSocketHook } from 'apps/seller/utils/useSocketHook';
 import { initializeSocketListeners } from 'apps/seller/utils/socketData';
 import { socket } from 'apps/seller/utils/socket';
 import useRfq from './useRfq';
+import {
+  TRACK_ACCEPTED_RFQ_TRACKER_ORDER_CLICKED,
+  TRACK_ACCEPTED_RFQ_TRACKER_ORDER_DETAILS_VIEW,
+  TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED,
+  TRACK_RFQ_ACCEPTED_TAB_VIEW,
+} from 'apps/seller/constants';
+import { trackMixpanelEvent } from 'apps/seller/utils';
 // modals
 import IntegrityTracker from 'apps/seller/components/integrityTracker/tracker';
 import AddIntegrityTracker from 'apps/seller/components/integrityTracker/trackerAddDetail';
@@ -198,23 +205,23 @@ const AcceptedRfq = (props: any) => {
   // map updated list
   const getUpdatedList = (listData: any) => {
     const updatedArray = listData?.map((item: any) => ({
-      id: `${item.id}`,
+      id: `${item?.id}`,
       title: 'PO ID:',
       image:
         item?.status === 'Invited'
-          ? `${item.productImage}`
-          : item?.attachments[0]?.url
-          ? item?.attachments[0]?.url
+          ? `${item?.productImage}`
+          : item?.attachments?.[0]?.url
+          ? item?.attachments?.[0]?.url
           : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
-      title_value: `${item.sellerPoId}`,
-      btn_value: `${item.status}`,
-      subtitle1: `${item.productName}`,
+      title_value: `${item?.sellerPoId}`,
+      btn_value: `${item?.status}`,
+      subtitle1: `${item?.productName}`,
       subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: `${item.quantity} ${item.unit}`,
+      subtitle2_value: `${item?.quantity} ${item?.unit}`,
       subtitle3: 'Amount:',
       subtitle3_value: `${
-        item.productUnitPrice
-          ? ` $${(item.productUnitPrice * item.quantity).toFixed(2)}`
+        item?.productUnitPrice
+          ? ` $${(item?.productUnitPrice * item?.quantity)?.toFixed(2)}`
           : ' N/A'
       }`,
       isSampleOrder: item?.isSampleOrder,
@@ -360,6 +367,10 @@ const AcceptedRfq = (props: any) => {
           userType: 'SELLER',
         },
       });
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED, {
+        success: data?.makeTransfer?.success,
+      });
       if (data?.makeTransfer?.success) {
         toast.success(data?.makeTransfer?.message);
         // refetch accepted list
@@ -460,8 +471,15 @@ const AcceptedRfq = (props: any) => {
         item?.trackerData?.trackerOrderStatus === 'Payment_Initiated')
     ) {
       setOpenViewDetailsModal(true);
+
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_DETAILS_VIEW);
+
       return;
     }
+
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_CLICKED);
 
     setPaymentInputData({
       ...paymentInputData,
@@ -510,6 +528,12 @@ const AcceptedRfq = (props: any) => {
           },
         },
       });
+
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED, {
+        success: data?.createPayment?.success,
+      });
+
       if (data?.createPayment?.success) {
         toast.success(data?.createPayment?.message);
         setDirectOpen(false);
@@ -573,6 +597,11 @@ const AcceptedRfq = (props: any) => {
       return () => clearTimeout(timer);
     }
   }, [acceptedsearchParam, Acceptedfilter, acceptedRFQListData]);
+
+  useEffect(() => {
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_RFQ_ACCEPTED_TAB_VIEW);
+  }, []);
 
   return (
     <div>

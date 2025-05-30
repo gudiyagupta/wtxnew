@@ -33,6 +33,12 @@ import {
   GET_LINK_TOKEN,
 } from 'apps/seller/graphql/queries/plaid';
 import DirectBankModal from 'apps/seller/components/modal/Direct-bank-Modal ';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import {
+  TRACK_ACCEPTED_RFQ_TRACKER_ORDER_CLICKED,
+  TRACK_ACCEPTED_RFQ_TRACKER_ORDER_DETAILS_VIEW,
+  TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED,
+} from 'apps/seller/constants';
 
 const AcceptedRfqViewQuote = (props: any) => {
   const {
@@ -52,7 +58,12 @@ const AcceptedRfqViewQuote = (props: any) => {
     storePlaidCreds,
   } = useAcceptedRfqDetail();
 
-  const { payxRefreshToken, SellerDetail, currentSellerID, createPaymentAction } = useRfq();
+  const {
+    payxRefreshToken,
+    SellerDetail,
+    currentSellerID,
+    createPaymentAction,
+  } = useRfq();
 
   // states
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
@@ -88,7 +99,7 @@ const AcceptedRfqViewQuote = (props: any) => {
 
   // call custom socket connection hook based on type
   useSocketHook({ type: 'payx' });
-  
+
   // api - get RFQ by quote id
   const {
     data: productInfo,
@@ -195,6 +206,10 @@ const AcceptedRfqViewQuote = (props: any) => {
           userType: 'SELLER',
         },
       });
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED, {
+        success: data?.makeTransfer?.success,
+      });
       if (data?.makeTransfer?.success) {
         toast.success(data?.makeTransfer?.message);
         // refetch accepted list
@@ -276,6 +291,9 @@ const AcceptedRfqViewQuote = (props: any) => {
 
   // function to handle place tracker order button
   const handlePlaceTrackOrder = async (item: any) => {
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_DETAILS_VIEW);
+
     // if tracker is placed, show tracker details modal
     if (
       item?.trackerData &&
@@ -285,6 +303,9 @@ const AcceptedRfqViewQuote = (props: any) => {
       setOpenViewDetailsModal(true);
       return;
     }
+
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_CLICKED);
 
     setPaymentInputData({
       ...paymentInputData,
@@ -325,7 +346,7 @@ const AcceptedRfqViewQuote = (props: any) => {
     }
   };
 
-  // function to handle DBT 
+  // function to handle DBT
   const makeDirectTransferApiCall = async ({
     transactionId,
     receiptUrl,
@@ -335,7 +356,7 @@ const AcceptedRfqViewQuote = (props: any) => {
   }) => {
     toastId = toast.loading('Payment Initiated');
     setTranferLoader(true);
-    
+
     try {
       const { data } = await createPaymentAction({
         variables: {
@@ -345,20 +366,26 @@ const AcceptedRfqViewQuote = (props: any) => {
             quoteId: paymentInputData?.quoteId,
             orderId: paymentInputData?.orderId,
             receipientEmail: paymentInputData?.receipientEmail,
-            receipientId : paymentInputData?.receipientName,
+            receipientId: paymentInputData?.receipientName,
             receipientName: paymentInputData?.receipientName,
             receipientType: paymentInputData?.receipientType,
             image: receiptUrl,
             referenceId: transactionId,
-            paymentBy: 'TRACKER'
+            paymentBy: 'TRACKER',
           },
         },
       });
+
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED, {
+        success: data?.createPayment?.success,
+      });
+
       if (data?.createPayment?.success) {
         toast.success(data?.createPayment?.message);
-        setDirectOpen(false)
+        setDirectOpen(false);
         // refetch accepted list
-        refetchGetProductData()
+        refetchGetProductData();
         refetchAcceptedList();
         toast.dismiss(toastId);
         setTranferLoader(false);
@@ -366,7 +393,6 @@ const AcceptedRfqViewQuote = (props: any) => {
         toast.error(data?.createPayment?.message);
         toast.dismiss(toastId);
         setTranferLoader(false);
-
       }
     } catch (err: any) {
       console.log(err.message);
@@ -448,9 +474,10 @@ const AcceptedRfqViewQuote = (props: any) => {
                         <div className="mt-2">
                           <div className="d-flex align-items-center justify-content-between">
                             <h3 className="mb-2 mt-4">RFQ/Product Details</h3>
+                            <div className='d-flex'>
                             {rfqDetails?.isSampleOrder && (
                               <button
-                                className="btn btn-light-secondary mx-4"
+                                className="bg-light-info border-0 mx-4 order_sample_tag text-black"
                                 disabled
                               >
                                 Sample Product
@@ -480,6 +507,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                   : 'Place Tracker Order'}
                               </button>
                             )}
+                            </div>
                           </div>
 
                           <div className="row">
@@ -552,183 +580,135 @@ const AcceptedRfqViewQuote = (props: any) => {
                                 </div>
                               </div>
 
-                              {rfqStatus !== 'Open' && (
-                                <>
-                                  {/* Category */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">Category</p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-2-a">
-                                        {rfqDetails?.categoryName ??
-                                          productInfo?.getProductByQuoteID?.data
-                                            ?.categoryName ??
-                                          'N/A'}
-                                      </p>
-                                    </div>
-                                  </div>
-
-                                  {/* Sub Category */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">Sub Category</p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-1">
-                                        {rfqDetails?.subCategoryName ??
-                                          productInfo?.getProductByQuoteID?.data
-                                            ?.subCategoryName ??
-                                          'N/A'}
-                                      </p>
-                                    </div>
-                                  </div>
-                                </>
-                              )}
-                              {rfqStatus === 'Open' && (
-                                <>
-                                  {/* RFQ Raised Date */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">RFQ Raised Date</p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-2-a">
-                                        {' '}
-                                        {formatDate(rfqDetails?.createdAt)}
-                                      </p>
-                                    </div>
-                                  </div>
-
-                                  {/* Qty for Quote */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">Qty for Quote</p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-2-a">
-                                        {rfqDetails?.quantity
-                                          ? `${rfqDetails?.quantity} ${rfqDetails?.unit}`
-                                          : 'N/A'}
-                                      </p>
-                                    </div>
-                                  </div>
-
-                                  {/* Integrity Tracker Required */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">
-                                        Integrity Tracker Required
-                                      </p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-1">
-                                        {' '}
-                                        {rfqDetails?.integrityTracker
-                                          ? 'Yes'
-                                          : 'No'}
-                                      </p>
-                                    </div>
-                                  </div>
-                                </>
-                              )}
-                            </div>
-                            {rfqStatus !== 'Open' && (
-                              <>
-                                <div className="col-12 col-md-6 col-lg-5">
-                                  {/* RFQ Raised Date */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">RFQ Raised Date</p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-2-a">
-                                        {' '}
-                                        {formatDate(rfqDetails?.createdAt)}
-                                      </p>
-                                    </div>
-                                  </div>
-                                  {/* Qty for Quote */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">Qty for Quote</p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-2-a">
-                                        {rfqDetails?.quantity
-                                          ? `${rfqDetails?.quantity} ${rfqDetails?.unit}`
-                                          : 'N/A'}
-                                      </p>
-                                    </div>
-                                  </div>
-
-                                  {/* Estimated Price */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">Estimated Price</p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-2-a">
-                                        {rfqDetails?.productUnitPrice &&
-                                        rfqDetails?.quantity
-                                          ? `$${(
-                                              parseFloat(
-                                                rfqDetails?.productUnitPrice
-                                              ) * parseInt(rfqDetails?.quantity)
-                                            ).toFixed(2)}`
-                                          : 'N/A'}
-                                      </p>
-                                    </div>
-                                  </div>
-
-                                  {/* HSN Code */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">HSN Code</p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-2-a">
-                                        {rfqDetails?.HSNCode
-                                          ? rfqDetails?.HSNCode
-                                          : 'N/A'}
-                                      </p>
-                                    </div>
-                                  </div>
-
-                                  {/* Expected Ready For Pick Up (Days) */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">
-                                        Expected Ready For Pick Up (Days)
-                                      </p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-1">
-                                        {' '}
-                                        {rfqDetails?.estimateTime || 'N/A'}
-                                      </p>
-                                    </div>
-                                  </div>
-
-                                  {/* Integrity Tracker Required */}
-                                  <div className="row">
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-8">
-                                        Integrity Tracker Required
-                                      </p>
-                                    </div>
-                                    <div className="col-md-6 col-6">
-                                      <p className="tit-1">
-                                        {' '}
-                                        {rfqDetails?.integrityTracker
-                                          ? 'Yes'
-                                          : 'No'}
-                                      </p>
-                                    </div>
-                                  </div>
+                              {/* Category */}
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">Category</p>
                                 </div>
-                              </>
-                            )}
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-2-a">
+                                    {rfqDetails?.categoryName ??
+                                      productInfo?.getProductByQuoteID?.data
+                                        ?.categoryName ??
+                                      'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+
+                              {/* Sub Category */}
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">Sub Category</p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-1">
+                                    {rfqDetails?.subCategoryName ??
+                                      productInfo?.getProductByQuoteID?.data
+                                        ?.subCategoryName ??
+                                      'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="col-12 col-md-6 col-lg-5">
+                              {/* RFQ Raised Date */}
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">RFQ Raised Date</p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-2-a">
+                                    {' '}
+                                    {formatDate(rfqDetails?.createdAt)}
+                                  </p>
+                                </div>
+                              </div>
+                              {/* Qty for Quote */}
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">Qty for Quote</p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-2-a">
+                                    {rfqDetails?.quantity
+                                      ? `${rfqDetails?.quantity} ${rfqDetails?.unit}`
+                                      : 'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+
+                              {/* Estimated Price */}
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">Estimated Price</p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-2-a">
+                                    {rfqStatus !== 'Open'
+                                      ? rfqDetails?.productUnitPrice &&
+                                        rfqDetails?.quantity
+                                        ? `$${(
+                                            parseFloat(
+                                              rfqDetails?.productUnitPrice
+                                            ) * parseInt(rfqDetails?.quantity)
+                                          ).toFixed(2)}`
+                                        : 'N/A'
+                                      : `$${productInfo?.getProductByQuoteID?.data?.overallPrice}`}
+                                  </p>
+                                </div>
+                              </div>
+
+                              {/* HSN Code */}
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">HSN Code</p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-2-a">
+                                    {rfqDetails?.HSNCode ??
+                                      productInfo?.getProductByQuoteID?.data
+                                        ?.HSNCode ??
+                                      'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+
+                              {/* Expected Ready For Pick Up (Days) */}
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">
+                                    Expected Ready For Pick Up (Days)
+                                  </p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-1">
+                                    {' '}
+                                    {rfqDetails?.estimateTime ??
+                                      productInfo?.getProductByQuoteID?.data
+                                        ?.estimateTime ??
+                                      'N/A'}
+                                  </p>
+                                </div>
+                              </div>
+
+                              {/* Integrity Tracker Required */}
+                              <div className="row">
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-8">
+                                    Integrity Tracker Required
+                                  </p>
+                                </div>
+                                <div className="col-md-6 col-6">
+                                  <p className="tit-1">
+                                    {' '}
+                                    {rfqDetails?.integrityTracker
+                                      ? 'Yes'
+                                      : 'No'}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
                           </div>
                           {productInfo?.getProductByQuoteID?.data
                             ?.additionalNotes ||

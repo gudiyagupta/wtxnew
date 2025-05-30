@@ -16,12 +16,17 @@ import Link from 'next/link';
 import {
   capitalizeString,
   formatDate,
+  formattedAddress,
   getProductAttribute,
 } from 'apps/seller/utils/functions';
 import { NO_IMAGE } from 'apps/seller/assets';
 import { useProduct } from '../useProduct';
 import { trackMixpanelEvent } from 'apps/seller/utils';
-import { PRODUCT_DETAILS_PRODUCT_DETAILS_TAB_VIEW, PRODUCT_DETAILS_SELLER_DETAILS_TAB_VIEW, PRODUCT_DETAILS_UPDATE_STATUS } from 'apps/seller/constants';
+import {
+  TRACK_PRODUCT_DETAILS_PRODUCT_DETAILS_TAB_VIEW,
+  TRACK_PRODUCT_DETAILS_SELLER_DETAILS_TAB_VIEW,
+  TRACK_PRODUCT_DETAILS_UPDATE_STATUS,
+} from 'apps/seller/constants';
 // css
 import '../product.css';
 interface Product {
@@ -181,9 +186,9 @@ const ProductDetailLayout = () => {
         },
       });
       // track mixpanel event
-      trackMixpanelEvent(PRODUCT_DETAILS_UPDATE_STATUS, {
-          publish: !StatusFlag,
-          success: data?.updateProductStatus?.success
+      trackMixpanelEvent(TRACK_PRODUCT_DETAILS_UPDATE_STATUS, {
+        publish: !StatusFlag,
+        success: data?.updateProductStatus?.success,
       });
       if (data?.updateProductStatus?.success) {
         toast.success(data?.updateProductStatus?.message);
@@ -214,15 +219,15 @@ const ProductDetailLayout = () => {
   }, [sellerRating]);
 
   // track mixpanel for tab view
-  useEffect(()=>{
-    if(tab==='products') {
-      // track mixpanel event - products tab view 
-      trackMixpanelEvent(PRODUCT_DETAILS_PRODUCT_DETAILS_TAB_VIEW);
-    }else {
+  useEffect(() => {
+    if (tab === 'products') {
+      // track mixpanel event - products tab view
+      trackMixpanelEvent(TRACK_PRODUCT_DETAILS_PRODUCT_DETAILS_TAB_VIEW);
+    } else {
       // track mixpanel event - details tab view
-      trackMixpanelEvent(PRODUCT_DETAILS_SELLER_DETAILS_TAB_VIEW);
+      trackMixpanelEvent(TRACK_PRODUCT_DETAILS_SELLER_DETAILS_TAB_VIEW);
     }
-  },[tab])
+  }, [tab]);
 
   return (
     <>
@@ -274,7 +279,6 @@ const ProductDetailLayout = () => {
             </div>
           </div>
         </div>
-        
       </div>
       <Spinner show={isLoading || loading}>
         <div className="d-lg-flex pb-1">
@@ -546,7 +550,7 @@ const ProductDetailLayout = () => {
                         ))}
                       </div>
                     ) : (
-                      'No Rating Found'
+                      'No Reviews Found'
                     )}
                   </div>
                 </div>
@@ -565,47 +569,27 @@ const ProductDetailLayout = () => {
               </div> */}
               <div className="ms-1 mt-5 px-4">
                 <h5>{product?.farmName}</h5>
-                <div className="d-flex mt-5">
-                  <ul className="list-group rounded-0 w-50">
-                    <li className="list-group-item list-group-item-secondary border-right-0">
-                      Email:
-                    </li>
-                    <li className="list-group-item list-group-item-secondary border-right-0">
-                      Phone:
-                    </li>
-                    <li className="list-group-item list-group-item-secondary border-right-0">
-                      Website:
-                    </li>
-                    <li className="list-group-item list-group-item-secondary border-right-0">
-                      Address:
-                    </li>
-                  </ul>
-                  <ul className="list-group rounded-0 w-50">
-                    <li className="list-group-item border-left-0">
-                      {seller?.email ? seller?.email : 'N/A'}
-                    </li>
-                    <li className="list-group-item border-left-0">
-                      {seller?.phone ? seller?.phone : 'N/A'}
-                    </li>
-                    <li className="list-group-item border-left-0">
-                      {seller?.website ? seller?.website : 'N/A'}
-                    </li>
-                    <li className="list-group-item border-left-0">
-                      {
-                        <>
-                          {sellerAddress?.addressLine1 &&
-                            `${sellerAddress.addressLine1}, `}
-                          {sellerAddress?.addressLine2 &&
-                            `${sellerAddress.addressLine2}, `}
-                          {sellerAddress?.city && `${sellerAddress.city}, `}
-                          {sellerAddress?.state && `${sellerAddress.state}, `}
-                          {sellerAddress?.country && `${sellerAddress.country}`}
-                          {sellerAddress?.postalCode &&
-                            `-${sellerAddress.postalCode}`}
-                        </>
-                      }
-                    </li>
-                  </ul>
+                <div className="d-flex mt-5">               
+                  <table className="table table-bordered product-details-table border-gray-400">
+                    <tbody>
+                      {productDetailsRow(
+                        'Email:',
+                        seller?.email ? seller?.email : 'N/A'
+                      )}
+                      {productDetailsRow(
+                        'Phone:',
+                        seller?.phone ? seller?.phone : 'N/A'
+                      )}
+                      {productDetailsRow(
+                        'Website:',
+                        seller?.website ? seller?.website : 'N/A'
+                      )}
+                      {productDetailsRow(
+                        'Address:',
+                        sellerAddress ? formattedAddress(sellerAddress) : 'N/A'
+                      )}
+                    </tbody>
+                  </table>
                 </div>
                 {/* <h5 className="mt-5">Seller Rating</h5>
                 <div className="col-auto  pb-3">

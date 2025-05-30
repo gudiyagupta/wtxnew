@@ -29,6 +29,8 @@ import {
 import AddressComponent from '../../open-rfq-quote-form/AddressComponent';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
 import BankConfirmationModal from 'apps/seller/components/integrityTracker/bankConfirmationModal';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import { TRACK_INVITED_RFQ_QUOTE_SUBMIT } from 'apps/seller/constants';
 
 const InvitedRfqSumbitQuote = (props: any) => {
   const { id } = useParams();
@@ -316,6 +318,12 @@ const InvitedRfqSumbitQuote = (props: any) => {
           sellerId: currentSeller,
         },
       });
+      
+      // track mixpanel event
+      trackMixpanelEvent(TRACK_INVITED_RFQ_QUOTE_SUBMIT, {
+        success: data?.insertOpenRFQQuote?.success
+      });
+      
       if (data?.insertInviteRFQQuote?.success === false) {
 
           if (!data?.insertInviteRFQQuote?.isBankAdded) {
@@ -716,7 +724,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                         <h3 className="">RFQ/Product Details</h3>
                         {rfqDetails?.isSampleOrder && (
                           <button
-                            className="btn btn-light-secondary mx-4"
+                            className="bg-light-info border-0 mx-4 order_sample_tag text-black"
                             disabled
                           >
                             Sample Product

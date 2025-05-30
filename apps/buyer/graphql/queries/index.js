@@ -1096,6 +1096,7 @@ export const GET_PRODUCT = gql`
       data {
         id
         name
+        storageTypeName
         description
         image
         images {

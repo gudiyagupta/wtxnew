@@ -1,13 +1,14 @@
 'use client';
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
 import { useQuery } from '@apollo/client';
-import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
-
+// custom
 import RFQCard from '../../../components/cards/rfq-card';
-import { GET_OPEN_RFQ_LIST } from '../../../../seller/graphql/queries/rfq';
 import { formatDate } from 'apps/seller/utils/functions';
+import { trackMixpanelEvent } from 'apps/seller/utils';
+import { TRACK_RFQ_OPEN_TAB_VIEW } from 'apps/seller/constants';
+// api
+import { GET_OPEN_RFQ_LIST } from '../../../../seller/graphql/queries/rfq';
 
 const OpenRFQ = (props: any) => {
   const [spinner, showSpinner] = useState<boolean>(false);
@@ -115,6 +116,11 @@ const OpenRFQ = (props: any) => {
       return () => clearTimeout(timer);
     }
   }, [openSearchParam, openfilter, openRFQListData]);
+
+  useEffect(()=>{
+    // track mixpanel event
+    trackMixpanelEvent(TRACK_RFQ_OPEN_TAB_VIEW);
+  },[])
 
   return (
     <div>

@@ -27,7 +27,7 @@ const Detail = () => {
   const RenderMedia = (item: any) => {
     return (
       <>
-        <div className="mb-6">
+        {/* <div className="mb-6">
           {item?.type.startsWith('image') ? (
             <div className="position-relative">
               <a
@@ -83,7 +83,57 @@ const Detail = () => {
               </a>
             </div>
           ) : null}
-        </div>
+        </div> */}
+        <div className="mb-6">
+  {item?.type.startsWith('image') ? (
+    <div className="position-relative">
+      <a href={(item as any).url} target="_blank" rel="noopener noreferrer">
+        <img
+          alt="Uploaded File"
+          src={(item as any).url}
+          className="training-attachment"
+        />
+      </a>
+    </div>
+  ) : item.type.startsWith('video') ? (
+    <div className="position-relative">
+      <a href={(item as any).url} target="_blank" rel="noopener noreferrer">
+        <video height={100} controls className="training-attachment">
+          <source src={(item as any).url} />
+        </video>
+      </a>
+    </div>
+  ) : item.type.startsWith('audio') ? (
+    <div className="position-relative">
+      <a href={(item as any).url} target="_blank" rel="noopener noreferrer">
+        <audio controls className="training-attachment">
+          <source src={(item as any).url} />
+        </audio>
+      </a>
+    </div>
+  ) : item?.url?.split('.')?.pop()?.toLowerCase() === 'doc' ? (
+    <div className="position-relative">
+      <a href={(item as any).url} target="_blank" rel="noopener noreferrer">
+        <img
+          alt="Document"
+          src="https://cdn-icons-png.flaticon.com/512/3997/3997559.png"
+          className="training-attachment"
+        />
+      </a>
+    </div>
+  ) : item?.url?.split('.')?.pop()?.toLowerCase() === 'pdf' ? (
+    <div className="position-relative">
+      <a href={(item as any).url} target="_blank" rel="noopener noreferrer">
+        <img
+          alt="Document"
+          src="https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png"
+          className="training-attachment"
+        />
+      </a>
+    </div>
+  ) : null}
+</div>
+
       </>
     );
   };
