@@ -51,7 +51,7 @@ const OnGoingRfq = (props: any) => {
       subtitle2_value: `${item?.quantity} ${item?.unit}`,
       subtitle3: 'Amount:',
       subtitle3_value:
-        ` $${(item?.productUnitPrice * item?.quantity).toFixed(2)}` || ' N/A',
+        ` $${(item?.productUnitPrice * item?.quantity)?.toFixed(2)}` || ' N/A',
       isSampleOrder: item?.isSampleOrder,
       items:
         item?.status === 'Invited'

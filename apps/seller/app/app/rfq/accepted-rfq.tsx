@@ -221,7 +221,7 @@ const AcceptedRfq = (props: any) => {
       subtitle3: 'Amount:',
       subtitle3_value: `${
         item?.productUnitPrice
-          ? ` $${(item?.productUnitPrice * item?.quantity).toFixed(2)}`
+          ? ` $${(item?.productUnitPrice * item?.quantity)?.toFixed(2)}`
           : ' N/A'
       }`,
       isSampleOrder: item?.isSampleOrder,
