@@ -32,6 +32,7 @@ import {
   TRACK_ORDER_DETAILS_VIEW_NFT_CARD_CLICKED,
   TRACK_ORDER_READY_FOR_PICKUP_CLICKED,
 } from 'apps/seller/constants';
+import AssignedTrackerModal from '../AssignedTrackerModal';
 // import { GENERATE_LABEL } from 'apps/seller/graphql/queries';
 
 interface buyerProps {
@@ -106,6 +107,8 @@ export default function OrderDetails({ params }: any) {
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
   const [openViewDetailsModal, setOpenViewDetailsModal] = useState(false);
   const [showAlertModal, setShowAlertModal] = useState(false);
+  const [openAssignedTrackerModal, setOpenAssignedTrackerModal] =
+    useState<boolean>(false);
   // const [GenerateLabel, { data: labelData, error }] =
   // useLazyQuery(GENERATE_LABEL);
 
@@ -699,16 +702,23 @@ export default function OrderDetails({ params }: any) {
                           <button
                             className="btn btn-outline-dark sub_button pb-2 mb-2 "
                             onClick={() => {
-                              // track mixpanel event
-                              trackMixpanelEvent(
-                                TRACK_ORDER_DETAILS_ASSIGN_TRACKER_CLICKED
-                              );
-                              toast.error(
-                                'Please switch to mobile app to assign trackers'
-                              );
+                              // open assigned tracker details popup
+                              if (OrderData?.trackerList?.length) {
+                                setOpenAssignedTrackerModal(true);
+                              }else{
+                                // track mixpanel event
+                                trackMixpanelEvent(
+                                  TRACK_ORDER_DETAILS_ASSIGN_TRACKER_CLICKED
+                                );
+                                toast.error(
+                                  'Please switch to mobile app to assign trackers'
+                                );
+                              }
                             }}
                           >
-                            Assign Trackers
+                            {OrderData?.trackerList?.length
+                              ? 'Assigned Tracker Details'
+                              : 'Assign Trackers'}
                           </button>
                         </div>
                       )}
@@ -940,6 +950,15 @@ export default function OrderDetails({ params }: any) {
             subtitle={`The Order Status for Order ID ${orderDetails?.id} is "OPEN". Please turn it to "Ready For Pick Up" to enter the supply chain flow.`}
             note="Note: You need to assign the Trackers before you update the order status if Trackers are required in this order."
             btnName="I understand"
+          />
+        )}
+
+        {/* Assigned tracker details */}
+        {openAssignedTrackerModal && (
+          <AssignedTrackerModal
+            handleClose={() => setOpenAssignedTrackerModal(false)}
+            trackerList={orderDetails?.trackerList}
+            orderId={id}
           />
         )}
       </Spinner>
