@@ -41,17 +41,17 @@ const OnGoingRfq = (props: any) => {
       title: 'RFQ ID:',
       image:
         item?.status === 'Open' && item?.attachments?.length !== 0
-          ? item?.attachments[0]?.url
+          ? item?.attachments?.[0]?.url
           : item?.productImage ||
             'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
-      title_value: `${item.id}`,
-      btn_value: `${item.status}`,
-      subtitle1: `${item.productName}`,
+      title_value: `${item?.id}`,
+      btn_value: `${item?.status}`,
+      subtitle1: `${item?.productName}`,
       subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: `${item.quantity} ${item.unit}`,
+      subtitle2_value: `${item?.quantity} ${item?.unit}`,
       subtitle3: 'Amount:',
       subtitle3_value:
-        ` $${(item?.productUnitPrice * item?.quantity).toFixed(2)}` || ' N/A',
+        ` $${(item?.productUnitPrice * item?.quantity)?.toFixed(2)}` || ' N/A',
       isSampleOrder: item?.isSampleOrder,
       items:
         item?.status === 'Invited'
@@ -93,7 +93,7 @@ const OnGoingRfq = (props: any) => {
           : [
               {
                 key: 'RFQ Posted On',
-                value: item.createdAt
+                value: item?.createdAt
                   ? formatDate(item.createdAt, 'D-MMM-YY, HH:mm')
                   : 'N/A',
               },

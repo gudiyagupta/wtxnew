@@ -11,7 +11,7 @@ const AboutPPD = () => {
             className="lead text-secondary mx-auto"
             style={{ maxWidth: '800px' }}
           >
-            Production Partner & Distribution (PPD) is the vital entity of
+            Packers, Processors & Distributors (PPD) is the vital entity of
             WorldTradeX that specializes in converting raw materials into
             finished goods in the food and agriculture sectors.
           </p>
