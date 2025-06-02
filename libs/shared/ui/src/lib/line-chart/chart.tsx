@@ -7,7 +7,7 @@ const labels = [
   'May',
   'June',
   'July',
-  'Auguest',
+  'August',
   'September',
   'October',
   'November',
