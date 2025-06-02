@@ -15,6 +15,7 @@ import { useSocketHook } from 'apps/seller/utils/useSocketHook';
 const DashboardControl = () => {
   // storing sellerId
   const [currentSeller, setCurrentSeller] = useState<any>();
+  const currentYear = new Date().getFullYear();
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -33,7 +34,7 @@ const DashboardControl = () => {
   
   const DashboardDetail: any =
     DashboardData?.getDashboardDataBySellerId?.data?.[0];
-  const LineData = DashboardDetail?.ordersPerYearAndMonth[2024];
+  const LineData = DashboardDetail?.ordersPerYearAndMonth?.[currentYear];
   const PieChartData = DashboardDetail?.orderByStatus;
   const dataArray = LineData && Object?.entries(LineData);
 

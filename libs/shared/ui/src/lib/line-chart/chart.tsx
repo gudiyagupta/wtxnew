@@ -15,7 +15,8 @@ const labels = [
 ];
 
 const Linechart = (props: any) => {
-  const monthlyData = props.data;
+  const monthlyData = props?.data;
+
   const chartData = {
     labels: labels,
     datasets: [
