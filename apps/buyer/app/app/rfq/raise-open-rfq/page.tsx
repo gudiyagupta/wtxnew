@@ -595,7 +595,7 @@ const ViewRaisedDetails = () => {
                                   date.getTime() <= now.getTime()
                                 ) {
                                   date = new Date(
-                                    now.getTime() + 5 * 60 * 1000
+                                    now.getTime()
                                   ); // Add 5 minutes buffer
                                 }
 

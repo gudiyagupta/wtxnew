@@ -1940,7 +1940,7 @@ const RFQDetails = (props: any) => {
                                 <div>
                                   {item?.sellerPoId ? (
                                     <p className="table-title1 p-0">
-                                      - Sub Po # {item?.sellerPoId} , Seller-{' '}
+                                      - Sub Po  {item?.sellerPoId} , Seller-{' '}
                                       {item?.seller} , Status -{' '}
                                       {item?.orderStatus}
                                     </p>

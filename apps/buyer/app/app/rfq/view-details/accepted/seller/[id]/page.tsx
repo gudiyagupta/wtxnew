@@ -68,7 +68,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          #{' '}
+                          {' '}
                           {Accepted_Seller_Deytail?.poType === 'Ppd'
                             ? Accepted_Seller_Deytail?.ppdPo?.poId
                             : Accepted_Seller_Deytail?.sellerPo?.poId}
@@ -102,7 +102,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          #{' '}
+                          {' '}
                           {Accepted_Seller_Deytail?.poType === 'Ppd'
                             ? Accepted_Seller_Deytail?.ppdPo?.rfqId
                             : Accepted_Seller_Deytail?.sellerPo?.rfqId}
@@ -117,7 +117,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          #{' '}
+                          {' '}
                           {Accepted_Seller_Deytail?.poType === 'Ppd'
                             ? Accepted_Seller_Deytail?.ppdPo?.quoteId
                             : Accepted_Seller_Deytail?.sellerPo?.quoteId}
@@ -330,7 +330,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">Payment Terms</p>
                       </div>
                       <div className="col-8">
-                        <p className="tit-7">Full Payment</p>
+                        <p className="tit-7 mt-1">Full Payment</p>
                       </div>
                     </div>
                   </div>
@@ -340,7 +340,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">Payment Method</p>
                       </div>
                       <div className="col-8">
-                        <p className="tit-7">
+                        <p className="tit-7 mt-1">
                           {' '}
                           {Accepted_Seller_Deytail?.paymentMethod
                             ? Accepted_Seller_Deytail?.paymentMethod

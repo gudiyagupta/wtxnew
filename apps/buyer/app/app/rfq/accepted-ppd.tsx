@@ -85,7 +85,7 @@ const AcceptedPPD = (props: any) => {
                   ? 'New Quote Received'
                   : '',
                 title: 'PO ID:',
-                title_value: `# ${item?.sellerPoId}`,
+                title_value: `${item?.sellerPoId}`,
                 subtitle1: item?.quote?.productName || 'N/A',
                 items: item?.openRFQ
                   ? [
@@ -224,7 +224,7 @@ const AcceptedPPD = (props: any) => {
                   ? 'New Quote Received'
                   : '',
                   title: 'PO ID:',
-                  title_value: `# ${item?.sellerPoId}`,
+                  title_value: `${item?.sellerPoId}`,
                   subtitle1: item?.quote?.productName || 'N/A',
                   items: item?.openRFQ
                     ? [

@@ -57,7 +57,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          #{' '}
+                          {' '}
                           {Accepted_Seller_Detail?.poType === 'Ppd'
                             ? Accepted_Seller_Detail?.ppdPo?.poId
                             : Accepted_Seller_Detail?.sellerPo?.poId}
@@ -91,7 +91,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          #{' '}
+                          {' '}
                           {Accepted_Seller_Detail?.poType === 'Ppd'
                             ? Accepted_Seller_Detail?.ppdPo?.rfqId
                             : Accepted_Seller_Detail?.sellerPo?.rfqId}
@@ -106,7 +106,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          #{' '}
+                          {' '}
                           {Accepted_Seller_Detail?.poType === 'Ppd'
                             ? Accepted_Seller_Detail?.ppdPo?.quoteId
                             : Accepted_Seller_Detail?.sellerPo?.quoteId}

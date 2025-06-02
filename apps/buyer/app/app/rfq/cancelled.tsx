@@ -66,7 +66,7 @@ const CancelledRFQ = (props: any) => {
           const list = RaisedProduct?.map((item: any) => {
             return {
               title: 'RFQ ID:',
-              title_value: `# ${item?.id}`,
+              title_value: `${item?.id}`,
               subtitle1:
                 item?.stage === 'PO_Received'
                   ? item?.quote?.productName
@@ -201,7 +201,7 @@ const CancelledRFQ = (props: any) => {
           const FilteredData = filtered?.map((item: any) => {
             return {
               title: 'RFQ ID:',
-              title_value: `# ${item?.id}`,
+              title_value: `${item?.id}`,
               subtitle1:
                 item?.stage === 'PO_Received'
                   ? item?.quote?.productName

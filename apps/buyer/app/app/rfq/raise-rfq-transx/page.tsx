@@ -1318,7 +1318,7 @@ const RaiseRFQ = () => {
                                     </div>
                                     <div className="col-lg-6">
                                       <label htmlFor="boxes" className="py-2">
-                                        # No. of Boxes
+                                        Number of Boxes
                                       </label>
                                       <input
                                         type="number"
@@ -1546,7 +1546,7 @@ const RaiseRFQ = () => {
                                   date.getTime() <= now.getTime()
                                 ) {
                                   date = new Date(
-                                    now.getTime() + 5 * 60 * 1000
+                                    now.getTime() 
                                   ); // Add 5 minutes buffer
                                 }
 

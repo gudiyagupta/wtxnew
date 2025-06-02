@@ -863,7 +863,7 @@ const ViewRaiseRFQ = () => {
                           </div>
                           <div className="col-lg-6">
                             <label htmlFor="boxes" className="py-2">
-                              # No. of Boxes
+                              Number of Boxes
                             </label>
                             <input
                               type="number"

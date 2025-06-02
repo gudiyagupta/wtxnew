@@ -59,7 +59,7 @@ export default function Id({ params }: Props) {
               image: 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
               productId: item?.productId,
               title: 'Quote ID: ',
-              title_value: `# ${item?.id}` || 'N/A',
+              title_value: ` ${item?.id}` || 'N/A',
               items: [
                 {
                   key: 'Sent By: ',
@@ -149,7 +149,7 @@ export default function Id({ params }: Props) {
               image: 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
               productId: item?.productId,
               title: 'Quote ID: ',
-              title_value: `# ${item?.id}` || 'N/A',
+              title_value: `${item?.id}` || 'N/A',
               items: [
                 {
                   key: 'Sent By: ',
