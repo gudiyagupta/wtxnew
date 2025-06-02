@@ -53,7 +53,7 @@ const SearchProduct = () => {
         const timer = setTimeout(async()=>{
             if (search.length > 0 && searchDrop) {
                 setSearchDrop(true)
-                let searchProductData: any = await algolia.initIndex('product').search(search, {
+                const searchProductData: any = await algolia.initIndex('product').search(search, {
                     hitsPerPage: 10,
                     page: 0,
                 })
