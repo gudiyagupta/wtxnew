@@ -463,6 +463,9 @@ const UserProfile = () => {
                             >
                               Update Password
                             </button>
+                            
+                                {getKycStatus(SellerDetail?.kyc)===false && 
+                            
                             <button
                     type="submit"
                     onClick={handleAddBankClick}
@@ -470,6 +473,7 @@ const UserProfile = () => {
                   >
                   {AccountData?.country?"Edit Bank":"Add bank"}
                   </button>
+}
                             <button
                               className="btn-add cursor-pointer ms-0"
                               type="button"
