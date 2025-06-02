@@ -569,7 +569,7 @@ const ViewQuotes = (props: any) => {
                       <div className="col-12 col-sm-2 p-0 m-0 mt-2 mt-sm-0">
                         <label className="form-label-custom" htmlFor="name">
                           <span className="form-label-custom ms-2">
-                            #No. of Boxes
+                            Number of Boxes
                           </span>
                           {/* <span className="form-label-required">*</span> */}
                         </label>

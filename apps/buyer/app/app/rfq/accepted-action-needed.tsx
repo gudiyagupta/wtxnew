@@ -62,11 +62,11 @@ const AcceptedActionNeeded = (props: any) => {
               title: 'PO ID:',
               title_value:
                 TabType === 'Seller'
-                  ? `# ${item?.sellerPoId}`
+                  ? `${item?.sellerPoId}`
                   : TabType === 'PPD'
-                  ? `# ${item?.ppdPoId}`
+                  ? `${item?.ppdPoId}`
                   : TabType === 'TransX'
-                  ? `# ${item?.poId}`
+                  ? `${item?.poId}`
                   : '',
               subtitle1:
                 TabType === 'Seller'
@@ -341,11 +341,11 @@ const AcceptedActionNeeded = (props: any) => {
               title: 'PO ID:',
               title_value:
                 TabType === 'Seller'
-                  ? `# ${item?.sellerPoId}`
+                  ? `${item?.sellerPoId}`
                   : TabType === 'PPD'
-                  ? `# ${item?.ppdPoId}`
+                  ? ` ${item?.ppdPoId}`
                   : TabType === 'TransX'
-                  ? `# ${item?.poId}`
+                  ? `${item?.poId}`
                   : '',
               subtitle1:
                 TabType === 'Seller'
@@ -353,7 +353,7 @@ const AcceptedActionNeeded = (props: any) => {
                   : TabType === 'PPD'
                   ? item?.productName
                   : TabType === 'TransX'
-                  ? `# ${item?.productName}`
+                  ? `${item?.productName}`
                   : '',
               subtitle2: 'Quantity Ordered: ',
               subtitle2_value: `${item?.quantity} ${item?.unit}`,

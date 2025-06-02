@@ -739,7 +739,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                             </div>
                             <div className="col-md-6 col-6">
                               <p className="tit-2-a">
-                                {rfqDetails?.id ? `#${rfqDetails?.id}` : 'N/A'}
+                                {rfqDetails?.id ? `${rfqDetails?.id}` : 'N/A'}
                               </p>
                             </div>
                           </div>

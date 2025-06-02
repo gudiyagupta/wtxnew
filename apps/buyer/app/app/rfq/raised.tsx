@@ -69,7 +69,7 @@ const RaisedRFQ = (props: any) => {
           const list = RaisedProduct?.map((item: any) => {
             return {
               title: 'RFQ ID:',
-              title_value: `# ${item?.id}`,
+              title_value: ` ${item?.id}`,
               subtitle1: item?.productName,
               subtitle2: 'Quantity Ordered: ',
               subtitle2_value: `${item?.quantity} ${item?.unit}`,
@@ -284,7 +284,7 @@ const RaisedRFQ = (props: any) => {
           const FilteredData = filtered?.map((item: any) => {
             return {
               title: 'RFQ ID:',
-              title_value: `# ${item?.id}`,
+              title_value: `${item?.id}`,
               subtitle1: item?.productName,
               subtitle2: 'Quantity Ordered: ',
               items: item?.openRFQ

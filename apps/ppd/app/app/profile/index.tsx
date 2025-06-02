@@ -237,6 +237,7 @@ const ProfileControl = () => {
           >
             Edit Profile
           </button>
+          {getKycStatus(data?.getUser?.data?.kyc)===false && 
           <button
               id="profile_btn"
                     type="submit"
@@ -246,6 +247,7 @@ const ProfileControl = () => {
                   >
                   {AccountData?.country?"Edit Bank":"Add bank"}
                   </button>
+}
         </div>
       </div>
       <div className="table-tabs rounded profile mt-3 mx-5">

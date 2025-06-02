@@ -519,7 +519,7 @@ export default function Id({ params }: Props) {
                           <p className="tit-8">RFQ ID</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7"># {QuoteId || 'N/A'}</p>
+                          <p className="tit-7"> {QuoteId || 'N/A'}</p>
                         </div>
                       </div>
                     </div>
@@ -529,7 +529,7 @@ export default function Id({ params }: Props) {
                           <p className="tit-8">Quote ID</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7"># {QuoteDetail?.id || 'N/A'}</p>
+                          <p className="tit-7"> {QuoteDetail?.id || 'N/A'}</p>
                         </div>
                       </div>
                     </div>
@@ -596,7 +596,7 @@ export default function Id({ params }: Props) {
             initialValues={{
               product: QuoteDetail?.productName || 'N/A',
               category: QuoteDetail?.category?.name || 'N/A',
-              hsn_code: `#${QuoteDetail?.HSNCode}`,
+              hsn_code: `${QuoteDetail?.HSNCode}`,
               subcategory: QuoteDetail?.subCategory?.name || 'N/A',
               product_quote_price:
                 formatDecimalPrice(QuoteDetail?.productQuotePrice) || 'N/A',
@@ -1074,7 +1074,7 @@ export default function Id({ params }: Props) {
                           <div className="col-12 col-sm-2 p-0 m-0 mt-2 mt-sm-0">
                             <label className="form-label-custom" htmlFor="name">
                               <span className="form-label-custom ms-2">
-                                # of Boxes
+                                Number of Boxes
                               </span>
                               {/* <span className="form-label-required">*</span> */}
                             </label>

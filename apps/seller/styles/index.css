@@ -27,6 +27,9 @@
 .ql-container {
   min-height: 10rem;
 }
+.ml-17{
+  margin-left: 17px!important;
+}
 .text-prim{
   color: #253D4E;
 }

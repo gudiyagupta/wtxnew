@@ -578,7 +578,7 @@ export default function OrderDetails({ params }: any) {
                           <p className="mb-1 lh-lg">
                             Order ID:{' '}
                             <span className="text-dark">
-                              {orderDetails?.id ? `#${orderDetails?.id}` : ''}
+                              {orderDetails?.id ? `${orderDetails?.id}` : ''}
                             </span>
                             <br />
                             Order Date:{' '}

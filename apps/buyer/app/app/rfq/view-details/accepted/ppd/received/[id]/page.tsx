@@ -159,7 +159,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">PO ID</p>
                       </div>
                       <div className="col-8">
-                        <p className="tit-7"># {Accepted_Ppd_Po_Detail?.id}</p>
+                        <p className="tit-7">{Accepted_Ppd_Po_Detail?.id}</p>
                       </div>
                     </div>
                   </div>
@@ -185,7 +185,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          # {Accepted_Ppd_Po_Detail?.ppdPo?.rfqId}
+                           {Accepted_Ppd_Po_Detail?.ppdPo?.rfqId}
                         </p>
                       </div>
                     </div>
@@ -197,7 +197,7 @@ export default function Id({ params }: Props) {
                       </div>
                       <div className="col-8">
                         <p className="tit-7">
-                          # {Accepted_Ppd_Po_Detail?.ppdPo?.quoteId}
+                           {Accepted_Ppd_Po_Detail?.ppdPo?.quoteId}
                         </p>
                       </div>
                     </div>
@@ -361,7 +361,7 @@ export default function Id({ params }: Props) {
                               <>
                                 <div className="d-flex align-items-center gap-3 justify-content-center">
                                   <p className="table-title1 p-0">
-                                    - Sub Po # {item?.sellerPoId} , Seller-{' '}
+                                    - Sub Po  {item?.sellerPoId} , Seller-{' '}
                                     {item?.seller} , Status -{' '}
                                     {item?.orderStatus}
                                   </p>
@@ -384,7 +384,7 @@ export default function Id({ params }: Props) {
                             ) : item?.sellerPoId &&
                               item?.orderStatus !== 'OPEN' ? (
                               <p className="table-title1 p-0">
-                                - Sub Po # {item?.sellerPoId} , Seller-{' '}
+                                - Sub Po {item?.sellerPoId} , Seller-{' '}
                                 {item?.seller} , Status - {item?.orderStatus}
                               </p>
                             ) : (
@@ -472,7 +472,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">Payment Terms</p>
                       </div>
                       <div className="col-8">
-                        <p className="tit-7">Full Payment</p>
+                        <p className="tit-7 mt-1">Full Payment</p>
                       </div>
                     </div>
                   </div>
@@ -482,7 +482,7 @@ export default function Id({ params }: Props) {
                         <p className="tit-8">Payment Method</p>
                       </div>
                       <div className="col-8">
-                        <p className="tit-7">
+                        <p className="tit-7 mt-1">
                           {' '}
                           {Accepted_Ppd_Po_Detail?.paymentMethod
                             ? Accepted_Ppd_Po_Detail?.paymentMethod
@@ -655,7 +655,7 @@ export default function Id({ params }: Props) {
                   </div>
                   <div className="col-12 col-sm-2 p-0 m-0 mt-2 mt-sm-0">
                     <label className="form-label-custom" htmlFor="name">
-                      <span className="form-label-custom">#No. of Boxes</span>
+                      <span className="form-label-custom">Number of Boxes</span>
                       {/* <span className="form-label-required">*</span> */}
                     </label>
                     <input

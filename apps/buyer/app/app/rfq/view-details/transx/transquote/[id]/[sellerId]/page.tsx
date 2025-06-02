@@ -557,7 +557,7 @@ export default function Id({ params }: Props) {
                           <p className="tit-8">RFQ ID</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7"># {QuoteId || 'N/A'}</p>
+                          <p className="tit-7">{QuoteId || 'N/A'}</p>
                         </div>
                       </div>
                     </div>
@@ -567,7 +567,7 @@ export default function Id({ params }: Props) {
                           <p className="tit-8">Quote ID</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7"># {RfqId || 'N/A'}</p>
+                          <p className="tit-7">{RfqId || 'N/A'}</p>
                         </div>
                       </div>
                     </div>
@@ -1076,7 +1076,7 @@ export default function Id({ params }: Props) {
                                   htmlFor="name"
                                 >
                                   <span className="form-label-custom ms-2">
-                                    # of Boxes
+                                    Number of Boxes
                                   </span>
                                   {/* <span className="form-label-required">*</span> */}
                                 </label>
@@ -1338,7 +1338,7 @@ export default function Id({ params }: Props) {
                                             htmlFor="boxes"
                                             className="py-2"
                                           >
-                                            # No. of Boxes
+                                            Number of Boxes
                                           </label>
                                           <input
                                             type="number"

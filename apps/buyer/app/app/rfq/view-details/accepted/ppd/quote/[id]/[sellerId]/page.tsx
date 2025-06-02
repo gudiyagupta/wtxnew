@@ -328,7 +328,7 @@ export default function Id({ params }: Props) {
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
-                            # {Rfq_Ppd_Quote_Detail?.sellerPoId || 'N/A'}
+                            {Rfq_Ppd_Quote_Detail?.sellerPoId || 'N/A'}
                           </p>
                         </div>
                       </div>
@@ -339,7 +339,7 @@ export default function Id({ params }: Props) {
                           <p className="tit-8">RFQ ID</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7"># {QuoteId || 'N/A'}</p>
+                          <p className="tit-7"> {QuoteId || 'N/A'}</p>
                         </div>
                       </div>
                     </div>
@@ -349,7 +349,7 @@ export default function Id({ params }: Props) {
                           <p className="tit-8">Quote ID</p>
                         </div>
                         <div className="col-8">
-                          <p className="tit-7"># {RfqId || 'N/A'}</p>
+                          <p className="tit-7">{RfqId || 'N/A'}</p>
                         </div>
                       </div>
                     </div>
@@ -770,7 +770,7 @@ export default function Id({ params }: Props) {
                                 htmlFor="name"
                               >
                                 <span className="form-label-custom">
-                                  # of Boxes
+                                  Number of Boxes
                                 </span>
                               </label>
                               <input

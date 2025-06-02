@@ -223,7 +223,7 @@ export default function Id({ params }: Props) {
                                 </div>
                                 <div className="col-8">
                                   <p className="tit-7">
-                                    # {Accepted_Ppd_Po_Detail?.id}
+                                     {Accepted_Ppd_Po_Detail?.id}
                                   </p>
                                 </div>
                               </div>
@@ -250,7 +250,7 @@ export default function Id({ params }: Props) {
                                 </div>
                                 <div className="col-8">
                                   <p className="tit-7">
-                                    # {Accepted_Ppd_Po_Detail?.transxPo?.rfqId}
+                                     {Accepted_Ppd_Po_Detail?.transxPo?.rfqId}
                                   </p>
                                 </div>
                               </div>
@@ -262,7 +262,7 @@ export default function Id({ params }: Props) {
                                 </div>
                                 <div className="col-8">
                                   <p className="tit-7">
-                                    #{' '}
+                                    {' '}
                                     {Accepted_Ppd_Po_Detail?.transxPo?.quoteId}
                                   </p>
                                 </div>
@@ -439,7 +439,7 @@ export default function Id({ params }: Props) {
                                         </button>
                                       ) : item?.sellerPoId ? (
                                         <p className="table-title1 p-0">
-                                          - Sub Po # {item?.sellerPoId} ,
+                                          - Sub Po {item?.sellerPoId} ,
                                           Seller- {item?.seller} , Status -{' '}
                                           {item?.orderStatus}
                                         </p>
@@ -747,7 +747,7 @@ export default function Id({ params }: Props) {
                                               htmlFor="boxes"
                                               className="py-2"
                                             >
-                                              # No. of Boxes
+                                               Number of Boxes
                                             </label>
                                             <input
                                               type="number"
@@ -838,7 +838,7 @@ export default function Id({ params }: Props) {
                                   <p className="tit-8">Payment Terms</p>
                                 </div>
                                 <div className="col-8">
-                                  <p className="tit-7">Full Payment</p>
+                                  <p className="tit-7 mt-1">Full Payment</p>
                                 </div>
                               </div>
                             </div>
@@ -848,7 +848,7 @@ export default function Id({ params }: Props) {
                                   <p className="tit-8">Payment Method</p>
                                 </div>
                                 <div className="col-8">
-                                  <p className="tit-7">
+                                  <p className="tit-7 mt-1">
                                     {' '}
                                     {Accepted_Ppd_Po_Detail?.paymentMethod
                                       ? Accepted_Ppd_Po_Detail?.paymentMethod

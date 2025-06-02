@@ -63,7 +63,7 @@ const OngoingRFQ = (props: any) => {
                 ? 'New Quote Received'
                 : '',
 
-              title_value: `# ${item?.id}`,
+              title_value: `${item?.id}`,
               subtitle1: item?.productName,
               subtitle2: 'Quantity Ordered: ',
               subtitle2_value: `${item?.quantity} ${item?.unit}`,
@@ -224,7 +224,7 @@ const OngoingRFQ = (props: any) => {
           const FilteredData = filtered?.map((item: any) => {
             return {
               title: 'RFQ ID:',
-              title_value: `# ${item?.id}`,
+              title_value: `${item?.id}`,
               subtitle1: item?.productName,
               subtitle2: 'Quantity Ordered: ',
               subtitle2_value: `${item?.quantity} ${item?.unit}`,

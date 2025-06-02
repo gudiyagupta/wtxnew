@@ -46,6 +46,7 @@ interface Package {
   id: number;
   dimension: Dimension;
   weight: Weight;
+  isDuplicate?: boolean; // <-- for validation
 }
 
 const RFQDetails = (props: any) => {
@@ -73,6 +74,7 @@ const RFQDetails = (props: any) => {
       id: 1,
       dimension: { name: '' },
       weight: { quantity: '', unit: '' },
+      isDuplicate: false,
     },
   ]);
 
@@ -89,14 +91,36 @@ const RFQDetails = (props: any) => {
     const updatedPackages = packages.filter((_, i) => i !== index);
     setPackages(updatedPackages);
   };
+  // const handleDimensionChange = (
+  //   index: number,
+  //   key: keyof Dimension,
+  //   value: string
+  // ) => {
+  //   const updatedPackages = [...packages];
+  //   updatedPackages[index].dimension[key] = value;
+  //   setPackages(updatedPackages);
+  // };
   const handleDimensionChange = (
     index: number,
-    key: keyof Dimension,
+    field: string,
     value: string
   ) => {
-    const updatedPackages = [...packages];
-    updatedPackages[index].dimension[key] = value;
-    setPackages(updatedPackages);
+    setPackages((prevPackages) => {
+      const updatedPackages: any = [...prevPackages];
+      updatedPackages[index].dimension[field] = value;
+
+      // Mark duplicates
+      const nameCount: Record<string, number> = {};
+      updatedPackages.forEach((pkg: any) => {
+        const name = pkg.dimension.name.trim().toLowerCase();
+        if (name) nameCount[name] = (nameCount[name] || 0) + 1;
+      });
+
+      return updatedPackages.map((pkg: any) => ({
+        ...pkg,
+        isDuplicate: nameCount[pkg.dimension.name.trim().toLowerCase()] > 1,
+      }));
+    });
   };
 
   const handleWeightChange = (
@@ -175,7 +199,7 @@ const RFQDetails = (props: any) => {
   }, [bankListData]);
 
   const handleNavToMessage = () => {
-    trackMixpanelEvent(PPD_RFQ_ONGOINING_VIEW_MESSAGE)
+    trackMixpanelEvent(PPD_RFQ_ONGOINING_VIEW_MESSAGE);
     router.push('/app/message');
   };
   const updateRFQHandler = async () => {
@@ -828,6 +852,7 @@ const RFQDetails = (props: any) => {
                                     <input
                                       type="text"
                                       id="name"
+                                      // className={`form-control ${packageItem.isDuplicate ? 'is-invalid' : ''}`}
                                       className="form-control "
                                       placeholder="Raw material"
                                       value={packageItem.dimension.name}
@@ -878,8 +903,9 @@ const RFQDetails = (props: any) => {
                                     <option value="litres">Litres</option>
                                   </select>
                                 </div>
+                                
                               </div>
-
+                          
                               {index > 0 && (
                                 <>
                                   <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
@@ -900,6 +926,12 @@ const RFQDetails = (props: any) => {
                                 </>
                               )}
                             </div>
+
+                               {packageItem.isDuplicate && (
+                              <p className="text-danger ml-17">
+                                please enter unique raw material name
+                              </p>
+                            )}
                           </>
                         ))}
                         <div
@@ -1940,7 +1972,7 @@ const RFQDetails = (props: any) => {
                                 <div>
                                   {item?.sellerPoId ? (
                                     <p className="table-title1 p-0">
-                                      - Sub Po # {item?.sellerPoId} , Seller-{' '}
+                                      - Sub Po {item?.sellerPoId} , Seller-{' '}
                                       {item?.seller} , Status -{' '}
                                       {item?.orderStatus}
                                     </p>
