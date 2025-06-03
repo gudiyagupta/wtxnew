@@ -13,29 +13,72 @@ import {
 } from 'apps/seller/constants';
 // api
 import { GET_REJECTED_RFQ_LIST } from '../../../graphql/queries/rfq';
-
+import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
+import { fetchSellerRFQs } from 'apps/seller/utils/elasticsearch';
+const PAGE_SIZE = 5;
 const RejectedRfq = (props: any) => {
   const [spinner, showSpinner] = useState<boolean>(true);
   const [newArray, setNewArray] = useState<any[]>([]);
   const { Rejectedfilter, currentSeller, cancelsearchParam } = props;
   const [open, setOpen] = useState(false);
   const [detail, setDetail] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [rfqList, setRfqList] = useState<any[]>([]);
+  const [userId, setUserId] = useState<string>('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   // api to get rejected RFQ list
-  const { data, loading } = useQuery(GET_REJECTED_RFQ_LIST, {
-    variables: {
-      filter: Rejectedfilter,
-      sellerId: currentSeller,
-    },
-    fetchPolicy: 'network-only',
-  });
-
-  // data from api
-  const rejectedListData = data?.getRejectedRFQList?.data;
 
   // map updated list
-  const getUpdatedList = (listData: any) => {
-    const updatedArray = listData?.map((item: any) => ({
+  useEffect(() => {
+    const id = localStorage.getItem('userId') || '';
+    if (!id) return;
+    setUserId(id);
+    fetchOngoingRFQs(id, 1); // page 1 on mount
+    trackMixpanelEvent(TRACK_RFQ_REJECTED_TAB_VIEW);
+  }, []);
+
+  const fetchOngoingRFQs = async (id: string, page: number) => {
+    setIsLoading(true);
+    const from = (page - 1) * PAGE_SIZE;
+
+    const query = {
+      query: {
+        bool: {
+          must: [
+            {
+              terms: {
+                cancelledQuoteSenderIds: [id],
+              },
+            },
+          ],
+        },
+      },
+      from,
+      size: PAGE_SIZE,
+    };
+
+    try {
+      const data = await fetchSellerRFQs({
+        queryBody: query,
+        quoteSenderId: id,
+      });
+      const hits = data?.hits?.hits || [];
+      const total = data?.hits?.total?.value || 0;
+
+      const formatted = formatRFQList(hits.map((hit: any) => hit._source));
+      setRfqList(formatted);
+      setTotalPages(Math.ceil(total / PAGE_SIZE));
+      setCurrentPage(page);
+    } catch (error) {
+      console.error('Error fetching RFQs:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  const formatRFQList = (list: any[]) =>
+    list.map((item: any) => ({
       id: `${item?.id}`,
       title: 'RFQ ID:',
       image: `${item?.productImage ?? ''}`,
@@ -90,49 +133,8 @@ const RejectedRfq = (props: any) => {
         },
       ],
     }));
-    setNewArray(updatedArray);
-    showSpinner(false);
-
-    return updatedArray;
-  };
 
   // get updated list
-  const getRejectedRFQList = () => {
-    showSpinner(true);
-    try {
-      if (rejectedListData) {
-        if (cancelsearchParam === '') {
-          // map updated list
-          const updatedArray = getUpdatedList(rejectedListData);
-          setNewArray(updatedArray);
-          showSpinner(false);
-        } else {
-          // filter the result
-          const filtered = rejectedListData?.filter((item: any) => {
-            const searchTerm = cancelsearchParam?.toLowerCase();
-
-            // based on product name
-            const matchesName = item?.productName
-              ?.toLowerCase()
-              ?.includes(searchTerm);
-
-            // based on rfq id
-            const matchesRFQID = item.id?.toLowerCase()?.includes(searchTerm);
-            return matchesName || matchesRFQID;
-          });
-
-          // map updated list
-          const updatedArray = getUpdatedList(filtered);
-
-          setNewArray(updatedArray);
-          showSpinner(false);
-        }
-      }
-    } catch (error) {
-      console.log(error);
-      showSpinner(false);
-    }
-  };
 
   // handle popup details
   const handleDetail = (id: any) => {
@@ -140,34 +142,28 @@ const RejectedRfq = (props: any) => {
     trackMixpanelEvent(TRACK_REJECTED_RFQ_QUOTE_DETAILS);
 
     setOpen(true);
-    const FilterReason = rejectedListData?.filter(
-      (item: any) => item?.id === id
-    );
+    const FilterReason: any = rfqList?.filter((item: any) => item?.id === id);
     setDetail(FilterReason);
   };
 
   // update array of list on change of filter or search
-  useEffect(() => {
-    if (rejectedListData) {
-      const timer = setTimeout(() => {
-        getRejectedRFQList();
-      }, 250);
-      return () => clearTimeout(timer);
-    }
-  }, [cancelsearchParam, Rejectedfilter, rejectedListData]);
 
   useEffect(() => {
     // track mixpanel event
     trackMixpanelEvent(TRACK_RFQ_REJECTED_TAB_VIEW);
   }, []);
-
+  const handlePageChange = (page: number) => {
+    if (page !== currentPage && userId) {
+      fetchOngoingRFQs(userId, page);
+    }
+  };
   return (
     <>
       <div className="container rfq-container1 p-0 m-0">
-        <Spinner show={spinner || loading}>
-          {newArray?.length > 0 ? (
+        <Spinner show={isLoading}>
+          {rfqList.length > 0 ? (
             <>
-              {newArray?.map((item: any, index: number) => (
+              {rfqList?.map((item: any, index: number) => (
                 <RFQCard
                   data={item}
                   type="rejected-rfq"
@@ -176,6 +172,11 @@ const RejectedRfq = (props: any) => {
                   onSendQuote={() => handleDetail(item?.id)}
                 />
               ))}
+              <CustomPaginatedItems
+                currentPage={currentPage}
+                totalPages={totalPages}
+                handlePageChange={handlePageChange}
+              />
             </>
           ) : (
             <div className="text-center py-3">
