@@ -13,7 +13,7 @@ import { toast } from 'react-toastify';
 
 const PAGE_SIZE = 5;
 
-const OnGoingRfq = () => {
+const OnGoingRfq = ({OngoingsearchParam}:any) => {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [rfqList, setRfqList] = useState<any[]>([]);
@@ -27,7 +27,7 @@ const OnGoingRfq = () => {
     setUserId(id);
     fetchOngoingRFQs(id, 1); // page 1 on mount
     trackMixpanelEvent(TRACK_RFQ_ONGOING_TAB_VIEW);
-  }, []);
+  }, [OngoingsearchParam]);
 
   const fetchOngoingRFQs = async (id: string, page: number) => {
     setIsLoading(true);
@@ -45,6 +45,29 @@ const OnGoingRfq = () => {
             {
               terms: {
                 quoteSenderIds: [id],
+              },
+            },
+             {
+              bool: {
+                should: [
+                  {
+                    wildcard: {
+                      productName: {
+                        value: `*${OngoingsearchParam}*`,
+                        case_insensitive: true,
+                      },
+                    },
+                  },
+                  {
+                    wildcard: {
+                      id: {
+                       value: `*${OngoingsearchParam}*`,
+                        case_insensitive: true,
+                      },
+                    },
+                  },
+                ],
+                minimum_should_match: 1,
               },
             },
           ],

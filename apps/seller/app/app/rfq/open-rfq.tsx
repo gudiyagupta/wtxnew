@@ -11,39 +11,89 @@ import CustomPaginatedItems from 'apps/seller/components/pagination/customPagina
 
 const PAGE_SIZE = 5;
 
-const OpenRFQ = () => {
+const OpenRFQ = ({openSearchParam,openfilter}:any) => {
   const [isLoading, setIsLoading] = useState(false);
   const [rfqList, setRfqList] = useState<any[]>([]);
   const [userId, setUserId] = useState<string>('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-
+  console.log("openfilter",openfilter)
   useEffect(() => {
     const id = localStorage.getItem('userId') || '';
     if (!id) return;
     setUserId(id);
     fetchOpenRFQs(id, 1); // page 1 on mount
     trackMixpanelEvent(TRACK_RFQ_OPEN_TAB_VIEW);
-  }, []);
+  }, [openSearchParam]);
 
   const fetchOpenRFQs = async (id: string, page: number) => {
     setIsLoading(true);
     const from = (page - 1) * PAGE_SIZE;
-
     const query = {
+      from,
+      size: PAGE_SIZE,
       query: {
         bool: {
           must: [
-            { terms: { status: ['Raised', 'Ongoing_Discussion'] } },
-            { term: { __typename: 'OpenRFQ' } },
+            {
+              terms: {
+                status: ['Raised', 'Ongoing_Discussion'],
+              },
+            },
+            {
+              term: {
+                __typename: 'OpenRFQ',
+              },
+            },
+            {
+              bool: {
+                should: [
+                  {
+                    wildcard: {
+                      productName: {
+                        value: `*${openSearchParam}*`,
+                        case_insensitive: true,
+                      },
+                    },
+                  },
+                  {
+                    wildcard: {
+                      id: {
+                       value: `*${openSearchParam}*`,
+                        case_insensitive: true,
+                      },
+                    },
+                  },
+                ],
+                minimum_should_match: 1,
+              },
+            },
+            {
+              range: {
+                createdAt: {
+                  gte: '2025-06-03T00:00:00.000Z',
+                  lte: '2025-06-03T23:59:59.999Z',
+                },
+              },
+            },
           ],
-          must_not: [{ terms: { quoteSenderIds: [id] } }],
+          must_not: [
+            {
+              terms: {
+                quoteSenderIds: [id],
+              },
+            },
+          ],
         },
       },
-      from,
-      size: PAGE_SIZE,
+      sort: [
+        {
+          createdAt: {
+            order: 'desc',
+          },
+        },
+      ],
     };
-
     try {
       const data = await fetchSellerRFQs({
         queryBody: query,

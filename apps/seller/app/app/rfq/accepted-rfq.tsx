@@ -204,7 +204,7 @@ const AcceptedRfq = (props: any) => {
     setUserId(id);
     fetchOngoingRFQs(id, 1); // page 1 on mount
     trackMixpanelEvent(TRACK_RFQ_ACCEPTED_TAB_VIEW);
-  }, []);
+  }, [acceptedsearchParam]);
 
   const fetchOngoingRFQs = async (id: string, page: number) => {
     setIsLoading(true);
@@ -223,6 +223,29 @@ const AcceptedRfq = (props: any) => {
               term: {
                 'acceptedQuote.sellerId':
                   'd02032b6-e7bb-47ed-8b29-a920a606a5a2',
+              },
+            },
+             {
+              bool: {
+                should: [
+                  {
+                    wildcard: {
+                      productName: {
+                        value: `*${acceptedsearchParam}*`,
+                        case_insensitive: true,
+                      },
+                    },
+                  },
+                  {
+                    wildcard: {
+                      id: {
+                       value: `*${acceptedsearchParam}*`,
+                        case_insensitive: true,
+                      },
+                    },
+                  },
+                ],
+                minimum_should_match: 1,
               },
             },
           ],

@@ -11,7 +11,7 @@ import { TRACK_RFQ_INVITED_TAB_VIEW } from 'apps/seller/constants';
 
 const PAGE_SIZE = 5;
 
-const InvitedRfq = () => {
+const InvitedRfq = ({invitedSearchParam}:any) => {
   const [isLoading, setIsLoading] = useState(false);
   const [rfqList, setRfqList] = useState<any[]>([]);
   const [userId, setUserId] = useState<string>('');
@@ -24,7 +24,7 @@ const InvitedRfq = () => {
     setUserId(id);
     fetchInvitedRFQs(id, 1); // page 1 on mount
     trackMixpanelEvent(TRACK_RFQ_INVITED_TAB_VIEW);
-  }, []);
+  }, [invitedSearchParam]);
 
   const fetchInvitedRFQs = async (id: string, page: number) => {
     setIsLoading(true);
@@ -36,6 +36,29 @@ const InvitedRfq = () => {
           must: [
             { terms: { status: ['Raised', 'Ongoing_Discussion'] } },
             { term: { __typename: 'InvitedRFQ' } },
+             {
+              bool: {
+                should: [
+                  {
+                    wildcard: {
+                      productName: {
+                        value: `*${invitedSearchParam}*`,
+                        case_insensitive: true,
+                      },
+                    },
+                  },
+                  {
+                    wildcard: {
+                      id: {
+                       value: `*${invitedSearchParam}*`,
+                        case_insensitive: true,
+                      },
+                    },
+                  },
+                ],
+                minimum_should_match: 1,
+              },
+            },
           ],
           must_not: [{ terms: { quoteSenderIds: [id] } }],
         },

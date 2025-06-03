@@ -61,7 +61,7 @@ const Filters = (props: any) => {
                             type="radio"
                             name="sort"
                             checked={
-                              selectOpenFIlter?.sortBy === 'OLDEST_TO_LATEST'
+                              selectOpenFIlter?.sortBy === ''
                             }
                             onChange={() => {
                               setSelectOpenFIlter({

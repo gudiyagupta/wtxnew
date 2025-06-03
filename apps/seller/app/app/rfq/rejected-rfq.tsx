@@ -37,7 +37,7 @@ const RejectedRfq = (props: any) => {
     setUserId(id);
     fetchOngoingRFQs(id, 1); // page 1 on mount
     trackMixpanelEvent(TRACK_RFQ_REJECTED_TAB_VIEW);
-  }, []);
+  }, [cancelsearchParam]);
 
   const fetchOngoingRFQs = async (id: string, page: number) => {
     setIsLoading(true);
@@ -50,6 +50,29 @@ const RejectedRfq = (props: any) => {
             {
               terms: {
                 cancelledQuoteSenderIds: [id],
+              },
+            },
+             {
+              bool: {
+                should: [
+                  {
+                    wildcard: {
+                      productName: {
+                        value: `*${cancelsearchParam}*`,
+                        case_insensitive: true,
+                      },
+                    },
+                  },
+                  {
+                    wildcard: {
+                      id: {
+                       value: `*${cancelsearchParam}*`,
+                        case_insensitive: true,
+                      },
+                    },
+                  },
+                ],
+                minimum_should_match: 1,
               },
             },
           ],
