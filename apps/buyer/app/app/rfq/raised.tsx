@@ -36,8 +36,8 @@ const RaisedRFQ = (props: any) => {
   const [rfqListLoading, setRfqListLoading] = useState<boolean>(false);
   const [rfqType, setRfqType] = useState<any>({});
   // pagination
+  const pageSize = 5
   const [currentPage, setCurrentPage] = useState<number>(0);
-  const [pageSize, setPageSize] = useState(5);
   const [totalHits, setTotalHits] = useState<number>(0);
 
   // RFQ filter options
