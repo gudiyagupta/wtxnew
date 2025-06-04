@@ -191,12 +191,12 @@ export default function Id({ params }: Props) {
         variables: {
           input: {
             accountId: selectedBank?.account_id,
-            amount:  QuoteDetail?.trackerData?.trackerCost
-                  ? (
-                      parseFloat(QuoteDetail?.trackerData?.trackerCost) +
-                      parseFloat(QuoteDetail?.overallPrice)
-                    ).toFixed(2)
-                  : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
+            amount: QuoteDetail?.trackerData?.trackerCost
+              ? (
+                  parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+                  parseFloat(QuoteDetail?.overallPrice)
+                ).toFixed(2)
+              : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
             receipientEmail: 'vani@yopmail.com', // need to change from admin plaid crdential
             receipientId: QuoteDetail?.sellerId
               ? QuoteDetail?.sellerId
@@ -241,13 +241,13 @@ export default function Id({ params }: Props) {
           input: {
             paymentBy: 'RFQ',
             accountId: UserId,
-            quoteId:OngoingInviteDetail?.quoteId,
-            amount:  QuoteDetail?.trackerData?.trackerCost
-                  ? (
-                      parseFloat(QuoteDetail?.trackerData?.trackerCost) +
-                      parseFloat(QuoteDetail?.overallPrice)
-                    ).toFixed(2)
-                  : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
+            quoteId: OngoingInviteDetail?.quoteId,
+            amount: QuoteDetail?.trackerData?.trackerCost
+              ? (
+                  parseFloat(QuoteDetail?.trackerData?.trackerCost) +
+                  parseFloat(QuoteDetail?.overallPrice)
+                ).toFixed(2)
+              : parseFloat(QuoteDetail?.overallPrice).toFixed(2),
             receipientEmail: 'vani@yopmail.com', // need to change from admin plaid crdential
             receipientId: QuoteDetail?.sellerId
               ? QuoteDetail?.sellerId
@@ -256,9 +256,9 @@ export default function Id({ params }: Props) {
               ? QuoteDetail?.sellerName
               : QuoteDetail?.ppdName,
             receipientType: QuoteDetail?.sellerId ? 'SELLER' : 'PPD',
+            image: receiptUrl,
+            referenceId: transactionId,
           },
-          image: receiptUrl,
-          referenceId: transactionId,
         },
       });
       if (data?.createPayment?.success) {
@@ -577,7 +577,7 @@ export default function Id({ params }: Props) {
                         </div>
                         <div className="col-8">
                           <p className="tit-7">
-                             {OngoingInviteDetail?.quoteId || 'N/A'}
+                            {OngoingInviteDetail?.quoteId || 'N/A'}
                           </p>
                         </div>
                       </div>
