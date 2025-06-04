@@ -13,6 +13,7 @@ import { formatDecimalPrice } from './accepted-action-needed';
 import RFQFilterComponent from './RFQFilterComponent';
 import { ELASTIC_SEARCH_URL } from 'apps/buyer/constants/env';
 import { formatDate } from 'apps/buyer/utils/functions';
+import { CustomPagination } from 'apps/buyer/components';
 // mix-panel events
 import {
   BUYER_RFQGOX_RAISECANCELRFQ,
@@ -35,8 +36,9 @@ const RaisedRFQ = (props: any) => {
   const [rfqListLoading, setRfqListLoading] = useState<boolean>(false);
   const [rfqType, setRfqType] = useState<any>({});
   // pagination
-  const [currentPage, setCurrentPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [currentPage, setCurrentPage] = useState<number>(0);
+  const [pageSize, setPageSize] = useState(5);
+  const [totalHits, setTotalHits] = useState<number>(0);
 
   // RFQ filter options
   const [raisedRFQFilter, setRaisedRFQFilter] = useState<any>({
@@ -47,8 +49,14 @@ const RaisedRFQ = (props: any) => {
 
   const currentDate = new Date();
 
-  const handleRFQList = (RaisedProduct1: any) => {
-    const list = RaisedProduct1?.map((item: any) => {
+  // function to handle page change
+  const handlePageChange = (selectedPage: any) => {
+    setCurrentPage(selectedPage);
+  };
+
+  // function to map RFQ list data
+  const handleRFQList = (RaisedProduct: any) => {
+    const list = RaisedProduct?.map((item: any) => {
       return {
         title: 'RFQ ID:',
         title_value: ` ${item?.id}`,
@@ -56,7 +64,7 @@ const RaisedRFQ = (props: any) => {
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: `${item?.quantity} ${item?.unit}`,
         items:
-        // item?.openRFQ
+          // item?.openRFQ
           item?.__typename === 'OpenRFQ'
             ? [
                 TabType !== 'TransX' && {
@@ -66,7 +74,7 @@ const RaisedRFQ = (props: any) => {
                 },
                 {
                   key: 'Posted on: ',
-                  value:  formatDate(item?.createdAt,'D-MMM-YY, HH:mm'),
+                  value: formatDate(item?.createdAt, 'D-MMM-YY, HH:mm'),
                   index: 1,
                 },
               ]
@@ -90,12 +98,12 @@ const RaisedRFQ = (props: any) => {
                 },
                 {
                   key: 'Posted on: ',
-                  value:  formatDate(item?.createdAt,'D-MMM-YY, HH:mm'),
+                  value: formatDate(item?.createdAt, 'D-MMM-YY, HH:mm'),
                   index: 1,
                 },
                 {
                   key: 'RFQ Expiry Date: ',
-                  value:  formatDate(item?.expiryDate,'D-MMM-YY, HH:mm'),
+                  value: formatDate(item?.expiryDate, 'D-MMM-YY, HH:mm'),
                   index: 1,
                 },
               ],
@@ -353,7 +361,7 @@ const RaisedRFQ = (props: any) => {
         (hit: any) => hit?._source
       );
       handleRFQList(elasticRFQList);
-      console.log('🎈elasticRFQList ', elasticRFQList);
+      setTotalHits(response?.data?.hits?.total?.value);
     } catch (error) {
       console.error('Error fetching RFQ list:', error);
     } finally {
@@ -361,17 +369,24 @@ const RaisedRFQ = (props: any) => {
     }
   };
 
+  // refetch data based on dependency
   useEffect(() => {
     if (TabType) {
       setRfqListLoading(true);
       fetchRFQList(TabType);
     }
-  }, [TabType, RaisedSearchParam, raisedRFQFilter]);
+  }, [TabType, RaisedSearchParam, raisedRFQFilter, currentPage]);
+
+  // set currentPage -> 0 if searchValue changes
+  useEffect(() => {
+    setCurrentPage(0);
+  }, [RaisedSearchParam]);
 
   return (
     <>
       <div>
         <div className="row container rfq-container1 p-0 m-0">
+          {/* raised RFQ filters */}
           <div className="col-2 pt-5 border-end">
             <RFQFilterComponent
               filterProps={raisedRFQFilter}
@@ -380,17 +395,19 @@ const RaisedRFQ = (props: any) => {
               showStatus
               status="Raised"
               TabType={TabType}
+              setCurrentPage={setCurrentPage}
             />
           </div>
           <div
-            className={`col-10 ${
+            className={`col-10 mb-5 ${
               raisedListData && raisedListData?.length > 0
-                ? 'vh-100 overflow-scroll'
+                ? ' overflow-scroll'
                 : ''
             } `}
           >
             <Spinner show={rfqListLoading}>
-              <div className="h-100">
+              <div className="d-flex flex-column h-100 justify-content-between">
+                {/* RFQ list mapping */}
                 {raisedListData?.length !== 0 ? (
                   raisedListData?.map((item: any) => (
                     <RFQCard
@@ -417,10 +434,23 @@ const RaisedRFQ = (props: any) => {
                     </h3>
                   </div>
                 )}
+                {/* pagination */}
+                {raisedListData?.length !== 0 && (
+                  <div className="mt-7">
+                    <CustomPagination
+                      totalItems={totalHits}
+                      currentPage={currentPage}
+                      pageSize={pageSize}
+                      onPageChange={handlePageChange}
+                    />
+                  </div>
+                )}
               </div>
             </Spinner>
           </div>
         </div>
+
+        {/* cancel RFQ confirmation */}
         {open && (
           <ConfirmationModal
             title="Cancel Confirmation"
@@ -435,6 +465,8 @@ const RaisedRFQ = (props: any) => {
             }}
           />
         )}
+
+        {/* cancel RFQ */}
         {cancelOpen && (
           <CancelOpenRfq
             rfqId={rfqType?.id}
