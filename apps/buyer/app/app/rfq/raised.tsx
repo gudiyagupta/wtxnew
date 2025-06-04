@@ -65,7 +65,7 @@ const RaisedRFQ = (props: any) => {
         subtitle2_value: `${item?.quantity} ${item?.unit}`,
         items:
           // item?.openRFQ
-          item?.__typename === 'OpenRFQ'
+          item?.openRFQ
             ? [
                 TabType !== 'TransX' && {
                   key: 'Source Quantity: ',
@@ -109,7 +109,7 @@ const RaisedRFQ = (props: any) => {
               ],
 
         actions:
-          item?.__typename === 'OpenRFQ'
+          item?.openRFQ
             ? [
                 {
                   type: 'outlined',
@@ -118,7 +118,7 @@ const RaisedRFQ = (props: any) => {
                     setCancelOpen(true);
                     setRfqType({
                       id: item?.id,
-                      type: item?.__typename === 'OpenRFQ' ? 'Open' : 'Invited',
+                      type: item?.openRFQ ? 'Open' : 'Invited',
                     });
                     let eventName = '';
 
@@ -133,7 +133,7 @@ const RaisedRFQ = (props: any) => {
                     trackMixpanelEvent(eventName, {
                       rfqId: item?.id,
                       rfqType:
-                        item?.__typename === 'OpenRFQ' ? 'Open' : 'Invited',
+                        item?.openRFQ ? 'Open' : 'Invited',
                     });
                   },
                 },
@@ -161,7 +161,7 @@ const RaisedRFQ = (props: any) => {
                     trackMixpanelEvent(eventName, {
                       rfqId: item?.id,
                       rfqType:
-                        item?.__typename === 'OpenRFQ' ? 'Open' : 'Invited',
+                        item?.openRFQ ? 'Open' : 'Invited',
                     });
                   },
                 },
@@ -179,14 +179,14 @@ const RaisedRFQ = (props: any) => {
                       setRfqType({
                         id: item?.id,
                         type:
-                          item?.__typename === 'OpenRFQ' ? 'Open' : 'Invited',
+                          item?.openRFQ ? 'Open' : 'Invited',
                       });
                     } else {
                       TabType === 'Seller'
                         ? (window.location.href = `/app/rfq/raise-again/${
                             item?.id
                           }/${
-                            item?.__typename === 'OpenRFQ' ? 'Open' : 'Invited'
+                            item?.openRFQ ? 'Open' : 'Invited'
                           }`)
                         : TabType === 'PPD'
                         ? ''
@@ -212,7 +212,7 @@ const RaisedRFQ = (props: any) => {
                       {
                         rfqId: item?.id,
                         rfqType:
-                          item?.__typename === 'OpenRFQ' ? 'Open' : 'Invited',
+                          item?.openRFQ ? 'Open' : 'Invited',
                       }
                     );
                   },
@@ -221,7 +221,7 @@ const RaisedRFQ = (props: any) => {
 
         labels: [
           {
-            name: item?.__typename === 'OpenRFQ' ? 'Open RFQ' : 'Invited RFQ',
+            name: item?.openRFQ ? 'Open RFQ' : 'Invited RFQ',
             type: 'basic',
           },
           {
