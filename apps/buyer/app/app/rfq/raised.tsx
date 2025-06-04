@@ -339,7 +339,7 @@ const RaisedRFQ = (props: any) => {
   }, [raisedRFQFilter?.sort]);
 
   // function to fetch elastic RFQ list data
-  const fetchRFQList = async (TabType: string, controller: AbortController) => {
+  const fetchRFQList = async (TabType: string) => {
     // request query
     const requestQuery = {
       query: {
@@ -360,10 +360,7 @@ const RaisedRFQ = (props: any) => {
       const response = await axios.post(
         `${ELASTIC_SEARCH_URL}/development-${TabType?.toLowerCase()}-rfq/_search`,
         requestQuery,
-        {
-          ...elasticConfig,
-          signal: controller?.signal,
-        }
+        elasticConfig
       );
 
       const elasticRFQList = response?.data?.hits?.hits?.map(
@@ -380,12 +377,8 @@ const RaisedRFQ = (props: any) => {
   // refetch data based on dependency
   useEffect(() => {
     if (!TabType) return;
-
     setRfqListLoading(true);
-    const controller = new AbortController();
-    fetchRFQList(TabType, controller);
-
-    return () => controller.abort(); // cancel on cleanup
+    fetchRFQList(TabType);    
   }, [TabType, debouncedSearchTerm, raisedRFQFilter, currentPage]);
 
   // set currentPage -> 0 if searchValue changes
