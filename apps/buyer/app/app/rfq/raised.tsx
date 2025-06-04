@@ -1,10 +1,11 @@
 'use client';
 // third-party
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import axios from 'axios';
 // custom
 import useRfq from './useRfq';
+import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 import { Spinner } from '@wtx/shared/ui';
 import RFQCard from '../../../components/cards/rfq-card-1';
 import ConfirmationModal from '../../../components/modal/confirmation-modal';
@@ -30,13 +31,15 @@ const RaisedRFQ = (props: any) => {
   const { getCreatedFor, elasticConfig, buyerID } = useRfq();
   const { RaisedSearchParam, TabType } = props;
 
+  const debouncedSearchTerm = useDebounce(RaisedSearchParam, 1000); // 1s delay
+
   const [raisedListData, setRaisedListData] = useState([]);
   const [open, setOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [rfqListLoading, setRfqListLoading] = useState<boolean>(false);
   const [rfqType, setRfqType] = useState<any>({});
   // pagination
-  const pageSize = 5
+  const pageSize = 5;
   const [currentPage, setCurrentPage] = useState<number>(0);
   const [totalHits, setTotalHits] = useState<number>(0);
 
@@ -108,116 +111,109 @@ const RaisedRFQ = (props: any) => {
                 },
               ],
 
-        actions:
-          item?.openRFQ
-            ? [
-                {
-                  type: 'outlined',
-                  name: 'Cancel RFQ',
-                  handler: () => {
+        actions: item?.openRFQ
+          ? [
+              {
+                type: 'outlined',
+                name: 'Cancel RFQ',
+                handler: () => {
+                  setCancelOpen(true);
+                  setRfqType({
+                    id: item?.id,
+                    type: item?.openRFQ ? 'Open' : 'Invited',
+                  });
+                  let eventName = '';
+
+                  if (TabType === 'TransX') {
+                    eventName = BUYER_RFQGOX_RAISECANCELRFQ;
+                  } else if (TabType === 'PPD') {
+                    eventName = BUYER_RFQPPD_RAISECANCELRFQ;
+                  } else {
+                    eventName = BUYER_RFQSELLER_RAISECANCELRFQ;
+                  }
+
+                  trackMixpanelEvent(eventName, {
+                    rfqId: item?.id,
+                    rfqType: item?.openRFQ ? 'Open' : 'Invited',
+                  });
+                },
+              },
+              {
+                type: 'outlined',
+                name: 'View Details',
+                handler: () => {
+                  TabType === 'Seller'
+                    ? (window.location.href = `/app/rfq/view-details/raised/open/${item?.id}`)
+                    : TabType === 'PPD'
+                    ? (window.location.href = `/app/rfq/raise-rfq-ppd?id=${item?.id}`)
+                    : TabType === 'TransX'
+                    ? (window.location.href = `/app/rfq/raise-rfq-transx?id=${item?.id}`)
+                    : '';
+                  let eventName = '';
+
+                  if (TabType === 'TransX') {
+                    eventName = BUYER_RFQGOX_RAISEOPENGOXRFQVIEW_DETAIL;
+                  } else if (TabType === 'PPD') {
+                    eventName = BUYER_RFQPPD_RAISEOPENPPDRFQVIEW_DETAIL;
+                  } else {
+                    eventName = BUYER_RFQSELLER_RAISEOPENRFQVIEW_DETAIL;
+                  }
+
+                  trackMixpanelEvent(eventName, {
+                    rfqId: item?.id,
+                    rfqType: item?.openRFQ ? 'Open' : 'Invited',
+                  });
+                },
+              },
+            ]
+          : [
+              {
+                type: 'outlined',
+                name:
+                  currentDate > new Date(item?.expiryDate)
+                    ? 'Raise Again'
+                    : 'Cancel RFQ',
+                handler: () => {
+                  if (!(currentDate > new Date(item?.expiryDate))) {
                     setCancelOpen(true);
                     setRfqType({
                       id: item?.id,
                       type: item?.openRFQ ? 'Open' : 'Invited',
                     });
-                    let eventName = '';
-
-                    if (TabType === 'TransX') {
-                      eventName = BUYER_RFQGOX_RAISECANCELRFQ;
-                    } else if (TabType === 'PPD') {
-                      eventName = BUYER_RFQPPD_RAISECANCELRFQ;
-                    } else {
-                      eventName = BUYER_RFQSELLER_RAISECANCELRFQ;
-                    }
-
-                    trackMixpanelEvent(eventName, {
-                      rfqId: item?.id,
-                      rfqType:
-                        item?.openRFQ ? 'Open' : 'Invited',
-                    });
-                  },
-                },
-                {
-                  type: 'outlined',
-                  name: 'View Details',
-                  handler: () => {
+                  } else {
                     TabType === 'Seller'
-                      ? (window.location.href = `/app/rfq/view-details/raised/open/${item?.id}`)
-                      : TabType === 'PPD'
-                      ? (window.location.href = `/app/rfq/raise-rfq-ppd?id=${item?.id}`)
-                      : TabType === 'TransX'
-                      ? (window.location.href = `/app/rfq/raise-rfq-transx?id=${item?.id}`)
-                      : '';
-                    let eventName = '';
-
-                    if (TabType === 'TransX') {
-                      eventName = BUYER_RFQGOX_RAISEOPENGOXRFQVIEW_DETAIL;
-                    } else if (TabType === 'PPD') {
-                      eventName = BUYER_RFQPPD_RAISEOPENPPDRFQVIEW_DETAIL;
-                    } else {
-                      eventName = BUYER_RFQSELLER_RAISEOPENRFQVIEW_DETAIL;
-                    }
-
-                    trackMixpanelEvent(eventName, {
-                      rfqId: item?.id,
-                      rfqType:
-                        item?.openRFQ ? 'Open' : 'Invited',
-                    });
-                  },
-                },
-              ]
-            : [
-                {
-                  type: 'outlined',
-                  name:
-                    currentDate > new Date(item?.expiryDate)
-                      ? 'Raise Again'
-                      : 'Cancel RFQ',
-                  handler: () => {
-                    if (!(currentDate > new Date(item?.expiryDate))) {
-                      setCancelOpen(true);
-                      setRfqType({
-                        id: item?.id,
-                        type:
-                          item?.openRFQ ? 'Open' : 'Invited',
-                      });
-                    } else {
-                      TabType === 'Seller'
-                        ? (window.location.href = `/app/rfq/raise-again/${
-                            item?.id
-                          }/${
-                            item?.openRFQ ? 'Open' : 'Invited'
-                          }`)
-                        : TabType === 'PPD'
-                        ? ''
-                        : TabType === 'TransX'
-                        ? ''
-                        : '';
-                    }
-                  },
-                },
-                {
-                  type: 'outlined',
-                  name: 'View Details',
-                  handler: () => {
-                    TabType === 'Seller'
-                      ? (window.location.href = `/app/rfq/view-details/raised/invited/${item?.id}`)
+                      ? (window.location.href = `/app/rfq/raise-again/${
+                          item?.id
+                        }/${item?.openRFQ ? 'Open' : 'Invited'}`)
                       : TabType === 'PPD'
                       ? ''
                       : TabType === 'TransX'
                       ? ''
                       : '';
-                    trackMixpanelEvent(
-                      BUYER_RFQSELLER_RAISEINVITEDPPDRFQVIEW_DETAIL,
-                      {
-                        rfqId: item?.id,
-                        rfqType:
-                          item?.openRFQ ? 'Open' : 'Invited',
-                      }
-                    );
-                  },
+                  }
                 },
-              ],
+              },
+              {
+                type: 'outlined',
+                name: 'View Details',
+                handler: () => {
+                  TabType === 'Seller'
+                    ? (window.location.href = `/app/rfq/view-details/raised/invited/${item?.id}`)
+                    : TabType === 'PPD'
+                    ? ''
+                    : TabType === 'TransX'
+                    ? ''
+                    : '';
+                  trackMixpanelEvent(
+                    BUYER_RFQSELLER_RAISEINVITEDPPDRFQVIEW_DETAIL,
+                    {
+                      rfqId: item?.id,
+                      rfqType: item?.openRFQ ? 'Open' : 'Invited',
+                    }
+                  );
+                },
+              },
+            ],
 
         labels: [
           {
@@ -262,10 +258,9 @@ const RaisedRFQ = (props: any) => {
     setRaisedListData(list);
   };
 
-  // function to fetch elastic RFQ list data
-  const fetchRFQList = async (TabType: string) => {
-    // must clause for query
-    const mustClause = [
+  // must clause for query
+  const mustClause = useMemo(() => {
+    const clause = [
       { term: { buyerId: buyerID } },
       { terms: { status: ['Open', 'Raised'] } },
       { term: { createdFor: getCreatedFor(TabType) } },
@@ -304,36 +299,47 @@ const RaisedRFQ = (props: any) => {
           ]
         : []),
     ];
-    // should clause for query
-    const shouldClause = RaisedSearchParam
-      ? [
-          {
-            wildcard: {
-              productName: {
-                value: `*${RaisedSearchParam}*`,
-                case_insensitive: true,
-              },
-            },
+
+    return clause;
+  }, [buyerID, TabType, raisedRFQFilter, getCreatedFor]);
+
+  // should clause for query
+  const shouldClause = useMemo(() => {
+    if (!debouncedSearchTerm) return [];
+
+    return [
+      {
+        wildcard: {
+          productName: {
+            value: `*${debouncedSearchTerm}*`,
+            case_insensitive: true,
           },
-          {
-            wildcard: {
-              id: {
-                value: `*${RaisedSearchParam}*`,
-                case_insensitive: true,
-              },
-            },
+        },
+      },
+      {
+        wildcard: {
+          id: {
+            value: `*${debouncedSearchTerm}*`,
+            case_insensitive: true,
           },
-        ]
-      : [];
-    // sorting for list
-    const sortClause = [
+        },
+      },
+    ];
+  }, [debouncedSearchTerm]);
+
+  // sort clause for query
+  const sortClause = useMemo(() => {
+    return [
       {
         createdAt: {
           order: raisedRFQFilter?.sort === 'OLD_TO_NEW' ? 'asc' : 'desc',
         },
       },
     ];
+  }, [raisedRFQFilter?.sort]);
 
+  // function to fetch elastic RFQ list data
+  const fetchRFQList = async (TabType: string, controller: AbortController) => {
     // request query
     const requestQuery = {
       query: {
@@ -354,7 +360,10 @@ const RaisedRFQ = (props: any) => {
       const response = await axios.post(
         `${ELASTIC_SEARCH_URL}/development-${TabType?.toLowerCase()}-rfq/_search`,
         requestQuery,
-        elasticConfig
+        {
+          ...elasticConfig,
+          signal: controller?.signal,
+        }
       );
 
       const elasticRFQList = response?.data?.hits?.hits?.map(
@@ -362,25 +371,27 @@ const RaisedRFQ = (props: any) => {
       );
       handleRFQList(elasticRFQList);
       setTotalHits(response?.data?.hits?.total?.value);
-    } catch (error) {
-      console.error('Error fetching RFQ list:', error);
-    } finally {
-      //
+    } catch (err: any) {
+      toast.error(err);
+      console.error('Error fetching RFQ list:', err);
     }
   };
 
   // refetch data based on dependency
   useEffect(() => {
-    if (TabType) {
-      setRfqListLoading(true);
-      fetchRFQList(TabType);
-    }
-  }, [TabType, RaisedSearchParam, raisedRFQFilter, currentPage]);
+    if (!TabType) return;
+
+    setRfqListLoading(true);
+    const controller = new AbortController();
+    fetchRFQList(TabType, controller);
+
+    return () => controller.abort(); // cancel on cleanup
+  }, [TabType, debouncedSearchTerm, raisedRFQFilter, currentPage]);
 
   // set currentPage -> 0 if searchValue changes
   useEffect(() => {
     setCurrentPage(0);
-  }, [RaisedSearchParam]);
+  }, [debouncedSearchTerm]);
 
   return (
     <>
