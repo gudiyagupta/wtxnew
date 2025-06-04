@@ -1,3 +1,6 @@
+'use client';
+import { useMemo } from 'react';
+// custom
 import {
   ELASTIC_USER_NAME,
   ELASTIC_USER_PASSWORD,
@@ -5,19 +8,28 @@ import {
 import { OptionType, statusType } from './interface';
 
 const useRfq = () => {
-  const buyerID = window.localStorage.getItem('userId');
+  const buyerID = useMemo(() => {
+    return typeof window !== 'undefined'
+      ? localStorage.getItem('userId')
+      : null;
+  }, []);
 
-  const elasticToken = Buffer.from(
-    `${ELASTIC_USER_NAME}:${ELASTIC_USER_PASSWORD}`,
-    'utf8'
-  ).toString('base64');
+  const elasticToken = useMemo(() => {
+    return Buffer.from(
+      `${ELASTIC_USER_NAME}:${ELASTIC_USER_PASSWORD}`,
+      'utf8'
+    ).toString('base64');
+  }, []);
 
-  const elasticConfig = {
-    headers: {
-      Authorization: `Basic ${elasticToken}`,
-      'Content-Type': 'application/json',
-    },
-  };
+  const elasticConfig = useMemo(
+    () => ({
+      headers: {
+        Authorization: `Basic ${elasticToken}`,
+        'Content-Type': 'application/json',
+      },
+    }),
+    [elasticToken]
+  );
 
   const postedOnOptions = [
     { value: 'today', label: 'Today' },
