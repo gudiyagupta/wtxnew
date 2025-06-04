@@ -34,6 +34,7 @@ interface RFQFilterComponentProps {
   TabType?: string;
   filterProps: RFQFilterProps;
   setFilterProps: React.Dispatch<React.SetStateAction<RFQFilterProps>>;
+  setCurrentPage?: React.Dispatch<React.SetStateAction<number>>
 }
 
 const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
@@ -48,6 +49,7 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
   TabType = '',
   filterProps,
   setFilterProps,
+  setCurrentPage
 }) => {
   const {
     options,
@@ -472,6 +474,7 @@ const RFQFilterComponent: React.FC<RFQFilterComponentProps> = ({
           type="button"
           className="p-1 rounded-2 text-bg-white text-black-50 w-100 border custom-hover"
           onClick={() => {
+            if(setCurrentPage) setCurrentPage(0)
             setSelectedOption('');
             setDateRange({ fromDate: null, toDate: null });
             setFormattedDateRange({ fromDate: null, toDate: null });
