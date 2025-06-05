@@ -33,7 +33,7 @@ const RejectedRfq = (props: any) => {
     setUserId(id);
     fetchOngoingRFQs(id, 1); // page 1 on mount
     trackMixpanelEvent(TRACK_RFQ_REJECTED_TAB_VIEW);
-  }, [cancelsearchParam]);
+  }, [cancelsearchParam,Rejectedfilter]);
 
   const fetchOngoingRFQs = async (id: string, page: number) => {
     setIsLoading(true);
