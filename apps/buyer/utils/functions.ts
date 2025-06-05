@@ -451,3 +451,14 @@ export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
     console.error('Error fetching products ', error);
   }
 };
+
+export const formatDecimalPrice = (price: any) => {
+  if(!price) return 'N/A'
+  // Check if the number is an integer
+  if (Number?.isInteger(price)) {
+    return `$ ${price}`;
+  } else {
+    // Format the number to 2 decimal places
+    return `$ ${price?.toFixed(2)}`;
+  }
+};
