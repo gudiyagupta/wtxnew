@@ -6,13 +6,13 @@ import moment from 'moment';
 import { GET_TRANSACTIONS } from '../../../graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
 import PaginatedItems from 'apps/buyer/components/pagination/pagination';
-import { formatDecimalPrice } from '../rfq/accepted-action-needed';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import {
   BUYER_TRANSACTION_HISTORY_FILTER,
   BUYER_TRANSACTION_HISTORY_VIEW_DETAIL,
   BUYER_TRANSACTION_HISTORY_VIEWLIST,
 } from 'apps/buyer/constants/mix_panel_constant';
+import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 
 const TransactionList = () => {
   const [listTransactions, setListTransactions] = useState([]);

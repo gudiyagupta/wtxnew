@@ -27,7 +27,6 @@ import {
   MARK_READ,
 } from '../../../../../../.././graphql/mutation';
 import MovingCard from 'apps/buyer/app/(todo)/nft-minting/page';
-import { formatDecimalPrice } from '../../../../accepted-action-needed';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 import {
   initializeSocketListeners,
@@ -45,7 +44,7 @@ import {
   BUYER_RFQ_SELLER_ONGOING_QUOTEREJECT,
   BUYER_RFQSELLER_ONGOING_QUOTE_ACCEPTED,
 } from 'apps/buyer/constants/mix_panel_constant';
-import { getFileType } from 'apps/buyer/utils/functions';
+import { formatDecimalPrice, getFileType } from 'apps/buyer/utils/functions';
 
 type Props = {
   params: { id: string };

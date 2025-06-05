@@ -13,8 +13,7 @@ import ConfirmationModal from '../../../../../../../components/modal/confirmatio
 import { GET_RAISED_RFQ_DETAIL } from '../../../../../../../graphql/queries';
 import Counter from '../../../../../../../components/cartCounter/cartCounter';
 import CancelOpenRfq from '../../../../../../../components/modal/cancel-rfq-modal';
-import { formatDecimalPrice } from '../../../../accepted-action-needed';
-import { getFileType } from 'apps/buyer/utils/functions';
+import { formatDecimalPrice, getFileType } from 'apps/buyer/utils/functions';
 
 type Props = {
   params: { id: string };

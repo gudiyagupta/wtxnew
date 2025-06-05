@@ -9,7 +9,6 @@ import axios from 'axios';
 import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 import useRfq from './useRfq';
 import RFQCard from '../../../components/cards/rfq-card-1';
-import { formatDecimalPrice } from './accepted-action-needed';
 import RFQFilterComponent from './RFQFilterComponent';
 import {
   BUYER_RFQGOX_ONGOINGDETAIL,
@@ -19,6 +18,7 @@ import {
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { ELASTIC_SEARCH_URL } from 'apps/buyer/constants/env';
 import { CustomPagination } from 'apps/buyer/components';
+import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 
 const OngoingRFQ = (props: any) => {
   const { viewDetails, setViewDetails, OngoingsearchParam, TabType } = props;
