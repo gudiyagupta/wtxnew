@@ -336,7 +336,7 @@ const RaisedRFQ = (props: any) => {
       query: {
         bool: {
           must: mustClause,
-          ...(shouldClause.length > 0
+          ...(shouldClause?.length > 0
             ? { should: shouldClause, minimum_should_match: 1 }
             : {}),
         },
