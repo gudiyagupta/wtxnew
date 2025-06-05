@@ -15,7 +15,7 @@ import {
   GET_TOTAL_COST,
   INVITED_RFQ_SEND_QUOTE_FORM,
 } from '../../../../graphql/mutation/rfq';
-import { GET__INVITED_RFQ_LIST } from '../../../../graphql/queries/rfq';
+import { GET_SELLER_RFQ_DETAIL } from '../../../../graphql/queries/rfq';
 import rfqQuoteFormValidation from '../../../../validations/rfqQuoteFormValidation';
 import { GET_PRODUCT_DETAILS } from '../../../../graphql/queries/product';
 import { formatDate, getFileType } from 'apps/seller/utils/functions';
@@ -43,6 +43,10 @@ const InvitedRfqSumbitQuote = (props: any) => {
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
 
   // send invite RFQ quote
+    const { data: openRfqData,loading:invitedListLoading } = useQuery(GET_SELLER_RFQ_DETAIL, {
+      variables: { rfqId: id, rfqType: 'Invited' },
+    });
+    const matchedItem = openRfqData?.getRFQDetails?.data?.rfqData
   const [sendForm] = useMutation(INVITED_RFQ_SEND_QUOTE_FORM);
   // get total cost
   const [getTotalCost] = useMutation(GET_TOTAL_COST);
@@ -356,28 +360,27 @@ const InvitedRfqSumbitQuote = (props: any) => {
 
   const router = useRouter();
 
-  const { data: invitedRfqList, loading: invitedListLoading } = useQuery(
-    GET__INVITED_RFQ_LIST,
-    {
-      variables: {
-        sellerId: currentSeller,
-      },
-      skip: !currentSeller,
-    }
-  );
+  // const { data: invitedRfqList, loading: invitedListLoading } = useQuery(
+  //   GET__INVITED_RFQ_LIST,
+  //   {
+  //     variables: {
+  //       sellerId: currentSeller,
+  //     },
+  //     skip: !currentSeller,
+  //   }
+  // );
 
   useEffect(() => {
-    if (invitedRfqList) {
-      fetchDetails();
+    if (matchedItem) {
+      fetchDetails(matchedItem);
     }
-  }, [invitedRfqList]);
+  }, [matchedItem]);
 
-  const fetchDetails = () => {
+  const fetchDetails = (matchedItem:any) => {
     try {
       setShowSpinner(true);
-      const res = invitedRfqList?.getInvitedRFQList?.data;
-      if (res) {
-        const matchedItem = res.find((item: any) => item.id === id);
+      
+      
 
         if (matchedItem?.farmLocation?.country) {
           // get states
@@ -389,7 +392,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
               matchedItem?.farmLocation?.country
             );
           }
-        }
+        
 
         setRfqDetails(matchedItem);
         setBusinessDetails(matchedItem?.buyerData);

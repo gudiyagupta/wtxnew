@@ -26,13 +26,14 @@ import { PACKAGE_DETAILS_REQUIRED } from 'apps/seller/constants/error_constants'
 import BankConfirmationModal from 'apps/seller/components/integrityTracker/bankConfirmationModal';
 import { trackMixpanelEvent } from 'apps/seller/utils';
 import { TRACK_OPEN_RFQ_QUOTE_SUBMIT } from 'apps/seller/constants';
+import { GET_SELLER_RFQ_DETAIL } from 'apps/seller/graphql/queries/rfq';
+import { useQuery } from '@apollo/client';
 
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
   const {
     currentSeller,
     setcurrentSeller,
-    openRfqList,
     sendForm,
     productListData,
     productId,
@@ -70,6 +71,11 @@ const RfqOpenSendQuote = (props: any) => {
   const [showSpinner, setShowSpinner] = useState(false);
   const router = useRouter();
   const [bankList, setBankList] = useState([]);
+  // open rfq list
+  const { data: openRfqData,loading:openrfqloading } = useQuery(GET_SELLER_RFQ_DETAIL, {
+    variables: { rfqId: id, rfqType: 'Open' },
+  });
+  const matchedItem = openRfqData?.getRFQDetails?.data?.rfqData
 
   useEffect(() => {
     if (bankListData?.fetchPlaidDetail?.accounts)
@@ -77,22 +83,18 @@ const RfqOpenSendQuote = (props: any) => {
   }, [bankListData]);
 
   useEffect(() => {
-    if (openRfqList) {
-      fetchDetails();
+    if (matchedItem) {
+      fetchDetails(matchedItem);
     }
-  }, [openRfqList]);
+  }, [matchedItem]);
 
-  const fetchDetails = () => {
+  const fetchDetails = (matchedItem: any) => {
     setShowSpinner(true);
     try {
-      const res = openRfqList?.getOpenRFQList?.data;
-      if (res) {
-        const matchedItem = res.find((item: any) => item.id === id);
-        setRfqDetails(matchedItem);
-        setAttachments(matchedItem?.attachments);
-        setBusinessDetails(matchedItem?.buyerData);
-        setBusinessAddress(matchedItem?.buyerData?.address[0]);
-      }
+      setRfqDetails(matchedItem);
+      setAttachments(matchedItem?.attachments);
+      setBusinessDetails(matchedItem?.buyerData);
+      setBusinessAddress(matchedItem?.buyerData?.address[0]);
       setShowSpinner(false);
     } catch (error) {
       console.log(error);
@@ -488,7 +490,6 @@ const RfqOpenSendQuote = (props: any) => {
     //   return;
     // }
 
-
     setLoading(true);
     const toastId = toast.loading('Loading...');
     try {
@@ -550,22 +551,18 @@ const RfqOpenSendQuote = (props: any) => {
           sellerId: currentSeller,
         },
       });
-      
+
       // track mixpanel event
       trackMixpanelEvent(TRACK_OPEN_RFQ_QUOTE_SUBMIT, {
-        success: data?.insertOpenRFQQuote?.success
+        success: data?.insertOpenRFQQuote?.success,
       });
 
       if (data?.insertOpenRFQQuote?.success === false) {
-          if (!data?.insertOpenRFQQuote?.isBankAdded) {
-            setShoBankConfimation(true);
-          }
-          else{
-
-            toast.error(data?.insertOpenRFQQuote?.message);
-          }
-  
-
+        if (!data?.insertOpenRFQQuote?.isBankAdded) {
+          setShoBankConfimation(true);
+        } else {
+          toast.error(data?.insertOpenRFQQuote?.message);
+        }
       } else {
         toast.success(data?.insertOpenRFQQuote?.message);
         setTimeout(() => {
@@ -731,7 +728,7 @@ const RfqOpenSendQuote = (props: any) => {
           <div className="col-12 col-md-12 col-lg-12">
             <div className="card mt-3">
               <div className="card_header">
-                <Spinner show={showSpinner}>
+                <Spinner show={showSpinner||openrfqloading}>
                   <div className="profile_header">
                     <div className="d-flex align-items-center">
                       <img
@@ -1601,9 +1598,11 @@ const RfqOpenSendQuote = (props: any) => {
                         )}
                       </Formik>
                     </div>
-                        {showBankConfirmation && (
-              <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
-            )}
+                    {showBankConfirmation && (
+                      <BankConfirmationModal
+                        onClose={() => setShoBankConfimation(false)}
+                      />
+                    )}
                   </div>
                 </Spinner>
               </div>
