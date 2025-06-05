@@ -308,23 +308,14 @@ const RaisedRFQ = (props: any) => {
     if (!debouncedSearchTerm) return [];
 
     return [
-      {
-        wildcard: {
-          productName: {
-            value: `*${debouncedSearchTerm}*`,
-            case_insensitive: true,
-          },
-        },
+    {
+      query_string: {
+        query: `*${debouncedSearchTerm}*`,
+        fields: ['productName', 'id'],
+        default_operator: 'AND',
       },
-      {
-        wildcard: {
-          id: {
-            value: `*${debouncedSearchTerm}*`,
-            case_insensitive: true,
-          },
-        },
-      },
-    ];
+    },
+  ]; 
   }, [debouncedSearchTerm]);
 
   // sort clause for query
