@@ -12,8 +12,7 @@ import {
   BUYER_GET_RFQ_LIST,
   GET_RFQ_PPD_QUOTE_DETAIL,
 } from '../../../graphql/queries';
-import PaginatedItems from 'apps/buyer/components/pagination/pagination';
-import { formatDecimalPrice } from './accepted-action-needed';
+import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 
 const AcceptedPPD = (props: any) => {
   const {

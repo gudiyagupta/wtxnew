@@ -11,8 +11,7 @@ import { TableHeader } from '../../../../../../../../components/table-header/Tab
 import ViewDetailsCard from '../../../../../../../../components/cards/rfq-card';
 import AcceptedPpdDetailFilter from '../../../../../../../../components/modal/accepted-ppd-detail-filter';
 import { GET_ONGOING_OPEN_RFQ_QUOTE } from '../../../../../../../../graphql/queries';
-import PaginatedItems from 'apps/buyer/components/pagination/pagination';
-import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
+import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 
 type Props = {
   params: { id: string };

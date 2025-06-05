@@ -8,12 +8,12 @@ import toast from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
 import TableHeader from 'apps/buyer/components/table-header/TableHeader';
 import ViewDetailsCard from '../../../../../../../components/cards/rfq-card';
-import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import RFQFilterComponent from '../../../../RFQFilterComponent';
 // API
 import { GET_ONGOING_OPEN_RFQ_QUOTE } from '../../../../../../../graphql/queries';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_RFQPPD_ONGOINGVIEWQUOTE } from 'apps/buyer/constants/mix_panel_constant';
+import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 
 type Props = {
   params: { id: string };

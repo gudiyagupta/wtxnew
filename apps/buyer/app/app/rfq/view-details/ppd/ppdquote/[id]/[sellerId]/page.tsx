@@ -26,7 +26,6 @@ import {
 } from '../../../../../../../.././graphql/mutation';
 import BankListModal from '../../../../../../../../components/modal/select-bank';
 import 'react-datepicker/dist/react-datepicker.css';
-import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import ViewFullScreen from 'apps/buyer/components/view-full-screen';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
 import PayXPaymentModal from 'apps/buyer/components/modal/PayX-Payment-Modal';
@@ -37,6 +36,7 @@ import DirectBankModal from 'apps/buyer/components/modal/Direct-bank-Modal ';
 import { CREATE_DIRECT_PAYMENT } from 'apps/buyer/graphql/queries/direct-bank';
 import { BUYER_RFQ_GOX_ONGOING_CHANGE_REQUEST, BUYER_RFQ_GOX_ONGOING_MARKUNREAD, BUYER_RFQ_PPD_ONGOING_QUOTEACCEPT, BUYER_RFQ_PPD_ONGOING_QUOTEREJECT, BUYER_RFQPPD_ONGOING_QUOTE_ACCEPTED } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 
 type Props = {
   params: { id: string; sellerId: string };

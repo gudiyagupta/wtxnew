@@ -29,7 +29,6 @@ import {
 } from '../../../../../../../.././graphql/mutation';
 import BankListModal from '../../../../../../../../components/modal/select-bank';
 import 'react-datepicker/dist/react-datepicker.css';
-import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import ViewFullScreen from 'apps/buyer/components/view-full-screen';
 import SubOrderDetails from 'apps/buyer/components/suborderDetail/page';
 import SellerShipmentDetail from 'apps/buyer/components/sellerShip/SellerShipDetail';

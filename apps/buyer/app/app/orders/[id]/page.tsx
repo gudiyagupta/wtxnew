@@ -17,13 +17,13 @@ import {
 import newsubOrderData from '../../../../data/sub_order_history.json';
 import AddReview from '../add-review';
 import QRCodeModal from '../../../../components/modal/qr-code-modal';
-import { formatDecimalPrice } from '../../rfq/accepted-action-needed';
 import NftCardPreview from 'apps/buyer/app/(todo)/nft-preview/page';
 import NftReceivedCard from 'apps/buyer/app/(todo)/nft-received/page';
 import OrderDetailModal from '../OrderDetailModal';
 import viewIcon from '../../../../assets/eyeIcon.png';
 import {
   formatDate,
+  formatDecimalPrice,
   formattedAddress,
   getThirdPartyList,
   ThirdPartyTrackingURL,

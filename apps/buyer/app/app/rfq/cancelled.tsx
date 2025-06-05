@@ -8,7 +8,6 @@ import { Spinner } from '@wtx/shared/ui';
 
 import RFQCard from '../../../components/cards/rfq-card-1';
 import ViewDetailsModal from '../../../components/modal/view-detail-modal';
-import { formatDecimalPrice } from './accepted-action-needed';
 import RFQFilterComponent from './RFQFilterComponent';
 import useRfq from './useRfq';
 import {
@@ -17,6 +16,7 @@ import {
   BUYER_RFQSELLER_REJECTED_DETAIL,
 } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 
 const CancelledRFQ = (props: any) => {
   const { getCreatedFor } = useRfq();

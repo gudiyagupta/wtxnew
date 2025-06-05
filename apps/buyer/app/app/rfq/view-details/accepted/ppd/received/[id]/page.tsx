@@ -12,13 +12,13 @@ import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 
 import { convertAmountToWords } from 'apps/buyer/components/number-converter/page';
-import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import parse from 'html-react-parser';
 import PoModal from 'apps/buyer/components/integrityTracker/poModal';
 import AlertModal from 'apps/buyer/components/modal/AlertModal';
 import { SKIP_UNSKIP_PO } from 'apps/buyer/graphql/mutation';
 import toast from 'react-hot-toast';
 import { PriceBreakDownCard } from 'apps/buyer/components/cards/price-breakdown';
+import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 
 type Props = {
   params: { id: string };
