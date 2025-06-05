@@ -3,7 +3,7 @@
 import DatePicker from 'react-datepicker';
 import Plus from './plus.png';
 import Filter from './filter.png';
-import SEARCHBAR_ICON from './Search.png'
+import SEARCHBAR_ICON from './Search.png';
 import { useState } from 'react';
 import Filters from '../../../../../../apps/ppd/components/modal/assign-driver';
 import Image from 'next/image';
@@ -20,6 +20,7 @@ export interface TableHeaderProps {
   setOpenSearch: (event: React.ChangeEvent<HTMLSelectElement>) => void;
   setOnDiscussSearch: (event: React.ChangeEvent<HTMLSelectElement>) => void;
   setAcceptedSearch: (event: React.ChangeEvent<HTMLSelectElement>) => void;
+  setRejectedSearch?: (event: React.ChangeEvent<HTMLSelectElement>) => void;
 }
 
 export function TableHeader(props: any) {
@@ -31,8 +32,8 @@ export function TableHeader(props: any) {
     props.setOpenSearch(event.target.value);
     if (props.onChange) {
       props.onChange(event);
-    } 
-    props?.openTrack()
+    }
+    props?.openTrack();
   };
 
   const handleOnChange1 = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -40,7 +41,7 @@ export function TableHeader(props: any) {
     if (props.onChange) {
       props.onChange(event);
     }
-     props?.ongoingTrack()
+    props?.ongoingTrack();
   };
 
   const handleOnChange2 = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -48,10 +49,10 @@ export function TableHeader(props: any) {
     if (props.onChange) {
       props.onChange(event);
     }
-     props?.acceptedTrack()
+    props?.acceptedTrack();
   };
   const handleOnChange3 = (event: React.ChangeEvent<HTMLInputElement>) => {
-    props.setAcceptedSearch(event.target.value);
+    props.setRejectedSearch(event.target.value);
     if (props.onChange) {
       props.onChange(event);
     }
@@ -100,7 +101,7 @@ export function TableHeader(props: any) {
                   role="search"
                   onSubmit={handleFormSubmit0}
                 >
-                  <div className='position-relative'>
+                  <div className="position-relative">
                     <input
                       className="form-control cursor-pointer ps-7"
                       type="search"
@@ -108,7 +109,13 @@ export function TableHeader(props: any) {
                       aria-label="Search"
                       onChange={handleOnChange0}
                     />
-                    <Image src={SEARCHBAR_ICON} className='searchbar_icon' alt="search" width={16} height={16} />
+                    <Image
+                      src={SEARCHBAR_ICON}
+                      className="searchbar_icon"
+                      alt="search"
+                      width={16}
+                      height={16}
+                    />
                   </div>
                 </form>
               )}
@@ -119,7 +126,7 @@ export function TableHeader(props: any) {
                   role="search"
                   onSubmit={handleFormSubmit1}
                 >
-                  <div className='position-relative'>
+                  <div className="position-relative">
                     <input
                       className="form-control cursor-pointer ps-7"
                       type="search"
@@ -127,7 +134,13 @@ export function TableHeader(props: any) {
                       aria-label="Search"
                       onChange={handleOnChange1}
                     />
-                    <Image src={SEARCHBAR_ICON} className='searchbar_icon' alt="search" width={16} height={16} />
+                    <Image
+                      src={SEARCHBAR_ICON}
+                      className="searchbar_icon"
+                      alt="search"
+                      width={16}
+                      height={16}
+                    />
                   </div>
                 </form>
               )}
@@ -138,7 +151,7 @@ export function TableHeader(props: any) {
                   role="search"
                   onSubmit={handleFormSubmit2}
                 >
-                  <div className='position-relative'>
+                  <div className="position-relative">
                     <input
                       className="form-control cursor-pointer ps-7"
                       type="search"
@@ -146,7 +159,13 @@ export function TableHeader(props: any) {
                       aria-label="Search"
                       onChange={handleOnChange2}
                     />
-                    <Image src={SEARCHBAR_ICON} className='searchbar_icon' alt="search" width={16} height={16} />
+                    <Image
+                      src={SEARCHBAR_ICON}
+                      className="searchbar_icon"
+                      alt="search"
+                      width={16}
+                      height={16}
+                    />
                   </div>
                 </form>
               )}
@@ -156,7 +175,7 @@ export function TableHeader(props: any) {
                   role="search"
                   onSubmit={handleFormSubmit3}
                 >
-                  <div className='position-relative'>
+                  <div className="position-relative">
                     <input
                       className="form-control cursor-pointer ps-7"
                       type="search"
@@ -164,7 +183,13 @@ export function TableHeader(props: any) {
                       aria-label="Search"
                       onChange={handleOnChange3}
                     />
-                    <Image src={SEARCHBAR_ICON} className='searchbar_icon' alt="search" width={16} height={16} />
+                    <Image
+                      src={SEARCHBAR_ICON}
+                      className="searchbar_icon"
+                      alt="search"
+                      width={16}
+                      height={16}
+                    />
                   </div>
                 </form>
               )}
@@ -174,7 +199,7 @@ export function TableHeader(props: any) {
                   role="search"
                   onSubmit={handleFormSubmit}
                 >
-                  <div className='position-relative'>
+                  <div className="position-relative">
                     <input
                       className="form-control cursor-pointer ps-7"
                       type="search"
@@ -182,7 +207,13 @@ export function TableHeader(props: any) {
                       aria-label="Search"
                       onChange={handleOnChange}
                     />
-                    <Image src={SEARCHBAR_ICON} className='searchbar_icon' alt="search" width={16} height={16} />
+                    <Image
+                      src={SEARCHBAR_ICON}
+                      className="searchbar_icon"
+                      alt="search"
+                      width={16}
+                      height={16}
+                    />
                   </div>
                 </form>
               )}
@@ -269,13 +300,8 @@ export function TableHeader(props: any) {
           {props.customFilter && (
             <button
               className="btn-filter"
-              // className="btn-filter"
               style={{ marginRight: '10px' }}
-              onClick={
-                props?.selctedTabIndex == 1 || props?.selctedTabIndex == 2
-                  ? props?.onFilter2
-                  : props?.onFilter
-              }
+              onClick={props.onFilter}
             >
               <span style={{ marginRight: '5px' }}>
                 {' '}

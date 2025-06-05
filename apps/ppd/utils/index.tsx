@@ -270,11 +270,6 @@ const getDateRangeFilter = (filter: FilterType) => {
       },
     };
   }
-  if (filter?.deliveryDate) {
-    return {
-      range: { createdAt: filter.deliveryDate },
-    };
-  }
   return null;
 };
 
@@ -297,8 +292,6 @@ export const buildRFQQuery = ({
 }) => {
   const must: any[] = [];
   const must_not: any[] = [];
-  const should: any[] = [];
-  let minimum_should_match: number | undefined = undefined;
 
   // Tab logic
   if (tab === '0') {
@@ -318,27 +311,15 @@ export const buildRFQQuery = ({
     must.push({ terms: { cancelledQuoteSenderIds: [loginUserID] } });
   }
 
-  // Search logic (wildcard on productName and id)
+  // Search logic (query_string on productName and id)
   if (search && typeof search === 'string' && search.trim() !== '') {
-    should.push(
-      {
-        wildcard: {
-          productName: {
-            value: `*${search}*`,
-            case_insensitive: true,
-          },
-        },
+    must.push({
+      query_string: {
+        query: `*${search}*`,
+        fields: ['productName', 'id'],
+        default_operator: 'AND',
       },
-      {
-        wildcard: {
-          id: {
-            value: `*${search}*`,
-            case_insensitive: true,
-          },
-        },
-      }
-    );
-    minimum_should_match = 1;
+    });
   }
 
   // Filter logic
@@ -350,10 +331,6 @@ export const buildRFQQuery = ({
     must,
     ...(must_not.length > 0 ? { must_not } : {}),
   };
-  if (should.length > 0) {
-    boolQuery.should = should;
-    boolQuery.minimum_should_match = minimum_should_match;
-  }
 
   return {
     from,
@@ -364,3 +341,25 @@ export const buildRFQQuery = ({
     },
   };
 };
+
+// date range function
+export function getDateRangeFromDeliveryDate(deliveryDate: string | null) {
+  if (!deliveryDate) return { customFromDate: null, customToDate: null };
+  const now = moment();
+  let startDate = null;
+  let endDate = null;
+  if (deliveryDate === 'THIS_MONTH') {
+    startDate = moment([now.year(), now.month(), 1]);
+    endDate = moment(startDate).endOf('month');
+  } else if (deliveryDate === 'NEXT_2MONTHS') {
+    startDate = moment([now.year(), now.month(), 1]);
+    endDate = moment(startDate).add(2, 'months').endOf('month');
+  } else if (deliveryDate === 'NEXT_3MONTHS') {
+    startDate = moment([now.year(), now.month(), 1]);
+    endDate = moment(startDate).add(3, 'months').endOf('month');
+  }
+  return {
+    customFromDate: startDate ? startDate.toISOString() : null,
+    customToDate: endDate ? endDate.toISOString() : null,
+  };
+}

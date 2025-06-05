@@ -44,7 +44,7 @@ const AppliedRFQ = (props: any) => {
   apiData?.forEach((item: any, index: number) => {
     const newItem: any = {
       title: 'PO ID: ',
-      title_value: item?._source?.poId,
+      title_value: item?._source?.ppdPoId,
       subtitle1: `${item?._source?.productName}`,
       subtitle2: 'Sourcing Quantity: ',
       subtitle2_value: `${item?._source?.quantity} ${item?._source?.unit}`,

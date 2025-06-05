@@ -10,12 +10,10 @@ import InvitedRFQ from './invited-rfq';
 import CancelledRFQ from './cancelled-rfq';
 import AppliedRFQ from './applied-rfq';
 import Filters from '../../../components/modal/rfq-filter';
-import RFQDiscussionFilter from '../../../components/modal/rfq-discussion-filter';
 import { Spinner } from '@wtx/shared/ui';
-import RFQAcceptedFilter from 'apps/ppd/components/modal/rfq-accepted-filter';
 import CustomPagination from 'apps/ppd/components/pagination/customPagination';
 import { elasticSearchRequest } from 'apps/ppd/utils/functions';
-import { buildRFQQuery } from 'apps/ppd/utils';
+import { buildRFQQuery, getDateRangeFromDeliveryDate } from 'apps/ppd/utils';
 // mixpanel events
 import {
   PPD_RFQ_ACCEPTED_SEARCH,
@@ -29,47 +27,47 @@ import {
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 // hooks
 import { useDebounce } from 'apps/ppd/hooks/useDebounce';
+import toast from 'react-hot-toast';
+
+type TabIndex = '0' | '1' | '2' | '3';
+type FilterData = {
+  sortBy: string;
+  customFromDate: string | null;
+  customToDate: string | null;
+};
 
 const RFQ = () => {
-  const PAGE_SIZE = 10;
+  const PAGE_SIZE = 5;
   const [open, setOpen] = useState(false);
-  const [open1, setOpen1] = useState(false);
-  const [open2, setOpen2] = useState(false);
   const [selctedTabIndex, setSelctedTabIndex] = useState('0');
   const [openSearch, setOpenSearch] = useState(null);
   const [onDiscussSearch, setOnDiscussSearch] = useState(null);
   const [acceptedSearch, setAcceptedSearch] = useState(null);
+  const [rejectedSearch, setRejectedSearch] = useState(null);
   const [rfqData, setRfqData] = useState<any>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<any>(null);
-  const [page, setPage] = useState(0);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [page, setPage] = useState<number>(0);
   // Debounced search values
   const debouncedOpenSearch = useDebounce(openSearch, 1000);
   const debouncedOnDiscussSearch = useDebounce(onDiscussSearch, 1000);
   const debouncedAcceptedSearch = useDebounce(acceptedSearch, 1000);
+  const debouncedRejectedSearch = useDebounce(rejectedSearch, 1000);
 
+  const defaultFilter: FilterData = {
+    sortBy: 'NEW_TO_OLD',
+    customFromDate: null,
+    customToDate: null,
+  };
   const loginUserID =
     typeof window !== 'undefined' ? localStorage.getItem('userId') || '' : '';
 
-  const [formOpenRfqData, setFormOpenRfqData] = useState({
-    sortBy: 'NEW_TO_OLD',
-    deliveryDate: null,
-    customFromDate: null,
-    customToDate: null,
-  });
-
-  const [formOnDiscussRfqData, setFormOnDiscussRfqData] = useState({
-    sortBy: 'NEW_TO_OLD',
-    deliveryDate: null,
-    customFromDate: null,
-    customToDate: null,
-  });
-
-  const [formAcceptedRfqData, setFormAcceptedRfqData] = useState({
-    sortBy: 'NEW_TO_OLD',
-    deliveryDate: null,
-    customFromDate: null,
-    customToDate: null,
+  const [filterDataByTab, setFilterDataByTab] = useState<
+    Record<TabIndex, FilterData>
+  >({
+    '0': { ...defaultFilter },
+    '1': { ...defaultFilter },
+    '2': { ...defaultFilter },
+    '3': { ...defaultFilter },
   });
 
   const [options, setOptions] = useState([
@@ -117,22 +115,34 @@ const RFQ = () => {
     trackTabView(index, updatedStatus);
   };
 
-  // Get current tab's filter/search state
-  const getCurrentTabFilter = () => {
-    if (selctedTabIndex === '0') return formOpenRfqData;
-    if (selctedTabIndex === '1') return formOnDiscussRfqData;
-    if (selctedTabIndex === '2') return formAcceptedRfqData;
-    return {
-      sortBy: 'NEW_TO_OLD',
-      deliveryDate: null,
-      customFromDate: null,
-      customToDate: null,
-    };
+  const handleFilterApply = (values: any) => {
+    let { customFromDate, customToDate } = values;
+    const { deliveryDate, sortBy } = values;
+    if (
+      deliveryDate === 'THIS_MONTH' ||
+      deliveryDate === 'NEXT_2MONTHS' ||
+      deliveryDate === 'NEXT_3MONTHS'
+    ) {
+      const range = getDateRangeFromDeliveryDate(deliveryDate);
+      customFromDate = range.customFromDate;
+      customToDate = range.customToDate;
+    }
+    setFilterDataByTab((prev) => ({
+      ...prev,
+      [selctedTabIndex]: { sortBy, customFromDate, customToDate },
+    }));
+    setOpen(false);
   };
+
+  // Get current tab's filter/search state
+  const getCurrentTabFilter = () =>
+    filterDataByTab[selctedTabIndex as TabIndex] || defaultFilter;
+
   const getCurrentTabSearch = () => {
     if (selctedTabIndex === '0') return debouncedOpenSearch;
     if (selctedTabIndex === '1') return debouncedOnDiscussSearch;
     if (selctedTabIndex === '2') return debouncedAcceptedSearch;
+    if (selctedTabIndex === '3') return debouncedRejectedSearch;
     return null;
   };
 
@@ -143,7 +153,6 @@ const RFQ = () => {
 
   const fetchRFQData = async () => {
     setLoading(true);
-    setError(null);
     try {
       const query = buildRFQQuery({
         tab: selctedTabIndex,
@@ -156,11 +165,16 @@ const RFQ = () => {
       });
       const data = await elasticSearchRequest(query);
       setRfqData(data);
-    } catch (err) {
-      setError(err);
+    } catch (err: any) {
+      toast.error(
+        err?.message || 'Something went wrong while fetching RFQ data'
+      );
     }
     setLoading(false);
   };
+
+  // Extract the current tab filter for useEffect dependency
+  const currentTabFilter = filterDataByTab[selctedTabIndex as TabIndex];
 
   useEffect(() => {
     if (loginUserID) fetchRFQData();
@@ -171,9 +185,8 @@ const RFQ = () => {
     debouncedOpenSearch,
     debouncedOnDiscussSearch,
     debouncedAcceptedSearch,
-    formOpenRfqData,
-    formOnDiscussRfqData,
-    formAcceptedRfqData,
+    debouncedRejectedSearch,
+    currentTabFilter,
     page,
   ]);
 
@@ -197,16 +210,15 @@ const RFQ = () => {
           <h2 className="table-title ">List</h2>
           <TableHeader
             isCalendar={false}
-            customFilter={selctedTabIndex !== '3'}
+            customFilter
             statusOptions={['Filter 1']}
             onFilter={() => setOpen(!open)}
-            onFilter2={() => setOpen1(!open1)}
-            onFilter3={() => setOpen2(!open2)}
             selctedTabIndex={selctedTabIndex}
-            searchPlaceholder={selctedTabIndex === '3' ? '' : 'Search'}
+            searchPlaceholder="Search by name,id"
             setOnDiscussSearch={setOnDiscussSearch}
             setOpenSearch={setOpenSearch}
             setAcceptedSearch={setAcceptedSearch}
+            setRejectedSearch={setRejectedSearch}
             openTrack={() => {
               trackMixpanelEvent(PPD_RFQ_OPEN_SEARCH);
             }}
@@ -219,60 +231,31 @@ const RFQ = () => {
           />
           {(options[0]?.status || selctedTabIndex === '0') && (
             <Spinner show={loading}>
-              <OpenRFQ
-                data={rfqData}
-                error={error}
-                selctedTabIndex={selctedTabIndex}
-              />
+              <OpenRFQ data={rfqData} selctedTabIndex={selctedTabIndex} />
             </Spinner>
           )}
           {(options[1]?.status || selctedTabIndex === '1') && (
             <Spinner show={loading}>
-              <InvitedRFQ
-                data={rfqData}
-                error={error}
-                selctedTabIndex={selctedTabIndex}
-              />
+              <InvitedRFQ data={rfqData} selctedTabIndex={selctedTabIndex} />
             </Spinner>
           )}
           {(options[2]?.status || selctedTabIndex === '2') && (
             <Spinner show={loading}>
-              <AppliedRFQ
-                data={rfqData}
-                error={error}
-                selctedTabIndex={selctedTabIndex}
-              />
+              <AppliedRFQ data={rfqData} selctedTabIndex={selctedTabIndex} />
             </Spinner>
           )}
           {(options[3]?.status || selctedTabIndex === '3') && (
             <Spinner show={loading}>
-              <CancelledRFQ
-                data={rfqData}
-                error={error}
-                selctedTabIndex={selctedTabIndex}
-              />
+              <CancelledRFQ data={rfqData} selctedTabIndex={selctedTabIndex} />
             </Spinner>
           )}
-
           {open && (
             <Filters
               onClose={() => setOpen(false)}
-              setOpenFormData={setFormOpenRfqData}
-              openFormData={formOpenRfqData}
-            />
-          )}
-          {open1 && (
-            <RFQDiscussionFilter
-              onClose={() => setOpen1(false)}
-              setOnDiscussFormData={setFormOnDiscussRfqData}
-              onDiscussFormData={formOnDiscussRfqData}
-            />
-          )}
-          {open2 && (
-            <RFQAcceptedFilter
-              onClose={() => setOpen2(false)}
-              setAcceptedFormData={setFormAcceptedRfqData}
-              acceptedFormData={formAcceptedRfqData}
+              setOpenFormData={handleFilterApply}
+              openFormData={
+                filterDataByTab[selctedTabIndex as TabIndex] || defaultFilter
+              }
             />
           )}
         </div>
