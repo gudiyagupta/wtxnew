@@ -1,39 +1,118 @@
+// 'use client';
 'use client';
-import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useQuery } from '@apollo/client';
-import toast from 'react-hot-toast';
-
-// static imports
+import { useEffect, useState } from 'react';
 import { Spinner } from '@wtx/shared/ui';
 import RFQCard from '../../../components/cards/rfq-card';
 import { formatDate } from 'apps/seller/utils/functions';
-import { TRACK_RFQ_ONGOING_TAB_VIEW } from 'apps/seller/constants';
 import { trackMixpanelEvent } from 'apps/seller/utils';
-// api
-import { GET_ONGOING_RFQ_LIST } from '../../../graphql/queries/rfq';
+import { fetchSellerRFQs } from 'apps/seller/utils/elasticsearch';
+import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
+import { useRouter } from 'next/navigation';
+import { TRACK_RFQ_ONGOING_TAB_VIEW } from 'apps/seller/constants';
+import { toast } from 'react-toastify';
 
-const OnGoingRfq = (props: any) => {
+const PAGE_SIZE = 5;
+
+const OnGoingRfq = ({OngoingsearchParam,Ongoingfilter}:any) => {
   const router = useRouter();
-  const [spinner, showSpinner] = useState<boolean>(true);
-  const [newArray, setNewArray] = useState<any[]>([]);
-  const { currentSeller, Ongoingfilter, OngoingsearchParam } = props;
+  const [isLoading, setIsLoading] = useState(false);
+  const [rfqList, setRfqList] = useState<any[]>([]);
+  const [userId, setUserId] = useState<string>('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
-  // api to get ongoing RFQ list
-  const { data, loading } = useQuery(GET_ONGOING_RFQ_LIST, {
-    variables: {
-      filter: Ongoingfilter,
-      sellerId: currentSeller,
-    },
-    fetchPolicy: 'network-only',
-  });
+  useEffect(() => {
+    const id = localStorage.getItem('userId') || '';
+    if (!id) return;
+    setUserId(id);
+    fetchOngoingRFQs(id, 1); // page 1 on mount
+    trackMixpanelEvent(TRACK_RFQ_ONGOING_TAB_VIEW);
+  }, [OngoingsearchParam,Ongoingfilter]);
 
-  // data from api
-  const ongoingListData = data?.getOngoingDiscussionRFQList?.data;
+  const fetchOngoingRFQs = async (id: string, page: number) => {
+    setIsLoading(true);
+    const from = (page - 1) * PAGE_SIZE;
 
-  // map updated list
-  const getUpdatedList = (listData: any) => {
-    const updatedArray = listData?.map((item: any) => ({
+    const query = {
+      query: {
+        bool: {
+          must: [
+            {
+              terms: {
+                status: ['Raised', 'Ongoing_Discussion'],
+              },
+            },
+            {
+              terms: {
+                quoteSenderIds: [id],
+              },
+            },
+             {
+              bool: {
+                should: [
+                  {
+                    wildcard: {
+                      productName: {
+                        value: `*${OngoingsearchParam}*`,
+                        case_insensitive: true,
+                      },
+                    },
+                  },
+                  {
+                    wildcard: {
+                      id: {
+                       value: `*${OngoingsearchParam}*`,
+                        case_insensitive: true,
+                      },
+                    },
+                  },
+                ],
+                minimum_should_match: 1,
+              },
+            },
+                {
+              range: {
+                createdAt: {
+                  gte: Ongoingfilter?.postedOn?.startDate,
+                  lte: Ongoingfilter?.postedOn?.endDate,
+                },
+              },
+            },
+          ],
+        },
+      },
+      from,
+      size: PAGE_SIZE,
+        sort: [
+        {
+          createdAt: {
+            order: Ongoingfilter?.sortBy,
+          },
+        },
+      ],
+    };
+
+    try {
+      const data = await fetchSellerRFQs({
+        queryBody: query,
+        quoteSenderId: id,
+      });
+      const hits = data?.hits?.hits || [];
+      const total = data?.hits?.total?.value || 0;
+
+      const formatted = formatRFQList(hits.map((hit: any) => hit._source));
+      setRfqList(formatted);
+      setTotalPages(Math.ceil(total / PAGE_SIZE));
+      setCurrentPage(page);
+    } catch (error) {
+      console.error('Error fetching RFQs:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const formatRFQList = (list: any[]) =>
+    list.map((item: any) => ({
       buyerId: item?.buyerId,
       buyerName: item?.buyerName,
       buyerImage: item?.buyerData?.image,
@@ -99,69 +178,20 @@ const OnGoingRfq = (props: any) => {
               },
             ],
     }));
-    return updatedArray;
-  };
 
-  // get updated list
-  const getOngoingRFQList = () => {
-    showSpinner(true);
-    try {
-      if (ongoingListData) {
-        if (OngoingsearchParam === '') {
-          // map updated list
-          const updatedArray = getUpdatedList(ongoingListData);
-          setNewArray(updatedArray);
-          showSpinner(false);
-        } else {
-          // filter the result
-          const filtered = ongoingListData?.filter((item: any) => {
-            const searchTerm = OngoingsearchParam.toLowerCase();
-
-            // based on product name
-            const matchesName = item.productName
-              .toLowerCase()
-              .includes(searchTerm);
-
-            // based on rfq id
-            const matchesRFQID = item.id?.toLowerCase().includes(searchTerm);
-            return matchesName || matchesRFQID;
-          });
-
-          // map updated list
-          const updatedArray = getUpdatedList(filtered);
-
-          setNewArray(updatedArray);
-          showSpinner(false);
-        }
-      }
-    } catch (error) {
-      console.log(error);
-      showSpinner(false);
+  const handlePageChange = (page: number) => {
+    if (page !== currentPage && userId) {
+      fetchOngoingRFQs(userId, page);
     }
   };
-
-  // update array of list on change of filter or search
-  useEffect(() => {
-    if (ongoingListData) {
-      const timer = setTimeout(() => {
-        getOngoingRFQList();
-      }, 250);
-      return () => clearTimeout(timer);
-    }
-  }, [OngoingsearchParam, Ongoingfilter, ongoingListData]);
-
-  useEffect(() => {
-    // track mixpanel event
-    trackMixpanelEvent(TRACK_RFQ_ONGOING_TAB_VIEW);
-  }, []);
 
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        <Spinner show={spinner || loading}>
-          {newArray?.length > 0 ? (
+        <Spinner show={isLoading}>
+          {rfqList.length > 0 ? (
             <>
-              {newArray?.map((item: any, index: number) => (
+              {rfqList.map((item, index) => (
                 <RFQCard
                   data={item}
                   type="on-going-rfq"
@@ -191,6 +221,11 @@ const OnGoingRfq = (props: any) => {
                   }}
                 />
               ))}
+              <CustomPaginatedItems
+                currentPage={currentPage}
+                totalPages={totalPages}
+                handlePageChange={handlePageChange}
+              />
             </>
           ) : (
             <div className="text-center py-3">

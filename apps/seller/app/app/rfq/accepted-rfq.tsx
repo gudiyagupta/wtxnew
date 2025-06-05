@@ -7,7 +7,6 @@ import { Spinner } from '@wtx/shared/ui';
 import toast from 'react-hot-toast';
 // api
 import {
-  GET_ACCEPTED_RFQ_LIST,
   RFQ_BY_QUOTE_ID,
 } from '../../../graphql/queries/rfq';
 import {
@@ -43,7 +42,9 @@ import SelectBankModal from 'apps/seller/components/modal/SelectBankModal';
 import PaymentModal from 'apps/seller/components/modal/PayX-Payment-Modal';
 import PaymentOptionModal from 'apps/seller/components/modal/PaymentOptionModal';
 import DirectBankModal from 'apps/seller/components/modal/Direct-bank-Modal ';
-
+import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
+import { fetchSellerRFQs } from 'apps/seller/utils/elasticsearch';
+const PAGE_SIZE = 5;
 const AcceptedRfq = (props: any) => {
   const router = useRouter();
   const {
@@ -52,16 +53,19 @@ const AcceptedRfq = (props: any) => {
     currentSellerID,
     createPaymentAction,
   } = useRfq();
-  const { Acceptedfilter, currentSeller, acceptedsearchParam } = props;
-
-  const [spinner, showSpinner] = useState<boolean>(true);
-  const [newArray, setNewArray] = useState<any[]>([]);
+  const { Acceptedfilter, acceptedsearchParam } = props;
   const [openTrackerModal, setOpenTrackerModal] = useState<boolean>(false);
   const [openAddTracker, setOpenAddTracker] = useState<boolean>(false);
   const [openConfirmTracker, setOpenConfirmTracker] = useState<boolean>(false);
   const [openViewDetailsModal, setOpenViewDetailsModal] = useState(false);
   const [productInfo, setProductInfo] = useState<any>({});
   const [rfqDetails, setRfqDetails] = useState<any>({});
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [rfqList, setRfqList] = useState<any[]>([]);
+  const [userId, setUserId] = useState<string>('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   // payx payment modal
   const [openPayxPaymentModal, setOpenPayxPaymentModal] =
     useState<boolean>(false);
@@ -80,20 +84,8 @@ const AcceptedRfq = (props: any) => {
   let toastId: any;
 
   // api to get accepted RFQ list
-  const {
-    data,
-    loading,
-    refetch: refetchAcceptedList,
-  } = useQuery(GET_ACCEPTED_RFQ_LIST, {
-    variables: {
-      filter: Acceptedfilter,
-      sellerId: currentSeller,
-    },
-    fetchPolicy: 'network-only',
-  });
 
   // data from api
-  const acceptedRFQListData = data?.getAcceptedRFQList?.data;
 
   // get product data by quote once clicked on place tracker button
   const [
@@ -202,9 +194,98 @@ const AcceptedRfq = (props: any) => {
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
 
-  // map updated list
-  const getUpdatedList = (listData: any) => {
-    const updatedArray = listData?.map((item: any) => ({
+  useEffect(() => {
+    const id = localStorage.getItem('userId') || '';
+    if (!id) return;
+    setUserId(id);
+    fetchOngoingRFQs(id, 1); // page 1 on mount
+    trackMixpanelEvent(TRACK_RFQ_ACCEPTED_TAB_VIEW);
+  }, [acceptedsearchParam]);
+
+  const fetchOngoingRFQs = async (id: string, page: number) => {
+    setIsLoading(true);
+    const from = (page - 1) * PAGE_SIZE;
+
+    const query = {
+      query: {
+        bool: {
+          must: [
+            {
+              term: {
+                status: 'Accepted',
+              },
+            },
+            {
+              term: {
+                'acceptedQuote.sellerId':
+                  'd02032b6-e7bb-47ed-8b29-a920a606a5a2',
+              },
+            },
+             {
+              bool: {
+                should: [
+                  {
+                    wildcard: {
+                      productName: {
+                        value: `*${acceptedsearchParam}*`,
+                        case_insensitive: true,
+                      },
+                    },
+                  },
+                  {
+                    wildcard: {
+                      id: {
+                       value: `*${acceptedsearchParam}*`,
+                        case_insensitive: true,
+                      },
+                    },
+                  },
+                ],
+                minimum_should_match: 1,
+              },
+            },
+                {
+              range: {
+                createdAt: {
+                  gte: Acceptedfilter?.postedOn?.startDate,
+                  lte: Acceptedfilter?.postedOn?.endDate,
+                },
+              },
+            },
+          ],
+        },
+      },
+      from,
+      size: PAGE_SIZE,
+        sort: [
+        {
+          createdAt: {
+            order: Acceptedfilter?.sortBy,
+          },
+        },
+      ],
+    };
+
+    try {
+      const data = await fetchSellerRFQs({
+        queryBody: query,
+        quoteSenderId: id,
+      });
+      const hits = data?.hits?.hits || [];
+      const total = data?.hits?.total?.value || 0;
+
+      const formatted = formatRFQList(hits.map((hit: any) => hit._source));
+      setRfqList(formatted);
+      setTotalPages(Math.ceil(total / PAGE_SIZE));
+      setCurrentPage(page);
+    } catch (error) {
+      console.error('Error fetching RFQs:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  const formatRFQList = (list: any[]) =>
+    list.map((item: any) => ({
       id: `${item?.id}`,
       title: 'PO ID:',
       image:
@@ -313,48 +394,9 @@ const AcceptedRfq = (props: any) => {
             ],
     }));
 
-    return updatedArray;
-  };
+  // map updated list
 
   // get updated list
-  const getAcceptedList = () => {
-    showSpinner(true);
-    try {
-      if (acceptedRFQListData) {
-        if (acceptedsearchParam === '') {
-          const updatedArray = getUpdatedList(acceptedRFQListData);
-          setNewArray(updatedArray);
-          showSpinner(false);
-        }
-        // if search param exist
-        else {
-          const filtered = acceptedRFQListData?.filter((item: any) => {
-            const searchTerm = acceptedsearchParam.toLowerCase();
-
-            // based on product name
-            const matchesName = item.productName
-              .toLowerCase()
-              .includes(searchTerm);
-
-            // based on seller po id
-            const matchesRFQID = item.sellerPoId
-              ?.toLowerCase()
-              .includes(searchTerm);
-            return matchesName || matchesRFQID;
-          });
-
-          // map updated list
-          const updatedArray = getUpdatedList(filtered);
-
-          setNewArray(updatedArray);
-          showSpinner(false);
-        }
-      }
-    } catch (error) {
-      console.log(error);
-      showSpinner(false);
-    }
-  };
 
   // function to handle plaid payment
   const handlePlaidPayment = async () => {
@@ -374,7 +416,7 @@ const AcceptedRfq = (props: any) => {
       if (data?.makeTransfer?.success) {
         toast.success(data?.makeTransfer?.message);
         // refetch accepted list
-        refetchAcceptedList();
+        fetchOngoingRFQs(userId, 1);
       } else {
         toast.error(data?.makeTransfer?.message);
       }
@@ -420,7 +462,7 @@ const AcceptedRfq = (props: any) => {
         });
       }
       // call accepted api again
-      refetchAcceptedList();
+      fetchOngoingRFQs(userId, 1);
 
       // close add modal
       setOpenAddTracker(false);
@@ -538,7 +580,7 @@ const AcceptedRfq = (props: any) => {
         toast.success(data?.createPayment?.message);
         setDirectOpen(false);
         // refetch accepted list
-        refetchAcceptedList();
+        fetchOngoingRFQs(userId, 1);
         toast.dismiss(toastId);
         setTranferLoader(false);
       } else {
@@ -589,27 +631,23 @@ const AcceptedRfq = (props: any) => {
   }, [selectedBank]);
 
   // update array of list on change of filter or search
-  useEffect(() => {
-    if (acceptedRFQListData) {
-      const timer = setTimeout(() => {
-        getAcceptedList();
-      }, 250);
-      return () => clearTimeout(timer);
-    }
-  }, [acceptedsearchParam, Acceptedfilter, acceptedRFQListData]);
 
   useEffect(() => {
     // track mixpanel event
     trackMixpanelEvent(TRACK_RFQ_ACCEPTED_TAB_VIEW);
   }, []);
-
+  const handlePageChange = (page: number) => {
+    if (page !== currentPage && userId) {
+      fetchOngoingRFQs(userId, page);
+    }
+  };
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        <Spinner show={spinner || loading}>
-          {newArray?.length > 0 ? (
+        <Spinner show={isLoading}>
+          {rfqList.length > 0 ? (
             <>
-              {newArray?.map((item: any, index: number) => (
+              {rfqList?.map((item: any, index: number) => (
                 <RFQCard
                   data={item}
                   type="accepted-rfq"
@@ -637,6 +675,11 @@ const AcceptedRfq = (props: any) => {
                   }}
                 />
               ))}
+              <CustomPaginatedItems
+                currentPage={currentPage}
+                totalPages={totalPages}
+                handlePageChange={handlePageChange}
+              />
             </>
           ) : (
             <div className="text-center py-3">

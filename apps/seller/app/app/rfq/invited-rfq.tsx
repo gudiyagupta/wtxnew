@@ -1,37 +1,107 @@
+// 'use client';
 'use client';
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useQuery } from '@apollo/client';
+import { useEffect, useState } from 'react';
 import { Spinner } from '@wtx/shared/ui';
-
-// static imports
 import RFQCard from '../../../components/cards/rfq-card';
-import { GET__INVITED_RFQ_LIST } from '../../../graphql/queries/rfq';
 import { formatDate } from 'apps/seller/utils/functions';
 import { trackMixpanelEvent } from 'apps/seller/utils';
+import { fetchSellerRFQs } from 'apps/seller/utils/elasticsearch';
+import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
 import { TRACK_RFQ_INVITED_TAB_VIEW } from 'apps/seller/constants';
 
-const InvitedRfq = (props: any) => {
-  const router = useRouter();
-  const [spinner, showSpinner] = useState<boolean>(false);
-  const [newArray, setNewArray] = useState<any[]>([]);
-  const { invitedfilterr, currentSeller, invitedSearchParam } = props;
+const PAGE_SIZE = 5;
 
-  // api to get invited RFQ list
-  const { data, loading } = useQuery(GET__INVITED_RFQ_LIST, {
-    variables: {
-      filter: invitedfilterr,
-      sellerId: currentSeller,
-    },
-    fetchPolicy: 'network-only',
-  });
+const InvitedRfq = ({invitedSearchParam,invitedfilterr}:any) => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [rfqList, setRfqList] = useState<any[]>([]);
+  const [userId, setUserId] = useState<string>('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  useEffect(() => {
+    const id = localStorage.getItem('userId') || '';
+    if (!id) return;
+    setUserId(id);
+    fetchInvitedRFQs(id, 1); // page 1 on mount
+    trackMixpanelEvent(TRACK_RFQ_INVITED_TAB_VIEW);
+  }, [invitedSearchParam,invitedfilterr]);
 
-  // data from api
-  const invitedRFQListData = data?.getInvitedRFQList?.data;
+  const fetchInvitedRFQs = async (id: string, page: number) => {
+    setIsLoading(true);
+    const from = (page - 1) * PAGE_SIZE;
 
-  // map updated list
-  const getUpdatedList = (listData: any) => {
-    const updatedArray = listData?.map((item: any) => ({
+    const query = {
+      query: {
+        bool: {
+          must: [
+            { terms: { status: ['Raised', 'Ongoing_Discussion'] } },
+            { term: { __typename: 'InvitedRFQ' } },
+             {
+              bool: {
+                should: [
+                  {
+                    wildcard: {
+                      productName: {
+                        value: `*${invitedSearchParam}*`,
+                        case_insensitive: true,
+                      },
+                    },
+                  },
+                  {
+                    wildcard: {
+                      id: {
+                       value: `*${invitedSearchParam}*`,
+                        case_insensitive: true,
+                      },
+                    },
+                  },
+                ],
+                minimum_should_match: 1,
+              },
+            },
+                {
+              range: {
+                createdAt: {
+                  gte: invitedfilterr?.postedOn?.startDate,
+                  lte: invitedfilterr?.postedOn?.endDate,
+                },
+              },
+            },
+          ],
+          must_not: [{ terms: { quoteSenderIds: [id] } }],
+        },
+      },
+      from,
+      size: PAGE_SIZE,
+          sort: [
+        {
+          createdAt: {
+            order: invitedfilterr?.sortBy,
+          },
+        },
+      ],
+    };
+
+    try {
+      const data = await fetchSellerRFQs({
+        queryBody: query,
+        quoteSenderId: id,
+      });
+      const hits = data?.hits?.hits || [];
+      const total = data?.hits?.total?.value || 0;
+
+      const formatted = formatRFQList(hits.map((hit: any) => hit._source));
+      setRfqList(formatted);
+      setTotalPages(Math.ceil(total / PAGE_SIZE));
+      setCurrentPage(page);
+    } catch (error) {
+      console.error('Error fetching RFQs:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const formatRFQList = (list: any[]) =>
+    list.map((item: any) => ({
       id: `${item.id}`,
       title: 'RFQ ID:',
       image: `${item.productImage ?? ''}`,
@@ -75,69 +145,19 @@ const InvitedRfq = (props: any) => {
       ],
     }));
 
-    return updatedArray;
-  };
-
-  // get updated list
-  const getInvitedRFQList = () => {
-    showSpinner(true);
-    try {
-      if (invitedRFQListData) {
-        if (invitedSearchParam === '') {
-          // map updated list
-          const updatedArray = getUpdatedList(invitedRFQListData);
-          setNewArray(updatedArray);
-          showSpinner(false);
-        } else {
-          // filter the result
-          const filtered = invitedRFQListData?.filter((item: any) => {
-            const searchTerm = invitedSearchParam.toLowerCase();
-
-            // based on product name
-            const matchesName = item.productName
-              .toLowerCase()
-              .includes(searchTerm);
-
-            // based on rfq id
-            const matchesRFQID = item.id?.toLowerCase().includes(searchTerm);
-            return matchesName || matchesRFQID;
-          });
-
-          // map updated list
-          const updatedArray = getUpdatedList(filtered);
-
-          setNewArray(updatedArray);
-          showSpinner(false);
-        }
-      }
-    } catch (error) {
-      console.log(error);
-      showSpinner(false);
+  const handlePageChange = (page: number) => {
+    if (page !== currentPage && userId) {
+      fetchInvitedRFQs(userId, page);
     }
   };
-
-  // update array of list on change of filter or search
-  useEffect(() => {
-    if (invitedRFQListData) {
-      const timer = setTimeout(() => {
-        getInvitedRFQList();
-      }, 250);
-      return () => clearTimeout(timer);
-    }
-  }, [invitedSearchParam, invitedfilterr, invitedRFQListData]);
-
-  useEffect(() => {
-    // track mixpanel event
-    trackMixpanelEvent(TRACK_RFQ_INVITED_TAB_VIEW);
-  }, []);
 
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        <Spinner show={spinner || loading}>
-          {newArray?.length > 0 ? (
+        <Spinner show={isLoading}>
+          {rfqList.length > 0 ? (
             <>
-              {newArray?.map((item: any, index: number) => (
+              {rfqList.map((item, index) => (
                 <RFQCard
                   data={item}
                   type="invited-rfq"
@@ -151,6 +171,11 @@ const InvitedRfq = (props: any) => {
                   }
                 />
               ))}
+              <CustomPaginatedItems
+                currentPage={currentPage}
+                totalPages={totalPages}
+                handlePageChange={handlePageChange}
+              />
             </>
           ) : (
             <div className="text-center py-3">
