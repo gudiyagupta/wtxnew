@@ -32,7 +32,7 @@ const RfqTabData = (props: any) => {
   const { TabType } = props;
 
   const [viewDetails, setViewDetails] = useState(false);
-  const [RiasedsearchParam, setRisedSearchParam] = useState<string>('');
+  const [RaisedsearchParam, setRisedSearchParam] = useState<string>('');
   const [OngoingsearchParam, setOngoingSearchParam] = useState<string>('');
   const [CancelsearchParam, setCancelSearchParam] = useState<string>('');
   const [SellerAccepredsearchParam, setSellerAccepredSearchParam] =
@@ -141,7 +141,7 @@ const RfqTabData = (props: any) => {
               searchPlaceholder="Search By Name, Id"
               SearchValue={
                 selctedTabIndex === '0'
-                  ? RiasedsearchParam
+                  ? RaisedsearchParam
                   : selctedTabIndex === '1'
                   ? OngoingsearchParam
                   : selctedTabIndex === '2'
@@ -211,7 +211,7 @@ const RfqTabData = (props: any) => {
         {(options[0]?.status || selctedTabIndex === '0') && (
           <>
             <RaisedRFQ
-              RiasedsearchParam={RiasedsearchParam}
+              RaisedSearchParam={RaisedsearchParam}
               TabType={TabType}
             />
           </>

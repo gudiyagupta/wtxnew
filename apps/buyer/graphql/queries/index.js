@@ -2056,8 +2056,8 @@ query GenerateLabel($poId: String!) {
   }
 }
 `
-// aman
 
+// remove later - replaced with elastic search
 export const BUYER_GET_RFQ_LIST = gql`
   query SearchRFQ($input: SearchRFQInput!) {
     searchRFQ(input: $input) {
