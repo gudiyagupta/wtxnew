@@ -11,20 +11,19 @@ import CustomPaginatedItems from 'apps/seller/components/pagination/customPagina
 
 const PAGE_SIZE = 5;
 
-const OpenRFQ = ({openSearchParam,openfilter}:any) => {
+const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
   const [isLoading, setIsLoading] = useState(false);
   const [rfqList, setRfqList] = useState<any[]>([]);
   const [userId, setUserId] = useState<string>('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  console.log("openfilter",openfilter)
   useEffect(() => {
     const id = localStorage.getItem('userId') || '';
     if (!id) return;
     setUserId(id);
     fetchOpenRFQs(id, 1); // page 1 on mount
     trackMixpanelEvent(TRACK_RFQ_OPEN_TAB_VIEW);
-  }, [openSearchParam]);
+  }, [openSearchParam, openfilter]);
 
   const fetchOpenRFQs = async (id: string, page: number) => {
     setIsLoading(true);
@@ -59,7 +58,7 @@ const OpenRFQ = ({openSearchParam,openfilter}:any) => {
                   {
                     wildcard: {
                       id: {
-                       value: `*${openSearchParam}*`,
+                        value: `*${openSearchParam}*`,
                         case_insensitive: true,
                       },
                     },
@@ -71,8 +70,8 @@ const OpenRFQ = ({openSearchParam,openfilter}:any) => {
             {
               range: {
                 createdAt: {
-                  gte: '2025-06-03T00:00:00.000Z',
-                  lte: '2025-06-03T23:59:59.999Z',
+                  gte: openfilter?.postedOn?.startDate,
+                  lte: openfilter?.postedOn?.endDate,
                 },
               },
             },
@@ -89,7 +88,7 @@ const OpenRFQ = ({openSearchParam,openfilter}:any) => {
       sort: [
         {
           createdAt: {
-            order: 'desc',
+            order: openfilter?.sortBy,
           },
         },
       ],

@@ -1,6 +1,5 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { useQuery } from '@apollo/client';
 // custom
 import RFQCard from '../../../components/cards/rfq-card';
 import { Spinner } from '@wtx/shared/ui';
@@ -12,14 +11,11 @@ import {
   TRACK_RFQ_REJECTED_TAB_VIEW,
 } from 'apps/seller/constants';
 // api
-import { GET_REJECTED_RFQ_LIST } from '../../../graphql/queries/rfq';
 import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
 import { fetchSellerRFQs } from 'apps/seller/utils/elasticsearch';
 const PAGE_SIZE = 5;
 const RejectedRfq = (props: any) => {
-  const [spinner, showSpinner] = useState<boolean>(true);
-  const [newArray, setNewArray] = useState<any[]>([]);
-  const { Rejectedfilter, currentSeller, cancelsearchParam } = props;
+  const { Rejectedfilter, cancelsearchParam } = props;
   const [open, setOpen] = useState(false);
   const [detail, setDetail] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -52,7 +48,7 @@ const RejectedRfq = (props: any) => {
                 cancelledQuoteSenderIds: [id],
               },
             },
-             {
+            {
               bool: {
                 should: [
                   {
@@ -66,7 +62,7 @@ const RejectedRfq = (props: any) => {
                   {
                     wildcard: {
                       id: {
-                       value: `*${cancelsearchParam}*`,
+                        value: `*${cancelsearchParam}*`,
                         case_insensitive: true,
                       },
                     },
@@ -75,11 +71,26 @@ const RejectedRfq = (props: any) => {
                 minimum_should_match: 1,
               },
             },
+            {
+              range: {
+                createdAt: {
+                  gte: Rejectedfilter?.postedOn?.startDate,
+                  lte: Rejectedfilter?.postedOn?.endDate,
+                },
+              },
+            },
           ],
         },
       },
       from,
       size: PAGE_SIZE,
+      sort: [
+        {
+          createdAt: {
+            order: Rejectedfilter?.sortBy,
+          },
+        },
+      ],
     };
 
     try {

@@ -7,7 +7,6 @@ import { Spinner } from '@wtx/shared/ui';
 import toast from 'react-hot-toast';
 // api
 import {
-  GET_ACCEPTED_RFQ_LIST,
   RFQ_BY_QUOTE_ID,
 } from '../../../graphql/queries/rfq';
 import {
@@ -54,10 +53,7 @@ const AcceptedRfq = (props: any) => {
     currentSellerID,
     createPaymentAction,
   } = useRfq();
-  const { Acceptedfilter, currentSeller, acceptedsearchParam } = props;
-
-  const [spinner, showSpinner] = useState<boolean>(true);
-  const [newArray, setNewArray] = useState<any[]>([]);
+  const { Acceptedfilter, acceptedsearchParam } = props;
   const [openTrackerModal, setOpenTrackerModal] = useState<boolean>(false);
   const [openAddTracker, setOpenAddTracker] = useState<boolean>(false);
   const [openConfirmTracker, setOpenConfirmTracker] = useState<boolean>(false);
@@ -248,11 +244,26 @@ const AcceptedRfq = (props: any) => {
                 minimum_should_match: 1,
               },
             },
+                {
+              range: {
+                createdAt: {
+                  gte: Acceptedfilter?.postedOn?.startDate,
+                  lte: Acceptedfilter?.postedOn?.endDate,
+                },
+              },
+            },
           ],
         },
       },
       from,
       size: PAGE_SIZE,
+        sort: [
+        {
+          createdAt: {
+            order: Acceptedfilter?.sortBy,
+          },
+        },
+      ],
     };
 
     try {

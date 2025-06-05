@@ -1,8 +1,45 @@
-function getCurrentDateInUTC(): string {
+function getStartAndEndDateInUTC(): { startDate: string; endDate: string } {
+  const currentDate = new Date();
+
+  // Set start of the day (00:00:00.000 UTC)
+  const startDate = new Date(Date.UTC(
+    currentDate.getUTCFullYear(),
+    currentDate.getUTCMonth(),
+    currentDate.getUTCDate(),
+    0, 0, 0, 0
+  )).toISOString();
+
+  // Set end of the day (23:59:59.999 UTC)
+  const endDate = new Date(Date.UTC(
+    currentDate.getUTCFullYear(),
+    currentDate.getUTCMonth(),
+    currentDate.getUTCDate(),
+    23, 59, 59, 999
+  )).toISOString();
+
+  return { startDate, endDate };
+}
+  function getCurrentDateInUTC(): string {
     const currentDate = new Date();
     const isoDateToday = currentDate.toISOString();
     return isoDateToday;
   }
+  function getCurrentMonthDates(): { startDate: string; endDate: string } {
+  const currentDate = new Date();
+  
+  // Calculate the start of the current month
+  const currentMonthStart = new Date(Date.UTC(currentDate.getUTCFullYear(), currentDate.getUTCMonth(), 1));
+  
+  // Calculate the end of the current month
+  const currentMonthEnd = new Date(Date.UTC(currentDate.getUTCFullYear(), currentDate.getUTCMonth() + 1, 0, 23, 59, 59, 999));
+  
+  const isoFormat = (date: Date) => date.toISOString(); // Function to format date to ISO
+
+  return {
+    startDate: isoFormat(currentMonthStart),
+    endDate: isoFormat(currentMonthEnd),
+  };
+}
   function getCurrentWeekDates(): { startDate: string; endDate: string } {
     const currentDate = new Date();
     const currentDay = currentDate.getUTCDay();
@@ -154,4 +191,6 @@ function getCurrentDateInUTC(): string {
   export const ThisPrevMonth = getLastMonthDates();
   export const ThisPrev6Month = getLast6MonthsDates();
   export const ThisPrevYear = getLastYearDates();
+  export const ThisMonthDate=getCurrentMonthDates()
+  export const isCurrentday = getStartAndEndDateInUTC();
   

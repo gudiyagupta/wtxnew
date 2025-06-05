@@ -11,20 +11,19 @@ import { TRACK_RFQ_INVITED_TAB_VIEW } from 'apps/seller/constants';
 
 const PAGE_SIZE = 5;
 
-const InvitedRfq = ({invitedSearchParam}:any) => {
+const InvitedRfq = ({invitedSearchParam,invitedfilterr}:any) => {
   const [isLoading, setIsLoading] = useState(false);
   const [rfqList, setRfqList] = useState<any[]>([]);
   const [userId, setUserId] = useState<string>('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-
   useEffect(() => {
     const id = localStorage.getItem('userId') || '';
     if (!id) return;
     setUserId(id);
     fetchInvitedRFQs(id, 1); // page 1 on mount
     trackMixpanelEvent(TRACK_RFQ_INVITED_TAB_VIEW);
-  }, [invitedSearchParam]);
+  }, [invitedSearchParam,invitedfilterr]);
 
   const fetchInvitedRFQs = async (id: string, page: number) => {
     setIsLoading(true);
@@ -59,12 +58,27 @@ const InvitedRfq = ({invitedSearchParam}:any) => {
                 minimum_should_match: 1,
               },
             },
+                {
+              range: {
+                createdAt: {
+                  gte: invitedfilterr?.postedOn?.startDate,
+                  lte: invitedfilterr?.postedOn?.endDate,
+                },
+              },
+            },
           ],
           must_not: [{ terms: { quoteSenderIds: [id] } }],
         },
       },
       from,
       size: PAGE_SIZE,
+          sort: [
+        {
+          createdAt: {
+            order: invitedfilterr?.sortBy,
+          },
+        },
+      ],
     };
 
     try {
