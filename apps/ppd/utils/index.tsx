@@ -260,7 +260,26 @@ type FilterType = {
 };
 
 const getDateRangeFilter = (filter: FilterType) => {
-  if (filter?.customFromDate && filter?.customToDate) {
+  if (filter?.deliveryDate && filter.deliveryDate !== 'CUSTOM') {
+    const { customFromDate, customToDate } = getDateRangeFromDeliveryDate(
+      filter.deliveryDate
+    );
+    if (customFromDate && customToDate) {
+      return {
+        range: {
+          createdAt: {
+            gte: customFromDate,
+            lte: customToDate,
+          },
+        },
+      };
+    }
+  }
+  if (
+    filter?.deliveryDate === 'CUSTOM' &&
+    filter?.customFromDate &&
+    filter?.customToDate
+  ) {
     return {
       range: {
         createdAt: {

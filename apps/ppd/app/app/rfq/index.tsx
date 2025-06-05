@@ -33,6 +33,7 @@ type TabIndex = '0' | '1' | '2' | '3';
 type FilterData = {
   sortBy: string;
   customFromDate: string | null;
+  deliveryDate?: string | null;
   customToDate: string | null;
 };
 
@@ -116,21 +117,28 @@ const RFQ = () => {
   };
 
   const handleFilterApply = (values: any) => {
-    let { customFromDate, customToDate } = values;
-    const { deliveryDate, sortBy } = values;
-    if (
-      deliveryDate === 'THIS_MONTH' ||
-      deliveryDate === 'NEXT_2MONTHS' ||
-      deliveryDate === 'NEXT_3MONTHS'
-    ) {
-      const range = getDateRangeFromDeliveryDate(deliveryDate);
-      customFromDate = range.customFromDate;
-      customToDate = range.customToDate;
+    const { deliveryDate, customFromDate, customToDate, sortBy } = values;
+    if (deliveryDate === 'CUSTOM') {
+      setFilterDataByTab((prev) => ({
+        ...prev,
+        [selctedTabIndex]: {
+          sortBy,
+          customFromDate,
+          customToDate,
+          deliveryDate: 'CUSTOM',
+        },
+      }));
+    } else {
+      setFilterDataByTab((prev) => ({
+        ...prev,
+        [selctedTabIndex]: {
+          sortBy,
+          customFromDate: null,
+          customToDate: null,
+          deliveryDate,
+        },
+      }));
     }
-    setFilterDataByTab((prev) => ({
-      ...prev,
-      [selctedTabIndex]: { sortBy, customFromDate, customToDate },
-    }));
     setOpen(false);
   };
 
