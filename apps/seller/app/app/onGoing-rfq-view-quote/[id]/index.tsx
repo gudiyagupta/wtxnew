@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
 'use client';
 
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -16,6 +16,7 @@ import { Formik } from 'formik';
 import backButton from '../../../../assets/Chevron-left.png';
 import trash from '../../../../assets/trash.png';
 import {
+  GET_ONGOING_ACCEPRED_QUOTE_DETAIL,
   GET_ONGOING_RFQ_LIST,
   RFQ_BY_QUOTE_ID,
 } from '../../../../graphql/queries/rfq';
@@ -146,6 +147,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
   const [selectedSubCategoryId, setSelectedSubCategoryId] = useState('');
   const [productList, setProductList] = useState<any>();
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const searchParams = useSearchParams();
+  const rfqType = searchParams.get('type');
 
   // get product list
   const { data, refetch: refetchGetProduct } = useQuery(GET_PRODUCTS, {
@@ -258,16 +261,16 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
   const router = useRouter();
 
-  const { data: OnGoingRfqList, refetch: refetchOngoingList } = useQuery(
-    GET_ONGOING_RFQ_LIST,
+  const { data: openRfqData, loading: openrfqloading } = useQuery(
+    GET_ONGOING_ACCEPRED_QUOTE_DETAIL,
     {
       variables: {
-        sellerId: currentSeller,
+        rfqId: id,
+        status: rfqType === 'InvitedRFQ' ? 'INVITE' : 'OPEN',
       },
-      skip: !currentSeller,
     }
   );
-
+  const matchedItem = openRfqData?.getProductByQuoteID?.data;
   // api call - get total cost
   useEffect(() => {
     setTrackerDetailsError('');
@@ -318,28 +321,25 @@ const OngoingRfqSumbitQuote = (props: any) => {
   }, []);
 
   useEffect(() => {
-    if (OnGoingRfqList) {
-      fetchDetails();
+    if (matchedItem) {
+      fetchDetails(matchedItem);
     }
-  }, [OnGoingRfqList]);
+  }, [matchedItem]);
 
   // function to set rfqDetails from ongoing list
-  const fetchDetails = () => {
+  const fetchDetails = (matchedItem: any) => {
     try {
       setShowSpinner(true);
-      const res = OnGoingRfqList?.getOngoingDiscussionRFQList?.data;
-      if (res) {
-        const matchedItem = res.find((item: any) => item.id === id);
-        setRfqStatus(matchedItem?.status);
-        setRfqDetails(matchedItem);
-        setBusinessDetails(matchedItem?.buyerData);
-        setBusinessAddress(matchedItem?.buyerData?.address[0]);
-        setShowSpinner(false);
-        setFormData({
-          ...formData,
-          product: matchedItem?.productId,
-        });
-      }
+
+      setRfqStatus(matchedItem?.status);
+      setRfqDetails(matchedItem);
+      setBusinessDetails(matchedItem?.buyerData);
+      setBusinessAddress(matchedItem?.buyerData?.address[0]);
+      setShowSpinner(false);
+      setFormData({
+        ...formData,
+        product: matchedItem?.productId,
+      });
     } catch (error) {
       console.log(error);
       setShowSpinner(false);
@@ -482,10 +482,10 @@ const OngoingRfqSumbitQuote = (props: any) => {
             sellerId: currentSeller,
           },
         });
-        
+
         // track mixpanel event
         trackMixpanelEvent(TRACK_ONGOING_RFQ_QUOTE_UPDATE, {
-          success: data?.insertOpenRFQQuote?.success
+          success: data?.insertOpenRFQQuote?.success,
         });
 
         if (data?.insertOngoingDiscussionRFQDetailsById?.success === false) {
@@ -637,7 +637,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
     }
     // if click 'Cancel' - refetch data
     if (isUpdating === true) {
-      refetchOngoingList();
+      // refetchOngoingList();
       refetchGetProduct();
       refetchRfqByQuote();
     }
@@ -664,7 +664,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
           <div className="col-12 col-md-12 col-lg-12">
             <div className="card mt-3">
               <div className="card_header">
-                <Spinner show={showSpinner || getRfqLoading}>
+                <Spinner show={showSpinner || openrfqloading}>
                   <div className="profile_header">
                     <div className="d-flex align-items-center justify-content-between">
                       <div className="d-flex align-items-center">
@@ -714,7 +714,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                               <p className="tit-8"> RFQ ID</p>
                             </div>
                             <div className="col-md-6 col-6">
-                              <p className="tit-2-a">{rfqDetails?.id}</p>
+                              <p className="tit-2-a">{id}</p>
                             </div>
                           </div>
 
@@ -765,8 +765,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 </div>
                                 <div className="col-md-6 col-6">
                                   <p className="tit-2-a">
-                                    {formData?.category
-                                      ? formData?.category
+                                    {rfqDetails?.categoryName
+                                      ? rfqDetails?.categoryName
                                       : 'N/A'}
                                   </p>
                                 </div>
@@ -777,8 +777,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 </div>
                                 <div className="col-md-6 col-6">
                                   <p className="tit-1">
-                                    {formData?.subCategory
-                                      ? formData?.subCategory
+                                   {rfqDetails?.subCategoryName
+                                      ? rfqDetails?.subCategoryName
                                       : 'N/A'}
                                   </p>
                                 </div>
@@ -887,8 +887,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 </div>
                                 <div className="col-md-6 col-6">
                                   <p className="tit-2-a">
-                                    {formData?.hsnCode
-                                      ? formData?.hsnCode
+                                     {rfqDetails?.HSNCode
+                                      ? rfqDetails?.HSNCode
                                       : 'N/A'}
                                   </p>
                                 </div>

@@ -115,6 +115,7 @@ const OnGoingRfq = ({OngoingsearchParam,Ongoingfilter}:any) => {
     list.map((item: any) => ({
       buyerId: item?.buyerId,
       buyerName: item?.buyerName,
+      type:item?.__typename,
       buyerImage: item?.buyerData?.image,
       id: `${item.id}`,
       title: 'RFQ ID:',
@@ -200,7 +201,7 @@ const OnGoingRfq = ({OngoingsearchParam,Ongoingfilter}:any) => {
                   index={index}
                   onSendQuote={
                     () =>
-                      (window.location.href = `/app/onGoing-rfq-view-quote/${item.id}`)
+                      (window.location.href = `/app/onGoing-rfq-view-quote/${item.id}?type=${item?.type}`)
                     // GTI
                     // routerr.push(`/app/onGoing-rfq-view-quote/${item.id}`)
                   }
