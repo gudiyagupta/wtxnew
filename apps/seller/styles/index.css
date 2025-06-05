@@ -713,12 +713,12 @@
 }
 
 .react-datepicker__view-calendar-icon input {
-  background-color: #183b59;
-  border: none;
-  color: white;
-  border-radius: 5px;
-  height: 42px;
-  width: 100%;
+  height: 41px!important;
+  border: 1px solid #dfe2e1!important;
+  border-radius: 0.5rem!important;
+  padding-left: 26px !important;
+  width: 100%!important;
+  background-color: #dfe2e1!important;
 }
 
 .react-datepicker-wrapper {
@@ -1300,4 +1300,7 @@
 .gradient-background {
   background: linear-gradient(180deg, #0d2942 0%, #1a6c92 50%, #27acc7 100%);
   min-height: 80vh;
+}
+.date-picker.react-datepicker-popper{
+  z-index: 1000;
 }

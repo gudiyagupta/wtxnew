@@ -394,12 +394,12 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   padding-bottom: 30px;
 }
 .date-picker input {
-  height: 41px;
-  border: 1px solid #dfe2e1;
-  border-radius: 0.5rem;
+  height: 41px!important;
+  border: 1px solid #dfe2e1!important;
+  border-radius: 0.5rem!important;
   padding-left: 26px !important;
-  width: 100%;
-  background-color: #dfe2e1;
+  width: 100%!important;
+  background-color: #dfe2e1!important;
 }
 .btn-internal-4 {
   height: 48px;
