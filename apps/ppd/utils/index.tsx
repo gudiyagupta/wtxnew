@@ -113,8 +113,8 @@ export const handleRequestKyc = async (kycHandler: any) => {
   try {
     const { data } = await kycHandler();
     trackMixpanelEvent(PPD_AUTH_KYB_VERIFICATION, {
-    status:data?.requestKYC?.success,
-     });
+      status: data?.requestKYC?.success,
+    });
     if (data?.requestKYC?.success) {
       window.open(data?.requestKYC?.data?.kyc?.verification_url, '_blank');
     } else {
@@ -250,4 +250,117 @@ export const formatSummary = (text: string) => {
   });
 
   return <ol className="p-0">{elements}</ol>;
+};
+
+// query builder for elastic search
+type FilterType = {
+  deliveryDate?: string | null;
+  customFromDate?: string | null;
+  customToDate?: string | null;
+};
+
+const getDateRangeFilter = (filter: FilterType) => {
+  if (filter?.customFromDate && filter?.customToDate) {
+    return {
+      range: {
+        createdAt: {
+          gte: filter.customFromDate,
+          lte: filter.customToDate,
+        },
+      },
+    };
+  }
+  if (filter?.deliveryDate) {
+    return {
+      range: { createdAt: filter.deliveryDate },
+    };
+  }
+  return null;
+};
+
+export const buildRFQQuery = ({
+  tab,
+  loginUserID,
+  search,
+  filter,
+  from = 0,
+  size = 10,
+  sort = 'desc',
+}: {
+  tab: string;
+  loginUserID: string;
+  search?: string | null;
+  filter?: FilterType;
+  from?: number;
+  size?: number;
+  sort?: 'asc' | 'desc';
+}) => {
+  const must: any[] = [];
+  const must_not: any[] = [];
+  const should: any[] = [];
+  let minimum_should_match: number | undefined = undefined;
+
+  // Tab logic
+  if (tab === '0') {
+    // Open
+    must.push({ terms: { status: ['Raised', 'Ongoing_Discussion'] } });
+    must_not.push({ terms: { quoteSenderIds: [loginUserID] } });
+  } else if (tab === '1') {
+    // Ongoing
+    must.push({ terms: { status: ['Raised', 'Ongoing_Discussion'] } });
+    must.push({ terms: { quoteSenderIds: [loginUserID] } });
+  } else if (tab === '2') {
+    // Accepted
+    must.push({ term: { status: 'Accepted' } });
+    must.push({ terms: { quoteSenderIds: [loginUserID] } });
+  } else if (tab === '3') {
+    // Cancelled
+    must.push({ terms: { cancelledQuoteSenderIds: [loginUserID] } });
+  }
+
+  // Search logic (wildcard on productName and id)
+  if (search && typeof search === 'string' && search.trim() !== '') {
+    should.push(
+      {
+        wildcard: {
+          productName: {
+            value: `*${search}*`,
+            case_insensitive: true,
+          },
+        },
+      },
+      {
+        wildcard: {
+          id: {
+            value: `*${search}*`,
+            case_insensitive: true,
+          },
+        },
+      }
+    );
+    minimum_should_match = 1;
+  }
+
+  // Filter logic
+  const dateFilter = getDateRangeFilter(filter || {});
+  if (dateFilter) must.push(dateFilter);
+
+  // Build bool query
+  const boolQuery: any = {
+    must,
+    ...(must_not.length > 0 ? { must_not } : {}),
+  };
+  if (should.length > 0) {
+    boolQuery.should = should;
+    boolQuery.minimum_should_match = minimum_should_match;
+  }
+
+  return {
+    from,
+    size,
+    sort: [{ createdAt: { order: sort } }],
+    query: {
+      bool: boolQuery,
+    },
+  };
 };
