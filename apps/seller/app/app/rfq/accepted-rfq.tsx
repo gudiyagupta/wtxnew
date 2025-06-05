@@ -200,7 +200,7 @@ const AcceptedRfq = (props: any) => {
     setUserId(id);
     fetchOngoingRFQs(id, 1); // page 1 on mount
     trackMixpanelEvent(TRACK_RFQ_ACCEPTED_TAB_VIEW);
-  }, [acceptedsearchParam]);
+  }, [acceptedsearchParam,Acceptedfilter]);
 
   const fetchOngoingRFQs = async (id: string, page: number) => {
     setIsLoading(true);
