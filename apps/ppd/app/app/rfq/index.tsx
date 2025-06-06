@@ -199,8 +199,9 @@ const RFQ = () => {
   ]);
 
   useEffect(() => {
-    setPage(0);
-    // eslint-disable-next-line
+    if (page !== 0) {
+      setPage(0);
+    }
   }, [
     debouncedOpenSearch,
     debouncedOnDiscussSearch,
