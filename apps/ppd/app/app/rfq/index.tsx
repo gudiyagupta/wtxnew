@@ -169,7 +169,7 @@ const RFQ = () => {
         filter: getCurrentTabFilter(),
         from: page * PAGE_SIZE,
         size: PAGE_SIZE,
-        sort: getCurrentTabFilter().sortBy === 'OLD_TO_NEW' ? 'asc' : 'desc',
+        sort: getCurrentTabFilter()?.sortBy === 'OLD_TO_NEW' ? 'asc' : 'desc',
       });
       const data = await elasticSearchRequest(query);
       setRfqData(data);
