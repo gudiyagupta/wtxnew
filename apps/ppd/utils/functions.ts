@@ -1,12 +1,13 @@
 import { ApolloClient } from "@apollo/client";
 import toast from "react-hot-toast";
 import Cookies from "js-cookie";
+import moment from "moment";
 import axios from "axios";
 // custom
 import { signOut } from "firebase/auth";
 import { auth } from "../firebase";
 import { LOGOUTFCMTOEKN } from "../graphql/mutation/auth";
-import moment from "moment";
+import { ELASTIC_SEARCH_URL, ELASTIC_USER_NAME, ELASTIC_USER_PASSWORD } from "../constants/env";
 
 export const clearUserData = async () =>{
     try {
@@ -118,4 +119,26 @@ export const GetAiHistory = async () => {
   })) || [];
 
   return mappedData;
+};
+
+// elastic search request
+export const elasticSearchRequest = async (body: any) => {
+  const elasticToken = Buffer.from(
+    `${ELASTIC_USER_NAME}:${ELASTIC_USER_PASSWORD}`,
+    'utf8'
+  ).toString('base64');
+
+  const elasticConfig = {
+    headers: {
+      Authorization: `Basic ${elasticToken}`,
+      'Content-Type': 'application/json',
+    },
+  };
+
+  const response = await axios.post(
+    `${ELASTIC_SEARCH_URL}/development-ppd-rfq/_search`,
+    body,
+    elasticConfig
+  );
+  return response.data;
 };

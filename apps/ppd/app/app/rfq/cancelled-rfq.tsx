@@ -10,7 +10,7 @@ import { PPD_RFQ_REJECTED_VIEW_DETAIL } from 'apps/ppd/constants/mix_panel_const
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 
 const CancelledRFQ = (props: any) => {
-  const apiData = props?.data?.getRfqList?.list;
+  const apiData = props?.data?.hits?.hits;
   const newArray: {
     title: string;
     title_value: string;
@@ -28,30 +28,32 @@ const CancelledRFQ = (props: any) => {
   apiData?.forEach((item: any, index: number) => {
     const newItem = {
       title: 'RFQ ID:',
-      title_value: `${item?.id}`,
-      subtitle1: `${item?.productName}`,
+      title_value: `${item?._source?.id}`,
+      subtitle1: `${item?._source?.productName}`,
       subtitle2: 'RFQ Posted By:',
-      subtitle2_value: `${item?.buyerName}`,
-      image: item?.productImage || WTX_LOGO_URL,
+      subtitle2_value: `${item?._source?.buyerName}`,
+      image: item?._source?.productImage || WTX_LOGO_URL,
       isShowBtn: false,
       items: [
         {
           key: 'Cancelled By: ',
-          value: `${item?.buyerName}`,
+          value: `${item?._source?.buyerName}`,
         },
         {
           key: 'Reason to Cancel: ',
           value: `${
-            item?.reason?.length > 29
-              ? item?.reason.substring(1, 30) + '...'
-              : item?.reason
+            item?._source?.reason
+              ? item?._source?.reason?.length > 29
+                ? item?._source?.reason.substring(1, 30) + '...'
+                : item?._source?.reason
+              : 'N/A'
           }`,
         },
       ],
       features: [
         {
           key: 'Cancelled On',
-          value: formatDate(item?.expiryDate),
+          value: formatDate(item?._source?.expiryDate),
         },
       ],
     };
@@ -110,7 +112,7 @@ const CancelledRFQ = (props: any) => {
           ))
         ) : (
           <div className="text-center py-3">
-            <h3 className="m-0 text-muted py-4">
+            <h3 className="m-0 text-muted py-8">
               <i className="fa fa-warning me-2" />
               No List Found
             </h3>

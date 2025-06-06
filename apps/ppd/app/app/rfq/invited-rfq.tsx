@@ -8,7 +8,7 @@ import { PPD_RFQ_ONGOINING_VIEW_QUOTE } from 'apps/ppd/constants/mix_panel_const
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 
 const InvitedRFQ = (props: any) => {
-  const apiData = props?.data?.getRfqList?.list;
+  const apiData = props?.data?.hits?.hits;
   const [rejectRfq, setRejectRfq] = useState(false);
   const router = useRouter();
 
@@ -25,42 +25,42 @@ const InvitedRFQ = (props: any) => {
   apiData?.forEach((item: any, index: number) => {
     const newItem = {
       title: 'RFQ ID:',
-      image: `${item?.attachments?.[0]?.url ?? ''}`,
-      title_value: item.id,
-      subtitle1: `${item.productName}`,
+      image: `${item?._source?.attachments?.[0]?.url ?? ''}`,
+      title_value: item?._source?.id,
+      subtitle1: `${item?._source?.productName}`,
       subtitle2: 'RFQ Posted By: ',
-      subtitle2_value: `${item?.buyerName}`,
-      change_request: `${item.changeRequest?.[0]?.message ?? ''}`,
+      subtitle2_value: `${item?._source?.buyerName}`,
+      change_request: `${item?._source?.changeRequest?.[0]?.message ?? ''}`,
       items: [
         {
           key: 'Quantity Ordered: ',
-          value: `${item.quantity} ${item.unit}`,
+          value: `${item?._source?.quantity} ${item?._source?.unit}`,
         },
         {
           key: 'Sent Quotation By: ',
-          value: moment(item.expiryDate).format('MM/DD/YYYY'),
+          value: moment(item?._source?.expiryDate).format('MM/DD/YYYY'),
         },
       ],
       features: [
         // {
         //   key: 'Pickup',
-        //   value: `${item.pickUpAddress?.city ?? 'City Name'}, ${
-        //     item.pickUpAddress?.state ?? 'State'
+        //   value: `${item?._source.pickUpAddress?.city ?? 'City Name'}, ${
+        //     item?._source.pickUpAddress?.state ?? 'State'
         //   }`,
         // },
         // {
         //   key: 'Delivery',
-        //   value: `${item?.deliveryAddress?.[0].city ?? 'City Name'}, ${
-        //     item?.deliveryAddress?.[0].state ?? 'State'
+        //   value: `${item?._source?.deliveryAddress?.[0].city ?? 'City Name'}, ${
+        //     item?._source?.deliveryAddress?.[0].state ?? 'State'
         //   }`,
         // },
         {
           key: 'Expected Delivery (Days)',
-          value: item?.estimateTime,
+          value: item?._source?.estimateTime,
         },
         {
           key: 'Posted On',
-          value: moment(item.createdAt).format('MM/DD/YYYY'),
+          value: moment(item?._source?.createdAt).format('MM/DD/YYYY'),
         },
       ],
     };
@@ -77,13 +77,13 @@ const InvitedRFQ = (props: any) => {
                 data={item}
                 key={index}
                 type="invite"
-                onView={() =>
-                {
-                  window.location.href=`/app/rfq-details/invited-${item.title_value}`
-                    trackMixpanelEvent(PPD_RFQ_ONGOINING_VIEW_QUOTE,{
-                                        id:item.title_value
-                                       })
-                }
+                onView={
+                  () => {
+                    window.location.href = `/app/rfq-details/invited-${item.title_value}`;
+                    trackMixpanelEvent(PPD_RFQ_ONGOINING_VIEW_QUOTE, {
+                      id: item.title_value,
+                    });
+                  }
                   // router.push(`/app/rfq-details/invited-${item.title_value}`)
                 }
                 onReject={() => setRejectRfq(true)}
@@ -92,7 +92,7 @@ const InvitedRFQ = (props: any) => {
           </>
         ) : (
           <div className="text-center py-3">
-            <h3 className="m-0 text-muted py-4">
+            <h3 className="m-0 text-muted py-8">
               <i className="fa fa-warning me-2" />
               No List Found
             </h3>

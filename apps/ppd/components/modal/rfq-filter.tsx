@@ -45,7 +45,7 @@ const Filters = (props: any) => {
   const handleReset = (resetForm: () => void) => {
     resetForm(); // Reset the form using Formik's resetForm function
     props.setOpenFormData({
-      sortBy: "NEW_TO_OLD",
+      sortBy: 'NEW_TO_OLD',
       deliveryDate: null,
       customFromDate: null,
       customToDate: null,
@@ -54,10 +54,14 @@ const Filters = (props: any) => {
   return (
     <Formik
       initialValues={{
-        sortBy: props.openFormData ? props.openFormData.sortBy : "",
+        sortBy: props.openFormData ? props.openFormData.sortBy : '',
         deliveryDate: props.openFormData ? props.openFormData.deliveryDate : '',
-        customFromDate: props.openFormData ? props.openFormData.customFromDate : null,
-        customToDate: props.openFormData ? props.openFormData.customToDate : null,
+        customFromDate: props.openFormData
+          ? props.openFormData.customFromDate
+          : null,
+        customToDate: props.openFormData
+          ? props.openFormData.customToDate
+          : null,
       }}
       // validationSchema={validationSchema}
       enableReinitialize
@@ -221,7 +225,7 @@ const Filters = (props: any) => {
                                           onChange={(date) =>
                                             setFieldValue(
                                               'customFromDate',
-                                              moment(date).format('MM/DD/YYYY')
+                                              moment(date).toISOString()
                                             )
                                           }
                                           // maxDate={moment().toDate()}
@@ -253,10 +257,12 @@ const Filters = (props: any) => {
                                           onChange={(date) =>
                                             setFieldValue(
                                               'customToDate',
-                                              moment(date).format('MM/DD/YYYY')
+                                              moment(date).toISOString()
                                             )
                                           }
-                                          minDate={moment(values.customFromDate).toDate()}
+                                          minDate={moment(
+                                            values.customFromDate
+                                          ).toDate()}
                                           placeholderText="To"
                                           className="form-control"
                                           showIcon
@@ -278,13 +284,13 @@ const Filters = (props: any) => {
                                   </div>
                                   {errors.customFromDate ===
                                     'Start date cannot be greater than end date' && (
-                                      <div>
-                                        <p className="col-12 text-danger">
-                                          Start date cannot be greater than end
-                                          date
-                                        </p>
-                                      </div>
-                                    )}
+                                    <div>
+                                      <p className="col-12 text-danger">
+                                        Start date cannot be greater than end
+                                        date
+                                      </p>
+                                    </div>
+                                  )}
                                 </div>
                               </div>
                             )}
