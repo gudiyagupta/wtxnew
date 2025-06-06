@@ -228,7 +228,7 @@ const RfqTabData = (props: any) => {
         )}
         {(options[2]?.status || selctedTabIndex === '2') && (
           <AcceptedActionNeeded
-            SellerAccepredsearchParam={SellerAccepredsearchParam}
+            SellerAcceptedSearchParam={SellerAccepredsearchParam}
             TabType={TabType}
           />
         )}

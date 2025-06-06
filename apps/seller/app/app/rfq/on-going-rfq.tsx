@@ -120,12 +120,12 @@ const OnGoingRfq = ({OngoingsearchParam,Ongoingfilter}:any) => {
       id: `${item.id}`,
       title: 'RFQ ID:',
       image:
-        item?.status === 'Open' && item?.attachments?.length !== 0
+        item?.openRFQ && item?.attachments?.length !== 0
           ? item?.attachments?.[0]?.url
           : item?.productImage ||
             'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
       title_value: `${item?.id}`,
-      btn_value: `${item?.status}`,
+      btn_value: item?.openRFQ ? 'Open' : 'Invited',
       subtitle1: `${item?.productName}`,
       subtitle2: 'Quantity Ordered: ',
       subtitle2_value: `${item?.quantity} ${item?.unit}`,
@@ -134,7 +134,7 @@ const OnGoingRfq = ({OngoingsearchParam,Ongoingfilter}:any) => {
         ` $${(item?.productUnitPrice * item?.quantity)?.toFixed(2)}` || ' N/A',
       isSampleOrder: item?.isSampleOrder,
       items:
-        item?.status === 'Invited'
+        !item?.openRFQ
           ? [
               {
                 key: 'RFQ Posted By: ',
@@ -157,7 +157,7 @@ const OnGoingRfq = ({OngoingsearchParam,Ongoingfilter}:any) => {
               },
             ],
       features:
-        item?.status === 'Invited'
+        !item?.openRFQ
           ? [
               {
                 key: 'Expected Ready for pick up',
@@ -197,7 +197,6 @@ const OnGoingRfq = ({OngoingsearchParam,Ongoingfilter}:any) => {
                   data={item}
                   type="on-going-rfq"
                   key={item?.id}
-                  status="seller-ongoing-rfq"
                   index={index}
                   onSendQuote={
                     () =>

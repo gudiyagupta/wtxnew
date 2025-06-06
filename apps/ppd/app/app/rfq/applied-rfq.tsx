@@ -7,7 +7,7 @@ import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 import { PPD_RFQ_ACCEPTED_VIEW_DETAIL } from 'apps/ppd/constants/mix_panel_constant';
 
 const AppliedRFQ = (props: any) => {
-  const apiData = props?.data?.getRfqList?.list;
+  const apiData = props?.data?.hits?.hits;
 
   const newArray: {
     title: string;
@@ -42,24 +42,24 @@ const AppliedRFQ = (props: any) => {
   }, [options]);
 
   apiData?.forEach((item: any, index: number) => {
-    const newItem :any= {
+    const newItem: any = {
       title: 'PO ID: ',
-      title_value: item?.poId,
-      subtitle1: `${item?.productName}`,
+      title_value: item?._source?.ppdPoId,
+      subtitle1: `${item?._source?.productName}`,
       subtitle2: 'Sourcing Quantity: ',
-      subtitle2_value: `${item?.quantity} ${item?.unit}`,
+      subtitle2_value: `${item?._source?.quantity} ${item?._source?.unit}`,
       subtitle3: 'Posted On: ',
-      subtitle3_value: `${formatDate(item?.createdAt)}`,
+      subtitle3_value: `${formatDate(item?._source?.createdAt)}`,
       // subtitle4: 'Seller Name: ',
-      // subtitle4_value: `${item?.sellerName}`,
+      // subtitle4_value: `${item?._source?.sellerName}`,
       subtitle5: 'Overall Estimated Amount: ',
-      subtitle5_value: `$${item?.expectedPrice}`,
-      id: item?.id,
-      // isLoagistic: item?.isLogisticAssign,
-      // canApplyForLogistic: item?.canApplyForLogistic,
-      buyerId:item?.buyerId,
-      buyerName:item?.buyerName,
-      buyerImage:'',
+      subtitle5_value: `$${item?._source?.expectedPrice}`,
+      id: item?._source?.id,
+      // isLoagistic: item?._source?.isLogisticAssign,
+      // canApplyForLogistic: item?._source?.canApplyForLogistic,
+      buyerId: item?._source?.buyerId,
+      buyerName: item?._source?.buyerName,
+      buyerImage: '',
     };
     newArray.push(newItem);
   });
@@ -67,7 +67,6 @@ const AppliedRFQ = (props: any) => {
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-
         {newArray?.length > 0 ? (
           <>
             {newArray?.map((item: any, index: number) => (
@@ -76,30 +75,26 @@ const AppliedRFQ = (props: any) => {
                 index={index}
                 key={index}
                 type="applied"
-                onViewQuote={() =>{
-                  window.location.href='/app/rfq/view-quote'
+                onViewQuote={() => {
+                  window.location.href = '/app/rfq/view-quote';
                 }}
-                onViewRaiseRFQ={() =>
-                {
-                  window.location.href=`/app/rfq/raise-rfq/${item?.title_value}`
-                }
-                }
+                onViewRaiseRFQ={() => {
+                  window.location.href = `/app/rfq/raise-rfq/${item?.title_value}`;
+                }}
                 cancel={true}
-                onView={() =>
-                {
-                  window.location.href=`/app/rfq-details/applied-${item?.title_value}`
-                   trackMixpanelEvent(PPD_RFQ_ACCEPTED_VIEW_DETAIL,{
-                                                          id:item.title_value
-                                                         })
-                }
-                }
+                onView={() => {
+                  window.location.href = `/app/rfq-details/applied-${item?.title_value}`;
+                  trackMixpanelEvent(PPD_RFQ_ACCEPTED_VIEW_DETAIL, {
+                    id: item.title_value,
+                  });
+                }}
                 selctedTabIndex={selctedTabIndex}
               />
             ))}
           </>
         ) : (
           <div className="text-center py-3">
-            <h3 className="m-0 text-muted py-4">
+            <h3 className="m-0 text-muted py-8">
               <i className="fa fa-warning me-2" />
               No List Found
             </h3>
