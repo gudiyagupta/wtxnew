@@ -113,8 +113,8 @@ export const handleRequestKyc = async (kycHandler: any) => {
   try {
     const { data } = await kycHandler();
     trackMixpanelEvent(PPD_AUTH_KYB_VERIFICATION, {
-    status:data?.requestKYC?.success,
-     });
+      status: data?.requestKYC?.success,
+    });
     if (data?.requestKYC?.success) {
       window.open(data?.requestKYC?.data?.kyc?.verification_url, '_blank');
     } else {
@@ -251,3 +251,134 @@ export const formatSummary = (text: string) => {
 
   return <ol className="p-0">{elements}</ol>;
 };
+
+// query builder for elastic search
+type FilterType = {
+  deliveryDate?: string | null;
+  customFromDate?: string | null;
+  customToDate?: string | null;
+};
+
+const getDateRangeFilter = (filter: FilterType) => {
+  if (filter?.deliveryDate && filter.deliveryDate !== 'CUSTOM') {
+    const { customFromDate, customToDate } = getDateRangeFromDeliveryDate(
+      filter.deliveryDate
+    );
+    if (customFromDate && customToDate) {
+      return {
+        range: {
+          createdAt: {
+            gte: customFromDate,
+            lte: customToDate,
+          },
+        },
+      };
+    }
+  }
+  if (
+    filter?.deliveryDate === 'CUSTOM' &&
+    filter?.customFromDate &&
+    filter?.customToDate
+  ) {
+    return {
+      range: {
+        createdAt: {
+          gte: filter.customFromDate,
+          lte: filter.customToDate,
+        },
+      },
+    };
+  }
+  return null;
+};
+
+export const buildRFQQuery = ({
+  tab,
+  loginUserID,
+  search,
+  filter,
+  from = 0,
+  size = 10,
+  sort = 'desc',
+}: {
+  tab: string;
+  loginUserID: string;
+  search?: string | null;
+  filter?: FilterType;
+  from?: number;
+  size?: number;
+  sort?: 'asc' | 'desc';
+}) => {
+  const must: any[] = [];
+  const must_not: any[] = [];
+
+  // Tab logic
+  if (tab === '0') {
+    // Open
+    must.push({ terms: { status: ['Raised', 'Ongoing_Discussion'] } });
+    must_not.push({ terms: { quoteSenderIds: [loginUserID] } });
+  } else if (tab === '1') {
+    // Ongoing
+    must.push({ terms: { status: ['Raised', 'Ongoing_Discussion'] } });
+    must.push({ terms: { quoteSenderIds: [loginUserID] } });
+  } else if (tab === '2') {
+    // Accepted
+    must.push({ term: { status: 'Accepted' } });
+    must.push({ terms: { quoteSenderIds: [loginUserID] } });
+  } else if (tab === '3') {
+    // Cancelled
+    must.push({ terms: { cancelledQuoteSenderIds: [loginUserID] } });
+  }
+
+  // Search logic (query_string on productName and id)
+  if (search && typeof search === 'string' && search.trim() !== '') {
+    must.push({
+      query_string: {
+        query: `*${search}*`,
+        fields: ['productName', 'id'],
+        default_operator: 'AND',
+      },
+    });
+  }
+
+  // Filter logic
+  const dateFilter = getDateRangeFilter(filter || {});
+  if (dateFilter) must.push(dateFilter);
+
+  // Build bool query
+  const boolQuery: any = {
+    must,
+    ...(must_not.length > 0 ? { must_not } : {}),
+  };
+
+  return {
+    from,
+    size,
+    sort: [{ createdAt: { order: sort } }],
+    query: {
+      bool: boolQuery,
+    },
+  };
+};
+
+// date range function
+export function getDateRangeFromDeliveryDate(deliveryDate: string | null) {
+  if (!deliveryDate) return { customFromDate: null, customToDate: null };
+  const now = moment();
+  let startDate = null;
+  let endDate = null;
+  if (deliveryDate === 'THIS_MONTH') {
+    startDate = moment([now.year(), now.month(), 1]);
+    endDate = moment(startDate).endOf('month');
+  } else if (deliveryDate === 'NEXT_2MONTHS') {
+    startDate = moment([now.year(), now.month(), 1]);
+    endDate = moment(startDate).add(2, 'months').endOf('month');
+  } else if (deliveryDate === 'NEXT_3MONTHS') {
+    startDate = moment([now.year(), now.month(), 1]);
+    endDate = moment(startDate).add(3, 'months').endOf('month');
+  }
+  return {
+    customFromDate: startDate ? startDate.toISOString() : null,
+    customToDate: endDate ? endDate.toISOString() : null,
+  };
+}

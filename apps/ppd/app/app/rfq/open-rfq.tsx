@@ -9,7 +9,7 @@ import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 
 const OpenRFQ = (props: any) => {
   const router = useRouter();
-  const apiData = props?.data?.getRfqList?.list;
+  const apiData = props?.data?.hits?.hits || [];
 
   const newArray: {
     title: string;
@@ -26,32 +26,32 @@ const OpenRFQ = (props: any) => {
     const newItem = {
       title: 'RFQ ID:',
       image: `${
-        item?.attachments?.[0]?.type === 'image'
-          ? item?.attachments?.[0]?.url
+        item?._source?.attachments?.[0]?.type === 'image'
+          ? item?._source?.attachments?.[0]?.url
           : ''
       }`,
-      title_value: item?.id,
-      id: item?.id,
-      subtitle1: `${item?.productName}`,
+      title_value: item?._source?.id,
+      id: item?._source?.id,
+      subtitle1: `${item?._source?.productName}`,
       subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: `${item?.quantity} ${item?.unit}`,
-      buyerId: item?.buyerId,
-      buyerName: item?.buyerName,
+      subtitle2_value: `${item?._source?.quantity} ${item?._source?.unit}`,
+      buyerId: item?._source?.buyerId,
+      buyerName: item?._source?.buyerName,
       buyerImage: '',
       items: [
         {
           key: 'RFQ Posted By: ',
-          value: `${item?.buyerName}`,
+          value: `${item?._source?.buyerName}`,
         },
         {
           key: 'Send Quotation By: ',
-          value: moment(item?.expiryDate).format('MM/DD/YYYY'),
+          value: moment(item?._source?.expiryDate).format('MM/DD/YYYY'),
         },
       ],
       features: [
         {
           key: 'Current Bids',
-          value: item?.currentBids?.toString(),
+          value: item?._source?.currentBids?.toString(),
         },
         // {
         //   key: 'Pickup',
@@ -67,11 +67,11 @@ const OpenRFQ = (props: any) => {
         // },
         {
           key: 'Expected Delivery (Days)',
-          value: item.estimateTime,
+          value: item._source?.estimateTime,
         },
         {
           key: 'Posted On',
-          value: moment(item.createdAt).format('DD/MM/YYYY'),
+          value: moment(item._source?.createdAt).format('DD/MM/YYYY'),
         },
       ],
     };
@@ -91,9 +91,9 @@ const OpenRFQ = (props: any) => {
                 id={item.title_value}
                 onView={() => {
                   window.location.href = `/app/rfq-details/open-rfq-${item.id}/`;
-                     trackMixpanelEvent(PPD_RFQ_OPEN_VIEW_SEND_QUOTE,{
-                      id:item?.id
-                     })
+                  trackMixpanelEvent(PPD_RFQ_OPEN_VIEW_SEND_QUOTE, {
+                    id: item?.id,
+                  });
                   // router.push(`/app/rfq-details/open-rfq-${item.id}/`);
                 }}
               />
