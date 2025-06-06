@@ -42,9 +42,11 @@ const CancelledRFQ = (props: any) => {
         {
           key: 'Reason to Cancel: ',
           value: `${
-            item?._source?.reason?.length > 29
-              ? item?._source?.reason.substring(1, 30) + '...'
-              : item?._source?.reason
+            item?._source?.reason
+              ? item?._source?.reason?.length > 29
+                ? item?._source?.reason.substring(1, 30) + '...'
+                : item?._source?.reason
+              : 'N/A'
           }`,
         },
       ],
