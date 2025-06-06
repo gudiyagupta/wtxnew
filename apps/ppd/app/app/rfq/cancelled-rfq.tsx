@@ -42,9 +42,11 @@ const CancelledRFQ = (props: any) => {
         {
           key: 'Reason to Cancel: ',
           value: `${
-            item?._source?.reason?.length > 29
-              ? item?._source?.reason.substring(1, 30) + '...'
-              : item?._source?.reason
+            item?._source?.reason
+              ? item?._source?.reason?.length > 29
+                ? item?._source?.reason.substring(1, 30) + '...'
+                : item?._source?.reason
+              : 'N/A'
           }`,
         },
       ],
@@ -110,7 +112,7 @@ const CancelledRFQ = (props: any) => {
           ))
         ) : (
           <div className="text-center py-3">
-            <h3 className="m-0 text-muted py-4">
+            <h3 className="m-0 text-muted py-8">
               <i className="fa fa-warning me-2" />
               No List Found
             </h3>
