@@ -198,6 +198,17 @@ const RFQ = () => {
     page,
   ]);
 
+  useEffect(() => {
+    setPage(0);
+    // eslint-disable-next-line
+  }, [
+    debouncedOpenSearch,
+    debouncedOnDiscussSearch,
+    debouncedAcceptedSearch,
+    debouncedRejectedSearch,
+    currentTabFilter,
+  ]);
+
   const total = rfqData?.hits?.total?.value || 0;
 
   // Handler for pagination component
@@ -269,12 +280,14 @@ const RFQ = () => {
         </div>
       </div>
       {/* Pagination */}
-      <CustomPagination
-        totalItems={total}
-        currentPage={page}
-        pageSize={PAGE_SIZE}
-        onPageChange={handlePageChange}
-      />
+      {total !== 0 && (
+        <CustomPagination
+          totalItems={total}
+          currentPage={page}
+          pageSize={PAGE_SIZE}
+          onPageChange={handlePageChange}
+        />
+      )}
     </>
   );
 };
