@@ -65,7 +65,7 @@ const AcceptedActionNeeded = (props: any) => {
               : '',
           subtitle1:
             TabType === 'Seller'
-              ? item?.quote?.productName
+              ? item?.productName
               : TabType === 'PPD'
               ? item?.productName
               : TabType === 'TransX'
