@@ -307,14 +307,14 @@ const RaisedRFQ = (props: any) => {
     if (!debouncedSearchTerm) return [];
 
     return [
-    {
-      query_string: {
-        query: `*${debouncedSearchTerm}*`,
-        fields: ['productName', 'id'],
-        default_operator: 'AND',
+      {
+        query_string: {
+          query: `*${debouncedSearchTerm}*`,
+          fields: ['productName', 'id'],
+          default_operator: 'AND',
+        },
       },
-    },
-  ]; 
+    ];
   }, [debouncedSearchTerm]);
 
   // sort clause for query
@@ -368,13 +368,13 @@ const RaisedRFQ = (props: any) => {
   useEffect(() => {
     if (!TabType) return;
     setRfqListLoading(true);
-    fetchRFQList(TabType);    
+    fetchRFQList(TabType);
   }, [TabType, debouncedSearchTerm, raisedRFQFilter, currentPage]);
 
-  // set currentPage -> 0 if searchValue changes
+  // set currentPage -> 0 if filter/search changes
   useEffect(() => {
-    setCurrentPage(0);
-  }, [debouncedSearchTerm]);
+    if (currentPage !== 0) setCurrentPage(0);
+  }, [debouncedSearchTerm, raisedRFQFilter]);
 
   return (
     <>
