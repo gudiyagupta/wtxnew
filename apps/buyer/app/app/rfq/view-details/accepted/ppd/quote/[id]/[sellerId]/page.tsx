@@ -26,9 +26,8 @@ import {
 } from '../../../../../../../../.././graphql/mutation';
 import BankListModal from '../../../../../../../../../components/modal/select-bank';
 import 'react-datepicker/dist/react-datepicker.css';
-import MovingCard from 'apps/buyer/app/(todo)/nft-minting/page';
-import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import ViewFullScreen from 'apps/buyer/components/view-full-screen';
+import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 
 type Props = {
   params: { id: string; sellerId: string };

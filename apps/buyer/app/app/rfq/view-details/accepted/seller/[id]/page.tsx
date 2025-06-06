@@ -7,7 +7,6 @@ import React from 'react';
 
 import { ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL } from 'apps/buyer/graphql/queries';
 import { convertAmountToWords } from 'apps/buyer/components/number-converter/page';
-import { formatDecimalPrice } from '../../../../accepted-action-needed';
 import { PriceBreakDownCard } from 'apps/buyer/components/cards/price-breakdown';
 
 type Props = {

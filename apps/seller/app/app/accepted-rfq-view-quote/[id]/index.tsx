@@ -115,7 +115,7 @@ const AcceptedRfqViewQuote = (props: any) => {
   });
 
   // api - get accepted RFQ list
-  const { data: acceptedRFqList, refetch: refetchAcceptedList } = useQuery(
+  const { data: acceptedRFqList,  refetch: refetchAcceptedList } = useQuery(
     GET_ACCEPTED_RFQ_LIST,
     {
       variables: {

@@ -10,10 +10,9 @@ import { Spinner } from '@wtx/shared/ui';
 import RFQCard from '../../../components/cards/rfq-card-1';
 import ConfirmationModal from '../../../components/modal/confirmation-modal';
 import CancelOpenRfq from '../../../components/modal/cancel-rfq-modal';
-import { formatDecimalPrice } from './accepted-action-needed';
 import RFQFilterComponent from './RFQFilterComponent';
 import { ELASTIC_SEARCH_URL } from 'apps/buyer/constants/env';
-import { formatDate } from 'apps/buyer/utils/functions';
+import { formatDate, formatDecimalPrice } from 'apps/buyer/utils/functions';
 import { CustomPagination } from 'apps/buyer/components';
 // mix-panel events
 import {
@@ -336,7 +335,7 @@ const RaisedRFQ = (props: any) => {
       query: {
         bool: {
           must: mustClause,
-          ...(shouldClause.length > 0
+          ...(shouldClause?.length > 0
             ? { should: shouldClause, minimum_should_match: 1 }
             : {}),
         },

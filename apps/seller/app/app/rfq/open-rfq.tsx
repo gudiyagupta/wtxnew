@@ -1,63 +1,138 @@
+// 'use client';
 'use client';
-import { useState, useEffect } from 'react';
-import { useQuery } from '@apollo/client';
+import { useEffect, useState } from 'react';
 import { Spinner } from '@wtx/shared/ui';
-// custom
 import RFQCard from '../../../components/cards/rfq-card';
 import { formatDate } from 'apps/seller/utils/functions';
 import { trackMixpanelEvent } from 'apps/seller/utils';
 import { TRACK_RFQ_OPEN_TAB_VIEW } from 'apps/seller/constants';
-// api
-import { GET_OPEN_RFQ_LIST } from '../../../../seller/graphql/queries/rfq';
+import { fetchSellerRFQs } from 'apps/seller/utils/elasticsearch';
+import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
 
-const OpenRFQ = (props: any) => {
-  const [spinner, showSpinner] = useState<boolean>(false);
-  const [newArray, setNewArray] = useState<any[]>([]);
+const PAGE_SIZE = 5;
 
-  const { openfilter, openSearchParam } = props;
+const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [rfqList, setRfqList] = useState<any[]>([]);
+  const [userId, setUserId] = useState<string>('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  useEffect(() => {
+    const id = localStorage.getItem('userId') || '';
+    if (!id) return;
+    setUserId(id);
+    fetchOpenRFQs(id, 1); // page 1 on mount
+    trackMixpanelEvent(TRACK_RFQ_OPEN_TAB_VIEW);
+  }, [openSearchParam, openfilter]);
 
-  // api to get open RFQ list
-  const { data, loading } = useQuery(GET_OPEN_RFQ_LIST, {
-    variables: {
-      filter: openfilter,
-    },
-    fetchPolicy: 'network-only',
-  });
+  const fetchOpenRFQs = async (id: string, page: number) => {
+    setIsLoading(true);
+    const from = (page - 1) * PAGE_SIZE;
+    const query = {
+      from,
+      size: PAGE_SIZE,
+      query: {
+        bool: {
+          must: [
+            {
+              terms: {
+                status: ['Raised', 'Ongoing_Discussion'],
+              },
+            },
+            {
+              term: {
+                __typename: 'OpenRFQ',
+              },
+            },
+            {
+              bool: {
+                should: [
+                  {
+                    wildcard: {
+                      productName: {
+                        value: `*${openSearchParam}*`,
+                        case_insensitive: true,
+                      },
+                    },
+                  },
+                  {
+                    wildcard: {
+                      id: {
+                        value: `*${openSearchParam}*`,
+                        case_insensitive: true,
+                      },
+                    },
+                  },
+                ],
+                minimum_should_match: 1,
+              },
+            },
+            {
+              range: {
+                createdAt: {
+                  gte: openfilter?.postedOn?.startDate,
+                  lte: openfilter?.postedOn?.endDate,
+                },
+              },
+            },
+          ],
+          must_not: [
+            {
+              terms: {
+                quoteSenderIds: [id],
+              },
+            },
+          ],
+        },
+      },
+      sort: [
+        {
+          createdAt: {
+            order: openfilter?.sortBy,
+          },
+        },
+      ],
+    };
+    try {
+      const data = await fetchSellerRFQs({
+        queryBody: query,
+        quoteSenderId: id,
+      });
+      const hits = data?.hits?.hits || [];
+      const total = data?.hits?.total?.value || 0;
 
-  // data from api
-  const openRFQListData = data?.getOpenRFQList?.data;
+      const formatted = formatRFQList(hits.map((hit: any) => hit._source));
+      setRfqList(formatted);
+      setTotalPages(Math.ceil(total / PAGE_SIZE));
+      setCurrentPage(page);
+    } catch (error) {
+      console.error('Error fetching RFQs:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-  // map updated list
-  const getUpdatedList = (listData: any) => {
-    const updatedArray = listData?.map((item: any) => ({
-      id: `${item?.id}`,
+  const formatRFQList = (list: any[]) =>
+    list.map((item: any) => ({
+      id: `${item.id}`,
       title: 'RFQ ID:',
       image:
-        item?.attachments?.length !== 0
-          ? item?.attachments?.[0]?.url
-          : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
-      title_value: `${item?.id}`,
-      subtitle1: `${item?.productName}`,
+        item?.attachments?.[0]?.url ||
+        'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
+      title_value: `${item.id}`,
+      subtitle1: `${item.productName}`,
       subtitle2: 'Quantity Ordered: ',
-      subtitle2_value: `${item?.quantity} ${item?.unit}`,
+      subtitle2_value: `${item.quantity} ${item.unit}`,
       items: [
         {
           key: 'RFQ Posted By: ',
-          value: `${
-            item.buyerData?.name
-              ? item.buyerData?.name
-              : item?.buyerName
-              ? item?.buyerName
-              : 'N/A'
-          }`,
+          value: item.buyerData?.name || item.buyerName || 'N/A',
         },
       ],
       features: [
         {
           key: 'Current Bids',
-          value: item?.currentBids?.toString()
-            ? item?.currentBids?.toString()
-            : '0',
+          value: item?.currentBids?.toString() || '0',
         },
         {
           key: 'RFQ Posted On',
@@ -66,81 +141,34 @@ const OpenRFQ = (props: any) => {
       ],
     }));
 
-    return updatedArray;
-  };
-
-  // get updated list
-  const getOpenList = () => {
-    showSpinner(true);
-    try {
-      if (openRFQListData) {
-        if (openSearchParam === '') {
-          const updatedArray = getUpdatedList(openRFQListData);
-          setNewArray(updatedArray);
-          showSpinner(false);
-        }
-        // if search param exist
-        else {
-          const filtered = openRFQListData?.filter((item: any) => {
-            const searchTerm = openSearchParam.toLowerCase();
-
-            // based on product name
-            const matchesName = item.productName
-              .toLowerCase()
-              .includes(searchTerm);
-
-            // based on rfq id
-            const matchesRFQID = item.id?.toLowerCase().includes(searchTerm);
-            return matchesName || matchesRFQID;
-          });
-
-          // map updated list
-          const updatedArray = getUpdatedList(filtered);
-
-          setNewArray(updatedArray);
-          showSpinner(false);
-        }
-      }
-    } catch (error) {
-      console.log(error);
-      showSpinner(false);
+  const handlePageChange = (page: number) => {
+    if (page !== currentPage && userId) {
+      fetchOpenRFQs(userId, page);
     }
   };
-
-  // update array of list on change of filter or search
-  useEffect(() => {
-    if (openRFQListData) {
-      const timer = setTimeout(() => {
-        getOpenList();
-      }, 250);
-      return () => clearTimeout(timer);
-    }
-  }, [openSearchParam, openfilter, openRFQListData]);
-
-  useEffect(()=>{
-    // track mixpanel event
-    trackMixpanelEvent(TRACK_RFQ_OPEN_TAB_VIEW);
-  },[])
 
   return (
     <div>
       <div className="container rfq-container1 p-0 m-0">
-        <Spinner show={spinner || loading}>
-          {newArray?.length > 0 ? (
+        <Spinner show={isLoading}>
+          {rfqList.length > 0 ? (
             <>
-              {newArray?.map((item: any, index: number) => (
+              {rfqList.map((item, index) => (
                 <RFQCard
                   data={item}
                   type="open-rfq"
-                  key={index}
+                  key={item.id}
                   index={index}
                   onSendQuote={() => {
                     window.location.href = `/app/open-rfq-quote-form/${item.id}`;
-                    // GTO
-                    // routerr.push(`/app/open-rfq-quote-form/${item.id}`);
                   }}
                 />
               ))}
+              <CustomPaginatedItems
+                currentPage={currentPage}
+                totalPages={totalPages}
+                handlePageChange={handlePageChange}
+              />
             </>
           ) : (
             <div className="text-center py-3">

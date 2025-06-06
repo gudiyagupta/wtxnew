@@ -1,4 +1,3 @@
-import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import { BUYER_PRODUCT_VIEWED } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import mixpanel from 'mixpanel-browser';

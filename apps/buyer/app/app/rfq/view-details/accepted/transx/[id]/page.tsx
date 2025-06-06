@@ -12,9 +12,6 @@ import { Formik } from 'formik';
 import { Spinner } from '@wtx/shared/ui';
 import moment from 'moment';
 
-import { convertAmountToWords } from 'apps/buyer/components/number-converter/page';
-import dropdown from '../../../../../../../assets/dropdown.png';
-import { formatDecimalPrice } from 'apps/buyer/app/app/rfq/accepted-action-needed';
 import parse from 'html-react-parser';
 import PoModal from 'apps/buyer/components/integrityTracker/poModal';
 import SubOrderDetails from 'apps/buyer/components/suborderDetail/page';
