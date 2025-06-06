@@ -218,7 +218,7 @@ const AcceptedRfq = (props: any) => {
             {
               term: {
                 'acceptedQuote.sellerId':
-                  'd02032b6-e7bb-47ed-8b29-a920a606a5a2',
+                  id,
               },
             },
              {
@@ -289,13 +289,13 @@ const AcceptedRfq = (props: any) => {
       id: `${item?.id}`,
       title: 'PO ID:',
       image:
-        item?.status === 'Invited'
+        !item?.openRFQ
           ? `${item?.productImage}`
           : item?.attachments?.[0]?.url
           ? item?.attachments?.[0]?.url
           : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
       title_value: `${item?.sellerPoId}`,
-      btn_value: `${item?.status}`,
+      btn_value: item?.openRFQ ? 'Open' : 'Invited',
       subtitle1: `${item?.productName}`,
       subtitle2: 'Quantity Ordered: ',
       subtitle2_value: `${item?.quantity} ${item?.unit}`,
@@ -316,7 +316,7 @@ const AcceptedRfq = (props: any) => {
       quoteId: item?.quoteId,
       farmLocation: item?.farmLocation,
       items:
-        item.status === 'Invited'
+        !item?.openRFQ
           ? [
               {
                 key: 'RFQ Posted By: ',
@@ -351,7 +351,7 @@ const AcceptedRfq = (props: any) => {
               },
             ],
       features:
-        item.status === 'Invited'
+        !item?.openRFQ
           ? [
               {
                 key: 'Expected Ready for pick up',
@@ -652,7 +652,6 @@ const AcceptedRfq = (props: any) => {
                   data={item}
                   type="accepted-rfq"
                   key={item}
-                  status="seller-ongoing-rfq"
                   index={index}
                   handlePlaceTrackOrder={() => handlePlaceTrackOrder(item)}
                   onSendQuote={() =>
