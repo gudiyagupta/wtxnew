@@ -1,6 +1,6 @@
 'use client';
 import React, { useState } from 'react';
-import { Globe } from 'lucide-react';
+import { Send } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import './searchBar.css';
 
@@ -39,11 +39,11 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
             value={searchQuery}
             className="search-input-2"
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Ask your query..."
+            placeholder="Ask Ai..."
             aria-label="Search"
           />
           <button type="submit" className="search-btn">
-            Ask AI <Globe className="ms-1" size={16} />
+            <Send className="ms-1" size={16} />
           </button>
         </form>
       </div>
