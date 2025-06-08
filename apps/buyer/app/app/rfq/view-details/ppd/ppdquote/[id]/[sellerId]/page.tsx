@@ -1082,12 +1082,12 @@ export default function Id({ params }: Props) {
           )}
                {optionMethod && (
             <PayxConfirmationModal
-              title="Payment Options"
-              subtitle="Choose Your Payment Options"
-              btnName1="Plaid"
-              btnName2="PayX"
-              btnName4="Direct Transfer"
-              btnName3="Cancel"
+              // title="Payment Options"
+              // subtitle="Choose Your Payment Options"
+              // btnName1="Plaid"
+              // btnName2="PayX"
+              // btnName4="Direct Transfer"
+              // btnName3="Cancel"
               ordertype="rfq"
               setamount={setamount}
               orderAmount={parseFloat(QuoteDetail?.overallPrice).toFixed(2)}

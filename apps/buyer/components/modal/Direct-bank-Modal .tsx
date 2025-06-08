@@ -68,7 +68,7 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
         <div className="modal show d-block" style={{ background: '#00000080' }}>
           <div className="modal-dialog modal-dialog-centered" role="document">
             <div className="modal-content position-relative p-4 text-center">
-              <div
+               <div
                 className="position-absolute"
                 style={{ right: '8px', top: '10px' }}
               >
