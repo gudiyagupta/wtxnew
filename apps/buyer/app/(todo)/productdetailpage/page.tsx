@@ -692,12 +692,12 @@ export default function ProductDetailsPage() {
           )}
           {optionMethod && (
             <PayxConfirmationModal
-              title="Payment Options"
-              subtitle="Choose Your Payment Options"
-              btnName1="Plaid"
-              btnName2="PayX"
-              btnName3="Cancel"
-              btnName4="Direct Transfer"
+              // title="Payment Options"
+              // subtitle="Choose Your Payment Options"
+              // btnName1="Plaid"
+              // btnName2="PayX"
+              // btnName3="Cancel"
+              // btnName4="Direct Transfer"
               ordertype="secondary"
               setamount={setamount}
               orderAmount={parseFloat(

@@ -7,12 +7,13 @@ import CloseIcon from '../../assets/Close.png';
 const PayxConfirmationModal = ({
   PayxSuccessHandler,
   DirectBankSuccessHandler,
-  orderAmount,
-  ordertype,
-  setamount,
-  integrityTracker,
+  TrackerNumber,
   onClose,
-  loading,
+  TrackerCost,
+  orderAmount,
+  actualorder,
+  ordertype,
+  integrityTracker,
 }: any) => {
   const [selectedMethod, setSelectedMethod] = useState('payx');
 
@@ -22,15 +23,15 @@ const PayxConfirmationModal = ({
   const platformFeeItem = Feedetail?.find(
     (fee: any) => fee.feeType === 'Platform Fee'
   );
-  const trackerformFeeItem = Feedetail?.find(
-    (fee: any) => fee.feeType === 'Tracker Fee'
-  );
+  // const trackerformFeeItem = Feedetail?.find(
+  //   (fee: any) => fee.feeType === 'Tracker Fee'
+  // );
   const dsrFeeItem = Feedetail?.find((fee: any) => fee.feeType === 'dsrFee');
 
   const baseAmount = parseFloat(orderAmount);
-  const trackerFee = integrityTracker
-    ? parseFloat(trackerformFeeItem?.feeValue)
-    : 0;
+  // const trackerFee = integrityTracker
+  //   ? parseFloat(trackerformFeeItem?.feeValue)
+  //   : 0;
   const TotalPlatformFee = (
     (baseAmount * platformFeeItem?.feeValue) /
     100
@@ -39,18 +40,16 @@ const PayxConfirmationModal = ({
 
   const TotalDsrOrderAmount = (baseAmount + parseFloat(TotalDsrFee)).toFixed(2);
   const TotalRfqOrderAmount = (
-    baseAmount +
-    parseFloat(TotalPlatformFee) +
-    trackerFee
+    baseAmount + parseFloat(TotalPlatformFee)
   ).toFixed(2);
 
-  useEffect(() => {
-    if (ordertype === 'secondary') {
-      setamount(TotalDsrOrderAmount);
-    } else {
-      setamount(TotalRfqOrderAmount);
-    }
-  }, [ordertype, TotalDsrOrderAmount, TotalRfqOrderAmount]);
+  // useEffect(() => {
+  //   if (ordertype === 'secondary') {
+  //     setamount(TotalDsrOrderAmount);
+  //   } else {
+  //     setamount(TotalRfqOrderAmount);
+  //   }
+  // }, [ordertype, TotalDsrOrderAmount, TotalRfqOrderAmount]);
 
   const totalToPay =
     ordertype === 'secondary' ? TotalDsrOrderAmount : TotalRfqOrderAmount;
@@ -58,10 +57,10 @@ const PayxConfirmationModal = ({
   return (
     <div className="modal show d-block" style={{ background: '#00000080' }}>
       <div className="modal-dialog modal-dialog-centered">
-        <div className="modal-content position-relative rounded-4">
-           <div
+        <div className="modal-content position-relative p-4 text-center">
+          <div
             className="position-absolute"
-            style={{ right: '8px', top: '10px' }}
+            style={{ right: '10px', top: '10px' }}
           >
             <img
               src={CloseIcon.src}
@@ -71,7 +70,7 @@ const PayxConfirmationModal = ({
             />
           </div>
 
-          <div className="modal-body px-4 py-4">
+          <div>
             <h4 className="text-center fw-bold mb-4">Complete Your Payment</h4>
 
             {dataLoader ? (
@@ -128,13 +127,15 @@ const PayxConfirmationModal = ({
                     <ul className="list-unstyled">
                       <li className="d-flex justify-content-between">
                         <span>Order Amount</span>
-                        <span>${orderAmount}</span>
+                        <span>
+                          $ {integrityTracker ? actualorder : orderAmount}
+                        </span>
                       </li>
 
-                      {integrityTracker && trackerFee > 0 && (
+                      {integrityTracker && (
                         <li className="d-flex justify-content-between">
-                          <span>Tracker Fee</span>
-                          <span>$ {trackerformFeeItem?.feeValue}</span>
+                          <span>Tracker Cost ({TrackerNumber})</span>
+                          <span>$ {TrackerCost}</span>
                         </li>
                       )}
 
@@ -177,7 +178,7 @@ const PayxConfirmationModal = ({
                 </div>
 
                 {/* Terms */}
-                <p className="text-center text-muted mt-3 small">
+                <p className="text-center fw-semibold mt-3 small">
                   By completing this payment, you agree to our Terms of Service
                   and Privacy Policy .
                 </p>

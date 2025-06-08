@@ -1,6 +1,6 @@
 // 'use client';
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Spinner } from '@wtx/shared/ui';
 import RFQCard from '../../../components/cards/rfq-card';
 import { formatDate } from 'apps/seller/utils/functions';
@@ -8,6 +8,7 @@ import { trackMixpanelEvent } from 'apps/seller/utils';
 import { TRACK_RFQ_OPEN_TAB_VIEW } from 'apps/seller/constants';
 import { fetchSellerRFQs } from 'apps/seller/utils/elasticsearch';
 import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
+import { useDebounce } from 'apps/seller/hooks/useDebounce';
 
 const PAGE_SIZE = 5;
 
@@ -17,13 +18,21 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
   const [userId, setUserId] = useState<string>('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  useEffect(() => {
-    const id = localStorage.getItem('userId') || '';
-    if (!id) return;
-    setUserId(id);
-    fetchOpenRFQs(id, 1); // page 1 on mount
-    trackMixpanelEvent(TRACK_RFQ_OPEN_TAB_VIEW);
-  }, [openSearchParam, openfilter]);
+ 
+  const debouncedSearchTerm = useDebounce(openSearchParam, 1000); // 1s delay
+    const shouldClause = useMemo(() => {
+    if (!debouncedSearchTerm) return [];
+
+    return [
+      {
+        query_string: {
+          query: `*${debouncedSearchTerm}*`,
+          fields: ['productName', 'id'],
+          default_operator: 'AND',
+        },
+      },
+    ];
+  }, [debouncedSearchTerm]);
 
   const fetchOpenRFQs = async (id: string, page: number) => {
     setIsLoading(true);
@@ -44,29 +53,31 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
                 __typename: 'OpenRFQ',
               },
             },
-            {
-              bool: {
-                should: [
-                  {
-                    wildcard: {
-                      productName: {
-                        value: `*${openSearchParam}*`,
-                        case_insensitive: true,
-                      },
-                    },
-                  },
-                  {
-                    wildcard: {
-                      id: {
-                        value: `*${openSearchParam}*`,
-                        case_insensitive: true,
-                      },
-                    },
-                  },
-                ],
-                minimum_should_match: 1,
-              },
-            },
+            
+            // {
+            //   bool: {
+            //     should: [
+            //       {
+            //         match_phrase: {
+            //           productName: {
+            //             value: `*${openSearchParam}*`,
+            //             case_insensitive: true,
+            //           },
+            //         },
+            //       },
+                  
+            //       {
+            //         match_phrase: {
+            //           id: {
+            //             value: `*${openSearchParam}*`,
+            //             case_insensitive: true,
+            //           },
+            //         },
+            //       },
+            //     ],
+            //     minimum_should_match: 1,
+            //   },
+            // },
             {
               range: {
                 createdAt: {
@@ -76,6 +87,9 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
               },
             },
           ],
+           ...(shouldClause?.length > 0
+            ? { should: shouldClause, minimum_should_match: 1 }
+            : {}),
           must_not: [
             {
               terms: {
@@ -140,6 +154,13 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
         },
       ],
     }));
+     useEffect(() => {
+    const id = localStorage.getItem('userId') || '';
+    if (!id) return;
+    setUserId(id);
+    fetchOpenRFQs(id, 1); // page 1 on mount
+    trackMixpanelEvent(TRACK_RFQ_OPEN_TAB_VIEW);
+  }, [debouncedSearchTerm, openfilter]);
 
   const handlePageChange = (page: number) => {
     if (page !== currentPage && userId) {

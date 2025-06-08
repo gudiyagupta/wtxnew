@@ -22,12 +22,12 @@ export const PriceBreakDownCard = ({
               <span>$ {trackerCost}</span>
             </div>
           )}
-          {orderType === 'primary' && IntegrityTracker && (
+          {/* {orderType === 'primary' && IntegrityTracker && (
             <div className="d-flex justify-content-between py-1">
               <span>Tracker Fee</span>
               <span>$ {TrackerFee}</span>
             </div>
-          )}
+          )} */}
           {orderType === 'secondary' ? (
             <div className="d-flex justify-content-between py-1">
               <span>Dsr fee </span>

@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import { usePlaidLink } from 'react-plaid-link';
@@ -44,6 +44,7 @@ import PaymentOptionModal from 'apps/seller/components/modal/PaymentOptionModal'
 import DirectBankModal from 'apps/seller/components/modal/Direct-bank-Modal ';
 import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
 import { fetchSellerRFQs } from 'apps/seller/utils/elasticsearch';
+import { useDebounce } from 'apps/seller/hooks/useDebounce';
 const PAGE_SIZE = 5;
 const AcceptedRfq = (props: any) => {
   const router = useRouter();
@@ -193,14 +194,27 @@ const AcceptedRfq = (props: any) => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
+ const debouncedSearchTerm = useDebounce(acceptedsearchParam, 1000); // 1s delay
+    const shouldClause = useMemo(() => {
+    if (!debouncedSearchTerm) return [];
 
+    return [
+      {
+        query_string: {
+          query: `*${debouncedSearchTerm}*`,
+          fields: ['productName', 'id'],
+          default_operator: 'AND',
+        },
+      },
+    ];
+  }, [debouncedSearchTerm]);
   useEffect(() => {
     const id = localStorage.getItem('userId') || '';
     if (!id) return;
     setUserId(id);
     fetchOngoingRFQs(id, 1); // page 1 on mount
     trackMixpanelEvent(TRACK_RFQ_ACCEPTED_TAB_VIEW);
-  }, [acceptedsearchParam,Acceptedfilter]);
+  }, [debouncedSearchTerm,Acceptedfilter]);
 
   const fetchOngoingRFQs = async (id: string, page: number) => {
     setIsLoading(true);
@@ -221,29 +235,7 @@ const AcceptedRfq = (props: any) => {
                   id,
               },
             },
-             {
-              bool: {
-                should: [
-                  {
-                    wildcard: {
-                      productName: {
-                        value: `*${acceptedsearchParam}*`,
-                        case_insensitive: true,
-                      },
-                    },
-                  },
-                  {
-                    wildcard: {
-                      id: {
-                       value: `*${acceptedsearchParam}*`,
-                        case_insensitive: true,
-                      },
-                    },
-                  },
-                ],
-                minimum_should_match: 1,
-              },
-            },
+            
                 {
               range: {
                 createdAt: {
@@ -253,6 +245,9 @@ const AcceptedRfq = (props: any) => {
               },
             },
           ],
+           ...(shouldClause?.length > 0
+            ? { should: shouldClause, minimum_should_match: 1 }
+            : {}),
         },
       },
       from,
@@ -762,12 +757,12 @@ const AcceptedRfq = (props: any) => {
         {/* choose payment option - payx / plaid */}
         {openPaymentOptionModal && (
           <PaymentOptionModal
-            title="Payment Options"
-            subtitle="Choose Your Payment Options"
-            btnName1="Plaid"
-            btnName2="PayX"
-            btnName3="Cancel"
-            btnName4="Direct Transfer"
+            // title="Payment Options"
+            // subtitle="Choose Your Payment Options"
+            // btnName1="Plaid"
+            // btnName2="PayX"
+            // btnName3="Cancel"
+            // btnName4="Direct Transfer"
             ordertype="rfq"
             orderAmount={paymentInputData?.amount}
             integrityTracker={true}
