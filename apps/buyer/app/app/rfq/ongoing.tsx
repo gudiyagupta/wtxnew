@@ -308,10 +308,10 @@ const OngoingRFQ = (props: any) => {
     fetchRFQList(TabType);
   }, [TabType, debouncedSearchTerm, OngoingRFQFilter, currentPage]);
 
-  // set currentPage -> 0 if searchValue changes
+  // set currentPage -> 0 if filter/search changes
   useEffect(() => {
-    setCurrentPage(0);
-  }, [debouncedSearchTerm]);
+    if (currentPage !== 0) setCurrentPage(0);
+  }, [debouncedSearchTerm, OngoingRFQFilter]);
 
   return (
     <>

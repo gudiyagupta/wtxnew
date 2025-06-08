@@ -1,6 +1,6 @@
 // 'use client';
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Spinner } from '@wtx/shared/ui';
 import RFQCard from '../../../components/cards/rfq-card';
 import { formatDate } from 'apps/seller/utils/functions';
@@ -10,6 +10,7 @@ import CustomPaginatedItems from 'apps/seller/components/pagination/customPagina
 import { useRouter } from 'next/navigation';
 import { TRACK_RFQ_ONGOING_TAB_VIEW } from 'apps/seller/constants';
 import { toast } from 'react-toastify';
+import { useDebounce } from 'apps/seller/hooks/useDebounce';
 
 const PAGE_SIZE = 5;
 
@@ -20,6 +21,20 @@ const OnGoingRfq = ({OngoingsearchParam,Ongoingfilter}:any) => {
   const [userId, setUserId] = useState<string>('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+   const debouncedSearchTerm = useDebounce(OngoingsearchParam, 1000); // 1s delay
+    const shouldClause = useMemo(() => {
+    if (!debouncedSearchTerm) return [];
+
+    return [
+      {
+        query_string: {
+          query: `*${debouncedSearchTerm}*`,
+          fields: ['productName', 'id'],
+          default_operator: 'AND',
+        },
+      },
+    ];
+  }, [debouncedSearchTerm]);
 
   useEffect(() => {
     const id = localStorage.getItem('userId') || '';
@@ -27,7 +42,7 @@ const OnGoingRfq = ({OngoingsearchParam,Ongoingfilter}:any) => {
     setUserId(id);
     fetchOngoingRFQs(id, 1); // page 1 on mount
     trackMixpanelEvent(TRACK_RFQ_ONGOING_TAB_VIEW);
-  }, [OngoingsearchParam,Ongoingfilter]);
+  }, [debouncedSearchTerm,Ongoingfilter]);
 
   const fetchOngoingRFQs = async (id: string, page: number) => {
     setIsLoading(true);
@@ -47,29 +62,29 @@ const OnGoingRfq = ({OngoingsearchParam,Ongoingfilter}:any) => {
                 quoteSenderIds: [id],
               },
             },
-             {
-              bool: {
-                should: [
-                  {
-                    wildcard: {
-                      productName: {
-                        value: `*${OngoingsearchParam}*`,
-                        case_insensitive: true,
-                      },
-                    },
-                  },
-                  {
-                    wildcard: {
-                      id: {
-                       value: `*${OngoingsearchParam}*`,
-                        case_insensitive: true,
-                      },
-                    },
-                  },
-                ],
-                minimum_should_match: 1,
-              },
-            },
+            //  {
+            //   bool: {
+            //     should: [
+            //       {
+            //         match_phrase: {
+            //           productName: {
+            //             value: `*${OngoingsearchParam}*`,
+            //             case_insensitive: true,
+            //           },
+            //         },
+            //       },
+            //       {
+            //         match_phrase: {
+            //           id: {
+            //            value: `*${OngoingsearchParam}*`,
+            //             case_insensitive: true,
+            //           },
+            //         },
+            //       },
+            //     ],
+            //     minimum_should_match: 1,
+            //   },
+            // },
                 {
               range: {
                 createdAt: {
@@ -79,6 +94,9 @@ const OnGoingRfq = ({OngoingsearchParam,Ongoingfilter}:any) => {
               },
             },
           ],
+           ...(shouldClause?.length > 0
+            ? { should: shouldClause, minimum_should_match: 1 }
+            : {}),
         },
       },
       from,
@@ -120,12 +138,12 @@ const OnGoingRfq = ({OngoingsearchParam,Ongoingfilter}:any) => {
       id: `${item.id}`,
       title: 'RFQ ID:',
       image:
-        item?.status === 'Open' && item?.attachments?.length !== 0
+        item?.openRFQ && item?.attachments?.length !== 0
           ? item?.attachments?.[0]?.url
           : item?.productImage ||
             'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
       title_value: `${item?.id}`,
-      btn_value: `${item?.status}`,
+      btn_value: item?.openRFQ ? 'Open' : 'Invited',
       subtitle1: `${item?.productName}`,
       subtitle2: 'Quantity Ordered: ',
       subtitle2_value: `${item?.quantity} ${item?.unit}`,
@@ -134,7 +152,7 @@ const OnGoingRfq = ({OngoingsearchParam,Ongoingfilter}:any) => {
         ` $${(item?.productUnitPrice * item?.quantity)?.toFixed(2)}` || ' N/A',
       isSampleOrder: item?.isSampleOrder,
       items:
-        item?.status === 'Invited'
+        !item?.openRFQ
           ? [
               {
                 key: 'RFQ Posted By: ',
@@ -157,7 +175,7 @@ const OnGoingRfq = ({OngoingsearchParam,Ongoingfilter}:any) => {
               },
             ],
       features:
-        item?.status === 'Invited'
+        !item?.openRFQ
           ? [
               {
                 key: 'Expected Ready for pick up',
@@ -197,7 +215,6 @@ const OnGoingRfq = ({OngoingsearchParam,Ongoingfilter}:any) => {
                   data={item}
                   type="on-going-rfq"
                   key={item?.id}
-                  status="seller-ongoing-rfq"
                   index={index}
                   onSendQuote={
                     () =>

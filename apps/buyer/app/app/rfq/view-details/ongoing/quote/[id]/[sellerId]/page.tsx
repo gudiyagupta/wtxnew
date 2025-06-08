@@ -1242,14 +1242,21 @@ export default function Id({ params }: Props) {
           )}
           {optionMethod && (
             <PayxConfirmationModal
-              title="Payment Options"
-              subtitle="Choose Your Payment Options"
-              btnName1="Plaid"
-              btnName2="PayX"
-              btnName4="Direct Transfer"
-              btnName3="Cancel"
+              // title="Payment Options"
+              // subtitle="Choose Your Payment Options"
+              // btnName1="Plaid"
+              // btnName2="PayX"
+              // btnName4="Direct Transfer"
+              // btnName3="Cancel"
               ordertype="rfq"
-              setamount={setamount}
+              // setamount={setamount}
+              onClose={() => {
+                setOptionMethod(false);
+                setAcceptOpen(false);
+              }}
+              TrackerCost={parseFloat(QuoteDetail?.trackerData?.trackerCost).toFixed(2)}
+              actualorder={ parseFloat(QuoteDetail?.overallPrice).toFixed(2)}
+              TrackerNumber={QuoteDetail?.trackerData?.trackerRequired}
               orderAmount={QuoteDetail?.trackerData?.trackerCost
               ? (
                   parseFloat(QuoteDetail?.trackerData?.trackerCost) +
@@ -1257,10 +1264,7 @@ export default function Id({ params }: Props) {
                 ).toFixed(2)
               : parseFloat(QuoteDetail?.overallPrice).toFixed(2)}
               integrityTracker={Rfq_Quote_Detail?.integrityTracker}
-              onClose={() => {
-                setOptionMethod(false);
-                setAcceptOpen(false);
-              }}
+            
               loading={loading}
               successHandler={() => {
                 addBankHandler();

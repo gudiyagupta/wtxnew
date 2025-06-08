@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 // custom
 import RFQCard from '../../../components/cards/rfq-card';
 import { Spinner } from '@wtx/shared/ui';
@@ -13,6 +13,7 @@ import {
 // api
 import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
 import { fetchSellerRFQs } from 'apps/seller/utils/elasticsearch';
+import { useDebounce } from 'apps/seller/hooks/useDebounce';
 const PAGE_SIZE = 5;
 const RejectedRfq = (props: any) => {
   const { Rejectedfilter, cancelsearchParam } = props;
@@ -23,6 +24,20 @@ const RejectedRfq = (props: any) => {
   const [userId, setUserId] = useState<string>('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+   const debouncedSearchTerm = useDebounce(cancelsearchParam, 1000); // 1s delay
+    const shouldClause = useMemo(() => {
+    if (!debouncedSearchTerm) return [];
+
+    return [
+      {
+        query_string: {
+          query: `*${debouncedSearchTerm}*`,
+          fields: ['productName', 'id'],
+          default_operator: 'AND',
+        },
+      },
+    ];
+  }, [debouncedSearchTerm]);
 
   // api to get rejected RFQ list
 
@@ -48,29 +63,7 @@ const RejectedRfq = (props: any) => {
                 cancelledQuoteSenderIds: [id],
               },
             },
-            {
-              bool: {
-                should: [
-                  {
-                    wildcard: {
-                      productName: {
-                        value: `*${cancelsearchParam}*`,
-                        case_insensitive: true,
-                      },
-                    },
-                  },
-                  {
-                    wildcard: {
-                      id: {
-                        value: `*${cancelsearchParam}*`,
-                        case_insensitive: true,
-                      },
-                    },
-                  },
-                ],
-                minimum_should_match: 1,
-              },
-            },
+          
             {
               range: {
                 createdAt: {
@@ -80,6 +73,9 @@ const RejectedRfq = (props: any) => {
               },
             },
           ],
+          ...(shouldClause?.length > 0
+            ? { should: shouldClause, minimum_should_match: 1 }
+            : {}),
         },
       },
       from,

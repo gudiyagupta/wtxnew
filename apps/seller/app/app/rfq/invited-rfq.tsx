@@ -1,6 +1,6 @@
 // 'use client';
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Spinner } from '@wtx/shared/ui';
 import RFQCard from '../../../components/cards/rfq-card';
 import { formatDate } from 'apps/seller/utils/functions';
@@ -8,6 +8,7 @@ import { trackMixpanelEvent } from 'apps/seller/utils';
 import { fetchSellerRFQs } from 'apps/seller/utils/elasticsearch';
 import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
 import { TRACK_RFQ_INVITED_TAB_VIEW } from 'apps/seller/constants';
+import { useDebounce } from 'apps/seller/hooks/useDebounce';
 
 const PAGE_SIZE = 5;
 
@@ -17,13 +18,27 @@ const InvitedRfq = ({invitedSearchParam,invitedfilterr}:any) => {
   const [userId, setUserId] = useState<string>('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+   const debouncedSearchTerm = useDebounce(invitedSearchParam, 1000); // 1s delay
+      const shouldClause = useMemo(() => {
+      if (!debouncedSearchTerm) return [];
+  
+      return [
+        {
+          query_string: {
+            query: `*${debouncedSearchTerm}*`,
+            fields: ['productName', 'id'],
+            default_operator: 'AND',
+          },
+        },
+      ];
+    }, [debouncedSearchTerm]);
   useEffect(() => {
     const id = localStorage.getItem('userId') || '';
     if (!id) return;
     setUserId(id);
     fetchInvitedRFQs(id, 1); // page 1 on mount
     trackMixpanelEvent(TRACK_RFQ_INVITED_TAB_VIEW);
-  }, [invitedSearchParam,invitedfilterr]);
+  }, [debouncedSearchTerm,invitedfilterr]);
 
   const fetchInvitedRFQs = async (id: string, page: number) => {
     setIsLoading(true);
@@ -35,29 +50,7 @@ const InvitedRfq = ({invitedSearchParam,invitedfilterr}:any) => {
           must: [
             { terms: { status: ['Raised', 'Ongoing_Discussion'] } },
             { term: { __typename: 'InvitedRFQ' } },
-             {
-              bool: {
-                should: [
-                  {
-                    wildcard: {
-                      productName: {
-                        value: `*${invitedSearchParam}*`,
-                        case_insensitive: true,
-                      },
-                    },
-                  },
-                  {
-                    wildcard: {
-                      id: {
-                       value: `*${invitedSearchParam}*`,
-                        case_insensitive: true,
-                      },
-                    },
-                  },
-                ],
-                minimum_should_match: 1,
-              },
-            },
+            
                 {
               range: {
                 createdAt: {
@@ -67,6 +60,9 @@ const InvitedRfq = ({invitedSearchParam,invitedfilterr}:any) => {
               },
             },
           ],
+          ...(shouldClause?.length > 0
+            ? { should: shouldClause, minimum_should_match: 1 }
+            : {}),
           must_not: [{ terms: { quoteSenderIds: [id] } }],
         },
       },

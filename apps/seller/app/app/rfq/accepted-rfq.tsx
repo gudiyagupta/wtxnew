@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery, useMutation, useLazyQuery } from '@apollo/client';
 import { useRouter } from 'next/navigation';
 import { usePlaidLink } from 'react-plaid-link';
@@ -44,6 +44,7 @@ import PaymentOptionModal from 'apps/seller/components/modal/PaymentOptionModal'
 import DirectBankModal from 'apps/seller/components/modal/Direct-bank-Modal ';
 import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
 import { fetchSellerRFQs } from 'apps/seller/utils/elasticsearch';
+import { useDebounce } from 'apps/seller/hooks/useDebounce';
 const PAGE_SIZE = 5;
 const AcceptedRfq = (props: any) => {
   const router = useRouter();
@@ -193,14 +194,27 @@ const AcceptedRfq = (props: any) => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
+ const debouncedSearchTerm = useDebounce(acceptedsearchParam, 1000); // 1s delay
+    const shouldClause = useMemo(() => {
+    if (!debouncedSearchTerm) return [];
 
+    return [
+      {
+        query_string: {
+          query: `*${debouncedSearchTerm}*`,
+          fields: ['productName', 'id'],
+          default_operator: 'AND',
+        },
+      },
+    ];
+  }, [debouncedSearchTerm]);
   useEffect(() => {
     const id = localStorage.getItem('userId') || '';
     if (!id) return;
     setUserId(id);
     fetchOngoingRFQs(id, 1); // page 1 on mount
     trackMixpanelEvent(TRACK_RFQ_ACCEPTED_TAB_VIEW);
-  }, [acceptedsearchParam,Acceptedfilter]);
+  }, [debouncedSearchTerm,Acceptedfilter]);
 
   const fetchOngoingRFQs = async (id: string, page: number) => {
     setIsLoading(true);
@@ -218,32 +232,10 @@ const AcceptedRfq = (props: any) => {
             {
               term: {
                 'acceptedQuote.sellerId':
-                  'd02032b6-e7bb-47ed-8b29-a920a606a5a2',
+                  id,
               },
             },
-             {
-              bool: {
-                should: [
-                  {
-                    wildcard: {
-                      productName: {
-                        value: `*${acceptedsearchParam}*`,
-                        case_insensitive: true,
-                      },
-                    },
-                  },
-                  {
-                    wildcard: {
-                      id: {
-                       value: `*${acceptedsearchParam}*`,
-                        case_insensitive: true,
-                      },
-                    },
-                  },
-                ],
-                minimum_should_match: 1,
-              },
-            },
+            
                 {
               range: {
                 createdAt: {
@@ -253,6 +245,9 @@ const AcceptedRfq = (props: any) => {
               },
             },
           ],
+           ...(shouldClause?.length > 0
+            ? { should: shouldClause, minimum_should_match: 1 }
+            : {}),
         },
       },
       from,
@@ -289,13 +284,13 @@ const AcceptedRfq = (props: any) => {
       id: `${item?.id}`,
       title: 'PO ID:',
       image:
-        item?.status === 'Invited'
+        !item?.openRFQ
           ? `${item?.productImage}`
           : item?.attachments?.[0]?.url
           ? item?.attachments?.[0]?.url
           : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
       title_value: `${item?.sellerPoId}`,
-      btn_value: `${item?.status}`,
+      btn_value: item?.openRFQ ? 'Open' : 'Invited',
       subtitle1: `${item?.productName}`,
       subtitle2: 'Quantity Ordered: ',
       subtitle2_value: `${item?.quantity} ${item?.unit}`,
@@ -316,7 +311,7 @@ const AcceptedRfq = (props: any) => {
       quoteId: item?.quoteId,
       farmLocation: item?.farmLocation,
       items:
-        item.status === 'Invited'
+        !item?.openRFQ
           ? [
               {
                 key: 'RFQ Posted By: ',
@@ -351,7 +346,7 @@ const AcceptedRfq = (props: any) => {
               },
             ],
       features:
-        item.status === 'Invited'
+        !item?.openRFQ
           ? [
               {
                 key: 'Expected Ready for pick up',
@@ -652,7 +647,6 @@ const AcceptedRfq = (props: any) => {
                   data={item}
                   type="accepted-rfq"
                   key={item}
-                  status="seller-ongoing-rfq"
                   index={index}
                   handlePlaceTrackOrder={() => handlePlaceTrackOrder(item)}
                   onSendQuote={() =>
@@ -763,12 +757,12 @@ const AcceptedRfq = (props: any) => {
         {/* choose payment option - payx / plaid */}
         {openPaymentOptionModal && (
           <PaymentOptionModal
-            title="Payment Options"
-            subtitle="Choose Your Payment Options"
-            btnName1="Plaid"
-            btnName2="PayX"
-            btnName3="Cancel"
-            btnName4="Direct Transfer"
+            // title="Payment Options"
+            // subtitle="Choose Your Payment Options"
+            // btnName1="Plaid"
+            // btnName2="PayX"
+            // btnName3="Cancel"
+            // btnName4="Direct Transfer"
             ordertype="rfq"
             orderAmount={paymentInputData?.amount}
             integrityTracker={true}
