@@ -53,7 +53,9 @@ const CancelledRFQ = (props: any) => {
       features: [
         {
           key: 'Cancelled On',
-          value: formatDate(item?._source?.expiryDate),
+          value: formatDate(
+            item?._source?.acceptedQuote?.quoteDetails?.updatedAt
+          ),
         },
       ],
     };
