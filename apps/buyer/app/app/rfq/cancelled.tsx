@@ -12,6 +12,7 @@ import ViewDetailsModal from '../../../components/modal/view-detail-modal';
 import RFQFilterComponent from './RFQFilterComponent';
 import { formatDate, formatDecimalPrice } from 'apps/buyer/utils/functions';
 import { ELASTIC_SEARCH_URL } from 'apps/buyer/constants/env';
+import { CustomPagination } from 'apps/buyer/components';
 // mix panel
 import {
   BUYER_RFQGOX_REJECTED_DETAIL,
@@ -19,7 +20,6 @@ import {
   BUYER_RFQSELLER_REJECTED_DETAIL,
 } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
-import { CustomPagination } from 'apps/buyer/components';
 
 const CancelledRFQ = (props: any) => {
   const { CancelSearchParam, TabType } = props;
