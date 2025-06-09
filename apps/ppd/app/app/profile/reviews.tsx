@@ -17,7 +17,7 @@ const Reviews = ({ averageRating }: ReviewsProps) => {
     },
   });
   const ReviewList = data?.getReviewsList?.data;
-  console.log('reviewList', ReviewList);
+
   return (
     <>
       <span className="d-flex align-items-center my-3 ps-4 border-bottom pb-3">
