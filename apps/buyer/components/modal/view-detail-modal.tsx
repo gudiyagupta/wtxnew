@@ -28,7 +28,7 @@ const DetailsModal: React.FC<CancelProps> = ({ detail, setOpen }) => {
                 src={CloseIcon}
                 alt="close"
                 className="cursor-pointer"
-                onClick={() => setOpen(false)}
+                onClick={() => setOpen({show: false, reason: ''})}
               />
             
             </div>
@@ -51,7 +51,7 @@ const DetailsModal: React.FC<CancelProps> = ({ detail, setOpen }) => {
                     Reason to Cancel
                   </p>
                   <p className="font-size-12 color-black mt-1 text-justify">
-                    {detail?.[0]?.reason || 'N/A'}
+                    {detail || 'N/A'}
                   </p>
                 </div>
               </div>

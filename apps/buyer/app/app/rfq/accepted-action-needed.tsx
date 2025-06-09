@@ -267,7 +267,7 @@ const AcceptedActionNeeded = (props: any) => {
         ? [
             {
               range: {
-                createdAt: {
+                updatedAt: {
                   gte: acceptedRFQFilter?.postedOn?.startDate,
                   lte: acceptedRFQFilter?.postedOn?.endDate,
                 },
