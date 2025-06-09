@@ -1,31 +1,32 @@
 'use client';
-import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+// third party
+import { useEffect, useState } from 'react';
 import { useQuery } from '@apollo/client';
-import { BUYER_GET_RFQ_LIST } from 'apps/buyer/graphql/queries';
 import moment from 'moment';
 import { Spinner } from '@wtx/shared/ui';
-
+// custom
+import useRfq from './useRfq';
+import { BUYER_GET_RFQ_LIST } from 'apps/buyer/graphql/queries';
 import RFQCard from '../../../components/cards/rfq-card-1';
 import ViewDetailsModal from '../../../components/modal/view-detail-modal';
 import RFQFilterComponent from './RFQFilterComponent';
-import useRfq from './useRfq';
+import { formatDecimalPrice } from 'apps/buyer/utils/functions';
+// mix panel
 import {
   BUYER_RFQGOX_REJECTED_DETAIL,
   BUYER_RFQPPD_REJECTED_DETAIL,
   BUYER_RFQSELLER_REJECTED_DETAIL,
 } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
-import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 
 const CancelledRFQ = (props: any) => {
   const { getCreatedFor } = useRfq();
 
-  const [CancelListdata, setCancelListData] = useState([]);
+  const [CancelListData, setCancelListData] = useState([]);
   const [detail, setDetail] = useState([]);
   const [open, setOpen] = useState(false);
   const [SearchLoading, setsearchloading] = useState<boolean>(true);
-  const { CancelsearchParam, TabType } = props;
+  const { CancelSearchParam, TabType } = props;
 
   // RFQ filter options
   const [CancelledRFQFilter, SetCancelledRFQFilter] = useState<any>({
@@ -62,7 +63,7 @@ const CancelledRFQ = (props: any) => {
     setsearchloading(true);
     try {
       if (RaisedProduct) {
-        if (CancelsearchParam === '') {
+        if (CancelSearchParam === '') {
           const list = RaisedProduct?.map((item: any) => {
             return {
               title: 'RFQ ID:',
@@ -189,7 +190,7 @@ const CancelledRFQ = (props: any) => {
           setCancelListData(list);
         } else {
           const filtered = RaisedProduct?.filter((product: any) => {
-            const searchTerm = CancelsearchParam.toLowerCase();
+            const searchTerm = CancelSearchParam.toLowerCase();
 
             const matchesName = product.productName
               .toLowerCase()
@@ -306,7 +307,7 @@ const CancelledRFQ = (props: any) => {
       }, 250);
       return () => clearTimeout(timer);
     }
-  }, [CancelsearchParam, RaisedProduct]);
+  }, [CancelSearchParam, RaisedProduct]);
 
   return (
     <>
@@ -324,14 +325,14 @@ const CancelledRFQ = (props: any) => {
             </div>
             <div
               className={`col-10 ${
-                CancelListdata && CancelListdata?.length > 0
+                CancelListData && CancelListData?.length > 0
                   ? 'vh-100 overflow-scroll'
                   : ''
               } `}
             >
               <Spinner show={loading || SearchLoading}>
-                {CancelListdata?.length !== 0 ? (
-                  CancelListdata?.map((item: any) => (
+                {CancelListData?.length !== 0 ? (
+                  CancelListData?.map((item: any) => (
                     <RFQCard
                       data={item}
                       type="open"

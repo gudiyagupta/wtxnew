@@ -235,7 +235,7 @@ const RfqTabData = (props: any) => {
 
         {(options[3]?.status || selctedTabIndex === '3') && (
           <CancelledRFQ
-            CancelsearchParam={CancelsearchParam}
+            CancelSearchParam={CancelsearchParam}
             TabType={TabType}
           />
         )}
