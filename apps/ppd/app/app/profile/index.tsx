@@ -63,9 +63,9 @@ const ProfileControl = () => {
   const [countriesList, setCountrieesList] = useState<any>([]);
   const [modalLoading, setModalLoading] = useState(false);
   const handleAddBankClick = () => {
-    setModalLoading(true);  // Show loader immediately
-    setAddBankModal(true);  // Open the modal
-  
+    setModalLoading(true); // Show loader immediately
+    setAddBankModal(true); // Open the modal
+
     setTimeout(() => {
       setModalLoading(false); // After 1 second, hide loader
     }, 1000);
@@ -93,7 +93,7 @@ const ProfileControl = () => {
           name: country.name,
           label: country.name,
         }));
-        setCountrieesList(mappedCountries)
+        setCountrieesList(mappedCountries);
       })
       .catch((error) => console.log('error', error));
     // Get list of countries and states logic end here
@@ -106,11 +106,8 @@ const ProfileControl = () => {
     skip: !userId,
     errorPolicy: 'all',
   });
-  const {
-    data:BankDetailData,
-  } = useQuery(GET_BANK_ACCOUNT_DETAIL, {
-  });
-  const AccountData=BankDetailData?.getBankAccount?.data
+  const { data: BankDetailData } = useQuery(GET_BANK_ACCOUNT_DETAIL, {});
+  const AccountData = BankDetailData?.getBankAccount?.data;
   const updateOptions = (index: number) => {
     const updatedStatus = options.map((opt: any, index1: number) => {
       if (index === index1) return { ...opt, status: true };
@@ -237,17 +234,17 @@ const ProfileControl = () => {
           >
             Edit Profile
           </button>
-          {getKycStatus(data?.getUser?.data?.kyc)===false && 
-          <button
+          {getKycStatus(data?.getUser?.data?.kyc) === false && (
+            <button
               id="profile_btn"
-                    type="submit"
-                    onClick={handleAddBankClick}
-                    className="btn-edit edit-profile-btn d-block"
-                    style={{ background: '#183B59' }}
-                  >
-                  {AccountData?.country?"Edit Bank":"Add bank"}
-                  </button>
-}
+              type="submit"
+              onClick={handleAddBankClick}
+              className="btn-edit edit-profile-btn d-block"
+              style={{ background: '#183B59' }}
+            >
+              {AccountData?.country ? 'Edit Bank' : 'Add bank'}
+            </button>
+          )}
         </div>
       </div>
       <div className="table-tabs rounded profile mt-3 mx-5">
@@ -759,7 +756,9 @@ const ProfileControl = () => {
           <Files data={data?.getUser?.data} loading={loading} error={error} />
         )}
         {options[3]?.status && <BankDetails />}
-        {options[4]?.status && <Reviews />}
+        {options[4]?.status && (
+          <Reviews averageRating={data?.getUser?.data?.averageRating} />
+        )}
         {/* payX login */}
         {openPayXLoginModal && (
           <PayXLoginModal
@@ -777,7 +776,7 @@ const ProfileControl = () => {
             onClose={() => setOpenPayXBankList(false)}
           />
         )}
-       {addbankModal && (
+        {addbankModal && (
           <BankDetailsModal
             modalLoading={modalLoading}
             onClose={() => setAddBankModal(false)}
@@ -785,9 +784,8 @@ const ProfileControl = () => {
             notes={Notes}
             setnotes={setNotes}
             AccounData={AccountData}
-          
           />
-       )}
+        )}
       </div>
     </>
   );

@@ -64,7 +64,9 @@ const ChatSidebar: React.FC<ChatListProps> = ({
             ? content.text.slice(0, 50) + '...'
             : content.text
           : '';
-        const formattedTime = createdAt ? formatDate(createdAt, 'hh:mm A') : '';
+        const formattedTime = createdAt
+          ? formatDate(createdAt, 'MM/DD/YYYY, HH:mm')
+          : '';
         const isSelected = id === selectedUser?.id;
         const isHovered = id === hoveredUser?.id;
         // const unreadMessages =

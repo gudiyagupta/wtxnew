@@ -938,6 +938,8 @@ query GetUser($getUserId: String!) {
         event
         timestamp
       }
+      totalRatingCount
+      averageRating
     }
   }
 }
