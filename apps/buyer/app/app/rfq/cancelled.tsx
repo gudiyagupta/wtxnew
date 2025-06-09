@@ -28,9 +28,12 @@ const CancelledRFQ = (props: any) => {
   const debouncedSearchTerm = useDebounce(CancelSearchParam, 1000); // 1s delay
 
   const [CancelListData, setCancelListData] = useState([]);
-  const [detail, setDetail] = useState([]);
-  const [open, setOpen] = useState(false);
   const [rfqListLoading, setRfqListLoading] = useState<boolean>(false);
+  // show cancel popup
+  const [open, setOpen] = useState<{ show: boolean; reason: string }>({
+    show: false,
+    reason: '',
+  });
   // pagination
   const pageSize = 5;
   const [currentPage, setCurrentPage] = useState<number>(0);
@@ -48,13 +51,6 @@ const CancelledRFQ = (props: any) => {
     setCurrentPage(selectedPage);
   };
 
-  // function to handle view details
-  const handleDetail = (id: any) => {
-    setOpen(true);
-    const FilterReason = CancelListData?.filter((item: any) => item?.id === id);
-    setDetail(FilterReason);
-  };
-
   // function to map RFQ list data
   const handleRFQList = (RaisedProduct: any) => {
     const list = RaisedProduct?.map((item: any) => {
@@ -67,6 +63,7 @@ const CancelledRFQ = (props: any) => {
             : item?.productName,
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: `${item?.quantity} ${item?.unit}`,
+        reason: item?.reason,
         items: item?.openRFQ
           ? [
               TabType !== 'TransX' && {
@@ -93,7 +90,7 @@ const CancelledRFQ = (props: any) => {
               },
               {
                 key: 'Seller Name: ',
-                value: item?.sellerName || "N/A",
+                value: item?.sellerName || 'N/A',
                 index: 0,
               },
               {
@@ -119,7 +116,7 @@ const CancelledRFQ = (props: any) => {
             type: 'outlined',
             name: 'View Details',
             handler: () => {
-              handleDetail(item?.id);
+              setOpen({ show: true, reason: item?.reason });
               let eventName = '';
 
               if (TabType === 'TransX') {
@@ -174,7 +171,7 @@ const CancelledRFQ = (props: any) => {
   const mustClause = useMemo(() => {
     const clause = [
       { term: { buyerId: buyerID } },
-      { terms: { status: 'Accepted' } },
+      { term: { status: 'Cancelled' } },
       { term: { createdFor: getCreatedFor(TabType) } },
       ...(CancelledRFQFilter?.postedOn?.startDate &&
       CancelledRFQFilter?.postedOn?.endDate
@@ -335,7 +332,9 @@ const CancelledRFQ = (props: any) => {
               </Spinner>
             </div>
           </div>
-          {open && <ViewDetailsModal detail={detail} setOpen={setOpen} />}
+          {open?.show && (
+            <ViewDetailsModal detail={open?.reason} setOpen={setOpen} />
+          )}
         </div>
       </div>
       <br />
