@@ -55,7 +55,7 @@ const Reviews = ({ averageRating }: ReviewsProps) => {
                   </div>
                   <p className="small">
                     <span className="text-muted">
-                      {moment(item?.createdAt).format('LL')}
+                      {moment(item?.createdAt)?.format('LL')}
                     </span>
                   </p>
                   <div className="mt-2">
@@ -85,7 +85,6 @@ const Reviews = ({ averageRating }: ReviewsProps) => {
                         className="d-flex align-items-center ms-2 cursor-pointer"
                       >
                         <img
-                          //   src={item1?.url}
                           src={item1?.url}
                           width={50}
                           height={50}

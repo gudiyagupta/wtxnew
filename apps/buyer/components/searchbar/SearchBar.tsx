@@ -37,7 +37,7 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
             value={searchQuery}
             className="search-input-2"
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Ask Ai..."
+            placeholder="Ask AI..."
             aria-label="Search"
           />
           <button type="submit" className="search-btn">
