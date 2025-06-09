@@ -174,7 +174,7 @@ const CancelledRFQ = (props: any) => {
   const mustClause = useMemo(() => {
     const clause = [
       { term: { buyerId: buyerID } },
-      { terms: { status: ['Open', 'Raised'] } },
+      { terms: { status: 'Accepted' } },
       { term: { createdFor: getCreatedFor(TabType) } },
       ...(CancelledRFQFilter?.postedOn?.startDate &&
       CancelledRFQFilter?.postedOn?.endDate
