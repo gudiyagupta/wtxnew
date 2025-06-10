@@ -1,47 +1,95 @@
 import React from 'react';
 import './index.css';
+
 interface PaginatedItemsProps {
-  handlePageChange: any;
-  totalPages: any;
+  handlePageChange: (page: number) => void;
+  totalPages: number;
   currentPage: number;
 }
+
 const CustomPaginatedItems: React.FC<PaginatedItemsProps> = ({
   currentPage,
   totalPages,
   handlePageChange,
 }) => {
-  const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+  const maxVisiblePages = 5;
+
+  const getPageNumbers = () => {
+    const pages: (number | string)[] = [];
+
+    if (totalPages <= maxVisiblePages + 2) {
+      for (let i = 1; i <= totalPages; i++) pages.push(i);
+    } else {
+      const left = Math.max(currentPage - 2, 1);
+      const right = Math.min(currentPage + 2, totalPages);
+
+      if (left > 2) {
+        pages.push(1, '...');
+      } else {
+        for (let i = 1; i < left; i++) pages.push(i);
+      }
+
+      for (let i = left; i <= right; i++) pages.push(i);
+
+      if (right < totalPages - 1) {
+        pages.push('...', totalPages);
+      } else {
+        for (let i = right + 1; i <= totalPages; i++) pages.push(i);
+      }
+    }
+
+    return pages;
+  };
 
   return (
     <div className="my-4 p-4">
-      <ul className="custom-pagination">
+      <ul className="custom-pagination d-flex flex-wrap gap-1">
         {/* Prev Button */}
-        <li className={`${currentPage === 1 ? 'disabled' : ''}`}>
+        <li className={`page-item ${currentPage === 1 ? 'disabled' : ''}`}>
           <a
+            className="page-link"
             onClick={() => currentPage > 1 && handlePageChange(currentPage - 1)}
-            className={currentPage === 1 ? 'cursor-not-allowed' : ''}
+            style={{ cursor: currentPage === 1 ? 'not-allowed' : 'pointer' }}
           >
             « Previous
           </a>
         </li>
 
         {/* Page Numbers */}
-        {pages.map((page) => (
+        {getPageNumbers().map((page, index) => (
           <li
-            key={page}
-            className={`${page === currentPage ? 'selected' : ''}`}
+            key={index}
+            className={`page-item ${page === currentPage ? 'selected' : ''} ${
+              page === '...' ? 'disabled' : ''
+            }`}
           >
-            <a onClick={() => handlePageChange(page)}>{page}</a>
+            {page === '...' ? (
+              <span className="page-link">...</span>
+            ) : (
+              <a
+                className="page-link"
+                onClick={() => handlePageChange(Number(page))}
+              >
+                {page}
+              </a>
+            )}
           </li>
         ))}
 
         {/* Next Button */}
-        <li className={`${currentPage === totalPages ? 'disabled' : ''}`}>
+        <li
+          className={`page-item ${
+            currentPage === totalPages ? 'disabled' : ''
+          }`}
+        >
           <a
+            className="page-link"
             onClick={() =>
               currentPage < totalPages && handlePageChange(currentPage + 1)
             }
-            className={currentPage === totalPages ? 'cursor-not-allowed' : ''}
+            style={{
+              cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
+            }}
           >
             Next »
           </a>
@@ -50,4 +98,5 @@ const CustomPaginatedItems: React.FC<PaginatedItemsProps> = ({
     </div>
   );
 };
+
 export default CustomPaginatedItems;
