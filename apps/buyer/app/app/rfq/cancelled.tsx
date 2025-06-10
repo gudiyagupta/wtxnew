@@ -60,7 +60,7 @@ const CancelledRFQ = (props: any) => {
         subtitle1:
           item?.stage === 'PO_Received'
             ? item?.quote?.productName
-            : item?.productName  || "N/A",
+            : item?.productName || 'N/A',
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: formatQuantity(item?.quantity, item?.unit),
         reason: item?.reason,
@@ -210,7 +210,7 @@ const CancelledRFQ = (props: any) => {
   const sortClause = useMemo(() => {
     return [
       {
-        createdAt: {
+        updatedAt: {
           order: CancelledRFQFilter?.sort === 'OLD_TO_NEW' ? 'asc' : 'desc',
         },
       },
@@ -290,33 +290,34 @@ const CancelledRFQ = (props: any) => {
               <Spinner show={rfqListLoading}>
                 <div className="d-flex flex-column h-100 justify-content-between">
                   {/* RFQ list mapping */}
-
-                  {CancelListData?.length !== 0 ? (
-                    CancelListData?.map((item: any) => (
-                      <RFQCard
-                        data={item}
-                        type="open"
-                        key={item}
-                        onView={() => {
-                          TabType === 'Seller'
-                            ? (window.location.href =
-                                '/app/rfq-details/open-rfq')
-                            : TabType === 'PPD'
-                            ? ''
-                            : TabType === 'TransX'
-                            ? ''
-                            : '';
-                        }}
-                      />
-                    ))
-                  ) : (
-                    <div className="align-content-center h-100 justify-content-center py-3 text-center">
-                      <h3 className="m-0 text-muted py-4">
-                        <i className="fa fa-warning me-2" />
-                        No List Found
-                      </h3>
-                    </div>
-                  )}
+                  <div>
+                    {CancelListData?.length !== 0 ? (
+                      CancelListData?.map((item: any) => (
+                        <RFQCard
+                          data={item}
+                          type="open"
+                          key={item}
+                          onView={() => {
+                            TabType === 'Seller'
+                              ? (window.location.href =
+                                  '/app/rfq-details/open-rfq')
+                              : TabType === 'PPD'
+                              ? ''
+                              : TabType === 'TransX'
+                              ? ''
+                              : '';
+                          }}
+                        />
+                      ))
+                    ) : (
+                      <div className="align-content-center h-100 justify-content-center py-3 text-center">
+                        <h3 className="m-0 text-muted py-4">
+                          <i className="fa fa-warning me-2" />
+                          No List Found
+                        </h3>
+                      </div>
+                    )}
+                  </div>
                   {/* pagination */}
                   {CancelListData?.length !== 0 && (
                     <div className="mt-7">

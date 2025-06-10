@@ -400,32 +400,34 @@ const RaisedRFQ = (props: any) => {
             <Spinner show={rfqListLoading}>
               <div className="d-flex flex-column h-100 justify-content-between">
                 {/* RFQ list mapping */}
-                {raisedListData?.length !== 0 ? (
-                  raisedListData?.map((item: any) => (
-                    <RFQCard
-                      data={item}
-                      type="open"
-                      key={item}
-                      TabType={TabType}
-                      onView={() => {
-                        TabType === 'Seller'
-                          ? (window.location.href = '/app/rfq-details/open-rfq')
-                          : TabType === 'PPD'
-                          ? ''
-                          : TabType === 'TransX'
-                          ? ''
-                          : '';
-                      }}
-                    />
-                  ))
-                ) : (
-                  <div className="align-content-center h-100 justify-content-center py-3 text-center">
-                    <h3 className="m-0 text-muted py-4">
-                      <i className="fa fa-warning me-2" />
-                      No List Found
-                    </h3>
-                  </div>
-                )}
+                <div>
+                  {raisedListData?.length !== 0 ? (
+                    raisedListData?.map((item: any) => (
+                      <RFQCard
+                        data={item}
+                        type="open"
+                        key={item}
+                        TabType={TabType}
+                        onView={() => {
+                          TabType === 'Seller'
+                            ? (window.location.href = '/app/rfq-details/open-rfq')
+                            : TabType === 'PPD'
+                            ? ''
+                            : TabType === 'TransX'
+                            ? ''
+                            : '';
+                        }}
+                      />
+                    ))
+                  ) : (
+                    <div className="align-content-center h-100 justify-content-center py-3 text-center">
+                      <h3 className="m-0 text-muted py-4">
+                        <i className="fa fa-warning me-2" />
+                        No List Found
+                      </h3>
+                    </div>
+                  )}
+                </div>
                 {/* pagination */}
                 {raisedListData?.length !== 0 && (
                   <div className="mt-7">
