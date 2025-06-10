@@ -62,7 +62,7 @@ const RaisedRFQ = (props: any) => {
       return {
         title: 'RFQ ID:',
         title_value: ` ${item?.id}`,
-        subtitle1: item?.productName,
+        subtitle1: item?.productName || "N/A",
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: formatQuantity(item?.quantity, item?.unit),
         items: item?.openRFQ
@@ -93,7 +93,7 @@ const RaisedRFQ = (props: any) => {
               },
               {
                 key: 'Sent to: ',
-                value: item?.sellerName,
+                value: item?.sellerName || "N/A",
                 index: 0,
               },
               {

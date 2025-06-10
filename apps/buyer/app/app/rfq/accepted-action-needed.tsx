@@ -11,7 +11,7 @@ import { useDebounce } from 'apps/buyer/hooks/useDebounce';
 import { ELASTIC_SEARCH_URL } from 'apps/buyer/constants/env';
 import RFQCard from '../../../components/cards/rfq-card-1';
 import RFQFilterComponent from './RFQFilterComponent';
-import { formatDecimalPrice } from 'apps/buyer/utils/functions';
+import { formatDate, formatDecimalPrice } from 'apps/buyer/utils/functions';
 import { CustomPagination } from 'apps/buyer/components';
 // mix panel
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
@@ -83,18 +83,12 @@ const AcceptedActionNeeded = (props: any) => {
 
                 {
                   key: 'Posted on: ',
-                  value: moment(item?.createdAt)
-                    .local()
-                    .format('D-MMM-YY, HH:mm')
-                    .toString(),
+                  value: formatDate(item?.createdAt, 'D-MMM-YY, HH:mm'),
                   index: 1,
                 },
                 {
                   key: 'Accepted On: ',
-                  value: moment(item?.updatedAt)
-                    .local()
-                    .format('D-MMM-YY, HH:mm')
-                    .toString(),
+                  value: formatDate(item?.updatedAt, 'D-MMM-YY, HH:mm'),
                   index: 2,
                 },
               ]
@@ -106,23 +100,17 @@ const AcceptedActionNeeded = (props: any) => {
                 },
                 {
                   key: 'Seller Name: ',
-                  value: item?.sellerName,
+                  value: item?.sellerName || 'N/A',
                   index: 0,
                 },
                 {
                   key: 'Posted on: ',
-                  value: moment(item?.createdAt)
-                    .local()
-                    .format('D-MMM-YY, HH:mm')
-                    .toString(),
+                  value: formatDate(item?.createdAt, 'D-MMM-YY, HH:mm'),
                   index: 1,
                 },
                 {
                   key: 'Accepted On: ',
-                  value: moment(item?.updatedAt)
-                    .local()
-                    .format('D-MMM-YY, HH:mm')
-                    .toString(),
+                  value: formatDate(item?.updatedAt, 'D-MMM-YY, HH:mm'),
                   index: 2,
                 },
                 {

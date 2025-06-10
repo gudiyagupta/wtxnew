@@ -60,7 +60,7 @@ const CancelledRFQ = (props: any) => {
         subtitle1:
           item?.stage === 'PO_Received'
             ? item?.quote?.productName
-            : item?.productName,
+            : item?.productName  || "N/A",
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: formatQuantity(item?.quantity, item?.unit),
         reason: item?.reason,
