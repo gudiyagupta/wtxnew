@@ -27,7 +27,7 @@ import {
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 
 const RaisedRFQ = (props: any) => {
-  const { getCreatedFor, elasticConfig, buyerID } = useRfq();
+  const { getCreatedFor, elasticConfig, buyerID, formatQuantity } = useRfq();
   const { RaisedSearchParam, TabType } = props;
 
   const debouncedSearchTerm = useDebounce(RaisedSearchParam, 1000); // 1s delay
@@ -62,53 +62,51 @@ const RaisedRFQ = (props: any) => {
       return {
         title: 'RFQ ID:',
         title_value: ` ${item?.id}`,
-        subtitle1: item?.productName,
+        subtitle1: item?.productName || "N/A",
         subtitle2: 'Quantity Ordered: ',
-        subtitle2_value: `${item?.quantity} ${item?.unit}`,
-        items:
-          // item?.openRFQ
-          item?.openRFQ
-            ? [
-                TabType !== 'TransX' && {
-                  key: 'Source Quantity: ',
-                  value: `${item?.quantity} ${item?.unit}`,
-                  index: 0,
-                },
-                {
-                  key: 'Posted on: ',
-                  value: formatDate(item?.createdAt, 'D-MMM-YY, HH:mm'),
-                  index: 1,
-                },
-              ]
-            : [
-                {
-                  key: 'Quantity Ordered: ',
-                  value: `${item?.quantity} ${item?.unit}`,
-                  index: 0,
-                },
-                {
-                  key: 'Amount: ',
-                  value: formatDecimalPrice(
-                    item?.productUnitPrice * item?.quantity
-                  ),
-                  index: 0,
-                },
-                {
-                  key: 'Sent to: ',
-                  value: item?.sellerName,
-                  index: 0,
-                },
-                {
-                  key: 'Posted on: ',
-                  value: formatDate(item?.createdAt, 'D-MMM-YY, HH:mm'),
-                  index: 1,
-                },
-                {
-                  key: 'RFQ Expiry Date: ',
-                  value: formatDate(item?.expiryDate, 'D-MMM-YY, HH:mm'),
-                  index: 1,
-                },
-              ],
+        subtitle2_value: formatQuantity(item?.quantity, item?.unit),
+        items: item?.openRFQ
+          ? [
+              TabType !== 'TransX' && {
+                key: 'Source Quantity: ',
+                value: formatQuantity(item?.quantity, item?.unit),
+                index: 0,
+              },
+              {
+                key: 'Posted on: ',
+                value: formatDate(item?.createdAt, 'D-MMM-YY, HH:mm'),
+                index: 1,
+              },
+            ]
+          : [
+              {
+                key: 'Quantity Ordered: ',
+                value: formatQuantity(item?.quantity, item?.unit),
+                index: 0,
+              },
+              {
+                key: 'Amount: ',
+                value: formatDecimalPrice(
+                  item?.productUnitPrice * item?.quantity
+                ),
+                index: 0,
+              },
+              {
+                key: 'Sent to: ',
+                value: item?.sellerName || "N/A",
+                index: 0,
+              },
+              {
+                key: 'Posted on: ',
+                value: formatDate(item?.createdAt, 'D-MMM-YY, HH:mm'),
+                index: 1,
+              },
+              {
+                key: 'RFQ Expiry Date: ',
+                value: formatDate(item?.expiryDate, 'D-MMM-YY, HH:mm'),
+                index: 1,
+              },
+            ],
 
         actions: item?.openRFQ
           ? [

@@ -18,11 +18,11 @@ import {
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { ELASTIC_SEARCH_URL } from 'apps/buyer/constants/env';
 import { CustomPagination } from 'apps/buyer/components';
-import { formatDecimalPrice } from 'apps/buyer/utils/functions';
+import { formatDate, formatDecimalPrice } from 'apps/buyer/utils/functions';
 
 const OngoingRFQ = (props: any) => {
   const { viewDetails, setViewDetails, OngoingsearchParam, TabType } = props;
-  const { getCreatedFor, elasticConfig, buyerID } = useRfq();
+  const { getCreatedFor, elasticConfig, buyerID, formatQuantity } = useRfq();
 
   const debouncedSearchTerm = useDebounce(OngoingsearchParam, 1000); // 1s delay
 
@@ -57,29 +57,26 @@ const OngoingRFQ = (props: any) => {
           : '',
 
         title_value: `${item?.id}`,
-        subtitle1: item?.productName,
+        subtitle1: item?.productName || 'N/A',
         subtitle2: 'Quantity Ordered: ',
-        subtitle2_value: `${item?.quantity} ${item?.unit}`,
+        subtitle2_value: formatQuantity(item?.quantity, item?.unit),
         items: item?.openRFQ
           ? [
               TabType !== 'TransX' && {
                 key: 'Source Quantity: ',
-                value: `${item?.quantity} ${item?.unit}`,
+                value: formatQuantity(item?.quantity, item?.unit),
                 index: 0,
               },
               {
                 key: 'Posted on: ',
-                value: moment(item?.createdAt)
-                  .local()
-                  .format('D-MMM-YY, HH:mm')
-                  .toString(),
+                value: formatDate(item?.createdAt, 'D-MMM-YY, HH:mm'),
                 index: 1,
               },
             ]
           : [
               {
                 key: 'Quantity Ordered: ',
-                value: `${item?.quantity} ${item?.unit}`,
+                value: formatQuantity(item?.quantity, item?.unit),
                 index: 0,
               },
               {
@@ -91,23 +88,17 @@ const OngoingRFQ = (props: any) => {
               },
               {
                 key: 'Sent to: ',
-                value: item?.sellerName,
+                value: item?.sellerName || 'N/A',
                 index: 0,
               },
               {
                 key: 'Posted on: ',
-                value: moment(item?.createdAt)
-                  .local()
-                  .format('D-MMM-YY, HH:mm')
-                  .toString(),
+                value: formatDate(item?.createdAt, 'D-MMM-YY, HH:mm'),
                 index: 1,
               },
               {
                 key: 'RFQ Expiry Date: ',
-                value: moment(item?.expiryDate)
-                  .local()
-                  .format('D-MMM-YY, HH:mm')
-                  .toString(),
+                value: formatDate(item?.expiryDate, 'D-MMM-YY, HH:mm'),
                 index: 1,
               },
             ],
@@ -138,9 +129,7 @@ const OngoingRFQ = (props: any) => {
           //   type: 'outlined',
           //   name: 'View All Shipment Price',
           //   handler: () => {
-
           //        (window.location.href = `/app/price_comparison`)
-
           //   },
           // },
           {
