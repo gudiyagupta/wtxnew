@@ -50,7 +50,7 @@ const ConfirmTracker = (props: any) => {
                 <p className="form-label-custom-1 ">
                   Total Number of Boxes:{' '}
                   {productInfo
-                    ? productInfo?.packageDimensions[0]?.boxCount
+                    ? productInfo?.packageDimensions?.[0]?.boxCount
                     : 'N/A'}
                 </p>
               </div>
@@ -73,8 +73,8 @@ const ConfirmTracker = (props: any) => {
                 <p className="form-label-custom-1 ">Delivery Address</p>
 
                 <p className="form-label-custom-1 text-end">
-                  {rfqDetails && rfqDetails?.farmLocation
-                    ? formattedAddress(rfqDetails?.farmLocation)
+                  {productInfo && productInfo?.farmLocation
+                    ? formattedAddress(productInfo?.farmLocation)
                     : 'N/A'}
                 </p>
               </div>

@@ -7,6 +7,7 @@ import { Spinner } from '@wtx/shared/ui';
 import toast from 'react-hot-toast';
 // api
 import {
+  GET_ONGOING_ACCEPRED_QUOTE_DETAIL,
   RFQ_BY_QUOTE_ID,
 } from '../../../graphql/queries/rfq';
 import {
@@ -96,7 +97,7 @@ const AcceptedRfq = (props: any) => {
       loading: productDataLoading,
       refetch: refetchGetProductData,
     },
-  ] = useLazyQuery(RFQ_BY_QUOTE_ID);
+  ] = useLazyQuery(GET_ONGOING_ACCEPRED_QUOTE_DETAIL);
 
   // api - tracker payment
   const [makeTransfer] = useMutation(MAKE_PAYMENT, {
@@ -304,7 +305,7 @@ const AcceptedRfq = (props: any) => {
       buyerId: item?.buyerId,
       buyerName: item?.buyerName,
       buyerImage: item?.buyerData?.image,
-      trackerData: item?.trackerData,
+      trackerData: item?.acceptedQuote?.quoteDetails?.trackerData,
       orderStatus: item?.orderStatus,
       integrityTrackerRequired: item?.integrityTracker === true ? true : false,
       sellerPoId: item?.sellerPoId,
@@ -650,7 +651,7 @@ const AcceptedRfq = (props: any) => {
                   index={index}
                   handlePlaceTrackOrder={() => handlePlaceTrackOrder(item)}
                   onSendQuote={() =>
-                    (window.location.href = `/app/accepted-rfq-view-quote/${item.id}`)
+                    (window.location.href = `/app/accepted-rfq-view-quote/${item.id}?type=${item?.btn_value}`)
                   }
                   onSendMessage={() => {
                     if (item?.buyerId) {

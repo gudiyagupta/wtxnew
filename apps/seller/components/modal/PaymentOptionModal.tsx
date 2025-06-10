@@ -122,7 +122,7 @@ const PayxConfirmationModal = ({
                   className="card shadow-sm mx-4 mb-4"
                   style={{ maxWidth: '435px' }}
                 >
-                  <div className="card-body">
+                  <div className="card-body p-2">
                     <h5 className="fw-bold mb-3">Price Breakdown</h5>
                     <ul className="list-unstyled">
                       <li className="d-flex justify-content-between">

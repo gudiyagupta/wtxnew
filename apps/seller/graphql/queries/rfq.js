@@ -668,7 +668,7 @@ query GetRFQDetails($rfqId: ID!, $rfqType: String!) {
 }
 `
 export const GET_ONGOING_ACCEPRED_QUOTE_DETAIL=gql`
-query GetProductByQuoteID($rfqId: ID!, $status: Status) {
+query Data($rfqId: ID!, $status: Status) {
   getProductByQuoteID(rfqID: $rfqId, status: $status) {
     data {
       additionalNotes
@@ -759,9 +759,20 @@ query GetProductByQuoteID($rfqId: ID!, $status: Status) {
       status
       orderStatus
       integrityTracker
+      farmLocation {
+        lat
+        lan
+        addressLine1
+        addressLine2
+        city
+        country
+        latitude
+        longitude
+        state
+        zipCode
+      }
+      quoteId
     }
-    message
-    success
   }
 }
 `
