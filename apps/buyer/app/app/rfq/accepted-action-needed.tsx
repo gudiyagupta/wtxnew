@@ -300,7 +300,7 @@ const AcceptedActionNeeded = (props: any) => {
   const sortClause = useMemo(() => {
     return [
       {
-        createdAt: {
+        updatedAt: {
           order: acceptedRFQFilter?.sort === 'OLD_TO_NEW' ? 'asc' : 'desc',
         },
       },
