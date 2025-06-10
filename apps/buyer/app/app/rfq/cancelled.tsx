@@ -210,7 +210,7 @@ const CancelledRFQ = (props: any) => {
   const sortClause = useMemo(() => {
     return [
       {
-        createdAt: {
+        updatedAt: {
           order: CancelledRFQFilter?.sort === 'OLD_TO_NEW' ? 'asc' : 'desc',
         },
       },
