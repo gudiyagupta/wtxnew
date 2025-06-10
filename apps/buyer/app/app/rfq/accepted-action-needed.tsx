@@ -127,54 +127,54 @@ const AcceptedActionNeeded = (props: any) => {
               handler: () => {
                 // Handler function for the Message action when item.openRFQ is true
                 if (TabType === 'Seller') {
-                  if (item?.sellerId) {
+                  if (item?.acceptedQuote?.quoteDetails?.sellerId) {
                     localStorage.setItem(
                       'mDetails',
                       JSON.stringify({
-                        sellerId: item?.sellerId,
-                        name: item?.sellerName,
-                        image: item?.sellerImage?.image,
+                        sellerId: item?.acceptedQuote?.quoteDetails?.sellerId,
+                        name: item?.acceptedQuote?.quoteDetails?.sellerName,
+                        image: item?.acceptedQuote?.quoteDetails?.sellerImage?.image,
                       })
                     );
                     trackMixpanelEvent(BUYER_RFQSELLER_ACCEPTED_MESSAGE, {
-                      sellerId: item?.sellerId,
-                      name: item?.sellerName,
+                      sellerId: item?.acceptedQuote?.quoteDetails?.sellerId,
+                      name: item?.acceptedQuote?.quoteDetails?.sellerName,
                     });
                     window.location.href = '/app/message';
                   } else {
                     toast.error('No Seller Exist!');
                   }
                 } else if (TabType === 'PPD') {
-                  if (item?.ppdId) {
+                  if (item?.acceptedQuote?.quoteDetails?.ppdId) {
                     localStorage.setItem(
                       'mDetails',
                       JSON.stringify({
-                        ppdId: item?.ppdId,
-                        name: item?.ppdName,
-                        image: item?.ppdImage?.image,
+                        ppdId: item?.acceptedQuote?.quoteDetails?.ppdId,
+                        name: item?.acceptedQuote?.quoteDetails?.ppdName,
+                        image: item?.acceptedQuote.quoteDetails?.ppdImage?.image,
                       })
                     );
                     trackMixpanelEvent(BUYER_RFQPPD_ACCEPTED_MESSAGE, {
-                      ppdId: item?.ppdId,
-                      name: item?.ppdName,
+                      ppdId: item?.acceptedQuote?.quoteDetails?.ppdId,
+                      name: item?.acceptedQuote?.quoteDetails?.ppdName,
                     });
                     window.location.href = '/app/message';
                   } else {
                     toast.error('No PPD Exist!');
                   }
                 } else if (TabType === 'TransX') {
-                  if (item?.transxId) {
+                  if (item?.acceptedQuote?.quoteDetails?.transxId) {
                     localStorage.setItem(
                       'mDetails',
                       JSON.stringify({
-                        transxId: item?.transxId,
-                        name: item?.transxName,
-                        image: item?.transxImage?.image,
+                        transxId: item?.acceptedQuote?.quoteDetails?.transxId,
+                        name: item?.acceptedQuote?.quoteDetails?.transxName,
+                        image: item?.acceptedQuote?.quoteDetails?.transxImage?.image,
                       })
                     );
                     trackMixpanelEvent(BUYER_RFQGOX_ACCEPTED_MESSAGE, {
-                      transxId: item?.transxId,
-                      name: item?.transxName,
+                      transxId: item?.acceptedQuote?.quoteDetails?.transxId,
+                      name: item?.acceptedQuote?.quoteDetails?.transxName,
                     });
                     window.location.href = '/app/message';
                   } else {
