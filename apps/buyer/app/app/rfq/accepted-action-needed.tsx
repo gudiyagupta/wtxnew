@@ -27,7 +27,7 @@ import {
 const AcceptedActionNeeded = (props: any) => {
   const { SellerAcceptedSearchParam, TabType } = props;
 
-  const { getCreatedFor, elasticConfig, buyerID } = useRfq();
+  const { getCreatedFor, elasticConfig, buyerID, formatQuantity } = useRfq();
   const debouncedSearchTerm = useDebounce(SellerAcceptedSearchParam, 1000); // 1s delay
 
   const [rfqListLoading, setRfqListLoading] = useState<boolean>(false);
@@ -72,12 +72,12 @@ const AcceptedActionNeeded = (props: any) => {
               ? item?.productName
               : '',
           subtitle2: 'Quantity Ordered: ',
-          subtitle2_value: `${item?.quantity} ${item?.unit}`,
+          subtitle2_value: formatQuantity(item?.quantity, item?.unit),
           items: item?.openRFQ
             ? [
                 TabType !== 'TransX' && {
                   key: 'Source Quantity: ',
-                  value: `${item?.quantity} ${item?.unit}`,
+                  value: formatQuantity(item?.quantity, item?.unit),
                   index: 0,
                 },
 
@@ -101,7 +101,7 @@ const AcceptedActionNeeded = (props: any) => {
             : [
                 {
                   key: 'Source Quantity: ',
-                  value: `${item?.quantity} ${item?.unit}`,
+                  value: formatQuantity(item?.quantity, item?.unit),
                   index: 0,
                 },
                 {

@@ -22,7 +22,7 @@ import { formatDecimalPrice } from 'apps/buyer/utils/functions';
 
 const OngoingRFQ = (props: any) => {
   const { viewDetails, setViewDetails, OngoingsearchParam, TabType } = props;
-  const { getCreatedFor, elasticConfig, buyerID } = useRfq();
+  const { getCreatedFor, elasticConfig, buyerID, formatQuantity } = useRfq();
 
   const debouncedSearchTerm = useDebounce(OngoingsearchParam, 1000); // 1s delay
 
@@ -59,12 +59,12 @@ const OngoingRFQ = (props: any) => {
         title_value: `${item?.id}`,
         subtitle1: item?.productName,
         subtitle2: 'Quantity Ordered: ',
-        subtitle2_value: `${item?.quantity} ${item?.unit}`,
+        subtitle2_value: formatQuantity(item?.quantity, item?.unit),
         items: item?.openRFQ
           ? [
               TabType !== 'TransX' && {
                 key: 'Source Quantity: ',
-                value: `${item?.quantity} ${item?.unit}`,
+                value: formatQuantity(item?.quantity, item?.unit),
                 index: 0,
               },
               {
@@ -79,7 +79,7 @@ const OngoingRFQ = (props: any) => {
           : [
               {
                 key: 'Quantity Ordered: ',
-                value: `${item?.quantity} ${item?.unit}`,
+                value: formatQuantity(item?.quantity, item?.unit),
                 index: 0,
               },
               {

@@ -71,6 +71,10 @@ const useRfq = () => {
     }
   };
 
+  const formatQuantity = (quantity: number, unit: string) => {
+    return quantity && unit ? `${quantity} ${unit}` : 'N/A';
+  };
+
   return {
     buyerID,
     elasticConfig,
@@ -80,6 +84,7 @@ const useRfq = () => {
     statusOptions,
     updateTypeOptions,
     getCreatedFor,
+    formatQuantity
   };
 };
 
