@@ -381,32 +381,34 @@ const AcceptedActionNeeded = (props: any) => {
               <Spinner show={rfqListLoading}>
                 <div className="d-flex flex-column h-100 justify-content-between">
                   {/* RFQ list mapping */}
-                  {sellerAcceptedData?.length !== 0 ? (
-                    sellerAcceptedData?.map((item) => (
-                      <RFQCard
-                        data={item}
-                        type="open"
-                        key={item}
-                        onView={() => {
-                          TabType === 'Seller'
-                            ? (window.location.href =
-                                '/app/rfq-details/open-rfq')
-                            : TabType === 'PPD'
-                            ? ''
-                            : TabType === 'TransX'
-                            ? ''
-                            : '';
-                        }}
-                      />
-                    ))
-                  ) : (
-                    <div className="align-content-center h-100 justify-content-center py-3 text-center">
-                      <h3 className="m-0 text-muted py-4">
-                        <i className="fa fa-warning me-2" />
-                        No List Found
-                      </h3>
-                    </div>
-                  )}
+                  <div>
+                    {sellerAcceptedData?.length !== 0 ? (
+                      sellerAcceptedData?.map((item) => (
+                        <RFQCard
+                          data={item}
+                          type="open"
+                          key={item}
+                          onView={() => {
+                            TabType === 'Seller'
+                              ? (window.location.href =
+                                  '/app/rfq-details/open-rfq')
+                              : TabType === 'PPD'
+                              ? ''
+                              : TabType === 'TransX'
+                              ? ''
+                              : '';
+                          }}
+                        />
+                      ))
+                    ) : (
+                      <div className="align-content-center h-100 justify-content-center py-3 text-center">
+                        <h3 className="m-0 text-muted py-4">
+                          <i className="fa fa-warning me-2" />
+                          No List Found
+                        </h3>
+                      </div>
+                    )}
+                  </div>
                   {/* pagination */}
                   {sellerAcceptedData?.length !== 0 && (
                     <div className="mt-7">
