@@ -443,11 +443,11 @@ export default function RegisterControl() {
                       <p className="checkbox-label1">
                         {' '}
                         I agree to{' '}
-                        <a href="#" className="checkbox-label">
+                        <a href="/terms" className="checkbox-label">
                           Terms & Services{' '}
                         </a>
                         and{' '}
-                        <a href="#" className="checkbox-label">
+                        <a href="/privacy-policy" className="checkbox-label">
                           Privacy Policy{' '}
                         </a>{' '}
                       </p>
