@@ -46,7 +46,6 @@ const ChatSidebar: React.FC<ChatListProps> = ({
   return (
     <ul className="custom-list-group">
       {mainChatList.map((user, index) => {
-        console.log(user, 'user');
 
         const { id, receiverUser, lastMessage, muted, unreadCount } = user;
         const { image, fullName } = receiverUser || {};
