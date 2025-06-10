@@ -127,9 +127,8 @@ const AcceptedActionNeeded = (props: any) => {
                 },
                 {
                   key: 'Overall Estimated Amount: ',
-                  value: formatDecimalPrice(item?.quote?.overallPrice),
+                  value: formatDecimalPrice(item?.acceptedQuote?.quoteDetails?.overallPrice),
                   index: 1,
-                  // item?.acceptedQuote?.quoteDetails?.overallPrice
                 },
               ],
 
