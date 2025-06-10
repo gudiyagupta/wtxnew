@@ -24,10 +24,7 @@ import PaymentOptionModal from 'apps/seller/components/modal/PaymentOptionModal'
 import SelectBankModal from 'apps/seller/components/modal/SelectBankModal';
 import DetailsModal from 'apps/seller/components/modal/DetailsModal';
 // api
-import {
-  GET_ACCEPTED_RFQ_LIST,
-  RFQ_BY_QUOTE_ID,
-} from '../../../..//graphql/queries/rfq';
+import { GET_ONGOING_ACCEPRED_QUOTE_DETAIL } from '../../../..//graphql/queries/rfq';
 import {
   FETCH_PLAID_DETAILS,
   GET_LINK_TOKEN,
@@ -39,6 +36,7 @@ import {
   TRACK_ACCEPTED_RFQ_TRACKER_ORDER_DETAILS_VIEW,
   TRACK_ACCEPTED_RFQ_TRACKER_ORDER_PLACED,
 } from 'apps/seller/constants';
+import { useSearchParams } from 'next/navigation';
 
 const AcceptedRfqViewQuote = (props: any) => {
   const {
@@ -71,7 +69,7 @@ const AcceptedRfqViewQuote = (props: any) => {
     useState<businessAddressProps>();
   const [rfqDetails, setRfqDetails] = useState<any>();
   const [currentSeller, setcurrentSeller] = useState<any>(null);
-  const [rfqStatus, setRfqStatus] = useState('');
+  // const [rfqStatus, setRfqStatus] = useState('');
   // states for modals
   const [openTrackerModal, setOpenTrackerModal] = useState<boolean>(false);
   const [openAddTracker, setOpenAddTracker] = useState<boolean>(false);
@@ -86,6 +84,8 @@ const AcceptedRfqViewQuote = (props: any) => {
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [transferLoader, setTranferLoader] = useState(false);
   let toastId: any;
+  const searchParams = useSearchParams();
+  const rfqStatus = searchParams.get('type');
 
   // payx payment modal
   const [openPayxPaymentModal, setOpenPayxPaymentModal] =
@@ -105,27 +105,14 @@ const AcceptedRfqViewQuote = (props: any) => {
     data: productInfo,
     loading: productInfoLoading,
     refetch: refetchGetProductData,
-  } = useQuery(RFQ_BY_QUOTE_ID, {
+  } = useQuery(GET_ONGOING_ACCEPRED_QUOTE_DETAIL, {
     variables: {
       rfqId: id,
       status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
     },
-    skip: !id || !rfqStatus,
     fetchPolicy: 'network-only',
   });
-
-  // api - get accepted RFQ list
-  const { data: acceptedRFqList,  refetch: refetchAcceptedList } = useQuery(
-    GET_ACCEPTED_RFQ_LIST,
-    {
-      variables: {
-        sellerId: currentSeller,
-      },
-      skip: !currentSeller,
-      fetchPolicy: 'network-only',
-    }
-  );
-
+  const matchedItem = productInfo?.getProductByQuoteID?.data;
   // fetch plaid details
   const {
     loading: bankLoader,
@@ -213,7 +200,7 @@ const AcceptedRfqViewQuote = (props: any) => {
       if (data?.makeTransfer?.success) {
         toast.success(data?.makeTransfer?.message);
         // refetch accepted list
-        refetchAcceptedList();
+        // refetchAcceptedList();
       } else {
         toast.error(data?.makeTransfer?.message);
       }
@@ -259,7 +246,7 @@ const AcceptedRfqViewQuote = (props: any) => {
         });
       }
       // call accepted api again
-      refetchAcceptedList();
+      // refetchAcceptedList();
 
       // close add modal
       setOpenAddTracker(false);
@@ -326,18 +313,13 @@ const AcceptedRfqViewQuote = (props: any) => {
   };
 
   // set rfqDetails by matching id from accepted list
-  const fetchDetails = () => {
+  const fetchDetails = (matchedItem: any) => {
     try {
       setShowSpinner(true);
-      const res = acceptedRFqList?.getAcceptedRFQList?.data;
-      if (res) {
-        const matchedItem = res.find((item: any) => item.id === id);
-        setRfqStatus(matchedItem?.status);
-        setRfqDetails(matchedItem);
-        setBusinessDetails(matchedItem?.buyerData);
-        setBusinessAddress(matchedItem?.buyerData?.address[0]);
-        setShowSpinner(false);
-      }
+      setRfqDetails(matchedItem);
+      setBusinessDetails(matchedItem?.buyerData);
+      setBusinessAddress(matchedItem?.buyerData?.address[0]);
+      setShowSpinner(false);
     } catch (error) {
       console.log(error);
       setShowSpinner(false);
@@ -386,7 +368,7 @@ const AcceptedRfqViewQuote = (props: any) => {
         setDirectOpen(false);
         // refetch accepted list
         refetchGetProductData();
-        refetchAcceptedList();
+        // refetchAcceptedList();
         toast.dismiss(toastId);
         setTranferLoader(false);
       } else {
@@ -429,10 +411,10 @@ const AcceptedRfqViewQuote = (props: any) => {
   }, [selectedBank]);
 
   useEffect(() => {
-    if (acceptedRFqList) {
-      fetchDetails();
+    if (matchedItem) {
+      fetchDetails(matchedItem);
     }
-  }, [acceptedRFqList]);
+  }, [matchedItem]);
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -474,39 +456,40 @@ const AcceptedRfqViewQuote = (props: any) => {
                         <div className="mt-2">
                           <div className="d-flex align-items-center justify-content-between">
                             <h3 className="mb-2 mt-4">RFQ/Product Details</h3>
-                            <div className='d-flex'>
-                            {rfqDetails?.isSampleOrder && (
-                              <button
-                                className="bg-light-info border-0 mx-4 order_sample_tag text-black"
-                                disabled
-                              >
-                                Sample Product
-                              </button>
-                            )}
-                            {rfqDetails?.orderStatus === 'OPEN' && (
-                              <button
-                                type="button"
-                                className={`btn-track-order ${
-                                  rfqDetails?.trackerData?.isPayed === true ||
-                                  rfqDetails?.trackerData
-                                    ?.trackerOrderStatus === 'Payment_Initiated'
-                                    ? 'btn_green'
-                                    : 'btn_red'
-                                }`}
-                                style={{ marginRight: '10px' }}
-                                onClick={() =>
-                                  handlePlaceTrackOrder(rfqDetails)
-                                }
-                              >
-                                {rfqDetails?.trackerData?.isPayed === true
-                                  ? 'Tracker Order Placed'
-                                  : rfqDetails?.trackerData
+                            <div className="d-flex">
+                              {rfqDetails?.isSampleOrder && (
+                                <button
+                                  className="bg-light-info border-0 mx-4 order_sample_tag text-black"
+                                  disabled
+                                >
+                                  Sample Product
+                                </button>
+                              )}
+                              {rfqDetails?.orderStatus === 'OPEN' && (
+                                <button
+                                  type="button"
+                                  className={`btn-track-order ${
+                                    rfqDetails?.trackerData?.isPayed === true ||
+                                    rfqDetails?.trackerData
                                       ?.trackerOrderStatus ===
-                                    'Payment_Initiated'
-                                  ? 'Tracker Payment Initiated'
-                                  : 'Place Tracker Order'}
-                              </button>
-                            )}
+                                      'Payment_Initiated'
+                                      ? 'btn_green'
+                                      : 'btn_red'
+                                  }`}
+                                  style={{ marginRight: '10px' }}
+                                  onClick={() =>
+                                    handlePlaceTrackOrder(rfqDetails)
+                                  }
+                                >
+                                  {rfqDetails?.trackerData?.isPayed === true
+                                    ? 'Tracker Order Placed'
+                                    : rfqDetails?.trackerData
+                                        ?.trackerOrderStatus ===
+                                      'Payment_Initiated'
+                                    ? 'Tracker Payment Initiated'
+                                    : 'Place Tracker Order'}
+                                </button>
+                              )}
                             </div>
                           </div>
 
@@ -518,7 +501,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                   <p className="tit-8">RFQ ID</p>
                                 </div>
                                 <div className="col-md-6 col-6">
-                                  <p className="tit-2-a">#{rfqDetails?.id}</p>
+                                  <p className="tit-2-a">{id}</p>
                                 </div>
                               </div>
 
@@ -530,7 +513,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                 <div className="col-md-6 col-6">
                                   <p className="tit-2-a">
                                     {rfqDetails?.quoteId
-                                      ? `#${rfqDetails?.quoteId}`
+                                      ? `${rfqDetails?.quoteId}`
                                       : 'N/A'}
                                   </p>
                                 </div>
@@ -545,7 +528,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                 <div className="col-md-6 col-6">
                                   <p className="tit-2-a">
                                     {rfqDetails?.sellerPoId
-                                      ? `#${rfqDetails?.sellerPoId}`
+                                      ? `${rfqDetails?.sellerPoId}`
                                       : 'N/A'}
                                   </p>
                                 </div>
@@ -1157,7 +1140,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                                                 htmlFor="boxes"
                                                 className="py-2"
                                               >
-                                                # of Boxes
+                                                No. of Boxes
                                               </label>
                                               <input
                                                 type="number"
@@ -1405,7 +1388,7 @@ const AcceptedRfqViewQuote = (props: any) => {
         {openPayxPaymentModal && (
           <PaymentModal onClose={() => setOpenPayxPaymentModal(false)} />
         )}
-  {openPaymentOptionModal && (
+        {openPaymentOptionModal && (
           <PaymentOptionModal
             // title="Payment Options"
             // subtitle="Choose Your Payment Options"
@@ -1439,7 +1422,6 @@ const AcceptedRfqViewQuote = (props: any) => {
           />
         )}
         {/* choose payment option - payx / plaid */}
-   
 
         {DirectOpen && (
           <DirectBankModal

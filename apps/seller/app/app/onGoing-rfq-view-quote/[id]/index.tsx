@@ -174,7 +174,18 @@ const OngoingRfqSumbitQuote = (props: any) => {
     context: { clientName: 'plaid' }, // Set the endpoint context
     fetchPolicy: 'network-only',
   });
+  const {
+    data: productInfo,
+    loading: getRfqLoading,
+    refetch: refetchRfqByQuote,
+  } = useQuery(GET_ONGOING_ACCEPRED_QUOTE_DETAIL, {
+    variables: {
+        rfqId: id,
+        status: rfqType === 'InvitedRFQ' ? 'INVITE' : 'OPEN',
+    },
+  });
 
+  const matchedItem=productInfo?.getProductByQuoteID?.data
   useEffect(() => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
@@ -261,16 +272,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
   const router = useRouter();
 
-  const { data: openRfqData, loading: openrfqloading } = useQuery(
-    GET_ONGOING_ACCEPRED_QUOTE_DETAIL,
-    {
-      variables: {
-        rfqId: id,
-        status: rfqType === 'InvitedRFQ' ? 'INVITE' : 'OPEN',
-      },
-    }
-  );
-  const matchedItem = openRfqData?.getProductByQuoteID?.data;
+
   // api call - get total cost
   useEffect(() => {
     setTrackerDetailsError('');
@@ -527,22 +529,12 @@ const OngoingRfqSumbitQuote = (props: any) => {
   };
 
   // api - get RFQ by quote ID
-  const {
-    data: productInfo,
-    loading: getRfqLoading,
-    refetch: refetchRfqByQuote,
-  } = useQuery(RFQ_BY_QUOTE_ID, {
-    variables: {
-      rfqId: id,
-      status: rfqStatus === 'Open' ? 'OPEN' : 'INVITE',
-    },
-    skip: !id || !rfqStatus,
-  });
+
 
   // set form data once we get productInfo
   useEffect(() => {
     if (productInfo) {
-      fetchProductInfo();
+      fetchProductInfo(productInfo);
     }
   }, [productInfo]);
 
@@ -570,7 +562,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
     }
   }, [productInfo, data?.getProductsBySellerId?.data]);
 
-  const fetchProductInfo = () => {
+  const fetchProductInfo = (productInfo:any) => {
     setShowSpinner(true);
     try {
       const res = productInfo?.getProductByQuoteID?.data;
@@ -664,7 +656,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
           <div className="col-12 col-md-12 col-lg-12">
             <div className="card mt-3">
               <div className="card_header">
-                <Spinner show={showSpinner || openrfqloading}>
+                <Spinner show={showSpinner || getRfqLoading}>
                   <div className="profile_header">
                     <div className="d-flex align-items-center justify-content-between">
                       <div className="d-flex align-items-center">

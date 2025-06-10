@@ -73,7 +73,7 @@ const RFQCard = (props: any) => {
           {type === 'drivers' ? (
             <>
               {data?.title ? <p>{data?.title}</p> : ''}
-              {data?.title_value ? <p>#{data?.title_value}</p> : 'N/A'}
+              {data?.title_value ? <p>{data?.title_value}</p> : 'N/A'}
             </>
           ) : (
             <p>

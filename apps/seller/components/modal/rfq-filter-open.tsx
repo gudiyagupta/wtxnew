@@ -285,8 +285,10 @@ const Filters = (props: any) => {
                     setSelectOpenFIlter({
                       sortBy: 'desc',
                     });
+                    setSelectedOption("")
                     props?.onClose();
                   }}
+                               
                 >
                   Reset
                 </button>

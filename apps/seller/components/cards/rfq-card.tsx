@@ -61,7 +61,7 @@ const RFQCard = (props: any) => {
               } ${data.title_value === 'none' ? 'd-none' : ''}`}
             >
               {' '}
-              {data?.title_value ? `#${data?.title_value}` : '#xxxxxx'}
+              {data?.title_value ? `${data?.title_value}` : 'xxxxxx'}
             </span>
             <div className="status-btn d-flex">
               {type === 'on-going-rfq' ? (
