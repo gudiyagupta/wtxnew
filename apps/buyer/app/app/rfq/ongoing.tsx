@@ -109,13 +109,13 @@ const OngoingRFQ = (props: any) => {
               type: 'outlined',
               name: 'Message',
               handler: () => {
-                if (item?.quote?.sellerId) {
+                if (item?.sellerId) {
                   localStorage.setItem(
                     'mDetails',
                     JSON.stringify({
-                      sellerId: item?.quote?.sellerId,
-                      name: item?.quote?.sellerName,
-                      image: item?.quote?.sellerImage?.image,
+                      sellerId: item?.sellerId,
+                      name: item?.sellerName,
+                      image: item?.sellerImage?.image,
                     })
                   );
                   window.location.href = '/app/message';

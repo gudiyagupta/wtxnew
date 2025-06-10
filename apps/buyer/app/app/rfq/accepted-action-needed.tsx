@@ -127,54 +127,54 @@ const AcceptedActionNeeded = (props: any) => {
               handler: () => {
                 // Handler function for the Message action when item.openRFQ is true
                 if (TabType === 'Seller') {
-                  if (item?.quote?.sellerId) {
+                  if (item?.sellerId) {
                     localStorage.setItem(
                       'mDetails',
                       JSON.stringify({
-                        sellerId: item?.quote?.sellerId,
-                        name: item?.quote?.sellerName,
-                        image: item?.quote?.sellerImage?.image,
+                        sellerId: item?.sellerId,
+                        name: item?.sellerName,
+                        image: item?.sellerImage?.image,
                       })
                     );
                     trackMixpanelEvent(BUYER_RFQSELLER_ACCEPTED_MESSAGE, {
-                      sellerId: item?.quote?.sellerId,
-                      name: item?.quote?.sellerName,
+                      sellerId: item?.sellerId,
+                      name: item?.sellerName,
                     });
                     window.location.href = '/app/message';
                   } else {
                     toast.error('No Seller Exist!');
                   }
                 } else if (TabType === 'PPD') {
-                  if (item?.quote?.ppdId) {
+                  if (item?.ppdId) {
                     localStorage.setItem(
                       'mDetails',
                       JSON.stringify({
-                        ppdId: item?.quote?.ppdId,
-                        name: item?.quote?.ppdName,
-                        image: item?.quote?.ppdImage?.image,
+                        ppdId: item?.ppdId,
+                        name: item?.ppdName,
+                        image: item?.ppdImage?.image,
                       })
                     );
                     trackMixpanelEvent(BUYER_RFQPPD_ACCEPTED_MESSAGE, {
-                      ppdId: item?.quote?.ppdId,
-                      name: item?.quote?.ppdName,
+                      ppdId: item?.ppdId,
+                      name: item?.ppdName,
                     });
                     window.location.href = '/app/message';
                   } else {
                     toast.error('No PPD Exist!');
                   }
                 } else if (TabType === 'TransX') {
-                  if (item?.quote?.transxId) {
+                  if (item?.transxId) {
                     localStorage.setItem(
                       'mDetails',
                       JSON.stringify({
-                        transxId: item?.quote?.transxId,
-                        name: item?.quote?.transxName,
-                        image: item?.quote?.transxImage?.image,
+                        transxId: item?.transxId,
+                        name: item?.transxName,
+                        image: item?.transxImage?.image,
                       })
                     );
                     trackMixpanelEvent(BUYER_RFQGOX_ACCEPTED_MESSAGE, {
-                      transxId: item?.quote?.transxId,
-                      name: item?.quote?.transxName,
+                      transxId: item?.transxId,
+                      name: item?.transxName,
                     });
                     window.location.href = '/app/message';
                   } else {
