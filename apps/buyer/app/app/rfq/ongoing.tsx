@@ -84,10 +84,9 @@ const OngoingRFQ = (props: any) => {
               },
               {
                 key: 'Amount: ',
-                value: formatDecimalPrice(
-                  item?.productUnitPrice * item?.quantity
-                ),
-
+                value: item?.isSampleOrder
+                  ? formatDecimalPrice(item?.sampleTotalPrice)
+                  : formatDecimalPrice(item?.productUnitPrice * item?.quantity),
                 index: 0,
               },
               {
