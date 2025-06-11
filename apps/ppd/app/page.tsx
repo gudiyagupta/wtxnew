@@ -15,7 +15,10 @@ import MainHero from '../components/landingPage/MainHero';
 
 const Dashboard = () => {
   const capabilitiesRef = useRef<HTMLDivElement>(null);
-  const token = window.localStorage.getItem('accessToken');
+  const getLoggedUser = () => {
+    return window.localStorage.getItem('accessToken') || '';
+  };
+  const token = getLoggedUser();
   const scrollToHowPPDWorks = () => {
     if (capabilitiesRef.current) {
       capabilitiesRef.current.scrollIntoView({ behavior: 'smooth' });

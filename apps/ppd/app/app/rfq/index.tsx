@@ -210,6 +210,13 @@ const RFQ = () => {
     currentTabFilter,
   ]);
 
+  useEffect(() => {
+    setFilterDataByTab((prev) => ({
+      ...prev,
+      [selctedTabIndex]: { ...defaultFilter },
+    }));
+  }, [selctedTabIndex]);
+
   const total = rfqData?.hits?.total?.value || 0;
 
   // Handler for pagination component

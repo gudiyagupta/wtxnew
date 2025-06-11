@@ -259,7 +259,7 @@ type FilterType = {
   customToDate?: string | null;
 };
 
-const getDateRangeFilter = (filter: FilterType) => {
+const getDateRangeFilter = (filter: FilterType, dateField: string) => {
   if (filter?.deliveryDate && filter.deliveryDate !== 'CUSTOM') {
     const { customFromDate, customToDate } = getDateRangeFromDeliveryDate(
       filter.deliveryDate
@@ -267,7 +267,7 @@ const getDateRangeFilter = (filter: FilterType) => {
     if (customFromDate && customToDate) {
       return {
         range: {
-          createdAt: {
+          [dateField]: {
             gte: customFromDate,
             lte: customToDate,
           },
@@ -282,7 +282,7 @@ const getDateRangeFilter = (filter: FilterType) => {
   ) {
     return {
       range: {
-        createdAt: {
+        [dateField]: {
           gte: filter.customFromDate,
           lte: filter.customToDate,
         },
@@ -330,6 +330,9 @@ export const buildRFQQuery = ({
     must.push({ terms: { cancelledQuoteSenderIds: [loginUserID] } });
   }
 
+  // Choose date field based on tab
+  const dateField = tab === '2' || tab === '3' ? 'updatedAt' : 'createdAt';
+
   // Search logic (query_string on productName and id)
   if (search && typeof search === 'string' && search.trim() !== '') {
     must.push({
@@ -342,7 +345,7 @@ export const buildRFQQuery = ({
   }
 
   // Filter logic
-  const dateFilter = getDateRangeFilter(filter || {});
+  const dateFilter = getDateRangeFilter(filter || {}, dateField);
   if (dateFilter) must.push(dateFilter);
 
   // Build bool query
@@ -354,7 +357,7 @@ export const buildRFQQuery = ({
   return {
     from,
     size,
-    sort: [{ createdAt: { order: sort } }],
+    sort: [{ [dateField]: { order: sort } }],
     query: {
       bool: boolQuery,
     },

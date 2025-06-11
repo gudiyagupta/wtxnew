@@ -151,7 +151,9 @@ const Filters = (props: any) => {
 
                         <div className="mb-4">
                           <h2 className="sort-title">
-                            {props?.selctedTabIndex === '3'
+                            {props?.selctedTabIndex === '2'
+                              ? 'Accepted On'
+                              : props?.selctedTabIndex === '3'
                               ? 'Cancelled On'
                               : 'Delivery Date'}
                           </h2>
