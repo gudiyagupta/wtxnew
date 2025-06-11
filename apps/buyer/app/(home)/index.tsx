@@ -38,6 +38,7 @@ export default function Home() {
     const getLoggedUser = () => {
       return window.localStorage.getItem('accessToken') || '';
     };
+    const token=getLoggedUser()
     console.log("AiData",AiData)
     console.log("getBuyerID",getLoggedUser())
     useEffect(() => {
@@ -449,6 +450,9 @@ export default function Home() {
           </div>
         </div>
       </div>
+      {
+        !token &&
+      
       <div className="position-relative">
         <div className="">
           <div className="position-relative">
@@ -473,6 +477,7 @@ export default function Home() {
           </div>
         </div>
       </div>
+}
       {/* Chatbot Button */}
       <ChatbotButton targetId="search-section" />
     </>

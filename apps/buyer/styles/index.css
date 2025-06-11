@@ -1873,3 +1873,6 @@ body {
 .transaction-detail, .bank-detail {
   white-space: pre-line;
 }
+.mt-100{
+  margin-top: 120px!important;
+}

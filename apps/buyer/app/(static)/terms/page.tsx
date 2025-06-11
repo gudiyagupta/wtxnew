@@ -8,11 +8,11 @@ export const metadata: Metadata = {
 
 function Terms() {
   return (
-    <section>
+    <section className='mt-100'>
       <div>
-        <div className='container my-10'>
+        <div className='container'>
           <div className='text-center'>
-            <h1>Terms and Conditions</h1>
+            <h3>Terms and Conditions</h3>
           </div>
           <div className='my-5'>
             <p className='' style={{ color: '#DD6711' }}>PLEASE READ THESE TERMS AND CONDITIONS CAREFULLY! </p>

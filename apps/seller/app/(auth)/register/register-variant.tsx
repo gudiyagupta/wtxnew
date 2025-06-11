@@ -640,11 +640,11 @@ export default function RegisterControl() {
                       <p className="checkbox-label1 m-0 p-0">
                         {' '}
                         I agree to{' '}
-                        <a href="#" className="checkbox-label">
+                        <a href="/terms" target="_blank" className="checkbox-label">
                           Terms & Services{' '}
                         </a>
                         and{' '}
-                        <a href="#" className="checkbox-label">
+                        <a href="/privacy-policy" target="_blank" className="checkbox-label">
                           Privacy Policy{' '}
                         </a>{' '}
                       </p>

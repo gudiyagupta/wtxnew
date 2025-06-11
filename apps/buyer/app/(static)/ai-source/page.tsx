@@ -65,7 +65,7 @@ const SearchPage = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onClick={() => searchQuery.trim()}
-                  placeholder="Ask your query..."
+                  placeholder="Ask AI..."
                   aria-label="Search"
                 />
                 <button type="submit" className="search-btn" disabled={loading}>
