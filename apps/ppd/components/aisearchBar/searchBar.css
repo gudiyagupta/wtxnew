@@ -62,7 +62,7 @@
     z-index: 9999;
     overflow: hidden;
     resize: both;
-    transition: left 0.05s ease-out, top 0.05s ease-out;
+    transition: none;
 }
 
 .chat-header-2 {

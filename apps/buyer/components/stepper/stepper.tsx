@@ -27,7 +27,12 @@ const Stepper: React.FC<StepperProps> = ({ currentStep, data, Detail }) => {
 
     switch (true) {
       case transXOrderType === 'Transx_Pickup' && isBST === false:
-        return ['OPEN', 'READY_FOR_PICKUP_SELLER', 'IN_TRANSIT_PPD', 'DELIVERED'];
+        return [
+          'OPEN',
+          'READY_FOR_PICKUP_SELLER',
+          'IN_TRANSIT_PPD',
+          'DELIVERED',
+        ];
       case transXOrderType === 'Transx_Delivery' && isB2B === true:
         return ['OPEN', 'READY_FOR_PICKUP_BUYER', 'IN_TRANSIT', 'DELIVERED'];
       case transXOrderType === 'Transx_Delivery' && isBST === false && !isB2B:
@@ -37,7 +42,7 @@ const Stepper: React.FC<StepperProps> = ({ currentStep, data, Detail }) => {
       case transXOrderType === 'Transx_Main' && !isBST && !isB2B:
         return [
           'OPEN',
-          'PROCESSING',
+          'PROCESS',
           'IN_TRANSIT_PPD',
           'READY_FOR_PICKUP_PPD',
           'IN_TRANSIT',
@@ -46,7 +51,7 @@ const Stepper: React.FC<StepperProps> = ({ currentStep, data, Detail }) => {
       case transXOrderType === 'Transx_Main' && (isBST || isB2B):
         return ['OPEN', 'IN_TRANSIT', 'DELIVERED'];
       default:
-        return ['OPEN', 'READY_FOR_PICKUP',"IN_TRANSIT", 'DELIVERED'];
+        return ['OPEN', 'READY_FOR_PICKUP', 'IN_TRANSIT', 'DELIVERED'];
     }
   };
 

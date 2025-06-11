@@ -15,7 +15,7 @@ import MainHero from '../components/landingPage/MainHero';
 
 const Dashboard = () => {
   const capabilitiesRef = useRef<HTMLDivElement>(null);
-
+  const token = window.localStorage.getItem('accessToken');
   const scrollToHowPPDWorks = () => {
     if (capabilitiesRef.current) {
       capabilitiesRef.current.scrollIntoView({ behavior: 'smooth' });
@@ -54,7 +54,7 @@ const Dashboard = () => {
       </div>
       <AboutPPD />
       <Sustainability />
-      <CTASection />
+      {!token && <CTASection />}
 
       <Footer />
       <ChatbotButton targetId="search-section" />

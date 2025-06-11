@@ -276,6 +276,7 @@ const RFQ = () => {
               openFormData={
                 filterDataByTab[selctedTabIndex as TabIndex] || defaultFilter
               }
+              selctedTabIndex={selctedTabIndex}
             />
           )}
         </div>

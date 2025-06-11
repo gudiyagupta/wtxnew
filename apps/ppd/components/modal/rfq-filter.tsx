@@ -150,7 +150,11 @@ const Filters = (props: any) => {
                         </div>
 
                         <div className="mb-4">
-                          <h2 className="sort-title">Delivery Date</h2>
+                          <h2 className="sort-title">
+                            {props?.selctedTabIndex === '3'
+                              ? 'Cancelled On'
+                              : 'Delivery Date'}
+                          </h2>
                           <div className="d-flex flex-column">
                             <div className="form-check form-check-inline mt-2">
                               <Field
