@@ -179,9 +179,11 @@ const PayxConfirmationModal = ({
 
                 {/* Terms */}
                 <p className="text-center fw-semibold mt-3 small">
-                  By completing this payment, you agree to our Terms of Service
-                  and Privacy Policy .
-                </p>
+  By completing this payment, you agree to our&nbsp;
+  <a href="/terms" target="_blank">Terms & Services</a> and&nbsp;
+  <a href="/privacy-policy" target="_blank">Privacy Policy</a>.
+</p>
+              
               </>
             )}
           </div>
