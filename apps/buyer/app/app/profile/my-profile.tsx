@@ -561,7 +561,7 @@ console.log("countriesAndStates",countriesAndStates)
                                 {KycStatus(buyerData?.kyc?.status)}
                               </p>
                             </div>
-                            {/* {getKycStatus(buyerData?.kyc) && ( */}
+                            {getKycStatus(buyerData?.kyc) && (
                               <div className="col-4">
                                 <button
                                   className="btn-filled width-100px"
@@ -572,7 +572,7 @@ console.log("countriesAndStates",countriesAndStates)
                                   Verify Profile
                                 </button>
                               </div>
-                            {/* )} */}
+                            )}
                           </div>
                         </div>
                       </div>

@@ -314,6 +314,7 @@ export default function Id({ params }: Props) {
                     data={item}
                     type="open"
                     key={item}
+                    tabtype="Gox"
                     onView={() => {
                       window.location.href = '/app/rfq-details/open-rfq';
                     }}

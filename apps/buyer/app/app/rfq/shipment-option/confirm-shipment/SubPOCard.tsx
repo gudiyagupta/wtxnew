@@ -12,7 +12,7 @@ const SubPOCard: React.FC<Props> = ({
       <div key={detail.id} className="shipment-card">
         <div className="header">
           <input type="checkbox" defaultChecked disabled />
-          <span>Sub PO: #{detail?.subPO}</span>
+          <span>Sub PO: {detail?.subPO}</span>
         </div>
         <p>
           <strong>Delivery Address:</strong> {detail?.deliveryAddress}
