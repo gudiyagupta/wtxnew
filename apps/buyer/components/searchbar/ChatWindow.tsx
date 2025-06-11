@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import './searchBar.css';
 import BusinessCard from '../buisnessCard/BusinessCard';
 import PackageDetailCard from '../buisnessCard/PackageDetailCard';
+import {  WTX_NO_IMAGE } from 'apps/buyer/constants/error_constants';
 
 interface Message {
   id: string;
@@ -287,9 +288,9 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
               }}
             >
               {/* Product Image */}
-              {product._source?.image && (
+              {/* {product._source?.image && ( */}
                 <img
-                  src={product._source.image}
+                  src={product._source?.image? product._source?.image:WTX_NO_IMAGE}
                   alt={product._source.name || 'Product Image'}
                   style={{
                     width: 40,
@@ -299,7 +300,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
                     borderRadius: 4,
                   }}
                 />
-              )}
+              {/* )} */}
 
               <div>
                 {/* Product Name */}

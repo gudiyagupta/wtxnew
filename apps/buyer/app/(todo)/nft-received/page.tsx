@@ -84,7 +84,7 @@ const NftReceivedCard = (props: any) => {
                         <Image src={Logo} height={150} width={150} alt="logo" />
                         <p className="nft-title">{order?.item?.name}</p>
                         <p className="nft-subtitle">
-                          PO ID: # {id}
+                          PO ID: {id}
                         </p>
                         <div className="container mt-2">
                           <div className="row">

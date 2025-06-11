@@ -262,6 +262,7 @@ export default function Id({ params }: Props) {
             className="d-flex align-items-center cursor-pointer back-arrow-container mt-2"
             onClick={() => {
               window.location.href = '/app/rfq';
+              window.localStorage.setItem('rfqTabIndex', '1');
             }}
           >
             <i
