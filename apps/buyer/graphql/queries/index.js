@@ -1756,6 +1756,7 @@ export const GET_ORDER_DETAILS = gql`query GetOrder($getOrderId: String!) {
       labelData
       paymentFees
       trackerFee
+      isSampleOrder
     }
   }
 }`;

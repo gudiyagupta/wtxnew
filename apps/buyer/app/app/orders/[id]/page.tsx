@@ -471,6 +471,12 @@ export default function Id({ params }: Props) {
                   <span className={`badge ms-2 ${getOrderStatus()?.class}`}>
                     {getOrderStatus()?.name}
                   </span>
+
+                  {order?.isSampleOrder && (
+                    <span className="badge ms-2 status_delivered">
+                      Sample Product
+                    </span>
+                  )}
                 </div>
 
                 <div className="container max-width-none">
@@ -898,23 +904,31 @@ export default function Id({ params }: Props) {
                                           )}
                                           {/* action */}
                                           <td>
-  <div
-    onClick={() => {
-      if (item?.sellerPoId) {
-        window.location.href = `/app/orders/${item.sellerPoId}?PoType=Seller`;
-      }
-    }}
-    className={`cursor-pointer ${!item?.sellerPoId ? 'pointer-events-none opacity-50' : ''}`}
-    title={!item?.sellerPoId ? 'This item was skipped from the PO' : 'View Order'}
-  >
-    <img
-      src={viewIcon?.src}
-      alt="view_order"
-      height={24}
-      width={24}
-    />
-  </div>
-</td>
+                                            <div
+                                              onClick={() => {
+                                                if (item?.sellerPoId) {
+                                                  window.location.href = `/app/orders/${item.sellerPoId}?PoType=Seller`;
+                                                }
+                                              }}
+                                              className={`cursor-pointer ${
+                                                !item?.sellerPoId
+                                                  ? 'pointer-events-none opacity-50'
+                                                  : ''
+                                              }`}
+                                              title={
+                                                !item?.sellerPoId
+                                                  ? 'This item was skipped from the PO'
+                                                  : 'View Order'
+                                              }
+                                            >
+                                              <img
+                                                src={viewIcon?.src}
+                                                alt="view_order"
+                                                height={24}
+                                                width={24}
+                                              />
+                                            </div>
+                                          </td>
 
                                           {/* <td>
                                             <div
