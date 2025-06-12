@@ -1,27 +1,28 @@
 'use client';
-
-import { Formik } from 'formik';
-import { useMutation, useQuery } from '@apollo/client';
+// third party
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { useMutation } from '@apollo/client';
+import { Formik } from 'formik';
 import PhoneInput from 'react-phone-number-input';
+import toast from 'react-hot-toast';
+import Cookies from 'js-cookie';
+// custom
 import validationSchema from '../../../validations/registerValidation';
 import socialValidationSchema from '../../../validations/socialSignupValidation'
-
-import { useState, useRef, useEffect } from 'react';
 import OtpPage from '../../../components/modal/otp';
-import { SIGNUP_USER, SEND_OTP, SOCIAL_SIGNUP_USER } from '../../../graphql/mutation/auth';
 import countriesList from '../../../data/countries.json';
-import toast from 'react-hot-toast';
-// import ReactSliderVerify from 'react-slider-verify';
 import { auth, provider, appleProvider} from '../../../firebase';
 import { signInWithPopup } from 'firebase/auth';
-import 'react-slider-verify/dist/index.css';
-import { VERIFY_SOCIAL_LOGIN } from '../../../graphql/queries/index';
 import useSocialAuth from 'apps/buyer/hooks/useSocialAuth';
-import Cookies from 'js-cookie';
 import { clearUserData } from 'apps/buyer/utils/functions';
+// api
+import { SIGNUP_USER, SOCIAL_SIGNUP_USER } from '../../../graphql/mutation/auth';
+// mixpanel events
 import { MixPanelRegister, trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_REGISTER } from 'apps/buyer/constants/mix_panel_constant';
+// css
+import 'react-slider-verify/dist/index.css';
 
 export default function RegisterControl() {
   const router = useRouter();
