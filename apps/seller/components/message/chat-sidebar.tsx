@@ -1,5 +1,5 @@
 // custom
-import { formatDate } from 'apps/seller/utils';
+import { formatmesssageDate } from 'apps/seller/utils';
 
 interface ChatUser {
   id: string;
@@ -62,7 +62,9 @@ const ChatSidebar: React.FC<ChatListProps> = ({
             ? content.text.slice(0, 50) + '...'
             : content.text
           : '';
-        const formattedTime = createdAt ? formatDate(createdAt, 'hh:mm A') : '';
+        const formattedTime: string = createdAt
+          ? formatmesssageDate(createdAt)
+          : '';
         const isSelected = id === selectedUser?.id;
         const isHovered = id === hoveredUser?.id;
         // const unreadMessages = unreadCount?.buyer || unreadCount?.seller || unreadCount?.ppd || unreadCount?.transx;

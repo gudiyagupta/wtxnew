@@ -35,13 +35,13 @@ export const removeEmptyKeys = (obj: any) => {
 };
 
 // function to handle download
-export const handleDownload = async (url: string, name: string) => {
+export const handleDownload = async (url: string, name?: string) => {
   try {
     const response = await fetch(url);
     const blob = await response.blob();
     const link = document.createElement('a');
     link.href = window.URL.createObjectURL(blob);
-    link.download = name;
+    link.download = name || 'download';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -50,10 +50,11 @@ export const handleDownload = async (url: string, name: string) => {
   }
 };
 
-export const openImageInNewTab = (url: any) => {
+export const openImageInNewTab = (url: any, fileName?:string) => {
   const link = document.createElement('a');
   link.href = url;
   link.target = '_blank';
+  link.download = fileName || 'image'; 
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -63,6 +64,34 @@ export const formatDate = (dateValue: any, format?: any) => {
   const dateFormat = format ? format : 'MM/DD/YYYY, HH:mm';
   return dateValue ? moment(dateValue).format(dateFormat) : 'N/A';
 };
+
+// format message date 
+export const formatmesssageDate = (dateValue: any): string => {
+  if (!dateValue) return 'N/A';
+
+  const date = moment(dateValue);
+  const now = moment();
+
+  if (date.isSame(now, 'day')) {
+    return `Today - ${date.format('HH:mm')}`;
+  }
+
+  if (date.isSame(moment().subtract(1, 'day'), 'day')) {
+    return 'Yesterday';
+  }
+
+  const next5Days = [];
+  for (let i = 1; i <= 5; i++) {
+    next5Days.push(moment().add(i, 'day').format('YYYY-MM-DD'));
+  }
+
+  if (next5Days.includes(date.format('YYYY-MM-DD'))) {
+    return date.format('dddd'); 
+  }
+
+  return date.format('MM/DD/YYYY'); 
+};
+
 
 // function to map product attributes
 export const getProductAttribute = (attr: string) => {

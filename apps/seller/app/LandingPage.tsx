@@ -6,6 +6,11 @@ import SearchBar from '../components/aisearchBar/SearchBar';
 import ChatbotButton from '../components/chatbotButton/ChatbotButton';
 
 const LandingPage = () => {
+  const getLoggedUser = () => {
+    return window.localStorage.getItem('accessToken') || '';
+  };
+  const token = getLoggedUser();
+
   // handle redirection based on logged in user
   const handleStartSelling = () => {
     const accessToken = window.localStorage.getItem('accessToken');
@@ -258,31 +263,32 @@ const LandingPage = () => {
           </div>
         </section>
       </div> */}
-      <div className="bg-blue py-5 mt-14">
-        <div className="p-15">
-          <div className="d-flex flex-column align-items-center justify-content-center">
-            <span className="fs-1 text-white">
-              Ready to Grow Your Business?
-            </span>
-            <div className="d-flex align-items-center gap-3 pt-4">
-              {/* <button
+      {!token && (
+        <div className="bg-blue py-5 mt-14">
+          <div className="p-15">
+            <div className="d-flex flex-column align-items-center justify-content-center">
+              <span className="fs-1 text-white">
+                Ready to Grow Your Business?
+              </span>
+              <div className="d-flex align-items-center gap-3 pt-4">
+                {/* <button
                 type="button"
                 className="btn btn-outline-white btn-radius btn-padding py-2"
               >
                 <span className="fs-5">Chat with consultant</span>
               </button> */}
-              <button
-                className="btn btn-white btn-radius text-black px-7 py-2"
-                type="button"
-                onClick={handleStartSelling}
-              >
-                <span className="fs-5">Start Selling</span>
-              </button>
+                <button
+                  className="btn btn-white btn-radius text-black px-7 py-2"
+                  type="button"
+                  onClick={handleStartSelling}
+                >
+                  <span className="fs-5">Start Selling</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-
+      )}
       {/* <Modal show={modal} onHide={() => showModal(false)} className='pt-10'>
           <div className="modal-video-container">
             <video controls className="modal-video" width={500} autoPlay loop muted>
