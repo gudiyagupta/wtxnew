@@ -338,7 +338,7 @@ export const buildRFQQuery = ({
     must.push({
       query_string: {
         query: `*${search}*`,
-        fields: ['productName', 'id'],
+        fields: ['productName', `${tab === '2' ? 'ppdPoId' : 'id'}`],
         default_operator: 'AND',
       },
     });
