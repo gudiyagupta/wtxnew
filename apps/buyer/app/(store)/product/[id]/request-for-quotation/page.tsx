@@ -711,19 +711,23 @@ const RequestForQuotation = (props: any) => {
                                   values.date ? new Date(values.date) : null
                                 } // Set selected prop to value in Formik's state
                                    onChange={(date: any) => {
-                                const now = new Date();
+                                 const now = new Date();
 
-                                // If selected date is today and time is in the past, adjust to now
-                                const isToday =
-                                  date.toDateString() === now.toDateString();
-                                if (
-                                  isToday &&
-                                  date.getTime() <= now.getTime()
-                                ) {
-                                  date = new Date(
-                                    now.getTime() 
-                                  ); // Add 5 minutes buffer
-                                }
+                            const selected = new Date(date);
+
+                            // If selected date is today and time is in the past, adjust to now
+                            const isToday =
+                              date.toDateString() === now.toDateString();
+                            if (
+                              isToday &&
+                              selected.getTime() <= now.getTime()
+                            ) {
+                              date = new Date(now.getTime()); // Or add 5 mins if needed
+                            } else if (!isToday) {
+                              // Optional: Reset time to 00:00:00 for future dates
+                              selected.setHours(0, 0, 0, 0);
+                              date = selected;
+                            }
 
                                  setFieldValue('date', date);
                               }}

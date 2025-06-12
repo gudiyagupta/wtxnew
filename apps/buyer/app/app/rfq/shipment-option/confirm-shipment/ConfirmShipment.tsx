@@ -468,7 +468,7 @@ const ConfirmShipment = () => {
             accountId: selectedBank?.account_id,
             // note: added divide by 10 as plaid have max balance 200
             // need to change this later
-            amount:  totalPrice > 100 ? (100).toFixed(2) : (totalPrice / 10).toFixed(2)?.toString(),
+            amount: parseFloat(totalPrice).toFixed(2),
             receipientEmail: 'vani@yopmail.com',
             receipientId: 'ad3e07ce-c502-40fd-bce2-842616837ac9',
             receipientName: 'WTX ADMIN',
@@ -505,7 +505,7 @@ const ConfirmShipment = () => {
           input: {
             paymentBy: 'SHIPMENT',
             accountId: UserId,
-            amount:  totalPrice > 100 ? (100).toFixed(2) : (totalPrice / 10).toFixed(2)?.toString(),
+            amount:   parseFloat(totalPrice).toFixed(2),
             receipientEmail: 'vani@yopmail.com',
             receipientId: 'ad3e07ce-c502-40fd-bce2-842616837ac9',
             receipientName: 'WTX ADMIN',
@@ -712,16 +712,16 @@ const ConfirmShipment = () => {
         {/* choose payment option - payx / plaid */}
         {openPaymentOptionModal && (
           <PayxConfirmationModal
-            title="Payment Options"
-            subtitle="Choose Your Payment Options"
-            btnName1="Plaid"
-            btnName2="PayX"
-            btnName4="Direct Transfer"
-            btnName3="Cancel"
+            // title="Payment Options"
+            // subtitle="Choose Your Payment Options"
+            // btnName1="Plaid"
+            // btnName2="PayX"
+            // btnName4="Direct Transfer"
+            // btnName3="Cancel"
             ordertype="rfq"
             setamount={setamount}
             orderAmount={
-              totalPrice > 100 ? (100).toFixed(2) : (totalPrice / 10).toFixed(2)
+               parseFloat(totalPrice).toFixed(2)
             }
             integrityTracker={false}
             onClose={() => {
