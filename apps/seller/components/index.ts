@@ -2,8 +2,10 @@
 export * from './customFields/customComponents'
 export { default as NoDataFound } from './no-data-found/index'
 
+// wrapper
+export { default as PageStepWrapper } from './PageStepWrapper/PageStepWrapper'
 // button
-export {default as PrimaryButton} from './buttons/PrimaryButton'
+export { default as PrimaryButton } from './buttons/PrimaryButton'
 
 // spinner
 export { default as ButtonSpinner } from './spinner/ButtonSpinner';
