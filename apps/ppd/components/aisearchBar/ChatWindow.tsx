@@ -1,5 +1,5 @@
 'use client';
-// third party
+// third-party
 import React, { useState, useRef, useEffect } from 'react';
 import { X, Send } from 'lucide-react';
 import { usePathname } from 'next/navigation';
@@ -15,6 +15,7 @@ interface Message {
   sender: 'user' | 'ai';
   response?: any;
   source?: 'gpt';
+  intent?: any;
 }
 
 interface ChatWindowProps {
@@ -39,12 +40,14 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   );
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatWindowRef = useRef<HTMLDivElement>(null);
+
   const chatWindowWidth = 350;
   const chatWindowHeight = 500;
   const marginTop = 40;
   const marginLeft = 80;
   const marginBottom = 90;
   const marginRight = 40;
+
   const [position, setPosition] = useState(() => {
     if (typeof window === 'undefined') {
       return { x: marginLeft, y: marginTop };
@@ -67,7 +70,14 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     }
   });
 
-  const chatStyle = { left: `${position.x}px`, top: `${position.y}px` };
+  const chatStyle: any = {
+    left: position.x,
+    top: position.y,
+    position: 'fixed',
+    cursor: isDragging ? 'grabbing' : 'grab',
+    userSelect: isDragging ? 'none' : 'auto',
+    zIndex: 9999,
+  };
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -151,27 +161,65 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     return null;
   };
 
-  const handleMouseDown = (e: React.MouseEvent) => {
-    const rect = chatWindowRef.current?.getBoundingClientRect();
-    if (rect) {
-      setDragOffset({
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-      });
-      setIsDragging(true);
+  // DRAG LOGIC BELOW
+
+  // Clamp function allows dragging offscreen within some margin
+  const clampPosition = (x: number, y: number) => {
+    const margin = 200; // allow dragging 200px outside viewport
+    const minX = -margin;
+    const minY = -margin;
+    const maxX = (window.innerWidth ?? 0) - 50; // allow some part offscreen to right (50px)
+    const maxY = (window.innerHeight ?? 0) - 50; // same for bottom
+
+    return {
+      x: Math.min(Math.max(x, minX), maxX),
+      y: Math.min(Math.max(y, minY), maxY),
+    };
+  };
+
+  // We'll handle dragging only on header (drag handle)
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    // Only start drag if clicking header area
+    if ((e.target as HTMLElement).closest('.chat-header-2')) {
+      const rect = chatWindowRef.current?.getBoundingClientRect();
+      if (rect) {
+        setDragOffset({
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top,
+        });
+        setIsDragging(true);
+      }
     }
   };
 
-  const handleMouseUp = () => setIsDragging(false);
+  // Use global mousemove and mouseup handlers for smoother dragging (even outside div)
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!isDragging) return;
+      e.preventDefault();
+      const newPos = clampPosition(
+        e.clientX - dragOffset.x,
+        e.clientY - dragOffset.y
+      );
+      setPosition(newPos);
+    };
 
-  const handleMouseMove = (e: React.MouseEvent) => {
+    const handleMouseUp = () => {
+      if (isDragging) setIsDragging(false);
+    };
+
     if (isDragging) {
-      setPosition({
-        x: e.clientX - dragOffset.x,
-        y: e.clientY - dragOffset.y,
-      });
+      window.addEventListener('mousemove', handleMouseMove);
+      window.addEventListener('mouseup', handleMouseUp);
+      window.addEventListener('mouseleave', handleMouseUp);
     }
-  };
+
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+      window.removeEventListener('mouseleave', handleMouseUp);
+    };
+  }, [isDragging, dragOffset]);
 
   return (
     <div
@@ -179,9 +227,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
       className="chat-window"
       style={chatStyle}
       onMouseDown={handleMouseDown}
-      onMouseUp={handleMouseUp}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseUp}
     >
       <div className="chat-header-2">
         <h5 className="m-0 text-white">WorldTradeX AI Assistant</h5>

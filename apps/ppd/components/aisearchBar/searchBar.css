@@ -62,7 +62,7 @@
     z-index: 9999;
     overflow: hidden;
     resize: both;
-    transition: left 0.05s ease-out, top 0.05s ease-out;
+    transition: none;
 }
 
 .chat-header-2 {
@@ -72,7 +72,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    cursor: move;
+    cursor: grab;
+    user-select: none;
 }
 
 .close-btn {
@@ -93,6 +94,7 @@
     flex-direction: column;
     gap: 12px;
     background-color: #f5f8fa;
+    cursor: default;
 }
 
 .message {
