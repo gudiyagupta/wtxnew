@@ -5,7 +5,8 @@ import { X, Send } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 // query
 import { fetchAiQuery, GetAiHistory } from 'apps/ppd/utils/functions';
-import { formatSummary } from 'apps/ppd/utils'; // css
+import { formatSummary } from 'apps/ppd/utils';
+// css
 import './searchBar.css';
 
 interface Message {
