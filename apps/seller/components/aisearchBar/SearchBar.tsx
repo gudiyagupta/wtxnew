@@ -41,6 +41,8 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Ask AI..."
             aria-label="Search"
+            translate="no"
+            disabled={isChatOpen}
           />
           <button type="submit" className="search-btn">
             <Send className="ms-1" size={16} />
