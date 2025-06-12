@@ -126,3 +126,4 @@ export const TINS_TYPE_REQUIRED = 'TINS type is required';
 export const MAX_TIN_TYPE = 'TINS type should not exceed 18 characters'
 export const VALID_TIN_TYPE = 'TINS type must be alphanumeric with no spaces or special characters'
 export const TIN_TYPE_ERROR = 'TIN number must contain digits only'
+export const WTX_NO_IMAGE="https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg"

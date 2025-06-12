@@ -182,7 +182,8 @@ const RFQCard = (props: any) => {
               return (
                 <button
                   key={item.name}
-                  className="btn-internal-1"
+                   className={`btn-internal-1 ${props.tabtype === 'Gox' ? 'gox-padding' : ''}`}
+                  // className="btn-internal-1"
                   onClick={item.handler}
                   style={{ marginLeft: '10px' }}
                 >
@@ -222,6 +223,7 @@ const RFQCard = (props: any) => {
               return (
                 <button
                   key={item.name}
+
                   className="btn-internal-1"
                   style={{ marginRight: '10px' }}
                   onClick={item.handler}

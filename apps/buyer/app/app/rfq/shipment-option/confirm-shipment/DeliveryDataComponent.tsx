@@ -260,7 +260,7 @@ const DeliveryDataComponent: React.FC<DeliveryDataProps> = ({
           {/* # No. of Boxes */}
           <div className="col-lg-6">
             <label htmlFor="boxes" className="py-2">
-              # No. of Boxes
+              No. of Boxes
             </label>
             <input
               type="number"

@@ -144,7 +144,7 @@ const MovingCard = (props: any) => {
                     {OngoingInviteDetail?.quote?.productName}
                   </p>
                   <p className="nft-subtitle">
-                    RFQ ID: # {PoIDData ? PoIDData : OngoingInviteDetail?.id}
+                    RFQ ID:  {PoIDData ? PoIDData : OngoingInviteDetail?.id}
                   </p>
                   <div className="container mt-2">
                     <div className="row">
