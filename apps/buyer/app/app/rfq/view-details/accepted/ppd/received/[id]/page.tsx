@@ -88,37 +88,90 @@ export default function Id({ params }: Props) {
       }
     }
   }, [Accepted_Ppd_Po_Detail]);
-  const handleSkipPO = async (ProductIndex: any) => {
-    setDisabledStates((prev:any) => ({
-      ...prev,
-      [ProductIndex]: !prev[ProductIndex], // Toggle disabled state
-    }));
-    setbtnLoading(true);
-    try {
-      const { data } = await updateSellerOrderRestriction({
-        variables: {
-          input: {
-            ppdPoId: Accepted_Ppd_Po_Detail?.ppdPo?.poId,
-            productIdIndex: ProductIndex?.toString(),
-          },
+  const handleSkipPO = async (ProductIndex: number) => {
+  const productList = Accepted_Ppd_Po_Detail?.additionalRequiredProduct || [];
+  const product = productList[ProductIndex];
+
+  const isSellerOrderRequired = product?.isSellerOrderRequired === true;
+  const isCurrentlySkipped = disabledStates[ProductIndex] === true;
+  const willBeSkipped = !isCurrentlySkipped;
+
+  // Count how many required POs are not skipped
+  const requiredUnskippedCount = productList.filter(
+    (item: any, index: number) =>
+      item?.isSellerOrderRequired === true && !disabledStates[index]
+  ).length;
+
+  // ✅ Prevent skipping the last required PO
+  if (willBeSkipped && isSellerOrderRequired && requiredUnskippedCount <= 1) {
+    toast.error("At least one Sub PO must be connected to proceed with this order.");
+    return;
+  }
+
+  // Toggle UI state
+  setDisabledStates((prev: any) => ({
+    ...prev,
+    [ProductIndex]: willBeSkipped,
+  }));
+
+  setbtnLoading(true);
+  try {
+    const { data } = await updateSellerOrderRestriction({
+      variables: {
+        input: {
+          ppdPoId: Accepted_Ppd_Po_Detail?.ppdPo?.poId,
+          productIdIndex: ProductIndex.toString(),
         },
-      });
-      if (data?.updateSellerOrderRestriction?.success) {
-        setbtnLoading(false);
-        toast.success(data?.updateSellerOrderRestriction?.message);
-        setTimeout(() => {
-          window.location.reload();
-        }, 3000);
-      } else {
-        toast.error(data?.updateSellerOrderRestriction?.message);
-        setbtnLoading(false);
-      }
-    } catch (err: any) {
-      console.log(err);
-      toast.error(err.message);
-      setbtnLoading(false);
+      },
+    });
+
+    if (data?.updateSellerOrderRestriction?.success) {
+      toast.success(data?.updateSellerOrderRestriction?.message);
+      setTimeout(() => {
+        window.location.reload();
+      }, 3000);
+    } else {
+      toast.error(data?.updateSellerOrderRestriction?.message || "Update failed.");
     }
-  };
+  } catch (err: any) {
+    console.error(err);
+    toast.error(err.message || "Something went wrong.");
+  } finally {
+    setbtnLoading(false);
+  }
+};
+
+  // const handleSkipPO = async (ProductIndex: any) => {
+  //   setDisabledStates((prev:any) => ({
+  //     ...prev,
+  //     [ProductIndex]: !prev[ProductIndex], // Toggle disabled state
+  //   }));
+  //   setbtnLoading(true);
+  //   try {
+  //     const { data } = await updateSellerOrderRestriction({
+  //       variables: {
+  //         input: {
+  //           ppdPoId: Accepted_Ppd_Po_Detail?.ppdPo?.poId,
+  //           productIdIndex: ProductIndex?.toString(),
+  //         },
+  //       },
+  //     });
+  //     if (data?.updateSellerOrderRestriction?.success) {
+  //       setbtnLoading(false);
+  //       toast.success(data?.updateSellerOrderRestriction?.message);
+  //       setTimeout(() => {
+  //         window.location.reload();
+  //       }, 3000);
+  //     } else {
+  //       toast.error(data?.updateSellerOrderRestriction?.message);
+  //       setbtnLoading(false);
+  //     }
+  //   } catch (err: any) {
+  //     console.log(err);
+  //     toast.error(err.message);
+  //     setbtnLoading(false);
+  //   }
+  // };
   return (
     <Spinner show={loading || Poloading}>
       <div className="table-tabs rounded rf-det-container position-relative mt-2">
@@ -401,7 +454,8 @@ export default function Id({ params }: Props) {
                                 marginBottom: '10px',
                               }}
                             >
-                               {isSkipMode ? 'Skip PO' : 'Unskip PO'}
+                                {item?.isSellerOrderRequired === false ? 'Unskip PO' : 'Skip PO'}
+                               {/* {isSkipMode ? 'Skip PO' : 'Unskip PO'} */}
                               {/* {item?.isSellerOrderRequired === null
                                 ? 'Skip PO'
                                 : item?.isSellerOrderRequired

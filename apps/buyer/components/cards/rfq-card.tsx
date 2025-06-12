@@ -224,7 +224,7 @@ const RFQCard = (props: any) => {
                 <button
                   key={item.name}
 
-                  className="btn-internal-1"
+                 className={`btn-internal-1 ${props.tabtype === 'Gox' ? 'gox-padding' : ''}`}
                   style={{ marginRight: '10px' }}
                   onClick={item.handler}
                 >

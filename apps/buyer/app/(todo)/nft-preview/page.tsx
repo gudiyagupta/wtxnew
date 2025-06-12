@@ -202,7 +202,6 @@ const NftCardPreview = (props: any) => {
                       <button
                         className={
                           order?.orderStatus === 'OPEN' ||
-                          order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
                           order?.orderStatus === 'PAYMENT_INITIATED' ||
                           order?.orderStatus === 'PAYMENT_FAILED'
                             ? 'animate-button cursor-not'
@@ -210,7 +209,6 @@ const NftCardPreview = (props: any) => {
                         }
                         disabled={
                           order?.orderStatus === 'OPEN' ||
-                          order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
                           order?.orderStatus === 'PAYMENT_INITIATED' ||
                           order?.orderStatus === 'PAYMENT_FAILED'
                         }
