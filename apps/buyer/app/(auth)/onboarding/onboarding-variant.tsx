@@ -15,7 +15,7 @@ import {
 import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
 import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
-import { useDispatch } from 'react-redux';
+
 import { handleRequestKyc } from 'apps/buyer/utils/functions';
 interface CountryState {
   name: string;
