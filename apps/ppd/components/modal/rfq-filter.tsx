@@ -155,9 +155,37 @@ const Filters = (props: any) => {
                               ? 'Accepted On'
                               : props?.selctedTabIndex === '3'
                               ? 'Cancelled On'
-                              : 'Delivery Date'}
+                              : 'Posted On'}
                           </h2>
                           <div className="d-flex flex-column">
+                            <div className="form-check form-check-inline mt-2">
+                              <Field
+                                className="form-check-input"
+                                type="radio"
+                                name="deliveryDate"
+                                value="TODAY"
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="deliveryDate"
+                              >
+                                Today
+                              </label>
+                            </div>
+                            <div className="form-check form-check-inline mt-2">
+                              <Field
+                                className="form-check-input"
+                                type="radio"
+                                name="deliveryDate"
+                                value="THIS_WEEK"
+                              />
+                              <label
+                                className="form-check-label-1"
+                                htmlFor="deliveryDate"
+                              >
+                                This Week
+                              </label>
+                            </div>
                             <div className="form-check form-check-inline mt-2">
                               <Field
                                 className="form-check-input"
@@ -170,34 +198,6 @@ const Filters = (props: any) => {
                                 htmlFor="deliveryDate"
                               >
                                 This Month
-                              </label>
-                            </div>
-                            <div className="form-check form-check-inline mt-2">
-                              <Field
-                                className="form-check-input"
-                                type="radio"
-                                name="deliveryDate"
-                                value="NEXT_2MONTHS"
-                              />
-                              <label
-                                className="form-check-label-1"
-                                htmlFor="deliveryDate"
-                              >
-                                In Next 2 months
-                              </label>
-                            </div>
-                            <div className="form-check form-check-inline mt-2">
-                              <Field
-                                className="form-check-input"
-                                type="radio"
-                                name="deliveryDate"
-                                value="NEXT_3MONTHS"
-                              />
-                              <label
-                                className="form-check-label-1"
-                                htmlFor="deliveryDate"
-                              >
-                                In Next 3 months
                               </label>
                             </div>
                             <div className="form-check form-check-inline mt-2">
