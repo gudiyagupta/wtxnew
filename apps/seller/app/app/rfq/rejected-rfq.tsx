@@ -66,7 +66,7 @@ const RejectedRfq = (props: any) => {
 
             {
               range: {
-                createdAt: {
+                updatedAt: {
                   gte: Rejectedfilter?.postedOn?.startDate,
                   lte: Rejectedfilter?.postedOn?.endDate,
                 },
@@ -82,7 +82,7 @@ const RejectedRfq = (props: any) => {
       size: PAGE_SIZE,
       sort: [
         {
-          createdAt: {
+          updatedAt: {
             order: Rejectedfilter?.sortBy,
           },
         },

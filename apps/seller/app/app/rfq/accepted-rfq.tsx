@@ -238,7 +238,7 @@ const AcceptedRfq = (props: any) => {
 
             {
               range: {
-                createdAt: {
+                updatedAt: {
                   gte: Acceptedfilter?.postedOn?.startDate,
                   lte: Acceptedfilter?.postedOn?.endDate,
                 },
@@ -254,7 +254,7 @@ const AcceptedRfq = (props: any) => {
       size: PAGE_SIZE,
       sort: [
         {
-          createdAt: {
+          updatedAt: {
             order: Acceptedfilter?.sortBy,
           },
         },
