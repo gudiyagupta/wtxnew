@@ -338,7 +338,7 @@ export const buildRFQQuery = ({
     must.push({
       query_string: {
         query: `*${search}*`,
-        fields: ['productName', 'id'],
+        fields: ['productName', `${tab === '2' ? 'ppdPoId' : 'id'}`],
         default_operator: 'AND',
       },
     });
@@ -367,21 +367,29 @@ export const buildRFQQuery = ({
 // date range function
 export function getDateRangeFromDeliveryDate(deliveryDate: string | null) {
   if (!deliveryDate) return { customFromDate: null, customToDate: null };
-  const now = moment();
+
   let startDate = null;
   let endDate = null;
-  if (deliveryDate === 'THIS_MONTH') {
-    startDate = moment([now.year(), now.month(), 1]);
-    endDate = moment(startDate).endOf('month');
-  } else if (deliveryDate === 'NEXT_2MONTHS') {
-    startDate = moment([now.year(), now.month(), 1]);
-    endDate = moment(startDate).add(2, 'months').endOf('month');
-  } else if (deliveryDate === 'NEXT_3MONTHS') {
-    startDate = moment([now.year(), now.month(), 1]);
-    endDate = moment(startDate).add(3, 'months').endOf('month');
+
+  switch (deliveryDate) {
+    case 'TODAY':
+      startDate = moment.utc().startOf('day');
+      endDate = moment.utc().endOf('day');
+      break;
+    case 'THIS_WEEK':
+      startDate = moment.utc().startOf('isoWeek');
+      endDate = moment.utc().endOf('isoWeek');
+      break;
+    case 'THIS_MONTH':
+      startDate = moment.utc().startOf('month');
+      endDate = moment.utc().endOf('month');
+      break;
+    default:
+      return { customFromDate: null, customToDate: null };
   }
+
   return {
-    customFromDate: startDate ? startDate.toISOString() : null,
-    customToDate: endDate ? endDate.toISOString() : null,
+    customFromDate: startDate.toISOString(),
+    customToDate: endDate.toISOString(),
   };
 }

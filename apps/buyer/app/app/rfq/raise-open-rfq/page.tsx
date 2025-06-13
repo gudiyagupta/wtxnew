@@ -131,23 +131,19 @@ const ViewRaisedDetails = () => {
           },
         },
       });
-      trackMixpanelEvent(BUYER_RFQSELLER_RAISEDRFQ,{
-        status:data?.createOpenRFQ?.success
-      })
-      if (!data?.createOpenRFQ?.success){
+      trackMixpanelEvent(BUYER_RFQSELLER_RAISEDRFQ, {
+        status: data?.createOpenRFQ?.success,
+      });
+      if (!data?.createOpenRFQ?.success) {
         if (!data?.createOpenRFQ?.isBankAdded) {
           setShoBankConfimation(true);
-        }
-        else{
+        } else {
           toast.error(data?.createOpenRFQ?.message);
         }
-     
-
+      } else {
+        toast.success('Open RFQ Raised Successfully!');
+        setOpen(true);
       }
-       else {
-          toast.success('Open RFQ Raised Successfully!');
-          setOpen(true);
-        }
       setLoading(false);
     } catch (err: any) {
       toast.error(err.message);
@@ -544,7 +540,6 @@ const ViewRaisedDetails = () => {
                     </label>
                     <div className="w-50">
                       <label className="w-100">
-                        
                         <ReactDatePicker
                           showIcon
                           required
@@ -553,22 +548,22 @@ const ViewRaisedDetails = () => {
                           timeIntervals={15}
                           minDate={new Date()}
                           autoComplete="off"
-                           filterTime={(time) => {
-                                const now = new Date();
-                                const selectedDate = new Date(time);
+                          filterTime={(time) => {
+                            const now = new Date();
+                            const selectedDate = new Date(time);
 
-                                const isToday =
-                                  selectedDate.toDateString() ===
-                                  now.toDateString();
+                            const isToday =
+                              selectedDate.toDateString() ===
+                              now.toDateString();
 
-                                // If today, allow only future times
-                                if (isToday) {
-                                  return selectedDate.getTime() > now.getTime();
-                                }
+                            // If today, allow only future times
+                            if (isToday) {
+                              return selectedDate.getTime() > now.getTime();
+                            }
 
-                                // If not today, allow all times
-                                return true;
-                              }}
+                            // If not today, allow all times
+                            return true;
+                          }}
                           // minDate=}
                           name="expiryDate"
                           dateFormat="dd/MM/YYYY HH:mm:ss"
@@ -584,24 +579,27 @@ const ViewRaisedDetails = () => {
                               ? new Date(values.expiryDate)
                               : null
                           } // Set selected prop to value in Formik's state
-                             onChange={(date: any) => {
-                                const now = new Date();
+                          onChange={(date: any) => {
+                            const now = new Date();
 
-                                // If selected date is today and time is in the past, adjust to now
-                                const isToday =
-                                  date.toDateString() === now.toDateString();
-                                if (
-                                  isToday &&
-                                  date.getTime() <= now.getTime()
-                                ) {
-                                  date = new Date(
-                                    now.getTime()
-                                  ); // Add 5 minutes buffer
-                                }
+                            const selected = new Date(date);
 
-                               setFieldValue('expiryDate', date);
-                              }}
-                      
+                            // If selected date is today and time is in the past, adjust to now
+                            const isToday =
+                              date.toDateString() === now.toDateString();
+                            if (
+                              isToday &&
+                              selected.getTime() <= now.getTime()
+                            ) {
+                              date = new Date(now.getTime()); // Or add 5 mins if needed
+                            } else if (!isToday) {
+                              // Optional: Reset time to 00:00:00 for future dates
+                              selected.setHours(0, 0, 0, 0);
+                              date = selected;
+                            }
+
+                            setFieldValue('expiryDate', date);
+                          }}
                         />
                       </label>
                     </div>
@@ -643,7 +641,9 @@ const ViewRaisedDetails = () => {
                 />
               )}
               {showBankConfirmation && (
-                <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
+                <BankConfirmationModal
+                  onClose={() => setShoBankConfimation(false)}
+                />
               )}
             </>
           )}

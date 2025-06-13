@@ -906,17 +906,17 @@ export default function Id({ params }: Props) {
                                           <td>
                                             <div
                                               onClick={() => {
-                                                if (item?.sellerPoId) {
+                                                if (item?.sellerPoIds) {
                                                   window.location.href = `/app/orders/${item.sellerPoId}?PoType=Seller`;
                                                 }
                                               }}
                                               className={`cursor-pointer ${
-                                                !item?.sellerPoId
+                                                (!item?.sellerPoId|| !item?.orderStatus)
                                                   ? 'pointer-events-none opacity-50'
                                                   : ''
                                               }`}
                                               title={
-                                                !item?.sellerPoId
+                                                (!item?.sellerPoId||!item?.orderStatus)
                                                   ? 'This item was skipped from the PO'
                                                   : 'View Order'
                                               }

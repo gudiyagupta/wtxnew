@@ -819,6 +819,8 @@
 }
 .gox-padding {
   height:42px!important;
+  font-size: 10px!important;
+  padding: 2px 7px!important;
 }
 .btn-internal-1 {
   height: 32px;
@@ -1832,6 +1834,7 @@ input:disabled {
   }
 }
 
+
 @media (max-width: 600px) {
   .stat-card-container-1 {
     padding: 20px 0px;
@@ -2022,6 +2025,13 @@ input:disabled {
   .col-xl-2-3 {
     width: 100% !important;
   }
+}
+@media (max-width: 1150px) {
+  .gox-padding {
+  height:42px!important;
+  font-size: 9px!important;
+  padding: 0px 2px!important;
+}
 }
 /*  */
 .fly-up{

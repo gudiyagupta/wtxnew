@@ -222,6 +222,14 @@ const AcceptedActionNeeded = (props: any) => {
               name: item?.openRFQ ? 'Open RFQ' : 'Invited RFQ',
               type: 'basic',
             },
+              {
+                    name: TabType === 'TransX'?'Gox PO Received':
+                    TabType==="PPD"?'Ppd PO Received':
+                    TabType==="Seller"?"Seller PO Received":"",
+                    type: 'basic',
+                  },
+                
+                
             ...(item?.isSampleOrder
               ? [
                   {
