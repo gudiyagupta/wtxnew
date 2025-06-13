@@ -1,7 +1,7 @@
 import {
   formatDate,
   getFileType,
-  openImageInNewTab,
+  handleDownload,
 } from 'apps/seller/utils/functions';
 import { RfqProps, attachmentProps, businessProps } from './interfaces';
 
@@ -115,7 +115,7 @@ const RFQDetails: React.FC<RFQDetailsProps> = ({
                   <div
                     key={index}
                     className="col-lg-3 col-md-4 d-flex mt-2  col-9 cursor-pointer"
-                    onClick={() => openImageInNewTab(item?.url)}
+                    onClick={() => handleDownload(item?.url)}
                   >
                     <div className="d-flex">
                       {item?.type === 'image' ? (
