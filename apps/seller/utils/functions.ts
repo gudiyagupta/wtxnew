@@ -69,14 +69,14 @@ export const formatDate = (dateValue: any, format?: any) => {
 export const formatmesssageDate = (dateValue: any): string => {
   if (!dateValue) return 'N/A';
 
-  const date = moment(dateValue);
+  const messageDate = moment(dateValue);
   const now = moment();
 
-  if (date.isSame(now, 'day')) {
-    return `Today - ${date.format('HH:mm')}`;
+  if (messageDate.isSame(now, 'day')) {
+    return `Today - ${messageDate.format('HH:mm')}`;
   }
 
-  if (date.isSame(moment().subtract(1, 'day'), 'day')) {
+  if (messageDate.isSame(moment().subtract(1, 'day'), 'day')) {
     return 'Yesterday';
   }
 
@@ -85,11 +85,11 @@ export const formatmesssageDate = (dateValue: any): string => {
     next5Days.push(moment().add(i, 'day').format('YYYY-MM-DD'));
   }
 
-  if (next5Days.includes(date.format('YYYY-MM-DD'))) {
-    return date.format('dddd'); 
+  if (next5Days.includes(messageDate.format('YYYY-MM-DD'))) {
+    return messageDate.format('dddd'); 
   }
 
-  return date.format('MM/DD/YYYY'); 
+  return messageDate.format('MM/DD/YYYY'); 
 };
 
 
