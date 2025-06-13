@@ -1,4 +1,5 @@
 'use client';
+import { useEffect, useState } from 'react';
 import { Globe } from 'lucide-react';
 import PublicFooter from '../components/public-footer/public-footer';
 import PublicHeader from '../components/public-header/public-header';
@@ -6,10 +7,13 @@ import SearchBar from '../components/aisearchBar/SearchBar';
 import ChatbotButton from '../components/chatbotButton/ChatbotButton';
 
 const LandingPage = () => {
-  const getLoggedUser = () => {
-    return window.localStorage.getItem('accessToken') || '';
-  };
-  const token = getLoggedUser();
+  const [token, setToken] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setToken(window.localStorage.getItem('accessToken'));
+    }
+  }, []);
 
   // handle redirection based on logged in user
   const handleStartSelling = () => {
