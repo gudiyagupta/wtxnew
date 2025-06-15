@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation';
 import './searchBar.css';
 import BusinessCard from '../buisnessCard/BusinessCard';
 import PackageDetailCard from '../buisnessCard/PackageDetailCard';
-import {  WTX_NO_IMAGE } from 'apps/buyer/constants/error_constants';
+import { WTX_NO_IMAGE } from 'apps/buyer/constants/error_constants';
 
 interface Message {
   id: string;
@@ -72,7 +72,14 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     }
   });
 
-  const chatStyle = { left: `${position.x}px`, top: `${position.y}px` };
+  const chatStyle: any = {
+    left: position.x,
+    top: position.y,
+    position: 'fixed',
+    cursor: isDragging ? 'grabbing' : 'grab',
+    userSelect: isDragging ? 'none' : 'auto',
+    zIndex: 9999,
+  };
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -101,16 +108,16 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
 
   useEffect(() => {
     if (!businessData || businessData.length === 0) return;
- 
+
     setMessages((prevMessages) =>
       prevMessages.map((msg) => {
         const match = businessData?.find(
           (item: any) =>
             item.query.trim().toLowerCase() === msg.text.trim().toLowerCase() &&
-          msg.sender === 'user' &&
-          !msg.response
+            msg.sender === 'user' &&
+            !msg.response
         );
-        console.log("match",match)
+        console.log('match', match);
         if (match) {
           setLoadingResponseFor(null);
           return {
@@ -130,7 +137,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
         const existingTexts = new Set(
           prevMessages.map((msg) => msg.text.trim().toLowerCase())
         );
-        console.log("businessData",businessData)
         const restored = businessData
           .filter(
             (item: any) => !existingTexts.has(item.query.trim().toLowerCase())
@@ -174,98 +180,98 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     setNewMessage('');
   };
 
-   const formatSummary = (text: string) => {
-     if (!text) return null;
-   
-     const lines = text
-       .split('\n')
-       .map((l) => l.replace(/^-+\s*/, '').trim())
-       .filter(Boolean);
-   
-     const elements: React.ReactNode[] = [];
-   
-     const renderLineWithLinks = (line: string, lineIndex: number) => {
-       const parts: React.ReactNode[] = [];
-       let lastIndex = 0;
-     
-       // Match both Markdown-style links and plain URLs or domains
-       const regex = /\[([^\]]+)\]\(([^)]+)\)|\b(https?:\/\/[^\s)]+|www\.[^\s)]+|[a-z0-9.-]+\.[a-z]{2,})(?![^<]*>)/gi;
-     
-       let match;
-       while ((match = regex.exec(line)) !== null) {
-         const [fullMatch, markdownText, markdownUrl, plainUrl] = match;
-     
-         // Push text before the match
-         if (match.index > lastIndex) {
-           parts.push(line.slice(lastIndex, match.index));
-         }
-     
-         if (markdownText && markdownUrl) {
-           // Markdown link
-           parts.push(
-             <a
-               key={`md-${lineIndex}-${match.index}`}
-               href={markdownUrl}
-               target="_blank"
-               rel="noopener noreferrer"
-               className="text-primary hover:underline"
-             >
-               {markdownText}
-             </a>
-           );
-         } else if (plainUrl) {
-           let url = plainUrl;
-           if (!/^https?:\/\//i.test(url)) {
-             url = 'https://' + url;
-           }
-     
-           parts.push(
-             <a
-               key={`plain-${lineIndex}-${match.index}`}
-               href={url}
-               target="_blank"
-               rel="noopener noreferrer"
-               className="text-primary hover:underline"
-             >
-               {plainUrl}
-             </a>
-           );
-         }
-     
-         lastIndex = regex.lastIndex;
-       }
-     
-       if (lastIndex < line.length) {
-         parts.push(line.slice(lastIndex));
-       }
-     
-       return <>{parts.length > 0 ? parts : [line]}</>;
-     };
-     
-   
-     const fullText = lines.join(' ');
-     const stepMatches = fullText.split(/(?=\d+\.\s)/g);
-   
-     stepMatches.forEach((segment, index) => {
-       const match = segment.match(/^(\d+)\.\s+(.*)/);
-       if (match) {
-         const stepContent = match[2].trim();
-         elements.push(
-           <li key={`step-${index}`} className="mb-2">
-             {renderLineWithLinks(stepContent, index)}
-           </li>
-         );
-       } else {
-         elements.push(
-           <div key={`para-${index}`} className="mb-2">
-             {renderLineWithLinks(segment, index)}
-           </div>
-         );
-       }
-     });
-   
-     return <ol className="list-decimal ml-6">{elements}</ol>;
-   };
+  const formatSummary = (text: string) => {
+    if (!text) return null;
+
+    const lines = text
+      .split('\n')
+      .map((l) => l.replace(/^-+\s*/, '').trim())
+      .filter(Boolean);
+
+    const elements: React.ReactNode[] = [];
+
+    const renderLineWithLinks = (line: string, lineIndex: number) => {
+      const parts: React.ReactNode[] = [];
+      let lastIndex = 0;
+
+      // Match both Markdown-style links and plain URLs or domains
+      const regex =
+        /\[([^\]]+)\]\(([^)]+)\)|\b(https?:\/\/[^\s)]+|www\.[^\s)]+|[a-z0-9.-]+\.[a-z]{2,})(?![^<]*>)/gi;
+
+      let match;
+      while ((match = regex.exec(line)) !== null) {
+        const [fullMatch, markdownText, markdownUrl, plainUrl] = match;
+
+        // Push text before the match
+        if (match.index > lastIndex) {
+          parts.push(line.slice(lastIndex, match.index));
+        }
+
+        if (markdownText && markdownUrl) {
+          // Markdown link
+          parts.push(
+            <a
+              key={`md-${lineIndex}-${match.index}`}
+              href={markdownUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline"
+            >
+              {markdownText}
+            </a>
+          );
+        } else if (plainUrl) {
+          let url = plainUrl;
+          if (!/^https?:\/\//i.test(url)) {
+            url = 'https://' + url;
+          }
+
+          parts.push(
+            <a
+              key={`plain-${lineIndex}-${match.index}`}
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline"
+            >
+              {plainUrl}
+            </a>
+          );
+        }
+
+        lastIndex = regex.lastIndex;
+      }
+
+      if (lastIndex < line.length) {
+        parts.push(line.slice(lastIndex));
+      }
+
+      return <>{parts.length > 0 ? parts : [line]}</>;
+    };
+
+    const fullText = lines.join(' ');
+    const stepMatches = fullText.split(/(?=\d+\.\s)/g);
+
+    stepMatches.forEach((segment, index) => {
+      const match = segment.match(/^(\d+)\.\s+(.*)/);
+      if (match) {
+        const stepContent = match[2].trim();
+        elements.push(
+          <li key={`step-${index}`} className="mb-2">
+            {renderLineWithLinks(stepContent, index)}
+          </li>
+        );
+      } else {
+        elements.push(
+          <div key={`para-${index}`} className="mb-2">
+            {renderLineWithLinks(segment, index)}
+          </div>
+        );
+      }
+    });
+
+    return <ol className="list-decimal ml-6">{elements}</ol>;
+  };
 
   // this function renders the message content based on the source of the response
   // if the source is elasticsearch, it displays product details, otherwise it formats the summary from gpt
@@ -289,17 +295,19 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
             >
               {/* Product Image */}
               {/* {product._source?.image && ( */}
-                <img
-                  src={product._source?.image? product._source?.image:WTX_NO_IMAGE}
-                  alt={product._source.name || 'Product Image'}
-                  style={{
-                    width: 40,
-                    height: 40,
-                    objectFit: 'cover',
-                    marginRight: 8,
-                    borderRadius: 4,
-                  }}
-                />
+              <img
+                src={
+                  product._source?.image ? product._source?.image : WTX_NO_IMAGE
+                }
+                alt={product._source.name || 'Product Image'}
+                style={{
+                  width: 40,
+                  height: 40,
+                  objectFit: 'cover',
+                  marginRight: 8,
+                  borderRadius: 4,
+                }}
+              />
               {/* )} */}
 
               <div>
@@ -315,13 +323,12 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
                 >
                   {product._source?.name || 'Unnamed Product'}
                 </a>
-
                 Unit Price
                 {!isNaN(Number(product._source?.unitPrice)) && (
-  <span style={{ fontSize: 12, color: '#555' }}>
-    ${Number(product._source.unitPrice).toFixed(2)}
-  </span>
-)}
+                  <span style={{ fontSize: 12, color: '#555' }}>
+                    ${Number(product._source.unitPrice).toFixed(2)}
+                  </span>
+                )}
                 {/* {product._source?.unitPrice && (
                   <span style={{ fontSize: 12, color: '#555' }}>
                     ${product._source?.unitPrice&& product._source?.unitPrice?.toFixed(2)}
@@ -354,7 +361,10 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     }
 
     // DynamoDB Business Cards
-    if ((msg.intent === 'Gox' || msg?.intent === 'ppd') && msg.source==="dynamodb") {
+    if (
+      (msg.intent === 'Gox' || msg?.intent === 'ppd') &&
+      msg.source === 'dynamodb'
+    ) {
       return (
         <div
           className="message-content bg-light p-3 rounded mt-2"
@@ -363,20 +373,19 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
           {msg?.response.map((business: any, index: number) => {
             return (
               <>
-                <div key={`dynamo-${index}`} className="mb-3"
-                   onClick={() => {
-                    
-                    if(msg?.intent === 'ppd' &&  msg?.source === 'dynamodb'){
-
-                      if(token){
-
+                <div
+                  key={`dynamo-${index}`}
+                  className="mb-3"
+                  onClick={() => {
+                    if (msg?.intent === 'ppd' && msg?.source === 'dynamodb') {
+                      if (token) {
                         window.location.href = '/app/rfq/raise-rfq-ppd';
-                      }
-                      else{
+                      } else {
                         window.location.href = '/login';
                       }
                     }
-                  }}>
+                  }}
+                >
                   <BusinessCard
                     name={business?.businessName}
                     rating={business?.averageRating}
@@ -393,8 +402,8 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     }
     if (
       (msg?.intent === 'price-comparison-product' ||
-      msg?.intent === 'price-comparison') &&
-      msg.source==="dynamodb"
+        msg?.intent === 'price-comparison') &&
+      msg.source === 'dynamodb'
     ) {
       return (
         <div
@@ -407,7 +416,11 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
                 <div key={`dynamo-${index}`} className="mb-3">
                   <PackageDetailCard
                     packageName={PackageData?.packageName}
-                    dimensions={PackageData?.packageDimensions?`${PackageData?.packageDimensions?.length}x${PackageData?.packageDimensions?.width}x${PackageData?.packageDimensions?.height} ${PackageData?.packageDimensions?.dimensionUnit}`:""}
+                    dimensions={
+                      PackageData?.packageDimensions
+                        ? `${PackageData?.packageDimensions?.length}x${PackageData?.packageDimensions?.width}x${PackageData?.packageDimensions?.height} ${PackageData?.packageDimensions?.dimensionUnit}`
+                        : ''
+                    }
                     weightRange={`${PackageData?.minWeight}- ${PackageData?.maxWeight}`}
                     pricePerWeight={PackageData?.pricePerWeight}
                     transitTime={PackageData?.transitEstimatedDays}
@@ -429,27 +442,67 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     return null;
   };
 
-  const handleMouseDown = (e: React.MouseEvent) => {
-    const rect = chatWindowRef.current?.getBoundingClientRect();
-    if (rect) {
-      setDragOffset({
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-      });
-      setIsDragging(true);
+  // DRAG LOGIC BELOW
+
+  // Clamp function allows dragging offscreen within some margin
+  const clampPosition = (x: number, y: number) => {
+    const margin = 200;
+
+    const minX = -margin;
+    const minY = 10;
+
+    const maxX = (window.innerWidth ?? 0) - 50;
+    const maxY = (window.innerHeight ?? 0) - 50;
+
+    return {
+      x: Math.min(Math.max(x, minX), maxX),
+      y: Math.min(Math.max(y, minY), maxY),
+    };
+  };
+
+  // handle dragging only on header (drag handle)
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    // Only start drag if clicking header area
+    if ((e.target as HTMLElement).closest('.chat-header-2')) {
+      const rect = chatWindowRef.current?.getBoundingClientRect();
+      if (rect) {
+        setDragOffset({
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top,
+        });
+        setIsDragging(true);
+      }
     }
   };
 
-  const handleMouseUp = () => setIsDragging(false);
+  // Use global mousemove and mouseup handlers for smoother dragging (even outside div)
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!isDragging) return;
+      e.preventDefault();
+      const newPos = clampPosition(
+        e.clientX - dragOffset.x,
+        e.clientY - dragOffset.y
+      );
+      setPosition(newPos);
+    };
 
-  const handleMouseMove = (e: React.MouseEvent) => {
+    const handleMouseUp = () => {
+      if (isDragging) setIsDragging(false);
+    };
+
     if (isDragging) {
-      setPosition({
-        x: e.clientX - dragOffset.x,
-        y: e.clientY - dragOffset.y,
-      });
+      window.addEventListener('mousemove', handleMouseMove);
+      window.addEventListener('mouseup', handleMouseUp);
+      window.addEventListener('mouseleave', handleMouseUp);
     }
-  };
+
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+      window.removeEventListener('mouseleave', handleMouseUp);
+    };
+  }, [isDragging, dragOffset]);
 
   return (
     <div
@@ -457,9 +510,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
       className="chat-window"
       style={chatStyle}
       onMouseDown={handleMouseDown}
-      onMouseUp={handleMouseUp}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseUp}
     >
       <div className="chat-header-2">
         <h5 className="m-0 text-white">WorldTradeX AI Assistant</h5>
@@ -476,7 +526,9 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
                 msg.sender === 'user' ? 'user-message' : 'ai-message'
               }`}
             >
-              <div className="message-content">{msg.text}</div>
+              <div className="message-content" translate="no">
+                {msg.text}
+              </div>
             </div>
             {msg.response ? (
               <div className="message ai-message">

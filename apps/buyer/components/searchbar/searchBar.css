@@ -59,9 +59,10 @@
     box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
     display: flex;
     flex-direction: column;
-    z-index: 1000;
+    z-index: 10004 !important;
     overflow: hidden;
     resize: both;
+    transition: none;
 }
 
 .chat-header-2 {
@@ -71,7 +72,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    cursor: move;
+    cursor: grab;
+    user-select: none;
 }
 
 .close-btn {
@@ -92,6 +94,7 @@
     flex-direction: column;
     gap: 12px;
     background-color: #f5f8fa;
+    cursor: default;
 }
 
 .message {

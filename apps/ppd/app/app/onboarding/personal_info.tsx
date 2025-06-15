@@ -11,6 +11,11 @@ const PersonalInfo = (props: any) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
 
+      if (file.size === 0) {
+        toast.error('File size must be greater than 0MB.');
+        return;
+      }
+
       // Check if the total number of attachments exceeds the limit (6)
       if (values.id_document.length >= 6) {
         toast.error('You can only upload up to 6 attachments.');

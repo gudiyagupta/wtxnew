@@ -164,11 +164,13 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
 
   // Clamp function allows dragging offscreen within some margin
   const clampPosition = (x: number, y: number) => {
-    const margin = 200; // allow dragging 200px outside viewport
+    const margin = 200;
+
     const minX = -margin;
-    const minY = -margin;
-    const maxX = (window.innerWidth ?? 0) - 50; // allow some part offscreen to right (50px)
-    const maxY = (window.innerHeight ?? 0) - 50; // same for bottom
+    const minY = 10;
+
+    const maxX = (window.innerWidth ?? 0) - 50;
+    const maxY = (window.innerHeight ?? 0) - 50;
 
     return {
       x: Math.min(Math.max(x, minX), maxX),
