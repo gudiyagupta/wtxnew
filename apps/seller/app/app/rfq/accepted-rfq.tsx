@@ -389,7 +389,6 @@ const AcceptedRfq = (props: any) => {
   // map updated list
 
   // get updated list
-
   // function to handle plaid payment
   const handlePlaidPayment = async () => {
     toastId = toast.loading('Payment in progress...');
@@ -420,6 +419,7 @@ const AcceptedRfq = (props: any) => {
       setTranferLoader(false);
     }
   };
+
 
   // handle add Order For Tracker
   const handleAddOrderForTracker = async (values: any) => {
@@ -467,6 +467,7 @@ const AcceptedRfq = (props: any) => {
   // function to check if seller has already added data when tracker is false
   const handleAddIntegrity = () => {
     if (rfqDetails) {
+      console.log("rfqDetails",rfqDetails)
       // check if seller has added tracker data
       if (rfqDetails?.trackerData) {
         // open continue to pay modal
@@ -487,7 +488,6 @@ const AcceptedRfq = (props: any) => {
   // function to handle place tracker order button
   const handlePlaceTrackOrder = async (item: any) => {
     setRfqDetails(item);
-
     // call api - to get product data
     if (item?.id && item?.btn_value) {
       await getProductData({
@@ -762,6 +762,7 @@ const AcceptedRfq = (props: any) => {
             // btnName4="Direct Transfer"
             ordertype="rfq"
             orderAmount={paymentInputData?.amount}
+            TrackerNumber={rfqDetails?.trackerData?.trackerRequired}
             integrityTracker={true}
             onClose={() => {
               setOpenPaymentOptionModal(false);
