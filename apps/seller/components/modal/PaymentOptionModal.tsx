@@ -126,7 +126,7 @@ const PayxConfirmationModal = ({
                     <h5 className="fw-bold mb-3">Price Breakdown</h5>
                     <ul className="list-unstyled">
                       <li className="d-flex justify-content-between">
-                        <span>Order Amount</span>
+                        <span>Tracker Cost ({TrackerNumber})</span>
                         <span>$ {orderAmount}</span>
                       </li>
 
