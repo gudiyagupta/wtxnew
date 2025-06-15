@@ -19,6 +19,11 @@ const PersonalInfo = (props: any) => {
         toast.error('You can only upload up to 6 attachments.');
         return;
       }
+
+      if (file.size === 0) {
+        toast.error('File size must be greater than 0MB.');
+        return;
+      }
       if (file.size > 10 * 1024 * 1024) {
         toast.error('File size should not exceed 10MB.');
         return;
@@ -60,6 +65,12 @@ const PersonalInfo = (props: any) => {
         toast.error('You can only upload up to 6 attachments.');
         return;
       }
+
+      if (file.size === 0) {
+        toast.error('File size must be greater than 0MB.');
+        return;
+      }
+
       if (file.size > 10 * 1024 * 1024) {
         toast.error('File size should not exceed 10MB.');
         return;

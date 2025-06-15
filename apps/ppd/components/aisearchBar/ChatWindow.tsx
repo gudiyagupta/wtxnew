@@ -239,7 +239,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
         {messages.map((msg) => (
           <React.Fragment key={msg.id}>
             {msg.sender === 'user' ? (
-              <div className="message user-message">
+              <div className="message user-message" translate="no">
                 <div className="message-content">{msg.text}</div>
               </div>
             ) : msg.source === 'gpt' ? (

@@ -24,8 +24,8 @@ const RejectedRfq = (props: any) => {
   const [userId, setUserId] = useState<string>('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-   const debouncedSearchTerm = useDebounce(cancelsearchParam, 1000); // 1s delay
-    const shouldClause = useMemo(() => {
+  const debouncedSearchTerm = useDebounce(cancelsearchParam, 1000); // 1s delay
+  const shouldClause = useMemo(() => {
     if (!debouncedSearchTerm) return [];
 
     return [
@@ -48,7 +48,7 @@ const RejectedRfq = (props: any) => {
     setUserId(id);
     fetchOngoingRFQs(id, 1); // page 1 on mount
     trackMixpanelEvent(TRACK_RFQ_REJECTED_TAB_VIEW);
-  }, [cancelsearchParam,Rejectedfilter]);
+  }, [debouncedSearchTerm, Rejectedfilter]);
 
   const fetchOngoingRFQs = async (id: string, page: number) => {
     setIsLoading(true);
@@ -63,10 +63,10 @@ const RejectedRfq = (props: any) => {
                 cancelledQuoteSenderIds: [id],
               },
             },
-          
+
             {
               range: {
-                createdAt: {
+                updatedAt: {
                   gte: Rejectedfilter?.postedOn?.startDate,
                   lte: Rejectedfilter?.postedOn?.endDate,
                 },
@@ -82,7 +82,7 @@ const RejectedRfq = (props: any) => {
       size: PAGE_SIZE,
       sort: [
         {
-          createdAt: {
+          updatedAt: {
             order: Rejectedfilter?.sortBy,
           },
         },

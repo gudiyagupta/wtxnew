@@ -195,15 +195,15 @@ const AcceptedRfq = (props: any) => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
   }, [bankListData]);
- const debouncedSearchTerm = useDebounce(acceptedsearchParam, 1000); // 1s delay
-    const shouldClause = useMemo(() => {
+  const debouncedSearchTerm = useDebounce(acceptedsearchParam, 1000); // 1s delay
+  const shouldClause = useMemo(() => {
     if (!debouncedSearchTerm) return [];
 
     return [
       {
         query_string: {
           query: `*${debouncedSearchTerm}*`,
-          fields: ['productName', 'id'],
+          fields: ['productName', 'sellerPoId'],
           default_operator: 'AND',
         },
       },
@@ -215,7 +215,7 @@ const AcceptedRfq = (props: any) => {
     setUserId(id);
     fetchOngoingRFQs(id, 1); // page 1 on mount
     trackMixpanelEvent(TRACK_RFQ_ACCEPTED_TAB_VIEW);
-  }, [debouncedSearchTerm,Acceptedfilter]);
+  }, [debouncedSearchTerm, Acceptedfilter]);
 
   const fetchOngoingRFQs = async (id: string, page: number) => {
     setIsLoading(true);
@@ -232,30 +232,29 @@ const AcceptedRfq = (props: any) => {
             },
             {
               term: {
-                'acceptedQuote.sellerId':
-                  id,
+                'acceptedQuote.sellerId': id,
               },
             },
-            
-                {
+
+            {
               range: {
-                createdAt: {
+                updatedAt: {
                   gte: Acceptedfilter?.postedOn?.startDate,
                   lte: Acceptedfilter?.postedOn?.endDate,
                 },
               },
             },
           ],
-           ...(shouldClause?.length > 0
+          ...(shouldClause?.length > 0
             ? { should: shouldClause, minimum_should_match: 1 }
             : {}),
         },
       },
       from,
       size: PAGE_SIZE,
-        sort: [
+      sort: [
         {
-          createdAt: {
+          updatedAt: {
             order: Acceptedfilter?.sortBy,
           },
         },
@@ -284,12 +283,11 @@ const AcceptedRfq = (props: any) => {
     list.map((item: any) => ({
       id: `${item?.id}`,
       title: 'PO ID:',
-      image:
-        !item?.openRFQ
-          ? `${item?.productImage}`
-          : item?.attachments?.[0]?.url
-          ? item?.attachments?.[0]?.url
-          : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
+      image: !item?.openRFQ
+        ? `${item?.productImage}`
+        : item?.attachments?.[0]?.url
+        ? item?.attachments?.[0]?.url
+        : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
       title_value: `${item?.sellerPoId}`,
       btn_value: item?.openRFQ ? 'Open' : 'Invited',
       subtitle1: `${item?.productName}`,
@@ -311,83 +309,81 @@ const AcceptedRfq = (props: any) => {
       sellerPoId: item?.sellerPoId,
       quoteId: item?.quoteId,
       farmLocation: item?.farmLocation,
-      items:
-        !item?.openRFQ
-          ? [
-              {
-                key: 'RFQ Posted By: ',
-                value: `${
-                  item.buyerData?.name
-                    ? item.buyerData?.name
-                    : item?.buyerName
-                    ? item?.buyerName
-                    : 'N/A'
-                }`,
-              },
+      items: !item?.openRFQ
+        ? [
+            {
+              key: 'RFQ Posted By: ',
+              value: `${
+                item.buyerData?.name
+                  ? item.buyerData?.name
+                  : item?.buyerName
+                  ? item?.buyerName
+                  : 'N/A'
+              }`,
+            },
 
-              {
-                key: 'Send Quotation by: ',
-                value: `${
-                  item?.expiryDate
-                    ? formatDate(item?.expiryDate, 'D-MMM-YY, HH:mm')
-                    : 'N/A'
-                }`,
-              },
-            ]
-          : [
-              {
-                key: 'RFQ Posted By: ',
-                value: `${
-                  item.buyerData?.name
-                    ? item.buyerData?.name
-                    : item?.buyerName
-                    ? item?.buyerName
-                    : 'N/A'
-                }`,
-              },
-            ],
-      features:
-        !item?.openRFQ
-          ? [
-              {
-                key: 'Expected Ready for pick up',
-                value: item?.estimateTime ? `${item.estimateTime} days` : 'N/A',
-              },
-              {
-                key: 'RFQ Posted On',
-                value: `${
-                  item?.createdAt
-                    ? formatDate(item.createdAt, 'D-MMM-YY, HH:mm')
-                    : 'N/A'
-                }`,
-              },
-              {
-                key: 'RFQ Accepted On',
-                value: `${
-                  item?.updatedAt
-                    ? formatDate(item.updatedAt, 'D-MMM-YY, HH:mm')
-                    : 'N/A'
-                }`,
-              },
-            ]
-          : [
-              {
-                key: 'RFQ Posted On',
-                value: `${
-                  item?.createdAt
-                    ? formatDate(item.createdAt, 'D-MMM-YY, HH:mm')
-                    : 'N/A'
-                }`,
-              },
-              {
-                key: 'RFQ Accepted On',
-                value: `${
-                  item?.updatedAt
-                    ? formatDate(item.updatedAt, 'D-MMM-YY, HH:mm')
-                    : 'N/A'
-                }`,
-              },
-            ],
+            {
+              key: 'Send Quotation by: ',
+              value: `${
+                item?.expiryDate
+                  ? formatDate(item?.expiryDate, 'D-MMM-YY, HH:mm')
+                  : 'N/A'
+              }`,
+            },
+          ]
+        : [
+            {
+              key: 'RFQ Posted By: ',
+              value: `${
+                item.buyerData?.name
+                  ? item.buyerData?.name
+                  : item?.buyerName
+                  ? item?.buyerName
+                  : 'N/A'
+              }`,
+            },
+          ],
+      features: !item?.openRFQ
+        ? [
+            {
+              key: 'Expected Ready for pick up',
+              value: item?.estimateTime ? `${item.estimateTime} days` : 'N/A',
+            },
+            {
+              key: 'RFQ Posted On',
+              value: `${
+                item?.createdAt
+                  ? formatDate(item.createdAt, 'D-MMM-YY, HH:mm')
+                  : 'N/A'
+              }`,
+            },
+            {
+              key: 'RFQ Accepted On',
+              value: `${
+                item?.updatedAt
+                  ? formatDate(item.updatedAt, 'D-MMM-YY, HH:mm')
+                  : 'N/A'
+              }`,
+            },
+          ]
+        : [
+            {
+              key: 'RFQ Posted On',
+              value: `${
+                item?.createdAt
+                  ? formatDate(item.createdAt, 'D-MMM-YY, HH:mm')
+                  : 'N/A'
+              }`,
+            },
+            {
+              key: 'RFQ Accepted On',
+              value: `${
+                item?.updatedAt
+                  ? formatDate(item.updatedAt, 'D-MMM-YY, HH:mm')
+                  : 'N/A'
+              }`,
+            },
+          ],
     }));
 
   // map updated list
