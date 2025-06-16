@@ -342,19 +342,16 @@ const BuyerProfile = () => {
               {/* <h2>Buyer Profile</h2> */}
               <div className="mb-4 d-flex position-relative profile-card card pb-5">
                 <div className="d-flex justify-content-end gap-2 position-absolute m-0 me-4 end-0">
-                 {
-                  getKycStatus(buyerData?.kyc)===false && (
-                          <button
-                          type="submit"
-                          onClick={handleAddBankClick}
-                          className="btn-filled"
-                        >
-                        {buyerData?.isAccountAdded?"Edit Bank":"Add bank"}
-                        </button>
-      
-                        )
-                 }
-               
+                  {getKycStatus(buyerData?.kyc) === false && (
+                    <button
+                      type="submit"
+                      onClick={handleAddBankClick}
+                      className="btn-filled"
+                    >
+                      {buyerData?.isAccountAdded ? 'Edit Bank' : 'Add bank'}
+                    </button>
+                  )}
+
                   <button
                     type="submit"
                     onClick={handlePayXModal}
@@ -443,7 +440,7 @@ const BuyerProfile = () => {
                     <h4
                       className="h5 ms-2 font-size-22 no-t no-translate"
                       style={{ width: '80%' }}
-                        translate="no"
+                      translate="no"
                     >
                       {buyerData?.fullName}
                     </h4>
@@ -466,24 +463,28 @@ const BuyerProfile = () => {
                       Joined WorldTradeX in{' '}
                       {formatDate(buyerData?.createdAt, 'YYYY')}
                     </h4>
-                    <h4 className="h5 ms-2 font-size-12 text-grey mt-0">
-                      Main Products
-                    </h4>
-                    <div>
-                      {buyerData?.categories?.map((item: any) => {
-                        return (
-                          item !== '' && (
-                            <button
-                              key={item}
-                              className="basic-button mt-2"
-                              style={{ marginLeft: '10px' }}
-                            >
-                              {item}
-                            </button>
-                          )
-                        );
-                      })}
-                    </div>
+                    {buyerData?.categories?.length > 0 && (
+                      <>
+                        <h4 className="h5 ms-2 font-size-12 text-grey mt-0">
+                          Main Products
+                        </h4>
+                        <div>
+                          {buyerData?.categories?.map((item: any) => {
+                            return (
+                              item !== '' && (
+                                <button
+                                  key={item}
+                                  className="basic-button mt-2"
+                                  style={{ marginLeft: '10px' }}
+                                >
+                                  {item}
+                                </button>
+                              )
+                            );
+                          })}
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
                 <div className="container max-width-none mt-5">
@@ -711,7 +712,6 @@ const BuyerProfile = () => {
             setnotes={setNotes}
             AccounData={AccountData}
             BuyerData={buyerData}
-          
           />
         )}
       </div>
