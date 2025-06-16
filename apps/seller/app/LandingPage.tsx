@@ -63,7 +63,7 @@ const LandingPage = () => {
                       className="btn btn-outline-light btn-radius btn-padding"
                       onClick={() =>
                         window.open(
-                          'https://buy.worldtradex.com/',
+                          'https://devbuyer.worldtradex.com',
                           '_blank',
                           'noopener,noreferrer'
                         )

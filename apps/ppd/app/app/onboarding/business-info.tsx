@@ -34,6 +34,12 @@ const BusinessInfo = (props: any) => {
   const handleUploadDocx = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0] && e.target.files.length > 0) {
       const file = e.target.files[0];
+
+      if (file.size === 0) {
+        toast.error('File size must be greater than 0MB.');
+        return;
+      }
+
       if (file.size > 5 * 1024 * 1024) {
         toast.error('File size should not exceed 5MB.');
         return;

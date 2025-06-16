@@ -2,7 +2,9 @@
 import React, { useState } from 'react';
 import { Send } from 'lucide-react';
 import './searchBar.css';
-import ChatWindow from './ChatWindow';
+import dynamic from 'next/dynamic';
+
+const ChatWindow = dynamic(() => import('./ChatWindow'), { ssr: false });
 interface SearchBarProps {
   id?: string;
 }
@@ -39,6 +41,8 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Ask AI..."
             aria-label="Search"
+            translate="no"
+            disabled={isChatOpen}
           />
           <button type="submit" className="search-btn">
             <Send className="ms-1" size={16} />
