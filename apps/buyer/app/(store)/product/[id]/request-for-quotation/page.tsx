@@ -49,6 +49,7 @@ const RequestForQuotation = (props: any) => {
     variables: {
       getBuyerId: buyerId,
     },
+    skip: !buyerId
   });
   const buyerData = profileData?.getBuyer?.data;
   useEffect(() => {

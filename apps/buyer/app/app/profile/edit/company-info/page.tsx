@@ -48,6 +48,7 @@ export default function RegisterControl() {
     variables: {
       getBuyerId: buyerId,
     },
+    skip: !buyerId
   });
   const buyerData = data?.getBuyer?.data;
   const {

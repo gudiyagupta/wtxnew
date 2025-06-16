@@ -70,6 +70,7 @@ const BuyerProfile = () => {
     variables: {
       getBuyerId: buyerId,
     },
+    skip: !buyerId
   });
   const {
     data:BankDetailData,

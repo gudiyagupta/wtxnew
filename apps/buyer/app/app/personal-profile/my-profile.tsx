@@ -8,8 +8,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { Spinner } from '@wtx/shared/ui';
 import PhoneInput, { PhoneNumber } from 'react-phone-number-input';
 import {
-  GET_BUYER_BY_USERID,
-  GET_USER,
+  GET_PROFILE_INFO,
   UPDATE_BUYER,
 } from '../../../graphql/queries';
 import { useMutation, useQuery } from '@apollo/client';
@@ -38,10 +37,11 @@ const MyProfile = () => {
     }
   }, []);
 
-  const { data } = useQuery(GET_USER, {
+  const { data } = useQuery(GET_PROFILE_INFO, {
     variables: {
       getBuyerId: userDetails ? userDetails: userDetails?.user_id,
     },
+    skip: !userDetails
   });
   const getUserData = data;
 
