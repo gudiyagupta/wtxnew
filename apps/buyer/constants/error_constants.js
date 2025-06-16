@@ -1,5 +1,6 @@
 export const PASSWORD_REQUIRED = 'Password is required';
 export const DESCRIPTION_REQUIRED = 'Description is required';
+export const BUSINESS_NAME_REQUIRED = 'Business Name is required'
 export const BUSINESS_TYPE_REQUIRED = 'Business Type is required';
 export const OLD_PASSWORD_REQUIRED = 'Old Password is required';
 export const NEW_PASSWORD_REQUIRED = 'New Password is required';
