@@ -36,7 +36,6 @@ export default function RegisterControl() {
     new: false,
   });
   const [initialValues, setInitialValues] = useState({
-    business_name: '',
     country: 'US',
     email: socialData?.email || '',
     password: '',
@@ -70,8 +69,6 @@ export default function RegisterControl() {
     const body = {
       fullName: values?.name,
       email: values?.email,
-      businessName: values?.business_name,
-      phone: values?.mobileNumber,
       country: values?.country,
       accessToken: values?.socialToken,
     };
@@ -106,14 +103,13 @@ export default function RegisterControl() {
   };
 
   const handleUserSignup = async (values:any) => {
-    const { name, email, password, country, mobileNumber, business_name } =
+    const { name, email, password, country, mobileNumber } =
     values;
   const body = {
     fullName: name,
-    phone: mobileNumber,
-    businessName: business_name,
     email,
     password,
+    phone: mobileNumber,
     country,
   };
   const { data } = await signupUser({
@@ -124,7 +120,6 @@ export default function RegisterControl() {
   MixPanelRegister({
     "fullName": name,
     "phone": mobileNumber,
-    "businessName": business_name,
     "email":email,
     "country":country,
     "status":data?.buyerSignup?.success
@@ -164,7 +159,7 @@ export default function RegisterControl() {
         email: socialData?.email,
         mobileNumber: socialData?.phoneNumber,
         name: socialData?.displayName,
-        socialToken:socialData.accessToken
+        socialToken:socialData?.accessToken
       }));
     }
   }, [socialData]);
@@ -190,10 +185,8 @@ export default function RegisterControl() {
               initialValues={initialValues}
               enableReinitialize
               validationSchema={isSocial ? socialValidationSchema : validationSchema}
-              onSubmit={(values, { setSubmitting }) => {
+              onSubmit={(values) => {
                 submitForm(values);
-                console.log('values', values);
-                // router.push('/onboarding');
               }}
             >
               {({
@@ -203,13 +196,12 @@ export default function RegisterControl() {
                 handleChange,
                 handleBlur,
                 handleSubmit,
-                isSubmitting,
                 setFieldValue,
                 isValid,
                 dirty,
-                /* and other goodies */
               }) => (
                 <form onSubmit={handleSubmit}>
+                  {/* Country */}
                   <div className="mb-3 position-relative">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Country</span>
@@ -235,6 +227,7 @@ export default function RegisterControl() {
                     )}
                   </div>
 
+                  {/* email */}
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Email Address</span>
@@ -343,28 +336,7 @@ export default function RegisterControl() {
                     </>
                   )}
 
-                  <div className="mb-3">
-                    <label className="form-label-custom" htmlFor="email">
-                      <span className="form-label-custom">Business Name</span>
-                      <span className="form-label-required">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      id="business_name"
-                      className="form-control custom-input"
-                      // placeholder="email@example.com"
-                      name="business_name"
-                      onChange={handleChange}
-                      // onBlur={handleBlur}
-                      value={values.business_name}
-                    />
-                    {errors.business_name &&
-                      touched.business_name &&
-                      errors.business_name && (
-                        <p className="text-danger">{errors?.business_name}</p>
-                      )}
-                  </div>
-
+                  {/* full name */}
                   <div className="mb-3">
                     <label className="form-label-custom" htmlFor="email">
                       <span className="form-label-custom">Full Name</span>
@@ -386,7 +358,8 @@ export default function RegisterControl() {
                     )}
                   </div>
 
-                  <div className="mb-4 col-lg-12 d-flex custom-pinput">
+                  {/* phone number */}
+                  {!isSocial && <div className="mb-4 col-lg-12 d-flex custom-pinput">
                     <div className="w-100">
                       <label className="form-label-custom" htmlFor="email">
                         <span className="form-label-custom">Phone Number</span>
@@ -411,22 +384,9 @@ export default function RegisterControl() {
                       <p className="text-danger">Mobile Number not verified!</p>
                     )} */}
                     </div>
-                  </div>
-                  {values.email && !values.isMobileVerified && (
-                    <div className="w-100 mb-4">
-                      {/* <ReactSliderVerify
-                        ref={ref}
-                        successTips="Email Verified"
-                        tips="Please slide to verify"
-                        onSuccess={() => {
-                          setShowVerification(true)
-                          console.log("aa", values);
-                          
-                          setInitialValues(values)
-                        }}
-                      /> */}
-                    </div>
-                  )}
+                  </div>}
+                  
+                  {/* t&c */}
                   <div className="form-check custom-check">
                     <input
                       className="form-check-input"
@@ -459,6 +419,8 @@ export default function RegisterControl() {
                       Please agree to the above terms and conditions
                     </p>
                   )}
+
+                  {/* register button */}
                   <div className="d-grid gap-2">
                     <button
                       type="submit"
@@ -479,6 +441,7 @@ export default function RegisterControl() {
                       )}
                     </button>
                   </div>
+
                   {!isSocial && (
                     <>
                       <div className="d-flex align-items-center justify-content-center">
