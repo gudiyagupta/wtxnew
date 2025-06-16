@@ -342,6 +342,19 @@ const BuyerProfile = () => {
               {/* <h2>Buyer Profile</h2> */}
               <div className="mb-4 d-flex position-relative profile-card card pb-5">
                 <div className="d-flex justify-content-end gap-2 position-absolute m-0 me-4 end-0">
+                  {/* Complete the Onboarding */}
+                  {buyerData?.onboardedStatus && (
+                    <button
+                      type="submit"
+                      onClick={() => {
+                        window.location.href = '/onboarding';
+                      }}
+                      className="btn-filled"
+                    >
+                      Complete the Onboarding
+                    </button>
+                  )}
+
                   {getKycStatus(buyerData?.kyc) === false && (
                     <button
                       type="submit"
