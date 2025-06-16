@@ -471,29 +471,33 @@ export default function RegisterControl() {
                     </div>
 
                     {/* Phone number */}
-                    <div className="mb-4 col-lg-12 d-flex custom-pinput">
-                      <div className="w-100">
-                        <label className="form-label-custom" htmlFor="email">
-                          <span className="form-label-custom">
-                            Phone Number
-                          </span>
-                        </label>
-                        <PhoneInput
-                          name="mobileNumber"
-                          placeholder="Eg. 9999065439"
-                          defaultCountry="US"
-                          value={values.mobileNumber}
-                          onChange={(e) => setFieldValue('mobileNumber', e)}
-                        />
-                        {errors.mobileNumber &&
-                          touched.mobileNumber &&
-                          errors.mobileNumber && (
-                            <p className="text-danger">
-                              {errors?.mobileNumber as string}
-                            </p>
-                          )}
+                    {buyerData?.isSocialSignedUp && (
+                      <div className="mb-4 col-lg-12 d-flex custom-pinput">
+                        <div className="w-100">
+                          <label className="form-label-custom" htmlFor="email">
+                            <span className="form-label-custom">
+                              Phone Number
+                            </span>
+                          </label>
+                          <PhoneInput
+                            name="mobileNumber"
+                            placeholder="Eg. 9999065439"
+                            defaultCountry="US"
+                            value={values.mobileNumber}
+                            onChange={(e) => setFieldValue('mobileNumber', e)}
+                          />
+                          {errors.mobileNumber &&
+                            touched.mobileNumber &&
+                            errors.mobileNumber && (
+                              <p className="text-danger">
+                                {errors?.mobileNumber as string}
+                              </p>
+                            )}
+                        </div>
                       </div>
-                    </div>
+                    )}
+
+                    {/* business address */}
                     <div>
                       <label
                         htmlFor="textarea-input"
@@ -811,8 +815,8 @@ export default function RegisterControl() {
                         type="button"
                         disabled={loading}
                         className="mb-10 mt-6 w-50 rounded-1"
-                        onClick={()=>{
-                          window.location.href = "/app/dashboard"
+                        onClick={() => {
+                          window.location.href = '/app/dashboard';
                         }}
                       >
                         Skip & Complete Later
