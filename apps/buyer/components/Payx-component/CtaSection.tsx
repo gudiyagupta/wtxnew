@@ -67,9 +67,9 @@ const CtaSection = () => {
           <p className="text-gray-400 mb-8">
             Join millions of satisfied users and businesses who trust PayX for their payment needs. Sign up now and receive special offers for new users!
           </p>
-          <Button className="bg-white text-black hover:bg-gray-200 rounded-full text-lg px-8 py-6 shadow-btn flex items-center gap-2 mx-auto">
+          {/* <Button className="bg-white text-black hover:bg-gray-200 rounded-full text-lg px-8 py-6 shadow-btn flex items-center gap-2 mx-auto">
             Sign Up Now <ArrowRight size={18} />
-          </Button>
+          </Button> */}
         </motion.div>
       </div>
     </section>

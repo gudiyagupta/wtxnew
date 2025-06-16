@@ -213,10 +213,10 @@ const SearchPage = (props: any) => {
       const list = products?.map((item: any) => {
         return {
           title: item?.name,
-          price: `$ ${item?.unitPrice}`,
+          price: `${item?.unitPrice}`,
           quantity: item?.minQuantity,
           unit: item?.unitType,
-          discount: `$ ${item?.discountedPrice}`,
+          discount: `${item?.discountedPrice}`,
           rating: item?.rating,
           country: item?.country,
           Id: item?.id,

@@ -26,9 +26,10 @@ const Payx = () => {
       document.body.style.color = '';
     };
   }, []);
+  
   return (
     <div className="overflow-x-hidden bg-black text-white">
-      <HeroSection />
+      <HeroSection targetId="features"  />
       <FeaturesSection />
       <HighlightedFeatures />
       <UniqueFeatureSection />

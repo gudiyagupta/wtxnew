@@ -3,7 +3,34 @@ import { motion } from 'framer-motion';
 import { Button } from './ui/button';
 import { ArrowRight, CheckCircle } from 'lucide-react';
 
-const HeroSection = () => {
+const HeroSection = ({targetId}:any) => {
+   const scrollToTarget = () => {
+    const targetElement = document.getElementById(targetId);
+
+    if (targetElement) {
+      // Add smooth scroll class to html
+      document.documentElement.classList.add('smooth-scroll');
+
+      // Scroll to element
+      targetElement.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+
+      // Focus the input after scrolling
+      setTimeout(() => {
+        const inputElement = targetElement.querySelector('input');
+        if (inputElement) {
+          inputElement.focus();
+        }
+
+        // Remove smooth scroll class after animation completes
+        setTimeout(() => {
+          document.documentElement.classList.remove('smooth-scroll');
+        }, 1000);
+      }, 800);
+    }
+  };
   return (
     <section className="mt-20 pb-12 md:py-28 bg-black text-white">
       <div className="container px-4 mx-auto">
@@ -29,15 +56,18 @@ const HeroSection = () => {
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 mb-8">
-              <Button className="bg-white hover:bg-gray-200 text-black rounded-full text-lg px-8 py-6 shadow-btn flex items-center gap-2">
+              {/* <Button className="bg-white hover:bg-gray-200 text-black rounded-full text-lg px-8 py-6 shadow-btn flex items-center gap-2">
                 Get Started <ArrowRight size={18} />
-              </Button>
+              </Button> */}
+              <div >
               <Button
                 variant="outline"
                 className="border-2 border-white text-white bg-white/10 rounded-full text-lg px-8 py-6"
+                onClick={scrollToTarget}
               >
                 Learn More
               </Button>
+              </div>
             </div>
 
             {/* App Store Badges */}
