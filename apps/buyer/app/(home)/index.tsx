@@ -296,8 +296,8 @@ export default function Home() {
         </div>
       </div>
       <div className="container-fluid bg-light py-5 mt-5 d-flex justify-content-center">
-        <div className="container row align-items-center py-10 d-flex justify-content-between gap-2">
-          {/* Left Content */}
+        {/* <div className="container row align-items-center py-10 d-flex justify-content-between gap-2">
+      
           <div className="col-lg-6">
             <h2 className="fw-bold fs-1">
               Personalise your Agriculture Storefront with curated benefits
@@ -326,7 +326,6 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Right Image */}
           <div className="col-lg-4 d-flex justify-content-center">
             <img
               src={image4.src}
@@ -334,7 +333,7 @@ export default function Home() {
               className="img-fluid rounded"
             />
           </div>
-        </div>
+        </div> */}
       </div>
       {/* <GetStarted /> */}
       <div className="container-fluid">
