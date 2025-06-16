@@ -109,18 +109,30 @@ export default function RootLayout({
   const pathname = usePathname();
   const router = useRouter(); // Get router instance
   const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
-  const logout = () => {
-    // Perform logout actions: clear tokens, reset local state, etc.
-    localStorage.clear();
+  let hasLoggedOut = false;
+
+// Logout function that only runs once
+ const logout = () => {
+  if (hasLoggedOut) return;
+  hasLoggedOut = true;
+
+  // Remove session/token
+   localStorage.clear();
     sessionStorage.clear();
     Cookies.remove('accessToken');
     Cookies.remove('googtrans');
     Cookies.remove('iv');
     Cookies.remove('PayxId');
     Cookies.remove('refreshAccessToken');
+    Cookies.remove('onboardedStatus');
     MixpanelUserReset()
-    router.push('/'); // Redirect without reload
-  };
+  localStorage.clear();
+   MixpanelUserReset()
+  // Redirect to login after a short delay
+  setTimeout(() => {
+      router.push('/'); // Redirect without reload
+  }, 1000);
+};
   mixpanel.init(`${process.env.NEXT_PUBLIC_MIX_PANEL_TOKEN}`, {
     autocapture: true,    // enable autocapture
     debug:true
@@ -128,27 +140,29 @@ export default function RootLayout({
 
 
   // Create an error link to handle authentication errors
-  const errorLink = onError(({ graphQLErrors, networkError }) => {
-    if (graphQLErrors) {
-      graphQLErrors.forEach(({ message, extensions, locations, path }) => {
-        console.log(
-          `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`
-        );
-        message !== 'Authentication token missing' && toast.error(message);
-        // Check if the error is related to authentication
-        if (extensions?.code === 'UNAUTHENTICATED') {
-          // Perform logout when authentication error is detected
-          if (!pathname.includes('/product')) {
+   const errorLink = onError(({ graphQLErrors, networkError }) => {
+  if (graphQLErrors) {
+    for (const { message, extensions, locations, path } of graphQLErrors) {
+      console.warn(
+        `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`
+      );
+
+      // Handle unauthenticated session
+      if (extensions?.code === 'UNAUTHENTICATED') {
+         if (!pathname.includes('/product')) {
             logout();
           }
-        }
-      });
+      } else if (hasLoggedOut && message !== 'Authentication token missing') {
+        toast.error(message); // Avoid duplicate toast for generic token missing
+      }
     }
-    if (networkError) {
-      // Handle network errors if needed
-      console.log('Network error:', networkError);
-    }
-  });
+  }
+
+  if (networkError && hasLoggedOut) {
+    console.error('[Network error]:', networkError);
+    toast.error('Network error occurred. Please try again later.');
+  }
+});
   const client = new ApolloClient({
     link: ApolloLink.from([errorLink, authLink, link]),
     cache: new InMemoryCache({

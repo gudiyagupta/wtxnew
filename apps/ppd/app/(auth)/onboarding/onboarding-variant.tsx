@@ -21,6 +21,7 @@ import { REQUEST_KYC } from 'apps/ppd/graphql/mutation/shufti-pro';
 import { handleRequestKyc } from 'apps/ppd/utils';
 import { PPD_AUTH_ONBOARDING } from 'apps/ppd/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
+import Cookies from 'js-cookie';
 // import { containsComponentDeclaration } from '@nx/react/src/generators/stories/stories';
 
 export default function RegisterControl() {
@@ -323,6 +324,7 @@ export default function RegisterControl() {
         toast.error(data?.ppdOnboarding?.message);
       else {
         toast.success(data?.ppdOnboarding?.message);
+        Cookies.set('onboardedStatus',"true");
         window.localStorage.setItem('onboardedStatus', 'true');
         handleRequestKyc(RequestKYC);
         router.push('/app/dashboard');

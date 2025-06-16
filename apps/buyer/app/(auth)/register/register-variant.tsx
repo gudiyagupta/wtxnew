@@ -92,6 +92,8 @@ export default function RegisterControl() {
         expires: 1,
         secure: true,
       });
+    
+               Cookies.set('onboardedStatus',   data?.socialSignUp?.onboardedStatus);
       localStorage.setItem('idToken', data?.socialSignUp?.idToken);
       localStorage.setItem('refreshToken', data?.socialSignUp?.refreshToken);
       setFCMCalled(true);

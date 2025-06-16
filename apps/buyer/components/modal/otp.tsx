@@ -7,6 +7,7 @@ import { VALIDATE_EMAIL } from '../../graphql/mutation/index';
 import { useMutation } from '@apollo/client';
 import OtpInput from 'react-otp-input';
 import { useRouter } from 'next/navigation';
+import Cookies from 'js-cookie';
 
 interface IProps {
   backButton: any;
@@ -102,6 +103,8 @@ const OtpPage = ({
         localStorage.setItem('userId', data?.signupOtpVerify?.userId);
         localStorage.setItem('email', data?.signupOtpVerify?.email);
         localStorage.setItem('userName', data?.signupOtpVerify?.userName);
+        Cookies.set('accessToken',  data?.signupOtpVerify?.accessToken);
+        Cookies.set('onboardedStatus',   data?.signupOtpVerify?.onboardedStatus);
         localStorage.setItem('onboardedStatus', data?.signupOtpVerify?.onboardedStatus);
         window.location.href = '/onboarding';
       }

@@ -74,6 +74,7 @@ export default function RegisterControl() {
           'refreshToken',
           data?.socialLogin?.refreshToken
         );
+           Cookies.set('onboardedStatus',   data?.socialLogin?.onboardedStatus);
         localStorage.setItem(
           'onboardedStatus',
           data?.socialLogin?.onboardedStatus
@@ -148,6 +149,8 @@ export default function RegisterControl() {
           'onboardedStatus',
           data?.buyerSignin?.onboardedStatus
         );
+         Cookies.set('accessToken',   data?.buyerSignin?.accessTokens);
+         Cookies.set('onboardedStatus',   data?.buyerSignin?.onboardedStatus);
         trackMixpanelEvent(BUYER_SIGN_IN)
         MixpanelUserIdentity(data?.buyerSignin?.userId)
       
