@@ -77,6 +77,7 @@ const OtpPage = ({ backButton, successHandler, title, email }: IProps) => {
           'refreshToken',
           data?.signupOtpVerify?.refreshToken
         );
+         Cookies.set('onboardedStatus',   data?.signupOtpVerify?.onboardedStatus);
         localStorage.setItem(
           'onboardedStatus',
           data?.signupOtpVerify?.onboardedStatus

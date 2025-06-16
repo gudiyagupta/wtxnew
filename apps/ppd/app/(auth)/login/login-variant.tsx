@@ -81,6 +81,7 @@ export default function RegisterControl() {
           'refreshToken',
           data?.socialLogin?.refreshToken
         );
+          Cookies.set('onboardedStatus',   data?.socialLogin?.onboardedStatus);
         localStorage.setItem(
           'onboardedStatus',
           data?.socialLogin?.onboardedStatus
@@ -169,6 +170,7 @@ export default function RegisterControl() {
         localStorage.setItem('accessToken', data?.ppdSignin?.accessToken);
         localStorage.setItem('idToken', data?.ppdSignin?.idToken);
         localStorage.setItem('refreshToken', data?.ppdSignin?.refreshToken);
+          Cookies.set('onboardedStatus',   data?.ppdSignin?.onboardedStatus);
         localStorage.setItem(
           'onboardedStatus',
           data?.ppdSignin?.onboardedStatus

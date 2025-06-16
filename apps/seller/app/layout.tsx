@@ -27,35 +27,48 @@ import { MixpanelUserReset, trackMixpanelEvent } from '../utils';
 import { GRAPHQL_DEV_URL, GRAPHQL_PROD_URL, MIX_PANEL_TOKEN } from '../constants/env';
 
 // Function to handle logout
-const logout = () => {
-  // Perform logout actions: clear tokens, reset local state, etc.
-  window.location.href = '/login';
+let hasLoggedOut = false;
+
+// Logout function that only runs once
+export const logout = () => {
+  if (hasLoggedOut) return;
+  hasLoggedOut = true;
   localStorage.clear();
   
   // track mixpanel event
   trackMixpanelEvent(TRACK_LOGOUT);
   MixpanelUserReset();
+  // Remove session/token
+  Cookies.remove('accessToken');
   toast.error('Session Timeout! Please Login.');
-};
 
+  // Redirect to login after a short delay
+  setTimeout(() => {
+    // Perform logout actions: clear tokens, reset local state, etc.
+  window.location.href = '/login';
+  localStorage.clear();
+  }, 1000);
+};
 // Create an error link to handle authentication errors
-const errorLink = onError(({ graphQLErrors, networkError }) => {
+ const errorLink = onError(({ graphQLErrors, networkError }) => {
   if (graphQLErrors) {
-    graphQLErrors.forEach(({ message, extensions, locations, path }) => {
-      console.log(
+    for (const { message, extensions, locations, path } of graphQLErrors) {
+      console.warn(
         `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`
       );
-      message !== 'Authentication token missing' && toast.error(message);
-      // Check if the error is related to authentication
+
+      // Handle unauthenticated session
       if (extensions?.code === 'UNAUTHENTICATED') {
-        // Perform logout when authentication error is detected
         logout();
+      } else if (hasLoggedOut && message !== 'Authentication token missing') {
+        toast.error(message); // Avoid duplicate toast for generic token missing
       }
-    });
+    }
   }
+
   if (networkError) {
-    // Handle network errors if needed
-    console.log('Network error:', networkError);
+    console.error('[Network error]:', networkError);
+    toast.error('Network error occurred. Please try again later.');
   }
 });
 
@@ -151,6 +164,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import '../styles/index.css';
 import '../styles/index1.css';
 import { TRACK_LOGOUT } from '../constants';
+import Cookies from 'js-cookie';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
