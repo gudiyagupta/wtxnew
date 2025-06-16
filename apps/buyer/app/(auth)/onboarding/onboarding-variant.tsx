@@ -346,6 +346,7 @@ export default function RegisterControl() {
       const {
         business_type,
         description,
+        mobileNumber,
         name,
         categories,
         markets,
@@ -358,6 +359,9 @@ export default function RegisterControl() {
           input: {
             businessName: name,
             businessDescription: description,
+            ...(buyerData?.isSocialSignedUp && {
+              phone: mobileNumber
+            }),
             businessType: business_type,
             mainMarket: markets,
             categories: categories.length ? categories : '',
