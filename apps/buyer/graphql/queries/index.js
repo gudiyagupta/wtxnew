@@ -765,34 +765,6 @@ export const GET_PRODUCTS = gql`
   }
 `;
 
-export const GET_USER = gql`
-  query GetBuyer($getBuyerId: String!) {
-    getBuyer(id: $getBuyerId) {
-      success
-      message
-      data {
-        id
-        otherBusinessType
-        name
-        profile
-        image
-        active
-        phone
-        email
-        gender
-        createdAt
-        updatedAt
-        images {
-          url
-          name
-        }
-        address
-        age      
-      }
-    }
-  }
-`;
-
 export const GET_BUYER_BY_USERID = gql`
   query BuyerUsersByUserId($userId: String!) {
     buyerUsersByUserId(userId: $userId) {
@@ -1304,7 +1276,7 @@ export const GET_SELLER_DETAILS = gql`
 `;
 
 export const GET_PROFILE_INFO = gql`
-  query getBuyer($getBuyerId: String!) {
+  query GetBuyer($getBuyerId: String!) {
     getBuyer(id: $getBuyerId) {
       data {
         fullName
@@ -1312,16 +1284,6 @@ export const GET_PROFILE_INFO = gql`
         email
         country
         image
-         kyc {
-        status
-        verification_url
-        reference
-        retries
-      }
-        payxAccountId
-        refreshAccessToken
-      verified
-      active
         businessName
         address {
           usda
@@ -1340,14 +1302,28 @@ export const GET_PROFILE_INFO = gql`
         categories
         categoryIds
         mainMarket
+        onboardedStatus
         active
         verified
         deleted
         createdAt
         updatedAt
         zendeskUserId
+        payxAccountId
+        refreshAccessToken
         isAccountAdded
+        isSocialSignedUp
+        kyc {
+          verification_url
+          reference
+          status
+          retries
+          event
+          timestamp
+        }
       }
+      success
+      message
     }
   }
 `;

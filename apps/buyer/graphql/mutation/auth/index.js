@@ -56,21 +56,23 @@ mutation SignupOtpVerify($input: OtpVerifyInputs!) {
 `
 
 export const LOGIN_USER = gql`
-  mutation buyerSignin($input: SigninInputs!) {
+  mutation BuyerSignin($input: SigninInputs!) {
     buyerSignin(input: $input) {
+      userId
       accessToken
-    email
-    idToken
-    isEmailVerified
-    message
-    onboardedStatus
-    refreshToken
-    success
-    userId
-    userName
+      refreshToken
+      idToken
+      success
+      message
+      onboardedStatus
+      isEmailVerified
+      email
+      userType
+      businessName
+      userName
     }
   }
-`
+`;
 
 export const LOGOUT_USER = gql`
   mutation sellerLogout($token: String!) {
@@ -93,20 +95,21 @@ export const CONFIRM_NEW_PASSWORD = gql`
 // social login
 export const SOCIAL_SIGNIN_USER = gql`
   mutation SocialLogin($input: socialLoginInputs!) {
-    socialLogin(input: $input) {
-      userId
-      accessToken
-      refreshToken
-      idToken
-      success
-      message
-      onboardedStatus
-      isEmailVerified
-      email
-      userType
-      userName
-    }
+  socialLogin(input: $input) {
+    userId
+    accessToken
+    refreshToken
+    idToken
+    success
+    message
+    onboardedStatus
+    isEmailVerified
+    email
+    userType
+    businessName
+    userName
   }
+}
 `;
 
 // social signup
