@@ -79,6 +79,10 @@ const UploadCsvModal: React.FC<Props> = ({
     if (e.target.files && e.target.files[0]) {
       const fileData = e.target.files[0];
       const maxSize = 5 * 1024 * 1024;
+      if (fileData.size === 0) {
+        toast.error('File size must be greater than 0MB.');
+        return;
+      }
       if (fileData.size > maxSize) {
         toast.error('File size should not exceed 5MB.');
         e.target.value = '';

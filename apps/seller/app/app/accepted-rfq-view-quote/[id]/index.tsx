@@ -1398,6 +1398,7 @@ const AcceptedRfqViewQuote = (props: any) => {
             // btnName4="Direct Transfer"
             ordertype="rfq"
             orderAmount={paymentInputData?.amount}
+            TrackerNumber={rfqDetails?.trackerData?.trackerRequired}
             integrityTracker={true}
             onClose={() => {
               setOpenPaymentOptionModal(false);

@@ -14,10 +14,7 @@ const BusinessCard = ({ name, rating, phone }: BusinessCardProps) => {
           <h5 className="card-title">{name}</h5>
           <Star rating={rating} maxRating={5} />
         </div>
-        <a
-          href={`tel:${phone}`}
-          className="text-decoration-none text-primary d-flex align-items-center"
-        >
+        <a className="text-decoration-none text-primary d-flex align-items-center">
           <i className="bi bi-telephone-fill me-2"></i>
           {phone}
         </a>

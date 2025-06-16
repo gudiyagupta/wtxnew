@@ -286,30 +286,42 @@ const RFQDetails = (props: any) => {
       toast.error('Please add estimated delivery time (Days).');
       return;
     }
-    // if (bankList?.length === 0) {
-    //   toast.error('please add bank account before sending any quote !');
-    //   setTimeout(() => {
-    //     window.location.href = '/app/profile';
-    //   }, 1000);
-
-    //   return;
-    // }
     setisLoading(true);
 
+    for (let i = 0; i < packages.length; i++) {
+      const item = packages[i];
+      const dimensionName = item.dimension.name;
+      const unit = item.weight.unit;
+      const quantity = parseFloat(item.weight.quantity);
+      const isDuplicate = item.isDuplicate;
+
+      // Manual validation for empty fields and isDuplicate
+      if (
+        !dimensionName ||
+        !unit ||
+        isNaN(quantity) ||
+        quantity <= 0 ||
+        isDuplicate
+      ) {
+        toast.error(
+          'Please fill all required raw material data and ensure no duplicates'
+        );
+        return;
+      }
+    }
     const newPackageDimensions = packages.map((obj) => ({
       name: obj.dimension.name,
       unit: obj.weight.unit,
       quantity: parseFloat(obj.weight.quantity),
     }));
-
-    for (const item of newPackageDimensions) {
-      try {
-        await rawMaterialValidation.validate(item);
-      } catch (error: any) {
-        toast.error('please fill required raw material data');
-        return;
-      }
-    }
+    // for (const item of newPackageDimensions) {
+    //   try {
+    //     await rawMaterialValidation.validate(item);
+    //   } catch (error: any) {
+    //     toast.error('please fill required raw material data');
+    //     return;
+    //   }
+    // }
 
     try {
       const { data: successRfq } = await sendQuotation({
@@ -869,7 +881,7 @@ const RFQDetails = (props: any) => {
                                     <label htmlFor="quantity" className="me-2">
                                       Quantity
                                     </label>
-                                    <input
+                                    {/* <input
                                       type="text"
                                       id="quantity"
                                       className="form-control"
@@ -881,6 +893,42 @@ const RFQDetails = (props: any) => {
                                           e.target.value
                                         )
                                       }
+                                    /> */}
+
+                                    <input
+                                      type="number"
+                                      id="quantity"
+                                      className="form-control"
+                                      placeholder="Quantity"
+                                      value={packages[index].weight.quantity}
+                                      onChange={(e) => {
+                                        const raw = e.target.value;
+
+                                        // Allow deleting (empty string) so user can retype
+                                        if (raw === '') {
+                                          handleWeightChange(
+                                            index,
+                                            'quantity',
+                                            ''
+                                          );
+                                          return;
+                                        }
+
+                                        // Only allow digits
+                                        if (!/^\d+$/.test(raw)) return;
+
+                                        // Check digit length
+                                        if (
+                                          raw.length >= 1 &&
+                                          raw.length <= 5
+                                        ) {
+                                          handleWeightChange(
+                                            index,
+                                            'quantity',
+                                            raw
+                                          );
+                                        }
+                                      }}
                                     />
                                   </div>
 
@@ -903,9 +951,8 @@ const RFQDetails = (props: any) => {
                                     <option value="litres">Litres</option>
                                   </select>
                                 </div>
-                                
                               </div>
-                          
+
                               {index > 0 && (
                                 <>
                                   <div className="col-md-1 d-flex position-absolute d-md-none top-0 end-0 justify-content-end">
@@ -926,12 +973,6 @@ const RFQDetails = (props: any) => {
                                 </>
                               )}
                             </div>
-
-                               {packageItem.isDuplicate && (
-                              <p className="text-danger ml-17">
-                                please enter unique raw material name
-                              </p>
-                            )}
                           </>
                         ))}
                         <div
