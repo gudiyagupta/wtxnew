@@ -337,24 +337,33 @@ const BuyerProfile = () => {
         <div className="row">
           <div className="col-lg-12 col-12 p-0">
             {/* card */}
+            {!buyerData?.onboardedStatus && (
+              <div className="stat-card-container-1 mb-5 ps-3 pe-3 w-100">
+                <div className="d-flex gap-2">
+                  <h6>
+                    We kindly request you to complete your onboarding process to
+                    enjoy the full features of our platform. Please note that
+                    until onboarding is completed, access to certain sections
+                    may remain limited. Completing your onboarding ensures a
+                    smoother and more secure experience tailored to your needs.
+                  </h6>
+                  <button
+                    type="submit"
+                    onClick={() => {
+                      window.location.href = '/onboarding';
+                    }}
+                    className="btn-filled mt-5 mt-md-0 text_no_wrap"
+                  >
+                    Complete the Onboarding
+                  </button>
+                </div>
+              </div>
+            )}
             {/* card body */}
             <div className="">
               {/* <h2>Buyer Profile</h2> */}
               <div className="mb-4 d-flex position-relative profile-card card pb-5">
                 <div className="d-flex justify-content-end gap-2 position-absolute m-0 me-4 end-0">
-                  {/* Complete the Onboarding */}
-                  {buyerData?.onboardedStatus && (
-                    <button
-                      type="submit"
-                      onClick={() => {
-                        window.location.href = '/onboarding';
-                      }}
-                      className="btn-filled"
-                    >
-                      Complete the Onboarding
-                    </button>
-                  )}
-
                   {getKycStatus(buyerData?.kyc) === false && (
                     <button
                       type="submit"
@@ -380,15 +389,18 @@ const BuyerProfile = () => {
                   >
                     Manage Account
                   </button>
-                  <button
-                    type="submit"
-                    onClick={() => {
-                      window.location.href = '/app/profile/edit/company-info';
-                    }}
-                    className="btn-filled"
-                  >
-                    Edit Profile
-                  </button>
+                  {/* buyer can't edit profile till onboarding isn't done */}
+                  {buyerData?.onboardedStatus && (
+                    <button
+                      type="submit"
+                      onClick={() => {
+                        window.location.href = '/app/profile/edit/company-info';
+                      }}
+                      className="btn-filled"
+                    >
+                      Edit Profile
+                    </button>
+                  )}
                 </div>
                 <div className="d-flex align-items-start">
                   <div className="position-relative">
