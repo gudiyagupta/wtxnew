@@ -117,7 +117,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
             msg.sender === 'user' &&
             !msg.response
         );
-        console.log('match', match);
         if (match) {
           setLoadingResponseFor(null);
           return {
