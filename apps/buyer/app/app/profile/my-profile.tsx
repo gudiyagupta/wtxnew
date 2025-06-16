@@ -21,6 +21,7 @@ import { STORE_PLAID_CREDENTIALS } from '../../../graphql/mutation';
 import BankListModal from '../../../components/modal/bank-list-modal';
 import {
   formatDate,
+  formattedAddress,
   getKycStatus,
   GetVerificationStatus,
   handleRequestKyc,
@@ -628,13 +629,7 @@ const BuyerProfile = () => {
                             </div>
                             <div className="col-8">
                               <p className="tit-7">
-                                {` ${buyerData?.address?.addressLine1 ?? ''} ${
-                                  buyerData?.address?.addressLine2 ?? ''
-                                }, ${buyerData?.address?.city ?? ''}, ${
-                                  buyerData?.address?.state ?? ''
-                                }, ${buyerData?.address?.zipCode ?? ''}, ${
-                                  buyerData?.address?.country ?? ''
-                                }`}
+                                {formattedAddress(buyerData?.address)}
                               </p>
                             </div>
                           </div>
