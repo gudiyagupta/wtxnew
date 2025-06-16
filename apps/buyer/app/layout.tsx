@@ -114,7 +114,7 @@ export default function RootLayout({
 // Logout function that only runs once
  const logout = () => {
   if (hasLoggedOut) return;
-  hasLoggedOut = true;
+    hasLoggedOut = true;
 
   // Remove session/token
    localStorage.clear();
@@ -126,11 +126,12 @@ export default function RootLayout({
     Cookies.remove('refreshAccessToken');
     Cookies.remove('onboardedStatus');
     MixpanelUserReset()
-  localStorage.clear();
+   localStorage.clear();
    MixpanelUserReset()
   // Redirect to login after a short delay
   setTimeout(() => {
       router.push('/'); // Redirect without reload
+       hasLoggedOut = false;
   }, 1000);
 };
   mixpanel.init(`${process.env.NEXT_PUBLIC_MIX_PANEL_TOKEN}`, {
@@ -156,11 +157,6 @@ export default function RootLayout({
         toast.error(message); // Avoid duplicate toast for generic token missing
       }
     }
-  }
-
-  if (networkError && hasLoggedOut) {
-    console.error('[Network error]:', networkError);
-    toast.error('Network error occurred. Please try again later.');
   }
 });
   const client = new ApolloClient({

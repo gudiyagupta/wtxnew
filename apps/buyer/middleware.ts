@@ -8,9 +8,6 @@ export function middleware(request: NextRequest) {
   const token = request.cookies.get('accessToken')?.value;
   
   const onboardStatus = request.cookies.get('onboardedStatus')?.value === 'true';
-
-  console.log(`Middleware | path: ${path} | token: ${token ? '✅' : '❌'} | onboard: ${onboardStatus ? '✅' : '❌'}`);
-
   // Allow hybrid routes unconditionally
   if (hybridRoutes.includes(path)) {
     return enhanceRequest(request);
@@ -33,7 +30,6 @@ export function middleware(request: NextRequest) {
   if (!onboardStatus) {
     return NextResponse.redirect(new URL('/login', request.url)); // force login even if user tries to go back
   }
-
   // Default allow
   return enhanceRequest(request);
 }

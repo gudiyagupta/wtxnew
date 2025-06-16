@@ -89,8 +89,6 @@ export function middleware(request: NextRequest) {
   
   const onboardStatus = request.cookies.get('onboardedStatus')?.value === 'true';
 
-  console.log(`Middleware | path: ${path} | token: ${token ? '✅' : '❌'} | onboard: ${onboardStatus ? '✅' : '❌'}`);
-
   // Allow hybrid routes unconditionally
   if (hybridRoutes.includes(path)) {
     return enhanceRequest(request);
