@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Formik } from 'formik';
 import { useState, useEffect } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
-
+import PhoneInput from 'react-phone-number-input';
 // Static imports
 import validationSchema from '../../../validations/onboardingValidation';
 import { ONBOARDING_USER } from '../../../graphql/mutation/auth';
@@ -291,6 +291,7 @@ export default function RegisterControl() {
     business_type: '',
     description: '',
     name: '',
+    mobileNumber: '',
     categories: [],
     markets: [],
     other_reason: '',
@@ -433,7 +434,6 @@ export default function RegisterControl() {
                       <input
                         type="text"
                         id="name"
-                        disabled
                         className="form-control custom-input"
                         name="name"
                         onChange={handleChange}
@@ -468,6 +468,31 @@ export default function RegisterControl() {
                         errors.description && (
                           <p className="text-danger">{errors?.description}</p>
                         )}
+                    </div>
+
+                    {/* Phone number */}
+                    <div className="mb-4 col-lg-12 d-flex custom-pinput">
+                      <div className="w-100">
+                        <label className="form-label-custom" htmlFor="email">
+                          <span className="form-label-custom">
+                            Phone Number
+                          </span>
+                        </label>
+                        <PhoneInput
+                          name="mobileNumber"
+                          placeholder="Eg. 9999065439"
+                          defaultCountry="US"
+                          value={values.mobileNumber}
+                          onChange={(e) => setFieldValue('mobileNumber', e)}
+                        />
+                        {errors.mobileNumber &&
+                          touched.mobileNumber &&
+                          errors.mobileNumber && (
+                            <p className="text-danger">
+                              {errors?.mobileNumber as string}
+                            </p>
+                          )}
+                      </div>
                     </div>
                     <div>
                       <label
@@ -780,14 +805,26 @@ export default function RegisterControl() {
                         <p className="text-danger">{errors?.markets}</p>
                       )}
                     </div>
-                    <div className="d-grid gap-2">
+                    <div className="d-flex gap-2">
+                      {/* skip button */}
+                      <button
+                        type="button"
+                        disabled={loading}
+                        className="mb-10 mt-6 w-50 rounded-1"
+                        onClick={()=>{
+                          window.location.href = "/app/dashboard"
+                        }}
+                      >
+                        Skip & Complete Later
+                      </button>
+                      {/* complete button */}
                       <button
                         type="submit"
                         disabled={loading}
-                        className="btn-custom mb-10 mt-6"
+                        className="btn-custom mb-10 mt-6 w-50"
                       >
                         {!loading ? (
-                          'Submit'
+                          'Complete'
                         ) : (
                           <>
                             <span
