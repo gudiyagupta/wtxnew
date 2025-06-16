@@ -4,14 +4,12 @@ import { Storage } from 'aws-amplify';
 import { useQuery, useMutation } from '@apollo/client';
 import { toast } from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
-import { useRouter } from 'next/navigation';
-import moment from 'moment';
 import ReactCountryFlag from 'react-country-flag';
 import { usePlaidLink } from 'react-plaid-link';
+import Cookies from 'js-cookie';
 
 // Static imports
 import { UPDATE_BUYER } from '../../../graphql/mutation/index';
-import countriesList from '../../../data/countries.json';
 import OtpPage from '../../../components/modal/otp-modal';
 import UpdateEmailModal from '../../../components/modal/update-email-modal';
 import {
@@ -21,8 +19,8 @@ import {
 } from '../../../graphql/queries';
 import { STORE_PLAID_CREDENTIALS } from '../../../graphql/mutation';
 import BankListModal from '../../../components/modal/bank-list-modal';
-import 'react-toastify/dist/ReactToastify.css';
 import {
+  formatDate,
   getKycStatus,
   GetVerificationStatus,
   handleRequestKyc,
@@ -35,11 +33,11 @@ import {
   LOGIN_PAYX_USER,
   VERIFY_PAYX_TOKEN,
 } from 'apps/buyer/graphql/mutation/payx';
-import Cookies from 'js-cookie';
 import BankDetailsModal from 'apps/buyer/components/modal/BankDetailModal';
+// css
+import 'react-toastify/dist/ReactToastify.css';
 
 const BuyerProfile = () => {
-  const router = useRouter();
   const [updateBuyer] = useMutation(UPDATE_BUYER);
   const [buyerId, setBuyerId] = useState('');
   const [buyerToken, setbuyerToken] = useState('');
@@ -92,7 +90,7 @@ const BuyerProfile = () => {
     setBuyerId(userID);
     setbuyerToken(token);
   };
-console.log("countriesAndStates",countriesAndStates)
+
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
@@ -465,7 +463,7 @@ console.log("countriesAndStates",countriesAndStates)
                     </h4>
                     <h4 className="h5 ms-2 font-size-12 text-grey mb-1 mt-5">
                       Joined WorldTradeX in{' '}
-                      {moment(buyerData?.createdAt).format('YYYY')}
+                      {formatDate(buyerData?.createdAt, 'YYYY')}
                     </h4>
                     <h4 className="h5 ms-2 font-size-12 text-grey mt-0">
                       Main Products
