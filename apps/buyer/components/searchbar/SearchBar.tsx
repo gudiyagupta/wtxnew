@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Send } from 'lucide-react';
 import './searchBar.css';
 import dynamic from 'next/dynamic';
+import { usePathname } from 'next/navigation';
 
 const ChatWindow = dynamic(() => import('./ChatWindow'), { ssr: false });
 interface SearchBarProps {
@@ -10,6 +11,8 @@ interface SearchBarProps {
 }
 
 const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
+  const pathname=usePathname()
+  console.log("pathname",pathname)
   const [searchQuery, setSearchQuery] = useState('');
   const [isChatOpen, setIsChatOpen] = useState(false);
 
@@ -33,6 +36,7 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
   return (
     <>
       <div id={id} className="search-container-2 bg-white">
+
         <form onSubmit={handleSearch}>
           <input
             type="text"
@@ -48,6 +52,7 @@ const SearchBar: React.FC<SearchBarProps> = ({ id }) => {
             <Send className="ms-1" size={16} />
           </button>
         </form>
+
       </div>
       {isChatOpen && (
         <ChatWindow

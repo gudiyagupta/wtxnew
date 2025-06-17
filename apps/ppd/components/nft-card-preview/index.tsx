@@ -64,7 +64,7 @@ function NftCardPreview(props: any) {
                     style={{ background: '' }}
                   />
                   <p className="nft-title">{order?.item?.name}</p>
-                  <p className="nft-subtitle"># {order?.id}</p>
+                  <p className="nft-subtitle"> {order?.id}</p>
                   <div className="container mt-2">
                     <div className="row">
                       <div className="col-8">
