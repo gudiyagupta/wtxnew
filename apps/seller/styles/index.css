@@ -27,6 +27,9 @@
 .h25px{
   height: 25px;
 }
+.word_break_all {
+  word-break: break-all;
+}
 .ql-container {
   min-height: 10rem;
 }
