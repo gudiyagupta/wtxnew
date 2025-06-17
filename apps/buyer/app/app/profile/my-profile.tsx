@@ -70,6 +70,7 @@ const BuyerProfile = () => {
     variables: {
       getBuyerId: buyerId,
     },
+    skip: !buyerId
   });
   const {
     data:BankDetailData,
@@ -91,7 +92,6 @@ const BuyerProfile = () => {
     setBuyerId(userID);
     setbuyerToken(token);
   };
-console.log("countriesAndStates",countriesAndStates)
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
