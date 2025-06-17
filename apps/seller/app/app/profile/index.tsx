@@ -1082,7 +1082,7 @@ const UserProfile = () => {
                           )}
                         </div>
 
-                        <div className="col-lg-5 col-md-8 bank_info">
+                        {/* <div className="col-lg-5 col-md-8 bank_info">
                           <div className="d-flex justify-content-between">
                             <h4>Bank Details</h4>
                             <button
@@ -1129,7 +1129,7 @@ const UserProfile = () => {
                               />
                             </div>
                           </div>
-                        </div>
+                        </div> */}
                         <div className="col-md-1"></div>
                       </div>
                     </div>

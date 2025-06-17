@@ -88,6 +88,7 @@ const RequestForQuotation = (props: any) => {
       toast.error('Please add quantity greater than minimum order quantity');
       return;
     }
+    const NewCount=localStorage.getItem("itemUnit")
     try {
       setLoading(true);
       const { data } = await createInvitedRFQ({
@@ -97,7 +98,7 @@ const RequestForQuotation = (props: any) => {
             estimateTime: Number(values?.pickupDays),
             expiryDate: values?.date,
             productId: id,
-            quantity: Number(count),
+            quantity: Number(NewCount),
             integrityTracker:
               values?.integrity_tracker === 'Yes' ? true : false,
             isSampleOrder: isSampleProduct,
