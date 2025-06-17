@@ -88,7 +88,7 @@ const NftSentCard = (props: any) => {
                   style={{ background: '' }}
                 />
                 <p className="nft-title">{order?.item?.name}</p>
-                <p className="nft-subtitle"># {order?.sellerPo?.poId}</p>
+                <p className="nft-subtitle">{order?.sellerPo?.poId}</p>
                 <div className="container mt-2">
                   <div className="row">
                     <div className="col-8">

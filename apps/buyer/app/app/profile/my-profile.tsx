@@ -363,13 +363,13 @@ console.log("countriesAndStates",countriesAndStates)
                     {payXButtonText}
                   </button>
 
-                  <button
+                  {/* <button
                     type="submit"
                     onClick={() => setBankListOpen(true)}
                     className="btn-filled"
                   >
                     Manage Account
-                  </button>
+                  </button> */}
                   <button
                     type="submit"
                     onClick={() => {

@@ -44,16 +44,30 @@ const Counter = ({
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = Number(e.target.value);
-    setCount(value);
+    // const value = Number(e.target.value);
+    // setCount(value);
+    const newValue = e.target.value;
+     setCount(newValue === '' ? '' : parseInt(newValue, 10)); // set '' to avoid 0 on empty
+      localStorage.setItem('itemUnit', newValue.toString());
   };
 
+  // const handleBlur = () => {
+  //   if (count < minQuantity) {
+  //     toast.error(`Minimum order quantity is ${minQuantity} ${unitType}`);
+  //     setCount(minQuantity);
+  //   }
+  // };
   const handleBlur = () => {
-    if (count < minQuantity) {
+  if (typeof count === 'string') {
+    const num = parseInt(count, 10);
+    if (isNaN(num) || num < minQuantity) {
       toast.error(`Minimum order quantity is ${minQuantity} ${unitType}`);
       setCount(minQuantity);
+    } else {
+      setCount(num);
     }
-  };
+  }
+};
   
   return (
     <>
@@ -69,11 +83,12 @@ const Counter = ({
           <input
             className="text-center mx-2 counter-value rounded-0 border"   
             type="number"
-            value={count}
+            // value={count}
+            value={count || ''} // avoid showing "0" as default if undesired
             onChange={handleInputChange}
             onBlur={handleBlur}
             min={minQuantity}
-            disabled={readOnly}
+            // disabled={readOnly}
           />
           <input
             className="button-plus btn btn-sm"

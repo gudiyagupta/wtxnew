@@ -46,10 +46,10 @@ const ProfileControl = () => {
       name: 'Media Files',
       status: false,
     },
-    {
-      name: 'Bank Details',
-      status: false,
-    },
+    // {
+    //   name: 'Bank Details',
+    //   status: false,
+    // },
     {
       name: 'Reviews',
       status: false,
@@ -755,7 +755,7 @@ const ProfileControl = () => {
         {options[2]?.status && (
           <Files data={data?.getUser?.data} loading={loading} error={error} />
         )}
-        {options[3]?.status && <BankDetails />}
+        {/* {options[3]?.status && <BankDetails />} */}
         {options[4]?.status && (
           <Reviews averageRating={data?.getUser?.data?.averageRating} />
         )}
