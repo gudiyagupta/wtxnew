@@ -425,7 +425,56 @@ const RaiseRFQ = () => {
 
   // Create Raise Rfq PPD api call
   const handleSubmit = async (values: any) => {
-    setLoading(true);
+  setLoading(true);
+const isAtLeastOneCompleteDeliveryObject = (data: DeliveryData[]): boolean => {
+  return data.some((entry) => {
+    const { deliveryAddress, PackageDimesions } = entry;
+
+    // Destructure and exclude addressLine2
+    const {
+      addressLine1,
+      city,
+      state,
+      country,
+      zipCode,
+    } = deliveryAddress || {};
+
+    const {
+      boxCount,
+      height,
+      length,
+      weight,
+      width,
+      measurementUnit,
+      unit,
+    } = PackageDimesions || {};
+
+    const requiredFields = [
+      addressLine1,
+      city,
+      state,
+      country,
+      zipCode,
+      boxCount,
+      height,
+      length,
+      weight,
+      width,
+      measurementUnit,
+      unit,
+    ];
+
+    // Check that all required fields are non-null, non-undefined, and non-empty string
+    return requiredFields.every(
+      (field) => field !== null && field !== undefined && field !== ''
+    );
+  });
+};
+if (!isAtLeastOneCompleteDeliveryObject(deliveryData) && poSelectionType === 'Ppd') {
+  toast.error('Please fill at least one field in Delivery Address or Package Dimensions.');
+  setLoading(false)
+  return
+}
     const {
       expiryDate,
       estimateTime,
@@ -1032,7 +1081,7 @@ const RaiseRFQ = () => {
                     <div className="col-12 col-md-12 col-lg-12 mt-3">
                       <div className="row mb-2">
                         <div className="">
-                          <h5 className="mt-5">Delivery Data</h5>
+                          <h5 className="mt-5">Delivery Data<span className="text-danger">*</span></h5>
                           <div>
                             {deliveryData?.map((data, index) => (
                               <div key={index}>

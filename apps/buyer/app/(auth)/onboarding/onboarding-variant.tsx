@@ -17,6 +17,7 @@ import { COUNTRIES_STATES_API } from 'apps/buyer/constants/env';
 import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 
 import { handleRequestKyc } from 'apps/buyer/utils/functions';
+import Cookies from 'js-cookie';
 interface CountryState {
   name: string;
   states: { name: string }[];
@@ -377,6 +378,7 @@ export default function RegisterControl() {
         setFCMCalled(true);
         refetchBuyerDetails();
         toast.success(data?.buyerOnboarding?.message);
+        Cookies.set('onboardedStatus',"true");
         window.localStorage.setItem('onboardedStatus', 'true');
         handleRequestKyc(RequestKYC);
         router.push('/app/dashboard');

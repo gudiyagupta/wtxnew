@@ -22,6 +22,7 @@ import { handleRequestKyc } from 'apps/seller/utils/functions';
 import { REQUEST_KYC } from 'apps/seller/graphql/mutation/shufti-pro';
 import { TRACK_ONBOARDED } from 'apps/seller/constants';
 import { trackMixpanelEvent } from 'apps/seller/utils';
+import Cookies from 'js-cookie';
 
 export default function RegisterControl() {
   const [onBoardUser] = useMutation(ONBOARDING_USER);
@@ -351,6 +352,7 @@ export default function RegisterControl() {
       else {
         setFCMCalled(true);
         refetchSellerDetails();
+        Cookies.set('onboardedStatus','true');
         window.localStorage.setItem('onboardedStatus', 'true');
         toast.success(data?.sellerOnboarding?.message);
         handleRequestKyc(RequestKYC);

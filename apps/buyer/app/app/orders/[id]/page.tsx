@@ -1662,13 +1662,7 @@ export default function Id({ params }: Props) {
                 </div>
               </div>
               {/* pricebreakdown */}
-              <PriceBreakDownCard
-                orderType="secondary"
-                IntegrityTracker={false}
-                platformFee={order?.dsrFees}
-                total={order?.totalAmount}
-                orderAmoount={order?.fixedPriceDetails?.price}
-              />
+             
               <div className="mt-4 ms-3">
                 <div className="table-responsive mt-4">
                   <h5>Secondary Po Detail</h5>
@@ -1751,6 +1745,13 @@ export default function Id({ params }: Props) {
                 </div>
               </div>
             </div>
+             <PriceBreakDownCard
+                orderType="secondary"
+                IntegrityTracker={false}
+                platformFee={order?.dsrFees}
+                total={order?.totalAmount}
+                orderAmoount={order?.fixedPriceDetails?.price}
+              />
           </>
         )}
 

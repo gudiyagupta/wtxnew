@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import mixpanel from 'mixpanel-browser';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_VIEWED } from 'apps/buyer/constants/mix_panel_constant';
+import items from 'apps/buyer/data/admin_menu';
 
 const ProductCard3 = (props: any) => {
   const router = useRouter();
@@ -77,14 +78,14 @@ const ProductCard3 = (props: any) => {
           >
             {props?.items?.title ? props?.items?.title : ''}
           </p>
-          {props?.items?.discount ? (
+          {props?.items?.discount!=="null" ? (
             <p
               className="card-1-label"
               onClick={() => router.push(`/product/${props?.items?.Id}`)}
             >
               Price:{' '}
-              <span className="text-strike-through">{props?.items?.price}</span>
-              <span className="ms-2 fw-bold">{props?.items?.discount}</span>
+              <span className="text-strike-through">$ {props?.items?.price}</span>
+              <span className="ms-2 fw-bold">$ {props?.items?.discount}</span>
             </p>
           ) : (
             <p
@@ -92,7 +93,7 @@ const ProductCard3 = (props: any) => {
               onClick={() => router.push(`/product/${props?.items?.Id}`)}
             >
               {props?.items?.price
-                ? `Price: ${props?.items?.price}`
+                ? `Price: $${props?.items?.price}`
                 : 'Price: N/A'}
             </p>
           )}

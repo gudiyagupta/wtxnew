@@ -75,6 +75,7 @@ export default function RegisterControl() {
           expires: 1,
           secure: true,
         });
+           Cookies.set('onboardedStatus',   data?.socialLogin?.onboardedStatus);
         localStorage.setItem('idToken', data?.socialLogin?.idToken);
         localStorage.setItem('refreshToken', data?.socialLogin?.refreshToken);
         if (data?.socialLogin?.onboardedStatus === true) {
@@ -160,6 +161,7 @@ export default function RegisterControl() {
           'onboardedStatus',
           data?.sellerSignin?.onboardedStatus
         );
+           Cookies.set('onboardedStatus',   data?.sellerSignin?.onboardedStatus);
         localStorage.setItem('accessToken', data?.sellerSignin?.accessToken);
         Cookies.set('accessToken', data?.sellerSignin?.accessToken, {
           expires: 1,

@@ -725,15 +725,7 @@ export default function OrderDetails({ params }: any) {
                   </div>
                 </>
               </div>
-              <PriceBreakDownCard
-                orderType="primary"
-                IntegrityTracker={orderDetails?.integrityTracker}
-                TrackerFee={orderDetails?.trackerFee}
-                platformFee={orderDetails?.paymentFees}
-                trackerCost={orderDetails?.trackerData?.trackerCost}
-                total={orderDetails?.total}
-                orderAmoount={orderDetails?.subTotal}
-              />
+             
               <div className="row">
                 <div className="col-12">
                   <div className="table-responsive">
@@ -870,6 +862,15 @@ export default function OrderDetails({ params }: any) {
                   </div>
                 </div>
               </div>
+               <PriceBreakDownCard
+                orderType="primary"
+                IntegrityTracker={orderDetails?.integrityTracker}
+                TrackerFee={orderDetails?.trackerFee}
+                platformFee={orderDetails?.paymentFees}
+                trackerCost={orderDetails?.trackerData?.trackerCost}
+                total={orderDetails?.total}
+                orderAmoount={orderDetails?.subTotal}
+              />
             </div>
           </div>
         </div>

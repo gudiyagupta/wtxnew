@@ -102,13 +102,39 @@ const Detail = () => {
   return (
     <>
       <div className="container-fluid mt-5 mb-5 bg-white">
-        <h3 className="pt-2">{tutorialData?.title}</h3>
         <Breadcrumb
           items={[
             { label: 'Training Resources', href: '/app/training' },
             { label: 'View Detail' },
           ]}
         />
+        <h3>{tutorialData?.title || 'N/A'}</h3>
+        {tutorialData?.thumbnail?.url && (
+          <div className="mt-4">
+            <h5>Thumbnail</h5>
+            <img
+              width={100}
+              height={100}
+              className="img-fluid object-fit d-block"
+              src={tutorialData?.thumbnail?.url}
+              alt="thumbnail"
+            />
+          </div>
+        )}
+        <div className="d-flex align-items-center mt-2">
+          <h5 className="me-4">Platforms:</h5>
+          <span className="mb-1">
+            {tutorialData?.platforms
+              ? Array.isArray(tutorialData?.platforms)
+                ? tutorialData?.platforms?.join(', ')
+                : tutorialData?.platforms
+              : 'N/A'}
+          </span>
+        </div>
+        <div>
+          <h5>Excerpt</h5>
+          <span>{tutorialData?.excerpt || 'N/A'}</span>
+        </div>
         <h4 className="mt-4">Description</h4>
         <p>{tutorialData?.description && parse(tutorialData?.description)}</p>
         <h4>Attachments</h4>

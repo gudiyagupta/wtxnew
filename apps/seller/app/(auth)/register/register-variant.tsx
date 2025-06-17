@@ -177,6 +177,7 @@ export default function RegisterControl() {
         secure: true,
       });
       localStorage.setItem('idToken', data?.socialSignUp?.idToken);
+      Cookies.set('onboardedStatus',   data?.socialSignUp?.onboardedStatus);
       localStorage.setItem('refreshToken', data?.socialSignUp?.refreshToken);
       setFCMCalled(true);
       clearUserData();

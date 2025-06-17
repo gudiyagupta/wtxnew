@@ -169,6 +169,7 @@ export default function RegisterControl() {
             secure: true,
           });
           localStorage.setItem('idToken', data?.socialSignUp?.idToken);
+          Cookies.set('onboardedStatus',   data?.socialSignUp?.onboardedStatus);
           localStorage.setItem(
             'refreshToken',
             data?.socialSignUp?.refreshToken
@@ -182,7 +183,8 @@ export default function RegisterControl() {
           setShowVerification(true);
           setInitialValues(values);
         }
-      } else {
+      } 
+      else {
         const { data } = await signupUser({
           variables: {
             input: body,
