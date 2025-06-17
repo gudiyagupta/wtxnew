@@ -7,7 +7,10 @@ import { Spinner } from '@wtx/shared/ui';
 // custom
 import TableHeader from 'apps/seller/components/table-header/TableHeader';
 import { trackMixpanelEvent } from 'apps/seller/utils';
-import { TRACK_TRAINING_FILTER, TRACK_TRAINING_SEARCH } from 'apps/seller/constants';
+import {
+  TRACK_TRAINING_FILTER,
+  TRACK_TRAINING_SEARCH,
+} from 'apps/seller/constants';
 import { WTX_LOGO } from 'apps/seller/assets';
 // api
 import { GET_TRAINING_LIST } from 'apps/seller/graphql/queries/training';
@@ -66,10 +69,7 @@ const Training = () => {
               {tutorials?.length > 0 ? (
                 <>
                   {tutorials?.map((tutorial: any, index: any) => {
-                    const imageAtatchment = tutorial?.attachments?.find(
-                      (attachment: any) => attachment?.type === 'image'
-                    );
-
+                    const imageAtatchment = tutorial?.thumbnail;
                     return (
                       <div
                         className={`tutorial-card ${'card-left'}`}
@@ -77,47 +77,30 @@ const Training = () => {
                       >
                         <div className="attachment-container">
                           <div>
-                            <a
-                              href={
-                                imageAtatchment
+                            <img
+                              alt="product_image"
+                              src={
+                                imageAtatchment?.url
                                   ? imageAtatchment?.url
-                                  : WTX_LOGO
+                                  : 'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png'
                               }
-                              target="_blank"
-                            >
-                              <img
-                                alt="product_image"
-                                src={
-                                  imageAtatchment
-                                    ? imageAtatchment?.url
-                                    : WTX_LOGO
-                                }
-                                height={200}
-                                width={300}
-                                style={{
-                                  cursor: 'pointer',
-                                  objectFit: 'contain',
-                                  borderRadius: 10,
-                                  border: '1px solid black',
-                                }}
-                              />
-                            </a>
+                              height={200}
+                              width={300}
+                              className="rounded border border-secondary object-fit-contain"
+                            />
                           </div>
                         </div>
 
                         <div className="text-container">
                           <h3>{tutorial?.title}</h3>
-                          <p>
-                            {tutorial?.description &&
-                              parse(tutorial?.description?.slice(0, 150))}
-                          </p>
+                          <p>{tutorial?.excerpt && tutorial?.excerpt}</p>
                           <p
                             onClick={() => {
                               window.location.href = `/app/training/detail?id=${tutorial?.id}`;
                             }}
-                            className="see-more"
+                            className="btn btn-dark text-white w-20"
                           >
-                            See More
+                            Read More
                           </p>
                         </div>
                       </div>

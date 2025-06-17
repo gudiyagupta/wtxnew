@@ -14,6 +14,14 @@ export const GET_TUTORIAL_BY_ID = gql`
       }
       training_type
       isPublished
+      platforms
+      excerpt
+      thumbnail {
+        id
+        name
+        type
+        url
+      }
     }
     success
     message

@@ -60,18 +60,6 @@
     margin: 0 0 15px;
 }
 
-.see-more {
-    align-self: flex-start;
-    color: rgb(0, 0, 0);
-    border: none;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.see-more:hover {
-    text-decoration: underline;
-}
 .tb-title {
     font-weight: 700;
     font-size: 18px;
