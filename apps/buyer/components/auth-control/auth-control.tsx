@@ -11,28 +11,26 @@ import { MixpanelUserReset, trackMixpanelEvent } from 'apps/buyer/utils/mixPanel
 import { BUYER_LOGOUT, BUYER_PREFERRED_LANGUAGE } from 'apps/buyer/constants/mix_panel_constant';
 
 function AuthControl() {
-  const [loggedIn, setLoggedIn] = useState(false);
+  const [loggedIn, setLoggedIn] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<any>();
   const username = currentUser?.email.split('@')[0];
   const pathname = usePathname();
 
-  useEffect(() => {
-    // getCurrentUser()
-    checkAuth();
-  }, []);
-
-  async function checkAuth() {
+  // function to check if user is logged in
+  const checkAuth =() => {
     try {
-      const token = window.localStorage.getItem('accessToken');
-      if (token) setLoggedIn(true);
-
-      // else{
-      //   window.location.href = "/login"
-      // }
+      if (typeof window !== 'undefined') {
+        const token = window.localStorage.getItem('accessToken');
+        console.log("🚀 ~ checkAuth ~ token:", token)
+        
+        // if (token) 
+        setLoggedIn(token);
+      }
     } catch (error) {
       console.log(error);
     }
   }
+
   const googleTranslateElementInit = () => {
     Cookies.set('googtrans', '/en/en');
        trackMixpanelEvent(BUYER_PREFERRED_LANGUAGE)
@@ -91,17 +89,6 @@ function AuthControl() {
     setTimeout(() => clearInterval(removePoweredBy), 5000);
   }, []);
 
-  const getCurrentUser = async () => {
-    try {
-      const user = await Auth.currentAuthenticatedUser();
-      if (user?.attributes?.sub) {
-        setCurrentUser(user?.attributes);
-      }
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
   const handleLogout = async () => {
     clearUserData();
     Cookies.remove('accessToken');
@@ -116,33 +103,25 @@ function AuthControl() {
     window.location.href = '/login';
   };
 
+   useEffect(() => {
+    checkAuth();
+  }, [pathname]);
+
   return (
     <div className="btn-hover-box auth_button ">
-      {loggedIn ? (
+      <button className="btn btn-dark" onClick={handleLogout}>
+            {/* Hi, {currentUser?.name ? currentUser?.name : username } */}
+            Logout
+          </button>
+      {!loggedIn ? (
         <>
-          <Link className="btn btn-outline-dark me-2" href="/app/dashboard">
+          {/* <Link className="btn btn-outline-dark me-2" href="/app/dashboard">
             Dashboard
-          </Link>
+          </Link> */}
           <button className="btn btn-dark" onClick={handleLogout}>
             {/* Hi, {currentUser?.name ? currentUser?.name : username } */}
             Logout
           </button>
-          {/* <div className='btn-hover-box-dropdown p-5'>
-            <div>
-              <Link href="/app/orders">
-                <p className="text-primary">My Orders</p>
-              </Link>
-              <Link href="/app/messages">
-                <p className="text-primary"> Messages</p>
-              </Link>
-              <Link href="/app/profile">
-                <p className="text-primary"> Account</p>
-              </Link>
-              <a onClick={() => handleLogout()}>
-                <p className="text-primary"> Logout</p>
-              </a>
-            </div>
-          </div> */}
         </>
       ) : (
         <>
