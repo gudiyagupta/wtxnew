@@ -85,7 +85,7 @@ export default function Id({ params }: Props) {
                 },
                 {
                   key: 'Product Rating: ',
-                  value: item?.productRating || 0,
+                  value: item?.averageRating || 0,
                   index: 2,
                 },
                 {

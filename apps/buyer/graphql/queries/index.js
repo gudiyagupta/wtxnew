@@ -2450,10 +2450,9 @@ export const GET_ONGOING_OPEN_RFQ_QUOTE = gql`
           image
         }
         productId
-        productImage
         productName
+        productImage
         productRating
-        averageRating
         overallPrice
         createdAt
         sellerVerified
@@ -2465,6 +2464,7 @@ export const GET_ONGOING_OPEN_RFQ_QUOTE = gql`
         transxImage {
           image
         }
+        averageRating
         isSampleOrder
       }
       success

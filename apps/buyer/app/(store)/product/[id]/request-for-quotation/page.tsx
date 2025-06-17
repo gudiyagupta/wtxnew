@@ -49,6 +49,7 @@ const RequestForQuotation = (props: any) => {
     variables: {
       getBuyerId: buyerId,
     },
+    skip: !buyerId
   });
   const buyerData = profileData?.getBuyer?.data;
   useEffect(() => {
@@ -364,6 +365,7 @@ const RequestForQuotation = (props: any) => {
                       placeholder="Enter Description"
                       value={values.details}
                       onChange={handleChange}
+                      // maxLength={250}
                     />
                     {/* <span className="text-danger">{errors && errors?.details}</span> */}
                   </div>
