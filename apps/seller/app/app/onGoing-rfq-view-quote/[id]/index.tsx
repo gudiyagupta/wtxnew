@@ -184,6 +184,8 @@ const OngoingRfqSumbitQuote = (props: any) => {
       rfqId: id,
       status: rfqType === 'InvitedRFQ' ? 'INVITE' : 'OPEN',
     },
+    skip: !id,
+    fetchPolicy: 'network-only',
   });
 
   const matchedItem = productInfo?.getProductByQuoteID?.data;

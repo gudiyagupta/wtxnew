@@ -48,6 +48,8 @@ const InvitedRfqSumbitQuote = (props: any) => {
     GET_SELLER_RFQ_DETAIL,
     {
       variables: { rfqId: id, rfqType: 'Invited' },
+      skip: !id,
+      fetchPolicy: 'network-only',
     }
   );
   const matchedItem = openRfqData?.getRFQDetails?.data?.rfqData;
