@@ -8,6 +8,7 @@ import Cookies from 'js-cookie';
 import { ApolloClient } from '@apollo/client';
 import axios from 'axios';
 import parse from 'html-react-parser';
+import DOMPurify from 'dompurify';
 // custom
 import { LOGOUTFCMTOEKN } from '../graphql/queries';
 import { MixpanelUserReset, trackMixpanelEvent } from './mixPanel';
@@ -370,5 +371,6 @@ export const GetAiHistory = async () => {
 
 export const parseHtmlString = (content:string) => {
   if(!content) return 'N/A'
-  return parse(content)
+  const sanitized = DOMPurify.sanitize(content);
+  return parse(sanitized);
 }

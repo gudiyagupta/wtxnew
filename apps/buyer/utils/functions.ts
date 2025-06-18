@@ -9,6 +9,7 @@ import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import axios from 'axios'; // Import Axios
 import parse from 'html-react-parser';
+import DOMPurify from 'dompurify';
 import {
   SET_AI_HISTORY_DATA,
   SET_AI_LOCAL_DATA,
@@ -464,10 +465,11 @@ export const formatDecimalPrice = (price: any) => {
   }
 };
 
-export const parseHtmlString = (content:string) => {
-  if(!content) return 'N/A'
-  return parse(content)
-}
+export const parseHtmlString = (content: string) => {
+  if (!content) return 'N/A';
+  const sanitized = DOMPurify.sanitize(content);
+  return parse(sanitized);
+};
 
 // format message date 
 export const formatmesssageDate = (dateValue: any): string => {
