@@ -142,15 +142,15 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
                     muteUnMuteChatHandler(
                       selectedUser?.ppdId
                         ? !selectedUser?.muted?.ppd
-                        : selectedUser?.sellerId
-                        ? !selectedUser?.muted?.seller
+                        : selectedUser?.buyerId
+                        ? !selectedUser?.muted?.buyer
                         : !selectedUser?.muted?.transx
                     )
                   }
                 >
                   <p className="user-option-text">
                     {(selectedUser?.ppdId && selectedUser?.muted?.ppd) ||
-                    (selectedUser?.sellerId && selectedUser?.muted?.seller) ||
+                    (selectedUser?.buyerId && selectedUser?.muted?.buyer) ||
                     (selectedUser?.transxId && selectedUser?.muted?.transx)
                       ? 'Unmute User'
                       : 'Mute User'}

@@ -85,12 +85,11 @@ const Message = () => {
       Messagesocket,
       setChatList,
       setloading,
-      setMessageList
+      setMessageList,
+      selectedUser?.id
     );
     return cleanup;
-  }, [Messagesocket]);
-
-  // console.log('messageList', messageList);
+  }, [Messagesocket, selectedUser?.id, activeChatIndex]);
 
   // Scroll to the bottom of the chat container when component mounts or when chatContainerRef changes
   useEffect(() => {
@@ -163,6 +162,7 @@ const Message = () => {
 
   // When user clicks on particular chat
   const handleUserClick = (user: any, index: number) => {
+    setmesssageLoading(true);
     setUserName({ name: user.receiverUser?.fullName, index });
     setSelectedUser(user);
     setIsChatOpen(true);
@@ -191,7 +191,6 @@ const Message = () => {
       Messagesocket.emit(SOCKET_MESSAGE_EVENTS.JOIN_GROUP, {
         chatId: Id,
       });
-      setmesssageLoading(true);
       Messagesocket.on(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, (data: any) => {
         const updatedList = [...(data?.items || [])]?.sort(
           (a: any, b: any) =>
@@ -366,7 +365,7 @@ const Message = () => {
   };
 
   return (
-    <Spinner show={loading || messsageLoading}>
+    <Spinner show={loading}>
       {!loading && chatList?.length > 0 ? (
         <div className="container">
           <div className="row h-100">
@@ -431,6 +430,7 @@ const Message = () => {
                           SetStartDate={SetStartDate}
                           rfqdata={rfqdata}
                           router={router}
+                          messageLoading={messsageLoading}
                         />
 
                         <div>
