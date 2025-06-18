@@ -1,3 +1,4 @@
+// third party
 import { signOut } from 'firebase/auth';
 import { jwtDecode } from 'jwt-decode';
 import moment from 'moment';
@@ -6,14 +7,14 @@ import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
 import { ApolloClient } from '@apollo/client';
 import axios from 'axios';
-
+import parse from 'html-react-parser';
+// custom
 import { LOGOUTFCMTOEKN } from '../graphql/queries';
 import { MixpanelUserReset, trackMixpanelEvent } from './mixPanel';
 import { TRACK_LOGOUT } from '../constants';
 
 export const decodeJWTToken = (jwtToken: string) => {
   const decodedToken = jwtDecode(jwtToken);
-  // console.log('🎈 decodedToken ', decodedToken);
   return decodedToken;
 };
 export const selectColor = (theme:any) => ({
@@ -366,3 +367,8 @@ export const GetAiHistory = async () => {
 
   return mappedData;
 };
+
+export const parseHtmlString = (content:string) => {
+  if(!content) return 'N/A'
+  return parse(content)
+}
