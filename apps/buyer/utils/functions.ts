@@ -8,6 +8,7 @@ import Cookies from 'js-cookie';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import axios from 'axios'; // Import Axios
+import parse from 'html-react-parser';
 import {
   SET_AI_HISTORY_DATA,
   SET_AI_LOCAL_DATA,
@@ -462,3 +463,8 @@ export const formatDecimalPrice = (price: any) => {
     return `$ ${price?.toFixed(2)}`;
   }
 };
+
+export const parseHtmlString = (content:string) => {
+  if(!content) return 'N/A'
+  return parse(content)
+}
