@@ -1,7 +1,7 @@
 const RecommendedDimensions = () => {
   return (
     <>
-      <div className="container custom_scrollbar">
+      <div>
         <div className="text-black">
           <h4 className="mb-3">
             ✅ <strong>Recommended Validations</strong>
@@ -12,7 +12,7 @@ const RecommendedDimensions = () => {
             <li>Use these guidelines for balance:</li>
           </ul>
 
-          <div className="table-responsive">
+          <div className="table-responsive custom_scrollbar overflow-y-auto maxH200"  >
             <table className="table table-bordered text-black">
               <thead>
                 <tr>
