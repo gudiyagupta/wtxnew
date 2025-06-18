@@ -1,7 +1,7 @@
 'use client';
 // third-party
 import React, { useState, useRef, useEffect } from 'react';
-import { X, Send } from 'lucide-react';
+import { X, Send, Copy } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 // query
 import { fetchAiQuery, GetAiHistory } from 'apps/ppd/utils/functions';
@@ -30,6 +30,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   setsearchQuery,
 }) => {
   const pathname = usePathname();
+    const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState('');
   const [isDragging, setIsDragging] = useState(false);
@@ -105,7 +106,11 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     }
     // eslint-disable-next-line
   }, [historyLoaded, initialMessage, setsearchQuery]);
-
+  const handleCopy = (text: string, index: number) => {
+    navigator.clipboard.writeText(text);
+    setCopiedIndex(index);
+    setTimeout(() => setCopiedIndex(null), 1500); // Hide "Copied!" after 1.5s
+  };
   // Function to call the ai query and fetch data (GPT only)
   const handleQuery = async (query: string) => {
     setLoadingResponseFor(query);
@@ -150,10 +155,22 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   };
 
   // render GPT responses
-  const renderMessageContent = (msg: Message) => {
+  const renderMessageContent = (msg: Message,index:any) => {
     if (msg.source === 'gpt') {
       return (
         <div className="message-content">
+            <div className="d-flex justify-content-end mb-3 gap-2">
+                          {copiedIndex === index && (
+                            <div className="mr-2">
+                              <p>Text Copied!</p>
+                            </div>
+                          )}
+                          <Copy
+                            size={22}
+                            className="cursor-pointer"
+                            onClick={() => handleCopy(msg?.response, index)}
+                          />
+                        </div>
           {formatSummary(msg.response || '')}
         </div>
       );
@@ -238,7 +255,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
       </div>
 
       <div className="chat-messages">
-        {messages.map((msg) => (
+        {messages.map((msg,index) => (
           <React.Fragment key={msg.id}>
             {msg.sender === 'user' ? (
               <div className="message user-message" translate="no">
@@ -246,7 +263,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
               </div>
             ) : msg.source === 'gpt' ? (
               <div className="message ai-message">
-                {renderMessageContent(msg)}
+                {renderMessageContent(msg,index)}
               </div>
             ) : (
               <div className="message ai-message">
