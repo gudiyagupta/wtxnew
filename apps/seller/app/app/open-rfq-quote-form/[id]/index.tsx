@@ -1,11 +1,12 @@
 'use client';
-
+// third party
 import { useParams, useRouter } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 import { Formik } from 'formik';
 import toast from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
-
+import { useQuery } from '@apollo/client';
+// custom
 import backButton from '../../../../assets/Chevron-left.png';
 import trash from '../../../../assets/trash.png';
 import openRfqFormValidation from '../../../../validations/openRfqFormValidation';
@@ -26,8 +27,9 @@ import { PACKAGE_DETAILS_REQUIRED } from 'apps/seller/constants/error_constants'
 import BankConfirmationModal from 'apps/seller/components/integrityTracker/bankConfirmationModal';
 import { trackMixpanelEvent } from 'apps/seller/utils';
 import { TRACK_OPEN_RFQ_QUOTE_SUBMIT } from 'apps/seller/constants';
+import { RecommendedDimensions, Tooltip } from 'apps/seller/components';
+// api
 import { GET_SELLER_RFQ_DETAIL } from 'apps/seller/graphql/queries/rfq';
-import { useQuery } from '@apollo/client';
 
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
@@ -1030,6 +1032,9 @@ const RfqOpenSendQuote = (props: any) => {
                                     <h5 className="mt-5">
                                       Package dimension/weight
                                       <span className="text-danger">*</span>
+                                      <Tooltip text="package-dimension">
+                                        <RecommendedDimensions />
+                                      </Tooltip>
                                     </h5>
                                     {packages.map((packageItem, index) => (
                                       <>

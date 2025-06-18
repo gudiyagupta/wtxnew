@@ -1,7 +1,8 @@
 // custom fields
 export * from './customFields/customComponents'
 export { default as NoDataFound } from './no-data-found/index'
-
+export { default as Tooltip } from './tooltip/variant'
+export { default as RecommendedDimensions } from './RecommendedDimensions'
 // wrapper
 export { default as PageStepWrapper } from './PageStepWrapper/PageStepWrapper'
 // button
