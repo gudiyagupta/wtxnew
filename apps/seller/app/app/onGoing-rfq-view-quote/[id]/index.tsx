@@ -31,6 +31,7 @@ import { formatDate, getFileType } from 'apps/seller/utils/functions';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
 import { trackMixpanelEvent } from 'apps/seller/utils';
 import { TRACK_ONGOING_RFQ_QUOTE_UPDATE } from 'apps/seller/constants';
+import { RecommendedDimensions, Tooltip } from 'apps/seller/components';
 // import { handleDownload } from '../../../../../seller/utils/functions';
 
 interface RfqProps {
@@ -180,12 +181,12 @@ const OngoingRfqSumbitQuote = (props: any) => {
     refetch: refetchRfqByQuote,
   } = useQuery(GET_ONGOING_ACCEPRED_QUOTE_DETAIL, {
     variables: {
-        rfqId: id,
-        status: rfqType === 'InvitedRFQ' ? 'INVITE' : 'OPEN',
+      rfqId: id,
+      status: rfqType === 'InvitedRFQ' ? 'INVITE' : 'OPEN',
     },
   });
 
-  const matchedItem=productInfo?.getProductByQuoteID?.data
+  const matchedItem = productInfo?.getProductByQuoteID?.data;
   useEffect(() => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
@@ -271,7 +272,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
   };
 
   const router = useRouter();
-
 
   // api call - get total cost
   useEffect(() => {
@@ -530,7 +530,6 @@ const OngoingRfqSumbitQuote = (props: any) => {
 
   // api - get RFQ by quote ID
 
-
   // set form data once we get productInfo
   useEffect(() => {
     if (productInfo) {
@@ -562,7 +561,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
     }
   }, [productInfo, data?.getProductsBySellerId?.data]);
 
-  const fetchProductInfo = (productInfo:any) => {
+  const fetchProductInfo = (productInfo: any) => {
     setShowSpinner(true);
     try {
       const res = productInfo?.getProductByQuoteID?.data;
@@ -769,7 +768,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 </div>
                                 <div className="col-md-6 col-6">
                                   <p className="tit-1">
-                                   {rfqDetails?.subCategoryName
+                                    {rfqDetails?.subCategoryName
                                       ? rfqDetails?.subCategoryName
                                       : 'N/A'}
                                   </p>
@@ -879,7 +878,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                 </div>
                                 <div className="col-md-6 col-6">
                                   <p className="tit-2-a">
-                                     {rfqDetails?.HSNCode
+                                    {rfqDetails?.HSNCode
                                       ? rfqDetails?.HSNCode
                                       : 'N/A'}
                                   </p>
@@ -1482,6 +1481,10 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                   <div className="">
                                     <h5 className="mt-5">
                                       Package dimension/weight
+                                      <span className="text-danger">*</span>
+                                      <Tooltip text="package-dimension">
+                                        <RecommendedDimensions />
+                                      </Tooltip>
                                     </h5>
                                     {packages?.map((packageItem, index) => (
                                       <>
