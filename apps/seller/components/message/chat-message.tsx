@@ -4,8 +4,9 @@ import moment from 'moment';
 import DatePicker from 'react-datepicker';
 import toast from 'react-hot-toast';
 // custom
-import { findCommonDates, formatmesssageDate } from 'apps/seller/utils';
+import { findCommonDates, formatDate } from 'apps/seller/utils';
 import { Spinner } from '@wtx/shared/ui';
+import { DOC_ICON, PDF_ICON } from 'apps/seller/assets';
 
 interface ChatComponentProps {
   media: any[];
@@ -149,7 +150,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                 commonDates?.map((date: any) => (
                   <div key={date}>
                     <small className="d-block pt-1 me-1 text-center text-black mt-1">
-                      {moment(date).format('DD/MM/YYYY')}
+                      {formatDate(date, 'DD/MM/YYYY')}
                     </small>
                     {commonMessages[date]?.map((message: any) => (
                       <div
@@ -169,11 +170,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                                   src={item?.url}
                                   height={100}
                                   width={160}
-                                  style={{
-                                    cursor: 'pointer',
-                                    objectFit: 'cover',
-                                    borderRadius: 7,
-                                  }}
+                                  className="object-fit-contain cursor-pointer"
                                 />
                               </a>
                             ) : item?.type === 'video' ? (
@@ -186,11 +183,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                                   autoPlay
                                   muted
                                   loop
-                                  style={{
-                                    width: '160px',
-                                    height: '100px',
-                                    borderRadius: '10px',
-                                  }}
+                                  className="video-message"
                                 >
                                   <source src={item?.url} type="video/mp4" />
                                 </video>
@@ -200,17 +193,13 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                                 <img
                                   alt="product_image"
                                   src={
-                                    item?.type.includes('word')
-                                      ? 'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'
-                                      : 'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
+                                    item?.type?.includes('word')
+                                      ? DOC_ICON
+                                      : PDF_ICON
                                   }
                                   height={100}
                                   width={100}
-                                  style={{
-                                    cursor: 'pointer',
-                                    objectFit: 'contain',
-                                    borderRadius: 7,
-                                  }}
+                                  className="object-fit-contain cursor-pointer"
                                 />
                               </a>
                             )}
