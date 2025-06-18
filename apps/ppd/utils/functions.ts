@@ -148,3 +148,30 @@ export const parseHtmlString = (content:string) => {
   if(!content) return 'N/A'
   return parse(content)
 }
+
+// format message date 
+export const formatmesssageDate = (dateValue: any): string => {
+  if (!dateValue) return 'N/A';
+
+  const messageDate = moment(dateValue);
+  const now = moment();
+
+  if (messageDate.isSame(now, 'day')) {
+    return `Today - ${messageDate.format('HH:mm')}`;
+  }
+
+  if (messageDate.isSame(moment().subtract(1, 'day'), 'day')) {
+    return 'Yesterday';
+  }
+
+  const next5Days = [];
+  for (let i = 1; i <= 5; i++) {
+    next5Days.push(moment().add(i, 'day').format('YYYY-MM-DD'));
+  }
+
+  if (next5Days.includes(messageDate.format('YYYY-MM-DD'))) {
+    return messageDate.format('dddd'); 
+  }
+
+  return messageDate.format('MM/DD/YYYY'); 
+};

@@ -6,6 +6,8 @@ export { default as PPD_BANNER } from './cardImage3.png';
 export { default as SELLER_TAB_ICON } from './seller_tab_icon.png';
 export { default as PPD_TAB_ICON } from './ppd_tab_icon.png';
 export { default as GOX_TAB_ICON } from './gox_tab_icon.png';
+export const DOC_ICON = 'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'
+export const PDF_ICON = 'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
 
 export { default as TRASH_ICON } from './trash.png';
 export { default as SEARCH_ICON } from './searchIcon.png';
