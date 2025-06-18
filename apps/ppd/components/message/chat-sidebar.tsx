@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatmesssageDate } from 'apps/ppd/utils/functions';
 
 interface ChatUser {
   id: string;
@@ -60,12 +61,12 @@ const ChatSidebar: React.FC<ChatListProps> = ({
         const { image, fullName } = receiverUser || {};
         const { createdAt, content, sender } = lastMessage || {};
         const lastMessageText = content?.text
-          ? content.text.length > 50
-            ? content.text.slice(0, 50) + '...'
-            : content.text
+          ? content?.text?.length > 20
+            ? content?.text?.slice(0, 20) + '...'
+            : content?.text
           : '';
-        const formattedTime = createdAt
-          ? formatDate(createdAt, 'MM/DD/YYYY, HH:mm')
+        const formattedTime: string = createdAt
+          ? formatmesssageDate(createdAt)
           : '';
         const isSelected = id === selectedUser?.id;
         const isHovered = id === hoveredUser?.id;
