@@ -3,6 +3,7 @@ import toast from "react-hot-toast";
 import Cookies from "js-cookie";
 import moment from "moment";
 import axios from "axios";
+import parse from 'html-react-parser';
 // custom
 import { signOut } from "firebase/auth";
 import { auth } from "../firebase";
@@ -142,3 +143,8 @@ export const elasticSearchRequest = async (body: any) => {
   );
   return response.data;
 };
+
+export const parseHtmlString = (content:string) => {
+  if(!content) return 'N/A'
+  return parse(content)
+}
