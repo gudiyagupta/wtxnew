@@ -87,13 +87,12 @@ const ChatSidebar: React.FC<ChatListProps> = ({
         return (
           <li
             key={id}
-            className={`list-group-item d-flex align-items-center ${
+            className={`list-group-item d-flex align-items-center justify-content-between cursor-pointer ${
               isSelected ? 'active selected-user' : ''
             } ${isHovered ? 'selected-user' : ''}`}
             onMouseEnter={() => setHoveredUser(user)}
             onMouseLeave={() => setHoveredUser(null)}
             onClick={() => handleUserClick(user, index)}
-            style={{ cursor: 'pointer', justifyContent: 'space-between' }}
           >
             <div className="d-flex align-items-center">
               <img

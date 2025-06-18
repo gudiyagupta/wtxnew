@@ -157,7 +157,7 @@ const Message = () => {
 
   const handleUserClick = (user: any, index: number) => {
     setmesssageLoading(true);
-    setUserName({ name: user.receiverUser?.fullName, index });
+    setUserName({ name: user?.receiverUser?.fullName, index });
     setSelectedUser(user);
     setIsChatOpen(true);
     joinGroupHandler(user?.id);

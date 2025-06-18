@@ -76,11 +76,9 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
     commonMessages[date] = messagesByDate[date];
   });
   const handleRFqRedirection = (item: any) => {
-    console.log('item', item);
     const QuoteIdData = rfqdata?.mentionRFQ?.items?.filter(
       (fd: any) => fd?.id === item?.id
     );
-    console.log('QuoteIdData', QuoteIdData);
     if (item?.type === 'Open' || item?.type === 'Invited') {
       if (QuoteIdData?.length !== 0)
         router.push(
@@ -99,13 +97,13 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
         <div className="mt-0">
           <div className="pt-2 ms-1 chat-container">
             {searchMessage?.length > 0 && (
-              <div className="d-flex" style={{ marginTop: '0px !important' }}>
+              <div className="d-flex mt-0">
                 {customSelected && (
                   <div className="p-0 add-vehicle w-20 ms-2">
                     <label className="w-100">
                       <DatePicker
                         showIcon
-                        value={startDate ? moment(startDate)?.format('l') : ''}
+                        value={startDate ? formatDate(startDate, 'l') : ''}
                         placeholderText="From"
                         autoComplete="off"
                         name="startDate"
@@ -193,7 +191,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                                 <img
                                   alt="product_image"
                                   src={
-                                    item?.type.includes('word')
+                                    item?.type?.includes('word')
                                       ? DOC_ICON
                                       : PDF_ICON
                                   }
