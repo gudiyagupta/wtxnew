@@ -785,7 +785,7 @@ export default function Id({ params }: Props) {
                         </div>
                         <div className="mb-3">
                           <label className="form-label-custom" htmlFor="name">
-                            <span className="form-label-custom">HSN Code</span>
+                            <span className="form-label-custom">HS Code</span>
                           </label>
                           <input
                             type="text"

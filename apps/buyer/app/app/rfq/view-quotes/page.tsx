@@ -291,7 +291,7 @@ const ViewQuotes = (props: any) => {
                     </div>
                     <div className="mb-3">
                       <label className="form-label-custom" htmlFor="name">
-                        <span className="form-label-custom">HSN Code</span>
+                        <span className="form-label-custom">HS Code</span>
                         {/* <span className="form-label-required">*</span> */}
                       </label>
                       <input

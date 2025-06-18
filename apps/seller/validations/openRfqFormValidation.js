@@ -16,8 +16,8 @@ const openRfqFormValidation = yup.object().shape({
     .required('Estimation preparation time is required'),
   hsnCode: yup
     .number()
-    .required('HSN Code is required')
-    .typeError('HSN code must be a number'),
+    // .required('HSN Code is required')
+    .typeError('HS code must be a number'),
   estimatedInvoiceAmount: yup
     .number()
     .min(0.1, 'Estimation amount can not be zero')

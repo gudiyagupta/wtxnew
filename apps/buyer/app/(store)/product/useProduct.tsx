@@ -2,7 +2,7 @@ const useProduct = () => {
     
       const attributeArray = [
         {
-          name: 'HSN Code',
+          name: 'HS Code',
           key: 'hsnCode',
           id: 'rc7wtsk366',
           type: 'text',

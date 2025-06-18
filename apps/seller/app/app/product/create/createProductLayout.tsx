@@ -97,7 +97,7 @@ const CreateProductLayout = () => {
     quantity: '',
     attribute: '',
     value: '',
-    hsnCode: '',
+    // hsnCode: '',
   });
 
   const [formData, setFormData] = useState({
@@ -197,7 +197,7 @@ const CreateProductLayout = () => {
       type: 'select',
     },
     {
-      name: 'HSN Code',
+      name: 'HS Code',
       label: 'hsnCode',
       value: '',
       type: 'select',
@@ -506,7 +506,7 @@ const CreateProductLayout = () => {
     let quantityError = '';
     let attributeError = '';
     let valueError = '';
-    let hsnError = '';
+    // let hsnError = '';
 
     if (!manufacturedDate || !manufacturedDate.value.trim()) {
       manufacturerDateError = 'Manufactured Date is required';
@@ -522,9 +522,9 @@ const CreateProductLayout = () => {
     if (!expiryDate || !expiryDate.value.trim()) {
       expiryDateError = 'Expiry Date is required';
     }
-    if (!hsnCode || !hsnCode.value.trim()) {
-      hsnError = 'HSN Code is required';
-    }
+    // if (!hsnCode || !hsnCode.value.trim()) {
+    //   hsnError = 'HSN Code is required';
+    // }
     if (!keywordsData || keywordsData.length === 0) {
       productKeywordsError = 'Product Keywords are required';
     }
@@ -549,8 +549,8 @@ const CreateProductLayout = () => {
       quantityError ||
       discountedPriceError ||
       attributeError ||
-      valueError ||
-      hsnError
+      valueError
+      // hsnError
     ) {
       setError({
         ...error,
@@ -561,7 +561,7 @@ const CreateProductLayout = () => {
         quantity: quantityError,
         attribute: attributeError,
         value: valueError,
-        hsnCode: hsnError,
+        // hsnCode: hsnError,
       });
       return;
     }
@@ -1808,7 +1808,7 @@ const CreateProductLayout = () => {
                                           ? '(days)'
                                           : ' '}{' '}
                                         {(item?.type === 'date' ||
-                                          item?.label === 'hsnCode' ||
+                                          // item?.label === 'hsnCode' ||
                                           item?.name === 'Storage Type' ||
                                           item?.name === 'Manufacture Date' ||
                                           item?.name === 'Expiry Date') && (
@@ -2020,12 +2020,12 @@ const CreateProductLayout = () => {
                                             }}
                                           />
 
-                                          {item?.label === 'hsnCode' &&
+                                          {/* {item?.label === 'hsnCode' &&
                                             error.hsnCode && (
                                               <p className="text-danger">
                                                 {error.hsnCode}
                                               </p>
-                                            )}
+                                            )} */}
                                         </>
                                       )}
                                     </div>
