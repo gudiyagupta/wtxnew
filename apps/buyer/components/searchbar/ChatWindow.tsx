@@ -8,6 +8,7 @@ import './searchBar.css';
 import BusinessCard from '../buisnessCard/BusinessCard';
 import PackageDetailCard from '../buisnessCard/PackageDetailCard';
 import { WTX_NO_IMAGE } from 'apps/buyer/constants/error_constants';
+import { Copy } from 'lucide-react';
 
 interface Message {
   id: string;
@@ -32,6 +33,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   const dispatch = useDispatch();
   const pathname = usePathname();
   const isHome = pathname === '/';
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [businessData, setBusinessData] = useState<any>([]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState('');
@@ -271,10 +273,15 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
 
     return <ol className="list-decimal ml-6">{elements}</ol>;
   };
+  const handleCopy = (text: string, index: number) => {
+    navigator.clipboard.writeText(text);
+    setCopiedIndex(index);
+    setTimeout(() => setCopiedIndex(null), 1500); // Hide "Copied!" after 1.5s
+  };
 
   // this function renders the message content based on the source of the response
   // if the source is elasticsearch, it displays product details, otherwise it formats the summary from gpt
-  const renderMessageContent = (msg: Message) => {
+  const renderMessageContent = (msg: Message, index: any) => {
     const maxDisplay = 5;
 
     // ElasticSearch Products
@@ -354,6 +361,18 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     if (msg.source === 'gpt') {
       return (
         <div className="message-content">
+          <div className="d-flex justify-content-end mb-3 gap-2">
+            {copiedIndex === index && (
+              <div className="mr-2">
+                <p>Text Copied!</p>
+              </div>
+            )}
+            <Copy
+              size={22}
+              className="cursor-pointer"
+              onClick={() => handleCopy(msg?.response, index)}
+            />
+          </div>
           {formatSummary(msg.response || '')}
         </div>
       );
@@ -518,7 +537,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
       </div>
 
       <div className="chat-messages">
-        {messages.map((msg) => (
+        {messages.map((msg, index) => (
           <React.Fragment key={msg.id}>
             <div
               className={`message ${
@@ -531,7 +550,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
             </div>
             {msg.response ? (
               <div className="message ai-message">
-                {renderMessageContent(msg)}
+                {renderMessageContent(msg, index)}
               </div>
             ) : loadingResponseFor === msg.text ? (
               <div className="message ai-message italic text-muted">
