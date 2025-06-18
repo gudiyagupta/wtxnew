@@ -3,6 +3,8 @@ import toast from "react-hot-toast";
 import Cookies from "js-cookie";
 import moment from "moment";
 import axios from "axios";
+import parse from 'html-react-parser';
+import DOMPurify from 'dompurify';
 // custom
 import { signOut } from "firebase/auth";
 import { auth } from "../firebase";
@@ -142,6 +144,12 @@ export const elasticSearchRequest = async (body: any) => {
   );
   return response.data;
 };
+
+export const parseHtmlString = (content:string) => {
+  if(!content) return 'N/A'
+  const sanitized = DOMPurify.sanitize(content);
+  return parse(sanitized);
+}
 
 // format message date 
 export const formatmesssageDate = (dateValue: any): string => {

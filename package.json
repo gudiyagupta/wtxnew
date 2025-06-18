@@ -24,6 +24,7 @@
     "class-variance-authority": "^0.7.1",
     "codemirror": "^5.65.16",
     "crypto": "^1.0.1",
+    "dompurify": "^3.2.6",
     "firebase": "^10.12.4",
     "formik": "^2.4.5",
     "framer-motion": "^12.6.3",

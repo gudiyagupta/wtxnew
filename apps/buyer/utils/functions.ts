@@ -8,6 +8,8 @@ import Cookies from 'js-cookie';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import axios from 'axios'; // Import Axios
+import parse from 'html-react-parser';
+import DOMPurify from 'dompurify';
 import {
   SET_AI_HISTORY_DATA,
   SET_AI_LOCAL_DATA,
@@ -461,6 +463,12 @@ export const formatDecimalPrice = (price: any) => {
     // Format the number to 2 decimal places
     return `$ ${price?.toFixed(2)}`;
   }
+};
+
+export const parseHtmlString = (content: string) => {
+  if (!content) return 'N/A';
+  const sanitized = DOMPurify.sanitize(content);
+  return parse(sanitized);
 };
 
 // format message date 
