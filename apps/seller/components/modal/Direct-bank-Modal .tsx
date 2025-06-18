@@ -156,7 +156,7 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
                   onClose();
                 }}
               >
-                {({ setFieldValue }) => (
+                {({ setFieldValue, values }) => (
                   <Form>
                     <div className="form-group text-start mb-3">
                       <label>
@@ -184,6 +184,8 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
                         className="form-control"
                         onChange={(e) => {
                           if (e?.currentTarget?.files?.[0]) {
+                            setReceiptUrl('')
+                            setFieldValue('paymentReceipt', '')
                             handleFileUpload(
                               e?.currentTarget?.files?.[0],
                               setFieldValue
@@ -194,15 +196,12 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
                       <div className="text-danger text-sm">
                         <ErrorMessage name="paymentReceipt" />
                       </div>
-                      {/* {!receiptUrl && (
-                        <div className="text-danger text-sm">Required</div>
-                      )} */}
                     </div>
 
                     <button
                       type="submit"
                       className="btn btn-success px-5 py-2"
-                      disabled={receiptUrl === ''}
+                      disabled={!values?.paymentReceipt || !values?.transactionId}
                     >
                       Submit
                     </button>
