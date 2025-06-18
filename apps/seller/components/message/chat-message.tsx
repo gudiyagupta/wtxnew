@@ -125,9 +125,9 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
 
                             const updatedMessageList = messageList?.filter(
                               (item: any) =>
-                                normalizeDate(new Date(item.updatedAt)) <=
+                                normalizeDate(new Date(item?.updatedAt)) <=
                                   currentDateEnd &&
-                                normalizeDate(new Date(item.updatedAt)) >=
+                                normalizeDate(new Date(item?.updatedAt)) >=
                                   currentDateStart
                             );
                             setSearchMessageList(updatedMessageList);
@@ -250,7 +250,7 @@ const ChatComponent: React.FC<ChatComponentProps> = ({
                         )}
 
                         <small className="d-block pt-0 me-1">
-                          {moment(message?.updatedAt).format('h:mm A')}
+                          {formatDate(message?.updatedAt, 'h:mm A')}
                         </small>
                       </div>
                     ))}
