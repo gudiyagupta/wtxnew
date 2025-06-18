@@ -185,20 +185,32 @@ const Message = () => {
     Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR);
   };
 
+  useEffect(() => {
+    if (!Messagesocket) return;
+
+    const handleUserMessage = (data: any) => {
+      const updatedList = [...(data?.items || [])]?.sort(
+        (a: any, b: any) =>
+          new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()
+      );
+      setMessageList(updatedList || []);
+      setmesssageLoading(false);
+    };
+
+    // Add listener once
+    Messagesocket.on(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, handleUserMessage);
+
+    // Cleanup on unmount or socket change
+    return () => {
+      Messagesocket.off(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, handleUserMessage);
+    };
+  }, [Messagesocket]);
+
   // Join Group Chat Socket Emit
   const joinGroupHandler = async (Id: any) => {
     try {
       Messagesocket.emit(SOCKET_MESSAGE_EVENTS.JOIN_GROUP, {
         chatId: Id,
-      });
-      Messagesocket.on(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, (data: any) => {
-        const updatedList = [...(data?.items || [])]?.sort(
-          (a: any, b: any) =>
-            new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()
-        );
-        setMessageList(updatedList || []);
-        setmesssageLoading(false);
-        Messagesocket.off(SOCKET_MESSAGE_EVENTS.USER_MESSAGE);
       });
     } catch (err: any) {
       console.log(err.message);
