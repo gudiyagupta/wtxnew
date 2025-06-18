@@ -57,12 +57,12 @@ export const MessageSocketListener = (
   socket: any,
   setChatList:any,
   setloading:any,
-  setMessageList:any
+  setMessageList:any,
+  selectedChatId:any
 ) => {
   if (!socket) return;
   // Function to handle list chat event
   const handleListChat = (data: any) => {
-    setloading(true)
     const updatedList = [...(data?.items || [])].sort((a: any, b: any) => {
       const dateA = new Date(a.lastMessage?.createdAt || 0).getTime();
       const dateB = new Date(b.lastMessage?.createdAt || 0).getTime();
@@ -74,11 +74,23 @@ export const MessageSocketListener = (
   };
     // Function to handle New Message event
   const handleNewMessae = (data: any) => {
-    console.log("New Message data",data)
-    setMessageList((prevMessages: any) => [
-      ...prevMessages,
-      data?.data,
-    ]);
+    const newMsg = data?.data;
+    if (!selectedChatId) return; 
+    setChatList((prevChats: any[]) => {
+      // Find the chat to update
+      const updatedChats = prevChats?.map(chat =>
+        chat?.id === newMsg?.chatId
+          ? { ...chat, lastMessage: newMsg }
+          : chat
+      );
+      // Move the updated chat to the top
+      const updatedChat = updatedChats?.find(chat => chat?.id === newMsg?.chatId);
+      const otherChats = updatedChats?.filter(chat => chat?.id !== newMsg?.chatId);
+      return updatedChat ? [updatedChat, ...otherChats] : updatedChats;
+    });
+    if (newMsg?.chatId === selectedChatId) {
+      setMessageList((prevMessages: any[]) => [...prevMessages, newMsg]);
+    }
   };
   // Attach listeners
   socket.emit(SOCKET_MESSAGE_EVENTS.SEARCH_CHAT);

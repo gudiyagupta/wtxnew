@@ -58,9 +58,9 @@ const ChatSidebar: React.FC<ChatListProps> = ({
         const { image, fullName } = receiverUser || {};
         const { createdAt, content, sender } = lastMessage || {};
         const lastMessageText = content?.text
-          ? content.text.length > 50
-            ? content.text.slice(0, 50) + '...'
-            : content.text
+          ? content?.text?.length > 20
+            ? content?.text?.slice(0, 20) + '...'
+            : content?.text
           : '';
         const formattedTime: string = createdAt
           ? formatmesssageDate(createdAt)

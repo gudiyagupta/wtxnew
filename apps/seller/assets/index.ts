@@ -1,5 +1,7 @@
 export const NO_IMAGE = 'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
 export const WTX_LOGO = 'https://wtx-cdn.s3.amazonaws.com/img/wtx-logo.png'
+export const DOC_ICON = 'https://cdn-icons-png.flaticon.com/512/3997/3997559.png'
+export const PDF_ICON = 'https://wtx-cdn.s3.amazonaws.com/img/PDF_file_icon.svg.png'
 
 export { default as ALERT_ICON } from './alert.png'
 export { default as AT_ICON } from './at_icon.png'
