@@ -27,6 +27,9 @@
 .h25px{
   height: 25px;
 }
+.word_break_all {
+  word-break: break-all;
+}
 .ql-container {
   min-height: 10rem;
 }
@@ -675,7 +678,7 @@
 }
 
 .custom_scrollbar::-webkit-scrollbar {
-  width: 6px; /* For Chrome, Edge, and Safari */
+  width: 2px; /* For Chrome, Edge, and Safari */
 }
 
 .custom_scrollbar::-webkit-scrollbar-thumb {
@@ -1284,7 +1287,9 @@
   margin-right: 10px !important;
   color: #010101;
 }
-
+.maxH200{
+  max-height: 200px;
+}
 .custom-scrollbar {
   margin: 10px 0px;
   max-height: 450px;

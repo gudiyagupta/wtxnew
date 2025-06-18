@@ -98,7 +98,7 @@ const DetailsModal = (props: any) => {
                 {/* Tracking Link */}
                 <div className="d-flex justify-content-between align-items-center mt-4">
                   <p className="form-label-custom-1 ">Tracking Link</p>
-                  <p className="form-label-custom-1 ">
+                  <p className="form-label-custom-1 word_break_all text-end">
                     {OrderData?.trackerData?.trackingLink
                       ? OrderData?.trackerData?.trackingLink
                       : 'N/A'}

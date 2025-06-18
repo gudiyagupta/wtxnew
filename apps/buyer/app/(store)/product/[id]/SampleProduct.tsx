@@ -73,14 +73,7 @@ const SampleProduct: React.FC<SampleProductProps> = ({ productData }) => {
               <label htmlFor="sampleDesc" className="form-label">
                 <strong>Sample Description</strong>
               </label>
-              <textarea
-                id="sampleDesc"
-                className="form-control overflow-auto"
-                readOnly
-                overflow-auto
-              >
-                {productData?.sampleDescription}
-              </textarea>
+              <p className='border p-2 rounded'>{productData?.sampleDescription}</p>
             </div>
 
             {/* Price Summary */}
