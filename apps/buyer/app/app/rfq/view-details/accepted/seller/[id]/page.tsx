@@ -346,12 +346,7 @@ export default function Id({ params }: Props) {
                     </div>
                   </div>
                   <p className="tit-7 mt-n-15 mt-1">
-                    {` ${Accepted_Seller_Deytail?.pickupAddress?.addressLine1 ?? ''
-                      } ${Accepted_Seller_Deytail?.pickupAddress?.addressLine2 ?? ''
-                      }, ${Accepted_Seller_Deytail?.pickupAddress?.city ?? ''}, ${Accepted_Seller_Deytail?.pickupAddress?.state ?? ''
-                      }, ${Accepted_Seller_Deytail?.pickupAddress?.zipCode ?? ''
-                      }, ${Accepted_Seller_Deytail?.pickupAddress?.country ?? ''
-                      }`}
+                   {formattedAddress(Accepted_Seller_Deytail?.pickupAddress)}
                   </p>
                   <div className="d-flex align-items-center info-item1">
                     <div className="row w-100">
