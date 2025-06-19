@@ -454,10 +454,15 @@ const SellerController = () => {
                     <div className="notification-icon">
                       <img src={messageIcon.src} alt="bell" />
                       {unreadCount > 0 && (
-                        <span className="notification-count">
+                        <span className={`notification-count ${
+                            pathname === '/payx'
+                              ? 'notification-count-payx'
+                              : 'notification-count-buyer'
+                          }`}>
+                          
                           {unreadCount > 99 ? '99+' : unreadCount}
                         </span>
-                      )}
+                       )}
                     </div>
 
                     <p className="m-0 ms-2 text-primary d-none d-lg-block">
