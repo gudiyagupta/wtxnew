@@ -3,17 +3,7 @@ import dynamic from 'next/dynamic';
 
 const QuillEditor = dynamic(() => import('react-quill'), { ssr: false });
 
-interface TextEditorProps {
-  defaultContent: string;
-  onChange: (value: string) => void;
-  placeholder?: string;
-}
-
-const TextEditor: React.FC<TextEditorProps> = ({
-  defaultContent,
-  onChange,
-  placeholder,
-}) => {
+const TextEditor = ({ defaultContent, setFieldValue,setNotes, placeholder}:any) => {
 
   const [content, setContent] = useState(defaultContent);
 
@@ -46,9 +36,10 @@ const TextEditor: React.FC<TextEditorProps> = ({
     'code-block',
   ];
 
-  const handleEditorChange = (newContent: string) => {
+  const handleEditorChange = (newContent: React.SetStateAction<string>) => {
     setContent(newContent);
-    onChange(newContent)
+    setNotes(newContent)
+    setFieldValue("details", newContent)
   };
 
   return (
