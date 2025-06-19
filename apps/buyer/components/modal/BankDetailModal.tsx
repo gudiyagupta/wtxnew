@@ -1,60 +1,68 @@
 'use client';
-
-import { useEffect, useState } from 'react';
+// third party
+import { useMemo } from 'react';
 import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
+import { useMutation, useQuery } from '@apollo/client';
+import toast from 'react-hot-toast';
+// custom
 import CloseIcon from '../../assets/Close.png';
 import ButtonSpinner from '../loader/ButtonSpinner';
-import { useMutation } from '@apollo/client';
-import toast from 'react-hot-toast';
+import TextEditor from '../text-editor/TextEditor';
+// api
 import {
   ADD_MANUAL_BANK,
+  GET_BANK_ACCOUNT_DETAIL,
   UPDATE_MANUAL_BANK,
 } from 'apps/buyer/graphql/mutation/payx';
-import TextEditor from '../text-editor/variant';
 
 interface BankDetailsModalProps {
   modalLoading: boolean;
   onClose: () => void;
   countriesList: any;
-  AccounData: any;
   BuyerData: any;
-  refetchBankList: () => void;
 }
 
 const validationSchema = Yup.object().shape({
   country: Yup.string().required('Country is required'),
-  details: Yup.string().required('Account Detail is required'),
+  details: Yup.string().required('Account Details is required'),
 });
 
 const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
-  modalLoading,
   onClose,
   countriesList,
-  AccounData,
   BuyerData,
-  refetchBankList
 }) => {
-  const [addBankAccount] = useMutation(ADD_MANUAL_BANK);
-  const [updateBankAccount] = useMutation(UPDATE_MANUAL_BANK);
-  const [initialValues, setInitialValues] = useState({
-    country: '',
-    details: '',
+  // api - get bank details
+  const {
+    loading: BankDetailDataLoading,
+    data: BankDetailData,
+    refetch: refetchBankDetailData,
+  } = useQuery(GET_BANK_ACCOUNT_DETAIL, {
+    fetchPolicy: 'network-only',
   });
-  const [loading, setLoading] = useState<boolean>(false);
-  
-  useEffect(() => {
-    if (AccounData?.country) {
-      setInitialValues({
-        country: AccounData?.country || '',
-        details: AccounData?.paymentDetails || '', // or another fallback if details exist
-      });
-    }
-  }, [AccounData]); 
 
+  // bank account data
+  const AccountData = BankDetailData?.getBankAccount?.data;
+
+  // form values
+  const initialValues = useMemo(
+    () => ({
+      country: AccountData?.country || '',
+      details: AccountData?.paymentDetails || '',
+    }),
+    [AccountData]
+  );
+
+  // mutations
+  const [addBankAccount, { loading: addBankLoading }] =
+    useMutation(ADD_MANUAL_BANK);
+  const [updateBankAccount, { loading: updateBankLoading }] =
+    useMutation(UPDATE_MANUAL_BANK);
+
+  // function to handle add bank
   const handleAddBank = async (values: any) => {
     try {
-      setLoading(true);
       const { data } = await addBankAccount({
         variables: {
           input: {
@@ -63,47 +71,41 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
           },
         },
       });
-
+      // handle response
       if (!data?.addBankAccount?.success)
         toast.error(data?.addBankAccount?.message);
       else {
         toast.success(data?.addBankAccount?.message);
-        refetchBankList?.()
+        refetchBankDetailData?.();
         onClose();
       }
-
-      setLoading(false);
     } catch (err: any) {
       toast.error(err.message);
-      setLoading(false);
     }
   };
 
+  // function to handle update bank
   const handleEditBank = async (values: any) => {
     try {
-      setLoading(true);
       const { data } = await updateBankAccount({
         variables: {
           input: {
-            id: AccounData?.id,
+            id: BankDetailData?.getBankAccount?.data?.id,
             country: values?.country,
             paymentDetails: values?.details,
           },
         },
       });
-
+      // handle response
       if (!data?.updateBankAccount?.success)
         toast.error(data?.updateBankAccount?.message);
       else {
         toast.success(data?.updateBankAccount?.message);
-        refetchBankList?.()
+        refetchBankDetailData?.();
         onClose();
       }
-
-      setLoading(false);
     } catch (err: any) {
-      toast.error(err.message);
-      setLoading(false);
+      toast.error(err?.message);
     }
   };
 
@@ -120,7 +122,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
           <div className="modal-content position-relative">
             <div className="position-absolute top-0 end-0 p-2">
               <img
-                src={CloseIcon.src}
+                src={CloseIcon?.src}
                 alt="close"
                 className="cursor-pointer"
                 onClick={onClose}
@@ -134,80 +136,91 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
                   : 'Add Bank Details'}
               </h5>
             </div>
-            {modalLoading || !AccounData ? (
+            {BankDetailDataLoading ? (
               <>
                 <div
-                  className="d-flex justify-content-center align-items-center h-100"
-                  style={{ minHeight: '300px' }}
+                  className="d-flex justify-content-center align-items-center h-100 minH300"
                 >
                   <div className="spinner-border primary" role="status"></div>
                 </div>
               </>
             ) : (
               <>
-                <div className="modal-body px-4">
+                <div className=" px-4 pb-4">
                   <Formik
                     initialValues={initialValues}
                     validationSchema={validationSchema}
                     enableReinitialize
                     onSubmit={(values) => {
-                      AccounData?.country
+                      AccountData?.country
                         ? handleEditBank(values)
                         : handleAddBank(values);
                     }}
                   >
                     {({ setFieldValue, values, errors, touched }) => (
                       <Form>
-                        {/* Country Dropdown */}
-                        <div className="mb-3 custom-select-dropdown">
-                          <label className="form-label-custom" htmlFor="email">
-                            <span className="form-label-custom">Country</span>
-                            <span className="form-label-required">*</span>
-                          </label>
-                          <select
-                            className="form-control "
-                            name="country"
-                            value={values?.country}
-                            onChange={(e) =>
-                              setFieldValue('country', e.target.value)
-                            }
-                          >
-                            <option value="">Select Country</option>
-                            {countriesList?.map((state: any, idx: any) => (
-                              <option key={idx} value={state?.name}>
-                                {state?.label}
-                              </option>
-                            ))}
-                          </select>
-                          {errors.country && touched.country && (
-                            <div className="text-danger">
-                              {errors?.country as string}
-                            </div>
-                          )}
-                        </div>
+                        <div className="modal-body">
+                          {/* Country Dropdown */}
+                          <div className="mb-3 custom-select-dropdown">
+                            <label
+                              className="form-label-custom"
+                              htmlFor="country"
+                            >
+                              <span className="form-label-custom">Country</span>
+                              <span className="form-label-required">*</span>
+                            </label>
+                            <select
+                              className="form-control "
+                              name="country"
+                              value={values?.country}
+                              onChange={(e) =>
+                                setFieldValue('country', e?.target?.value)
+                              }
+                            >
+                              <option value="">Select Country</option>
+                              {countriesList?.map((state: any, idx: number) => (
+                                <option key={idx} value={state?.name}>
+                                  {state?.label}
+                                </option>
+                              ))}
+                            </select>
+                            {errors?.country && touched?.country && (
+                              <div className="text-danger">
+                                {errors?.country as string}
+                              </div>
+                            )}
+                          </div>
 
-                        {/* Text Editor */}
-                        <div className="mt-3">
-                          <label className="form-label-custom" htmlFor="email">
-                            <span className="form-label-custom">
-                              Account Details
-                            </span>
-                            <span className="form-label-required">*</span>
-                          </label>
+                          {/* Text Editor */}
+                          <div className="mt-3">
+                            <label
+                              className="form-label-custom"
+                              htmlFor="details"
+                            >
+                              <span className="form-label-custom">
+                                Account Details
+                              </span>
+                              <span className="form-label-required">*</span>
+                            </label>
 
-                          <TextEditor
-                            defaultContent={values?.details}
-                            onChange={(val: string) => {
-                              setFieldValue('details', val);
-                            }}
-                            placeholder={`Account Holder Name:-\nAccount Number:-\nAccount Type:-\nBank Name:-\nRouting Number:-`}
-                          />
+                            <TextEditor
+                              defaultContent={values?.details}
+                              onChange={(val: string) => {
+                                setFieldValue('details', val);
+                              }}
+                              placeholder={`Account Holder Name:-<br/>
+                                Account Number:-<br/>
+                                Account Type:-<br/>
+                                Bank Name:-<br/>
+                                Routing Number:-`}
+                            />
 
-                          {errors.details && touched.details && (
-                            <div className="text-danger">
-                              {errors?.details as string}
-                            </div>
-                          )}
+                            {errors?.details && touched?.details && (
+                              <div className="text-danger">
+                                {errors?.details as string}
+                              </div>
+                            )}
+                          </div>
                         </div>
 
                         {/* Submit Button */}
@@ -215,9 +228,9 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
                           <button
                             type="submit"
                             className="btn-custom w-100"
-                            disabled={loading}
+                            disabled={addBankLoading || updateBankLoading}
                           >
-                            {!loading ? (
+                            {!addBankLoading || !updateBankLoading ? (
                               BuyerData?.isAccountAdded ? (
                                 'Update Bank Account'
                               ) : (
