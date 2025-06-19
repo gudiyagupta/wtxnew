@@ -1,105 +1,84 @@
 .research-page {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 20px;
-    max-height: 70vh;
-    overflow-y: auto;
-    scroll-behavior: smooth;
-    /* border: 1px solid #e0e0e0; */
-    border-radius: 12px;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0;
+  max-height: 70vh;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 60vh;
+  min-height: 200px;
 }
 
 .research-title {
-    font-size: 22px;
-    font-weight: 700;
-    color: #222;
-    margin-bottom: 20px;
-}
-
-.research-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 30px;
-}
-
-.research-source {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #666;
+  font-size: 20px;
+  font-weight: 600;
+  color: #222;
+  margin: 0 0 10px;
 }
 
 .research-content {
-    background: #f9f9f9;
-    border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 30px;
-    line-height: 1.6;
+  background: #f9f9f9;
+  border-radius: 8px;
+  padding: 20px;
+  line-height: 1.6;
+  word-wrap: break-word;
 }
 
-.research-paragraph {
-    margin-bottom: 20px;
+.italic.text-muted {
+  color: #888;
+  font-style: italic;
 }
 
-.share-section {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 40px;
+.copy-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-bottom: 10px;
 }
 
-.share-label {
-    font-weight: 600;
-    color: #666;
-}
-
-.share-buttons {
-    display: flex;
-    gap: 15px;
-}
-
-.share-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #f1f1f1;
-    cursor: pointer;
-    transition: background 0.2s;
-}
-
-.share-btn:hover {
-    background: #e5e5e5;
+.copy-icon {
+  cursor: pointer;
+  margin-left: 8px;
+  color: #555;
 }
 
 .research-input-container {
-    position: relative;
-    margin-top: 40px;
+  position: relative;
+  max-width: 800px;
+  margin: 20px auto 0;
 }
 
 .research-input {
-    width: 100%;
-    padding: 15px 60px 15px 15px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    font-size: 16px;
+  width: 100%;
+  padding: 15px 60px 15px 15px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 16px;
 }
 
 .microphone-btn {
-    position: absolute;
-    right: 10px;
-    top: 10px;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: #222;
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    cursor: pointer;
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #222;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
 }
+
+.dyno-container {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+

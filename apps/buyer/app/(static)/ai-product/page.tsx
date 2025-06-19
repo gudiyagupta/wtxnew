@@ -1,189 +1,211 @@
 'use client';
-import React, { useState, useEffect, useRef } from 'react';
-import { Package, Building2, Search } from 'lucide-react';
+// third party
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import './productStyle.css'; // Import your CSS file for styling
-import { fetchAiQuery, GetAiHistory } from 'apps/buyer/utils/functions';
+import { Package, Building2, Search } from 'lucide-react';
+// custom
 import CenteredLoader from 'apps/buyer/components/analyzer-loader/CenteredLoader';
+import { fetchAiQuery, GetAiHistory } from 'apps/buyer/utils/functions';
 import { useDispatch, useSelector } from 'react-redux';
+import { NO_IMG_ICON } from 'apps/buyer/assets';
+// css
+import './productStyle.css';
 
 const ProductSearch = () => {
-  const router = useRouter();
   const dispatch = useDispatch();
+  const router = useRouter();
   const [searchInput, setSearchInput] = useState('');
-  const [productData, setProductDats] = useState<any>([]);
+  const [chatHistory, setChatHistory] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isPending, setIsPending] = useState(false);
+  const latestRef = useRef<HTMLDivElement | null>(null);
   const AiData = useSelector((state: any) => state?.AiQueryData);
-  const data: any = sessionStorage.getItem('LocalAiData');
-  const LocalAiData = data && JSON?.parse(data);
-  const latestResultRef = useRef<HTMLDivElement | null>(null);
-
-  const getLoggedUser = () => {
-    return window.localStorage.getItem('accessToken') || '';
-  };
-  const elasticProducts = productData?.filter(
+  const elasticProducts = chatHistory?.filter(
     (product: any) => product.source === 'elasticsearch'
   );
-  useEffect(() => {
-    const token = getLoggedUser();
-    if (token) {
-      if (AiData?.length > 0) {
-        setProductDats(AiData);
-      }
-    } else {
-      setProductDats(LocalAiData || []);
-    }
-  }, [AiData, data]);
+
+  const getLoggedUser = () => typeof window !== 'undefined' ? localStorage.getItem('accessToken') || '' : '';
+
+ useEffect(() => {
+  const token = getLoggedUser();
+  const source = token ? AiData : JSON.parse(sessionStorage.getItem('LocalAiData') || '[]');
+  if (source?.length > 0) setChatHistory(source);
+  setLoading(false);
+}, [AiData]);
+
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 1500);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    if (!loading && latestResultRef.current) {
-      latestResultRef.current.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      });
+    if (latestRef?.current) {
+      latestRef?.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-  }, [productData, loading]);
+  }, [chatHistory, isPending]);
 
-  const handleSearch = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchInput.trim()) {
-      setLoading(true);
-      try {
-        const response = await fetchAiQuery(searchInput, dispatch);
-        if (response?.source !== 'elasticsearch')
-          window.location.href = '/ai-buisenessResearch';
-        setLoading(false);
-        setSearchInput('');
-      } catch (error) {
-        console.error('Error fetching data', error);
-        setLoading(false);
-      }
-    }
-  };
   useEffect(() => {
     GetAiHistory();
   }, []);
-  const navigateToBusinessSearch = () => {
-    router.push('/ai-buisenessResearch');
+
+const handleSearch = async (e: React.FormEvent) => {
+  e.preventDefault();
+  const query = searchInput.trim();
+  if (!query) return;
+
+  setSearchInput('');
+  const tempMessage = {
+    query,
+    response: [],
+    source: 'elasticsearch',
+    loading: true,
   };
+  setChatHistory((prev) => [...prev, tempMessage]);
+  setIsPending(true);
+
+  try {
+    const result = await fetchAiQuery(query, dispatch);
+    if (result?.source !== 'elasticsearch') {
+      router.push('/ai-buisenessResearch');
+      return;
+    }
+
+    const formattedResult = {
+      query,
+      response: result?.hits?.hits ?? [],
+      source: result?.source,
+      SessionId: result?.sessionId,
+      intent: result?.intent,
+    };
+
+    setChatHistory((prev) => {
+      const updated = [...prev];
+      updated[updated?.length - 1] = formattedResult;
+      return updated;
+    });
+  } catch (err) {
+    setChatHistory((prev) => {
+      const updated = [...prev];
+      updated[updated?.length - 1] = {
+        query,
+        response: [],
+        source: 'elasticsearch',
+        error: true,
+      };
+      return updated;
+    });
+  } finally {
+    setIsPending(false);
+  }
+};
+
+  const navigateToBusinessSearch = () => router.push('/ai-buisenessResearch');
 
   return (
-    <>
-      <div className="mt-14">
-        <div className="container py-4">
-          {/* Search Tabs */}
-          <div className="search-tabs">
-            <div className="search-tab active">
-              <Package size={20} /> Product search
-            </div>
-            <div className="search-tab" onClick={navigateToBusinessSearch}>
-              <Building2 size={20} /> Business research
-            </div>
+    <div className="mt-14">
+      <div className="container py-4">
+        {/* Tabs */}
+        <div className="search-tabs">
+          <div className="search-tab active">
+            <Package size={20} /> Product search
           </div>
-
-          <div className="mb-4">
-            <h4 className="mb-0">
-              <span className="text-success me-2">◆</span> All products
-            </h4>
-          </div>
-
-          {loading && <CenteredLoader message="Finding Products..." />}
-
-          {elasticProducts?.length === 0 && !loading && (
-            <>
-              <h2 className="text-center">No product has been searched yet</h2>
-            </>
-          )}
-
-          {/* Products List */}
-          <div className="products-list">
-            {productData?.length > 0 &&
-              !loading &&
-              productData?.map((product: any, index: any) => {
-                return (
-                  product?.source === 'elasticsearch' && (
-                    <>
-                      <h2 className="w-100 my-5">{product?.query}</h2>
-                      {product?.response?.map((item: any, index: any) => {
-                        return (
-                          <>
-                            <div
-                              key={index}
-                              ref={latestResultRef}
-                              className="product-card cursor-pointer"
-                              onClick={() => {
-                                window.location.href = `/product/${item?._id}`;
-                              }}
-                            >
-                              <img
-                                onError={({ currentTarget }) => {
-                                  currentTarget.onerror = null; // prevents looping
-                                  currentTarget.src =
-                                    'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
-                                }}
-                                src={
-                                  item?._source?.image ||
-                                  'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'
-                                }
-                                alt="Grocery Ecommerce Template"
-                                className="product-img-2"
-                              />
-
-                              <div className="product-details">
-                                {/* <div className="product-match">
-                                  Matches all{' '}
-                                  {item?._source?.keywords?.length || 0}{' '}
-                                  requirements
-                                </div> */}
-                                <div className="product-title">
-                                  {item?._source?.name}
-                                </div>
-                                <p className="card-1-label">
-                                  {item?._source?.unitPrice &&
-                                    `Price: $${item?._source?.unitPrice}`}
-                                </p>
-                                {/* )}  */}
-
-                                <p className="mb-0 font-size-14">
-                                  Min. Order :{' '}
-                                  {item?._source?.minQuantity || '0'}{' '}
-                                </p>
-                              </div>
-                            </div>
-                          </>
-                        );
-                      })}
-                    </>
-                  )
-                );
-              })}
-          </div>
-
-          <div className="search-input-container">
-            <form onSubmit={handleSearch}>
-              <input
-                type="text"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search for products..."
-              />
-              <button type="submit" className="text-dark">
-                <Search size={20} />
-              </button>
-            </form>
+          <div className="search-tab" onClick={navigateToBusinessSearch}>
+            <Building2 size={20} /> Business research
           </div>
         </div>
+
+        <div className="mb-4">
+          <h4 className="mb-0">
+            <span className="text-success me-2">◆</span> All products
+          </h4>
+        </div>
+
+        {/* Loader */}
+        {loading && <CenteredLoader message="Loading..." />}
+
+        {/* Empty State */}
+        {!loading && elasticProducts?.length === 0 && (
+          <h2 className="text-center">No product has been searched yet</h2>
+        )}
+
+        {/* Product Results */}
+        <div className="products-list">
+          {!loading &&
+            chatHistory?.map((item, idx) => {
+              const isLast = idx === chatHistory?.length - 1;
+              if (item?.loading) {
+                return (
+                  <div key={idx} className="my-4" ref={isLast ? latestRef : null}>
+                    <h2>{item?.query}</h2>
+                    <div className="text-muted research-content">Finding products...</div>
+                  </div>
+                );
+              }
+
+               if (item?.error) {
+                return (
+                  <div key={idx} className="my-4" ref={isLast ? latestRef : null}>
+                    <h2>{item?.query}</h2>
+                    <div className="text-danger">Something went wrong. Please try again.</div>
+                  </div>
+                );
+              }
+
+              if (item?.source !== 'elasticsearch') return null;
+
+              return (
+                <div key={idx} ref={isLast ? latestRef : null} className='d-flex flex-wrap gap-5'>
+                  <h2 className="w-100 my-4">{item?.query}</h2>
+                  {item.response?.map((prod: any, prodIdx: number) => (
+                    <div
+                      key={prodIdx}
+                      className="product-card cursor-pointer"
+                      onClick={() => router.push(`/product/${prod?._id}`)}
+                    >
+                      <img
+                        src={
+                          prod?._source?.image ||
+                          NO_IMG_ICON
+                        }
+                        alt="Product"
+                        className="product-img-2"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).src =
+                            NO_IMG_ICON
+                        }}
+                      />
+                      <div className="product-details">
+                        <div className="product-title">
+                          {prod?._source?.name}
+                        </div>
+                        <p className="card-1-label">
+                          {prod?._source?.unitPrice &&
+                            `Price: $${prod._source.unitPrice}`}
+                        </p>
+                        <p className="mb-0 font-size-14">
+                          Min. Order: {prod?._source?.minQuantity || '0'}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+        </div>
+
+        {/* Input Form */}
+        <form className="search-input-container" onSubmit={handleSearch}>
+          <input
+            type="text"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Search for products..."
+          />
+          <button type="submit" className="bg-dark">
+            <Search size={20} />
+          </button>
+        </form>
       </div>
-    </>
+    </div>
   );
 };
 
 export default ProductSearch;
+
+
