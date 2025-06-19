@@ -6,6 +6,7 @@ import { Formik } from 'formik';
 import toast from 'react-hot-toast';
 import { Spinner } from '@wtx/shared/ui';
 import { useQuery } from '@apollo/client';
+import Select from 'react-select';
 // custom
 import backButton from '../../../../assets/Chevron-left.png';
 import trash from '../../../../assets/trash.png';
@@ -412,7 +413,12 @@ const RfqOpenSendQuote = (props: any) => {
 
   useEffect(() => {
     if (productListData) {
-      setProductList(productListData);
+      const tempList = productListData?.map((item: any) => ({
+        id: item?.id,
+        label: item?.productName,
+        value: item?.productName,
+      }));
+      setProductList(tempList);
     }
   }, [productListData]);
 
@@ -730,7 +736,7 @@ const RfqOpenSendQuote = (props: any) => {
           <div className="col-12 col-md-12 col-lg-12">
             <div className="card mt-3">
               <div className="card_header">
-                <Spinner show={showSpinner||openrfqloading}>
+                <Spinner show={showSpinner || openrfqloading}>
                   <div className="profile_header">
                     <div className="d-flex align-items-center">
                       <img
@@ -766,6 +772,7 @@ const RfqOpenSendQuote = (props: any) => {
                           handleChange,
                           handleSubmit,
                         }) => (
+                          <>
                           <form onSubmit={handleSubmit}>
                             <h3 className="mb-2 mt-4">
                               Enter details for Quote
@@ -779,31 +786,19 @@ const RfqOpenSendQuote = (props: any) => {
                                       Select Product
                                       <span className="text-danger">*</span>
                                     </label>
-                                    <select
-                                      className="form-select"
-                                      aria-label="Default select example"
-                                      onChange={(e) => {
+                                    <Select
+                                      name='product'
+                                      placeholder="Select Product"
+                                      options={productList}
+                                      onChange={(e:any) => {
                                         setFormData((prev: any) => ({
                                           ...prev,
-                                          product: e.target.value,
+                                          product: e?.id,
                                         }));
-                                        setProductId(e.target.value);
+                                        setProductId(e?.id);
                                       }}
-                                      name="product"
-                                    >
-                                      <option>Select Product</option>
-                                      {productList?.map((item, index) => (
-                                        <option
-                                          value={item.id}
-                                          key={index}
-                                          selected={item.id === selectedProduct}
-                                        >
-                                          {item.productName
-                                            ? item.productName
-                                            : ''}
-                                        </option>
-                                      ))}
-                                    </select>
+                                      
+                                    />
                                     {errors.product && touched.product && (
                                       <p className="text-danger">
                                         {errors.product}
@@ -1600,6 +1595,7 @@ const RfqOpenSendQuote = (props: any) => {
                               </div>
                             </div>
                           </form>
+                          </>
                         )}
                       </Formik>
                     </div>
