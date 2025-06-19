@@ -8,6 +8,7 @@ import React from 'react';
 import { ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL } from 'apps/buyer/graphql/queries';
 import { convertAmountToWords } from 'apps/buyer/components/number-converter/page';
 import { PriceBreakDownCard } from 'apps/buyer/components/cards/price-breakdown';
+import { formattedAddress } from 'apps/buyer/utils/functions';
 
 type Props = {
   params: { id: string };
@@ -135,12 +136,7 @@ export default function Id({ params }: Props) {
                     {Accepted_Seller_Deytail?.seller?.businessName || 'N/A'}
                   </p>
                   <p className="tit-7 m-0 mb-3 mt-1">
-                    {` ${Accepted_Seller_Deytail?.pickupAddress?.addressLine1 ?? ''
-                      }${Accepted_Seller_Deytail?.pickupAddress?.addressLine2 ?? ''
-                      }, ${Accepted_Seller_Deytail?.pickupAddress?.city ?? ''}, ${Accepted_Seller_Deytail?.pickupAddress.state ?? ''
-                      }, ${Accepted_Seller_Deytail?.pickupAddress.country ?? ''
-                      }, ${Accepted_Seller_Deytail?.pickupAddress?.zipCode ?? ''
-                      }`}
+                    {formattedAddress(Accepted_Seller_Deytail?.pickupAddress)}
                   </p>
                 </div>
                 <div className="w-100">
@@ -179,15 +175,7 @@ export default function Id({ params }: Props) {
                     {Accepted_Seller_Deytail?.buyer?.fullName || 'N/A'}
                   </p>
                   <p className="tit-7 m-0 mb-3 mt-1">
-                    {` ${Accepted_Seller_Deytail?.buyer?.address?.addressLine1 ??
-                      ''
-                      } ${Accepted_Seller_Deytail?.buyer?.address?.addressLine2 ??
-                      ''
-                      }, ${Accepted_Seller_Deytail?.buyer?.address?.city ?? ''
-                      }, ${Accepted_Seller_Deytail?.buyer?.address?.state ?? ''
-                      }, ${Accepted_Seller_Deytail?.buyer?.address?.country ?? ''
-                      }, ${Accepted_Seller_Deytail?.buyer?.address?.zipCode ?? ''
-                      }`}
+                      {formattedAddress(Accepted_Seller_Deytail?.buyer?.address)}
                   </p>
                 </div>
                 <div className="w-100">

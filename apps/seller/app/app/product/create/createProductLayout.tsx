@@ -97,7 +97,6 @@ const CreateProductLayout = () => {
     quantity: '',
     attribute: '',
     value: '',
-    // hsnCode: '',
   });
 
   const [formData, setFormData] = useState({
@@ -506,7 +505,6 @@ const CreateProductLayout = () => {
     let quantityError = '';
     let attributeError = '';
     let valueError = '';
-    // let hsnError = '';
 
     if (!manufacturedDate || !manufacturedDate.value.trim()) {
       manufacturerDateError = 'Manufactured Date is required';
@@ -522,9 +520,6 @@ const CreateProductLayout = () => {
     if (!expiryDate || !expiryDate.value.trim()) {
       expiryDateError = 'Expiry Date is required';
     }
-    // if (!hsnCode || !hsnCode.value.trim()) {
-    //   hsnError = 'HSN Code is required';
-    // }
     if (!keywordsData || keywordsData.length === 0) {
       productKeywordsError = 'Product Keywords are required';
     }
@@ -550,7 +545,6 @@ const CreateProductLayout = () => {
       discountedPriceError ||
       attributeError ||
       valueError
-      // hsnError
     ) {
       setError({
         ...error,
@@ -561,7 +555,6 @@ const CreateProductLayout = () => {
         quantity: quantityError,
         attribute: attributeError,
         value: valueError,
-        // hsnCode: hsnError,
       });
       return;
     }
@@ -1808,7 +1801,6 @@ const CreateProductLayout = () => {
                                           ? '(days)'
                                           : ' '}{' '}
                                         {(item?.type === 'date' ||
-                                          // item?.label === 'hsnCode' ||
                                           item?.name === 'Storage Type' ||
                                           item?.name === 'Manufacture Date' ||
                                           item?.name === 'Expiry Date') && (
@@ -2019,13 +2011,6 @@ const CreateProductLayout = () => {
                                               }
                                             }}
                                           />
-
-                                          {/* {item?.label === 'hsnCode' &&
-                                            error.hsnCode && (
-                                              <p className="text-danger">
-                                                {error.hsnCode}
-                                              </p>
-                                            )} */}
                                         </>
                                       )}
                                     </div>

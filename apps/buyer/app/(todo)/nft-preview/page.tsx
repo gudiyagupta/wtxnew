@@ -7,6 +7,7 @@ import ReactCardFlip from 'react-card-flip';
 
 import Logo from '../../../assets/wtx-logo.png';
 import QR from '../../../assets/qr.png';
+import { formattedAddress } from 'apps/buyer/utils/functions';
 
 const NftCardPreview = (props: any) => {
   const router = useRouter();
@@ -149,16 +150,7 @@ const NftCardPreview = (props: any) => {
                     <div className="mt-3">
                       <div className="nft-subtitle"> Delivery Address</div>
                       <div>
-                        {[
-                          order?.deliveryAddress?.[0]?.addressLine1,
-                          order?.deliveryAddress?.[0]?.addressLine2,
-                          order?.deliveryAddress?.[0]?.city,
-                          order?.deliveryAddress?.[0]?.state,
-                          order?.deliveryAddress?.[0]?.pincode,
-                          order?.deliveryAddress?.[0]?.country
-                        ]
-                          .filter(Boolean)
-                          .join(', ')}
+                        {formattedAddress(order?.deliveryAddress?.[0])}
                       </div>
                     </div>
                   )}
