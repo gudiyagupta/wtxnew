@@ -286,7 +286,9 @@ const AcceptedRfqViewQuote = (props: any) => {
     if (
       item?.trackerData &&
       (item?.trackerData?.isPayed === true ||
-        item?.trackerData?.trackerOrderStatus === 'Payment_Initiated')
+        item?.trackerData?.trackerOrderStatus === 'Payment_Initiated'||
+         item?.trackerData?.trackerOrderStatus === 'Payment_initiated'
+      )
     ) {
       setOpenViewDetailsModal(true);
       return;
@@ -473,7 +475,10 @@ const AcceptedRfqViewQuote = (props: any) => {
                                     rfqDetails?.trackerData?.isPayed === true ||
                                     rfqDetails?.trackerData
                                       ?.trackerOrderStatus ===
-                                      'Payment_Initiated'
+                                      'Payment_Initiated'||
+                                       rfqDetails?.trackerData
+                                      ?.trackerOrderStatus ===
+                                      'Payment_initiated'
                                       ? 'btn_green'
                                       : 'btn_red'
                                   }`}
@@ -486,7 +491,10 @@ const AcceptedRfqViewQuote = (props: any) => {
                                     ? 'Tracker Order Placed'
                                     : rfqDetails?.trackerData
                                         ?.trackerOrderStatus ===
-                                      'Payment_Initiated'
+                                      'Payment_Initiated'||
+                                       rfqDetails?.trackerData
+                                        ?.trackerOrderStatus ===
+                                      'Payment_initiated'
                                     ? 'Tracker Payment Initiated'
                                     : 'Place Tracker Order'}
                                 </button>
