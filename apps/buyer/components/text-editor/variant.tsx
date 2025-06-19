@@ -3,7 +3,7 @@ import dynamic from 'next/dynamic';
 
 const QuillEditor = dynamic(() => import('react-quill'), { ssr: false });
 
-const TextEditor = ({ defaultContent, setFieldValue,setNotes,placeholder}:any) => {
+const TextEditor = ({ defaultContent, setFieldValue,setNotes, placeholder}:any) => {
 
   const [content, setContent] = useState(defaultContent);
 

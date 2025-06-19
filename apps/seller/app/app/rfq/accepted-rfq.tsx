@@ -502,7 +502,8 @@ const AcceptedRfq = (props: any) => {
     if (
       item?.trackerData &&
       (item?.trackerData?.isPayed === true ||
-        item?.trackerData?.trackerOrderStatus === 'Payment_Initiated')
+        item?.trackerData?.trackerOrderStatus === 'Payment_Initiated'||
+      item?.trackerData?.trackerOrderStatus === 'Payment_initiated')
     ) {
       setOpenViewDetailsModal(true);
 

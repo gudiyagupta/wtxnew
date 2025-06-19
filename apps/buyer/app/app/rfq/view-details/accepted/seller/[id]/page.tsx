@@ -286,13 +286,13 @@ export default function Id({ params }: Props) {
               </div> */}
               {/* Price Breakdown */}
               <PriceBreakDownCard orderType="primary"
-                IntegrityTracker={Accepted_Seller_Deytail?.integrityTracker}
-                TrackerFee={Accepted_Seller_Deytail?.trackerFee}
-                platformFee={Accepted_Seller_Deytail?.paymentFees}
-                trackerCost={Accepted_Seller_Deytail?.trackerData?.trackerCost}
-                total={Accepted_Seller_Deytail?.total}
-                orderAmoount={Accepted_Seller_Deytail?.subTotal}
-              />
+              IntegrityTracker={Accepted_Seller_Deytail?.integrityTracker}
+              TrackerFee={Accepted_Seller_Deytail?.trackerFee}
+              platformFee={Accepted_Seller_Deytail?.paymentFees}
+              trackerCost={Accepted_Seller_Deytail?.trackerFee}
+              total={Accepted_Seller_Deytail?.total}
+              orderAmoount={Accepted_Seller_Deytail?.subTotal}
+                            />
             </div>
           </div>
           <div className="container max-width-none mt-7">
