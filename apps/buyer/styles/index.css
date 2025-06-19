@@ -1882,3 +1882,9 @@ body {
   height: 100px;
   border-radius: 10px;
 }
+
+.ql-editor.ql-blank::before {
+  color: #b0b0b0 !important;
+  font-style: normal !important;
+  opacity: 1 !important;
+}

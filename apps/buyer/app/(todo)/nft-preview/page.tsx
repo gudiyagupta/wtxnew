@@ -7,6 +7,7 @@ import ReactCardFlip from 'react-card-flip';
 
 import Logo from '../../../assets/wtx-logo.png';
 import QR from '../../../assets/qr.png';
+import { formattedAddress } from 'apps/buyer/utils/functions';
 
 const NftCardPreview = (props: any) => {
   const router = useRouter();
@@ -69,10 +70,10 @@ const NftCardPreview = (props: any) => {
                           {PoType === 'Seller'
                             ? order?.seller?.businessName || 'N/A'
                             : PoType === 'Ppd'
-                            ? order?.ppd?.businessName
-                            : PoType === 'Transx'
-                            ? order?.transx?.businessName
-                            : 'Buyer'}
+                              ? order?.ppd?.businessName
+                              : PoType === 'Transx'
+                                ? order?.transx?.businessName
+                                : 'Buyer'}
                         </p>
                       </div>
                       <div className="col-4">
@@ -149,13 +150,7 @@ const NftCardPreview = (props: any) => {
                     <div className="mt-3">
                       <div className="nft-subtitle"> Delivery Address</div>
                       <div>
-                        {` ${order?.deliveryAddress?.[0]?.addressLine1 ?? ''} ${
-                          order?.deliveryAddress?.[0]?.addressLine2 ?? ''
-                        }, ${order?.deliveryAddress?.[0]?.city ?? ''}, ${
-                          order?.deliveryAddress?.[0]?.state ?? ''
-                        }, ${order?.deliveryAddress?.[0]?.zipCode ?? ''}, ${
-                          order?.deliveryAddress?.[0]?.country ?? ''
-                        }`}{' '}
+                        {formattedAddress(order?.deliveryAddress?.[0])}
                       </div>
                     </div>
                   )}
@@ -174,10 +169,10 @@ const NftCardPreview = (props: any) => {
                     <button
                       className={
                         order?.orderStatus === 'OPEN' ||
-                        order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
-                        order?.orderStatus === 'PAYMENT_INITIATED' ||
-                        order?.orderStatus === 'PAYMENT_FAILED' ||
-                        order?.orderStatus === 'ON_HOLD'
+                          order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+                          order?.orderStatus === 'PAYMENT_INITIATED' ||
+                          order?.orderStatus === 'PAYMENT_FAILED' ||
+                          order?.orderStatus === 'ON_HOLD'
                           ? 'animate-button cursor-not'
                           : 'animate-button cursor-pointer'
                       }
@@ -202,8 +197,8 @@ const NftCardPreview = (props: any) => {
                       <button
                         className={
                           order?.orderStatus === 'OPEN' ||
-                          order?.orderStatus === 'PAYMENT_INITIATED' ||
-                          order?.orderStatus === 'PAYMENT_FAILED'
+                            order?.orderStatus === 'PAYMENT_INITIATED' ||
+                            order?.orderStatus === 'PAYMENT_FAILED'
                             ? 'animate-button cursor-not'
                             : 'animate-button cursor-pointer'
                         }
