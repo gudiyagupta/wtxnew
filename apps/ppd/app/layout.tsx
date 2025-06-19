@@ -71,11 +71,6 @@ export const logout = () => {
       }
     }
   }
-
-  if (networkError) {
-    console.error('[Network error]:', networkError);
-    toast.error('Network error occurred. Please try again later.');
-  }
 });
 
 const wsLink = new GraphQLWsLink(

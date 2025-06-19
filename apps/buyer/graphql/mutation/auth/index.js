@@ -128,3 +128,12 @@ export const SOCIAL_SIGNUP_USER = gql`
     }
   }
 `;
+
+export const BUYER_CHANGE_PASSWORD = gql`
+ mutation ChangePassword($input: ChangePasswordInputs!) {
+  changePassword(input: $input) {
+    success
+    message
+  }
+}
+`;

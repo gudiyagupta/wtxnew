@@ -37,6 +37,7 @@ import {
 } from 'apps/buyer/graphql/mutation/payx';
 import Cookies from 'js-cookie';
 import BankDetailsModal from 'apps/buyer/components/modal/BankDetailModal';
+import ForgotPassword from 'apps/buyer/components/modal/change-password';
 
 const BuyerProfile = () => {
   const router = useRouter();
@@ -49,6 +50,7 @@ const BuyerProfile = () => {
   const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
+  const [openChangePassword, setOpenChangePassword] = useState<boolean>(false);
   const [Notes, setNotes] = useState('');
   const [payxloading, setpayxLoading] = useState(false);
   const [modalLoading, setModalLoading] = useState(false);
@@ -370,6 +372,12 @@ const BuyerProfile = () => {
                   >
                     Manage Account
                   </button> */}
+                        <button
+                               className="btn-filled"
+                              onClick={() => setOpenChangePassword(true)}
+                            >
+                              Change Password
+                            </button>
                   <button
                     type="submit"
                     onClick={() => {
@@ -706,6 +714,12 @@ const BuyerProfile = () => {
             }}
             selectedBank={selectedBank}
             setSelectedBank={setSelectedBank}
+          />
+        )}
+           {openChangePassword && (
+          <ForgotPassword
+            onClose={() => setOpenChangePassword(false)}
+            email={buyerData?.email}
           />
         )}
         {addbankModal && (
