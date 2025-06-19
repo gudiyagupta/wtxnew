@@ -5,29 +5,22 @@ import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
 import CloseIcon from '../../assets/Close.png';
 import ButtonSpinner from '../loader/ButtonSpinner';
-import dynamic from 'next/dynamic';
-import Loader from '../Loader';
 import { useMutation } from '@apollo/client';
+import toast from 'react-hot-toast';
 import {
   ADD_MANUAL_BANK,
   UPDATE_MANUAL_BANK,
 } from 'apps/buyer/graphql/mutation/payx';
-import toast from 'react-hot-toast';
+import TextEditor from '../text-editor/variant';
 
 interface BankDetailsModalProps {
   modalLoading: boolean;
   onClose: () => void;
   countriesList: any;
-  notes: any;
-  setnotes: any;
   AccounData: any;
-  BuyerData:any
+  BuyerData: any;
+  refetchBankList: () => void;
 }
-
-const DynamicBundledEditor = dynamic(
-  () => import('../../components/text-editor/variant'),
-  { ssr: false }
-);
 
 const validationSchema = Yup.object().shape({
   country: Yup.string().required('Country is required'),
@@ -38,10 +31,9 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
   modalLoading,
   onClose,
   countriesList,
-  notes,
-  setnotes,
   AccounData,
-  BuyerData
+  BuyerData,
+  refetchBankList
 }) => {
   const [addBankAccount] = useMutation(ADD_MANUAL_BANK);
   const [updateBankAccount] = useMutation(UPDATE_MANUAL_BANK);
@@ -50,16 +42,16 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
     details: '',
   });
   const [loading, setLoading] = useState<boolean>(false);
-  console.log('country', countriesList);
+  
   useEffect(() => {
     if (AccounData?.country) {
       setInitialValues({
-        country: AccounData.country || '',
-        details: AccounData.paymentDetails || '', // or another fallback if details exist
+        country: AccounData?.country || '',
+        details: AccounData?.paymentDetails || '', // or another fallback if details exist
       });
-      setnotes(AccounData.paymentDetails || '')
     }
   }, [AccounData]); 
+
   const handleAddBank = async (values: any) => {
     try {
       setLoading(true);
@@ -76,10 +68,8 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
         toast.error(data?.addBankAccount?.message);
       else {
         toast.success(data?.addBankAccount?.message);
+        refetchBankList?.()
         onClose();
-        setTimeout(() => {
-          window.location.reload()
-        }, 1000);
       }
 
       setLoading(false);
@@ -88,6 +78,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
       setLoading(false);
     }
   };
+
   const handleEditBank = async (values: any) => {
     try {
       setLoading(true);
@@ -105,10 +96,8 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
         toast.error(data?.updateBankAccount?.message);
       else {
         toast.success(data?.updateBankAccount?.message);
+        refetchBankList?.()
         onClose();
-        setTimeout(() => {
-          window.location.reload()
-        }, 1000);
       }
 
       setLoading(false);
@@ -117,6 +106,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
       setLoading(false);
     }
   };
+
   return (
     <>
       <div
@@ -139,10 +129,12 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
 
             <div className="modal-header border-0 justify-content-center">
               <h5 className="modal-title">
-                {BuyerData?.isAccountAdded ? 'Edit Bank Details' : 'Add Bank Details'}
+                {BuyerData?.isAccountAdded
+                  ? 'Edit Bank Details'
+                  : 'Add Bank Details'}
               </h5>
             </div>
-            {modalLoading ? (
+            {modalLoading || !AccounData ? (
               <>
                 <div
                   className="d-flex justify-content-center align-items-center h-100"
@@ -159,11 +151,9 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
                     validationSchema={validationSchema}
                     enableReinitialize
                     onSubmit={(values) => {
-                      console.log('Form Values:', values);
                       AccounData?.country
                         ? handleEditBank(values)
                         : handleAddBank(values);
-                      // Call your add/update API here
                     }}
                   >
                     {({ setFieldValue, values, errors, touched }) => (
@@ -190,7 +180,9 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
                             ))}
                           </select>
                           {errors.country && touched.country && (
-                            <div className="text-danger">{errors.country}</div>
+                            <div className="text-danger">
+                              {errors?.country as string}
+                            </div>
                           )}
                         </div>
 
@@ -202,18 +194,19 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
                             </span>
                             <span className="form-label-required">*</span>
                           </label>
-                          <DynamicBundledEditor
+
+                          <TextEditor
                             defaultContent={values?.details}
-                            setFieldValue={(field: string, value: any) =>
-                              setFieldValue(field, value)
-                            }
-                            setNotes={(value: string) => {
-                              setFieldValue('details', value);
-                              setnotes(value);
+                            onChange={(val: string) => {
+                              setFieldValue('details', val);
                             }}
-                            placeholder={`Account Holder Name:-\nAccount Number:-\nAccount Type:-\nBank Name:-\nRouting Number:-`}                          />
+                            placeholder={`Account Holder Name:-\nAccount Number:-\nAccount Type:-\nBank Name:-\nRouting Number:-`}
+                          />
+
                           {errors.details && touched.details && (
-                            <div className="text-danger">{errors.details}</div>
+                            <div className="text-danger">
+                              {errors?.details as string}
+                            </div>
                           )}
                         </div>
 
