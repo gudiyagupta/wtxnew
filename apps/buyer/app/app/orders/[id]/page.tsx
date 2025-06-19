@@ -729,6 +729,7 @@ export default function Id({ params }: Props) {
               {/* Price Breakdown */}
               <PriceBreakDownCard
                 orderType="primary"
+                poType="Order"
                 IntegrityTracker={order?.integrityTracker}
                 TrackerFee={order?.trackerFee}
                 platformFee={order?.paymentFees}
@@ -1747,6 +1748,7 @@ export default function Id({ params }: Props) {
             </div>
              <PriceBreakDownCard
                 orderType="secondary"
+                   poType="Order"
                 IntegrityTracker={false}
                 platformFee={order?.dsrFees}
                 total={order?.totalAmount}
