@@ -205,6 +205,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
                               setFieldValue('details', value);
                               setnotes(value);
                             }}
+                            placeholder={`Account Holder Name:-\nAccount Number:-\nAccount Type:-\nBank Name:-\nRouting Number:-`}
                           />
                           {errors.details && touched.details && (
                             <div className="text-danger">{errors.details}</div>

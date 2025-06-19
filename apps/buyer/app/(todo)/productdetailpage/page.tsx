@@ -533,7 +533,7 @@ export default function ProductDetailsPage() {
                   <tbody>
                     {SecondaryProductDetail?.poDetails?.item?.HSNCode && (
                       <tr>
-                        <td>HSN Code</td>
+                        <td>HS Code</td>
                         <td>
                           {SecondaryProductDetail?.poDetails?.item?.HSNCode ||
                             'N/A'}
