@@ -25,7 +25,7 @@ interface BankDetailsModalProps {
 
 const validationSchema = Yup.object().shape({
   country: Yup.string().required('Country is required'),
-  details: Yup.string().required('Account Details is required'),
+  details: Yup.string().required('Account details is required'),
 });
 
 const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
@@ -80,7 +80,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
         onClose();
       }
     } catch (err: any) {
-      toast.error(err.message);
+      toast.error(err?.message);
     }
   };
 
@@ -138,9 +138,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
             </div>
             {BankDetailDataLoading ? (
               <>
-                <div
-                  className="d-flex justify-content-center align-items-center h-100 minH300"
-                >
+                <div className="d-flex justify-content-center align-items-center h-100 minH300">
                   <div className="spinner-border primary" role="status"></div>
                 </div>
               </>
@@ -230,14 +228,12 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
                             className="btn-custom w-100"
                             disabled={addBankLoading || updateBankLoading}
                           >
-                            {!addBankLoading || !updateBankLoading ? (
-                              BuyerData?.isAccountAdded ? (
-                                'Update Bank Account'
-                              ) : (
-                                'Add Bank Account'
-                              )
-                            ) : (
+                            {addBankLoading || updateBankLoading ? (
                               <ButtonSpinner />
+                            ) : BuyerData?.isAccountAdded ? (
+                              'Update Bank Account'
+                            ) : (
+                              'Add Bank Account'
                             )}
                           </button>
                         </div>
