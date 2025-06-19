@@ -24,7 +24,7 @@ const HowPPDWorks = () => {
 
           {/* Step 1 */}
           <div className="row mb-5 position-relative">
-            <div className="col-md-5 text-end">
+            <div className="col-md-5 align-content-center">
               <h3 className="h4 fw-bold text-primary mb-3">
                 1. Order Placement
               </h3>
@@ -64,7 +64,7 @@ const HowPPDWorks = () => {
 
             <div className="col-md-1 order-md-2"></div>
 
-            <div className="col-md-5 order-1 order-md-3">
+            <div className="col-md-5 order-1 order-md-3 align-content-center">
               <h3 className="h4 fw-bold text-primary mb-3">
                 2. Production Planning
               </h3>
@@ -77,7 +77,7 @@ const HowPPDWorks = () => {
 
           {/* Step 3 */}
           <div className="row mb-5 position-relative">
-            <div className="col-md-5 text-end">
+            <div className="col-md-5 align-content-center">
               <h3 className="h4 fw-bold text-primary mb-3">
                 3. Manufacturing Process
               </h3>
@@ -116,7 +116,7 @@ const HowPPDWorks = () => {
 
             <div className="col-md-1 order-md-2"></div>
 
-            <div className="col-md-5 order-1 order-md-3">
+            <div className="col-md-5 order-1 order-md-3 align-content-center">
               <h3 className="h4 fw-bold text-primary mb-3">
                 4. Logistics & Delivery
               </h3>

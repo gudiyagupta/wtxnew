@@ -3546,3 +3546,9 @@ body {
   background: linear-gradient(180deg, #0d2942 0%, #1a6c92 50%, #27acc7 100%);
   min-height: 80vh;
 }
+
+.ql-editor.ql-blank::before {
+  color: #b0b0b0 !important;
+  font-style: normal !important;
+  opacity: 1 !important;
+}

@@ -1320,3 +1320,9 @@
 .mt-100{
   margin-top: 60px!important;
 }
+
+.ql-editor.ql-blank::before {
+  color: #b0b0b0 !important;
+  font-style: normal !important;
+  opacity: 1 !important;
+}
