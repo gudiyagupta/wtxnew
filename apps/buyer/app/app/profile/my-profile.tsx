@@ -72,12 +72,7 @@ const BuyerProfile = () => {
     },
     skip: !buyerId
   });
-  const {
-    data:BankDetailData,
-    refetch: refetchBankDetailData
-  } = useQuery(GET_BANK_ACCOUNT_DETAIL, {
-  });
-  const AccountData=BankDetailData?.getBankAccount?.data
+  
   const [imgUrl, setImgUrl] = useState('');
   const [updatedEmail, setUpdatedEmail] = useState('');
   const buyerData = data?.getBuyer?.data;
@@ -726,9 +721,7 @@ const BuyerProfile = () => {
             modalLoading={modalLoading}
             onClose={() => setAddBankModal(false)}
             countriesList={countriesList}
-            AccounData={AccountData}
             BuyerData={buyerData}
-            refetchBankList={refetchBankDetailData}
           />
         )}
       </div>
