@@ -69,12 +69,11 @@ const Message = () => {
       Messagesocket,
       setChatList,
       setloading,
-      setMessageList
+      setMessageList,
+      selectedUser?.id
     );
     return cleanup;
-  }, [Messagesocket]);
-  console.log('messageList', messageList);
-
+  }, [Messagesocket, selectedUser?.id, activeChatIndex]);
   // Scroll to the bottom of the chat container when component mounts or when chatContainerRef changes
   useEffect(() => {
     if (chatContainerRef.current) {
@@ -146,7 +145,8 @@ const Message = () => {
 
   // When user clicks on particular chat
   const handleUserClick = (user: any, index: number) => {
-    setUserName({ name: user.receiverUser?.fullName, index });
+    setmesssageLoading(true);
+    setUserName({ name: user?.receiverUser?.fullName, index });
     setSelectedUser(user);
     setIsChatOpen(true);
     joinGroupHandler(user?.id);
@@ -167,26 +167,39 @@ const Message = () => {
     Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS);
     Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR);
   };
+
+  useEffect(() => {
+    if (!Messagesocket) return;
+
+    const handleUserMessage = (data: any) => {
+      const updatedList = [...(data?.items || [])]?.sort(
+        (a: any, b: any) =>
+          new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()
+      );
+      setMessageList(updatedList || []);
+      setmesssageLoading(false);
+    };
+
+    // Add listener once
+    Messagesocket.on(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, handleUserMessage);
+
+    // Cleanup on unmount or socket change
+    return () => {
+      Messagesocket.off(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, handleUserMessage);
+    };
+  }, [Messagesocket]);
+
   // Join Group Chat Socket Emit
   const joinGroupHandler = async (Id: any) => {
     try {
       Messagesocket.emit(SOCKET_MESSAGE_EVENTS.JOIN_GROUP, {
         chatId: Id,
       });
-      setmesssageLoading(true);
-      Messagesocket.on(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, (data: any) => {
-        const updatedList = [...(data?.items || [])]?.sort(
-          (a: any, b: any) =>
-            new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()
-        );
-        setMessageList(updatedList || []);
-        setmesssageLoading(false);
-        Messagesocket.off(SOCKET_MESSAGE_EVENTS.USER_MESSAGE);
-      });
     } catch (err: any) {
       console.log(err.message);
     }
   };
+
   // Clear Chat Socket emit
   const clearChatHandler = async () => {
     try {
@@ -363,7 +376,7 @@ const Message = () => {
   };
 
   return (
-    <Spinner show={loading || messsageLoading}>
+    <Spinner show={loading}>
       {!loading && chatList?.length > 0 ? (
         <div className="container">
           <div className="row h-100">
@@ -429,6 +442,7 @@ const Message = () => {
                           SetStartDate={SetStartDate}
                           rfqdata={rfqdata}
                           router={router}
+                          messageLoading={messsageLoading}
                         />
 
                         <div>

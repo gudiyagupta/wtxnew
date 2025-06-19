@@ -678,7 +678,7 @@
 }
 
 .custom_scrollbar::-webkit-scrollbar {
-  width: 6px; /* For Chrome, Edge, and Safari */
+  width: 2px; /* For Chrome, Edge, and Safari */
 }
 
 .custom_scrollbar::-webkit-scrollbar-thumb {
@@ -959,6 +959,11 @@
   align-items: center;
   padding: 0;
   margin: 0;
+}
+.video-message {
+  width: 160px;
+  height: 100px;
+  border-radius: 10px;  
 }
 .chat-header {
   display: flex;
@@ -1287,7 +1292,9 @@
   margin-right: 10px !important;
   color: #010101;
 }
-
+.maxH200{
+  max-height: 200px;
+}
 .custom-scrollbar {
   margin: 10px 0px;
   max-height: 450px;

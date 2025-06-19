@@ -5,9 +5,7 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
 import DatePicker from 'react-datepicker';
-import moment from 'moment';
 import { useQuery, useMutation } from '@apollo/client';
-
 // Static imports
 import 'react-datepicker/dist/react-datepicker.css';
 import ToolTip from '../../../../../components/tooltip/variant';
@@ -23,6 +21,7 @@ import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankCo
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_PRODUCT_QUATATAION_RAISED } from 'apps/buyer/constants/mix_panel_constant';
 import { Storage } from 'aws-amplify';
+import requestProductQuoteValidationSchema from 'apps/buyer/validations/requestProductQuoteValidation';
 
 const RequestForQuotation = (props: any) => {
   const id = props?.params?.id;
@@ -65,7 +64,7 @@ const RequestForQuotation = (props: any) => {
     date: '',
     specification: '',
     integrity_tracker: 'Yes',
-    attachments: files,
+    attachments: files
   };
 
   // product details
@@ -207,7 +206,7 @@ const RequestForQuotation = (props: any) => {
       <Formik
         initialValues={initialState}
         enableReinitialize
-        // validationSchema={addDriverValidation}
+        validationSchema={requestProductQuoteValidationSchema}
         onSubmit={(values) => {
           handleRaiseRequest(values);
         }}
@@ -368,7 +367,9 @@ const RequestForQuotation = (props: any) => {
                       onChange={handleChange}
                       // maxLength={250}
                     />
-                    {/* <span className="text-danger">{errors && errors?.details}</span> */}
+                    <span className="text-danger">
+                      {errors && errors?.details}
+                    </span>
                   </div>
                   {/* sample product attachment */}
                   {isSampleProduct && (
@@ -678,7 +679,6 @@ const RequestForQuotation = (props: any) => {
                             <label className="w-100">
                               <DatePicker
                                 showIcon
-                                required
                                 showTimeSelect
                                 timeFormat="HH:mm:ss"
                                 timeIntervals={15}
@@ -686,22 +686,24 @@ const RequestForQuotation = (props: any) => {
                                 autoComplete="off"
                                 // minDate=}
                                 filterTime={(time) => {
-                                const now = new Date();
-                                const selectedDate = new Date(time);
+                                  const now = new Date();
+                                  const selectedDate = new Date(time);
 
-                                const isToday =
-                                  selectedDate.toDateString() ===
-                                  now.toDateString();
+                                  const isToday =
+                                    selectedDate.toDateString() ===
+                                    now.toDateString();
 
-                                // If today, allow only future times
-                                if (isToday) {
-                                  return selectedDate.getTime() > now.getTime();
-                                }
+                                  // If today, allow only future times
+                                  if (isToday) {
+                                    return (
+                                      selectedDate.getTime() > now.getTime()
+                                    );
+                                  }
 
-                                // If not today, allow all times
-                                return true;
-                              }}
-                                name="reg_date"
+                                  // If not today, allow all times
+                                  return true;
+                                }}
+                                name="date"
                                 dateFormat="dd/MM/YYYY HH:mm:ss"
                                 icon={
                                   <img
@@ -713,34 +715,34 @@ const RequestForQuotation = (props: any) => {
                                 selected={
                                   values.date ? new Date(values.date) : null
                                 } // Set selected prop to value in Formik's state
-                                   onChange={(date: any) => {
-                                 const now = new Date();
+                                onChange={(date: any) => {
+                                  const now = new Date();
 
-                            const selected = new Date(date);
+                                  const selected = new Date(date);
 
-                            // If selected date is today and time is in the past, adjust to now
-                            const isToday =
-                              date.toDateString() === now.toDateString();
-                            if (
-                              isToday &&
-                              selected.getTime() <= now.getTime()
-                            ) {
-                              date = new Date(now.getTime()); // Or add 5 mins if needed
-                            } else if (!isToday) {
-                              // Optional: Reset time to 00:00:00 for future dates
-                              selected.setHours(0, 0, 0, 0);
-                              date = selected;
-                            }
+                                  // If selected date is today and time is in the past, adjust to now
+                                  const isToday =
+                                    date.toDateString() === now.toDateString();
+                                  if (
+                                    isToday &&
+                                    selected.getTime() <= now.getTime()
+                                  ) {
+                                    date = new Date(now.getTime()); // Or add 5 mins if needed
+                                  } else if (!isToday) {
+                                    // Optional: Reset time to 00:00:00 for future dates
+                                    selected.setHours(0, 0, 0, 0);
+                                    date = selected;
+                                  }
 
-                                 setFieldValue('date', date);
-                              }}
-                                
+                                  setFieldValue('date', date);
+                                }}
                               />
                             </label>
                           </div>
-                          {/* {errors.reg_date && touched.reg_date && errors.reg_date && (
-                <p className="text-danger">{errors?.reg_date}</p>
-              )} */}
+                          {errors?.date &&
+                            touched?.date && (
+                              <p className="text-danger">{errors?.date}</p>
+                            )}
                         </div>
                       </div>
                     </div>

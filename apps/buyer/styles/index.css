@@ -1876,3 +1876,9 @@ body {
 .mt-100{
   margin-top: 120px!important;
 }
+
+.video-message {
+  width: 160px;
+  height: 100px;
+  border-radius: 10px;
+}

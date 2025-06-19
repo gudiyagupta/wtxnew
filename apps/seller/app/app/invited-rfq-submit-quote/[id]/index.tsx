@@ -31,6 +31,7 @@ import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
 import BankConfirmationModal from 'apps/seller/components/integrityTracker/bankConfirmationModal';
 import { trackMixpanelEvent } from 'apps/seller/utils';
 import { TRACK_INVITED_RFQ_QUOTE_SUBMIT } from 'apps/seller/constants';
+import { RecommendedDimensions, Tooltip } from 'apps/seller/components';
 
 const InvitedRfqSumbitQuote = (props: any) => {
   const { id } = useParams();
@@ -43,10 +44,15 @@ const InvitedRfqSumbitQuote = (props: any) => {
   const [businessDetails, setBusinessDetails] = useState<businessProps>();
 
   // send invite RFQ quote
-    const { data: openRfqData,loading:invitedListLoading } = useQuery(GET_SELLER_RFQ_DETAIL, {
+  const { data: openRfqData, loading: invitedListLoading } = useQuery(
+    GET_SELLER_RFQ_DETAIL,
+    {
       variables: { rfqId: id, rfqType: 'Invited' },
-    });
-    const matchedItem = openRfqData?.getRFQDetails?.data?.rfqData
+      skip: !id,
+      fetchPolicy: 'network-only',
+    }
+  );
+  const matchedItem = openRfqData?.getRFQDetails?.data?.rfqData;
   const [sendForm] = useMutation(INVITED_RFQ_SEND_QUOTE_FORM);
   // get total cost
   const [getTotalCost] = useMutation(GET_TOTAL_COST);
@@ -322,23 +328,18 @@ const InvitedRfqSumbitQuote = (props: any) => {
           sellerId: currentSeller,
         },
       });
-      
+
       // track mixpanel event
       trackMixpanelEvent(TRACK_INVITED_RFQ_QUOTE_SUBMIT, {
-        success: data?.insertOpenRFQQuote?.success
+        success: data?.insertOpenRFQQuote?.success,
       });
-      
+
       if (data?.insertInviteRFQQuote?.success === false) {
-
-          if (!data?.insertInviteRFQQuote?.isBankAdded) {
-            setShoBankConfimation(true);
-          }
-          else{
-
-            toast.error(data?.insertInviteRFQQuote?.message);
-          }
-  
-
+        if (!data?.insertInviteRFQQuote?.isBankAdded) {
+          setShoBankConfimation(true);
+        } else {
+          toast.error(data?.insertInviteRFQQuote?.message);
+        }
       } else {
         toast.success(data?.insertInviteRFQQuote?.message);
         setTimeout(() => {
@@ -376,23 +377,20 @@ const InvitedRfqSumbitQuote = (props: any) => {
     }
   }, [matchedItem]);
 
-  const fetchDetails = (matchedItem:any) => {
+  const fetchDetails = (matchedItem: any) => {
     try {
       setShowSpinner(true);
-      
-      
 
-        if (matchedItem?.farmLocation?.country) {
-          // get states
-          handleCountryChange(matchedItem?.farmLocation?.country);
-          // get cities
-          if (matchedItem?.farmLocation?.state) {
-            getCities(
-              matchedItem?.farmLocation?.state,
-              matchedItem?.farmLocation?.country
-            );
-          }
-        
+      if (matchedItem?.farmLocation?.country) {
+        // get states
+        handleCountryChange(matchedItem?.farmLocation?.country);
+        // get cities
+        if (matchedItem?.farmLocation?.state) {
+          getCities(
+            matchedItem?.farmLocation?.state,
+            matchedItem?.farmLocation?.country
+          );
+        }
 
         setRfqDetails(matchedItem);
         setBusinessDetails(matchedItem?.buyerData);
@@ -1189,6 +1187,9 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                     <h5 className="mt-5">
                                       Package dimension/weight{' '}
                                       <span className="text-danger">*</span>
+                                      <Tooltip text="package-dimension">
+                                        <RecommendedDimensions />
+                                      </Tooltip>
                                     </h5>
                                     {packages?.map((packageItem, index) => (
                                       <>
