@@ -18,7 +18,7 @@ export const AiSearchBar = ({id}:any) => {
         const path =
           response?.source === 'elasticsearch'
             ? '/ai-product/'
-            : '/ai-buisenessResearch';
+            : '/ai-business-research';
         window.location.href = path;
       } catch (error) {
         console.error('Error fetching data', error);

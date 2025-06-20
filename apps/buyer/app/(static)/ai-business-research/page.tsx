@@ -11,7 +11,7 @@ import BusinessCard from 'apps/buyer/components/buisnessCard/BusinessCard';
 import PackageDetailCard from 'apps/buyer/components/buisnessCard/PackageDetailCard';
 // css
 import '../ai-product/productStyle.css';
-import './buisnessResearch.css';
+import './businessResearch.css';
 
 type ChatItem = {
   query: string;
@@ -176,9 +176,10 @@ const BusinessResearch = () => {
                         packageName={pkg?.packageName}
                         dimensions={
                           pkg?.packageDimensions
-                            ? `${pkg.packageDimensions.length}×${pkg.packageDimensions.width}×${pkg.packageDimensions.height} ${pkg.packageDimensions.dimensionUnit}`
+                            ? `${pkg?.packageDimensions?.length}×${pkg?.packageDimensions?.width}×${pkg?.packageDimensions?.height} ${pkg?.packageDimensions?.dimensionUnit}`
                             : ''
-                        } weightRange={`${pkg?.minWeight}–${pkg.maxWeight}`}
+                        } 
+                        weightRange={`${pkg?.minWeight}–${pkg?.maxWeight}`}
                         pricePerWeight={pkg?.pricePerWeight}
                         transitTime={pkg?.transitEstimatedDays}
                         shipmentType={pkg?.shipmentType}

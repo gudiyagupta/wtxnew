@@ -21,10 +21,10 @@ const ProductSearch = () => {
   const latestRef = useRef<HTMLDivElement | null>(null);
   const AiData = useSelector((state: any) => state?.AiQueryData);
   const elasticProducts = chatHistory?.filter(
-    (product: any) => product.source === 'elasticsearch'
+    (product: any) => product?.source === 'elasticsearch'
   );
 
-  const getLoggedUser = () => typeof window !== 'undefined' ? localStorage.getItem('accessToken') || '' : '';
+  const getLoggedUser = () => typeof window !== 'undefined' ? localStorage.getItem('accessToken')  : '';
 
  useEffect(() => {
   const token = getLoggedUser();
@@ -62,7 +62,7 @@ const handleSearch = async (e: React.FormEvent) => {
   try {
     const result = await fetchAiQuery(query, dispatch);
     if (result?.source !== 'elasticsearch') {
-      router.push('/ai-buisenessResearch');
+      router.push('/ai-business-research');
       return;
     }
 
@@ -95,7 +95,7 @@ const handleSearch = async (e: React.FormEvent) => {
   }
 };
 
-  const navigateToBusinessSearch = () => router.push('/ai-buisenessResearch');
+  const navigateToBusinessSearch = () => router.push('/ai-business-research');
 
   return (
     <div className="mt-14">
@@ -103,16 +103,16 @@ const handleSearch = async (e: React.FormEvent) => {
         {/* Tabs */}
         <div className="search-tabs">
           <div className="search-tab active">
-            <Package size={20} /> Product search
+            <Package size={20} /> Product Search
           </div>
           <div className="search-tab" onClick={navigateToBusinessSearch}>
-            <Building2 size={20} /> Business research
+            <Building2 size={20} /> Business Research
           </div>
         </div>
 
         <div className="mb-4">
           <h4 className="mb-0">
-            <span className="text-success me-2">◆</span> All products
+            <span className="text-success me-2">◆</span> All Products
           </h4>
         </div>
 
@@ -152,7 +152,7 @@ const handleSearch = async (e: React.FormEvent) => {
               return (
                 <div key={idx} ref={isLast ? latestRef : null} className='d-flex flex-wrap gap-5'>
                   <h2 className="w-100 my-4">{item?.query}</h2>
-                  {item.response?.map((prod: any, prodIdx: number) => (
+                  {item?.response?.map((prod: any, prodIdx: number) => (
                     <div
                       key={prodIdx}
                       className="product-card cursor-pointer"
