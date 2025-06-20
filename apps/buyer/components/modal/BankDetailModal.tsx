@@ -88,7 +88,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
       const { data } = await updateBankAccount({
         variables: {
           input: {
-            id: BankDetailData?.getBankAccount?.data?.id,
+            id: AccountData?.id,
             country: values?.country,
             paymentDetails: values?.details,
           },
