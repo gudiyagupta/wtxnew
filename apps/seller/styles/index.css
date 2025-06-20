@@ -1209,6 +1209,9 @@
   top: 13px;
   left: 10px;
 }
+.minH300 {
+  min-height: 300px;
+}
 .text-truncate-container {
   max-width: 200px !important;
   text-overflow: ellipsis;

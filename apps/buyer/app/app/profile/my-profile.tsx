@@ -26,7 +26,6 @@ import ForgotPassword from 'apps/buyer/components/modal/change-password';
 import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 import { UPDATE_BUYER } from '../../../graphql/mutation/index';
 import {
-  GET_BANK_ACCOUNT_DETAIL,
   LOGIN_PAYX_USER,
   VERIFY_PAYX_TOKEN,
 } from 'apps/buyer/graphql/mutation/payx';
