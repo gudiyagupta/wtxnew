@@ -1,7 +1,9 @@
 'use client';
-// third party
-import { useRef, useState, useEffect } from 'react';
-import JoditEditor from 'jodit-react';
+
+import React, { useRef, useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
+
+const JoditEditor = dynamic(() => import('jodit-react'), { ssr: false });
 
 interface TextEditorProps {
   defaultContent: string;
@@ -32,7 +34,7 @@ const TextEditor: React.FC<TextEditorProps> = ({
       value={content}
       config={{
         readonly: false,
-        placeholder: placeholder || 'Start typing...',
+        placeholder: placeholder || '',
         height: 300,
       }}
       onBlur={handleBlur}
