@@ -82,6 +82,10 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
   };
   const handleEditBank = async (values: any) => {
     try {
+      if (!AccountData?.id) {
+        toast.error('Bank account ID not available');
+        return;
+      }
       const { data } = await updateBankAccount({
         variables: {
           input: {
