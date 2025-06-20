@@ -127,19 +127,19 @@ export default function RegisterControl() {
         business_name: SellerDetail?.getSellerDetailsById?.data?.businessName,
         ...(SellerDetail?.getSellerDetailsById.data?.usdaSignUp && {
           country:
-            SellerDetail?.getSellerDetailsById.data.registrationInformation
+            SellerDetail?.getSellerDetailsById?.data?.registrationInformation
               ?.country ?? '',
           address_line:
-            SellerDetail?.getSellerDetailsById.data.registrationInformation
+            SellerDetail?.getSellerDetailsById?.data?.registrationInformation
               ?.street ?? '',
           state:
-            SellerDetail?.getSellerDetailsById.data.registrationInformation
+            SellerDetail?.getSellerDetailsById?.data?.registrationInformation
               ?.state ?? '',
           city:
-            SellerDetail?.getSellerDetailsById.data.registrationInformation
+            SellerDetail?.getSellerDetailsById?.data?.registrationInformation
               ?.city ?? '',
           zipcode:
-            SellerDetail?.getSellerDetailsById.data.registrationInformation
+            SellerDetail?.getSellerDetailsById?.data?.registrationInformation
               ?.zipcode ?? '',
         }),
       });
@@ -207,32 +207,32 @@ export default function RegisterControl() {
         ? await reg_certificate?.map((cert: any) => {
           return {
             desc: 'reg_certificate',
-            url: cert.url,
-            id: cert.id,
-            name: cert.name,
-            type: cert.type,
+            url: cert?.url,
+            id: cert?.id,
+            name: cert?.name,
+            type: cert?.type,
           };
         })
         : [];
       const copmanyImageDocuments = company_images_videos
-        ? await company_images_videos.map((item: any) => {
+        ? await company_images_videos?.map((item: any) => {
           return {
             desc: 'company_images_videos',
-            url: item.url,
-            id: item.id,
-            name: item.name,
-            type: item.type,
+            url: item?.url,
+            id: item?.id,
+            name: item?.name,
+            type: item?.type,
           };
         })
         : [];
       const copmanyAwardsDocuments = awards_recognition
-        ? await awards_recognition.map((item: any) => {
+        ? await awards_recognition?.map((item: any) => {
           return {
             desc: 'awards_recognition',
-            url: item.url,
-            id: item.id,
-            name: item.name,
-            type: item.type,
+            url: item?.url,
+            id: item?.id,
+            name: item?.name,
+            type: item?.type,
           };
         })
         : [];
@@ -242,9 +242,9 @@ export default function RegisterControl() {
           {
             desc: 'company_logo',
             url: company_logo?.url,
-            id: company_logo.id,
-            name: company_logo.name,
-            type: company_logo.typex,
+            id: company_logo?.id,
+            name: company_logo?.name,
+            type: company_logo?.typex,
           },
         ]
         : [];
@@ -252,10 +252,10 @@ export default function RegisterControl() {
         ? await gst_certificate?.map((cert: any) => {
           return {
             desc: 'gst_certificate',
-            url: cert.url,
-            id: cert.id,
-            name: cert.name,
-            type: cert.type,
+            url: cert?.url,
+            id: cert?.id,
+            name: cert?.name,
+            type: cert?.type,
           };
         })
         : [];
@@ -263,10 +263,10 @@ export default function RegisterControl() {
         ? await id_document?.map((ids: any) => {
           return {
             desc: 'id_document',
-            url: ids.url,
-            id: ids.id,
-            name: ids.name,
-            type: ids.type,
+            url: ids?.url,
+            id: ids?.id,
+            name: ids?.name,
+            type: ids?.type,
           };
         })
         : [];
@@ -274,10 +274,10 @@ export default function RegisterControl() {
         ? await applicant_id_document?.map((ids: any) => {
           return {
             desc: 'applicant_id_document',
-            url: ids.url,
-            id: ids.id,
-            name: ids.name,
-            type: ids.type,
+            url: ids?.url,
+            id: ids?.id,
+            name: ids?.name,
+            type: ids?.type,
           };
         })
         : [];
@@ -304,7 +304,7 @@ export default function RegisterControl() {
           state,
           city,
           street: address_line,
-          zipcode: zipcode.toString(),
+          zipcode: zipcode?.toString(),
           businessRegistrationNo: reg_number,
         },
         taxInformation: {
@@ -465,7 +465,7 @@ export default function RegisterControl() {
                   isValid,
                 }) => (
                   <form onSubmit={handleSubmit}>
-                    {!isMobile || step === 1 ? (
+                    {(!isMobile || step === 1 ) && (
                       <BusinessInfo
                         setFieldValue={setFieldValue}
                         handleChange={handleChange}
@@ -474,9 +474,9 @@ export default function RegisterControl() {
                         errors={errors}
                         usdaSignUp={SellerDetail?.getSellerDetailsById?.data?.usdaSignUp}
                       />
-                    ) : null}
+                    )}
 
-                    {!isMobile || step === 2 ? (
+                    {(!isMobile || step === 2) && (
                       <AdditionalBusinessInfo
                         setAdditionalDocuments={setAdditionalDocuments}
                         additionalDocuments={additionalDocuments}
@@ -490,9 +490,9 @@ export default function RegisterControl() {
                         touched={touched}
                         errors={errors}
                       />
-                    ) : null}
+                    )}
 
-                    {!isMobile || step === 3 ? (
+                    {(!isMobile || step === 3 ) && (
                       <PersonalInfo
                         setPersonal={setPersonal}
                         setFieldValue={setFieldValue}
@@ -501,7 +501,7 @@ export default function RegisterControl() {
                         touched={touched}
                         errors={errors}
                       />
-                    ) : null}
+                    )}
 
                     {/* Submit Button */}
                     <div className={`gap-2 w-100 ${isMobile ? 'd-sm-none' : 'd-sm-grid display-lg-screen'}`}>
