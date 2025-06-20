@@ -35,7 +35,6 @@ import { PPD_URL } from 'apps/seller/constants/env';
 import { REQUEST_KYC } from 'apps/seller/graphql/mutation/shufti-pro';
 import { PayXLoginModal } from 'apps/seller/components';
 import BankDetailsModal from 'apps/seller/components/modal/BankDetailModal';
-import { GET_BANK_ACCOUNT_DETAIL } from 'apps/seller/graphql/mutation/payx';
 import AddressModal from 'apps/seller/components/integrityTracker/addressModal';
 
 const UserProfile = () => {
@@ -96,7 +95,6 @@ const UserProfile = () => {
   // plaid states
   const [openBankListModal, setOpenBankListModal] = useState<boolean>(false);
   const [bankList, setBankList] = useState([]);
-  const [Notes, setNotes] = useState('');
   const [fetchToken, setFetchToken] = useState('');
   const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
@@ -104,10 +102,7 @@ const UserProfile = () => {
   const [show, setShow] = useState(false);
   const [reviewImage, setReviewImage] = useState('');
   const [countriesList, setCountrieesList] = useState<any>([]);
-  const [modalLoading, setModalLoading] = useState(false);
-  const { data: BankDetailData } = useQuery(GET_BANK_ACCOUNT_DETAIL, {});
-  const AccountData = BankDetailData?.getBankAccount?.data;
-
+  
   const handleClose = () => setShow(false);
 
   const handleShow = (image: string) => {
@@ -381,20 +376,16 @@ const UserProfile = () => {
     toast.success('Bank account linked successfully');
     setOpenPayXBankList(false);
   };
+
+  // function to handle add/edit bank details
   const handleAddBankClick = () => {
-    
     if (getKycStatus(SellerDetail?.kyc)) {
       setShowKybPopup(true);
       return;
     }
-
-    setModalLoading(true); // Show loader immediately
     setAddBankModal(true); // Open the modal
-
-    setTimeout(() => {
-      setModalLoading(false); // After 1 second, hide loader
-    }, 1000);
   };
+  
   useEffect(() => {
     const sellerData = data?.getSellerDetailsById?.data;
     if (sellerData?.payxAccountId) {
@@ -467,17 +458,18 @@ const UserProfile = () => {
                             >
                               Update Password
                             </button>
-                            
-                                {getKycStatus(SellerDetail?.kyc)===false && 
-                            
-                            <button
-                    type="submit"
-                    onClick={handleAddBankClick}
-                     className="btn-add cursor-pointer ms-0"
-                  >
-                  {AccountData?.country?"Edit Bank":"Add bank"}
-                  </button>
-}
+
+                            {getKycStatus(SellerDetail?.kyc) === false && (
+                              <button
+                                type="submit"
+                                onClick={handleAddBankClick}
+                                className="btn-add cursor-pointer ms-0"
+                              >
+                                {SellerDetail?.isAccountAdded
+                                  ? 'Edit Bank'
+                                  : 'Add bank'}
+                              </button>
+                            )}
                             <button
                               className="btn-add cursor-pointer ms-0"
                               type="button"
@@ -1209,12 +1201,9 @@ const UserProfile = () => {
       )}
       {addbankModal && (
         <BankDetailsModal
-          modalLoading={modalLoading}
           onClose={() => setAddBankModal(false)}
           countriesList={countriesList}
-          notes={Notes}
-          setnotes={setNotes}
-          AccounData={AccountData}
+          userData={SellerDetail}
         />
       )}
       {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}
