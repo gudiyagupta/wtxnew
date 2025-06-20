@@ -465,7 +465,6 @@ export default function RegisterControl() {
                   isValid,
                 }) => (
                   <form onSubmit={handleSubmit}>
-                    {/* Shared Form Components (Responsive Logic Inside) */}
                     {!isMobile || step === 1 ? (
                       <BusinessInfo
                         setFieldValue={setFieldValue}
