@@ -238,7 +238,7 @@ const ProfileControl = () => {
               className="btn-edit edit-profile-btn d-block"
               style={{ background: '#183B59' }}
             >
-              {data?.getUser?.data?.country ? 'Edit Bank' : 'Add bank'}
+              {data?.getUser?.data?.isAccountAdded ? 'Edit Bank' : 'Add bank'}
             </button>
           )}
         </div>
