@@ -1329,3 +1329,7 @@
   font-style: normal !important;
   opacity: 1 !important;
 }
+
+.ai-search-bar {
+  z-index: 1034 !important;
+}
