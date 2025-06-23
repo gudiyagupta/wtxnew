@@ -1203,7 +1203,8 @@ const UserProfile = () => {
         <BankDetailsModal
           onClose={() => setAddBankModal(false)}
           countriesList={countriesList}
-          userData={SellerDetail}
+          isAccountAdded={SellerDetail?.isAccountAdded}
+          refetchUserDetails={refetchSellerDetails}
         />
       )}
       {showKybPopup && <AddressModal onClose={() => setShowKybPopup(false)} />}

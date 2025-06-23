@@ -713,7 +713,8 @@ const BuyerProfile = () => {
           <BankDetailsModal
             onClose={() => setAddBankModal(false)}
             countriesList={countriesList}
-            BuyerData={buyerData}
+            isAccountAdded={buyerData?.isAccountAdded}
+            refetchUserDetails={getprofile}
           />
         )}
       </div>
