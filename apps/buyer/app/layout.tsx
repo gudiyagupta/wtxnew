@@ -129,9 +129,8 @@ export default function RootLayout({
    localStorage.clear();
    MixpanelUserReset()
   // Redirect to login after a short delay
-  setTimeout(() => {
+    setTimeout(() => {
       router.push('/'); // Redirect without reload
-       hasLoggedOut = false;
   }, 1000);
 };
   mixpanel.init(`${process.env.NEXT_PUBLIC_MIX_PANEL_TOKEN}`, {
@@ -141,21 +140,17 @@ export default function RootLayout({
 
 
   // Create an error link to handle authentication errors
-   const errorLink = onError(({ graphQLErrors, networkError }) => {
+   const errorLink = onError(({ graphQLErrors }) => {
   if (graphQLErrors) {
-    for (const { message, extensions, locations, path } of graphQLErrors) {
-      console.warn(
-        `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`
-      );
-
+    for (const { extensions,   } of graphQLErrors) {
       // Handle unauthenticated session
       if (extensions?.code === 'UNAUTHENTICATED') {
          if (!pathname.includes('/product')) {
             logout();
+            break;
           }
-      } else if (hasLoggedOut && message !== 'Authentication token missing') {
-        toast.error(message); // Avoid duplicate toast for generic token missing
-      }
+      } 
+    
     }
   }
 });
