@@ -70,6 +70,7 @@ const RaiseRFQ = () => {
     asc: false,
     orderStatus: 'OPEN',
     poType: 'Ppd',
+    searchForPPdOrder:true
   });
   const [SellerOrderFIlter, SetSellerOrderFilter] = useState<any>({
     asc: false,
@@ -108,11 +109,8 @@ const RaiseRFQ = () => {
     },
     skip: !UserId,
   });
-  const OrderListData = Id
-    ? OrderList?.searchOrders?.items
-    : OrderList?.searchOrders?.items?.filter(
-        (order: any) => !order.transxPo?.rfqId
-      );
+  const OrderListData = OrderList?.searchOrders?.items
+    
   const [deliveryData, setDeliveryData] = useState<DeliveryData[]>([
     {
       deliveryAddress: {

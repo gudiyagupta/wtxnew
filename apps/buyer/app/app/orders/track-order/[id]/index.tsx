@@ -713,7 +713,7 @@ const TrackOrder = () => {
                     <>
                       <div className="blurred-background mt-9">
                         <p>
-                          Integrity tracker is not associated with this order.
+                         No integrity tracker assigned
                         </p>
                       </div>
                     </>

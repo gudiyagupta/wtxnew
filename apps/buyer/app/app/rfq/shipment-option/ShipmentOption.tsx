@@ -34,6 +34,7 @@ const ShipmentOption = () => {
     asc: false,
     orderStatus: 'OPEN',
     poType: 'Ppd',
+    searchForPPdOrder:true
   });
   const [SellerOrderFIlter, SetSellerOrderFilter] = useState<any>({
     asc: false,
