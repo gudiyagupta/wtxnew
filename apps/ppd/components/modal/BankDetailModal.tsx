@@ -35,10 +35,12 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
   refetchUserDetails
 }) => {
   // api - get bank details
-  const {
-    loading: BankDetailDataLoading,
-    data: BankDetailData,
-  } = useQuery(GET_BANK_ACCOUNT_DETAIL);
+  const { loading: BankDetailDataLoading, data: BankDetailData } = useQuery(
+    GET_BANK_ACCOUNT_DETAIL,
+    {
+      fetchPolicy: 'network-only',
+    }
+  );
 
   // bank account data
   const AccountData = BankDetailData?.getBankAccount?.data;
