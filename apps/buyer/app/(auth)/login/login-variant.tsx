@@ -42,10 +42,10 @@ export default function RegisterControl() {
     password: '',
   });
 
-  const validateAuth = () => {
-    const loggedIn = window.localStorage.getItem('accessToken');
-    return loggedIn;
-  };
+  // const validateAuth = () => {
+  //   const loggedIn = window.localStorage.getItem('accessToken');
+  //   return loggedIn;
+  // };
 
   // function to handle social login
   const verifySignInWithSocials = async (token: any) => {
@@ -89,13 +89,21 @@ export default function RegisterControl() {
       console.log('err', err);
     }
   };
+useEffect(() => {
+  const token = Cookies.get('accessToken');
+  const onboarded =  Cookies.get('onboardedStatus') === 'true';
 
+  if (token && onboarded) {
+    router.replace('/app/dashboard');
+  }
+  // else: stay on /login
+}, []);
 
-  useEffect(() => {
-    if (validateAuth()) {
-      router.push('/app/dashboard');
-    }
-  }, []);
+  // useEffect(() => {
+  //   if (validateAuth()) {
+  //     router.push('/app/dashboard');
+  //   }
+  // }, []);
 
   const backToSignup = () => {
     setShowVerification(false);

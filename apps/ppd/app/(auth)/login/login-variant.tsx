@@ -112,6 +112,15 @@ export default function RegisterControl() {
       router.push('/app/dashboard');
     }
   }, []);
+  useEffect(() => {
+  const token = Cookies.get('accessToken');
+  const onboarded = Cookies.get('onboardedStatus') === 'true';
+
+  if (token && onboarded) {
+    router.replace('/app/dashboard');
+  }
+  // else: stay on /login
+}, []);
 
   const backToSignup = () => {
     setShowVerification(false);

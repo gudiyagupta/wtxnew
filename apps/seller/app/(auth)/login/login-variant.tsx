@@ -89,16 +89,25 @@ export default function RegisterControl() {
     }
   };
 
-  const validateAuth = () => {
-    const loggedIn = window.localStorage.getItem('accessToken');
-    return loggedIn;
-  };
+  // const validateAuth = () => {
+  //   const loggedIn = window.localStorage.getItem('accessToken');
+  //   return loggedIn;
+  // };
 
+  // useEffect(() => {
+  //   if (validateAuth()) {
+  //     router.push('/app/dashboard');
+  //   }
+  // }, []);
   useEffect(() => {
-    if (validateAuth()) {
-      router.push('/app/dashboard');
-    }
-  }, []);
+  const token = Cookies.get('accessToken');
+  const onboarded = Cookies.get('onboardedStatus') === 'true';
+
+  if (token && onboarded) {
+    router.replace('/app/dashboard');
+  }
+  // else: stay on /login
+}, []);
 
   const backToSignup = () => {
     setShowVerification(false);
