@@ -27,7 +27,7 @@ const PoModal = (props: any) => {
 
   const options = OrderList?.map((option: any) => ({
     value: option.id,
-    label: `Sub Po #${option.id}`,
+    label: `${productName} ${option.id}`,
   }));
   const AddPoData = async () => {
     try {
@@ -99,7 +99,7 @@ const PoModal = (props: any) => {
           <div
             className="modal-content position-relative"
             style={{
-              height: '250px',
+              height: '270px',
               width: '450px',
             }}
           >
