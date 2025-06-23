@@ -484,8 +484,6 @@ const page = (props: any) => {
                               <td>{item?.orderStatus || 'N/A'}</td>{' '}
                               {/* Status */}
                               <td>
-                                {' '}
-                                {}
                                 {formattedAddress(item?.deliveryAddress?.[0])}
                               </td>
                               <td>
