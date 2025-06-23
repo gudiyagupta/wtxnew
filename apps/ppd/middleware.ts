@@ -143,7 +143,6 @@ export const config = {
     '/sso',
     '/switch-to-ppd/:token*',
     '/onboarding',
-    '/update-password',
     '/user-selection',
     '/app/:path*',
   ],
