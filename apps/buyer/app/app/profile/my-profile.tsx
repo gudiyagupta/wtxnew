@@ -50,7 +50,6 @@ const BuyerProfile = () => {
   const [bankList, setBankList] = useState([]);
   const [openChangePassword, setOpenChangePassword] = useState<boolean>(false);
   const [payxloading, setpayxLoading] = useState(false);
-  const [modalLoading, setModalLoading] = useState(false);
 
   const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX');
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
@@ -201,12 +200,7 @@ const BuyerProfile = () => {
     setOpen(true);
   };
   const handleAddBankClick = () => {
-    setModalLoading(true);  // Show loader immediately
-    setAddBankModal(true);  // Open the modal
-  
-    setTimeout(() => {
-      setModalLoading(false); // After 1 second, hide loader
-    }, 1000);
+    setAddBankModal(true);  // Open the modal  
   };
 
   const successHandler = (email: any) => {
@@ -717,7 +711,6 @@ const BuyerProfile = () => {
         )}
         {addbankModal && (
           <BankDetailsModal
-            modalLoading={modalLoading}
             onClose={() => setAddBankModal(false)}
             countriesList={countriesList}
             BuyerData={buyerData}
