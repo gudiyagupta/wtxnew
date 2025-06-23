@@ -1,5 +1,5 @@
-import { formattedAddress } from 'apps/buyer/utils/functions';
 import React from 'react';
+import { formattedAddress } from 'apps/buyer/utils/functions';
 
 interface SubOrderDetailsProps {
   subOrderId: string;
