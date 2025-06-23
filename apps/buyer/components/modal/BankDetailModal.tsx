@@ -19,7 +19,8 @@ import {
 interface BankDetailsModalProps {
   onClose: () => void;
   countriesList: any;
-  BuyerData: any;
+  isAccountAdded: boolean;
+  refetchUserDetails: () => void;
 }
 
 const validationSchema = Yup.object().shape({
@@ -30,13 +31,13 @@ const validationSchema = Yup.object().shape({
 const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
   onClose,
   countriesList,
-  BuyerData,
+  isAccountAdded,
+  refetchUserDetails
 }) => {
   // api - get bank details
   const {
     loading: BankDetailDataLoading,
     data: BankDetailData,
-    refetch: refetchBankDetailData,
   } = useQuery(GET_BANK_ACCOUNT_DETAIL);
 
   // bank account data
@@ -73,7 +74,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
         toast.error(data?.addBankAccount?.message);
       else {
         toast.success(data?.addBankAccount?.message);
-        refetchBankDetailData?.();
+        refetchUserDetails?.();
         onClose();
       }
     } catch (err: any) {
@@ -102,7 +103,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
         toast.error(data?.updateBankAccount?.message);
       else {
         toast.success(data?.updateBankAccount?.message);
-        refetchBankDetailData?.();
+        refetchUserDetails?.();
         onClose();
       }
     } catch (err: any) {
@@ -132,7 +133,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
 
             <div className="modal-header border-0 justify-content-center">
               <h5 className="modal-title">
-                {BuyerData?.isAccountAdded
+                {isAccountAdded
                   ? 'Edit Bank Details'
                   : 'Add Bank Details'}
               </h5>
@@ -231,7 +232,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
                           >
                             {addBankLoading || updateBankLoading ? (
                               <ButtonSpinner />
-                            ) : BuyerData?.isAccountAdded ? (
+                            ) : isAccountAdded ? (
                               'Update Bank Account'
                             ) : (
                               'Add Bank Account'
