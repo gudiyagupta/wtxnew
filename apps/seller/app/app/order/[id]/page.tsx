@@ -700,7 +700,7 @@ export default function OrderDetails({ params }: any) {
                       OrderData?.trackerData?.isPayed === true && (
                         <div className="col-4">
                           <button
-                            className="btn btn-outline-dark sub_button pb-2 mb-2 "
+                            className={`btn ${OrderData?.trackerList?.length ? 'btn-primary' : 'btn-danger'} pb-2 mb-2` }
                             onClick={() => {
                               // open assigned tracker details popup
                               if (OrderData?.trackerList?.length) {

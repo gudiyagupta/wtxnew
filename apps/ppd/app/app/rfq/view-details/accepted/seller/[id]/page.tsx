@@ -7,6 +7,7 @@ import React from 'react';
 
 import { convertAmountToWords } from 'apps/ppd/components/number-converter/page';
 import { ACCEPTED_SELLER_RFQ_PURCHASE_DETAIL } from 'apps/ppd/graphql/queries';
+import { formattedAddress } from 'apps/ppd/utils/functions';
 
 type Props = {
   params: { id: string };
@@ -125,12 +126,7 @@ export default function Id({ params }: Props) {
                     {Accepted_Seller_Detail?.seller?.businessName || 'N/A'}
                   </p>
                   <p className="tit-7 m-0 mb-3 mt-1">
-                    {Accepted_Seller_Detail?.seller?.address?.addressLine1 ||
-                      'N/A'}
-                    ,{Accepted_Seller_Detail?.seller?.address?.city || 'N/A'},
-                    {Accepted_Seller_Detail?.seller?.address?.state || 'N/A'},
-                    {Accepted_Seller_Detail?.seller?.address?.country || 'N/A'},
-                    {Accepted_Seller_Detail?.seller?.address?.pincode || 'N/A'}
+                    {formattedAddress(Accepted_Seller_Detail?.seller?.address)}
                   </p>
                 </div>
                 <div className="w-100">
@@ -169,15 +165,7 @@ export default function Id({ params }: Props) {
                     {Accepted_Seller_Detail?.buyer?.fullName || 'N/A'}
                   </p>
                   <p className="tit-7 m-0 mb-3 mt-1">
-                    {Accepted_Seller_Detail?.buyer?.address?.addressLine1 ||
-                      'N/A'}
-                    ,
-                    {Accepted_Seller_Detail?.buyer?.address?.addressLine2 ||
-                      ''}
-                    {Accepted_Seller_Detail?.buyer?.address?.addressLine2 ? ',': ''}
-                    {Accepted_Seller_Detail?.buyer?.address?.city || 'N/A'},
-                    {Accepted_Seller_Detail?.buyer?.address?.country || 'N/A'},
-                    {Accepted_Seller_Detail?.buyer?.address?.pincode || 'N/A'}
+                    {formattedAddress(Accepted_Seller_Detail?.buyer?.address)}
                   </p>
                 </div>
                 <div className="w-100">

@@ -162,7 +162,7 @@ const NftCardPreview = (props: any) => {
                     )}
                   </div>
                   <div className="mt-3">
-                    <div className="nft-subtitle"> Payment Details</div>
+                    <div className="nft-subtitle"> Payment Type</div>
                     <div> Type: Wire Transfer </div>
                   </div>
                   <div className="mt-3">

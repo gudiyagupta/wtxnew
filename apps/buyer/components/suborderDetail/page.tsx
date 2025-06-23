@@ -1,3 +1,4 @@
+import { formattedAddress } from 'apps/buyer/utils/functions';
 import React from 'react';
 
 interface SubOrderDetailsProps {
@@ -48,14 +49,7 @@ const SubOrderDetails: React.FC<SubOrderDetailsProps> = ({
       </div>
       <div className="col-span-2">
         <span className="font-semibold">Delivery Address:</span>{' '}
-        {` ${deliveryAddress?.addressLine1 ?? ''} ${
-          deliveryAddress?.addressLine2 ?? ''
-        }, ${deliveryAddress?.city ?? ''}, ${deliveryAddress?.state ?? ''},
-        ${deliveryAddress?.country ?? ''},
-         ${
-          deliveryAddress?.zipCode ?? ''
-        }
-        `}
+        {formattedAddress(deliveryAddress)}
       </div>
       {packagingDetails && (
         <div className="col-span-2">
