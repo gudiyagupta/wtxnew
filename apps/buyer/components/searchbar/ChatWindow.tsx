@@ -109,22 +109,22 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   }, [initialMessage]);
 
   useEffect(() => {
-    if (!businessData || businessData.length === 0) return;
+    if (!businessData || businessData?.length === 0) return;
 
     setMessages((prevMessages) =>
       prevMessages.map((msg) => {
         const match = businessData?.find(
           (item: any) =>
-            item.query.trim().toLowerCase() === msg.text.trim().toLowerCase() &&
-            msg.sender === 'user' &&
+            item?.query?.trim().toLowerCase() === msg?.text?.trim().toLowerCase() &&
+            msg?.sender === 'user' &&
             !msg.response
         );
         if (match) {
           setLoadingResponseFor(null);
           return {
             ...msg,
-            response: match.response,
-            source: match.source,
+            response: match?.response,
+            source: match?.source,
             intent: match?.intent,
           };
         }
@@ -136,18 +136,18 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     if (token) {
       setMessages((prevMessages) => {
         const existingTexts = new Set(
-          prevMessages.map((msg) => msg.text.trim().toLowerCase())
+          prevMessages?.map((msg) => msg?.text?.trim().toLowerCase())
         );
         const restored = businessData
           .filter(
-            (item: any) => !existingTexts.has(item.query.trim().toLowerCase())
+            (item: any) => !existingTexts?.has(item?.query.trim().toLowerCase())
           )
           .map((item: any, i: number) => ({
             id: `restored-${i}`,
-            text: item.query,
+            text: item?.query,
             sender: 'user',
-            response: item.response,
-            source: item.source,
+            response: item?.response,
+            source: item?.source,
             intent: item?.intent,
           }));
 
@@ -285,7 +285,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     const maxDisplay = 5;
 
     // ElasticSearch Products
-    if (msg.source === 'elasticsearch' && Array.isArray(msg.response)) {
+    if (msg?.source === 'elasticsearch' && Array.isArray(msg?.response)) {
       const visibleProducts: any = msg.response.slice(0, maxDisplay);
       return (
         <div className="message-content">
@@ -303,9 +303,9 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
               {/* {product._source?.image && ( */}
               <img
                 src={
-                  product._source?.image ? product._source?.image : WTX_NO_IMAGE
+                  product?._source?.image ? product?._source?.image : WTX_NO_IMAGE
                 }
-                alt={product._source.name || 'Product Image'}
+                alt={product?._source?.name || 'Product Image'}
                 style={{
                   width: 40,
                   height: 40,
@@ -319,7 +319,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
               <div>
                 {/* Product Name */}
                 <a
-                  href={`/product/${product._id}`}
+                  href={`/product/${product?._id}`}
                   className="product-link"
                   style={{
                     textDecoration: 'underline',
@@ -327,12 +327,12 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
                     display: 'block',
                   }}
                 >
-                  {product._source?.name || 'Unnamed Product'}
+                  {product?._source?.name || 'Unnamed Product'}
                 </a>
                 Unit Price
-                {!isNaN(Number(product._source?.unitPrice)) && (
+                {!isNaN(Number(product?._source?.unitPrice)) && (
                   <span style={{ fontSize: 12, color: '#555' }}>
-                    ${Number(product._source.unitPrice).toFixed(2)}
+                    ${Number(product?._source.unitPrice).toFixed(2)}
                   </span>
                 )}
                 {/* {product._source?.unitPrice && (
@@ -343,7 +343,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
               </div>
             </div>
           ))}
-          {msg.response.length > maxDisplay && (
+          {msg?.response?.length > maxDisplay && (
             <div style={{ marginTop: '10px', textAlign: 'center' }}>
               <a
                 href="/ai-product"
@@ -373,22 +373,22 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
               onClick={() => handleCopy(msg?.response, index)}
             />
           </div>
-          {formatSummary(msg.response || '')}
+          {formatSummary(msg?.response || '')}
         </div>
       );
     }
 
     // DynamoDB Business Cards
     if (
-      (msg.intent === 'Gox' || msg?.intent === 'ppd') &&
-      msg.source === 'dynamodb'
+      (msg?.intent === 'Gox' || msg?.intent === 'ppd') &&
+      msg?.source === 'dynamodb'
     ) {
       return (
         <div
           className="message-content bg-light p-3 rounded mt-2"
           style={{ maxHeight: '300px', overflowY: 'auto' }}
         >
-          {msg?.response.map((business: any, index: number) => {
+          {msg?.response?.map((business: any, index: number) => {
             return (
               <>
                 <div
@@ -421,42 +421,41 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     if (
       (msg?.intent === 'price-comparison-product' ||
         msg?.intent === 'price-comparison') &&
-      msg.source === 'dynamodb'
+      msg?.source === 'dynamodb'
     ) {
       return (
         <div
           className="message-content bg-light p-3 rounded mt-2"
           style={{ maxHeight: '300px', overflowY: 'auto' }}
         >
-          {msg?.response.map((PackageData: any, index: number) => {
-            return (
-              <>
-                <div key={`dynamo-${index}`} className="mb-3">
-                  <PackageDetailCard
-                    packageName={PackageData?.packageName}
-                    dimensions={
-                      PackageData?.packageDimensions
-                        ? `${PackageData?.packageDimensions?.length}x${PackageData?.packageDimensions?.width}x${PackageData?.packageDimensions?.height} ${PackageData?.packageDimensions?.dimensionUnit}`
-                        : ''
-                    }
-                    weightRange={`${PackageData?.minWeight}- ${PackageData?.maxWeight}`}
-                    pricePerWeight={PackageData?.pricePerWeight}
-                    transitTime={PackageData?.transitEstimatedDays}
-                    shipmentType={PackageData?.shipmentType}
-                    fuelCharge={PackageData?.fuelCharge}
-                    flightType={PackageData?.flightType}
-                    priority={PackageData?.priority}
-                    truckType={PackageData?.truckType}
-                    freightType={PackageData?.frieghtType}
-                  />
-                </div>
-              </>
-            );
-          })}
-        </div>
-      );
+        {Array.isArray(msg?.response) ? (
+        msg.response.map((PackageData: any, index: number) => (
+          <div key={`dynamo-${index}`} className="mb-3">
+            <PackageDetailCard
+              packageName={PackageData?.packageName}
+              dimensions={
+                PackageData?.packageDimensions
+                  ? `${PackageData?.packageDimensions?.length}x${PackageData?.packageDimensions?.width}x${PackageData?.packageDimensions?.height} ${PackageData?.packageDimensions?.dimensionUnit}`
+                  : ''
+              }
+              weightRange={`${PackageData?.minWeight} - ${PackageData?.maxWeight}`}
+              pricePerWeight={PackageData?.pricePerWeight}
+              transitTime={PackageData?.transitEstimatedDays}
+              shipmentType={PackageData?.shipmentType}
+              fuelCharge={PackageData?.fuelCharge}
+              flightType={PackageData?.flightType}
+              priority={PackageData?.priority}
+              truckType={PackageData?.truckType}
+              freightType={PackageData?.frieghtType}
+            />
+          </div>
+        ))
+      ) : (
+        <p>{msg.response}</p>
+      )}
+      </div>
+    );
     }
-
     return null;
   };
 

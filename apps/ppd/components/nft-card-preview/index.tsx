@@ -163,8 +163,7 @@ function NftCardPreview(props: any) {
                     {/* <div>Product Id: {order?.item?.id} </div> */}
                   </div>
                   <div className="mt-3">
-                    <div className="nft-subtitle"> Payment Details</div>
-                    <div> Type: Wire Transfer</div>
+                    <div>Payment Type: Wire Transfer</div>
                   </div>
                   <div className="mt-3">
                     <button
