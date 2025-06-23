@@ -17,7 +17,6 @@ import {
 } from 'apps/buyer/graphql/mutation/payx';
 
 interface BankDetailsModalProps {
-  modalLoading: boolean;
   onClose: () => void;
   countriesList: any;
   BuyerData: any;

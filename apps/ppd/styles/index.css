@@ -17,6 +17,9 @@
 .mt-100{
   margin-top: 60px!important;
 }
+.minH300{
+  min-height: 300px;
+}
 .z-auto{
   z-index: auto !important;
 }
