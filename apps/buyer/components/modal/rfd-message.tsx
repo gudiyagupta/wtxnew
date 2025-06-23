@@ -108,7 +108,7 @@ const RFDMessageModal = (props: any) => {
                           }`}
                         >
                           {' '}
-                          {item?.id ? `#${item?.id}` : '#xxxxxx'}
+                          {item?.id ? `${item?.id}` : 'xxxxxx'}
                         </span>
                       </p>
 
