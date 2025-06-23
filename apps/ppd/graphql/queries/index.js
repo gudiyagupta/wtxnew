@@ -940,6 +940,7 @@ query GetUser($getUserId: String!) {
       }
       totalRatingCount
       averageRating
+      isAccountAdded
     }
   }
 }
