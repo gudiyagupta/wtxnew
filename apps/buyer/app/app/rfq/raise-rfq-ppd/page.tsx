@@ -309,11 +309,8 @@ const RaiseRFQ = () => {
           validationSchema={rfqValidation}
           enableReinitialize
           onSubmit={(values) => {
-            console.log('values', values);
             handleSubmit(values);
-            // routerr.push('/app/rfq');
           }}
-        // validationSchema={raiseRfqValidation}
         >
           {({
             values,
@@ -322,7 +319,7 @@ const RaiseRFQ = () => {
             handleChange,
             handleSubmit,
             setFieldValue,
-          }: /* and other goodies */
+          }:
             any) => (
             <>
               <form onSubmit={handleSubmit} className="p-2">
