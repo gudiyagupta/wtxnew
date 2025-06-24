@@ -167,7 +167,10 @@ function NftCardPreview(props: any) {
                   </div>
                   <div className="mt-3">
                     <button
-                      className="animate-button"
+                      className={`animate-button ${order?.orderStatus === 'OPEN' || order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                        ? 'cursor-not disabled-style'
+                        : 'cursor-pointer'
+                        }`}
                       disabled={
                         order?.orderStatus === 'OPEN' ||
                         order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
@@ -182,7 +185,10 @@ function NftCardPreview(props: any) {
                   <div className="mt-3">
                     {order?.integrityTracker ? (
                       <button
-                        className="animate-button"
+                        className={`animate-button ${order?.orderStatus === 'OPEN' || order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                          ? 'cursor-not disabled-style'
+                          : 'cursor-pointer'
+                          }`}
                         disabled={
                           order?.orderStatus === 'OPEN' ||
                           order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
@@ -197,6 +203,17 @@ function NftCardPreview(props: any) {
                   </div>
                 </div>
               </div>
+              {(order?.orderStatus === 'OPEN' ||
+                order?.orderStatus === 'READY_FOR_PICKUP_SELLER') && (
+                  <>
+                    <span className='disabled-info-msg'>
+                      Live location
+                      {order?.integrityTracker ? ' and tracker details' : ''} will
+                      be available once the order status is updated to{' '}
+                      <strong> In_Transit</strong>.
+                    </span>
+                  </>
+                )}
             </div>
           </ReactCardFlip>
         </div>

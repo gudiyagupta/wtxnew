@@ -9,7 +9,7 @@ import QR from '../../../assets/qr.png';
 import Logo from '../../../assets/wtx-logo.png';
 import { formatDate, formattedAddress } from 'apps/seller/utils/functions';
 
-const  NftCardPreview = (props: any) => {
+const NftCardPreview = (props: any) => {
   const [isFlipped, setIsFlipped] = useState(false);
   const { order, onClose, handleQRClick } = props;
   const router = useRouter();
@@ -138,22 +138,26 @@ const  NftCardPreview = (props: any) => {
                     <div>Product Id: {order?.item?.id} </div>
                   </div>
                   <div className="mt-3">
-                      <div>Payment Type: Wire Transfer </div>
+                    <div>Payment Type: Wire Transfer </div>
                   </div>
 
                   <div className="mt-3">
                     <button
-                      className="animate-button"
+                      className={`animate-button ${order?.orderStatus === 'OPEN' || order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                        ? 'cursor-not disabled-style'
+                        : 'cursor-pointer'
+                        }`}
+                      disabled={
+                        order?.orderStatus === 'OPEN' || order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                      }
                       onClick={(e) => {
                         e.stopPropagation();
                         if (
-                          order?.orderStatus !== 'OPEN' ||
+                          order?.orderStatus !== 'OPEN' &&
                           order?.orderStatus !== 'READY_FOR_PICKUP_SELLER'
                         ) {
                           onClose();
-                          window.location.href=`/app/order/track-order/${order?.id}`
-                          // GTI
-                          // routerr.push(`/app/order/track-order/${order?.id}`);
+                          window.location.href = `/app/order/track-order/${order?.id}`
                         }
                       }}
                     >
@@ -164,10 +168,17 @@ const  NftCardPreview = (props: any) => {
                   {order?.integrityTracker && (
                     <div className="mt-3">
                       <button
-                        className="animate-button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                        }}
+                        className={`animate-button ${order?.orderStatus === 'OPEN' || order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                          ? 'cursor-not disabled-style'
+                          : 'cursor-pointer'
+                          }`}
+                        disabled={
+                          order?.orderStatus === 'OPEN' ||
+                          order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                        }
+                        onClick={() =>
+                          window.location.href = `/app/order/track-order/${order?.id}`
+                        }
                       >
                         View Integrity Tracker record
                       </button>
@@ -175,6 +186,16 @@ const  NftCardPreview = (props: any) => {
                   )}
                 </div>
               </div>
+              {(order?.orderStatus === 'OPEN' || order?.orderStatus === 'READY_FOR_PICKUP_SELLER') && (
+                <>
+                  <span className='disabled-info-msg'>
+                    Live location
+                    {order?.integrityTracker ? ' and tracker details' : ''} will
+                    be available once the order status is updated to{' '}
+                    <strong> In_Transit</strong>.
+                  </span>
+                </>
+              )}
             </div>
           </ReactCardFlip>
         </div>

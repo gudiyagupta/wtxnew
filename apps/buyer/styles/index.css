@@ -42,6 +42,25 @@
   background-color: transparent;
   border: 0.5px solid white;
 }
+
+.disabled-info-msg {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.60rem;
+  color: black;
+  background: #909090;
+  padding: 6px 8px;
+  border-radius: 15px;
+  border: 2px solid black;
+  max-width: 360px;
+}
+
+.disabled-style {
+  opacity: 0.5;
+  pointer-events: auto;
+  cursor: not-allowed;
+}
+
 .form-control:focus {
   border: 2px solid black !important;
   box-shadow: none !important;
