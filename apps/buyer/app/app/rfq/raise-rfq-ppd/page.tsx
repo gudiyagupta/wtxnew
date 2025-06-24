@@ -20,6 +20,8 @@ import { Spinner } from '@wtx/shared/ui';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 import { BUYER_RFQPPD_RAISEDPPDRFQ } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import RecommendedDimensions from 'apps/buyer/components/RecommendedDimensions';
+import Tooltip from 'apps/buyer/components/tooltip/variant';
 interface Dimension {
   length: string;
   width: string;
@@ -211,18 +213,18 @@ const RaiseRFQ = () => {
           input: body,
         },
       });
-         trackMixpanelEvent(BUYER_RFQPPD_RAISEDPPDRFQ,{
-              status:data?.raiseRFQPPD?.success
-            })
+      trackMixpanelEvent(BUYER_RFQPPD_RAISEDPPDRFQ, {
+        status: data?.raiseRFQPPD?.success
+      })
       if (data?.raiseRFQPPD?.success) {
         toast.success(data?.raiseRFQPPD?.message);
         window.location.href = '/app/rfq';
       } else {
-        if (!data?.raiseRFQPPD?.success){
+        if (!data?.raiseRFQPPD?.success) {
           if (!data?.raiseRFQPPD?.isBankAdded) {
             setShoBankConfimation(true);
           }
-          else{
+          else {
 
             toast.error(data?.raiseRFQPPD?.message);
           }
@@ -259,8 +261,7 @@ const RaiseRFQ = () => {
         setIsLoading(true);
         const file = e.target.files[0];
         const result: any = await Storage.put(
-          `WTX-${Math.random().toString(36).substring(2, 15)}.${
-            file.name.split('.')[1]
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${file.name.split('.')[1]
           }`,
           file,
           { contentType: file.type }
@@ -308,11 +309,8 @@ const RaiseRFQ = () => {
           validationSchema={rfqValidation}
           enableReinitialize
           onSubmit={(values) => {
-            console.log('values', values);
             handleSubmit(values);
-            // routerr.push('/app/rfq');
           }}
-          // validationSchema={raiseRfqValidation}
         >
           {({
             values,
@@ -321,8 +319,8 @@ const RaiseRFQ = () => {
             handleChange,
             handleSubmit,
             setFieldValue,
-          }: /* and other goodies */
-          any) => (
+          }:
+            any) => (
             <>
               <form onSubmit={handleSubmit} className="p-2">
                 <div className="container m-0 p-0">
@@ -654,6 +652,9 @@ const RaiseRFQ = () => {
                         <h5 className="mt-5">
                           Packaging Requirements{' '}
                           <span className="text-danger">*</span>
+                          <Tooltip text="package-dimension">
+                            <RecommendedDimensions />
+                          </Tooltip>
                         </h5>
                         {packages.map((packageItem, index) => (
                           <>
@@ -886,7 +887,7 @@ const RaiseRFQ = () => {
                               if (
                                 decimalIndex !== -1 &&
                                 inputValue.substring(decimalIndex + 1).length >
-                                  2
+                                2
                               ) {
                                 // If there are more than two digits, truncate the input
                                 inputValue = inputValue.substring(
@@ -966,7 +967,7 @@ const RaiseRFQ = () => {
                               timeIntervals={15}
                               disabled={edit}
                               minDate={new Date()}
-                               filterTime={(time) => {
+                              filterTime={(time) => {
                                 const now = new Date();
                                 const selectedDate = new Date(time);
 
@@ -999,30 +1000,30 @@ const RaiseRFQ = () => {
                                   ? new Date(values.expiryDate)
                                   : null
                               } // Set selected prop to value in Formik's state
-                               onChange={(date: any) => {
-                       const now = new Date();
+                              onChange={(date: any) => {
+                                const now = new Date();
 
-                            const selected = new Date(date);
+                                const selected = new Date(date);
 
-                            // If selected date is today and time is in the past, adjust to now
-                            const isToday =
-                              date.toDateString() === now.toDateString();
-                            if (
-                              isToday &&
-                              selected.getTime() <= now.getTime()
-                            ) {
-                              date = new Date(now.getTime()); // Or add 5 mins if needed
-                            } else if (!isToday) {
-                              // Optional: Reset time to 00:00:00 for future dates
-                              selected.setHours(0, 0, 0, 0);
-                              date = selected;
-                            }
+                                // If selected date is today and time is in the past, adjust to now
+                                const isToday =
+                                  date.toDateString() === now.toDateString();
+                                if (
+                                  isToday &&
+                                  selected.getTime() <= now.getTime()
+                                ) {
+                                  date = new Date(now.getTime()); // Or add 5 mins if needed
+                                } else if (!isToday) {
+                                  // Optional: Reset time to 00:00:00 for future dates
+                                  selected.setHours(0, 0, 0, 0);
+                                  date = selected;
+                                }
 
                                 setInitialValues((prev: any) => ({
                                   ...prev,
                                   expiryDate: date,
-                                })); 
-                                setFieldValue('expiryDate', date); 
+                                }));
+                                setFieldValue('expiryDate', date);
                               }}
                             />
                             {errors.expiryDate &&
