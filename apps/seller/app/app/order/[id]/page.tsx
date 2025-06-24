@@ -534,11 +534,11 @@ export default function OrderDetails({ params }: any) {
                               </>
                             )}
                             {/* logistics */}
-                            {orderDetails?.shipmentDetails && (
+                            {orderDetails?.transportedBy && (
                               <>
                                 Logistics -{' '}
                                 <span className="text-dark">
-                                  {orderDetails?.shipmentDetails?.carrierCode ||
+                                  {orderDetails?.transportedBy ||
                                     'N/A'}
                                 </span>
                                 <br />
