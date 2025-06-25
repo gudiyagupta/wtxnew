@@ -1,6 +1,9 @@
 'use client';
+// third-party
 import { useEffect, useState } from 'react';
 import { Globe } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+// custom
 import PublicFooter from '../components/public-footer/public-footer';
 import PublicHeader from '../components/public-header/public-header';
 import SearchBar from '../components/aisearchBar/SearchBar';
@@ -8,6 +11,13 @@ import ChatbotButton from '../components/chatbotButton/ChatbotButton';
 
 const LandingPage = () => {
   const [token, setToken] = useState<string | null>(null);
+  const searchParams = useSearchParams()
+  const platform = searchParams.get('platform')
+  const [hide, setHide] = useState(false)
+
+  useEffect(() => {
+    setHide(platform === 'flutter')
+  }, [platform])
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -31,7 +41,7 @@ const LandingPage = () => {
   };
   return (
     <>
-      <PublicHeader />
+      {!hide && <PublicHeader />}
       <div className="bg-light">
         <div className="pb-5">
           <div
@@ -53,13 +63,13 @@ const LandingPage = () => {
                     Reach millions of B2B buyers globally
                   </h1>
                   <div className="d-flex gap-5 pt-9">
-                    <button
+                    {!hide && <button
                       className="btn btn-light btn-radius"
                       onClick={handleStartSelling}
                     >
-                      Start Selling
-                    </button>
-                    <button
+                     Start Selling
+                    </button>}
+                    {!hide && <button
                       className="btn btn-outline-light btn-radius btn-padding"
                       onClick={() =>
                         window.open(
@@ -70,14 +80,14 @@ const LandingPage = () => {
                       }
                     >
                       Find buyers now
-                    </button>
+                    </button>}
                   </div>
                 </div>
               </div>
             </section>
           </div>
 
-          <div className="gradient-background d-flex flex-column align-items-center justify-content-center mt-12">
+         {!hide && <div className="gradient-background d-flex flex-column align-items-center justify-content-center mt-12">
             {/* Pill Badge */}
             <div className="container d-flex flex-column align-items-center justify-content-center">
               <div className="pill-badge mb-6">
@@ -97,7 +107,7 @@ const LandingPage = () => {
                 <SearchBar id="search-section" />
               </div>
             </div>
-          </div>
+          </div>}
 
           <div className="pt-12 container">
             <section className="container mb-10">
@@ -304,7 +314,7 @@ const LandingPage = () => {
           </div>
         </Modal> */}
       <PublicFooter />
-      <ChatbotButton targetId="search-section" />
+      {!hide && <ChatbotButton targetId="search-section" />}
     </>
   );
 };
