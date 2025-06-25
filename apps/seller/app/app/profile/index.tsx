@@ -19,6 +19,7 @@ import {
 } from '../../../graphql/queries/profile';
 import {
   formatDate,
+  formattedAddress,
   getKycStatus,
   handleRequestKyc,
   KycStatus,
@@ -1054,12 +1055,7 @@ const UserProfile = () => {
                                           {item?.farmNumber}
                                         </p>
                                         <p className=" tit-1 mb-0">
-                                          {item?.location?.addressLine1} ,
-                                          {item?.location?.addressLine2},
-                                          {item?.location?.country},
-                                          {item?.location?.state},
-                                          {item?.location?.city},
-                                          {item?.location?.zipCode}
+                                          {formattedAddress(item?.location)}
                                         </p>
                                       </div>
                                     </div>

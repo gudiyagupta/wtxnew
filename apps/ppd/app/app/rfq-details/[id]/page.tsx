@@ -34,6 +34,7 @@ import {
   PPD_RFQ_ONGOINING_VIEW_MESSAGE,
   PPD_RFQ_OPEN_QUOTE_SUBMISSION,
 } from 'apps/ppd/constants/mix_panel_constant';
+import { formattedAddress } from 'apps/ppd/utils/functions';
 interface Dimension {
   name: string;
 }
@@ -1831,33 +1832,7 @@ const RFQDetails = (props: any) => {
                           }{' '}
                         </p>
                         <p className="tit-7 m-0 mb-3 mt-1">
-                          {
-                            acceptedData?.viewOrderHistory?.data?.buyer?.address
-                              ?.addressLine1
-                          }
-                          ,{' '}
-                          {
-                            acceptedData?.viewOrderHistory?.data?.buyer?.address
-                              ?.addressLine2
-                          }
-                          ,{' '}
-                          {
-                            acceptedData?.viewOrderHistory?.data?.buyer?.address
-                              ?.state
-                          }
-                          ,{' '}
-                          {
-                            acceptedData?.viewOrderHistory?.data?.buyer?.address
-                              ?.city
-                          }
-                          ,{' '}
-                          {
-                            acceptedData?.viewOrderHistory?.data?.buyer?.address
-                              ?.country
-                          }
-                          ,{' '}
-                          {acceptedData?.viewOrderHistory?.data?.buyer?.address
-                            ?.pincode || 'pincode'}
+                          {formattedAddress(acceptedData?.viewOrderHistory?.data?.buyer?.address)}
                         </p>
                       </div>
                       <div className="w-100">
