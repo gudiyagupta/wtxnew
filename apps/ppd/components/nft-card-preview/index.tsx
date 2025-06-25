@@ -169,11 +169,8 @@ function NftCardPreview(props: any) {
                   </div>
                   <div className="mt-3">
                     <button
-                      className={
-                        isDisabled
-                          ? 'animate-button disabled-style'
-                          : 'animate-button cursor-pointer'
-                      }
+                       className={`animate-button ${isDisabled ? 'disabled-style' : 'cursor-pointer'
+                        }`}
                       disabled={isDisabled}
                       onClick={(e) => {
                         e.stopPropagation()
@@ -186,11 +183,8 @@ function NftCardPreview(props: any) {
                   <div className="mt-3">
                     {order?.integrityTracker ? (
                       <button
-                        className={
-                          isDisabled
-                            ? 'animate-button disabled-style'
-                            : 'animate-button cursor-pointer'
-                        }
+                         className={`animate-button ${isDisabled ? 'disabled-style' : 'cursor-pointer'
+                        }`}
                         disabled={isDisabled}
                         onClick={(e) => {
                           e.stopPropagation()
