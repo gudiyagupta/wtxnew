@@ -1,0 +1,207 @@
+'use client';
+// third party
+import { Field, Formik } from 'formik';
+import PhoneInputWithCountrySelect from 'react-phone-number-input';
+// custom
+import { CustomDropdown, CustomInput } from 'apps/seller/components';
+import stepTwoValidationSchema from 'apps/seller/validations/onboarding/stepTwoValidation';
+import { StepOnboardingProps } from './interface';
+import { BACK_ARROW_ICON } from 'apps/seller/assets';
+
+const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
+  handleStepChange,
+}) => {
+  // form values - step 2
+  const stepTwoInitialValues = {
+    businessRegistrationNumber: '',
+    typeOfBusiness: '',
+    typeOfIndustry: '',
+    businessEmailId: '',
+    businessPhoneNumber: '',
+    companyWebsite: '',
+    aboutCompany: '',
+  };
+
+  // handle submit step 2
+  const handleSubmitStepTwo = (values: any) => {
+    console.log('step 2 values', values);
+    // go to next step
+    handleStepChange(3);
+  };
+
+  // function to handle skip
+  const handleSkipStep = () => {
+    console.log('handleSkipStep');
+    // go to next step
+    handleStepChange(3);
+  };
+
+  return (
+    <>
+      {/* title */}
+      <h4 className="fw-bold info-title text-center">
+        Additional Business Information
+      </h4>
+
+      <Formik
+        initialValues={stepTwoInitialValues}
+        validationSchema={stepTwoValidationSchema}
+        enableReinitialize
+        onSubmit={(values, { resetForm }) => {
+          handleSubmitStepTwo(values);
+        }}
+      >
+        {({
+          values,
+          errors,
+          touched,
+          setFieldValue,
+          handleChange,
+          handleSubmit,
+        }) => (
+          <form onSubmit={handleSubmit}>
+            <div className="modal-body">
+              {/* Business Registration Number - Required */}
+              <Field
+                component={CustomInput}
+                label="Business Registration Number"
+                name="businessRegistrationNumber"
+                placeHolder="Business Registration Number"
+                className="form-control"
+                type="string"
+                showLabel
+                showInputBelow
+              />
+
+              {/* Type of Business (Input field) - Required */}
+              {/* searchable dropdown - pending */}
+              <Field
+                component={CustomDropdown}
+                label="Type of Business"
+                name="typeOfBusiness"
+                placeHolder="Type of Business"
+                className="form-control"
+                type="string"
+                showLabel
+                showInputBelow
+                options={[]}
+                handleChange={handleChange}
+              />
+
+              {/* Type of Industry - Required */}
+              {/* searchable dropdown - pending */}
+              <Field
+                component={CustomDropdown}
+                label="Type of Industry"
+                name="typeOfIndustry"
+                placeHolder="Type of Industry"
+                className="form-control"
+                type="string"
+                showLabel
+                showInputBelow
+                options={[]}
+                handleChange={handleChange}
+              />
+
+              {/* Business Email ID - Not Required */}
+              <Field
+                component={CustomInput}
+                label="Business Email ID"
+                name="businessEmailId"
+                placeHolder="Business Email ID"
+                className="form-control"
+                type="string"
+                showLabel
+                showInputBelow
+                isRequired={false}
+              />
+
+              {/* Business Phone Number - Not Required */}
+              <div className="my-3">
+                <label className="form-label-custom" htmlFor="name">
+                  <span className="form-label-custom fw-semibold">
+                    Business Phone
+                  </span>
+                </label>
+                <PhoneInputWithCountrySelect
+                  name="businessPhoneNumber"
+                  defaultCountry="US"
+                  placeholder="Eg. 9999065439"
+                  value={values?.businessPhoneNumber}
+                  onChange={(e) => {
+                    setFieldValue('businessPhoneNumber', e);
+                  }}
+                />
+                {/* {errors.businessPhoneNumber &&
+                touched.businessPhoneNumber &&
+                errors.businessPhoneNumber && (
+                  <p className="text-danger">{errors?.businessPhoneNumber}</p>
+                )} */}
+              </div>
+
+              {/* Company Website (Input field) - Not Required */}
+              <Field
+                component={CustomInput}
+                label="Company Website"
+                name="companyWebsite"
+                placeHolder="Company Website"
+                className="form-control"
+                type="string"
+                showLabel
+                showInputBelow
+                isRequired={false}
+              />
+
+              {/* About Company  (Input field) - Not Required */}
+              <Field
+                component={CustomInput}
+                label="About Company"
+                name="aboutCompany"
+                placeHolder="About Company"
+                className="form-control"
+                type="string"
+                showLabel
+                showInputBelow
+                isRequired={false}
+              />
+            </div>
+
+            {/* skip & next button */}
+            <div className="mt-5 d-flex justify-content-between">
+              <button
+                className="border-0 btn-light rounded-2 px-5 p-2 d-flex"
+                onClick={() => handleStepChange(1)}
+              >
+                <img
+                  src={BACK_ARROW_ICON?.src}
+                  alt="Back"
+                  className="me-2 h25px"
+                />
+                Back
+              </button>
+              {/* skip & next button */}
+              <div className={`ms-3 d-flex gap-3 w-100`}>
+                <button
+                  className="bg-dark flex-grow-1 p-2 rounded-2 text-white"
+                  type="submit"
+                  // onClick={onComplete}
+                >
+                  Next
+                </button>
+                <button
+                  className="border-0 btn-light rounded-2 p-2 flex-grow-1"
+                  type="button"
+                  onClick={handleSkipStep}
+                >
+                  Skip & Go Next
+                </button>
+              </div>
+            </div>
+          </form>
+        )}
+      </Formik>
+    </>
+  );
+};
+
+export default StepTwoOnboarding;
