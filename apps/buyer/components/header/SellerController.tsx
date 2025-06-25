@@ -27,6 +27,7 @@ import {
   BUYER_LOGOUT,
   BUYER_PREFERRED_LANGUAGE,
 } from 'apps/buyer/constants/mix_panel_constant';
+import ProfileDropdown from '../profileMenu/profileMenu';
 
 const SellerController = () => {
   const router = useRouter();
@@ -472,7 +473,7 @@ const SellerController = () => {
                 </li>
 
                 {/* profile */}
-                <li className="dropdown ms-4">
+                {/* <li className="dropdown ms-4">
                   <button
   type="button"
   className="d-block w-auto bg-transparent border-0"
@@ -502,36 +503,8 @@ const SellerController = () => {
   </div>
 </button>
 
-                  {/* <a
-                    href=""
-                    className="d-block w-auto"
-                    role="button"
-                    data-bs-toggle="dropdown"
-                    aria-expanded="false"
-                  >
-                    <div className="d-flex align-items-center">
-                      <img
-                        src={
-                          buyerData?.image ||
-                          'https://wtx-cdn.s3.amazonaws.com/img/profile.png'
-                        }
-                        width={200}
-                        alt=""
-                        className="avatar avatar-md rounded-circle"
-                      />
-                      {profileName?.length > 0 && (
-                        <p
-                          className="m-0 ms-2 text-primary d-none d-sm-block no-translate"
-                          translate="no"
-                        >
-                          {`${profileName?.slice(0, 20)}${
-                            profileName?.length > 20 ? '...' : ''
-                          }`}
-                        </p>
-                      )}
-                    </div>
-                  </a> */}
-                  {/* dropdown */}
+                
+                
                   <div className="dropdown-menu dropdown-menu-end p-0">
                     <div className="border-top px-1 py-1">
                       <div>
@@ -557,9 +530,7 @@ const SellerController = () => {
                               onClick={() =>
                                 (window.location.href = '/search-page')
                               }
-                              // className="dropdown-item"
-                              // style={{ cursor: 'pointer' }}
-                              // href="/search-page"
+                             
                             >
                               Search Products
                             </a>
@@ -571,19 +542,11 @@ const SellerController = () => {
                               onClick={() =>
                                 (window.location.href = '/app/dashboard')
                               }
-                              // className="dropdown-item"
-                              // style={{ cursor: 'pointer' }}
-                              // href="/search-page"
+                          
                             >
                               Dashboard
                             </a>
-                            {/* <Link
-                              className="dropdown-item"
-                              style={{ cursor: 'pointer' }}
-                              href="/app/dashboard"
-                            >
-                              Dashboard
-                            </Link> */}
+                        
                           </li>
                           <li>
                             <a
@@ -592,19 +555,11 @@ const SellerController = () => {
                               onClick={() =>
                                 (window.location.href = '/app/orders')
                               }
-                              // className="dropdown-item"
-                              // style={{ cursor: 'pointer' }}
-                              // href="/search-page"
+                        
                             >
                               Orders
                             </a>
-                            {/* <Link
-                              className="dropdown-item"
-                              style={{ cursor: 'pointer' }}
-                              href="/app/orders"
-                            >
-                              Orders
-                            </Link> */}
+                          
                           </li>
                           <li>
                             <a
@@ -613,19 +568,11 @@ const SellerController = () => {
                               onClick={() =>
                                 (window.location.href = '/app/message')
                               }
-                              // className="dropdown-item"
-                              // style={{ cursor: 'pointer' }}
-                              // href="/search-page"
+                            
                             >
                               Messages
                             </a>
-                            {/* <Link
-                              className="dropdown-item"
-                              style={{ cursor: 'pointer' }}
-                              href="/app/message"
-                            >
-                              Messages
-                            </Link> */}
+                         
                           </li>
                           <li>
                             <a
@@ -634,19 +581,11 @@ const SellerController = () => {
                               onClick={() =>
                                 (window.location.href = '/app/rfq')
                               }
-                              // className="dropdown-item"
-                              // style={{ cursor: 'pointer' }}
-                              // href="/search-page"
+                         
                             >
                               RFQ & PO
                             </a>
-                            {/* <Link
-                              className="dropdown-item"
-                              style={{ cursor: 'pointer' }}
-                              href="/app/rfq"
-                            >
-                              RFQ & PO
-                            </Link> */}
+                           
                           </li>
                           <li>
                             <a
@@ -655,19 +594,11 @@ const SellerController = () => {
                               onClick={() =>
                                 (window.location.href = '/app/profile')
                               }
-                              // className="dropdown-item"
-                              // style={{ cursor: 'pointer' }}
-                              // href="/search-page"
+                           
                             >
                               My Profile
                             </a>
-                            {/* <Link
-                              className="dropdown-item"
-                              style={{ cursor: 'pointer' }}
-                              href="/app/profile"
-                            >
-                              My Profile
-                            </Link> */}
+                         
                           </li>
                           <li>
                             <button
@@ -685,7 +616,12 @@ const SellerController = () => {
                       </div>
                     </div>
                   </div>
-                </li>
+                </li> */}
+                <ProfileDropdown 
+                buyerData={buyerData}
+                profileName={profileName}
+                handleLogout={handleLogout}
+                />
               </ul>
             </div>
           </>
