@@ -473,7 +473,36 @@ const SellerController = () => {
 
                 {/* profile */}
                 <li className="dropdown ms-4">
-                  <a
+                  <button
+  type="button"
+  className="d-block w-auto bg-transparent border-0"
+  data-bs-toggle="dropdown"
+  aria-expanded="false"
+>
+  <div className="d-flex align-items-center">
+    <img
+      src={
+        buyerData?.image ||
+        'https://wtx-cdn.s3.amazonaws.com/img/profile.png'
+      }
+      width={200}
+      alt=""
+      className="avatar avatar-md rounded-circle"
+    />
+    {profileName?.length > 0 && (
+      <p
+        className="m-0 ms-2 text-primary d-none d-sm-block no-translate"
+        translate="no"
+      >
+        {`${profileName?.slice(0, 20)}${
+          profileName?.length > 20 ? '...' : ''
+        }`}
+      </p>
+    )}
+  </div>
+</button>
+
+                  {/* <a
                     href=""
                     className="d-block w-auto"
                     role="button"
@@ -501,7 +530,7 @@ const SellerController = () => {
                         </p>
                       )}
                     </div>
-                  </a>
+                  </a> */}
                   {/* dropdown */}
                   <div className="dropdown-menu dropdown-menu-end p-0">
                     <div className="border-top px-1 py-1">
