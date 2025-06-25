@@ -487,6 +487,8 @@ const AdditionalBusinessInfo = (props: any) => {
               </>
             )
           )}
+
+          {/* Certificate Number */}
           <div className="mb-3">
             <label className="form-label-custom" htmlFor="name">
               <span className="form-label-custom">Certificate Number</span>
@@ -525,6 +527,7 @@ const AdditionalBusinessInfo = (props: any) => {
       <p className="upload-text1" onClick={addMoreCertificate}>
         Add more certificate
       </p>
+      {/* Company Logo */}
       <div className="form-group d-flex flex-wrap gap-2 mb-3">
         <label className="form-label-custom w-100" htmlFor="name">
           <span className="form-label-custom">Company Logo</span>
@@ -575,6 +578,8 @@ const AdditionalBusinessInfo = (props: any) => {
           />
         )}
       </div>
+
+      {/* Company Images/Videos */}
       <div className="form-group d-flex flex-wrap gap-2 mb-3">
         <label className="form-label-custom w-100" htmlFor="name">
           <span className="form-label-custom">Company Images/Videos</span>
@@ -667,6 +672,8 @@ const AdditionalBusinessInfo = (props: any) => {
           )
         )}
       </div>
+      
+      {/* Awards & Recognition */}
       <div className="form-group d-flex flex-wrap gap-2 mb-3">
         <label className="form-label-custom w-100" htmlFor="name">
           <span className="form-label-custom">Awards & Recognition</span>

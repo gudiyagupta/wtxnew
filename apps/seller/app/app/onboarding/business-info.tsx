@@ -399,6 +399,7 @@ const BusinessInfo = (props: any) => {
             <p className="text-danger">{errors?.business_name}</p>
           )}
       </div>
+      
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
           <span className="form-label-custom">Registered Business Address</span>
@@ -650,6 +651,7 @@ const BusinessInfo = (props: any) => {
             <p className="text-danger">{errors?.reg_certificate}</p>
           )}
       </div>
+      {/* Business Registration Number */}
       <div className="mb-3">
         <label className="form-label-custom" htmlFor="name">
           <span className="form-label-custom">

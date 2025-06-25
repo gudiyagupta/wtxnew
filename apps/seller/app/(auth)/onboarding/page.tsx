@@ -1,20 +1,20 @@
-import { PAGE_TITLE } from '@wtx/helper';
+// third party
 import { Metadata } from 'next';
-// import OnboardingPage from './OnboardingPage';
-import OnboardingControl from './onboarding-variant';
+// custom
+import { PAGE_TITLE } from '@wtx/helper';
+import OnboardingPage from './OnboardingPage';
 
 export const metadata: Metadata = {
-    title: `Seller Onboarding - ${PAGE_TITLE}`,
-    description: '',
+  title: `Seller Onboarding - ${PAGE_TITLE}`,
+  description: '',
 };
 
 const SellerOnboarding = () => {
-    return (
-        <>
-            <OnboardingControl />
-            {/* <OnboardingPage /> */}
-        </>
-    );
-}
+  return (
+    <>
+      <OnboardingPage />
+    </>
+  );
+};
 
 export default SellerOnboarding;
