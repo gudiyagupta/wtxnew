@@ -421,7 +421,7 @@ export default function OrderDetails({ params }: any) {
                       {orderDetails?.orderStatus === 'OPEN' && (
                         <>
                           <button
-                            className="btn btn-primary rounded me-1 mb-2"
+                            className="btn btn-danger rounded me-1 mb-2"
                             onClick={UpdateOrderStstus}
                           >
                             {!statusLoading ? (

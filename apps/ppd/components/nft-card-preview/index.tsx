@@ -167,17 +167,17 @@ function NftCardPreview(props: any) {
                   </div>
                   <div className="mt-3">
                     <button
-                      className={`animate-button ${order?.orderStatus === 'OPEN' || order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                      className={`animate-button ${order?.orderStatus !== 'IN_TRANSIT'
                         ? 'cursor-not disabled-style'
                         : 'cursor-pointer'
                         }`}
                       disabled={
-                        order?.orderStatus === 'OPEN' ||
-                        order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                        order?.orderStatus !== 'IN_TRANSIT'
                       }
-                      onClick={() =>
-                        router.push(`/app/track-order?id=${order?.id}`)
-                      }
+                      onClick={(e) =>{
+                        e.stopPropagation()
+                        window.location.href = `/app/track-order?id=${order?.id}`
+                      }}
                     >
                       View Live Location
                     </button>
@@ -185,17 +185,17 @@ function NftCardPreview(props: any) {
                   <div className="mt-3">
                     {order?.integrityTracker ? (
                       <button
-                        className={`animate-button ${order?.orderStatus === 'OPEN' || order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                        className={`animate-button ${order?.orderStatus !== 'IN_TRANSIT'
                           ? 'cursor-not disabled-style'
                           : 'cursor-pointer'
                           }`}
                         disabled={
-                          order?.orderStatus === 'OPEN' ||
-                          order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                        order?.orderStatus !== 'IN_TRANSIT'
                         }
-                        onClick={() =>
-                          router.push(`/app/track-order?id=${order?.id}`)
-                        }
+                        onClick={(e) =>{
+                          e.stopPropagation()
+                          window.location.href = `/app/track-order?id=${order?.id}`
+                        }}
                       >
                         View Integrity Tracker record
                       </button>
@@ -203,8 +203,7 @@ function NftCardPreview(props: any) {
                   </div>
                 </div>
               </div>
-              {(order?.orderStatus === 'OPEN' ||
-                order?.orderStatus === 'READY_FOR_PICKUP_SELLER') && (
+              {(order?.orderStatus !== 'IN_TRANSIT') && (
                   <>
                     <span className='disabled-info-msg'>
                       Live location

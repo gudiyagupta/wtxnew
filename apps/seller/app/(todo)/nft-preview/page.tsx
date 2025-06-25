@@ -143,23 +143,17 @@ const NftCardPreview = (props: any) => {
 
                   <div className="mt-3">
                     <button
-                      className={`animate-button ${order?.orderStatus === 'OPEN' || order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                      className={`animate-button ${order?.orderStatus !== 'IN_TRANSIT'
                         ? 'cursor-not disabled-style'
                         : 'cursor-pointer'
                         }`}
                       disabled={
-                        order?.orderStatus === 'OPEN' || order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                       order?.orderStatus !== 'IN_TRANSIT'
                       }
                       onClick={(e) => {
-                        e.stopPropagation();
-                        if (
-                          order?.orderStatus !== 'OPEN' &&
-                          order?.orderStatus !== 'READY_FOR_PICKUP_SELLER'
-                        ) {
-                          onClose();
+                          e.stopPropagation()
                           window.location.href = `/app/order/track-order/${order?.id}`
-                        }
-                      }}
+                        }}
                     >
                       View Live Location
                     </button>
@@ -168,17 +162,17 @@ const NftCardPreview = (props: any) => {
                   {order?.integrityTracker && (
                     <div className="mt-3">
                       <button
-                        className={`animate-button ${order?.orderStatus === 'OPEN' || order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                        className={`animate-button ${order?.orderStatus !== 'IN_TRANSIT'
                           ? 'cursor-not disabled-style'
                           : 'cursor-pointer'
                           }`}
                         disabled={
-                          order?.orderStatus === 'OPEN' ||
-                          order?.orderStatus === 'READY_FOR_PICKUP_SELLER'
+                         order?.orderStatus !== 'IN_TRANSIT'
                         }
-                        onClick={() =>
+                        onClick={(e) => {
+                          e.stopPropagation()
                           window.location.href = `/app/order/track-order/${order?.id}`
-                        }
+                        }}
                       >
                         View Integrity Tracker record
                       </button>
@@ -186,7 +180,7 @@ const NftCardPreview = (props: any) => {
                   )}
                 </div>
               </div>
-              {(order?.orderStatus === 'OPEN' || order?.orderStatus === 'READY_FOR_PICKUP_SELLER') && (
+              {(order?.orderStatus !== 'IN_TRANSIT') && (
                 <>
                   <span className='disabled-info-msg'>
                     Live location
