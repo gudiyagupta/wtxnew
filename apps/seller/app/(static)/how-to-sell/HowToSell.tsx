@@ -1,7 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { PAGE_TITLE } from '@wtx/helper';
 import {
   ENQUIRIES,
   OPEN_ACCOUNT,
@@ -10,7 +9,6 @@ import {
   START_SELLING,
   STAY_CONNECTED,
 } from 'apps/seller/assets';
-import { Metadata } from 'next';
 
 const HowToSell = () => {
   const searchParams = useSearchParams()
@@ -20,6 +18,7 @@ const HowToSell = () => {
   useEffect(() => {
     setHide(platform === 'flutter')
   }, [platform])
+
   return (
     <section>
       <div style={{ background: '#F8F8F8' }} className="py-13 pb-16">

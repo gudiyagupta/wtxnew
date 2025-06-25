@@ -1,10 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { PAGE_TITLE } from '@wtx/helper';
-import { ImageSlider } from '@wtx/shared/ui';
-import { Metadata } from 'next';
-import SliderData from '../../../data/sliderData.json';
+// import SliderData from '../../../data/sliderData.json';
 
 const Why = () => {
   const searchParams = useSearchParams()
@@ -14,6 +11,7 @@ const Why = () => {
   useEffect(() => {
     setHide(platform === 'flutter')
   }, [platform])
+
   return (
     <section>
       <div className="why-header text-white">

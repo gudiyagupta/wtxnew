@@ -1,8 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { PAGE_TITLE } from '@wtx/helper';
-import { Metadata } from 'next';
 
 const Rfq = () => {
   const searchParams = useSearchParams()

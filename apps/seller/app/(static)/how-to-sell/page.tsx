@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     description: '',
 };
 
-const AccepteViewQuote  = () => {
+const page  = () => {
     return (
         <>
             <HowToSell />
@@ -16,4 +16,4 @@ const AccepteViewQuote  = () => {
     )
 }
 
-export default AccepteViewQuote
+export default page
