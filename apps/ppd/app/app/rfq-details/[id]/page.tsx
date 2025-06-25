@@ -1828,9 +1828,9 @@ const RFQDetails = (props: any) => {
                           {
                             acceptedData?.viewOrderHistory?.data?.buyer
                               ?.fullName
-                          }{' '}
+                          }
                         </p>
-                        <p className="tit-7 m-0 mb-3 mt-1">
+                        <p className="tit-7 m-0 ">
                           {
                             acceptedData?.viewOrderHistory?.data?.buyer?.address
                               ?.addressLine1
@@ -2344,6 +2344,10 @@ const RFQDetails = (props: any) => {
                       </div>
                     </div>
                   </div>
+                  {
+                    data?.getRfqViewDetail?.data?.pickUpAddress &&
+                     data?.getRfqViewDetail?.data?.deliveryAddress && 
+                  
                   <div className="col-md-4 col-xs-12">
                     <h2 className="table-title1 mt-4">Delivery Details</h2>
                     <div className="d-flex align-items-center info-item1 mb-3">
@@ -2352,11 +2356,10 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Pickup Location</p>
                         </div>
                         <div className="col-8">
-                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
+                          {data?.getRfqViewDetail?.data?.pickUpAddress ==
                           null ? (
                             <p className="titles-7">
-                              Address 1, Address 2, Country, State, <br />
-                              City, Zipcode
+                             'N/A
                             </p>
                           ) : (
                             <p className="titles-7">
@@ -2400,21 +2403,11 @@ const RFQDetails = (props: any) => {
                         <div className="col-4">
                           <p className="tit-8">Drop Location</p>
                         </div>
-                        <div className="col-8"></div>
-                      </div>
-                    </div>
-
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Address Details 1</p>
-                        </div>
-                        <div className="col-8">
+                           <div className="col-8">
                           {data?.getRfqViewDetail?.data?.deliveryAddress ==
                           null ? (
                             <p className="titles-7">
-                              Address 1, Address 2, Country, State, <br />
-                              City, Zipcode
+                             N/A
                             </p>
                           ) : (
                             <p className="titles-7">
@@ -2453,7 +2446,10 @@ const RFQDetails = (props: any) => {
                         </div>
                       </div>
                     </div>
+
+                  
                   </div>
+}
                   <div className="col-md-4 col-xs-12">
                     <h2 className="table-title1 mt-4">Packaging details</h2>
 

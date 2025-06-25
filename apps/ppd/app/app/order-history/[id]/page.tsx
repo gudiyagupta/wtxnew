@@ -439,7 +439,7 @@ const page = (props: any) => {
               <tr>
                 <td>{apiData?.item?.name || 'N/A'}</td>
                 <td>
-                  {apiData?.item?.price
+                  ${apiData?.item?.price
                     ? apiData?.item?.price
                     : apiData?.total || 'N/A'}
                 </td>

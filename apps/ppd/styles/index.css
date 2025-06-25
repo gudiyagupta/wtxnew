@@ -3284,7 +3284,7 @@ width: 150px;
 /* stepper classes */
 .blurred-background {
   position: relative;
-  width: 500px;
+  /* width: 500px; */
   height: 340px;
   display: flex;
   justify-content: center;
