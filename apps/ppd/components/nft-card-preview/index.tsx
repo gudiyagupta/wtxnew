@@ -167,14 +167,22 @@ function NftCardPreview(props: any) {
                   </div>
                   <div className="mt-3">
                     <button
-                      className={`animate-button ${order?.orderStatus !== 'IN_TRANSIT'
-                        ? 'disabled-style'
-                        : 'cursor-pointer'
-                        }`}
-                      disabled={
-                        order?.orderStatus !== 'IN_TRANSIT'
+                      className={
+                        order?.orderStatus === 'OPEN' ||
+                          order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+                          order?.orderStatus === 'PAYMENT_INITIATED' ||
+                          order?.orderStatus === 'PAYMENT_FAILED' ||
+                          order?.orderStatus === 'ON_HOLD'
+                          ? 'animate-button disabled-style'
+                          : 'animate-button cursor-pointer'
                       }
-                      onClick={(e) =>{
+                      disabled={
+                        order?.orderStatus === 'OPEN' ||
+                        order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+                        order?.orderStatus === 'PAYMENT_INITIATED' ||
+                        order?.orderStatus === 'PAYMENT_FAILED' ||
+                        order?.orderStatus === 'ON_HOLD'}
+                      onClick={(e) => {
                         e.stopPropagation()
                         window.location.href = `/app/track-order?id=${order?.id}`
                       }}
@@ -185,14 +193,22 @@ function NftCardPreview(props: any) {
                   <div className="mt-3">
                     {order?.integrityTracker ? (
                       <button
-                        className={`animate-button ${order?.orderStatus !== 'IN_TRANSIT'
-                          ? 'disabled-style'
-                          : 'cursor-pointer'
-                          }`}
-                        disabled={
-                        order?.orderStatus !== 'IN_TRANSIT'
+                        className={
+                          order?.orderStatus === 'OPEN' ||
+                            order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+                            order?.orderStatus === 'PAYMENT_INITIATED' ||
+                            order?.orderStatus === 'PAYMENT_FAILED' ||
+                            order?.orderStatus === 'ON_HOLD'
+                            ? 'animate-button disabled-style'
+                            : 'animate-button cursor-pointer'
                         }
-                        onClick={(e) =>{
+                        disabled={
+                          order?.orderStatus === 'OPEN' ||
+                          order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+                          order?.orderStatus === 'PAYMENT_INITIATED' ||
+                          order?.orderStatus === 'PAYMENT_FAILED' ||
+                          order?.orderStatus === 'ON_HOLD'}
+                        onClick={(e) => {
                           e.stopPropagation()
                           window.location.href = `/app/track-order?id=${order?.id}`
                         }}
@@ -203,7 +219,11 @@ function NftCardPreview(props: any) {
                   </div>
                 </div>
               </div>
-              {(order?.orderStatus !== 'IN_TRANSIT') && (
+              {(order?.orderStatus === 'OPEN' ||
+                order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+                order?.orderStatus === 'PAYMENT_INITIATED' ||
+                order?.orderStatus === 'PAYMENT_FAILED' ||
+                order?.orderStatus === 'ON_HOLD') && (
                   <>
                     <span className='disabled-info-msg'>
                       Live location

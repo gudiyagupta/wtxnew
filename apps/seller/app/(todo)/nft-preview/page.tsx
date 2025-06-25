@@ -143,17 +143,25 @@ const NftCardPreview = (props: any) => {
 
                   <div className="mt-3">
                     <button
-                      className={`animate-button ${order?.orderStatus !== 'IN_TRANSIT'
-                        ? 'disabled-style'
-                        : 'cursor-pointer'
-                        }`}
-                      disabled={
-                       order?.orderStatus !== 'IN_TRANSIT'
+                      className={
+                        order?.orderStatus === 'OPEN' ||
+                          order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+                          order?.orderStatus === 'PAYMENT_INITIATED' ||
+                          order?.orderStatus === 'PAYMENT_FAILED' ||
+                          order?.orderStatus === 'ON_HOLD'
+                          ? 'animate-button disabled-style'
+                          : 'animate-button cursor-pointer'
                       }
+                      disabled={
+                        order?.orderStatus === 'OPEN' ||
+                        order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+                        order?.orderStatus === 'PAYMENT_INITIATED' ||
+                        order?.orderStatus === 'PAYMENT_FAILED' ||
+                        order?.orderStatus === 'ON_HOLD'}
                       onClick={(e) => {
-                          e.stopPropagation()
-                          window.location.href = `/app/order/track-order/${order?.id}`
-                        }}
+                        e.stopPropagation()
+                        window.location.href = `/app/order/track-order/${order?.id}`
+                      }}
                     >
                       View Live Location
                     </button>
@@ -162,13 +170,21 @@ const NftCardPreview = (props: any) => {
                   {order?.integrityTracker && (
                     <div className="mt-3">
                       <button
-                        className={`animate-button ${order?.orderStatus !== 'IN_TRANSIT'
-                          ? 'disabled-style'
-                          : 'cursor-pointer'
-                          }`}
-                        disabled={
-                         order?.orderStatus !== 'IN_TRANSIT'
+                        className={
+                          order?.orderStatus === 'OPEN' ||
+                            order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+                            order?.orderStatus === 'PAYMENT_INITIATED' ||
+                            order?.orderStatus === 'PAYMENT_FAILED' ||
+                            order?.orderStatus === 'ON_HOLD'
+                            ? 'animate-button disabled-style'
+                            : 'animate-button cursor-pointer'
                         }
+                        disabled={
+                          order?.orderStatus === 'OPEN' ||
+                          order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+                          order?.orderStatus === 'PAYMENT_INITIATED' ||
+                          order?.orderStatus === 'PAYMENT_FAILED' ||
+                          order?.orderStatus === 'ON_HOLD'}
                         onClick={(e) => {
                           e.stopPropagation()
                           window.location.href = `/app/order/track-order/${order?.id}`
@@ -180,16 +196,20 @@ const NftCardPreview = (props: any) => {
                   )}
                 </div>
               </div>
-              {(order?.orderStatus !== 'IN_TRANSIT') && (
-                <>
-                  <span className='disabled-info-msg'>
-                    Live location
-                    {order?.integrityTracker ? ' and tracker details' : ''} will
-                    be available once the order status is updated to{' '}
-                    <strong> In_Transit</strong>.
-                  </span>
-                </>
-              )}
+              {(order?.orderStatus === 'OPEN' ||
+                order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+                order?.orderStatus === 'PAYMENT_INITIATED' ||
+                order?.orderStatus === 'PAYMENT_FAILED' ||
+                order?.orderStatus === 'ON_HOLD') && (
+                  <>
+                    <span className='disabled-info-msg'>
+                      Live location
+                      {order?.integrityTracker ? ' and tracker details' : ''} will
+                      be available once the order status is updated to{' '}
+                      <strong> In_Transit</strong>.
+                    </span>
+                  </>
+                )}
             </div>
           </ReactCardFlip>
         </div>
