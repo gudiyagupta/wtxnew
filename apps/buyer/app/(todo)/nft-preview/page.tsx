@@ -168,7 +168,7 @@ const NftCardPreview = (props: any) => {
                     <button
                       className={
                         order?.orderStatus !== 'IN_TRANSIT'
-                          ? 'animate-button cursor-not disabled-style'
+                          ? 'animate-button disabled-style'
                           : 'animate-button cursor-pointer'
                       }
                       disabled={
@@ -187,7 +187,7 @@ const NftCardPreview = (props: any) => {
                       <button
                         className={
                           order?.orderStatus !== 'IN_TRANSIT'
-                            ? 'animate-button cursor-not disabled-style'
+                            ? 'animate-button disabled-style'
                             : 'animate-button cursor-pointer'
                         }
                         disabled={

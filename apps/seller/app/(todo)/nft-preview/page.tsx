@@ -144,7 +144,7 @@ const NftCardPreview = (props: any) => {
                   <div className="mt-3">
                     <button
                       className={`animate-button ${order?.orderStatus !== 'IN_TRANSIT'
-                        ? 'cursor-not disabled-style'
+                        ? 'disabled-style'
                         : 'cursor-pointer'
                         }`}
                       disabled={
@@ -163,7 +163,7 @@ const NftCardPreview = (props: any) => {
                     <div className="mt-3">
                       <button
                         className={`animate-button ${order?.orderStatus !== 'IN_TRANSIT'
-                          ? 'cursor-not disabled-style'
+                          ? 'disabled-style'
                           : 'cursor-pointer'
                           }`}
                         disabled={
