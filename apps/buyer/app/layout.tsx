@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { Amplify } from 'aws-amplify';
 import awsExports from 'src/aws-exports';
 import { Toaster } from 'react-hot-toast';
@@ -109,6 +109,14 @@ export default function RootLayout({
   const pathname = usePathname();
   const router = useRouter(); // Get router instance
   const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
+  const searchParams = useSearchParams()
+  const platform = searchParams.get('platform')
+  const [hide, setHide] = useState(false)
+
+  useEffect(() => {
+    setHide(platform === 'flutter')
+  }, [platform])
+
   let hasLoggedOut = false;
 
 // Logout function that only runs once
@@ -286,7 +294,7 @@ export default function RootLayout({
           >
             <ApolloProvider client={client}>
               <>
-                <Header />
+                {!hide && <Header />}
                 {width < 800 &&
                   pathname !== '/' &&
                   pathname !== '/register' &&
@@ -301,7 +309,7 @@ export default function RootLayout({
                   {children}
                 </main>
                 <Toaster containerStyle={{ zIndex: 9999999999 }} />
-                {!pathname.includes('/app') && <Footer />}
+                {!pathname.includes('/app') && !hide && <Footer />}
                 {!pathname.includes('/ai') && pathname !== '/' && (
                   <div
                     style={{
@@ -311,7 +319,7 @@ export default function RootLayout({
                       zIndex: 1000,
                     }}
                   >
-                    <SearchBar />
+                   {!hide && <SearchBar />}
                   </div>
                 )}
               </>

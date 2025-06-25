@@ -1,6 +1,8 @@
 import React from 'react';
 // custom
 import trash from '../../../../../assets/trash.png';
+import Tooltip from 'apps/buyer/components/tooltip/variant';
+import RecommendedDimensions from 'apps/buyer/components/RecommendedDimensions';
 
 interface DeliveryDataProps {
   index: number;
@@ -135,6 +137,9 @@ const DeliveryDataComponent: React.FC<DeliveryDataProps> = ({
         <div className="col-md-6">
           <label htmlFor="dimension" className="py-2">
             Dimension (L x W x H Per Box)
+            <Tooltip text="package-dimension">
+              <RecommendedDimensions />
+            </Tooltip>
           </label>
           <div className="d-flex ">
             {/* Length */}

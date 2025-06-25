@@ -1908,3 +1908,10 @@ body {
   font-style: normal !important;
   opacity: 1 !important;
 }
+
+.shipmentOption-tooltip{
+  top: -350px !important;
+  width: 500px !important;
+  right: -745px !important;
+  min-height: 330px !important;
+}
