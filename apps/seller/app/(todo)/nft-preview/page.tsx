@@ -13,6 +13,12 @@ const NftCardPreview = (props: any) => {
   const [isFlipped, setIsFlipped] = useState(false);
   const { order, onClose, handleQRClick } = props;
   const router = useRouter();
+  const isDisabled = order?.orderStatus === 'OPEN' ||
+    order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+    order?.orderStatus === 'PAYMENT_INITIATED' ||
+    order?.orderStatus === 'PAYMENT_FAILED' ||
+    order?.orderStatus === 'ON_HOLD'
+
   return (
     <div className="modal-wrapper">
       <div
@@ -144,20 +150,11 @@ const NftCardPreview = (props: any) => {
                   <div className="mt-3">
                     <button
                       className={
-                        order?.orderStatus === 'OPEN' ||
-                          order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
-                          order?.orderStatus === 'PAYMENT_INITIATED' ||
-                          order?.orderStatus === 'PAYMENT_FAILED' ||
-                          order?.orderStatus === 'ON_HOLD'
+                       isDisabled
                           ? 'animate-button disabled-style'
                           : 'animate-button cursor-pointer'
                       }
-                      disabled={
-                        order?.orderStatus === 'OPEN' ||
-                        order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
-                        order?.orderStatus === 'PAYMENT_INITIATED' ||
-                        order?.orderStatus === 'PAYMENT_FAILED' ||
-                        order?.orderStatus === 'ON_HOLD'}
+                      disabled={isDisabled}
                       onClick={(e) => {
                         e.stopPropagation()
                         window.location.href = `/app/order/track-order/${order?.id}`
@@ -171,20 +168,11 @@ const NftCardPreview = (props: any) => {
                     <div className="mt-3">
                       <button
                         className={
-                          order?.orderStatus === 'OPEN' ||
-                            order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
-                            order?.orderStatus === 'PAYMENT_INITIATED' ||
-                            order?.orderStatus === 'PAYMENT_FAILED' ||
-                            order?.orderStatus === 'ON_HOLD'
+                         isDisabled
                             ? 'animate-button disabled-style'
                             : 'animate-button cursor-pointer'
                         }
-                        disabled={
-                          order?.orderStatus === 'OPEN' ||
-                          order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
-                          order?.orderStatus === 'PAYMENT_INITIATED' ||
-                          order?.orderStatus === 'PAYMENT_FAILED' ||
-                          order?.orderStatus === 'ON_HOLD'}
+                        disabled={isDisabled}
                         onClick={(e) => {
                           e.stopPropagation()
                           window.location.href = `/app/order/track-order/${order?.id}`
@@ -196,11 +184,7 @@ const NftCardPreview = (props: any) => {
                   )}
                 </div>
               </div>
-              {(order?.orderStatus === 'OPEN' ||
-                order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
-                order?.orderStatus === 'PAYMENT_INITIATED' ||
-                order?.orderStatus === 'PAYMENT_FAILED' ||
-                order?.orderStatus === 'ON_HOLD') && (
+              {(isDisabled) && (
                   <>
                     <span className='disabled-info-msg'>
                       Live location
