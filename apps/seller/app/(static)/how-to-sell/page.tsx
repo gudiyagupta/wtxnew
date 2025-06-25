@@ -1,3 +1,6 @@
+'use client'
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { PAGE_TITLE } from '@wtx/helper';
 import {
   ENQUIRIES,
@@ -15,6 +18,13 @@ export const metadata: Metadata = {
 };
 
 const HowToSell = () => {
+  const searchParams = useSearchParams()
+  const platform = searchParams.get('platform')
+  const [hide, setHide] = useState(false)
+
+  useEffect(() => {
+    setHide(platform === 'flutter')
+  }, [platform])
   return (
     <section>
       <div style={{ background: '#F8F8F8' }} className="py-13 pb-16">
@@ -569,13 +579,13 @@ const HowToSell = () => {
                   website designing services, optimized product posting, keyword
                   recommendation, and more.
                 </p>
-                <div className="py-10">
+                {!hide && <div className="py-10">
                   <a href="https://devbuyer.worldtradex.com/contact-us">
                     <button className="btn btn-dark fs fw px-10">
                       Contact Us
                     </button>
                   </a>
-                </div>
+                </div>}
               </div>
             </div>
           </div>
@@ -595,14 +605,14 @@ const HowToSell = () => {
               >
                 <span className="fs-5">Chat with consultant</span>
               </button> */}
-              <button
+              {!hide && <button
                 className="btn btn-white btn-radius text-black px-7 py-2"
                 type="submit"
               >
                 <a href="/register">
                   <span className="fs-5 text-dark">Start Selling</span>
                 </a>{' '}
-              </button>
+              </button>}
             </div>
           </div>
         </div>

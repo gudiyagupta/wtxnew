@@ -1,3 +1,6 @@
+'use client'
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { PAGE_TITLE } from '@wtx/helper';
 import { ImageSlider } from '@wtx/shared/ui';
 import { Metadata } from 'next';
@@ -9,6 +12,13 @@ export const metadata: Metadata = {
 };
 
 const Why = () => {
+  const searchParams = useSearchParams()
+  const platform = searchParams.get('platform')
+  const [hide, setHide] = useState(false)
+
+  useEffect(() => {
+    setHide(platform === 'flutter')
+  }, [platform])
   return (
     <section>
       <div className="why-header text-white">
@@ -225,14 +235,14 @@ const Why = () => {
               >
                 <span className="fs-5">Chat with consultant</span>
               </button> */}
-              <button
+             {!hide && <button
                 className="btn btn-white btn-radius text-black px-7 py-2"
                 type="submit"
               >
                 <a href="/register">
                   <span className="fs-5 text-dark">Start Selling</span>
                 </a>{' '}
-              </button>
+              </button>}
             </div>
           </div>
         </div>

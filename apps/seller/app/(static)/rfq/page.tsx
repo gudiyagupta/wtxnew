@@ -1,3 +1,6 @@
+'use client'
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { PAGE_TITLE } from '@wtx/helper';
 import { Metadata } from 'next';
 
@@ -7,6 +10,14 @@ export const metadata: Metadata = {
 };
 
 const Rfq = () => {
+  const searchParams = useSearchParams()
+  const platform = searchParams.get('platform')
+  const [hide, setHide] = useState(false)
+
+  useEffect(() => {
+    setHide(platform === 'flutter')
+  }, [platform])
+
   return (
     <section>
       <div style={{ background: '#F8F8F8' }} className="py-13 pb-16">
@@ -416,12 +427,12 @@ const Rfq = () => {
               >
                 <span className="fs-5">Chat with consultant</span>
               </button> */}
-              <button
+              {!hide && <button
                 className="btn btn-white btn-radius text-black px-7 py-2"
                 type="submit"
               >
                 <span className="fs-5">Start Selling</span>
-              </button>
+              </button>}
             </div>
           </div>
         </div>
