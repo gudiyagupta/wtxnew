@@ -23,6 +23,7 @@ import './index.css';
 import Stepper from 'apps/seller/components/stepper/stepper';
 import { socket } from 'apps/seller/utils/socket';
 import { useSocketHook } from 'apps/seller/utils/useSocketHook';
+import TrackerNotAssinged from 'apps/seller/components/integrityTracker/trackerNotFound';
 
 interface TemperatureData {
   temp: string; // Assuming temp is in string format like '35.09 °C'
@@ -466,6 +467,9 @@ const combinedRecords = uniqueRecords.map((tempRecord) => {
             <div className="row">
               <div className="col-5">
                 <div className="ps-3 mt-4 mb-4">
+                  {
+                    TrackOrderDetail?.integrityTracker  &&
+                
                   <div className="row">
                     <div className="col-6">
                       <Select
@@ -510,6 +514,7 @@ const combinedRecords = uniqueRecords.map((tempRecord) => {
                       </div>
                     </div>
                   </div>
+}
 
                   <h3 className="purchase-title f-16 mt-1">
                     Real Time Location
@@ -604,11 +609,7 @@ const combinedRecords = uniqueRecords.map((tempRecord) => {
                   </>
                 ) : (
                   <>
-                    <div className="blurred-background mt-9">
-                      <p>
-                    No integrity tracker assigned
-                      </p>
-                    </div>
+                   <TrackerNotAssinged/>
                   </>
                 )}
               </div>

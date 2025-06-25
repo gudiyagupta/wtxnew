@@ -1300,7 +1300,6 @@ td {
 /* stepper classes */
 .blurred-background {
   position: relative;
-  width: 700px;
   height: 340px;
   display: flex;
   justify-content: center;
