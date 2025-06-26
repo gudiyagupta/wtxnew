@@ -1,18 +1,28 @@
 'use client';
 // third party
 import { Field, Formik } from 'formik';
+import toast from 'react-hot-toast';
 // custom
+import useOnboarding from './useOnboarding';
 import CustomFileUploader, {
   CustomDropdown,
 } from 'apps/seller/components/customFields/customComponents';
 import stepThreeValidationSchema from 'apps/seller/validations/onboarding/stepThreeValidation';
 import { StepOnboardingProps } from './interface';
 import { BACK_ARROW_ICON } from 'apps/seller/assets';
+import { ButtonSpinner } from 'apps/seller/components';
 
 const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
+  currentStep,
   handleStepChange,
 }) => {
-  const item: any = [];
+  const {
+    stepWiseOnboardingAction,
+    stepWiseOnboardingLoading,
+    skipStep,
+    setSkipStep,
+  } = useOnboarding();
+
   const values: any = [];
 
   // form values - step 3
@@ -25,14 +35,117 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
   };
 
   // handle submit step 3
-  const handleSubmitStepThree = (value: any) => {
+  const handleSubmitStepThree = async (values: any) => {
     console.log('step 3 values', values);
+    // return;
+    // call onboarding api to submit step 3
+    try {
+      const { data } = await stepWiseOnboardingAction({
+        variables: {
+          input: {
+            step: 'STEP_3',
+            skipStep: false,
+            step3Data: {
+              businessRegistrationCertificate: {
+                url: null,
+                desc: null,
+                name: null,
+                type: null,
+                id: null,
+              },
+              additionalCertifications: [
+                {
+                  url: null,
+                  desc: null,
+                  name: null,
+                  type: null,
+                  id: null,
+                },
+              ],
+              companyLogo: {
+                url: null,
+                desc: null,
+                name: null,
+                type: null,
+                id: null,
+              },
+              companyImagesVideos: [
+                {
+                  url: null,
+                  desc: null,
+                  name: null,
+                  type: null,
+                  id: null,
+                },
+              ],
+              awardsRecognition: [
+                {
+                  url: null,
+                  desc: null,
+                  name: null,
+                  type: null,
+                  id: null,
+                },
+              ],
+            },
+          },
+        },
+      });
+      // track login event
+      // trackMixpanelEvent(TRACK_STEP_WISE_ONBOARDING, {
+      //   step: 'STEP_3',
+      //   skip: false,
+      //   success: data?.stepWiseOnboarding?.success,
+      // });
+
+      // handle response
+      if (data?.stepWiseOnboarding?.success) {
+        toast.success(data?.stepWiseOnboarding?.message);
+        // redirect to dashboard
+        // window.location.href = '/app/dashboard'
+      } else {
+        toast.error(data?.stepWiseOnboarding?.message);
+      }
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err?.message);
+    }
   };
 
   // function to handle skip
-  const handleSkipStep = () => {
+  const handleSkipStep = async () => {
     console.log('handleSkipStep');
-
+    // return;
+    // call onboarding api to skip step 3
+    try {
+      setSkipStep(true);
+      const { data } = await stepWiseOnboardingAction({
+        variables: {
+          input: {
+            step: 'STEP_3',
+            skipStep: true,
+          },
+        },
+      });
+      // track login event
+      // trackMixpanelEvent(TRACK_STEP_WISE_ONBOARDING, {
+      //   step: 'STEP_3',
+      //   skip: true,
+      //   success: data?.stepWiseOnboarding?.success,
+      // });
+      // handle response
+      if (data?.stepWiseOnboarding?.success) {
+        toast.success(data?.stepWiseOnboarding?.message);
+        // redirect to dashboard
+      } else {
+        toast.error(data?.stepWiseOnboarding?.message);
+      }
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err?.message);
+    } finally {
+      setSkipStep(false);
+    }
   };
 
   return (
@@ -129,7 +242,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
               <div className="mt-5 d-flex justify-content-between">
                 <button
                   className="border-0 btn-light rounded-2 px-5 p-2 d-flex"
-                  onClick={() => handleStepChange(2)}
+                  onClick={() => handleStepChange(currentStep - 1)}
                 >
                   <img
                     src={BACK_ARROW_ICON?.src}
@@ -141,19 +254,30 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
 
                 {/* skip & next button */}
                 <div className={`ms-3 d-flex gap-3 w-100`}>
+                  {/* complete */}
                   <button
                     className="bg-dark flex-grow-1 p-2 rounded-2 text-white"
                     type="submit"
-                    // onClick={onComplete}
+                    disabled={skipStep && stepWiseOnboardingLoading}
                   >
-                    Complete
+                    {!skipStep && stepWiseOnboardingLoading ? (
+                      <ButtonSpinner />
+                    ) : (
+                      'Complete'
+                    )}
                   </button>
+                  {/* Skip & Complete Later */}
                   <button
                     className="border-0 btn-light rounded-2 p-2 flex-grow-1"
                     type="button"
                     onClick={handleSkipStep}
+                    disabled={!skipStep && stepWiseOnboardingLoading}
                   >
-                    Skip & Complete Later
+                    {skipStep && stepWiseOnboardingLoading ? (
+                      <ButtonSpinner />
+                    ) : (
+                      'Skip & Complete Later'
+                    )}
                   </button>
                 </div>
               </div>
