@@ -101,7 +101,7 @@ export const getProductAttribute = (attr: string) => {
     cultivationType: 'Cultivation Type',
     customAttributes: 'Custom Attributes',
     expiryDate: 'Expiry Date',
-    hsnCode: 'HSN Code',
+    hsnCode: 'HS Code',
     manufacturerDate: 'Manufacturer Date',
     packing: 'Packing',
     placeOfOrigin: 'Place Of Origin',
