@@ -239,7 +239,7 @@ const CustomFileUploader: React.FC<CustomFileUploaderProps> = ({
   placeholder = 'Drop your file here or click to browse',
   isRequired = true,
   multiple = false,
-  maxFiles = 3,
+  maxFiles,
   maxSizeMB = 5,
   text = '',
   btnName = '',
@@ -325,6 +325,11 @@ const CustomFileUploader: React.FC<CustomFileUploaderProps> = ({
             <button
               className="border-0 btn-light mt-0 px-5 py-1 rounded fw-normal"
               type="button"
+              disabled={
+                Array.isArray(value) && maxFiles
+                  ? value.length >= maxFiles
+                  : false
+              }
               onClick={() => inputRef.current?.click()}
             >
               {btnName ? btnName : 'Choose File'}
