@@ -11,6 +11,7 @@ import stepThreeValidationSchema from 'apps/seller/validations/onboarding/stepTh
 import { StepOnboardingProps } from './interface';
 import { BACK_ARROW_ICON } from 'apps/seller/assets';
 import { ButtonSpinner } from 'apps/seller/components';
+import { certificatesDropdown } from './constant';
 
 const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
@@ -27,11 +28,12 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
 
   // form values - step 3
   const stepThreeInitialValues = {
-    businessRegistrationCertificate: '',
-    additionalCertifications: '',
-    companyLogo: '',
-    companyImagesVideos: '',
-    awardsRecognition: '',
+    businessRegistrationCertificate: [],
+    additionalCertificateName: '',
+    additionalCertifications: null,
+    companyLogo: null,
+    companyImagesVideos: [],
+    awardsRecognition: [],
   };
 
   // handle submit step 3
@@ -46,47 +48,12 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
             step: 'STEP_3',
             skipStep: false,
             step3Data: {
-              businessRegistrationCertificate: {
-                url: null,
-                desc: null,
-                name: null,
-                type: null,
-                id: null,
-              },
-              additionalCertifications: [
-                {
-                  url: null,
-                  desc: null,
-                  name: null,
-                  type: null,
-                  id: null,
-                },
-              ],
-              companyLogo: {
-                url: null,
-                desc: null,
-                name: null,
-                type: null,
-                id: null,
-              },
-              companyImagesVideos: [
-                {
-                  url: null,
-                  desc: null,
-                  name: null,
-                  type: null,
-                  id: null,
-                },
-              ],
-              awardsRecognition: [
-                {
-                  url: null,
-                  desc: null,
-                  name: null,
-                  type: null,
-                  id: null,
-                },
-              ],
+              businessRegistrationCertificate: values?.businessRegistrationCertificate,
+              additionalCertificateName: values?.additionalCertificateName,
+              additionalCertifications: values?.additionalCertifications,
+              companyLogo: values?.companyLogo,
+              companyImagesVideos: values?.companyImagesVideos,
+              awardsRecognition: values?.awardsRecognition,
             },
           },
         },
@@ -162,7 +129,17 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
           handleSubmitStepThree(values);
         }}
       >
-        {({ values, errors, touched, handleChange, handleSubmit }) => (
+        {({
+          values,
+          errors,
+          touched,
+          setFieldValue,
+          handleChange,
+          handleSubmit,
+        }) => (
+          <>
+          {/* {console.log("errors ", errors)}
+          {console.log("values ", values)} */}
           <form onSubmit={handleSubmit}>
             <div className="modal-body">
               {/* Business Registration Certificate (Upload) - Required */}
@@ -173,6 +150,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                 text="Please upload up to three scanned documents or high resolution as .png, .jpeg or .pdf smaller than 5MB"
                 placeholder="Drop your files here or click to browse"
                 btnName="Upload File"
+                maxFiles="3"
                 multiple
                 customLogoClass="bi-images"
               />
@@ -183,13 +161,13 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                 <Field
                   component={CustomDropdown}
                   label="Additional Certifications"
-                  name="additionalCertifications"
+                  name="additionalCertificateName"
                   placeHolder="Select Certification Type"
                   className="form-control"
                   type="string"
                   showLabel
                   showInputBelow
-                  options={[]}
+                  options={certificatesDropdown}
                   handleChange={handleChange}
                   isRequired={false}
                 />
@@ -283,6 +261,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
               </div>
             </div>
           </form>
+          </>
         )}
       </Formik>
     </>
