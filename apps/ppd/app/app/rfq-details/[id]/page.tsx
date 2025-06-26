@@ -57,6 +57,7 @@ const RFQDetails = (props: any) => {
   const [open, setOpen] = useState<boolean>(false);
   const [sendQuotation] = useMutation(SEND_QUOTE_BY_PPD);
   const [updateQuotaion] = useMutation(UPDATE_QUOTE_BY_PPD);
+  const [hasShownPopup, setHasShownPopup] = useState(false);
   const [open1, setOpen1] = useState<boolean>(false);
   const [edit, setEdit] = useState<boolean>(false);
   const [overAllPrice, setOverallPrice] = useState<any>(0);
@@ -261,18 +262,22 @@ const RFQDetails = (props: any) => {
     }
   };
   // Showing the status of kyc/kyb to user
-  useEffect(() => {
-    if (userData?.getUser?.data && getKycStatus(userData?.getUser?.data?.kyc)) {
-      setShowKybPopup(true);
-    }
-  }, [userData?.getUser?.data]);
+  // useEffect(() => {
+  //   if (userData?.getUser?.data && getKycStatus(userData?.getUser?.data?.kyc)) {
+  //     setShowKybPopup(true);
+  //   }
+  // }, [userData?.getUser?.data]);
+const PpdUserDetail=userData?.getUser?.data 
+
+useEffect(() => {
+  // Show popup if isAccountAdded is NOT true (false, null, undefined)
+  if (PpdUserDetail && PpdUserDetail?.isAccountAdded !== true && !hasShownPopup) {
+    setShoBankConfimation(true);
+    setHasShownPopup(true);
+  }
+}, [PpdUserDetail, hasShownPopup]);
   const acceptRFQHandler = async () => {
     // check for user Kyb is done or not
-    if (getKycStatus(userData?.getUser?.data?.kyc)) {
-      setShowKybPopup(true);
-      return;
-    }
-
     if (+overAllPriceOpenRFQ <= 0) {
       toast.error('Overall Estimated Price cannot be 0 or negative.');
       return;
