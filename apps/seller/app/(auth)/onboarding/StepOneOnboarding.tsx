@@ -59,7 +59,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
       });
       // track login event
       // trackMixpanelEvent(TRACK_STEP_WISE_ONBOARDING, {
-      //   step: 'one',
+      //   step: 'STEP_1',
       //   skip: false,
       //   success: data.stepWiseOnboarding.success,
       // });
@@ -90,13 +90,13 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
         variables: {
           input: {
             step: 'STEP_1',
-            skipStep: false,
+            skipStep: true,
           },
         },
       });
       // track login event
       // trackMixpanelEvent(TRACK_STEP_WISE_ONBOARDING, {
-      //   step: 'one',
+      //   step: 'STEP_1',
       //   skip: true,
       //   success: data?.stepWiseOnboarding?.success,
       // });
