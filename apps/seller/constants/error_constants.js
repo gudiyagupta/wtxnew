@@ -101,4 +101,8 @@ export const ABOUT_COMPANY_REQUIRED = 'About Company is required';
 // onboarding step 3
 export const BUSINESS_REG_CERTI_REQUIRED =
   'Business registration certificate is required';
+export const MAX_BUSINESS_REG_CERTI =
+  'Business registration certificate must not exceed 3 documents';
+export const ADDITIONAL_CERTI_REQUIRED =
+  'Please upload the additional certification file';
 export const COMPANY_LOGO_REQUIRED = 'Company logo is required';
