@@ -28,7 +28,7 @@ export const RenderMedia: React.FC<RenderMediaProps> = ({ item, onRemove }) => {
         <a href={item?.url} target="_blank" rel="noopener noreferrer">
           <img
             src={item?.url}
-            alt="Uploaded"
+            alt="uploaded-image"
             height={100}
             className="w-100 rounded"
           />

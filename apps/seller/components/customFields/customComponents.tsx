@@ -253,51 +253,55 @@ const CustomFileUploader: React.FC<CustomFileUploaderProps> = ({
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-  const files = e?.target?.files;
-  if (!files) return;
+    const files = e?.target?.files;
+    if (!files) return;
 
-  const toastId = toast.loading('Uploading...');
+    const toastId = toast.loading('Uploading...');
 
-  try {
-    const fileList = Array?.from(files);
+    try {
+      const fileList = Array?.from(files);
 
-    const oversized = fileList?.some(file => file?.size > maxSizeMB * 1024 * 1024);
-    if (oversized) {
-      toast.error(`Each file must be smaller than ${maxSizeMB}MB.`);
-      return;
+      const oversized = fileList?.some(
+        (file) => file?.size > maxSizeMB * 1024 * 1024
+      );
+      if (oversized) {
+        toast.error(`Each file must be smaller than ${maxSizeMB}MB.`);
+        return;
+      }
+
+      // Upload logic (replace this with actual upload call)
+      const uploaded = await Promise.all(
+        fileList?.map(async (file) => {
+          const result = await Storage.put(
+            `WTX-${Math?.random()?.toString(36)?.substring(2, 15)}?.${file?.name
+              ?.split('.')
+              ?.pop()}`,
+            file,
+            { contentType: file?.type }
+          );
+          const url = await Storage.get(result?.key, { level: 'public' });
+          return {
+            id: result?.key,
+            name: result?.key,
+            type: file?.type?.split('/')[0],
+            url: url?.split('?')[0],
+            desc: name,
+          };
+        })
+      );
+
+      const finalList = multiple
+        ? [...(value || []), ...uploaded]
+        : uploaded[0];
+
+      setFieldValue(name, finalList);
+      toast.success('Uploaded');
+    } catch (err) {
+      toast.error('Failed to upload file. Try again!');
+    } finally {
+      toast.dismiss(toastId);
     }
-
-    // Upload logic (replace this with actual upload call)
-    const uploaded = await Promise.all(
-      fileList?.map(async (file) => {
-        const result = await Storage.put(
-          `WTX-${Math?.random()?.toString(36)?.substring(2, 15)}?.${file?.name?.split('.')?.pop()}`,
-          file,
-          { contentType: file?.type }
-        );
-        const url = await Storage.get(result?.key, { level: 'public' });
-        return {
-          id: result?.key,
-          name: result?.key,
-          type: file?.type?.split('/')[0],
-          url: url?.split('?')[0],
-          desc: name,
-        };
-      })
-    );
-
-    const finalList = multiple
-      ? [...(value || []), ...uploaded]
-      : uploaded[0];
-
-    setFieldValue(name, finalList);
-    toast.success('Uploaded');
-  } catch (err) {
-    toast.error('Failed to upload file. Try again!');
-  } finally {
-    toast.dismiss(toastId);
-  }
-};
+  };
 
   return (
     <div className="mb-3">
@@ -338,29 +342,29 @@ const CustomFileUploader: React.FC<CustomFileUploaderProps> = ({
       </div>
 
       {/* Uploaded Files */}
-      {Array?.isArray(value) ? (
+      {(Array?.isArray(value) || value?.url) && (
         <div className="d-flex flex-wrap gap-2 mt-3">
-          {value?.map((file: any, index: number) => (
+          {Array?.isArray(value) ? (
+            value?.map((file: any, index: number) => (
+              <RenderMedia
+                key={file?.url || index}
+                item={file}
+                onRemove={() => {
+                  const updated = value?.filter(
+                    (_: any, i: number) => i !== index
+                  );
+                  setFieldValue(name, updated);
+                }}
+              />
+            ))
+          ) : (
             <RenderMedia
-              key={file?.url || index}
-              item={file}
-              onRemove={() => {
-                const updated = value?.filter(
-                  (_: any, i: number) => i !== index
-                );
-                setFieldValue(name, updated);
-              }}
+              item={value}
+              onRemove={() => setFieldValue(name, null)}
             />
-          ))}
+          )}
         </div>
-      ) : value?.url ? (
-        <div className="mt-3">
-          <RenderMedia
-            item={value}
-            onRemove={() => setFieldValue(name, null)}
-          />
-        </div>
-      ) : null}
+      )}
 
       {touch && error && <p className="text-danger mt-2 mb-0">{error}</p>}
     </div>
