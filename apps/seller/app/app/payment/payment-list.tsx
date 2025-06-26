@@ -231,14 +231,14 @@ const PaymentList = () => {
                               {paymnet?.orderNumber || 'N/A'}
                             </td>
                             <td className="text-center">$ {paymnet?.amount}</td>
-                            <td className="text-center">{paymnet?.currency}</td>
+                            <td className="text-center">{paymnet?.currency||'USD'}</td>
                             <td
                               className="text-center card_link"
                               // onClick={() => handlePaymentClick(paymnet)}
                             >
                               <a>
-                                {paymnet?.status.charAt(0).toUpperCase() +
-                                  paymnet?.status?.substring(1).toLowerCase()}
+                                {paymnet?.status?.charAt?.(0)?.toUpperCase() +
+                                  paymnet?.status?.substring?.(1).toLowerCase()}
                               </a>
                             </td>
                             <td className="text-center">
