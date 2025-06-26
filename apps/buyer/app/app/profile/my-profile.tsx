@@ -172,6 +172,7 @@ const BuyerProfile = () => {
         const mappedCountries = result?.data?.map((country: any) => ({
           name: country.name,
           label: country.name,
+          code:country.iso2
         }));
         setCountrieesList(mappedCountries)
       })
@@ -319,7 +320,7 @@ const BuyerProfile = () => {
     toast.success('Bank account linked successfully');
     setOpenPayXBankList(false);
   };
-
+console.log("countrylist",countriesList)
   return (
     <Spinner show={loading}>
       <div className="container mt-5">

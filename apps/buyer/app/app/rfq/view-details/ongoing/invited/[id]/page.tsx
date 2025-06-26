@@ -45,6 +45,7 @@ import {
   BUYER_RFQSELLER_ONGOING_QUOTE_ACCEPTED,
 } from 'apps/buyer/constants/mix_panel_constant';
 import { formatDecimalPrice, getFileType } from 'apps/buyer/utils/functions';
+import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 
 type Props = {
   params: { id: string };
@@ -64,6 +65,7 @@ export default function Id({ params }: Props) {
   const [DirectOpen, setDirectOpen] = useState(false);
   const [amount, setamount] = useState('');
   const [bankList, setBankList] = useState([]);
+  const [showBankConfirmation, setShoBankConfimation] = useState(false);
   const [transferLoader, setTranferLoader] = useState(false);
   const [isComponentVisible, setIsComponentVisible] = useState(false);
   const [PoIDData, setPoIdData] = useState('');
@@ -454,11 +456,16 @@ export default function Id({ params }: Props) {
                 className="btn-relative me-2 bg-accept mt-2"
                 disabled={transferLoader}
                 onClick={() => {
-                  setAcceptOpen(true);
-                  trackMixpanelEvent(BUYER_RFQ_SELLER_ONGOING_QUOTEACCEPT, {
-                    quoteId: QuoteDetail?.id,
-                    rfqType: 'Invited',
-                  });
+                  if (!OngoingInviteDetail?.isBankAdded) {
+                    setShoBankConfimation(true);
+                    return;
+                  } else {
+                    setAcceptOpen(true);
+                    trackMixpanelEvent(BUYER_RFQ_SELLER_ONGOING_QUOTEACCEPT, {
+                      quoteId: QuoteDetail?.id,
+                      rfqType: 'Invited',
+                    });
+                  }
                 }}
               >
                 Accept
@@ -1238,8 +1245,10 @@ export default function Id({ params }: Props) {
               // btnName4="Direct Transfer"
               ordertype="rfq"
               setamount={setamount}
-              TrackerCost={parseFloat(QuoteDetail?.trackerData?.trackerCost).toFixed(2)}
-              actualorder={ parseFloat(QuoteDetail?.overallPrice).toFixed(2)}
+              TrackerCost={parseFloat(
+                QuoteDetail?.trackerData?.trackerCost
+              ).toFixed(2)}
+              actualorder={parseFloat(QuoteDetail?.overallPrice).toFixed(2)}
               TrackerNumber={QuoteDetail?.trackerData?.trackerRequired}
               orderAmount={
                 QuoteDetail?.trackerData?.trackerCost
@@ -1269,6 +1278,11 @@ export default function Id({ params }: Props) {
               }}
             />
           )}
+            {showBankConfirmation && (
+                <BankConfirmationModal
+                  onClose={() => setShoBankConfimation(false)}
+                />
+              )}
 
           {bankListOpen && (
             <BankListModal

@@ -135,11 +135,8 @@ const ViewRaisedDetails = () => {
         status: data?.createOpenRFQ?.success,
       });
       if (!data?.createOpenRFQ?.success) {
-        if (!data?.createOpenRFQ?.isBankAdded) {
-          setShoBankConfimation(true);
-        } else {
+       
           toast.error(data?.createOpenRFQ?.message);
-        }
       } else {
         toast.success('Open RFQ Raised Successfully!');
         setOpen(true);
@@ -640,11 +637,7 @@ const ViewRaisedDetails = () => {
                   buyerData={buyerData}
                 />
               )}
-              {showBankConfirmation && (
-                <BankConfirmationModal
-                  onClose={() => setShoBankConfimation(false)}
-                />
-              )}
+              
             </>
           )}
         </Formik>

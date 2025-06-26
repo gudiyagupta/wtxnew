@@ -29,7 +29,7 @@ const RequestForQuotation = (props: any) => {
   // check if sample product
   const searchParams = useSearchParams();
   const isSampleProduct = searchParams.get('isSampleProduct') === 'true';
-  
+
   const [isLoading, setIsLoading] = useState(false);
   const [files, setFiles] = useState<any>([]);
   const totalItems = window.localStorage.getItem('itemUnit') || 1;
@@ -48,7 +48,7 @@ const RequestForQuotation = (props: any) => {
     variables: {
       getBuyerId: buyerId,
     },
-    skip: !buyerId
+    skip: !buyerId,
   });
   const buyerData = profileData?.getBuyer?.data;
   useEffect(() => {
@@ -64,7 +64,7 @@ const RequestForQuotation = (props: any) => {
     date: '',
     specification: '',
     integrity_tracker: 'Yes',
-    attachments: files
+    attachments: files,
   };
 
   // product details
@@ -87,7 +87,7 @@ const RequestForQuotation = (props: any) => {
       toast.error('Please add quantity greater than minimum order quantity');
       return;
     }
-    const NewCount=localStorage.getItem("itemUnit")
+    const NewCount = localStorage.getItem('itemUnit');
     try {
       setLoading(true);
       const { data } = await createInvitedRFQ({
@@ -107,16 +107,12 @@ const RequestForQuotation = (props: any) => {
           },
         },
       });
-      trackMixpanelEvent(BUYER_PRODUCT_QUATATAION_RAISED,{
-      product_id: id,
-      status:data?.createInvitedRFQ?.success
-      })
+      trackMixpanelEvent(BUYER_PRODUCT_QUATATAION_RAISED, {
+        product_id: id,
+        status: data?.createInvitedRFQ?.success,
+      });
       if (!data?.createInvitedRFQ?.success) {
-        if (!data?.createInvitedRFQ?.isBankAdded) {
-          setShoBankConfimation(true);
-        } else {
-          toast.error(data?.createInvitedRFQ?.message);
-        }
+        toast.error(data?.createInvitedRFQ?.message);
       } else {
         toast.success('Request for quotation raised successfully');
         router.push(`/product/${id}`);
@@ -739,10 +735,9 @@ const RequestForQuotation = (props: any) => {
                               />
                             </label>
                           </div>
-                          {errors?.date &&
-                            touched?.date && (
-                              <p className="text-danger">{errors?.date}</p>
-                            )}
+                          {errors?.date && touched?.date && (
+                            <p className="text-danger">{errors?.date}</p>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -780,11 +775,6 @@ const RequestForQuotation = (props: any) => {
                   <AddressModal
                     onClose={() => setShowAddressPopup(false)}
                     buyerData={buyerData}
-                  />
-                )}
-                {showBankConfirmation && (
-                  <BankConfirmationModal
-                    onClose={() => setShoBankConfimation(false)}
                   />
                 )}
               </div>
