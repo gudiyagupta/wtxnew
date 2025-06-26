@@ -574,7 +574,13 @@ const TrackOrder = () => {
               </div>
 
               <div className="col-7">
+                {
+
+                }
                 <div className="d-flex justify-content-between">
+                  {
+                    TrackOrderDetail?.integrityTracker &&
+                    <>
                   <div className="ps-3 mt-4 mb-4">
                     <h3 className="purchase-title f-16 ">
                       {' '}
@@ -587,6 +593,8 @@ const TrackOrder = () => {
                       style={{ marginTop: '-8px' }}
                     ></div>
                   </div>
+                    </>
+                  }
                 </div>
                 {TrackOrderDetail?.integrityTracker &&
                 TrackOrderDetail?.transXOrderType !== 'Transx_Delivery' ? (
