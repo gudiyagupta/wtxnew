@@ -15,13 +15,15 @@ import 'react-datepicker/dist/react-datepicker.css';
 import ToolTip from '../../../../components/tooltip';
 import datepickerImage from '../../../../assets/datepicker.png';
 import { RAISE_RFQ_PPD } from '../../../../graphql/mutation';
-import { GET_RFQ_PPD_QUOTE_DETAIL } from 'apps/buyer/graphql/queries';
+import { GET_PROFILE_INFO, GET_RFQ_PPD_QUOTE_DETAIL } from 'apps/buyer/graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 import { BUYER_RFQPPD_RAISEDPPDRFQ } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import RecommendedDimensions from 'apps/buyer/components/RecommendedDimensions';
 import Tooltip from 'apps/buyer/components/tooltip/variant';
+import { getKycStatus } from 'apps/buyer/utils/functions';
+import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
 interface Dimension {
   length: string;
   width: string;
@@ -51,11 +53,12 @@ const RaiseRFQ = () => {
   const router = useRouter();
   const [createRaiseRfqPpd] = useMutation(RAISE_RFQ_PPD);
   const [isLoading, setIsLoading] = useState<any>(false);
+   const [buyerId, setBuyerId] = useState('');
   const [files, setFiles] = useState<any>([]);
-  const [showBankConfirmation, setShoBankConfimation] = useState(false);
   const [edit, setEdit] = useState<boolean>(false);
   const [loading, setLoading] = useState(false);
   const [Notes, setNotes] = useState('');
+ const [showAddressPopUp, setShowAddressPopup] = useState(false);
   const searchParams = useSearchParams();
   const Id = searchParams.get('id');
   const { loading: detailsLoader, data } = useQuery(GET_RFQ_PPD_QUOTE_DETAIL, {
@@ -67,6 +70,19 @@ const RaiseRFQ = () => {
     skip: !Id, // Skip the query if Id is not present
   });
   const Rfq_Ppd_Quote_Detail = data?.getPPDRFQDetails?.data;
+  const getBuyerID = () => {
+      const userID = window.localStorage.getItem('userId') || '';
+      setBuyerId(userID);
+    };
+    const { data: profileData } = useQuery(GET_PROFILE_INFO, {
+      variables: {
+        getBuyerId: buyerId,
+      },
+    });
+    const buyerData = profileData?.getBuyer?.data;
+    useEffect(() => {
+      getBuyerID();
+    }, []);
   console.log('RaisedPPDDetails', Rfq_Ppd_Quote_Detail);
 
   const [packages, setPackages] = useState<Package[]>([
@@ -175,9 +191,17 @@ const RaiseRFQ = () => {
       .required('Expected Delivery Time  is a required field'),
     expiryDate: yup.string().trim().required('Expiry Date is a required field'),
   });
-
+  useEffect(() => {
+    if (buyerData && getKycStatus(buyerData.kyc)) {
+      setShowAddressPopup(true);
+    }
+  }, [buyerData]);
   // Create Raise Rfq PPD api call
   const handleSubmit = async (values: any) => {
+      if (getKycStatus(buyerData?.kyc)) {
+            setShowAddressPopup(true);
+            return;
+          }
     setLoading(true);
     const {
       expectedPrice,
@@ -221,13 +245,7 @@ const RaiseRFQ = () => {
         window.location.href = '/app/rfq';
       } else {
         if (!data?.raiseRFQPPD?.success) {
-          if (!data?.raiseRFQPPD?.isBankAdded) {
-            setShoBankConfimation(true);
-          }
-          else {
-
-            toast.error(data?.raiseRFQPPD?.message);
-          }
+         toast.error(data?.raiseRFQPPD?.message);
         }
       }
       setLoading(false);
@@ -1076,9 +1094,13 @@ const RaiseRFQ = () => {
                   </div>
                 </div>
               </form>
-              {showBankConfirmation && (
-                <BankConfirmationModal onClose={() => setShoBankConfimation(false)} />
-              )}
+            
+               {showAddressPopUp && (
+                              <AddressModal
+                                onClose={() => setShowAddressPopup(false)}
+                                buyerData={buyerData}
+                              />
+                            )}
             </>
           )}
         </Formik>

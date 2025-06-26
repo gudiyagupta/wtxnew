@@ -50,6 +50,11 @@ const InvitedRfq = ({invitedSearchParam,invitedfilterr}:any) => {
           must: [
             { terms: { status: ['Raised', 'Ongoing_Discussion'] } },
             { term: { __typename: 'InvitedRFQ' } },
+              {
+              term: {
+                sellerId: id,
+              },
+            },
             
                 {
               range: {

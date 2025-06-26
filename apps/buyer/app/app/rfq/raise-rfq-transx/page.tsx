@@ -13,7 +13,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import ToolTip from '../../../../components/tooltip';
 import datepickerImage from '../../../../assets/datepicker.png';
 import { RAISE_RFQ_TRANSX } from '../../../../graphql/mutation';
-import { GET_ORDERS, GET_RFQ_TRANSX_DETAIL } from 'apps/buyer/graphql/queries';
+import { GET_ORDERS, GET_PROFILE_INFO, GET_RFQ_TRANSX_DETAIL } from 'apps/buyer/graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
 import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
 import ViewRaiseRFQ from '../raise-rfq-shipment/[id]';
@@ -23,6 +23,8 @@ import goXRfqValidation from 'apps/buyer/validations/goXRfqValidation';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_RFQGOX_RAISEDGOXRFQ } from 'apps/buyer/constants/mix_panel_constant';
+import { getKycStatus } from 'apps/buyer/utils/functions';
+import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
 
 const DynamicBundledEditor = dynamic(
   () => import('../../../../components/text-editor/variant'),
@@ -59,6 +61,7 @@ const RaiseRFQ = () => {
   const [createTransxRFQ] = useMutation(RAISE_RFQ_TRANSX);
   const [isLoading, setIsLoading] = useState<any>(false);
   const [files, setFiles] = useState<any>([]);
+  const [buyerId, setBuyerId] = useState('');
   const [UserId, SetUserId] = useState('');
   const [poSelectionType, setPoSelectionType] = useState('Seller');
   const [openTracker, setOpenTracker] = useState(false);
@@ -83,6 +86,7 @@ const RaiseRFQ = () => {
   >([]);
   const [selectedStates, setSelectedStates] = useState([]);
   const [selectedCities, setSelectedCities] = useState([]);
+  const [showAddressPopUp, setShowAddressPopup] = useState(false);
   const [loading, setLoading] = useState(false);
   const [Notes, setNotes] = useState('');
   const searchParams = useSearchParams();
@@ -96,7 +100,24 @@ const RaiseRFQ = () => {
     skip: !Id, // Skip the query if Id is not present
   });
   const TransX_rfq_detail = data?.getTransxRFQDetails?.data;
-
+  const getBuyerID = () => {
+    const userID = window.localStorage.getItem('userId') || '';
+    setBuyerId(userID);
+  };
+  const { data: profileData } = useQuery(GET_PROFILE_INFO, {
+    variables: {
+      getBuyerId: buyerId,
+    },
+  });
+  const buyerData = profileData?.getBuyer?.data;
+  useEffect(() => {
+    getBuyerID();
+  }, []);
+  useEffect(() => {
+    if (buyerData && getKycStatus(buyerData.kyc)) {
+      setShowAddressPopup(true);
+    }
+  }, [buyerData]);
   useEffect(() => {
     const userid = window.localStorage.getItem('userId') || '';
     SetOrderFilter({ ...orderFIlter, buyerId: userid });
@@ -423,6 +444,10 @@ const RaiseRFQ = () => {
 
   // Create Raise Rfq PPD api call
   const handleSubmit = async (values: any) => {
+      if (getKycStatus(buyerData?.kyc)) {
+            setShowAddressPopup(true);
+            return;
+          }
   setLoading(true);
 const isAtLeastOneCompleteDeliveryObject = (data: DeliveryData[]): boolean => {
   return data.some((entry) => {
@@ -535,11 +560,8 @@ if (!isAtLeastOneCompleteDeliveryObject(deliveryData) && poSelectionType === 'Pp
         window.location.href = '/app/rfq';
       } else {
         if (!data?.createTransxRFQ?.success) {
-          if (!data?.createTransxRFQ?.isBankAdded) {
-            setShoBankConfimation(true);
-          } else {
+         
             toast.error(data?.createTransxRFQ?.message);
-          }
         }
       }
       setLoading(false);
@@ -1715,11 +1737,13 @@ if (!isAtLeastOneCompleteDeliveryObject(deliveryData) && poSelectionType === 'Pp
                   setOpenTracker={setOpenTracker}
                 />
               )}
-              {showBankConfirmation && (
-                <BankConfirmationModal
-                  onClose={() => setShoBankConfimation(false)}
+               {showAddressPopUp && (
+                <AddressModal
+                  onClose={() => setShowAddressPopup(false)}
+                  buyerData={buyerData}
                 />
               )}
+            
             </>
           )}
         </Formik>

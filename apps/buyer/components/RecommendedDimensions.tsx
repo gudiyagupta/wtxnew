@@ -24,13 +24,12 @@ const RecommendedDimensions = () => {
       <div>
         <div className="text-black">
           <h4 className="mb-3">
-            ✅ <strong>Recommended Validations</strong>
+            <strong>Package Requirements</strong>
           </h4>
 
-          <h5 className="mt-4">1. Weight-to-Dimension Ratio Check</h5>
-          <ul className="mb-4">
-            <li>Use these guidelines for balance:</li>
-          </ul>
+          <h5 className="mt-4">  Please ensure your package meets the minimum size guidelines for its weight.
+            These checks help maintain balance, safety, and proper processing.</h5>
+        
 
           <div className="table-responsive custom_scrollbar overflow-y-auto maxH200">
             <table className="table table-bordered text-black">

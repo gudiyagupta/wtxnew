@@ -567,7 +567,9 @@ const combinedRecords = uniqueRecords.map((tempRecord) => {
                 </div>
               </div>
               <div className="col-7">
-                <div className="d-flex justify-content-between">
+                {
+                  TrackOrderDetail?.integrityTracker &&
+                    <div className="d-flex justify-content-between">
                   <div className="ps-3 mt-4 mb-4">
                     <h3 className="purchase-title f-16 ">
                       {' '}
@@ -581,6 +583,8 @@ const combinedRecords = uniqueRecords.map((tempRecord) => {
                     ></div>
                   </div>
                 </div>
+                }
+              
                 {TrackOrderDetail?.integrityTracker ? (
                   <>
                     <div

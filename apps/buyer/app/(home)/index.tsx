@@ -47,7 +47,7 @@ export default function Home() {
       if (getLoggedUser() && AiData?.length === 0) {
         GetAiHistory(dispatch);
       }
-    }, [AiData]);
+    }, []);
 
   const getBuyerID = () => {
     const userID = window.localStorage.getItem('userId') || '';
