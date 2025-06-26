@@ -1,16 +1,27 @@
 'use client';
 // third party
+import toast from 'react-hot-toast';
 import { Field, Formik } from 'formik';
 import PhoneInputWithCountrySelect from 'react-phone-number-input';
 // custom
-import { CustomDropdown, CustomInput } from 'apps/seller/components';
+import useOnboarding from './useOnboarding';
+import { ButtonSpinner, CustomDropdown, CustomInput } from 'apps/seller/components';
 import stepTwoValidationSchema from 'apps/seller/validations/onboarding/stepTwoValidation';
 import { StepOnboardingProps } from './interface';
 import { BACK_ARROW_ICON } from 'apps/seller/assets';
+import { businessTypeDropdown, industryTypeDropdown } from './constant';
 
 const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
+  currentStep,
   handleStepChange,
 }) => {
+  const {
+    stepWiseOnboardingAction,
+    stepWiseOnboardingLoading,
+    skipStep,
+    setSkipStep,
+  } = useOnboarding();
+
   // form values - step 2
   const stepTwoInitialValues = {
     businessRegistrationNumber: '',
@@ -23,17 +34,86 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
   };
 
   // handle submit step 2
-  const handleSubmitStepTwo = (values: any) => {
+  const handleSubmitStepTwo = async (values: any) => {
     console.log('step 2 values', values);
     // go to next step
-    handleStepChange(3);
+    handleStepChange(currentStep + 1);
+    // return
+    try {
+      const { data } = await stepWiseOnboardingAction({
+        variables: {
+          input: {
+            step: 'STEP_2',
+            skipStep: false,
+            step2Data: {
+              businessRegistrationNumber: values?.businessRegistrationNumber,
+              typeOfBusiness: values?.typeOfBusiness,
+              businessEmailId: values?.businessEmailId,
+              typeOfIndustry: values?.typeOfIndustry,
+              businessPhoneNumber: values?.businessPhoneNumber,
+              companyWebsite: values?.companyWebsite,
+              aboutCompany: values?.aboutCompany,
+            },
+          },
+        },
+      });
+      // track login event
+      // trackMixpanelEvent(TRACK_STEP_WISE_ONBOARDING, {
+      //   step: 'STEP_2',
+      //   skip: false,
+      //   success: data?.stepWiseOnboarding?.success,
+      // });
+
+      // handle response
+      if (data?.stepWiseOnboarding?.success) {
+        toast.success(data?.stepWiseOnboarding?.message);
+        // go to next step
+        handleStepChange(currentStep + 1);
+      } else {
+        toast.error(data?.stepWiseOnboarding?.message);
+      }
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err?.message);
+    }
   };
 
   // function to handle skip
-  const handleSkipStep = () => {
-    console.log('handleSkipStep');
+  const handleSkipStep = async () => {
     // go to next step
-    handleStepChange(3);
+    // handleStepChange(currentStep + 1);
+    // return;
+    // call onboarding api to skip step 2
+    try {
+      setSkipStep(true);
+      const { data } = await stepWiseOnboardingAction({
+        variables: {
+          input: {
+            step: 'STEP_2',
+            skipStep: true,
+          },
+        },
+      });
+      // track login event
+      // trackMixpanelEvent(TRACK_STEP_WISE_ONBOARDING, {
+      //   step: 'STEP_2',
+      //   skip: true,
+      //   success: data?.stepWiseOnboarding?.success,
+      // });
+      // handle response
+      if (data?.stepWiseOnboarding?.success) {
+        toast.success(data?.stepWiseOnboarding?.message);
+        // go to next step
+        handleStepChange(currentStep + 1);
+      } else {
+        toast.error(data?.stepWiseOnboarding?.message);
+      }
+    } catch (err: any) {
+      console.log(err);
+      toast.error(err?.message);
+    } finally {
+      setSkipStep(false);
+    }
   };
 
   return (
@@ -84,7 +164,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
                 type="string"
                 showLabel
                 showInputBelow
-                options={[]}
+                options={businessTypeDropdown}
                 handleChange={handleChange}
               />
 
@@ -99,7 +179,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
                 type="string"
                 showLabel
                 showInputBelow
-                options={[]}
+                options={industryTypeDropdown}
                 handleChange={handleChange}
               />
 
@@ -132,11 +212,6 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
                     setFieldValue('businessPhoneNumber', e);
                   }}
                 />
-                {/* {errors.businessPhoneNumber &&
-                touched.businessPhoneNumber &&
-                errors.businessPhoneNumber && (
-                  <p className="text-danger">{errors?.businessPhoneNumber}</p>
-                )} */}
               </div>
 
               {/* Company Website (Input field) - Not Required */}
@@ -170,7 +245,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
             <div className="mt-5 d-flex justify-content-between">
               <button
                 className="border-0 btn-light rounded-2 px-5 p-2 d-flex"
-                onClick={() => handleStepChange(1)}
+                onClick={() => handleStepChange(currentStep - 1)}
               >
                 <img
                   src={BACK_ARROW_ICON?.src}
@@ -184,16 +259,25 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
                 <button
                   className="bg-dark flex-grow-1 p-2 rounded-2 text-white"
                   type="submit"
-                  // onClick={onComplete}
+                  disabled={skipStep && stepWiseOnboardingLoading}
                 >
-                  Next
+                  {!skipStep && stepWiseOnboardingLoading ? (
+                    <ButtonSpinner />
+                  ) : (
+                    'Next'
+                  )}
                 </button>
                 <button
                   className="border-0 btn-light rounded-2 p-2 flex-grow-1"
                   type="button"
                   onClick={handleSkipStep}
+                  disabled={!skipStep && stepWiseOnboardingLoading}
                 >
-                  Skip & Go Next
+                  {skipStep && stepWiseOnboardingLoading ? (
+                    <ButtonSpinner />
+                  ) : (
+                    'Skip & Go Next'
+                  )}
                 </button>
               </div>
             </div>
