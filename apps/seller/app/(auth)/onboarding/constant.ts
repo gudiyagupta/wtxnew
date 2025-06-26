@@ -9,3 +9,9 @@ export const industryTypeDropdown = [
   { label: 'Industry 2', value: 'Industry 2' },
   { label: 'Industry 3', value: 'Industry 3' },
 ];
+
+export const certificatesDropdown = [
+  { label: 'Trade Certificate', value: 'Trade Certificate' },
+  { label: 'FSSAI Certificate', value: 'FSSAI Certificate' },
+  { label: 'Agriculture Certificate', value: 'Agriculture Certificate' },
+  ];
