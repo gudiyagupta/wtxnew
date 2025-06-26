@@ -69,7 +69,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
         // redirect to dashboard
-        // window.location.href = '/app/dashboard'
+        window.location.href = '/app/dashboard'
       } else {
         toast.error(data?.stepWiseOnboarding?.message);
       }
@@ -104,6 +104,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
         // redirect to dashboard
+        window.location.href = '/app/dashboard'
       } else {
         toast.error(data?.stepWiseOnboarding?.message);
       }
