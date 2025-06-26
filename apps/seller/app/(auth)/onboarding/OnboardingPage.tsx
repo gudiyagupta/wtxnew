@@ -15,11 +15,11 @@ const OnboardingPage = () => {
   const renderStep = () => {
     switch (step) {
       case 1:
-        return <StepOneOnboarding handleStepChange={goToStep} />;
+        return <StepOneOnboarding currentStep={step} handleStepChange={goToStep} />;
       case 2:
-        return <StepTwoOnboarding handleStepChange={goToStep} />;
+        return <StepTwoOnboarding currentStep={step} handleStepChange={goToStep} />;
       case 3:
-        return <StepThreeOnboarding handleStepChange={goToStep} />;
+        return <StepThreeOnboarding currentStep={step} handleStepChange={goToStep} />;
       default:
         return null;
     }
