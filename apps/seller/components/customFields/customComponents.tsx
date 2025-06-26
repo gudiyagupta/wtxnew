@@ -122,16 +122,16 @@ export const CustomDropdown: React.FC<any> = ({
   const error = getIn(errors, field?.name);
 
   return (
-    <div className={`row mt-3 ${showInputBelow ? 'flex-column' : ''}`}>
+    <div className={`row mt-3 ${showInputBelow ? 'flex-column' : ''}`}>      
       {showLabel && (
-        <div className="col-4">
-          <label className="form-label-custom " htmlFor={name}>
-            <span className="form-label-custom fw-semibold">
-              {label} {isRequired && <span className="text-danger">*</span>}
-            </span>
-          </label>
-        </div>
-      )}
+          <div className={showInputBelow ? 'col-12 mb-1' : 'col-4'}>
+            <label className="form-label-custom " htmlFor={name}>
+              <span className="form-label-custom fw-semibold">
+                {label} {isRequired && <span className="text-danger">*</span>}
+              </span>
+            </label>
+          </div>
+        )}
       <div
         className={showLabel ? (showInputBelow ? 'col-12' : 'col-8') : 'col-12'}
       >
@@ -152,7 +152,7 @@ export const CustomDropdown: React.FC<any> = ({
           </select>
         </div>
         {showError && error && touch && (
-          <p className="text-danger mb-2">{error}</p>
+          <p className="text-danger">{error}</p>
         )}
       </div>
     </div>
