@@ -49,6 +49,7 @@ import {
   BUYER_RFQGOX_ONGOING_QUOTE_ACCEPTED,
 } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
+import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 
 type Props = {
   params: { id: string; sellerId: string };
@@ -67,6 +68,7 @@ export default function Id({ params }: Props) {
   const [Fullscreenopen, setFullscreenopen] = useState<boolean>(false);
   const [requestOpen, setRequestOpen] = useState(false);
   const [acceptOpen, setAcceptOpen] = useState(false);
+  const [showBankConfirmation, setShoBankConfimation] = useState(false);
   const [bankListOpen, setBankListOpen] = useState(false);
   const [amount, setamount] = useState('');
   const [PayxOpen, setPAyxOpen] = useState(false);
@@ -282,7 +284,9 @@ export default function Id({ params }: Props) {
         variables: {
           input: {
             accountId: selectedBank?.account_id,
-            amount: parseFloat(QuoteDetail?.overallPrice).toFixed(2)?.toString(),
+            amount: parseFloat(QuoteDetail?.overallPrice)
+              .toFixed(2)
+              ?.toString(),
             // Todo : Harcoded for now - Remove after confirmation with Vipin
             receipientEmail: 'vani@yopmail.com',
             receipientId: TransXQuoteDetailData?.TransxInfo?.id,
@@ -326,8 +330,10 @@ export default function Id({ params }: Props) {
           input: {
             paymentBy: 'RFQ',
             accountId: UserId,
-            amount: parseFloat(QuoteDetail?.overallPrice).toFixed(2)?.toString(),
-              quoteId:RfqId,
+            amount: parseFloat(QuoteDetail?.overallPrice)
+              .toFixed(2)
+              ?.toString(),
+            quoteId: RfqId,
             // Todo : Harcoded for now - Remove after confirmation with Vipin
             receipientEmail: 'vani@yopmail.com',
             receipientId: TransXQuoteDetailData?.TransxInfo?.id,
@@ -479,11 +485,16 @@ export default function Id({ params }: Props) {
               <button
                 className="btn-relative me-2 bg-accept mt-1"
                 onClick={() => {
-                  setAcceptOpen(true);
-                  trackMixpanelEvent(BUYER_RFQ_GOX_ONGOING_QUOTEACCEPT, {
-                    quoteId: QuoteDetail?.id,
-                    rfqType: 'open',
-                  });
+                  if (!Rfq_Ppd_Quote_Detail?.isBankAdded) {
+                    setShoBankConfimation(true);
+                    return;
+                  } else {
+                    setAcceptOpen(true);
+                    trackMixpanelEvent(BUYER_RFQ_GOX_ONGOING_QUOTEACCEPT, {
+                      quoteId: QuoteDetail?.id,
+                      rfqType: 'open',
+                    });
+                  }
                 }}
                 disabled={transferLoader}
               >
@@ -1478,6 +1489,11 @@ export default function Id({ params }: Props) {
               onSubmit={makeDirectTransferApiCall}
             />
           )}
+            {showBankConfirmation && (
+                <BankConfirmationModal
+                  onClose={() => setShoBankConfimation(false)}
+                />
+              )}
           {bankListOpen && (
             <BankListModal
               banks={bankList}

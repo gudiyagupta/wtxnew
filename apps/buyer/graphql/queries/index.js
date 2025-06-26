@@ -2320,6 +2320,7 @@ export const GET_ONGOING_RFQ_DETAIL = gql`
   query Data($input: GetRFQDetailsInput!) {
     getRFQDetails(input: $input) {
       data {
+       isBankAdded
         productExtraImage {
           name
           type
@@ -2825,6 +2826,7 @@ export const GET_RFQ_PPD_QUOTE_DETAIL = gql`
   query GetPPDRFQDetails($input: GetPPDRFQDetailsInput!) {
     getPPDRFQDetails(input: $input) {
       data {
+        isBankAdded
         productName
         country
         createdAt
@@ -2891,6 +2893,7 @@ export const GET_RFQ_TRANSX_DETAIL = gql`
   query GetTransxRFQDetails($input: GetPPDRFQDetailsInput!) {
     getTransxRFQDetails(input: $input) {
       data {
+      isBankAdded
         productName
           country
           PackageDimesions {
