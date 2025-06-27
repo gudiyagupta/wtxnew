@@ -276,7 +276,7 @@ useEffect(() => {
     setHasShownPopup(true);
   }
 }, [PpdUserDetail, hasShownPopup]);
-  const acceptRFQHandler = async () => {
+  const acceptRFQHandler = async () => { 
     // check for user Kyb is done or not
     if (+overAllPriceOpenRFQ <= 0) {
       toast.error('Overall Estimated Price cannot be 0 or negative.');
