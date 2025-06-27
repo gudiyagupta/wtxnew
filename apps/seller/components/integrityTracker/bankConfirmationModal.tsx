@@ -18,7 +18,7 @@ const BankConfirmationModal = (props: any) => {
           <div
             className="modal-content position-relative"
             style={{
-              height: '220px',
+              height: '200px',
               width: '550px',
             }}
           >

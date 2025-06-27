@@ -32,6 +32,7 @@ import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 import { RecommendedDimensions } from 'apps/seller/components';
 // api
 import { GET_SELLER_RFQ_DETAIL } from 'apps/seller/graphql/queries/rfq';
+import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
 
 
 const RfqOpenSendQuote = (props: any) => {
@@ -72,6 +73,7 @@ const RfqOpenSendQuote = (props: any) => {
   const [packageError, setPackageError] = useState<boolean>(false);
   const [trackerDetailsError, setTrackerDetailsError] = useState('');
   const [hsnCode, setHsnCode] = useState('');
+  const [hasShownPopup, setHasShownPopup] = useState(false);
   const [loading, setLoading] = useState(false);
   const [showSpinner, setShowSpinner] = useState(false);
   const router = useRouter();
@@ -81,7 +83,45 @@ const RfqOpenSendQuote = (props: any) => {
     variables: { rfqId: id, rfqType: 'Open' },
   });
   const matchedItem = openRfqData?.getRFQDetails?.data?.rfqData
+  //   const {
+  //   loading:sellerloading,
+  //   data:sellerdata,
+  //   refetch: refetchSellerDetails,
+  // } = useQuery(GET_USER_DETAILS, {
+  //   variables: {
+  //     sellerId: currentSeller,
+  //   },
+  //   skip: !currentSeller,
+  // });
+  //  const SellerDetail = sellerdata?.getSellerDetailsById?.data;
+  //  console.log("SellerDetail",SellerDetail)
+  //  useEffect(()=>{
+  //   if(!SellerDetail?.isAccountAdded){
+  //     console.log("click")
+  //     setShoBankConfimation(true)
+  //   }
+  //  },[SellerDetail])
+const {
+  loading: sellerloading,
+  data: sellerdata,
+  refetch: refetchSellerDetails,
+} = useQuery(GET_USER_DETAILS, {
+  variables: {
+    sellerId: currentSeller,
+  },
+  skip: !currentSeller,
+});
 
+const SellerDetail = sellerdata?.getSellerDetailsById?.data;
+
+
+useEffect(() => {
+  // Show popup if isAccountAdded is NOT true (false, null, undefined)
+  if (SellerDetail && SellerDetail?.isAccountAdded !== true && !hasShownPopup) {
+    setShoBankConfimation(true);
+    setHasShownPopup(true);
+  }
+}, [SellerDetail, hasShownPopup]);
   useEffect(() => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
