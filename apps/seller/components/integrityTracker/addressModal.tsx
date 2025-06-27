@@ -24,7 +24,7 @@ const AddressModal = (props: any) => {
           <div
             className="modal-content position-relative"
             style={{
-              height: '170px',
+              height: '210px',
               width: '550px',
             }}
           >
@@ -40,12 +40,26 @@ const AddressModal = (props: any) => {
               />
             </div>
 
-            <p className="text-center mt-5">
-              {' '}
-              {text ? text : 'Please complete your KYB before creating any product.'}
-              <br />
-              To complete KYB, please click yes.
-            </p>
+            {props?.title ? (
+              <>
+                <p className="text-center mt-8">
+                  Please complete your KYB verification to access all features.
+                  <br />
+                  To Complete KYB, please click yes.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-center mt-5">
+                  {' '}
+                  {text
+                    ? text
+                    : 'Please complete your KYB before creating any product.'}
+                  <br />
+                  To complete KYB, please click yes.
+                </p>
+              </>
+            )}
             <div
               className="modal-body mb-9 mt-3"
               style={{ marginTop: '', padding: '0px 30px' }}
