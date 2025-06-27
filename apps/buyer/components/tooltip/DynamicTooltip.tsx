@@ -1,7 +1,6 @@
 'use client';
 import Image from 'next/image';
 import { useRef, useState } from 'react';
-import { ALERT_ICON } from 'apps/seller/assets';
 import styles from './Tooltip.module.css'; 
 
 const Tooltip = ({ children }: { children: React.ReactNode }) => {
@@ -42,7 +41,7 @@ const Tooltip = ({ children }: { children: React.ReactNode }) => {
         {children}
       </div>
       <span ref={iconRef} className="cursor-pointer">
-        <Image src={ALERT_ICON} height={24} width={24} alt="help" />
+        <Image src="/data/alert.png" height={24} width={24} alt="help" />
       </span>
     </div>
   );
