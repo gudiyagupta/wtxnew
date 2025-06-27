@@ -21,9 +21,9 @@ import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankCo
 import { BUYER_RFQPPD_RAISEDPPDRFQ } from 'apps/buyer/constants/mix_panel_constant';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import RecommendedDimensions from 'apps/buyer/components/RecommendedDimensions';
-import Tooltip from 'apps/buyer/components/tooltip/variant';
 import { getKycStatus } from 'apps/buyer/utils/functions';
 import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
+import Tooltip from 'apps/buyer/components/tooltip/DynamicTooltip';
 interface Dimension {
   length: string;
   width: string;
@@ -685,7 +685,7 @@ const RaiseRFQ = () => {
                         <h5 className="mt-5">
                           Packaging Requirements{' '}
                           <span className="text-danger">*</span>
-                          <Tooltip text="package-dimension">
+                          <Tooltip>
                             <RecommendedDimensions />
                           </Tooltip>
                         </h5>

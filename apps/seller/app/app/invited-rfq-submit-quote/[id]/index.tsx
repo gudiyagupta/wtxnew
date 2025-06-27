@@ -31,8 +31,9 @@ import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
 import BankConfirmationModal from 'apps/seller/components/integrityTracker/bankConfirmationModal';
 import { trackMixpanelEvent } from 'apps/seller/utils';
 import { TRACK_INVITED_RFQ_QUOTE_SUBMIT } from 'apps/seller/constants';
-import { RecommendedDimensions, Tooltip } from 'apps/seller/components';
-
+import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
+import { RecommendedDimensions } from 'apps/seller/components';
+\
 const InvitedRfqSumbitQuote = (props: any) => {
   const { id } = useParams();
   const [loading, setLoading] = useState(false);
@@ -1187,7 +1188,7 @@ const InvitedRfqSumbitQuote = (props: any) => {
                                     <h5 className="mt-5">
                                       Package dimension/weight{' '}
                                       <span className="text-danger">*</span>
-                                      <Tooltip text="package-dimension">
+                                      <Tooltip>
                                         <RecommendedDimensions />
                                       </Tooltip>
                                     </h5>

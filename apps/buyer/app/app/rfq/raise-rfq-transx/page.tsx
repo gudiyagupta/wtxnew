@@ -25,6 +25,8 @@ import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_RFQGOX_RAISEDGOXRFQ } from 'apps/buyer/constants/mix_panel_constant';
 import { getKycStatus } from 'apps/buyer/utils/functions';
 import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
+import Tooltip from 'apps/buyer/components/tooltip/DynamicTooltip';
+import RecommendedDimensions from 'apps/buyer/components/RecommendedDimensions';
 
 const DynamicBundledEditor = dynamic(
   () => import('../../../../components/text-editor/variant'),
@@ -1241,6 +1243,9 @@ if (!isAtLeastOneCompleteDeliveryObject(deliveryData) && poSelectionType === 'Pp
                                   <div className="col-md-6">
                                     <label htmlFor="dimension" className="py-2">
                                       Dimension (L x W x H Per Box)
+                                      <Tooltip>
+                                        <RecommendedDimensions/>
+                                      </Tooltip>
                                     </label>
                                     <div className="d-flex ">
                                       <div className="d-flex align-items-center input-group me-1">
