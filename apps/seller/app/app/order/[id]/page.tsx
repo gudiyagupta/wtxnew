@@ -207,7 +207,8 @@ export default function OrderDetails({ params }: any) {
           return;
         }
       }
-    } else {
+    }
+
       setStatusLoading(true);
       try {
         const { data } = await updateOrderStatus({
@@ -227,7 +228,6 @@ export default function OrderDetails({ params }: any) {
         toast.error(err.message);
         setStatusLoading(false);
       }
-    }
   };
 
   useEffect(() => {

@@ -13,7 +13,11 @@ import 'react-datepicker/dist/react-datepicker.css';
 import ToolTip from '../../../../components/tooltip';
 import datepickerImage from '../../../../assets/datepicker.png';
 import { RAISE_RFQ_TRANSX } from '../../../../graphql/mutation';
-import { GET_ORDERS, GET_PROFILE_INFO, GET_RFQ_TRANSX_DETAIL } from 'apps/buyer/graphql/queries';
+import {
+  GET_ORDERS,
+  GET_PROFILE_INFO,
+  GET_RFQ_TRANSX_DETAIL,
+} from 'apps/buyer/graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
 import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
 import ViewRaiseRFQ from '../raise-rfq-shipment/[id]';
@@ -73,7 +77,7 @@ const RaiseRFQ = () => {
     asc: false,
     orderStatus: 'OPEN',
     poType: 'Ppd',
-    searchForPPdOrder:true
+    searchForPPdOrder: true,
   });
   const [SellerOrderFIlter, SetSellerOrderFilter] = useState<any>({
     asc: false,
@@ -130,8 +134,8 @@ const RaiseRFQ = () => {
     },
     skip: !UserId,
   });
-  const OrderListData = OrderList?.searchOrders?.items
-    
+  const OrderListData = OrderList?.searchOrders?.items;
+
   const [deliveryData, setDeliveryData] = useState<DeliveryData[]>([
     {
       deliveryAddress: {
@@ -444,60 +448,62 @@ const RaiseRFQ = () => {
 
   // Create Raise Rfq PPD api call
   const handleSubmit = async (values: any) => {
-      if (getKycStatus(buyerData?.kyc)) {
-            setShowAddressPopup(true);
-            return;
-          }
-  setLoading(true);
-const isAtLeastOneCompleteDeliveryObject = (data: DeliveryData[]): boolean => {
-  return data.some((entry) => {
-    const { deliveryAddress, PackageDimesions } = entry;
+    if (getKycStatus(buyerData?.kyc)) {
+      setShowAddressPopup(true);
+      return;
+    }
+    setLoading(true);
+    const isAtLeastOneCompleteDeliveryObject = (
+      data: DeliveryData[]
+    ): boolean => {
+      return data.some((entry) => {
+        const { deliveryAddress, PackageDimesions } = entry;
 
-    // Destructure and exclude addressLine2
-    const {
-      addressLine1,
-      city,
-      state,
-      country,
-      zipCode,
-    } = deliveryAddress || {};
+        // Destructure and exclude addressLine2
+        const { addressLine1, city, state, country, zipCode } =
+          deliveryAddress || {};
 
-    const {
-      boxCount,
-      height,
-      length,
-      weight,
-      width,
-      measurementUnit,
-      unit,
-    } = PackageDimesions || {};
+        const {
+          boxCount,
+          height,
+          length,
+          weight,
+          width,
+          measurementUnit,
+          unit,
+        } = PackageDimesions || {};
 
-    const requiredFields = [
-      addressLine1,
-      city,
-      state,
-      country,
-      zipCode,
-      boxCount,
-      height,
-      length,
-      weight,
-      width,
-      measurementUnit,
-      unit,
-    ];
+        const requiredFields = [
+          addressLine1,
+          city,
+          state,
+          country,
+          zipCode,
+          boxCount,
+          height,
+          length,
+          weight,
+          width,
+          measurementUnit,
+          unit,
+        ];
 
-    // Check that all required fields are non-null, non-undefined, and non-empty string
-    return requiredFields.every(
-      (field) => field !== null && field !== undefined && field !== ''
-    );
-  });
-};
-if (!isAtLeastOneCompleteDeliveryObject(deliveryData) && poSelectionType === 'Ppd') {
-  toast.error('Please fill at least one field in Delivery Address or Package Dimensions.');
-  setLoading(false)
-  return
-}
+        // Check that all required fields are non-null, non-undefined, and non-empty string
+        return requiredFields.every(
+          (field) => field !== null && field !== undefined && field !== ''
+        );
+      });
+    };
+    if (
+      !isAtLeastOneCompleteDeliveryObject(deliveryData) &&
+      poSelectionType === 'Ppd'
+    ) {
+      toast.error(
+        'Please fill at least one field in Delivery Address or Package Dimensions.'
+      );
+      setLoading(false);
+      return;
+    }
     const {
       expiryDate,
       estimateTime,
@@ -560,8 +566,7 @@ if (!isAtLeastOneCompleteDeliveryObject(deliveryData) && poSelectionType === 'Pp
         window.location.href = '/app/rfq';
       } else {
         if (!data?.createTransxRFQ?.success) {
-         
-            toast.error(data?.createTransxRFQ?.message);
+          toast.error(data?.createTransxRFQ?.message);
         }
       }
       setLoading(false);
@@ -780,6 +785,25 @@ if (!isAtLeastOneCompleteDeliveryObject(deliveryData) && poSelectionType === 'Pp
                                   selectedOrder?.orderStatus === 'DELIVERED'
                                     ? selectedOrder?.deliveryAddress?.zipCode
                                     : selectedOrder?.pickupAddress?.zipCode,
+                                deliveryAddress: {
+                                  addressLine1:
+                                    selectedOrder?.deliveryAddress
+                                      ?.addressLine1 || '',
+
+                                  addressLine2:
+                                    selectedOrder?.deliveryAddress
+                                      ?.addressLine2 || '',
+                                  country:
+                                    selectedOrder?.deliveryAddress?.country ||
+                                    '',
+                                  state:
+                                    selectedOrder?.deliveryAddress?.state || '',
+                                  zipCode:
+                                    selectedOrder?.deliveryAddress?.zipCode ||
+                                    '',
+                                  city:
+                                    selectedOrder?.deliveryAddress?.city || '',
+                                },
                               }));
                               setSellerStatus(selectedOrder?.orderStatus);
                               setSellerQuantity(selectedOrder?.item?.quantity);
@@ -1101,7 +1125,9 @@ if (!isAtLeastOneCompleteDeliveryObject(deliveryData) && poSelectionType === 'Pp
                     <div className="col-12 col-md-12 col-lg-12 mt-3">
                       <div className="row mb-2">
                         <div className="">
-                          <h5 className="mt-5">Delivery Data<span className="text-danger">*</span></h5>
+                          <h5 className="mt-5">
+                            Delivery Data<span className="text-danger">*</span>
+                          </h5>
                           <div>
                             {deliveryData?.map((data, index) => (
                               <div key={index}>
@@ -1605,23 +1631,23 @@ if (!isAtLeastOneCompleteDeliveryObject(deliveryData) && poSelectionType === 'Pp
                               //   // setFieldValue('expiryDate', date); // Update Formik's state with selected date
                               // }}
                               onChange={(date: any) => {
-                          const now = new Date();
+                                const now = new Date();
 
-                            const selected = new Date(date);
+                                const selected = new Date(date);
 
-                            // If selected date is today and time is in the past, adjust to now
-                            const isToday =
-                              date.toDateString() === now.toDateString();
-                            if (
-                              isToday &&
-                              selected.getTime() <= now.getTime()
-                            ) {
-                              date = new Date(now.getTime()); // Or add 5 mins if needed
-                            } else if (!isToday) {
-                              // Optional: Reset time to 00:00:00 for future dates
-                              selected.setHours(0, 0, 0, 0);
-                              date = selected;
-                            }
+                                // If selected date is today and time is in the past, adjust to now
+                                const isToday =
+                                  date.toDateString() === now.toDateString();
+                                if (
+                                  isToday &&
+                                  selected.getTime() <= now.getTime()
+                                ) {
+                                  date = new Date(now.getTime()); // Or add 5 mins if needed
+                                } else if (!isToday) {
+                                  // Optional: Reset time to 00:00:00 for future dates
+                                  selected.setHours(0, 0, 0, 0);
+                                  date = selected;
+                                }
 
                                 setInitialValues((prev: any) => ({
                                   ...prev,
@@ -1726,13 +1752,12 @@ if (!isAtLeastOneCompleteDeliveryObject(deliveryData) && poSelectionType === 'Pp
                   setOpenTracker={setOpenTracker}
                 />
               )}
-               {showAddressPopUp && (
+              {showAddressPopUp && (
                 <AddressModal
                   onClose={() => setShowAddressPopup(false)}
                   buyerData={buyerData}
                 />
               )}
-            
             </>
           )}
         </Formik>
