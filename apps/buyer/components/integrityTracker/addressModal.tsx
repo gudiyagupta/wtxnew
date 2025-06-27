@@ -27,7 +27,7 @@ const AddressModal = (props: any) => {
           <div
             className="modal-content position-relative"
             style={{
-              height: '220px',
+              height: '210px',
               width: '550px',
             }}
           >
@@ -35,17 +35,32 @@ const AddressModal = (props: any) => {
               className="position-absolute"
               style={{ right: '10px', top: '10px' }}
             ></div>
+            {props?.title ? (
+              <>
+                <p className="text-center mt-8">
+                  Please complete your{' '}
+                  {GetVerificationStatus(buyerData?.businessType)} verification
+                  to access all features.
+                  <br />
+                  To Complete {GetVerificationStatus(buyerData?.businessType)},
+                  please click yes.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-center mt-5">
+                  {' '}
+                  Please complete your{' '}
+                  {GetVerificationStatus(buyerData?.businessType)} before
+                  raising any Request
+                  <br />
+                  for Quotation (RFQ). To complete{' '}
+                  {GetVerificationStatus(buyerData?.businessType)}, please click
+                  yes.
+                </p>
+              </>
+            )}
 
-            <p className="text-center mt-5">
-              {' '}
-              Please complete your{' '}
-              {GetVerificationStatus(buyerData?.businessType)} before raising
-              any Request
-              <br />
-              for Quotation (RFQ). To complete{' '}
-              {GetVerificationStatus(buyerData?.businessType)}, please click
-              yes.
-            </p>
             <div
               className="modal-body mb-9 mt-3"
               style={{ marginTop: '', padding: '0px 30px' }}
