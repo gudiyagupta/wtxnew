@@ -9,9 +9,10 @@ import ProductCard2 from '../cards/product-card-2';
 export default function TopRanking(props: any) {
   const { data: listTopRankings, loading } = useQuery(TopRankings, {
     variables: {
-      isCallFromHome: true,
+      // isCallFromHome: true,
     },
   });
+  
   return (
     <>
       {loading ? (
@@ -25,11 +26,6 @@ export default function TopRanking(props: any) {
                 <u className="btn btn-outline-dark rounded py-1 py-md-3">
                   View more
                 </u>
-                {/* <img
-                  src="/data/next.png"
-                  alt="Grocery Ecommerce Template"
-                  className="arrowRight1"
-                /> */}
               </a>
             </div>
             <div className={`container-fluid ${!props?.limit && 'my-5'}`}>
@@ -37,7 +33,7 @@ export default function TopRanking(props: any) {
                 <h3 className="mb-4 text-start">Top Rankings</h3>
               )}
               <div className="row">
-                {listTopRankings?.topRankingProducts?.items.map(
+                {listTopRankings?.topRankingProducts?.items?.slice(0, !props?.limit ? 18 : props?.limit).map(
                   (item: any, index: any) => {
                     return (
                       <div

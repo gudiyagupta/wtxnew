@@ -1486,6 +1486,24 @@ input:disabled {
 .tooltipContainer:hover .tooltip {
   visibility: visible;
   opacity: 1;
+} 
+
+/* custom scrollbar */
+.custom_scrollbar {
+  scrollbar-width: thin; /* Firefox */
+}
+
+.custom_scrollbar::-webkit-scrollbar {
+  width: 2px; /* For Chrome, Edge, and Safari */
+}
+
+.custom_scrollbar::-webkit-scrollbar-thumb {
+  background-color: lightslategrey; /* Optional: thumb color */
+  border-radius: 10px;
+}
+
+.maxH200{
+  max-height: 200px;
 }
 
 .text-strike-through {

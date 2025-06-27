@@ -124,7 +124,7 @@ const SendQuoteControl = (props: any) => {
                             <div className="d-flex align-items-center info-tem1 send_quote_item">
                               <div className="row w-100 mb-3">
                                 <div className="col-4">
-                                  <p className="tit-8">HSN Code</p>
+                                  <p className="tit-8">HS Code</p>
                                 </div>
                                 <div className="col-6">
                                   <p className="tit-7">123456789</p>

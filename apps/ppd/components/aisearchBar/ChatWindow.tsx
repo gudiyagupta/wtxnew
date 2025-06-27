@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { X, Send, Copy } from 'lucide-react';
 import { usePathname } from 'next/navigation';
+import parse from 'html-react-parser'
 // query
 import { fetchAiQuery, GetAiHistory } from 'apps/ppd/utils/functions';
 import { formatSummary } from 'apps/ppd/utils';
@@ -30,7 +31,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   setsearchQuery,
 }) => {
   const pathname = usePathname();
-    const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState('');
   const [isDragging, setIsDragging] = useState(false);
@@ -155,23 +156,23 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   };
 
   // render GPT responses
-  const renderMessageContent = (msg: Message,index:any) => {
-    if (msg.source === 'gpt') {
+  const renderMessageContent = (msg: Message, index: any) => {
+    if (msg?.source === 'gpt') {
       return (
         <div className="message-content">
-            <div className="d-flex justify-content-end mb-3 gap-2">
-                          {copiedIndex === index && (
-                            <div className="mr-2">
-                              <p>Text Copied!</p>
-                            </div>
-                          )}
-                          <Copy
-                            size={22}
-                            className="cursor-pointer"
-                            onClick={() => handleCopy(msg?.response, index)}
-                          />
-                        </div>
-          {formatSummary(msg.response || '')}
+          <div className="d-flex justify-content-end mb-3 gap-2">
+            {copiedIndex === index && (
+              <div className="mr-2">
+                <p>Text Copied!</p>
+              </div>
+            )}
+            <Copy
+              size={22}
+              className="cursor-pointer"
+              onClick={() => handleCopy(msg?.response, index)}
+            />
+          </div>
+          {parse(msg?.response || '')}
         </div>
       );
     }
@@ -255,7 +256,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
       </div>
 
       <div className="chat-messages">
-        {messages.map((msg,index) => (
+        {messages.map((msg, index) => (
           <React.Fragment key={msg.id}>
             {msg.sender === 'user' ? (
               <div className="message user-message" translate="no">
@@ -263,7 +264,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
               </div>
             ) : msg.source === 'gpt' ? (
               <div className="message ai-message">
-                {renderMessageContent(msg,index)}
+                {renderMessageContent(msg, index)}
               </div>
             ) : (
               <div className="message ai-message">

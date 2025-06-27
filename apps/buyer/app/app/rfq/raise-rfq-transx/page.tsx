@@ -29,6 +29,8 @@ import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_RFQGOX_RAISEDGOXRFQ } from 'apps/buyer/constants/mix_panel_constant';
 import { getKycStatus } from 'apps/buyer/utils/functions';
 import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
+import Tooltip from 'apps/buyer/components/tooltip/DynamicTooltip';
+import RecommendedDimensions from 'apps/buyer/components/RecommendedDimensions';
 
 const DynamicBundledEditor = dynamic(
   () => import('../../../../components/text-editor/variant'),
@@ -576,61 +578,72 @@ const RaiseRFQ = () => {
       setLoading(false);
     }
   };
-  const handleUploadDocx = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-    values: any,
-    setFieldValue: any
-  ) => {
-    if (e.target.files && e.target.files[0]) {
-      if (e.target.files[0].size === 0) {
-        toast.error('File is empty');
-        return;
-      }
-      if (e.target.files[0].size > 10485760) {
-        toast.error('The file is too large.');
-        return;
-      }
-      if (values?.attachments?.length >= 6) {
-        toast.error('You cannot upload more than 6 files.');
-        return;
-      }
-      if (e.target.files[0].type === 'application/msword') {
-        toast.error('File type not supported');
-        return;
-      }
-      const toastId = toast.loading('Uploading...');
-      try {
-        setIsLoading(true);
-        const file = e.target.files[0];
-        const result: any = await Storage.put(
-          `WTX-${Math.random().toString(36).substring(2, 15)}.${
-            file.name.split('.')[1]
-          }`,
-          file,
-          { contentType: file.type }
-        );
-        const url = await Storage.get(result.key, { level: 'public' });
-        const ImageUrl = url.split('?')[0];
 
-        const newState = structuredClone(values?.attachments);
-        const temp: any = {};
-        temp.id = result.key;
-        temp.name = result.key;
-        temp.type = file?.type.substring(0, file?.type.indexOf('/'));
-        temp.url = ImageUrl;
-        newState?.push(temp);
-        toast.success('Uploaded');
-        setFiles(newState);
-        setFieldValue('attachments', newState);
-        setIsLoading(false);
-      } catch (error) {
-        setIsLoading(false);
-        toast.error('Failed to upload ! Try again .');
-      } finally {
-        toast.dismiss(toastId);
-      }
+  const handleUploadDocx = async (
+  e: React.ChangeEvent<HTMLInputElement>,
+  values: any,
+  setFieldValue: any
+) => {
+  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf', 'video/mp4'];
+  const maxFileSize = 10 * 1024 * 1024; // 10MB
+  const maxFiles = 6;
+
+  if (e.target.files && e.target.files[0]) {
+    const file = e.target.files[0];
+
+    // Check file size
+    if (file.size === 0 || file.size > maxFileSize) {
+      toast.error('One or more files exceed the 10 MB size limit. Please upload smaller files.');
+      return;
     }
-  };
+
+    // Check file type
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Unsupported file type detected. Only .jpg, .jpeg, .png, .pdf, and .mp4 files are allowed.');
+      return;
+    }
+
+    // Check total files count
+    if (values.attachments.length >= maxFiles) {
+      toast.error('You can upload a maximum of 6 files.');
+      return;
+    }
+
+    const toastId = toast.loading('Uploading...');
+    try {
+      setIsLoading(true);
+
+      const fileExt = file.name.split('.').pop();
+      const result: any = await Storage.put(
+        `WTX-${Math.random().toString(36).substring(2, 15)}.${fileExt}`,
+        file,
+        { contentType: file.type }
+      );
+
+      const url = await Storage.get(result.key, { level: 'public' });
+      const cleanUrl = url.split('?')[0];
+
+      const newAttachments = structuredClone(values?.attachments || []);
+      const newFile: any = {
+        id: result.key,
+        name: result.key,
+        type: file.type.split('/')[0],
+        url: cleanUrl,
+      };
+
+      newAttachments.push(newFile);
+      setFiles(newAttachments);
+      setFieldValue('attachments', newAttachments);
+      toast.success('Uploaded');
+    } catch (error) {
+      toast.error('File upload failed. Please check your file format and size, then try again.');
+    } finally {
+      setIsLoading(false);
+      toast.dismiss(toastId);
+    }
+  }
+};
+
   return (
     <Spinner show={detailsLoader}>
       <div className="table-tabs rounded rf-det-container position-relative mt-2">
@@ -1256,6 +1269,9 @@ const RaiseRFQ = () => {
                                   <div className="col-md-6">
                                     <label htmlFor="dimension" className="py-2">
                                       Dimension (L x W x H Per Box)
+                                      <Tooltip>
+                                        <RecommendedDimensions/>
+                                      </Tooltip>
                                     </label>
                                     <div className="d-flex ">
                                       <div className="d-flex align-items-center input-group me-1">

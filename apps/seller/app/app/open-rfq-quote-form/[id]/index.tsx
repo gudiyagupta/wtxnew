@@ -28,10 +28,12 @@ import { PACKAGE_DETAILS_REQUIRED } from 'apps/seller/constants/error_constants'
 import BankConfirmationModal from 'apps/seller/components/integrityTracker/bankConfirmationModal';
 import { trackMixpanelEvent } from 'apps/seller/utils';
 import { TRACK_OPEN_RFQ_QUOTE_SUBMIT } from 'apps/seller/constants';
-import { RecommendedDimensions, Tooltip } from 'apps/seller/components';
+import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
+import { RecommendedDimensions } from 'apps/seller/components';
 // api
 import { GET_SELLER_RFQ_DETAIL } from 'apps/seller/graphql/queries/rfq';
 import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
+
 
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
@@ -898,7 +900,7 @@ useEffect(() => {
 
                                 <div className="row mb-2">
                                   <div className="col-md-12">
-                                    <label className="tit-2-a">HSN Code</label>
+                                    <label className="tit-2-a">HS Code</label>
                                     <input
                                       type="text"
                                       id="hsnCode"
@@ -1067,7 +1069,7 @@ useEffect(() => {
                                     <h5 className="mt-5">
                                       Package dimension/weight
                                       <span className="text-danger">*</span>
-                                      <Tooltip text="package-dimension">
+                                      <Tooltip>
                                         <RecommendedDimensions />
                                       </Tooltip>
                                     </h5>
