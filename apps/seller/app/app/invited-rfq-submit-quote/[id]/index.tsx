@@ -33,7 +33,7 @@ import { trackMixpanelEvent } from 'apps/seller/utils';
 import { TRACK_INVITED_RFQ_QUOTE_SUBMIT } from 'apps/seller/constants';
 import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
 import { RecommendedDimensions } from 'apps/seller/components';
-\
+
 const InvitedRfqSumbitQuote = (props: any) => {
   const { id } = useParams();
   const [loading, setLoading] = useState(false);
