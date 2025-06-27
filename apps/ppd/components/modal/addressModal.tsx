@@ -28,12 +28,26 @@ const AddressModal = (props: any) => {
               width: '550px',
             }}
           >
-            <p className="text-center mt-5">
-              {' '}
-              Please complete your KYB before sending any Request
-              <br />
-              for Quotation (RFQ). To complete KYB, please click yes.
-            </p>
+            {props?.title ? (
+              <>
+                <p className="text-center mt-5">
+                  {' '}
+                  Please complete your KYB verification to access all features.
+                  <br />
+                  To Complete KYB, please click yes.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-center mt-5">
+                  {' '}
+                  Please complete your KYB before sending any Request
+                  <br />
+                  for Quotation (RFQ). To complete KYB, please click yes.
+                </p>
+              </>
+            )}
+
             <div
               className="modal-body mb-9 mt-3"
               style={{ marginTop: '', padding: '0px 30px' }}

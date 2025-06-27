@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 
@@ -8,21 +8,47 @@ import RecentIcon from '../../../assets/recentIcon.png';
 import {
   GET_DASHBOARD_STATS,
   GET_MSG_UNREAD_COUNT,
+  GET_USER_DATA,
 } from '../../../../ppd/graphql/queries';
 import { useSocketHook } from 'apps/ppd/utils/useSocketHook';
 import { trackMixpanelEvent } from 'apps/ppd/utils/mixPanel';
 import { PPD_DASHBOARD_VIEW } from 'apps/ppd/constants/mix_panel_constant';
+import AddressModal from 'apps/ppd/components/modal/addressModal';
+import { getKycStatus } from 'apps/ppd/utils';
 
 const Dashboard = () => {
   const router = useRouter();
+  const [userId,setUserId]=useState('')
+  const [showAddressPopUp, setShowAddressPopup] = useState(false);
 
   const validateAuth = () => {
     const loggedIn = localStorage.getItem('accessToken');
     return loggedIn;
   };
+   useEffect(() => {
+    // Fetch userid
+    const userid = window.localStorage.getItem('userId') || '';
+    setUserId(userid);
+  }, []);
+
 
   // api to get dashboard stats
   const { data: dashboardStatsData } = useQuery(GET_DASHBOARD_STATS);
+    const {
+    data: userData,
+    loading: userLoading,
+  } = useQuery(GET_USER_DATA, {
+    variables: {
+      getUserId: userId,
+    },
+    skip: !userId,
+  });
+  const PpdUserDetail=userData?.getUser?.data 
+    useEffect(() => {
+    if (PpdUserDetail && getKycStatus(PpdUserDetail.kyc)) {
+      setShowAddressPopup(true);
+    }
+  }, [PpdUserDetail]);
   useSocketHook();
   useEffect(() => {
     if (!validateAuth()) {
@@ -156,6 +182,13 @@ const Dashboard = () => {
           </div>
         </div> */}
         {/* Activities Section */}
+         {showAddressPopUp && (
+                <AddressModal
+                  title={true}
+                  onClose={() => setShowAddressPopup(false)}
+                  buyerData={PpdUserDetail}
+                />
+              )}
       </div>
     </div>
   );
