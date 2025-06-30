@@ -34,7 +34,7 @@ const Tooltip = ({ children }: { children: React.ReactNode }) => {
         ref={tooltipRef}
         className={`${styles.tooltip} ${openAbove ? styles.above : styles.below}`}
         style={{
-          visibility: showTooltip ? 'visible' : 'hidden',
+          display: showTooltip ? 'block' : 'none',
           opacity: showTooltip ? 1 : 0,
         }}
       >
