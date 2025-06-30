@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
 
 export const GET_USER_DETAILS =  gql`
-  query GetSellerDetailsById($sellerId: ID!) {
+query GetSellerDetailsById($sellerId: ID!) {
   getSellerDetailsById(sellerId: $sellerId) {
     data {
       id
@@ -20,14 +20,6 @@ export const GET_USER_DETAILS =  gql`
         companyWebsite
         typeOfBusiness
         typeOfIndustry
-      }
-      kyc {
-        verification_url
-        reference
-        status
-        retries
-        event
-        timestamp
       }
       address {
         addressLine1
@@ -95,16 +87,78 @@ export const GET_USER_DETAILS =  gql`
       routingNumber
       generatedFromPPD
       zendeskUserId
+      kyc {
+        verification_url
+        reference
+        status
+        retries
+        event
+        timestamp
+      }
       payxAccountId
       refreshAccessToken
       usdaSignUp
       isAccountAdded
+      currentOnboardingStep
+      step1Completed
+      step2Completed
+      step3Completed
+      step1Data {
+        usdaNumber
+        registeredBusinessName
+        addressLine
+        country
+        provinceState
+        city
+        zipPostalCode
+      }
+      step2Data {
+        businessRegistrationNumber
+        typeOfBusiness
+        typeOfIndustry
+        businessEmailId
+        businessPhoneNumber
+        companyWebsite
+        aboutCompany
+      }
+      step3Data {
+        businessRegistrationCertificate {
+          url
+          desc
+          name
+          type
+        }
+        additionalCertificateName
+        additionalCertifications {
+          url
+          desc
+          name
+          type
+        }
+        companyLogo {
+          url
+          desc
+          name
+          type
+        }
+        companyImagesVideos {
+          url
+          desc
+          name
+          type
+        }
+        awardsRecognition {
+          url
+          desc
+          name
+          type
+        }
+      }
     }
     success
     message
   }
-}
-`
+}`
 
 export const GET_SELLER_FARM_DETAIL= gql`
 query GetFarmDetails($sellerId: ID) {
@@ -151,3 +205,69 @@ mutation UpdateBankDetails($input: SellerBankDetailsInput!) {
   }
 }
 `
+
+// get onboarding progress
+export const GET_ONBOARDING_PROGRESS = gql`
+query GetOnboardingProgress {
+  getOnboardingProgress {
+    success
+    message
+    currentStep
+    step1Completed
+    step2Completed
+    step3Completed
+    step1Data {
+      usdaNumber
+      registeredBusinessName
+      addressLine
+      country
+      provinceState
+      city
+      zipPostalCode
+    }
+    step2Data {
+      businessRegistrationNumber
+      typeOfBusiness
+      typeOfIndustry
+      businessEmailId
+      businessPhoneNumber
+      companyWebsite
+      aboutCompany
+    }
+    step3Data {
+      businessRegistrationCertificate {
+        url
+        desc
+        name
+        type
+      }
+      additionalCertificateName
+      additionalCertifications {
+        url
+        desc
+        name
+        type
+      }
+      companyLogo {
+        url
+        desc
+        name
+        type
+      }
+      companyImagesVideos {
+        url
+        desc
+        name
+        type
+      }
+      awardsRecognition {
+        url
+        desc
+        name
+        type
+      }
+    }
+    totalSteps
+    completedSteps
+  }
+}`
