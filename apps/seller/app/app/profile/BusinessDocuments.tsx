@@ -1,10 +1,10 @@
 import { RenderMedia } from 'apps/seller/components';
+import { DetailsProps } from './interface';
 
-interface DetailsProps {
-  details: any;
-}
-
-const BusinessDocuments: React.FC<DetailsProps> = ({ details }) => {
+const BusinessDocuments: React.FC<DetailsProps> = ({
+  details,
+  handleEditDetails,
+}) => {
   const renderSection = (files: any, title?: string) => (
     <div className="mb-4">
       {title && <h6 className="fw-semibold">{title}</h6>}
@@ -23,10 +23,10 @@ const BusinessDocuments: React.FC<DetailsProps> = ({ details }) => {
   );
   return (
     <div>
-      <div className="mb-4">        
+      <div className="mb-4">
         <div className="d-flex align-items-baseline justify-content-between">
           <h5 className="fw-bold">Business Documents</h5>
-          <button className="btn_light_blue">Edit</button>
+          <button className="btn_light_blue" onClick={handleEditDetails}>Edit</button>
         </div>
         {renderSection(
           details?.businessRegistrationCertificate,

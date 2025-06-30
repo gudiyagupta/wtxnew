@@ -1,14 +1,15 @@
-interface DetailsProps {
-  details: any;
-}
+import { DetailsProps } from './interface';
 
-const AdditionalInfo: React.FC<DetailsProps> = ({ details }) => {
+const AdditionalInfo: React.FC<DetailsProps> = ({
+  details,
+  handleEditDetails,
+}) => {
   return (
     <div>
       <div className="mb-4 position-relative">
         <div className="d-flex align-items-baseline justify-content-between">
           <h5 className="fw-bold">Business Profile</h5>
-          <button className="btn_light_blue">Edit</button>
+          <button className="btn_light_blue" onClick={handleEditDetails}>Edit</button>
         </div>
         <div className="row">
           <div className="col-md-6">
@@ -40,9 +41,9 @@ const AdditionalInfo: React.FC<DetailsProps> = ({ details }) => {
                 'N/A'
               )}
             </p>
-            <label className="form-label mt-2">
+            <p className="mb-1">
               About Company: {details?.aboutCompany || 'N/A'}
-            </label>
+            </p>
             {/* <textarea className="form-control" rows={4} disabled>
               Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem
               ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum
