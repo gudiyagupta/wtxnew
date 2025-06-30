@@ -795,11 +795,11 @@ useEffect(() => {
                   <div className="row mb-3">
                     <div className="mt-2">
                       {/* RFQ details */}
-                      <RFQDetails
+                      {rfqDetails ? (<RFQDetails
                         rfqDetails={rfqDetails}
                         attachments={attachments}
                         businessDetails={businessDetails}
-                      />
+                      />) : <><span className='text-center'>No RFQ details available</span></>}
                       <Formik
                         initialValues={formData}
                         enableReinitialize

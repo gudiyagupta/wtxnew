@@ -62,19 +62,21 @@ const ViewRaisedDetails = () => {
   if (e.target.files && e.target.files[0]) {
     const file = e.target.files[0];
 
-    // Check file size
-    if (file.size === 0 || file.size > maxFileSize) {
+    if (file.size === 0) {
+      toast.error('The selected file is empty. Please upload a valid file.');
+      return;
+    }
+
+    if (file.size > maxFileSize) {
       toast.error('One or more files exceed the 10 MB size limit. Please upload smaller files.');
       return;
     }
 
-    // Check file type
     if (!allowedTypes.includes(file.type)) {
       toast.error('Unsupported file type detected. Only .jpg, .jpeg, .png, .pdf, and .mp4 files are allowed.');
       return;
     }
 
-    // Check total files count
     if (values.attachments.length >= maxFiles) {
       toast.error('You can upload a maximum of 6 files.');
       return;
@@ -83,7 +85,6 @@ const ViewRaisedDetails = () => {
     const toastId = toast.loading('Uploading...');
     try {
       setIsLoading(true);
-
       const fileExt = file.name.split('.').pop();
       const result: any = await Storage.put(
         `WTX-${Math.random().toString(36).substring(2, 15)}.${fileExt}`,
@@ -397,7 +398,7 @@ const ViewRaisedDetails = () => {
                       Attachments
                     </label>
                     <p className="text-danger font-size-14">
-                      Max File Size: 10MB, Types Supported: jpg, jpeg, png, pdf, mp4
+                      Max file size: 10 MB. Types supported: .jpg, .jpeg, .png, .pdf, .mp4. Maximum of 6 files can be uploaded.
                     </p>
                     <label
                       htmlFor={'idx_reg'}
@@ -438,8 +439,10 @@ const ViewRaisedDetails = () => {
                             <p className="upload-text ms-2">Upload</p>
                           </label>
                         </>
+                      </div>
+                      <div className='d-flex flex-wrap gap-8 '>
                         {values?.attachments?.map((media: any, i: any) => (
-                          <div key={i} className="mb-6">
+                          <div key={i} className="mb-6 d-">
                             {media?.type === 'image' ? (
                               <div className="position-relative ">
                                 <a href={media?.url} target="_blank">
