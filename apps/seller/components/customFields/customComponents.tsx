@@ -10,7 +10,7 @@ import {
   CustomFileUploaderProps,
   customInputProp,
 } from './interface';
-import { RenderMedia } from '../render-media/RenderMedia';
+import RenderMedia from '../render-media/RenderMedia';
 
 // custom input
 export const CustomInput: React.FC<customInputProp> = ({
