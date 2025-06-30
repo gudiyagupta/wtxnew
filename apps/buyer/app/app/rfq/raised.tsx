@@ -62,7 +62,7 @@ const RaisedRFQ = (props: any) => {
       return {
         title: 'RFQ ID:',
         title_value: ` ${item?.id}`,
-        subtitle1: item?.productName || "N/A",
+        subtitle1: item?.productName || 'N/A',
         subtitle2: 'Quantity Ordered: ',
         subtitle2_value: formatQuantity(item?.quantity, item?.unit),
         items: item?.openRFQ
@@ -93,7 +93,7 @@ const RaisedRFQ = (props: any) => {
               },
               {
                 key: 'Sent to: ',
-                value: item?.sellerName || "N/A",
+                value: item?.sellerName || 'N/A',
                 index: 0,
               },
               {
@@ -108,109 +108,79 @@ const RaisedRFQ = (props: any) => {
               },
             ],
 
-        actions: item?.openRFQ
-          ? [
-              {
-                type: 'outlined',
-                name: 'Cancel RFQ',
-                handler: () => {
-                  setCancelOpen(true);
-                  setRfqType({
-                    id: item?.id,
-                    type: item?.openRFQ ? 'Open' : 'Invited',
-                  });
-                  let eventName = '';
+        actions: [
+          {
+            type: 'outlined',
+            name:
+              item?.expiryDate !== null &&
+              currentDate > new Date(item?.expiryDate)
+                ? 'Raise Again'
+                : 'Cancel RFQ',
+            handler: () => {
+              if (!(currentDate > new Date(item?.expiryDate))) {
+                setCancelOpen(true);
+                setRfqType({
+                  id: item?.id,
+                  type: item?.openRFQ ? 'Open' : 'Invited',
+                });
+                let eventName = '';
 
-                  if (TabType === 'TransX') {
-                    eventName = BUYER_RFQGOX_RAISECANCELRFQ;
-                  } else if (TabType === 'PPD') {
-                    eventName = BUYER_RFQPPD_RAISECANCELRFQ;
-                  } else {
-                    eventName = BUYER_RFQSELLER_RAISECANCELRFQ;
-                  }
+                if (TabType === 'TransX') {
+                  eventName = BUYER_RFQGOX_RAISECANCELRFQ;
+                } else if (TabType === 'PPD') {
+                  eventName = BUYER_RFQPPD_RAISECANCELRFQ;
+                } else {
+                  eventName = BUYER_RFQSELLER_RAISECANCELRFQ;
+                }
 
-                  trackMixpanelEvent(eventName, {
-                    rfqId: item?.id,
-                    rfqType: item?.openRFQ ? 'Open' : 'Invited',
-                  });
-                },
-              },
-              {
-                type: 'outlined',
-                name: 'View Details',
-                handler: () => {
-                  TabType === 'Seller'
-                    ? (window.location.href = `/app/rfq/view-details/raised/open/${item?.id}`)
-                    : TabType === 'PPD'
-                    ? (window.location.href = `/app/rfq/raise-rfq-ppd?id=${item?.id}`)
-                    : TabType === 'TransX'
-                    ? (window.location.href = `/app/rfq/raise-rfq-transx?id=${item?.id}`)
-                    : '';
-                  let eventName = '';
+                trackMixpanelEvent(eventName, {
+                  rfqId: item?.id,
+                  rfqType: item?.openRFQ ? 'Open' : 'Invited',
+                });
+              } else {
+                TabType === 'Seller'
+                  ? (window.location.href = `/app/rfq/raise-again/${item?.id}/${
+                      item?.openRFQ ? 'Open' : 'Invited'
+                    }`)
+                  : TabType === 'PPD'
+                  ? ''
+                  : TabType === 'TransX'
+                  ? ''
+                  : '';
+              }
+            },
+          },
 
-                  if (TabType === 'TransX') {
-                    eventName = BUYER_RFQGOX_RAISEOPENGOXRFQVIEW_DETAIL;
-                  } else if (TabType === 'PPD') {
-                    eventName = BUYER_RFQPPD_RAISEOPENPPDRFQVIEW_DETAIL;
-                  } else {
-                    eventName = BUYER_RFQSELLER_RAISEOPENRFQVIEW_DETAIL;
-                  }
+          {
+            type: 'outlined',
+            name: 'View Details',
+            handler: () => {
+              TabType === 'Seller'
+                ? item?.openRFQ
+                  ? (window.location.href = `/app/rfq/view-details/raised/open/${item?.id}`)
+                  : (window.location.href = `/app/rfq/view-details/raised/invited/${item?.id}`)
+                : TabType === 'PPD'
+                ? (window.location.href = `/app/rfq/raise-rfq-ppd?id=${item?.id}`)
+                : TabType === 'TransX'
+                ? (window.location.href = `/app/rfq/raise-rfq-transx?id=${item?.id}`)
+                : '';
+              let eventName = '';
 
-                  trackMixpanelEvent(eventName, {
-                    rfqId: item?.id,
-                    rfqType: item?.openRFQ ? 'Open' : 'Invited',
-                  });
-                },
-              },
-            ]
-          : [
-              {
-                type: 'outlined',
-                name:
-                  currentDate > new Date(item?.expiryDate)
-                    ? 'Raise Again'
-                    : 'Cancel RFQ',
-                handler: () => {
-                  if (!(currentDate > new Date(item?.expiryDate))) {
-                    setCancelOpen(true);
-                    setRfqType({
-                      id: item?.id,
-                      type: item?.openRFQ ? 'Open' : 'Invited',
-                    });
-                  } else {
-                    TabType === 'Seller'
-                      ? (window.location.href = `/app/rfq/raise-again/${
-                          item?.id
-                        }/${item?.openRFQ ? 'Open' : 'Invited'}`)
-                      : TabType === 'PPD'
-                      ? ''
-                      : TabType === 'TransX'
-                      ? ''
-                      : '';
-                  }
-                },
-              },
-              {
-                type: 'outlined',
-                name: 'View Details',
-                handler: () => {
-                  TabType === 'Seller'
-                    ? (window.location.href = `/app/rfq/view-details/raised/invited/${item?.id}`)
-                    : TabType === 'PPD'
-                    ? ''
-                    : TabType === 'TransX'
-                    ? ''
-                    : '';
-                  trackMixpanelEvent(
-                    BUYER_RFQSELLER_RAISEINVITEDPPDRFQVIEW_DETAIL,
-                    {
-                      rfqId: item?.id,
-                      rfqType: item?.openRFQ ? 'Open' : 'Invited',
-                    }
-                  );
-                },
-              },
-            ],
+              if (TabType === 'TransX') {
+                eventName = BUYER_RFQGOX_RAISEOPENGOXRFQVIEW_DETAIL;
+              } else if (TabType === 'PPD') {
+                eventName = BUYER_RFQPPD_RAISEOPENPPDRFQVIEW_DETAIL;
+              } else {
+                eventName = BUYER_RFQSELLER_RAISEOPENRFQVIEW_DETAIL;
+              }
+
+              trackMixpanelEvent(eventName, {
+                rfqId: item?.id,
+                rfqType: item?.openRFQ ? 'Open' : 'Invited',
+              });
+            },
+          },
+        ],
 
         labels: [
           {
@@ -410,7 +380,8 @@ const RaisedRFQ = (props: any) => {
                         TabType={TabType}
                         onView={() => {
                           TabType === 'Seller'
-                            ? (window.location.href = '/app/rfq-details/open-rfq')
+                            ? (window.location.href =
+                                '/app/rfq-details/open-rfq')
                             : TabType === 'PPD'
                             ? ''
                             : TabType === 'TransX'
