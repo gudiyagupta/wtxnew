@@ -752,7 +752,7 @@ const ProfileControl = () => {
           <Files data={data?.getUser?.data} loading={loading} error={error} />
         )}
         {/* {options[3]?.status && <BankDetails />} */}
-        {options[4]?.status && (
+        {options[3]?.status && (
           <Reviews averageRating={data?.getUser?.data?.averageRating} />
         )}
         {/* payX login */}
