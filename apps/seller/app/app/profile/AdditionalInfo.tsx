@@ -1,0 +1,58 @@
+interface DetailsProps {
+  details: any;
+}
+
+const AdditionalInfo: React.FC<DetailsProps> = ({ details }) => {
+  return (
+    <div>
+      <div className="mb-4 position-relative">
+        <h5 className="fw-bold">Business Profile</h5>
+        <div className="row">
+          <div className="col-md-6">
+            <p className="mb-1">
+              Business Registration Number:{' '}
+              {details?.businessRegistrationNumber || 'N/A'}
+            </p>
+            <p className="mb-1">
+              Type of Business: {details?.typeOfBusiness || 'N/A'}
+            </p>
+            <p className="mb-1">
+              Type of Industry: {details?.typeOfIndustry || 'N/A'}
+            </p>
+            <p className="mb-1">
+              Business Email ID: {details?.businessEmailId || 'N/A'}
+            </p>
+            <p className="mb-0">
+              Business Phone Number: {details?.businessPhoneNumber || 'N/A'}
+            </p>
+          </div>
+          <div className="col-md-6">
+            <p className="mb-1">
+              Company Website:{' '}
+              {details?.companyWebsite ? (
+                <a href={details?.companyWebsite} target="_blank">
+                  {details?.companyWebsite}
+                </a>
+              ) : (
+                'N/A'
+              )}
+            </p>
+            <label className="form-label mt-2">
+              About Company: {details?.aboutCompany || 'N/A'}
+            </label>
+            {/* <textarea className="form-control" rows={4} disabled>
+              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem
+              ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum
+              dolor sit amet.
+            </textarea> */}
+          </div>
+        </div>
+        <button className="btn btn-outline-primary btn-sm position-absolute top-0 end-0">
+          Edit
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default AdditionalInfo;
