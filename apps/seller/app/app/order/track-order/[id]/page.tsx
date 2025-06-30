@@ -184,7 +184,7 @@ const TrackOrder = () => {
     setloading(true);
     try {
       const response = await fetch(
-        `${process?.env?.NEXT_PUBLIC_SOCKET_URL}/getTracker/${trackDataId}`,
+        `${process?.env?.NEXT_PUBLIC_SOCKET_URL}/getTracker/${trackDataId}/${id}`,
         {
           method: 'GET',
           headers: {
