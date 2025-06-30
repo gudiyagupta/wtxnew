@@ -7,7 +7,7 @@ interface DetailsProps {
 const BusinessDocuments: React.FC<DetailsProps> = ({ details }) => {
   const renderSection = (files: any, title?: string) => (
     <div className="mb-4">
-      {title && <h6 className="fw-bold">{title}</h6>}
+      {title && <h6 className="fw-semibold">{title}</h6>}
       <div className="d-flex flex-wrap gap-3">
         {Array?.isArray(files) ? (
           files?.map((file, idx) => (
@@ -23,10 +23,10 @@ const BusinessDocuments: React.FC<DetailsProps> = ({ details }) => {
   );
   return (
     <div>
-      <div className="mb-4">
-        <div className="d-flex justify-content-between align-items-center">
+      <div className="mb-4">        
+        <div className="d-flex align-items-baseline justify-content-between">
           <h5 className="fw-bold">Business Documents</h5>
-          <button className="btn btn-sm btn-outline-primary">Edit</button>
+          <button className="btn_light_blue">Edit</button>
         </div>
         {renderSection(
           details?.businessRegistrationCertificate,

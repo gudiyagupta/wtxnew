@@ -6,7 +6,10 @@ const AdditionalInfo: React.FC<DetailsProps> = ({ details }) => {
   return (
     <div>
       <div className="mb-4 position-relative">
-        <h5 className="fw-bold">Business Profile</h5>
+        <div className="d-flex align-items-baseline justify-content-between">
+          <h5 className="fw-bold">Business Profile</h5>
+          <button className="btn_light_blue">Edit</button>
+        </div>
         <div className="row">
           <div className="col-md-6">
             <p className="mb-1">
@@ -47,9 +50,6 @@ const AdditionalInfo: React.FC<DetailsProps> = ({ details }) => {
             </textarea> */}
           </div>
         </div>
-        <button className="btn btn-outline-primary btn-sm position-absolute top-0 end-0">
-          Edit
-        </button>
       </div>
     </div>
   );
