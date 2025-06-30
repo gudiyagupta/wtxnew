@@ -9,7 +9,7 @@ interface RenderMediaProps {
   onRemove?: () => void;
 }
 
-export const RenderMedia: React.FC<RenderMediaProps> = ({ item, onRemove }) => {
+const RenderMedia: React.FC<RenderMediaProps> = ({ item, onRemove }) => {
   const fileType = item?.type || '';
   const ext = item?.url?.split('.')?.pop()?.toLowerCase();
 
@@ -54,3 +54,5 @@ export const RenderMedia: React.FC<RenderMediaProps> = ({ item, onRemove }) => {
     </div>
   );
 };
+
+export default RenderMedia
