@@ -243,10 +243,10 @@ export default function Id(props: Props) {
                   </small>
                   {product?.discountedPrice ? (
                     <h3 className="d-flex align-items-center">
-                      <span className="text-strike-through">
+                      <span className="text-strike-through font-size-16">
                         ${product?.unitPrice}
                       </span>{' '}
-                      <span className="text-none font-size-16 ms-2">
+                      <span className="text-none  ms-2">
                         ${product?.discountedPrice}
                       </span>
                     </h3>

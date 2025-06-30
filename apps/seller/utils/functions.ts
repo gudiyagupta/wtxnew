@@ -37,21 +37,23 @@ export const removeEmptyKeys = (obj: any) => {
 };
 
 // function to handle download
-export const handleDownload = async (url: string, name?: string) => {
-  try {
-    const response = await fetch(url);
-    const blob = await response.blob();
-    const link = document.createElement('a');
-    link.href = window.URL.createObjectURL(blob);
-    link.download = name || 'download';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    window.URL.revokeObjectURL(link.href);
-  } catch (err) {
-  }
+export const handleDownload = (url: string, name?: string) => {
+  const link = document.createElement('a');
+  link.href = url;
+
+  // Try forcing download
+  link.setAttribute('download', name || 'download');
+
+  // Add fallback behavior
+  link.setAttribute('target', '_blank');
+  link.setAttribute('rel', 'noopener noreferrer');
+
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
 };
 
+// function to open image in new tab
 export const openImageInNewTab = (url: any, fileName?:string) => {
   const link = document.createElement('a');
   link.href = url;
