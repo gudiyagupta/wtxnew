@@ -1,7 +1,7 @@
-// 'use client';
 'use client';
+// third-party
 import { useEffect, useMemo, useState } from 'react';
-import { Spinner } from '@wtx/shared/ui';
+// custom
 import RFQCard from '../../../components/cards/rfq-card';
 import { formatDate } from 'apps/seller/utils/functions';
 import { trackMixpanelEvent } from 'apps/seller/utils';
@@ -9,6 +9,8 @@ import { TRACK_RFQ_OPEN_TAB_VIEW } from 'apps/seller/constants';
 import { fetchSellerRFQs } from 'apps/seller/utils/elasticsearch';
 import CustomPaginatedItems from 'apps/seller/components/pagination/customPagination';
 import { useDebounce } from 'apps/seller/hooks/useDebounce';
+import { Spinner } from '@wtx/shared/ui';
+import { WTX_LOGO } from 'apps/seller/assets';
 
 const PAGE_SIZE = 5;
 
@@ -132,7 +134,7 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
       title: 'RFQ ID:',
       image:
         item?.attachments?.[0]?.url ||
-        'https://wtx-cdn.s3.amazonaws.com/img/world-trade-x.png',
+        WTX_LOGO,
       title_value: `${item.id}`,
       subtitle1: `${item.productName}`,
       subtitle2: 'Quantity Ordered: ',
