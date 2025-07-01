@@ -1,14 +1,18 @@
 'use client';
+// third-party
 import React, { useState, useRef, useEffect } from 'react';
 import { X, Send } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchAiQuery } from 'apps/buyer/utils/functions';
+import parse from 'html-react-parser'
 import { usePathname } from 'next/navigation';
-import './searchBar.css';
+import { Copy } from 'lucide-react';
+// custom
+import { fetchAiQuery } from 'apps/buyer/utils/functions';
 import BusinessCard from '../buisnessCard/BusinessCard';
 import PackageDetailCard from '../buisnessCard/PackageDetailCard';
 import { WTX_NO_IMAGE } from 'apps/buyer/constants/error_constants';
-import { Copy } from 'lucide-react';
+// css
+import './searchBar.css';
 
 interface Message {
   id: string;
@@ -181,98 +185,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     setNewMessage('');
   };
 
-  const formatSummary = (text: string) => {
-    if (!text) return null;
-
-    const lines = text
-      .split('\n')
-      .map((l) => l.replace(/^-+\s*/, '').trim())
-      .filter(Boolean);
-
-    const elements: React.ReactNode[] = [];
-
-    const renderLineWithLinks = (line: string, lineIndex: number) => {
-      const parts: React.ReactNode[] = [];
-      let lastIndex = 0;
-
-      // Match both Markdown-style links and plain URLs or domains
-      const regex =
-        /\[([^\]]+)\]\(([^)]+)\)|\b(https?:\/\/[^\s)]+|www\.[^\s)]+|[a-z0-9.-]+\.[a-z]{2,})(?![^<]*>)/gi;
-
-      let match;
-      while ((match = regex.exec(line)) !== null) {
-        const [fullMatch, markdownText, markdownUrl, plainUrl] = match;
-
-        // Push text before the match
-        if (match.index > lastIndex) {
-          parts.push(line.slice(lastIndex, match.index));
-        }
-
-        if (markdownText && markdownUrl) {
-          // Markdown link
-          parts.push(
-            <a
-              key={`md-${lineIndex}-${match.index}`}
-              href={markdownUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary hover:underline"
-            >
-              {markdownText}
-            </a>
-          );
-        } else if (plainUrl) {
-          let url = plainUrl;
-          if (!/^https?:\/\//i.test(url)) {
-            url = 'https://' + url;
-          }
-
-          parts.push(
-            <a
-              key={`plain-${lineIndex}-${match.index}`}
-              href={url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary hover:underline"
-            >
-              {plainUrl}
-            </a>
-          );
-        }
-
-        lastIndex = regex.lastIndex;
-      }
-
-      if (lastIndex < line.length) {
-        parts.push(line.slice(lastIndex));
-      }
-
-      return <>{parts.length > 0 ? parts : [line]}</>;
-    };
-
-    const fullText = lines.join(' ');
-    const stepMatches = fullText.split(/(?=\d+\.\s)/g);
-
-    stepMatches.forEach((segment, index) => {
-      const match = segment.match(/^(\d+)\.\s+(.*)/);
-      if (match) {
-        const stepContent = match[2].trim();
-        elements.push(
-          <li key={`step-${index}`} className="mb-2">
-            {renderLineWithLinks(stepContent, index)}
-          </li>
-        );
-      } else {
-        elements.push(
-          <div key={`para-${index}`} className="mb-2">
-            {renderLineWithLinks(segment, index)}
-          </div>
-        );
-      }
-    });
-
-    return <ol className="list-decimal ml-6">{elements}</ol>;
-  };
   const handleCopy = (text: string, index: number) => {
     navigator.clipboard.writeText(text);
     setCopiedIndex(index);
@@ -373,7 +285,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
               onClick={() => handleCopy(msg?.response, index)}
             />
           </div>
-          {formatSummary(msg?.response || '')}
+          {parse(msg?.response || '')}
         </div>
       );
     }

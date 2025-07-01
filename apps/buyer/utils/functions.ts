@@ -366,7 +366,7 @@ export const GetAiHistory = async (dispatch?: any) => {
           
           else if (matchedResponse?.intent === 'Gox' && matchedResponse?.source === "dynamodb") {
             const parsed = JSON.parse(matchedResponse.message);
-            response = parsed.results;
+            response = parsed.response;
           }
            else if (matchedResponse?.source === 'elasticsearch') {
             try {
@@ -429,7 +429,7 @@ export const fetchAiQuery = async (searchQuery: string, dispatch: any) => {
         response?.data?.source === 'elasticsearch'
           ? response?.data?.hits?.hits
           : (response?.data?.intent === "Gox" && response?.data?.source==="dynamodb")?
-          response?.data?.results
+          response?.data?.response
           : response.data?.response,
       source: response?.data?.source,
       SessionId: response?.data?.sessionId,

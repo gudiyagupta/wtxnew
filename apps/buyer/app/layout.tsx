@@ -311,14 +311,7 @@ export default function RootLayout({
                 <Toaster containerStyle={{ zIndex: 9999999999 }} />
                 {!pathname.includes('/app') && !hide && <Footer />}
                 {!pathname.includes('/ai') && pathname !== '/' && (
-                  <div
-                    style={{
-                      position: 'fixed',
-                      bottom: '20px',
-                      right: '20px',
-                      zIndex: 1000,
-                    }}
-                  >
+                  <div className='ai-search-bar'>
                    {!hide && <SearchBar />}
                   </div>
                 )}

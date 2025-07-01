@@ -187,14 +187,7 @@ export default function RootLayout({
               {children}
             </section>
             {pathname !== '/' && (
-              <div
-                style={{
-                  position: 'fixed',
-                  bottom: '20px',
-                  right: '20px',
-                  zIndex: 100000,
-                }}
-              >
+              <div className='ai-search-bar'>
                 <SearchBar />
               </div>
             )}
