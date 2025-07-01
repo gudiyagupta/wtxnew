@@ -508,10 +508,10 @@ const UserProfile = () => {
                     />
 
                     {/* onboarding warning */}
-                    {!onboardingPending && <OnboardingWarning />}
+                    {onboardingPending && <OnboardingWarning />}
 
                     {/* business details */}
-                    {onboardingPending && (
+                    {!onboardingPending && (
                       <>
                         <BusinessDetails
                           details={
