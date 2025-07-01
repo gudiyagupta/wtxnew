@@ -220,7 +220,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
 
               <div className="mt-5 d-flex justify-content-between">
                 <button
-                  className="border-0 btn-light rounded-2 px-5 p-2 d-flex"
+                  className="btn_light_blue d-flex"
                   onClick={() => handleStepChange(currentStep - 1)}
                 >
                   <img
@@ -235,7 +235,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                 <div className={`ms-3 d-flex gap-3 w-100`}>
                   {/* complete */}
                   <button
-                    className="bg-dark flex-grow-1 p-2 rounded-2 text-white"
+                    className="flex-grow-1 btn_dark_blue"
                     type="submit"
                     disabled={skipStep && stepWiseOnboardingLoading}
                   >
@@ -247,7 +247,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                   </button>
                   {/* Skip & Complete Later */}
                   <button
-                    className="border-0 btn-light rounded-2 p-2 flex-grow-1"
+                    className="flex-grow-1 btn_light_blue"
                     type="button"
                     onClick={handleSkipStep}
                     disabled={!skipStep && stepWiseOnboardingLoading}

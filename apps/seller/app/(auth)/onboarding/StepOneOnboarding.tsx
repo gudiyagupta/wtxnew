@@ -248,7 +248,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
               <div className={`mt-5 d-flex gap-3 w-100`}>
                 {/* Next */}
                 <button
-                  className="bg-dark flex-grow-1 p-2 rounded-2 text-white"
+                  className="flex-grow-1 btn_dark_blue"
                   type="submit"
                   disabled={skipStep && stepWiseOnboardingLoading}
                 >
@@ -260,7 +260,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                 </button>
                 {/* Skip & Go Next */}
                 <button
-                  className="border-0 btn-light rounded-2 p-2 flex-grow-1"
+                  className="flex-grow-1 btn_light_blue"
                   type="button"
                   onClick={handleSkipStep}
                   disabled={!skipStep && stepWiseOnboardingLoading}
