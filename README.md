@@ -10,7 +10,7 @@
 |-----------|-------------------------------------------------------------------------------
 | **Buyer** | Platform for buyers to explore products, create RFQs, manage orders & payments 
 | **Seller**| Portal for suppliers to manage inventory, respond to RFQs, and track sales     
-| **PPD**   | Payment Processor Dashboard for compliance, settlements, and disbursements     
+| **PPD**   | Packers, Processors & Distributors (PPD) for compliance, settlements, and disbursements     
 
 
 ---
@@ -41,7 +41,6 @@
 - **Dispute Resolution**: Intervene in payment-related disputes.
 - **Document Verification**: Accept/reject certificates and IDs.
 - **Role Management**: Admin panel for managing PPD team and roles.
-- **Audit Logs**: Keep a secure record of sensitive actions.
 
 ## Tech Stack
 - **Framework:** Next.js (React)
@@ -80,9 +79,7 @@
 
 # Deployment
 - Each app can be deployed independently to platforms like:
-
 - Vercel (Next.js native)
-- nx build gox
 
 ## Project Structure 
 wtx/
@@ -90,7 +87,6 @@ wtx/
 │ ├── buyer/ # Buyer panel
 │ ├── seller/ # Seller panel
 │ ├── ppd/ # PPD (Payment Processor) panel
-│ ├── gox/ # Logistics module (GoX)
 │
 ├── packages/
 │ ├── shared/ # Shared UI components, constants, utils
