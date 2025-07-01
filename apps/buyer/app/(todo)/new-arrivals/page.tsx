@@ -1,6 +1,6 @@
 'use client';
 // third-party
-import { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
 // graphql queries
@@ -51,41 +51,57 @@ export default function TopRanking(props: any) {
       },
     }
   );
+  const shouldClause = useMemo(() => {
+  const search = subcategorySearch?.trim();
+  if (!search) return [];
 
+  return [
+    {
+      query_string: {
+        query: `*${search}*`,
+        fields: ['name', 'id'],
+        default_operator: 'AND',
+      },
+    },
+  ];
+}, [subcategorySearch]);
+ 
   const fetchProducts = async (reset = false) => {
-    setLoading(true);
-    try {
-      const body: any = {
-        query: {
-          bool: {
-            must: [{ match: { active: true } }],
-          },
-        },
-        from: reset ? 0 : page * (props?.limit || 10),
-        size: props?.limit || 10,
-        sort: [{ createdAt: { order: 'desc' } }],
-      };
+  setLoading(true);
+  try {
+    const mustConditions: any[] = [{ match: { active: true } }];
 
-      if (selectedCategory) {
-        body.query.bool.must.push({ match: { categoryId: selectedCategory } });
-      }
-
-      if (subcategorySearch) {
-        body.query.bool.must.push({ match: { name: subcategorySearch } });
-      }
-
-      const res = await elasticSearchRequest(body);
-      const hits = res?.hits?.hits || [];
-      const newItems = hits.map((h: any) => ({ key: h._id, ...h._source }));
-
-      setListData(prev => (reset ? newItems : [...prev, ...newItems]));
-      setHasMore(hits.length === (props?.limit || 10));
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
+    if (selectedCategory) {
+      mustConditions.push({ match: { productCategoryId: selectedCategory } });
     }
-  };
+
+    const body: any = {
+      query: {
+        bool: {
+          must: mustConditions,
+          ...(shouldClause.length > 0 && {
+            should: shouldClause,
+            minimum_should_match: 1,
+          }),
+        },
+      },
+      from: reset ? 0 : page * (props?.limit || 10),
+      size: props?.limit || 10,
+      sort: [{ createdAt: { order: 'desc' } }],
+    };
+
+    const res = await elasticSearchRequest(body);
+    const hits = res?.hits?.hits || [];
+    const newItems = hits.map((h: any) => ({ key: h._id, ...h._source }));
+
+    setListData(prev => (reset ? newItems : [...prev, ...newItems]));
+    setHasMore(hits.length === (props?.limit || 10));
+  } catch (err) {
+    console.error(err);
+  } finally {
+    setLoading(false);
+  }
+};
 
   useEffect(() => {
     fetchProducts(true);
