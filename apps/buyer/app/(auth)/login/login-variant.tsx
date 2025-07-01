@@ -14,7 +14,7 @@ import { auth, provider, appleProvider } from '../../../firebase';
 import OtpPage from '../../../components/modal/otp';
 import validationSchema from '../../../validations/loginValidation';
 import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
-import { clearUserData } from 'apps/buyer/utils/functions';
+import { clearUserData, getCookie } from 'apps/buyer/utils/functions';
 // api
 import {
   LOGIN_USER,
@@ -170,11 +170,25 @@ export default function RegisterControl() {
         MixpanelUserIdentity(data?.buyerSignin?.userId);
 
         if (data?.buyerSignin?.onboardedStatus) {
-        const redirectPath = localStorage.getItem('redirectAfterLogin');
+          const sessionTempId = sessionStorage.getItem('visitorTempId');
+          const cookieTempId = document.cookie
+            .split('; ')
+            .find((row) => row.startsWith('visitorTempId='))
+            ?.split('=')[1];
 
-          if (redirectPath) {
-            localStorage.removeItem('redirectAfterLogin');
-            router.push(redirectPath); // or use window.location.href = redirectPath
+          const redirectPath = sessionStorage.getItem('redirectPath');
+
+          const isSameSession =
+            sessionTempId && cookieTempId && sessionTempId === cookieTempId;
+
+          if (redirectPath && isSameSession) {
+            // ✅ Clean up
+            sessionStorage.removeItem('visitorTempId');
+            sessionStorage.removeItem('redirectPath');
+            document.cookie = 'visitorTempId=; Max-Age=0; path=/';
+
+            // ✅ Redirect to previous page
+            router.push(redirectPath);
           } else {
             router.push('/');
           }
