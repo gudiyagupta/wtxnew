@@ -1,7 +1,7 @@
 import { signOut } from 'firebase/auth';
 import moment from 'moment';
 import { auth } from '../firebase';
-import { FEDEX_TRACKING_URL } from '../constants/env';
+import { ELASTIC_SEARCH_URL, ELASTIC_USER_NAME, ELASTIC_USER_PASSWORD, FEDEX_TRACKING_URL } from '../constants/env';
 import toast from 'react-hot-toast';
 import * as crypto from 'crypto';
 import Cookies from 'js-cookie';
@@ -497,3 +497,27 @@ export const formatmesssageDate = (dateValue: any): string => {
 
   return messageDate.format('MM/DD/YYYY'); 
 };
+
+
+// Function to make elastic search request
+export const elasticSearchRequest = async (body: any) => {
+  const elasticToken = Buffer.from(
+    `${ELASTIC_USER_NAME}:${ELASTIC_USER_PASSWORD}`,
+    'utf8'
+  ).toString('base64');
+
+  const elasticConfig = {
+    headers: {
+      Authorization: `Basic ${elasticToken}`,
+      'Content-Type': 'application/json',
+    },
+  };
+
+  const response = await axios.post(
+    `${ELASTIC_SEARCH_URL}/products/_search`,
+    body,
+    elasticConfig
+  );
+  return response.data;
+};
+

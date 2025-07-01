@@ -105,33 +105,54 @@ export default function Id(props: Props) {
     );
   };
 
-  const images = product?.images
-    ? [
+ const images =
+    product?.images && product?.images.length > 0
+      ? [
         product.image
           ? {
-              name: 'cover',
-              url: product?.image,
-            }
+            name: 'cover',
+            url: product?.image,
+          }
           : null,
         ...product.images,
-      ]?.map((item: any) => {
-        return {
+      ]
+        .filter(Boolean)
+        .map((item: any) => ({
           original: item?.url,
           thumbnail: item?.url?.includes('.mp4')
             ? 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmyQk13cveLpTFeOV_yQ0N0ttKpQgGQtF5jw&usqp=CAU'
             : item?.url,
           ...(item?.url?.includes('.mp4') && {
             renderItem: renderVideo.bind(this),
-          }), // Use renderItem only if it's defined
+          }),
           embedUrl: item?.url,
           onError: (e: any) => {
             e.target.src =
-              'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'; // URL of your alternate image
-            e.target.onerror = null; // Prevent infinite loop if alternate image also fails to load
+              'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+            e.target.onerror = null;
           },
-        };
-      })
-    : [];
+        }))
+      : product?.image
+        ? [
+          {
+            original: product?.image,
+            thumbnail: product?.image,
+            onError: (e: any) => {
+              e.target.src =
+                'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+              e.target.onerror = null;
+            },
+          },
+        ]
+        : [
+          {
+            original:
+              'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg',
+            thumbnail:
+              'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg',
+          },
+        ];
+
 
   const fetchCount = (option: string, rawData: boolean) => {
     switch (option) {
@@ -218,21 +239,10 @@ export default function Id(props: Props) {
                 thumbnailPosition={isMediumScreen ? 'left' : 'bottom'}
                 showFullscreenButton={false}
                 showPlayButton={false}
-                // items={images!==null?images:["https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg"]}
-                items={
-                  images !== null && images.length > 0
-                    ? images
-                    : [
-                        {
-                          original:
-                            'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg',
-                          thumbnail:
-                            'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg',
-                        },
-                      ]
-                }
+                items={images}
                 additionalClass="product_image"
               />
+
             </div>
             <div className="col-lg-4 col-md-6 col-sm-12">
               <div className="d-flex flex-column gap-5 mt-6 mt-md-0 ps-lg-10">
@@ -296,7 +306,7 @@ export default function Id(props: Props) {
                     <button
                       className="btn bg-orange text-black"
                       onClick={() => {
-                        trackMixpanelEvent(BUYER_PRODUCT_REQUEST_FOR_QUATATION,{
+                        trackMixpanelEvent(BUYER_PRODUCT_REQUEST_FOR_QUATATION, {
                           product_id: id,
                         })
                         if (!buyerToken) {
@@ -341,9 +351,8 @@ export default function Id(props: Props) {
                 role="tab"
                 aria-controls="product-tab-pane"
                 aria-selected="true"
-                className={`nav-link ${
-                  activeTab === 'product-tab' ? 'active' : ''
-                }`}
+                className={`nav-link ${activeTab === 'product-tab' ? 'active' : ''
+                  }`}
                 onClick={() => setActiveTab('product-tab')}
               >
                 {/* Product Description */}
@@ -362,9 +371,8 @@ export default function Id(props: Props) {
                 aria-controls="seller-tab-pane"
                 aria-selected="false"
                 tabIndex={-1}
-                className={`nav-link ${
-                  activeTab === 'seller-tab' ? 'active' : ''
-                }`}
+                className={`nav-link ${activeTab === 'seller-tab' ? 'active' : ''
+                  }`}
                 onClick={() => {
                   if (!buyerToken) {
                     setOpenAuthModal(true);
@@ -389,9 +397,8 @@ export default function Id(props: Props) {
                 aria-controls="reviews-tab-pane"
                 aria-selected="false"
                 tabIndex={-1}
-                className={`nav-link ${
-                  activeTab === 'reviews-tab' ? 'active' : ''
-                }`}
+                className={`nav-link ${activeTab === 'reviews-tab' ? 'active' : ''
+                  }`}
                 onClick={() => {
                   if (!buyerToken) {
                     setOpenAuthModal(true);
@@ -412,9 +419,8 @@ export default function Id(props: Props) {
               role="tabpanel"
               aria-labelledby="product-tab"
               tabIndex={0}
-              className={`tab-pane fade ${
-                activeTab === 'product-tab' ? 'active show' : ''
-              }`}
+              className={`tab-pane fade ${activeTab === 'product-tab' ? 'active show' : ''
+                }`}
             >
               <div className="my-4">
                 <p className="mb-0">{product?.description} </p>
@@ -430,10 +436,10 @@ export default function Id(props: Props) {
                         {data?.custom
                           ? data.name === 'Category'
                             ? product?.productCategory?.name
-                            : product?.productSubCategory?.name:
-                            data.name==='Storage type'?
+                            : product?.productSubCategory?.name :
+                          data.name === 'Storage type' ?
                             product?.storageTypeName
-                          : product?.attributes[`${data.key}`] || 'N/A'}
+                            : product?.attributes[`${data.key}`] || 'N/A'}
                       </td>
                     </tr>
                   ))}
@@ -500,9 +506,8 @@ export default function Id(props: Props) {
               role="tabpanel"
               aria-labelledby="reviews-tab"
               tabIndex={0}
-              className={`tab-pane fade ${
-                activeTab === 'reviews-tab' ? 'active show' : ''
-              }`}
+              className={`tab-pane fade ${activeTab === 'reviews-tab' ? 'active show' : ''
+                }`}
             >
               <div className="mt-4 mb-4">
                 <div className="row">
@@ -523,35 +528,31 @@ export default function Id(props: Props) {
                     <div className="d-flex flex-start mb-7 mt-2 flex-wrap">
                       <button
                         onClick={() => setReviewType('all')}
-                        className={`${
-                          reviewType === 'all' ? 'btn-filled' : 'btn-contained'
-                        } ms-2 custom-mobile-btn`}
+                        className={`${reviewType === 'all' ? 'btn-filled' : 'btn-contained'
+                          } ms-2 custom-mobile-btn`}
                       >
                         All
                       </button>
                       <button
                         onClick={() => setReviewType('media')}
-                        className={`${
-                          reviewType === 'media'
-                            ? 'btn-filled'
-                            : 'btn-contained'
-                        } ms-2 custom-mobile-btn`}
+                        className={`${reviewType === 'media'
+                          ? 'btn-filled'
+                          : 'btn-contained'
+                          } ms-2 custom-mobile-btn`}
                       >
                         With photos/videos ({fetchCount('media', false)})
                       </button>
                       <button
                         onClick={() => setReviewType('5')}
-                        className={`${
-                          reviewType === '5' ? 'btn-filled' : 'btn-contained'
-                        } ms-2 custom-mobile-btn`}
+                        className={`${reviewType === '5' ? 'btn-filled' : 'btn-contained'
+                          } ms-2 custom-mobile-btn`}
                       >
                         5 stars ({fetchCount('5', false)})
                       </button>
                       <button
                         onClick={() => setReviewType('4')}
-                        className={`${
-                          reviewType === '4' ? 'btn-filled' : 'btn-contained'
-                        } ms-2 custom-mobile-btn`}
+                        className={`${reviewType === '4' ? 'btn-filled' : 'btn-contained'
+                          } ms-2 custom-mobile-btn`}
                       >
                         4 stars ({fetchCount('4', false)})
                       </button>
@@ -647,9 +648,8 @@ export default function Id(props: Props) {
               role="tabpanel"
               aria-labelledby="seller-tab"
               tabIndex={0}
-              className={`tab-pane fade ${
-                activeTab === 'seller-tab' ? 'active show' : ''
-              }`}
+              className={`tab-pane fade ${activeTab === 'seller-tab' ? 'active show' : ''
+                }`}
             >
               <table className="table no-border">
                 <tbody>
