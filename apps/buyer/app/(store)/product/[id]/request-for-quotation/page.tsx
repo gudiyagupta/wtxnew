@@ -319,9 +319,9 @@ const RequestForQuotation = (props: any) => {
                                 : product?.unitType
                             }
                             readOnly={false}
-                            disableIncrement={
-                              count >= product?.sampleQuantityMax
-                            }
+                            // disableIncrement={
+                            //   count >= product?.sampleQuantityMax
+                            // }
                           />
                           <h6 className="d-flex ms-5 me-5 rfq-title3">
                             USD&nbsp;
