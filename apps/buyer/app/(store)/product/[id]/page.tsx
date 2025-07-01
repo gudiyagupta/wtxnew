@@ -9,6 +9,7 @@ import { useQuery } from '@apollo/client';
 import ReactImageGallery from 'react-image-gallery';
 import Modal from 'react-bootstrap/Modal';
 import ReactCountryFlag from 'react-country-flag';
+import { v4 as uuidv4 } from 'uuid';
 import { PaginatorPageChangeEvent } from 'primereact/paginator';
 import toast from 'react-hot-toast';
 // Static imports
@@ -48,6 +49,7 @@ export default function Id(props: Props) {
   const [itemTotal, setItemTotal] = useState(0);
   const [subTotal, setSubTotal] = useState(0);
   const [openAuthModal, setOpenAuthModal] = useState(false);
+  const [buyerId, setBuyerId] = useState('');
   const [count, setCount] = useState(1);
   const [first, setFirst] = useState(0);
   const [rows, setRows] = useState(10);
@@ -64,7 +66,9 @@ export default function Id(props: Props) {
   const handleClose = () => setShow(false);
   const getBuyerID = () => {
     const userID = window.localStorage.getItem('accessToken') || '';
+    const buyerId = window.localStorage.getItem('userId') || '';
     setBuyerToken(userID);
+    setBuyerId(buyerId);
   };
   const handleShow = (image: string) => {
     setShow(true);
@@ -105,35 +109,35 @@ export default function Id(props: Props) {
     );
   };
 
- const images =
+  const images =
     product?.images && product?.images.length > 0
       ? [
-        product.image
-          ? {
-            name: 'cover',
-            url: product?.image,
-          }
-          : null,
-        ...product.images,
-      ]
-        .filter(Boolean)
-        .map((item: any) => ({
-          original: item?.url,
-          thumbnail: item?.url?.includes('.mp4')
-            ? 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmyQk13cveLpTFeOV_yQ0N0ttKpQgGQtF5jw&usqp=CAU'
-            : item?.url,
-          ...(item?.url?.includes('.mp4') && {
-            renderItem: renderVideo.bind(this),
-          }),
-          embedUrl: item?.url,
-          onError: (e: any) => {
-            e.target.src =
-              'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
-            e.target.onerror = null;
-          },
-        }))
+          product.image
+            ? {
+                name: 'cover',
+                url: product?.image,
+              }
+            : null,
+          ...product.images,
+        ]
+          .filter(Boolean)
+          .map((item: any) => ({
+            original: item?.url,
+            thumbnail: item?.url?.includes('.mp4')
+              ? 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmyQk13cveLpTFeOV_yQ0N0ttKpQgGQtF5jw&usqp=CAU'
+              : item?.url,
+            ...(item?.url?.includes('.mp4') && {
+              renderItem: renderVideo.bind(this),
+            }),
+            embedUrl: item?.url,
+            onError: (e: any) => {
+              e.target.src =
+                'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+              e.target.onerror = null;
+            },
+          }))
       : product?.image
-        ? [
+      ? [
           {
             original: product?.image,
             thumbnail: product?.image,
@@ -144,7 +148,7 @@ export default function Id(props: Props) {
             },
           },
         ]
-        : [
+      : [
           {
             original:
               'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg',
@@ -152,7 +156,6 @@ export default function Id(props: Props) {
               'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg',
           },
         ];
-
 
   const fetchCount = (option: string, rawData: boolean) => {
     switch (option) {
@@ -242,7 +245,6 @@ export default function Id(props: Props) {
                 items={images}
                 additionalClass="product_image"
               />
-
             </div>
             <div className="col-lg-4 col-md-6 col-sm-12">
               <div className="d-flex flex-column gap-5 mt-6 mt-md-0 ps-lg-10">
@@ -306,11 +308,27 @@ export default function Id(props: Props) {
                     <button
                       className="btn bg-orange text-black"
                       onClick={() => {
-                        trackMixpanelEvent(BUYER_PRODUCT_REQUEST_FOR_QUATATION, {
-                          product_id: id,
-                        })
+                        trackMixpanelEvent(
+                          BUYER_PRODUCT_REQUEST_FOR_QUATATION,
+                          {
+                            product_id: id,
+                          }
+                        );
                         if (!buyerToken) {
-                          localStorage.setItem('redirectAfterLogin', window.location.pathname);
+                          const tempVisitorId = uuidv4();
+
+                          // 2. Save session ID and intended redirect path
+                          sessionStorage.setItem(
+                            'visitorTempId',
+                            tempVisitorId
+                          );
+                          sessionStorage.setItem(
+                            'redirectPath',
+                            window.location.pathname
+                          );
+
+                          // 3. Optional: Save temp ID in cookie (to verify after login)
+                          document.cookie = `visitorTempId=${tempVisitorId}; path=/`;
                           setOpenAuthModal(true);
 
                           return;
@@ -351,8 +369,9 @@ export default function Id(props: Props) {
                 role="tab"
                 aria-controls="product-tab-pane"
                 aria-selected="true"
-                className={`nav-link ${activeTab === 'product-tab' ? 'active' : ''
-                  }`}
+                className={`nav-link ${
+                  activeTab === 'product-tab' ? 'active' : ''
+                }`}
                 onClick={() => setActiveTab('product-tab')}
               >
                 {/* Product Description */}
@@ -371,8 +390,9 @@ export default function Id(props: Props) {
                 aria-controls="seller-tab-pane"
                 aria-selected="false"
                 tabIndex={-1}
-                className={`nav-link ${activeTab === 'seller-tab' ? 'active' : ''
-                  }`}
+                className={`nav-link ${
+                  activeTab === 'seller-tab' ? 'active' : ''
+                }`}
                 onClick={() => {
                   if (!buyerToken) {
                     setOpenAuthModal(true);
@@ -397,8 +417,9 @@ export default function Id(props: Props) {
                 aria-controls="reviews-tab-pane"
                 aria-selected="false"
                 tabIndex={-1}
-                className={`nav-link ${activeTab === 'reviews-tab' ? 'active' : ''
-                  }`}
+                className={`nav-link ${
+                  activeTab === 'reviews-tab' ? 'active' : ''
+                }`}
                 onClick={() => {
                   if (!buyerToken) {
                     setOpenAuthModal(true);
@@ -419,8 +440,9 @@ export default function Id(props: Props) {
               role="tabpanel"
               aria-labelledby="product-tab"
               tabIndex={0}
-              className={`tab-pane fade ${activeTab === 'product-tab' ? 'active show' : ''
-                }`}
+              className={`tab-pane fade ${
+                activeTab === 'product-tab' ? 'active show' : ''
+              }`}
             >
               <div className="my-4">
                 <p className="mb-0">{product?.description} </p>
@@ -436,10 +458,10 @@ export default function Id(props: Props) {
                         {data?.custom
                           ? data.name === 'Category'
                             ? product?.productCategory?.name
-                            : product?.productSubCategory?.name :
-                          data.name === 'Storage type' ?
-                            product?.storageTypeName
-                            : product?.attributes[`${data.key}`] || 'N/A'}
+                            : product?.productSubCategory?.name
+                          : data.name === 'Storage type'
+                          ? product?.storageTypeName
+                          : product?.attributes[`${data.key}`] || 'N/A'}
                       </td>
                     </tr>
                   ))}
@@ -506,8 +528,9 @@ export default function Id(props: Props) {
               role="tabpanel"
               aria-labelledby="reviews-tab"
               tabIndex={0}
-              className={`tab-pane fade ${activeTab === 'reviews-tab' ? 'active show' : ''
-                }`}
+              className={`tab-pane fade ${
+                activeTab === 'reviews-tab' ? 'active show' : ''
+              }`}
             >
               <div className="mt-4 mb-4">
                 <div className="row">
@@ -528,31 +551,35 @@ export default function Id(props: Props) {
                     <div className="d-flex flex-start mb-7 mt-2 flex-wrap">
                       <button
                         onClick={() => setReviewType('all')}
-                        className={`${reviewType === 'all' ? 'btn-filled' : 'btn-contained'
-                          } ms-2 custom-mobile-btn`}
+                        className={`${
+                          reviewType === 'all' ? 'btn-filled' : 'btn-contained'
+                        } ms-2 custom-mobile-btn`}
                       >
                         All
                       </button>
                       <button
                         onClick={() => setReviewType('media')}
-                        className={`${reviewType === 'media'
-                          ? 'btn-filled'
-                          : 'btn-contained'
-                          } ms-2 custom-mobile-btn`}
+                        className={`${
+                          reviewType === 'media'
+                            ? 'btn-filled'
+                            : 'btn-contained'
+                        } ms-2 custom-mobile-btn`}
                       >
                         With photos/videos ({fetchCount('media', false)})
                       </button>
                       <button
                         onClick={() => setReviewType('5')}
-                        className={`${reviewType === '5' ? 'btn-filled' : 'btn-contained'
-                          } ms-2 custom-mobile-btn`}
+                        className={`${
+                          reviewType === '5' ? 'btn-filled' : 'btn-contained'
+                        } ms-2 custom-mobile-btn`}
                       >
                         5 stars ({fetchCount('5', false)})
                       </button>
                       <button
                         onClick={() => setReviewType('4')}
-                        className={`${reviewType === '4' ? 'btn-filled' : 'btn-contained'
-                          } ms-2 custom-mobile-btn`}
+                        className={`${
+                          reviewType === '4' ? 'btn-filled' : 'btn-contained'
+                        } ms-2 custom-mobile-btn`}
                       >
                         4 stars ({fetchCount('4', false)})
                       </button>
@@ -648,8 +675,9 @@ export default function Id(props: Props) {
               role="tabpanel"
               aria-labelledby="seller-tab"
               tabIndex={0}
-              className={`tab-pane fade ${activeTab === 'seller-tab' ? 'active show' : ''
-                }`}
+              className={`tab-pane fade ${
+                activeTab === 'seller-tab' ? 'active show' : ''
+              }`}
             >
               <table className="table no-border">
                 <tbody>
