@@ -35,16 +35,20 @@ export const PriceBreakDownCard = ({
               <span>$ {trackerCost}</span>
             </div>
           )}
-          {orderType === 'secondary' ? (
+          {orderType === 'secondary' && platformFee > 0 ? (
             <div className="d-flex justify-content-between py-1">
               <span>Dsr fee </span>
               <span>$ {platformFee}</span>
             </div>
           ) : (
-            <div className="d-flex justify-content-between py-1">
-              <span>Platform fee</span>
-              <span>$ {platformFee}</span>
-            </div>
+            <>
+              {platformFee > 0 && (
+                <div className="d-flex justify-content-between py-1">
+                  <span>Platform fee</span>
+                  <span>$ {platformFee}</span>
+                </div>
+              )}
+            </>
           )}
           <hr />
           <div className="d-flex justify-content-between fw-bold py-1">

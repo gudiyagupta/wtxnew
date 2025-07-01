@@ -310,7 +310,9 @@ export default function Id(props: Props) {
                           product_id: id,
                         })
                         if (!buyerToken) {
+                          localStorage.setItem('redirectAfterLogin', window.location.pathname);
                           setOpenAuthModal(true);
+
                           return;
                         }
                         if (count < product?.minQuantity)
