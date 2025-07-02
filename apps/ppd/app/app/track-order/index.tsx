@@ -695,7 +695,7 @@ const TrackOrder = () => {
                       ) : (
                         <tr>
                           <td colSpan={3} className="text-center">
-                            No records found
+                            No Result Found
                           </td>
                         </tr>
                       )}

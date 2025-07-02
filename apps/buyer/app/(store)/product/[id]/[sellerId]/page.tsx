@@ -35,7 +35,7 @@ export default function Id(props: Props) {
     <Spinner show={spinner}>
       {!product ? (
         <div className="h-50-custom d-flex justify-content-center align-items-center">
-          No Data Found
+          No Result Found
         </div>
       ) : (
         <div className="container-fluid">

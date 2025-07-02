@@ -174,7 +174,7 @@ const ReviewView = (props: any) => {
                     ) : (
                       <>
                         <div className="d-flex align-items-center justify-content-center py-10">
-                          <p className="f-16">No Data To Display</p>
+                          <p className="f-16">No Result Found</p>
                         </div>
                       </>
                     )}
