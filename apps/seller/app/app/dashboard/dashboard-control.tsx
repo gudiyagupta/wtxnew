@@ -18,7 +18,7 @@ const DashboardControl = () => {
   // storing sellerId
   const [currentSeller, setCurrentSeller] = useState<any>();
   const currentYear = new Date().getFullYear();
-    const [showAddressPopUp, setShowAddressPopup] = useState(false);
+  const [showAddressPopUp, setShowAddressPopup] = useState(false);
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -34,15 +34,15 @@ const DashboardControl = () => {
     },
     skip: !currentSeller,
   });
-    const {
-    loading:sellerloading,
-    data:sellerData,
-  } = useQuery(GET_USER_DETAILS, {
-    variables: {
-      sellerId: currentSeller,
-    },
-    skip: !currentSeller,
-  });
+  const { loading: sellerloading, data: sellerData } = useQuery(
+    GET_USER_DETAILS,
+    {
+      variables: {
+        sellerId: currentSeller,
+      },
+      skip: !currentSeller,
+    }
+  );
   const SellerDetail = sellerData?.getSellerDetailsById?.data;
   const DashboardDetail: any =
     DashboardData?.getDashboardDataBySellerId?.data?.[0];
@@ -316,7 +316,14 @@ const DashboardControl = () => {
                               );
                               return (
                                 <tr key={index}>
-                                  <td>#{order?.orderNumber}</td>
+                                  <td
+                                    className="cursor-pointer"
+                                    onClick={() => {
+                                      window.location.href = `/app/order/${order?.orderNumber}`;
+                                    }}
+                                  >
+                                    {order?.orderNumber}
+                                  </td>
                                   <td>{order?.buyerName}</td>
                                   <td>{formattedDate}</td>
                                   <td>
@@ -353,13 +360,13 @@ const DashboardControl = () => {
             </div>
           </div>
           {/* </Spinner> */}
-           {showAddressPopUp && (
-                <AddressModal
-                  onClose={() => setShowAddressPopup(false)}
-                  buyerData={SellerDetail}
-                  title={true}
-                />
-              )}
+          {showAddressPopUp && (
+            <AddressModal
+              onClose={() => setShowAddressPopup(false)}
+              buyerData={SellerDetail}
+              title={true}
+            />
+          )}
         </div>
       </section>
     </Spinner>
