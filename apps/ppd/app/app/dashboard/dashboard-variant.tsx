@@ -3,13 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client';
-import viewIcon from '../../../assets/eyeIcon.png';
-import newOrderData from '../../../data/new-order-history-data.json';
-
-import RecentIcon from '../../../assets/recentIcon.png';
 import {
   GET_DASHBOARD_STATS,
-  GET_MSG_UNREAD_COUNT,
   GET_ORDER_HISTORY,
   GET_USER_DATA,
 } from '../../../../ppd/graphql/queries';
