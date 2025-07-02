@@ -27,7 +27,6 @@ import { onError } from '@apollo/client/link/error';
 import { PersistGate } from 'redux-persist/integration/react';
 import { store, persistor } from './(store)/store';
 
-
 // Function to handle logout
 
 const wsLink = new GraphQLWsLink(
@@ -93,6 +92,7 @@ import Cookies from 'js-cookie';
 import SearchBar from '../components/searchbar/SearchBar';
 import mixpanel from 'mixpanel-browser';
 import { MixpanelUserReset } from '../utils/mixPanel';
+import { clearAllCookies } from '../utils/functions';
 
 awsExports.oauth.domain = 'auth.worldtradex.com';
 awsExports.oauth.redirectSignIn =
@@ -109,59 +109,55 @@ export default function RootLayout({
   const pathname = usePathname();
   const router = useRouter(); // Get router instance
   const [width, setWidth] = useState(1000); // Initialize width to 0 or another default value
-  const searchParams = useSearchParams()
-  const platform = searchParams.get('platform')
-  const [hide, setHide] = useState(false)
+  const searchParams = useSearchParams();
+  const platform = searchParams.get('platform');
+  const [hide, setHide] = useState(false);
 
   useEffect(() => {
-    setHide(platform === 'flutter')
-  }, [platform])
+    setHide(platform === 'flutter');
+  }, [platform]);
 
   let hasLoggedOut = false;
 
-// Logout function that only runs once
- const logout = () => {
-  if (hasLoggedOut) return;
+  // Logout function that only runs once
+  const logout = () => {
+    if (hasLoggedOut) return;
     hasLoggedOut = true;
 
-  // Remove session/token
-   localStorage.clear();
+    // Remove session/token
+    localStorage.clear();
     sessionStorage.clear();
-    Cookies.remove('accessToken');
-    Cookies.remove('googtrans');
-    Cookies.remove('iv');
-    Cookies.remove('PayxId');
-    Cookies.remove('refreshAccessToken');
-    Cookies.remove('onboardedStatus');
-    MixpanelUserReset()
-   localStorage.clear();
-   MixpanelUserReset()
-  // Redirect to login after a short delay
+
+    clearAllCookies();
+
+    MixpanelUserReset();
+    clearAllCookies()
+    localStorage.clear();
+    MixpanelUserReset();
+    // Redirect to login after a short delay
     setTimeout(() => {
       router.push('/'); // Redirect without reload
-  }, 1000);
-};
+    }, 1000);
+  };
   mixpanel.init(`${process.env.NEXT_PUBLIC_MIX_PANEL_TOKEN}`, {
-    autocapture: true,    // enable autocapture
-    debug:true
-});
-
+    autocapture: true, // enable autocapture
+    debug: true,
+  });
 
   // Create an error link to handle authentication errors
-   const errorLink = onError(({ graphQLErrors }) => {
-  if (graphQLErrors) {
-    for (const { extensions,   } of graphQLErrors) {
-      // Handle unauthenticated session
-      if (extensions?.code === 'UNAUTHENTICATED') {
-         if (!pathname.includes('/product')) {
+  const errorLink = onError(({ graphQLErrors }) => {
+    if (graphQLErrors) {
+      for (const { extensions } of graphQLErrors) {
+        // Handle unauthenticated session
+        if (extensions?.code === 'UNAUTHENTICATED') {
+          if (!pathname.includes('/product')) {
             logout();
             break;
           }
-      } 
-    
+        }
+      }
     }
-  }
-});
+  });
   const client = new ApolloClient({
     link: ApolloLink.from([errorLink, authLink, link]),
     cache: new InMemoryCache({
@@ -198,25 +194,7 @@ export default function RootLayout({
     }
   }, [pathname]);
 
-  // useEffect(() => {
-  //   // Check if window is defined (ensuring this code runs only in the browser)
-  //   if (typeof window !== 'undefined') {
-  //     // Set initial width
-  //     setWidth(window.innerWidth);
 
-  //     // Define the resize handler
-  //     // eslint-disable-next-line no-inner-declarations
-  //     function handleResize() {
-  //       setWidth(window.innerWidth);
-  //     }
-
-  //     // Add event listener
-  //     window.addEventListener('resize', handleResize);
-
-  //     // Clean up the event listener on component unmount
-  //     return () => window.removeEventListener('resize', handleResize);
-  //   }
-  // }, []);
   console.log('pathname', pathname);
   return (
     <html lang="en">
@@ -311,9 +289,7 @@ export default function RootLayout({
                 <Toaster containerStyle={{ zIndex: 9999999999 }} />
                 {!pathname.includes('/app') && !hide && <Footer />}
                 {!pathname.includes('/ai') && pathname !== '/' && (
-                  <div className='ai-search-bar'>
-                   {!hide && <SearchBar />}
-                  </div>
+                  <div className="ai-search-bar">{!hide && <SearchBar />}</div>
                 )}
               </>
             </ApolloProvider>
