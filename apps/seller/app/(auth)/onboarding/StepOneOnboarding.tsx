@@ -1,5 +1,6 @@
 'use client';
 // third party
+import { useEffect, useState } from 'react';
 import { Field, Formik } from 'formik';
 import toast from 'react-hot-toast';
 // custom
@@ -11,6 +12,14 @@ import {
 } from 'apps/seller/components';
 import stepOneValidationSchema from 'apps/seller/validations/onboarding/stepOneValidation';
 import { StepOnboardingProps } from './interface';
+import {
+  fetchCities,
+  fetchCountriesStates,
+  fetchStates,
+  CityOption,
+  CountryOption,
+  StateOption,
+} from 'apps/seller/utils';
 
 const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
@@ -33,6 +42,11 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
     city: '',
     zipPostalCode: '',
   };
+
+  // address dropdown
+  const [countryOptions, setCountryOptions] = useState<CountryOption[]>([]);
+  const [stateOptions, setStateOptions] = useState<StateOption[]>([]);
+  const [cityOptions, setCityOptions] = useState<CityOption[]>([]);
 
   // handle submit step 1
   const handleSubmitStepOne = async (values: any) => {
@@ -63,7 +77,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
       //   skip: false,
       //   success: data.stepWiseOnboarding.success,
       // });
-      
+
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
@@ -116,6 +130,29 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
     }
   };
 
+  // handle country change
+  const handleCountryChange = async (selectedValue: string) => {
+    setCityOptions([]);
+    const tempList = await fetchStates(selectedValue, countryOptions);
+    setStateOptions(tempList);
+  };
+
+  // handle state change
+  const handleStateChange = async (state: string, country: string) => {
+    const tempList = await fetchCities(state, country);
+    setCityOptions(tempList);
+  };
+
+  // handle fetch country
+  useEffect(() => {
+    const fetchData = async () => {
+      const countriesData = await fetchCountriesStates();
+      setCountryOptions(countriesData);
+    };
+
+    fetchData();
+  }, []);
+
   return (
     <>
       {/* title */}
@@ -126,10 +163,11 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
         validationSchema={stepOneValidationSchema}
         enableReinitialize
         onSubmit={(values, { resetForm }) => {
-          handleSubmitStepOne(values);
+          console.log('🚀 ~ values:', values);
+          // handleSubmitStepOne(values);
         }}
       >
-        {({ values, errors, touched, handleChange, handleSubmit }) => (
+        {({ values, setFieldValue, handleChange, handleSubmit }) => (
           <>
             {/* {console.log('🎈 errors', errors)} */}
             <form onSubmit={handleSubmit}>
@@ -176,6 +214,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                     component={CustomInput}
                     label="Address Line"
                     name="addressLine"
+                    id="address_line"
                     placeHolder="123 business street"
                     className="form-control"
                     type="string"
@@ -189,13 +228,17 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                       component={CustomDropdown}
                       label="Country"
                       name="country"
+                      value={values?.country}
                       placeHolder="Country"
                       className="form-control"
                       type="string"
                       showLabel
                       showInputBelow
-                      options={[]}
-                      handleChange={handleChange}
+                      options={countryOptions}
+                      handleChange={(e: any) => {
+                        handleChange(e);
+                        handleCountryChange(e?.target?.value);
+                      }}
                     />
 
                     {/* Province/State */}
@@ -203,13 +246,17 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                       component={CustomDropdown}
                       label="Province/State"
                       name="provinceState"
+                      value={values?.provinceState}
                       placeHolder="Province/State"
                       className="form-control"
                       type="string"
                       showLabel
                       showInputBelow
-                      options={[]}
-                      handleChange={handleChange}
+                      options={stateOptions}
+                      handleChange={(e: any) => {
+                        handleChange(e);
+                        handleStateChange(e?.target?.value, values?.country);
+                      }}
                     />
                   </div>
 
@@ -220,12 +267,13 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                       component={CustomDropdown}
                       label="City"
                       name="city"
+                      value={values?.city}
                       placeHolder="City"
                       className="form-control"
                       type="string"
                       showLabel
                       showInputBelow
-                      options={[]}
+                      options={cityOptions}
                       handleChange={handleChange}
                     />
 
