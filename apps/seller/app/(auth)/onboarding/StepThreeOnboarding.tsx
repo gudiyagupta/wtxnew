@@ -242,6 +242,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                   <button
                     className="btn_light_blue d-flex align-items-center"
                     onClick={() => handleStepChange(currentStep - 1)}
+                    disabled={stepWiseOnboardingLoading}
                   >
                     <img
                       src={BACK_ARROW_ICON?.src}
@@ -257,7 +258,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                     <button
                       className="flex-grow-1 btn_dark_blue"
                       type="submit"
-                      disabled={skipStep && stepWiseOnboardingLoading}
+                      disabled={stepWiseOnboardingLoading}
                     >
                       {!skipStep && stepWiseOnboardingLoading ? (
                         <ButtonSpinner />
@@ -270,7 +271,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
                       className="flex-grow-1 btn_light_blue"
                       type="button"
                       onClick={handleSkipStep}
-                      disabled={!skipStep && stepWiseOnboardingLoading}
+                      disabled={stepWiseOnboardingLoading}
                     >
                       {skipStep && stepWiseOnboardingLoading ? (
                         <ButtonSpinner />

@@ -298,7 +298,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                 <button
                   className="flex-grow-1 btn_dark_blue"
                   type="submit"
-                  disabled={skipStep && stepWiseOnboardingLoading}
+                  disabled={stepWiseOnboardingLoading}
                 >
                   {!skipStep && stepWiseOnboardingLoading ? (
                     <ButtonSpinner />
@@ -311,7 +311,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
                   className="flex-grow-1 btn_light_blue"
                   type="button"
                   onClick={handleSkipStep}
-                  disabled={!skipStep && stepWiseOnboardingLoading}
+                  disabled={stepWiseOnboardingLoading}
                 >
                   {skipStep && stepWiseOnboardingLoading ? (
                     <ButtonSpinner />
