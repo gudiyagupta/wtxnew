@@ -69,11 +69,11 @@ const OnboardingPage = () => {
   };
   return (
     <>
-      <Spinner show={sellerDetailLoading}>
+      {/* <Spinner show={sellerDetailLoading}> */}
         <PageStepWrapper currentStep={step} totalSteps={totalSteps}>
           {renderStep()}
         </PageStepWrapper>
-      </Spinner>
+      {/* </Spinner> */}
     </>
   );
 };
