@@ -38,7 +38,7 @@ const EditProfile = () => {
         {editDetails === 'business-profile' && (
           <div>
             <h4>Edit Business Profile</h4>
-            <EditBusinessProfile 
+            <EditBusinessProfile
               details={onboardingProgressData?.getOnboardingProgress?.step2Data}
             />
           </div>
@@ -47,9 +47,9 @@ const EditProfile = () => {
         {editDetails === 'business-documents' && (
           <div>
             <h4>Edit Business Documents</h4>
-            <EditBusinessDocument 
+            <EditBusinessDocument
               details={onboardingProgressData?.getOnboardingProgress?.step3Data}
-               />
+            />
           </div>
         )}
       </div>

@@ -8,6 +8,7 @@ export const TXT_ICON = 'https://cdn-icons-png.flaticon.com/512/3022/3022257.png
 export const DEFAULT_FILE_ICON = 'https://cdn-icons-png.flaticon.com/512/833/833524.png'
 export const FALLBACK_PROFILE_ICON = 'https://wtx-cdn.s3.amazonaws.com/img/profile.png'
 
+export { default as BACK_ICON } from './backButton.png'
 export { default as ALERT_ICON } from './alert.png'
 export { default as AT_ICON } from './at_icon.png'
 export { default as LINK_ICON } from './link_icon.png'

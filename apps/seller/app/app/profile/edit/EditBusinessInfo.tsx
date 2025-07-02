@@ -1,5 +1,6 @@
 'use client';
 // third party
+import { useEffect, useState } from 'react';
 import { useMutation } from '@apollo/client';
 import { Field, Formik } from 'formik';
 import toast from 'react-hot-toast';
@@ -11,6 +12,14 @@ import {
 } from 'apps/seller/components';
 import stepOneValidationSchema from 'apps/seller/validations/onboarding/stepOneValidation';
 import { EditProfileProps } from '../interface';
+import {
+  CityOption,
+  CountryOption,
+  fetchCities,
+  fetchCountriesStates,
+  fetchStates,
+  StateOption,
+} from 'apps/seller/utils';
 // api
 import { STEP_WISE_ONBOARDING_ACTION } from 'apps/seller/graphql/mutation/auth';
 
@@ -25,6 +34,11 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
     city: details?.city || '',
     zipPostalCode: details?.zipPostalCode || '',
   };
+
+  // address dropdown
+  const [countryOptions, setCountryOptions] = useState<CountryOption[]>([]);
+  const [stateOptions, setStateOptions] = useState<StateOption[]>([]);
+  const [cityOptions, setCityOptions] = useState<CityOption[]>([]);
 
   // api - step vise onboarding
   const [stepWiseOnboardingAction, { loading: stepWiseOnboardingLoading }] =
@@ -78,6 +92,41 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
       toast.error(err?.message);
     }
   };
+
+  // handle country change
+  const handleCountryChange = async (selectedValue: string) => {
+    setCityOptions([]);
+    const tempList = await fetchStates(selectedValue, countryOptions);
+    setStateOptions(tempList);
+  };
+
+  // handle state change
+  const handleStateChange = async (state: string, country: string) => {
+    const tempList = await fetchCities(state, country);
+    setCityOptions(tempList);
+  };
+
+  // handle fetch country
+  useEffect(() => {
+    const fetchData = async () => {
+      const countriesData = await fetchCountriesStates();
+      setCountryOptions(countriesData);
+    };
+
+    fetchData();
+  }, []);
+
+  useEffect(() => {
+    if (details) {
+      if (details?.country) {
+        handleCountryChange(details?.country);
+        if (details?.provinceState) {
+          handleStateChange(details?.provinceState, details?.country);
+        }
+      }
+    }
+  }, [details]);
+
   return (
     <div>
       <Formik
@@ -148,13 +197,17 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
                       component={CustomDropdown}
                       label="Country"
                       name="country"
+                      value={values?.country}
                       placeHolder="Country"
                       className="form-control"
                       type="string"
                       showLabel
                       showInputBelow
-                      options={[]}
-                      handleChange={handleChange}
+                      options={countryOptions}
+                      handleChange={(e: any) => {
+                        handleChange(e);
+                        handleCountryChange(e?.target?.value);
+                      }}
                     />
 
                     {/* Province/State */}
@@ -162,13 +215,17 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
                       component={CustomDropdown}
                       label="Province/State"
                       name="provinceState"
+                      value={values?.provinceState}
                       placeHolder="Province/State"
                       className="form-control"
                       type="string"
                       showLabel
                       showInputBelow
-                      options={[]}
-                      handleChange={handleChange}
+                      options={stateOptions}
+                      handleChange={(e: any) => {
+                        handleChange(e);
+                        handleStateChange(e?.target?.value, values?.country);
+                      }}
                     />
                   </div>
 
@@ -179,12 +236,13 @@ const EditBusinessInfo: React.FC<EditProfileProps> = ({ details }) => {
                       component={CustomDropdown}
                       label="City"
                       name="city"
+                      value={values?.city}
                       placeHolder="City"
                       className="form-control"
                       type="string"
                       showLabel
                       showInputBelow
-                      options={[]}
+                      options={cityOptions}
                       handleChange={handleChange}
                     />
 
