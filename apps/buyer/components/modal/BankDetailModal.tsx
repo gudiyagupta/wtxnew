@@ -32,7 +32,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
   onClose,
   countriesList,
   isAccountAdded,
-  refetchUserDetails
+  refetchUserDetails,
 }) => {
   // api - get bank details
   const { loading: BankDetailDataLoading, data: BankDetailData } = useQuery(
@@ -76,6 +76,18 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
         toast.error(data?.addBankAccount?.message);
       else {
         toast.success(data?.addBankAccount?.message);
+        const stored = sessionStorage.getItem('pendingBankQuote');
+        const BuyerId = localStorage.getItem('userId');
+        if (stored) {
+          const { path, userId } = JSON.parse(stored);
+          console.log(BuyerId, path, userId);
+
+          if (path && userId === BuyerId) {
+            sessionStorage.removeItem('pendingBankQuote');
+            window.location.href = path;
+          }
+        }
+
         refetchUserDetails?.();
         onClose();
       }
@@ -135,9 +147,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
 
             <div className="modal-header border-0 justify-content-center">
               <h5 className="modal-title">
-                {isAccountAdded
-                  ? 'Edit Bank Details'
-                  : 'Add Bank Details'}
+                {isAccountAdded ? 'Edit Bank Details' : 'Add Bank Details'}
               </h5>
             </div>
             {BankDetailDataLoading ? (
@@ -154,7 +164,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
                     validationSchema={validationSchema}
                     enableReinitialize
                     onSubmit={(values) => {
-                      AccountData?.isAccountAdded
+                      AccountData?.id
                         ? handleEditBank(values)
                         : handleAddBank(values);
                     }}
