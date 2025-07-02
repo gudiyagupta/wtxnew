@@ -32,10 +32,22 @@ const TextEditor: React.FC<TextEditorProps> = ({
     <JoditEditor
       ref={editor}
       value={content}
-      config={{
+          config={{
         readonly: false,
         placeholder: placeholder || '',
         height: 300,
+        toolbar: true,
+        buttons: ['bold', 'italic', '|', 'ul', 'ol'],
+        removeButtons: [], // leave empty to not override minimal set
+        toolbarAdaptive: false,
+        showCharsCounter: false,
+        showWordsCounter: false,
+        showXPathInStatusbar: false,
+        askBeforePasteFromWord: false,
+        disablePlugins: ['speechRecognition'],
+         events: {
+          error: () => false,
+        },
       }}
       onBlur={handleBlur}
     />

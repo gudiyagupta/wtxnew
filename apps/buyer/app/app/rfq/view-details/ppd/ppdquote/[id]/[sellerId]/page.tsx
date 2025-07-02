@@ -386,6 +386,16 @@ export default function Id({ params }: Props) {
                 className="btn-relative me-2 bg-accept mt-1"
                 onClick={() => {
                   if (!Rfq_Ppd_Quote_Detail?.isBankAdded) {
+                     const UserId = getUserId();
+                    const returnPath = {
+                      path: window.location.pathname, // current path
+                     
+                      userId: UserId, // assuming you have this
+                    };
+                    sessionStorage.setItem(
+                      'pendingBankQuote',
+                      JSON.stringify(returnPath)
+                    );
                     setShoBankConfimation(true);
                     return;
                   } else {

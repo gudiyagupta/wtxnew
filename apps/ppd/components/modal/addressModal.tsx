@@ -24,13 +24,13 @@ const AddressModal = (props: any) => {
           <div
             className="modal-content position-relative"
             style={{
-              height: '170px',
+              height: '160px',
               width: '550px',
             }}
           >
             {props?.title ? (
               <>
-                <p className="text-center mt-5">
+                <p className="text-center mt-3">
                   {' '}
                   Please complete your KYB verification to access all features.
                   <br />
@@ -39,7 +39,7 @@ const AddressModal = (props: any) => {
               </>
             ) : (
               <>
-                <p className="text-center mt-5">
+                <p className="text-center mt-3">
                   {' '}
                   Please complete your KYB before sending any Request
                   <br />
@@ -49,11 +49,11 @@ const AddressModal = (props: any) => {
             )}
 
             <div
-              className="modal-body mb-9 mt-3"
+              className="modal-body mb-5 mt-3"
               style={{ marginTop: '', padding: '0px 30px' }}
             >
               <div
-                className="w-100 d-flex gap-4 mt-3"
+                className="w-100 d-flex gap-4 mt-1"
                 style={{ justifyContent: 'center' }}
               >
                 <button
@@ -69,7 +69,7 @@ const AddressModal = (props: any) => {
                     onClose();
                   }}
                 >
-                  yes
+                  Yes
                 </button>
               </div>
             </div>

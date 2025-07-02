@@ -457,6 +457,15 @@ export default function Id({ params }: Props) {
                 disabled={transferLoader}
                 onClick={() => {
                   if (!OngoingInviteDetail?.isBankAdded) {
+                    const UserId = getUserId();
+                    const returnPath = {
+                      path: window.location.pathname, // current path
+                      userId: UserId, // assuming you have this
+                    };
+                    sessionStorage.setItem(
+                      'pendingBankQuote',
+                      JSON.stringify(returnPath)
+                    );
                     setShoBankConfimation(true);
                     return;
                   } else {
