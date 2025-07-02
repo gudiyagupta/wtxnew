@@ -86,10 +86,11 @@ const Message = () => {
       setChatList,
       setloading,
       setMessageList,
-      selectedUser?.id
+      // selectedUser?.id
+      null
     );
     return cleanup;
-  }, [Messagesocket, selectedUser?.id, activeChatIndex]);
+  }, [Messagesocket]);
 
   // Scroll to the bottom of the chat container when component mounts or when chatContainerRef changes
   useEffect(() => {
@@ -111,19 +112,25 @@ const Message = () => {
     mentionedRfqList,
   ]);
 
+  useEffect(() => {
+  if (selectedUser) {
+    setUserName({
+      name: selectedUser?.receiverUser?.fullName || 'N/A',
+      index: activeChatIndex,
+    });
+  }
+}, [selectedUser, activeChatIndex]);
+
   // Listen Socket on Chat List event Data
   useEffect(() => {
-    const mDetails = localStorage.getItem('mDetails');
-    if (!mDetails) {
-      // setSelectedUser(chatList.length ? chatList[activeChatIndex] : {});
-      const firstUser = chatList.length ? chatList[activeChatIndex] : {};
-      setSelectedUser(firstUser);
-      if (firstUser.id) {
-        joinGroupHandler(firstUser.id); // Load chat for the first user
-      }
-      return;
-    }
+  const mDetails = localStorage.getItem('mDetails');
+  let userToSelect = null;
 
+  if (!mDetails) {
+    const firstUser = chatList.length ? chatList[activeChatIndex] : {};
+    userToSelect = firstUser;
+    setSelectedUser(firstUser);
+  } else {
     const parsedDetails = JSON.parse(mDetails);
     const { buyerId, sellerId, ppdId, transxId, image, name } = parsedDetails;
 
@@ -134,7 +141,6 @@ const Message = () => {
       (transxId && item.transxId === transxId);
 
     const existingUser = chatList.find(findUser);
-
     if (!existingUser) {
       // Create a new user object
       const newUser = {
@@ -154,11 +160,19 @@ const Message = () => {
       setChatList([newUser, ...chatList]);
       setSelectedUser(newUser);
       setMessageId(parsedDetails);
+      userToSelect = newUser;
     } else {
       setChatList(chatList);
       setSelectedUser(existingUser);
+      userToSelect = existingUser;
     }
-  }, [chatList]);
+  }
+
+  // Always join group if userToSelect has an id
+  if (userToSelect && userToSelect.id) {
+    joinGroupHandler(userToSelect.id);
+  }
+}, [chatList]);
 
   // When user clicks on particular chat
   const handleUserClick = (user: any, index: number) => {
@@ -266,28 +280,39 @@ const Message = () => {
 
   // Create chat Socket Emit
   const createChatHandler = async () => {
-    console.log('create chat');
+  const mySellerId = localStorage.getItem('userId');
+  return new Promise<string | undefined>((resolve, reject) => {
     const CreateChatBody = {
+      sellerId: mySellerId, 
       ...(selectedUser?.ppdId && { ppdId: selectedUser?.ppdId }),
       ...(selectedUser?.buyerId && { buyerId: selectedUser?.buyerId }),
       ...(selectedUser?.transxId && { transxId: selectedUser?.transxId }),
-    };
+   }
     try {
       Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, CreateChatBody);
-      Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, (data: any) => {
-        if (data?.success) {
+      Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, (data: any) => {        
+        if (data?.success) {          
           toast.success(data?.message);
-          createMessageHandler(data?.data?.id);
+          setChatList((prev:any) => {
+            const filtered = prev.filter((c:any) => c.id !== '');
+            return [data.data, ...filtered];
+          });
+          setSelectedUser(data?.data);
+          resolve(data?.data?.id); // Return the new chatId
+        } else {
+          reject(new Error(data?.message));
         }
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS);
       });
-      Messagesocket.on(
-        SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR,
-        handleMessageResponse
-      );
+      Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, (err: any) => {
+        reject(new Error(err?.message));
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR);
+      });
     } catch (err: any) {
-      console.log(err.message);
+      reject(err);
     }
-  };
+  });
+};
 
   // Create Message Socket Emit
   const createMessageHandler = async (Id?: any) => {
@@ -360,7 +385,7 @@ const Message = () => {
         chatId = await createChatHandler();
       }
       if (chatId?.length) {
-        createMessageHandler();
+        await createMessageHandler(chatId);
         // refetch();
         setActiveChatIndex(0);
         setValue('');
