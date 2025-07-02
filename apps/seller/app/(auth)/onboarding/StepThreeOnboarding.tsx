@@ -1,7 +1,10 @@
 'use client';
 // third party
+import { useState } from 'react';
 import { Field, Formik } from 'formik';
 import toast from 'react-hot-toast';
+import Cookies from 'js-cookie';
+import { useMutation } from '@apollo/client';
 // custom
 import useOnboarding from './useOnboarding';
 import CustomFileUploader, {
@@ -12,6 +15,10 @@ import { StepOnboardingProps } from './interface';
 import { BACK_ARROW_ICON } from 'apps/seller/assets';
 import { ButtonSpinner } from 'apps/seller/components';
 import { certificatesDropdown } from './constant';
+import { handleRequestKyc } from 'apps/seller/utils';
+import FcmTokenComp from 'apps/seller/components/firebaseForeground/firebaseForeground';
+// api
+import { REQUEST_KYC } from 'apps/seller/graphql/mutation/shufti-pro';
 
 const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
@@ -24,7 +31,8 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
     setSkipStep,
   } = useOnboarding();
 
-  const values: any = [];
+  const [fcmCalled, setFCMCalled] = useState(false);
+  const [RequestKYC] = useMutation(REQUEST_KYC);
 
   // form values - step 3
   const stepThreeInitialValues = {
@@ -48,7 +56,8 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
             step: 'STEP_3',
             skipStep: false,
             step3Data: {
-              businessRegistrationCertificate: values?.businessRegistrationCertificate,
+              businessRegistrationCertificate:
+                values?.businessRegistrationCertificate,
               additionalCertificateName: values?.additionalCertificateName,
               additionalCertifications: values?.additionalCertifications,
               companyLogo: values?.companyLogo,
@@ -68,8 +77,13 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
+        setFCMCalled(true);
+        Cookies.set('onboardedStatus', data?.stepWiseOnboarding?.isCompleted);
+        window.localStorage.setItem('onboardedStatus',  data?.stepWiseOnboarding?.isCompleted);
+        toast.success(data?.sellerOnboarding?.message);
+        handleRequestKyc(RequestKYC);
         // redirect to dashboard
-        window.location.href = '/app/dashboard'
+        window.location.href = '/app/dashboard';
       } else {
         toast.error(data?.stepWiseOnboarding?.message);
       }
@@ -103,8 +117,13 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
+        setFCMCalled(true);
+        Cookies.set('onboardedStatus', data?.stepWiseOnboarding?.isCompleted);
+        window.localStorage.setItem('onboardedStatus',  data?.stepWiseOnboarding?.isCompleted);
+        toast.success(data?.sellerOnboarding?.message);
+        handleRequestKyc(RequestKYC);
         // redirect to dashboard
-        window.location.href = '/app/dashboard'
+        window.location.href = '/app/dashboard';
       } else {
         toast.error(data?.stepWiseOnboarding?.message);
       }
@@ -118,6 +137,7 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
 
   return (
     <>
+      {fcmCalled && <FcmTokenComp />}
       {/* title */}
       <h4 className="fw-bold info-title text-center">
         Upload Business Documents
@@ -139,129 +159,129 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
           handleSubmit,
         }) => (
           <>
-          {/* {console.log("errors ", errors)}
+            {/* {console.log("errors ", errors)}
           {console.log("values ", values)} */}
-          <form onSubmit={handleSubmit}>
-            <div className="modal-body">
-              {/* Business Registration Certificate (Upload) - Required */}
-              <Field
-                label="Business Registration Certificate"
-                name="businessRegistrationCertificate"
-                component={CustomFileUploader}
-                text="Please upload up to three scanned documents or high resolution as .png, .jpeg or .pdf smaller than 5MB"
-                placeholder="Drop your files here or click to browse"
-                btnName="Upload File"
-                maxFiles="3"
-                multiple
-                customLogoClass="bi-images"
-              />
-
-              {/* Additional Certifications (dropdown) + Upload - Not Required */}
-              <>
-                {/* select certificate type dropdown */}
+            <form onSubmit={handleSubmit}>
+              <div className="modal-body">
+                {/* Business Registration Certificate (Upload) - Required */}
                 <Field
-                  component={CustomDropdown}
-                  label="Additional Certifications"
-                  name="additionalCertificateName"
-                  placeHolder="Select Certification Type"
-                  className="form-control"
-                  type="string"
-                  showLabel
-                  showInputBelow
-                  options={certificatesDropdown}
-                  handleChange={handleChange}
-                  isRequired={false}
-                />
-                {/* input */}
-                <Field
-                  // label="Additional Certifications"
-                  name="additionalCertifications"
+                  label="Business Registration Certificate"
+                  name="businessRegistrationCertificate"
                   component={CustomFileUploader}
-                  btnName="Upload Certificate"
-                  placeholder="Upload your certificate"
-                  isRequired={false}
+                  text="Please upload up to three scanned documents or high resolution as .png, .jpeg or .pdf smaller than 5MB"
+                  placeholder="Drop your files here or click to browse"
+                  btnName="Upload File"
+                  maxFiles="3"
+                  multiple
+                  customLogoClass="bi-images"
+                />
+
+                {/* Additional Certifications (dropdown) + Upload - Not Required */}
+                <>
+                  {/* select certificate type dropdown */}
+                  <Field
+                    component={CustomDropdown}
+                    label="Additional Certifications"
+                    name="additionalCertificateName"
+                    placeHolder="Select Certification Type"
+                    className="form-control"
+                    type="string"
+                    showLabel
+                    showInputBelow
+                    options={certificatesDropdown}
+                    handleChange={handleChange}
+                    isRequired={false}
+                  />
+                  {/* input */}
+                  <Field
+                    // label="Additional Certifications"
+                    name="additionalCertifications"
+                    component={CustomFileUploader}
+                    btnName="Upload Certificate"
+                    placeholder="Upload your certificate"
+                    isRequired={false}
+                    customLogoClass="bi-image"
+                  />
+                </>
+
+                {/* Company Logo Upload - Required */}
+                <Field
+                  label="Company Logo"
+                  name="companyLogo"
+                  component={CustomFileUploader}
+                  placeholder="Upload your company logo"
+                  btnName="Choose Logo"
                   customLogoClass="bi-image"
                 />
-              </>
 
-              {/* Company Logo Upload - Required */}
-              <Field
-                label="Company Logo"
-                name="companyLogo"
-                component={CustomFileUploader}
-                placeholder="Upload your company logo"
-                btnName="Choose Logo"
-                customLogoClass="bi-image"
-              />
+                {/* Company Images/Videos Upload - Not Required */}
+                <Field
+                  label="Company Images/Videos"
+                  name="companyImagesVideos"
+                  component={CustomFileUploader}
+                  placeholder="Upload company photos & videos"
+                  btnName="Upload Media"
+                  multiple
+                  isRequired={false}
+                  customLogoClass="bi-images"
+                />
 
-              {/* Company Images/Videos Upload - Not Required */}
-              <Field
-                label="Company Images/Videos"
-                name="companyImagesVideos"
-                component={CustomFileUploader}
-                placeholder="Upload company photos & videos"
-                btnName="Upload Media"
-                multiple
-                isRequired={false}
-                customLogoClass="bi-images"
-              />
+                {/* Awards & Recognition Upload - Not Required */}
+                <Field
+                  label="Awards & Recognition"
+                  name="awardsRecognition"
+                  component={CustomFileUploader}
+                  placeholder="Upload certificates of awards & recognition"
+                  btnName="Upload Awards"
+                  multiple
+                  isRequired={false}
+                  customLogoClass="bi-award"
+                />
 
-              {/* Awards & Recognition Upload - Not Required */}
-              <Field
-                label="Awards & Recognition"
-                name="awardsRecognition"
-                component={CustomFileUploader}
-                placeholder="Upload certificates of awards & recognition"
-                btnName="Upload Awards"
-                multiple
-                isRequired={false}
-                customLogoClass="bi-award"
-              />
-
-              <div className="mt-5 d-flex justify-content-between">
-                <button
-                  className="btn_light_blue d-flex"
-                  onClick={() => handleStepChange(currentStep - 1)}
-                >
-                  <img
-                    src={BACK_ARROW_ICON?.src}
-                    alt="Back"
-                    className="me-2 h25px"
-                  />
-                  Back
-                </button>
-
-                {/* skip & next button */}
-                <div className={`ms-3 d-flex gap-3 w-100`}>
-                  {/* complete */}
+                <div className="mt-5 d-flex justify-content-between">
                   <button
-                    className="flex-grow-1 btn_dark_blue"
-                    type="submit"
-                    disabled={skipStep && stepWiseOnboardingLoading}
+                    className="btn_light_blue d-flex align-items-center"
+                    onClick={() => handleStepChange(currentStep - 1)}
                   >
-                    {!skipStep && stepWiseOnboardingLoading ? (
-                      <ButtonSpinner />
-                    ) : (
-                      'Complete'
-                    )}
+                    <img
+                      src={BACK_ARROW_ICON?.src}
+                      alt="Back"
+                      className="me-2 h25px"
+                    />
+                    Back
                   </button>
-                  {/* Skip & Complete Later */}
-                  <button
-                    className="flex-grow-1 btn_light_blue"
-                    type="button"
-                    onClick={handleSkipStep}
-                    disabled={!skipStep && stepWiseOnboardingLoading}
-                  >
-                    {skipStep && stepWiseOnboardingLoading ? (
-                      <ButtonSpinner />
-                    ) : (
-                      'Skip & Complete Later'
-                    )}
-                  </button>
+
+                  {/* skip & next button */}
+                  <div className={`ms-3 d-flex gap-3 w-100`}>
+                    {/* complete */}
+                    <button
+                      className="flex-grow-1 btn_dark_blue"
+                      type="submit"
+                      disabled={skipStep && stepWiseOnboardingLoading}
+                    >
+                      {!skipStep && stepWiseOnboardingLoading ? (
+                        <ButtonSpinner />
+                      ) : (
+                        'Complete'
+                      )}
+                    </button>
+                    {/* Skip & Complete Later */}
+                    <button
+                      className="flex-grow-1 btn_light_blue"
+                      type="button"
+                      onClick={handleSkipStep}
+                      disabled={!skipStep && stepWiseOnboardingLoading}
+                    >
+                      {skipStep && stepWiseOnboardingLoading ? (
+                        <ButtonSpinner />
+                      ) : (
+                        'Skip & Complete Later'
+                      )}
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          </form>
+            </form>
           </>
         )}
       </Formik>
