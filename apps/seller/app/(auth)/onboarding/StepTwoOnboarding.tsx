@@ -244,7 +244,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
             {/* skip & next button */}
             <div className="mt-5 d-flex justify-content-between">
               <button
-                className="btn_light_blue  d-flex"
+                className="btn_light_blue d-flex align-items-center"
                 onClick={() => handleStepChange(currentStep - 1)}
               >
                 <img
