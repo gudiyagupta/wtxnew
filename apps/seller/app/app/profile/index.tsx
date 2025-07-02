@@ -84,7 +84,7 @@ const UserProfile = () => {
     if (
       onboardingProgressData &&
       onboardingProgressData?.getOnboardingProgress?.completedSteps !==
-        onboardingProgressData?.getOnboardingProgress
+        onboardingProgressData?.getOnboardingProgress?.totalSteps
     ) {
       setOnboardingPending(true);
     }
