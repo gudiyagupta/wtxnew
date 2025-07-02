@@ -334,7 +334,7 @@ const PriceComparison = () => {
         )
       );
     }
-    return <p>No data available</p>;
+    return <p>No Result Found</p>;
   };
 
   return (

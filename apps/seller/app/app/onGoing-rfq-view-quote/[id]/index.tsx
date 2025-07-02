@@ -31,7 +31,8 @@ import { formatDate, getFileType } from 'apps/seller/utils/functions';
 import { FETCH_PLAID_DETAILS } from 'apps/seller/graphql/queries/plaid';
 import { trackMixpanelEvent } from 'apps/seller/utils';
 import { TRACK_ONGOING_RFQ_QUOTE_UPDATE } from 'apps/seller/constants';
-import { RecommendedDimensions, Tooltip } from 'apps/seller/components';
+import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
+import { RecommendedDimensions } from 'apps/seller/components';
 // import { handleDownload } from '../../../../../seller/utils/functions';
 
 interface RfqProps {
@@ -1484,7 +1485,7 @@ const OngoingRfqSumbitQuote = (props: any) => {
                                     <h5 className="mt-5">
                                       Package dimension/weight
                                       <span className="text-danger">*</span>
-                                      <Tooltip text="package-dimension">
+                                      <Tooltip>
                                         <RecommendedDimensions />
                                       </Tooltip>
                                     </h5>

@@ -42,6 +42,25 @@
   background-color: transparent;
   border: 0.5px solid white;
 }
+
+.disabled-info-msg {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.60rem;
+  color: black;
+  background: #909090;
+  padding: 6px 8px;
+  border-radius: 15px;
+  border: 2px solid black;
+  max-width: 360px;
+}
+
+.disabled-style {
+  opacity: 0.5;
+  pointer-events: auto;
+  cursor: not-allowed;
+}
+
 .form-control:focus {
   border: 2px solid black !important;
   box-shadow: none !important;
@@ -1281,7 +1300,6 @@ td {
 /* stepper classes */
 .blurred-background {
   position: relative;
-  width: 700px;
   height: 340px;
   display: flex;
   justify-content: center;
@@ -1889,4 +1907,33 @@ body {
   color: #b0b0b0 !important;
   font-style: normal !important;
   opacity: 1 !important;
+}
+
+.shipmentOption-tooltip{
+  top: -350px !important;
+  width: 500px !important;
+  right: -745px !important;
+  min-height: 330px !important;
+}
+
+.ai-search-bar {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 10004 !important;
+}
+.notification-menu{
+box-shadow: 0px 4px 4px 0px #0000001A;
+height: 410px;
+width: 590px;
+overflow-y: scroll;
+position: absolute;
+top: 100%;
+right: 0;
+z-index: 1000;
+        
+}
+.profile-menu{
+right: 0!important;
+        
 }

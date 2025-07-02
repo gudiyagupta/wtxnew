@@ -207,7 +207,8 @@ export default function OrderDetails({ params }: any) {
           return;
         }
       }
-    } else {
+    }
+
       setStatusLoading(true);
       try {
         const { data } = await updateOrderStatus({
@@ -227,7 +228,6 @@ export default function OrderDetails({ params }: any) {
         toast.error(err.message);
         setStatusLoading(false);
       }
-    }
   };
 
   useEffect(() => {
@@ -421,7 +421,7 @@ export default function OrderDetails({ params }: any) {
                       {orderDetails?.orderStatus === 'OPEN' && (
                         <>
                           <button
-                            className="btn btn-primary rounded me-1 mb-2"
+                            className="btn btn-danger rounded me-1 mb-2"
                             onClick={UpdateOrderStstus}
                           >
                             {!statusLoading ? (
@@ -534,11 +534,11 @@ export default function OrderDetails({ params }: any) {
                               </>
                             )}
                             {/* logistics */}
-                            {orderDetails?.shipmentDetails && (
+                            {orderDetails?.transportedBy && (
                               <>
                                 Logistics -{' '}
                                 <span className="text-dark">
-                                  {orderDetails?.shipmentDetails?.carrierCode ||
+                                  {orderDetails?.transportedBy ||
                                     'N/A'}
                                 </span>
                                 <br />

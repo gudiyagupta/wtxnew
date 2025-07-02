@@ -326,7 +326,7 @@ export default function RegisterControl() {
         toast.success(data?.ppdOnboarding?.message);
         Cookies.set('onboardedStatus',"true");
         window.localStorage.setItem('onboardedStatus', 'true');
-        handleRequestKyc(RequestKYC);
+        // handleRequestKyc(RequestKYC);
         router.push('/app/dashboard');
       }
       setLoading(false);

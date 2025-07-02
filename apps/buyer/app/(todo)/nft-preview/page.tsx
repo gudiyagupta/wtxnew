@@ -14,6 +14,12 @@ const NftCardPreview = (props: any) => {
   const [isFlipped, setIsFlipped] = useState(false);
   const { order, onClose, handleQRClick, PoType } = props;
 
+  const isDisabled = order?.orderStatus === 'OPEN' ||
+    order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+    order?.orderStatus === 'PAYMENT_INITIATED' ||
+    order?.orderStatus === 'PAYMENT_FAILED' ||
+    order?.orderStatus === 'ON_HOLD'
+
   return (
     <div className="modal-wrapper">
       <div
@@ -166,26 +172,12 @@ const NftCardPreview = (props: any) => {
                   </div>
                   <div className="mt-3">
                     <button
-                      className={
-                        order?.orderStatus === 'OPEN' ||
-                          order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
-                          order?.orderStatus === 'PAYMENT_INITIATED' ||
-                          order?.orderStatus === 'PAYMENT_FAILED' ||
-                          order?.orderStatus === 'ON_HOLD'
-                          ? 'animate-button cursor-not'
-                          : 'animate-button cursor-pointer'
-                      }
-                      disabled={
-                        order?.orderStatus === 'OPEN' ||
-                        order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
-                        order?.orderStatus === 'PAYMENT_INITIATED' ||
-                        order?.orderStatus === 'PAYMENT_FAILED' ||
-                        order?.orderStatus === 'ON_HOLD'
-                      }
-                      onClick={() => {
+                      className={`animate-button ${isDisabled ? 'disabled-style' : 'cursor-pointer'
+                        }`}
+                      disabled={isDisabled}
+                      onClick={(e) => {
+                        e.stopPropagation()
                         window.location.href = `/app/orders/track-order/${order?.id}`;
-                        // GTI
-                        // routerr.push(`/app/orders/track-order/${order?.id}`);
                       }}
                     >
                       View Live Location
@@ -194,22 +186,12 @@ const NftCardPreview = (props: any) => {
                   {order?.integrityTracker && (
                     <div className="mt-3">
                       <button
-                        className={
-                          order?.orderStatus === 'OPEN' ||
-                            order?.orderStatus === 'PAYMENT_INITIATED' ||
-                            order?.orderStatus === 'PAYMENT_FAILED'
-                            ? 'animate-button cursor-not'
-                            : 'animate-button cursor-pointer'
-                        }
-                        disabled={
-                          order?.orderStatus === 'OPEN' ||
-                          order?.orderStatus === 'PAYMENT_INITIATED' ||
-                          order?.orderStatus === 'PAYMENT_FAILED'
-                        }
-                        onClick={() => {
+                        className={`animate-button ${isDisabled ? 'disabled-style' : 'cursor-pointer'
+                          }`}
+                        disabled={isDisabled}
+                        onClick={(e) => {
+                          e.stopPropagation()
                           window.location.href = `/app/orders/track-order/${order?.id}`;
-                          // GTI
-                          // routerr.push(`/app/orders/track-order/${order?.id}`);
                         }}
                       >
                         View Integrity Tracker record
@@ -218,6 +200,16 @@ const NftCardPreview = (props: any) => {
                   )}
                 </div>
               </div>
+              {(isDisabled) && (
+                <>
+                  <span className='disabled-info-msg'>
+                    Live location
+                    {order?.integrityTracker ? ' and tracker details' : ''} will
+                    be available once the order status is updated to
+                    {' '}<strong> In_Transit</strong>.
+                  </span>
+                </>
+              )}
             </div>
           </ReactCardFlip>
         </div>

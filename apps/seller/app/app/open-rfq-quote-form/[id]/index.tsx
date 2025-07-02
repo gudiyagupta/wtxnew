@@ -28,9 +28,12 @@ import { PACKAGE_DETAILS_REQUIRED } from 'apps/seller/constants/error_constants'
 import BankConfirmationModal from 'apps/seller/components/integrityTracker/bankConfirmationModal';
 import { trackMixpanelEvent } from 'apps/seller/utils';
 import { TRACK_OPEN_RFQ_QUOTE_SUBMIT } from 'apps/seller/constants';
-import { RecommendedDimensions, Tooltip } from 'apps/seller/components';
+import Tooltip from 'apps/seller/components/tooltip/DynamicTooltip';
+import { RecommendedDimensions } from 'apps/seller/components';
 // api
 import { GET_SELLER_RFQ_DETAIL } from 'apps/seller/graphql/queries/rfq';
+import { GET_USER_DETAILS } from 'apps/seller/graphql/queries/profile';
+
 
 const RfqOpenSendQuote = (props: any) => {
   const { id } = useParams();
@@ -70,6 +73,7 @@ const RfqOpenSendQuote = (props: any) => {
   const [packageError, setPackageError] = useState<boolean>(false);
   const [trackerDetailsError, setTrackerDetailsError] = useState('');
   const [hsnCode, setHsnCode] = useState('');
+  const [hasShownPopup, setHasShownPopup] = useState(false);
   const [loading, setLoading] = useState(false);
   const [showSpinner, setShowSpinner] = useState(false);
   const router = useRouter();
@@ -79,7 +83,45 @@ const RfqOpenSendQuote = (props: any) => {
     variables: { rfqId: id, rfqType: 'Open' },
   });
   const matchedItem = openRfqData?.getRFQDetails?.data?.rfqData
+  //   const {
+  //   loading:sellerloading,
+  //   data:sellerdata,
+  //   refetch: refetchSellerDetails,
+  // } = useQuery(GET_USER_DETAILS, {
+  //   variables: {
+  //     sellerId: currentSeller,
+  //   },
+  //   skip: !currentSeller,
+  // });
+  //  const SellerDetail = sellerdata?.getSellerDetailsById?.data;
+  //  console.log("SellerDetail",SellerDetail)
+  //  useEffect(()=>{
+  //   if(!SellerDetail?.isAccountAdded){
+  //     console.log("click")
+  //     setShoBankConfimation(true)
+  //   }
+  //  },[SellerDetail])
+const {
+  loading: sellerloading,
+  data: sellerdata,
+  refetch: refetchSellerDetails,
+} = useQuery(GET_USER_DETAILS, {
+  variables: {
+    sellerId: currentSeller,
+  },
+  skip: !currentSeller,
+});
 
+const SellerDetail = sellerdata?.getSellerDetailsById?.data;
+
+
+useEffect(() => {
+  // Show popup if isAccountAdded is NOT true (false, null, undefined)
+  if (SellerDetail && SellerDetail?.isAccountAdded !== true && !hasShownPopup) {
+    setShoBankConfimation(true);
+    setHasShownPopup(true);
+  }
+}, [SellerDetail, hasShownPopup]);
   useEffect(() => {
     if (bankListData?.fetchPlaidDetail?.accounts)
       setBankList(bankListData?.fetchPlaidDetail?.accounts);
@@ -753,11 +795,11 @@ const RfqOpenSendQuote = (props: any) => {
                   <div className="row mb-3">
                     <div className="mt-2">
                       {/* RFQ details */}
-                      <RFQDetails
+                      {rfqDetails ? (<RFQDetails
                         rfqDetails={rfqDetails}
                         attachments={attachments}
                         businessDetails={businessDetails}
-                      />
+                      />) : <><span className='text-center'>No RFQ details available</span></>}
                       <Formik
                         initialValues={formData}
                         enableReinitialize
@@ -858,7 +900,7 @@ const RfqOpenSendQuote = (props: any) => {
 
                                 <div className="row mb-2">
                                   <div className="col-md-12">
-                                    <label className="tit-2-a">HSN Code</label>
+                                    <label className="tit-2-a">HS Code</label>
                                     <input
                                       type="text"
                                       id="hsnCode"
@@ -1027,7 +1069,7 @@ const RfqOpenSendQuote = (props: any) => {
                                     <h5 className="mt-5">
                                       Package dimension/weight
                                       <span className="text-danger">*</span>
-                                      <Tooltip text="package-dimension">
+                                      <Tooltip>
                                         <RecommendedDimensions />
                                       </Tooltip>
                                     </h5>

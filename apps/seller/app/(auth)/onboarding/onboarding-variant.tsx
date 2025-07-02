@@ -355,7 +355,7 @@ export default function RegisterControl() {
         Cookies.set('onboardedStatus', 'true');
         window.localStorage.setItem('onboardedStatus', 'true');
         toast.success(data?.sellerOnboarding?.message);
-        handleRequestKyc(RequestKYC);
+        // handleRequestKyc(RequestKYC);
         router.push('/app/dashboard');
       }
       setLoading(false);

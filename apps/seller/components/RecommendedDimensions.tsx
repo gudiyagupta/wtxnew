@@ -22,18 +22,16 @@ const RecommendedDimensions = () => {
   return (
     <>
       <div>
-        <div className="text-black">
-          <h4 className="mb-3">
-            ✅ <strong>Recommended Validations</strong>
-          </h4>
+        <div>
+          <h5>
+            Package Requirements
+          </h5>
 
-          <h5 className="mt-4">1. Weight-to-Dimension Ratio Check</h5>
-          <ul className="mb-4">
-            <li>Use these guidelines for balance:</li>
-          </ul>
+          <p className="fs-6 fw-normal"> Please ensure your package meets the minimum size guidelines for its weight.
+            These checks help maintain balance, safety, and proper processing.</p>
 
-          <div className="table-responsive custom_scrollbar overflow-y-auto maxH200">
-            <table className="table table-bordered text-black">
+          <div className="table-responsive custom_scrollbar overflow-y-auto maxH200 fs-6 fw-normal">
+            <table className="table table-bordered ">
               <thead>
                 <tr className="align-middle">
                   <th>Weight Range</th>

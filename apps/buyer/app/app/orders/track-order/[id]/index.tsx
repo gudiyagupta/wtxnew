@@ -42,16 +42,18 @@ interface BatteryRecord {
 
 import { CategoryScale } from 'chart.js';
 import { SET_TEMPERATURE_ALERT } from 'apps/buyer/graphql/queries';
-import { useMutation} from '@apollo/client';
+import { useMutation } from '@apollo/client';
 import { Spinner } from '@wtx/shared/ui';
 import toast from 'react-hot-toast';
 import Stepper from 'apps/buyer/components/stepper/stepper';
 import { socket } from '../../../../../utils/socket';
 import { useSocketHook } from 'apps/buyer/utils/useSocketHook';
+import { AlertTriangle } from 'lucide-react';
+import TrackerNotAssinged from 'apps/buyer/components/integrityTracker/trackerNotFound';
 const TrackOrder = () => {
   Chart.register(CategoryScale);
   const router = useRouter();
-  const pathName=usePathname()
+  const pathName = usePathname();
   const [latitude, setlatitude] = useState(0);
   const [trackerList, setTrackerList] = useState<any>([]);
   const [loading, setloading] = useState<boolean>(false);
@@ -69,7 +71,7 @@ const TrackOrder = () => {
   Chart.register(CategoryScale);
   const [setAlert] = useMutation(SET_TEMPERATURE_ALERT);
   const token = window.localStorage.getItem('accessToken');
-  // Called the custom Socket Hook 
+  // Called the custom Socket Hook
   useSocketHook(pathName);
   useEffect(() => {
     if (socket) {
@@ -184,7 +186,7 @@ const TrackOrder = () => {
     setloading(true);
     try {
       const response = await fetch(
-        `${process?.env?.NEXT_PUBLIC_SOCKET_URL}/getTracker/${trackDataId}`,
+        `${process?.env?.NEXT_PUBLIC_SOCKET_URL}/getTracker/${trackDataId}/${id}`,
         {
           method: 'GET',
           headers: {
@@ -196,7 +198,6 @@ const TrackOrder = () => {
 
       const result = await response.json();
       if (result) {
-       
         setloading(false);
         settrackData(result?.data);
       }
@@ -353,8 +354,8 @@ const TrackOrder = () => {
         return { name: 'In Transit', class: 'status_transnit' };
       case 'PROCESSING':
         return { name: 'Processing', class: 'status_open' };
-        case 'PROCESS':
-          return { name: 'Process', class: 'status_open' };
+      case 'PROCESS':
+        return { name: 'Process', class: 'status_open' };
       case 'READY_FOR_PICKUP_PPD':
         return { name: 'Ready for pickup', class: 'status_pickup' };
       case 'DELIVERED':
@@ -506,7 +507,6 @@ const TrackOrder = () => {
             <div className="custom-stepper">
               <Stepper
                 currentStep={TrackOrderDetail?.changeLog?.length - 1}
-                
                 Detail={TrackOrderDetail || []}
                 data={TrackOrderDetail?.changeLog || []}
               />
@@ -517,52 +517,53 @@ const TrackOrder = () => {
             <div className="row">
               <div className="col-5">
                 <div className="ps-3 mt-4 mb-4">
-                  {TrackOrderDetail?.transXOrderType !== 'Transx_Delivery' && (
-                    <div className="row">
-                      <div className="col-6">
-                        <Select
-                          value={trackerId}
-                          onChange={handleTrackerChange}
-                          theme={selectColor}
-                          styles={{
-                            control: (base) => ({
-                              ...base,
-                              width: '185px',
-                            }),
-                          }}
-                          placeholder="Tracker(Summary)"
-                          options={[
-                            { label: 'All Summary', value: 'AllSummary' },
+                  {TrackOrderDetail?.transXOrderType !== 'Transx_Delivery' &&
+                    TrackOrderDetail?.integrityTracker && (
+                      <div className="row">
+                        <div className="col-6">
+                          <Select
+                            value={trackerId}
+                            onChange={handleTrackerChange}
+                            theme={selectColor}
+                            styles={{
+                              control: (base) => ({
+                                ...base,
+                                width: '185px',
+                              }),
+                            }}
+                            placeholder="Tracker(Summary)"
+                            options={[
+                              { label: 'All Summary', value: 'AllSummary' },
 
-                            ...(trackerList?.length > 0
-                              ? trackerList.map((item: any) => ({
-                                  label: (
-                                    <div className="d-flex gap-3">
-                                      <div>{item.name}</div>{' '}
-                                      <div
-                                        className={item?.name && className}
-                                      ></div>{' '}
-                                    </div>
-                                  ),
-                                  value: item.trackerId,
-                                }))
-                              : []),
-                          ]}
-                        />
-                      </div>
-                      <div className="col-1">
-                        <div className={className}></div>
-                      </div>
-                      <div className="col-5">
-                        <div className="purchase-title">
-                          Last data transmitted on{' '}
-                          {LastTransmittedData && LastTransmittedData}
-                          {LastBatteryData?.battery &&
-                            ` with ${LastBatteryData?.battery} % Battery`}
+                              ...(trackerList?.length > 0
+                                ? trackerList.map((item: any) => ({
+                                    label: (
+                                      <div className="d-flex gap-3">
+                                        <div>{item.name}</div>{' '}
+                                        <div
+                                          className={item?.name && className}
+                                        ></div>{' '}
+                                      </div>
+                                    ),
+                                    value: item.trackerId,
+                                  }))
+                                : []),
+                            ]}
+                          />
+                        </div>
+                        <div className="col-1">
+                          <div className={className}></div>
+                        </div>
+                        <div className="col-5">
+                          <div className="purchase-title">
+                            Last data transmitted on{' '}
+                            {LastTransmittedData && LastTransmittedData}
+                            {LastBatteryData?.battery &&
+                              ` with ${LastBatteryData?.battery} % Battery`}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
                   <h3 className="purchase-title f-16 mt-1">
                     Real Time Location
@@ -617,109 +618,111 @@ const TrackOrder = () => {
                   </GoogleMap>
                 </div>
               </div>
-              {TrackOrderDetail?.transXOrderType !== 'Transx_Delivery' && (
-                <div className="col-7">
-                  <div className="d-flex justify-content-between">
-                    <div className="ps-3 mt-4 mb-4">
-                      <h3 className="purchase-title f-16">
-                        {' '}
-                        Temperature Monitoring
-                      </h3>
+              <div className="col-7">
+                {TrackOrderDetail?.transXOrderType !== 'Transx_Delivery' &&
+                  TrackOrderDetail?.integrityTracker && (
+                    <div className="d-flex justify-content-between">
+                      <div className="ps-3 mt-4 mb-4">
+                        <h3 className="purchase-title f-16">
+                          {' '}
+                          Temperature Monitoring
+                        </h3>
+                      </div>
+
+                      <div className="ps-3 mt-4 mb-4 d-flex gap-4">
+                        <div>
+                          <h3 className="purchase-title ">Set Alert</h3>
+                        </div>
+                        <div
+                          className="d-flex flex-column gap-4"
+                          style={{ marginTop: '-8px' }}
+                        >
+                          <div className="d-flex gap-2 align-items-center">
+                            <div>
+                              <label className="track-label">
+                                Higher Than (°C)
+                              </label>
+                            </div>
+                            <div className="d-flex">
+                              <input
+                                type="number"
+                                placeholder="0"
+                                style={{ width: '150px' }}
+                                value={MaxTemp}
+                                onChange={(e: any) =>
+                                  setMaxTemp(e.target.value)
+                                }
+                              />
+                              <button
+                                className="btn-filled ms-1 ml-2 h"
+                                style={{ height: '32px' }}
+                                onClick={SetAlertHandler}
+                              >
+                                Edit
+                              </button>
+                            </div>
+                          </div>
+                          <div className="d-flex gap-2 align-items-center">
+                            <div>
+                              <label className="track-label">
+                                Lower Than (°C)
+                              </label>
+                            </div>
+                            <div className="d-flex">
+                              <input
+                                type="number"
+                                style={{ width: '150px' }}
+                                placeholder="0"
+                                value={MinTemp}
+                                onChange={(e: any) =>
+                                  setMinTemp(e.target.value)
+                                }
+                              />
+                              <button
+                                className="btn-filled ms-1 ml-2"
+                                style={{ height: '32px' }}
+                                onClick={SetAlertHandler}
+                              >
+                                Edit
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                    <div className="ps-3 mt-4 mb-4 d-flex gap-4">
-                      <div>
-                        <h3 className="purchase-title ">Set Alert</h3>
-                      </div>
-                      <div
-                        className="d-flex flex-column gap-4"
-                        style={{ marginTop: '-8px' }}
-                      >
-                        <div className="d-flex gap-2 align-items-center">
-                          <div>
-                            <label className="track-label">
-                              Higher Than (°C)
-                            </label>
-                          </div>
-                          <div className="d-flex">
-                            <input
-                              type="number"
-                              placeholder="0"
-                              style={{ width: '150px' }}
-                              value={MaxTemp}
-                              onChange={(e: any) => setMaxTemp(e.target.value)}
-                            />
-                            <button
-                              className="btn-filled ms-1 ml-2 h"
-                              style={{ height: '32px' }}
-                              onClick={SetAlertHandler}
-                            >
-                              Edit
-                            </button>
-                          </div>
-                        </div>
-                        <div className="d-flex gap-2 align-items-center">
-                          <div>
-                            <label className="track-label">
-                              Lower Than (°C)
-                            </label>
-                          </div>
-                          <div className="d-flex">
-                            <input
-                              type="number"
-                              style={{ width: '150px' }}
-                              placeholder="0"
-                              value={MinTemp}
-                              onChange={(e: any) => setMinTemp(e.target.value)}
-                            />
-                            <button
-                              className="btn-filled ms-1 ml-2"
-                              style={{ height: '32px' }}
-                              onClick={SetAlertHandler}
-                            >
-                              Edit
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  {TrackOrderDetail?.integrityTracker ? (
-                    <>
-                      <div
-                        style={{
-                          width: '100%',
-                          height: '350px',
-                          marginTop: '9px',
-                        }}
-                      >
-                        <Line data={data} />
-                      </div>
-                      <div className="row text-center mt-2 px-2">
-                        <div className="col-4 border">
-                          <p className="track-title">Cargo alert</p>
-                          <h5 className="mt-4">{alertCount || '0'}</h5>
-                        </div>
-                        <div className="col-4 border">
-                          <p className="track-title">Cargo temperature (max)</p>
-                          <h5 className="mt-4">{maxTemp?.temp || '0°C'}</h5>
-                        </div>
-                        <div className="col-4 border">
-                          <p className="track-title">Cargo temperature (min)</p>
-                          <h5 className="mt-4">{minTemp?.temp || '0°C'}</h5>
-                        </div>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="blurred-background mt-9">
-                        <p>
-                         No integrity tracker assigned
-                        </p>
-                      </div>
-                    </>
                   )}
-                </div>
-              )}
+                {TrackOrderDetail?.integrityTracker ? (
+                  <>
+                    <div
+                      style={{
+                        width: '100%',
+                        height: '350px',
+                        marginTop: '9px',
+                      }}
+                    >
+                      <Line data={data} />
+                    </div>
+                    <div className="row text-center mt-2 px-2">
+                      <div className="col-4 border">
+                        <p className="track-title">Cargo alert</p>
+                        <h5 className="mt-4">{alertCount || '0'}</h5>
+                      </div>
+                      <div className="col-4 border">
+                        <p className="track-title">Cargo temperature (max)</p>
+                        <h5 className="mt-4">{maxTemp?.temp || '0°C'}</h5>
+                      </div>
+                      <div className="col-4 border">
+                        <p className="track-title">Cargo temperature (min)</p>
+                        <h5 className="mt-4">{minTemp?.temp || '0°C'}</h5>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <TrackerNotAssinged />
+                  </>
+                )}
+              </div>
             </div>
           </div>
           {TrackOrderDetail?.integrityTracker && (

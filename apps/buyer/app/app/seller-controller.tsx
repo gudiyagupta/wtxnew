@@ -18,6 +18,7 @@ import toast from 'react-hot-toast';
 import SearchProduct from 'apps/buyer/components/search-producet/search-product-variant';
 import { useMessageSocketHook } from 'apps/buyer/utils/useMessageSocketHook';
 import { UnReadCountListener } from 'apps/buyer/utils/SocketData';
+import { clearAllCookies } from 'apps/buyer/utils/functions';
 // import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
 
 const SellerController = () => {
@@ -94,6 +95,7 @@ const SellerController = () => {
       // Auth.signOut()
       window.localStorage.clear();
       window.sessionStorage.clear();
+      clearAllCookies()
       window.location.href = '/login';
     }
   };

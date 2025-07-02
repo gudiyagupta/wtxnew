@@ -1,7 +1,7 @@
 'use client';
 
 import { Spinner } from '@wtx/shared/ui';
-import { clearUserData } from 'apps/buyer/utils/functions';
+import { clearAllCookies, clearUserData } from 'apps/buyer/utils/functions';
 import { Auth } from 'aws-amplify';
 import Cookies from 'js-cookie';
 import { useEffect } from 'react';
@@ -13,7 +13,7 @@ export default function LogoutControl() {
         Auth.signOut();
       }).finally(() => {
         window.localStorage.clear();
-        Cookies.remove('authToken')
+        clearAllCookies()
         clearUserData()
         window.location.href = '/';
       })

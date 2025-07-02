@@ -57,7 +57,7 @@ const CtaSection = () => {
           </motion.div>
         </div>
 
-        <motion.div
+        {/* <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
           transition={{ duration: 0.8, delay: 0.4 }}
@@ -67,10 +67,10 @@ const CtaSection = () => {
           <p className="text-gray-400 mb-8">
             Join millions of satisfied users and businesses who trust PayX for their payment needs. Sign up now and receive special offers for new users!
           </p>
-          {/* <Button className="bg-white text-black hover:bg-gray-200 rounded-full text-lg px-8 py-6 shadow-btn flex items-center gap-2 mx-auto">
+          <Button className="bg-white text-black hover:bg-gray-200 rounded-full text-lg px-8 py-6 shadow-btn flex items-center gap-2 mx-auto">
             Sign Up Now <ArrowRight size={18} />
-          </Button> */}
-        </motion.div>
+          </Button>
+        </motion.div> */}
       </div>
     </section>
   );
