@@ -14,7 +14,7 @@ import { auth, provider, appleProvider } from '../../../firebase';
 import OtpPage from '../../../components/modal/otp';
 import validationSchema from '../../../validations/loginValidation';
 import FcmTokenComp from 'apps/buyer/components/firebaseForeground/firebaseForeground';
-import { clearUserData, getCookie } from 'apps/buyer/utils/functions';
+import { clearUserData } from 'apps/buyer/utils/functions';
 // api
 import {
   LOGIN_USER,
