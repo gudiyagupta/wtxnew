@@ -75,7 +75,7 @@ const BankListModal = (props: any) => {
             <div className="modal-body modal-fixed-container p-5 py-0 mt-5">
               {tempList?.length === 0 ? (
                 <div className="d-flex justify-content-center align-items-center h-25-custom">
-                  <p>No Data to display</p>
+                  <p>No Result Found</p>
                 </div>
               ) : (
                 <div className="flex-column d-flex fixed-bank-height">

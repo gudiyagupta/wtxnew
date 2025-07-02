@@ -1186,7 +1186,7 @@ const AcceptedRfqViewQuote = (props: any) => {
                               {/* No of Pallets */}
                               <div className="d-flex align-items-center overflow_break_word me-1">
                                 <label htmlFor="noOfPallets" className="me-1">
-                                  No of Pallets
+                                  No. of Pallets
                                 </label>
                                 <input
                                   type="number"
