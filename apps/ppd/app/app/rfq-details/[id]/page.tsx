@@ -247,11 +247,8 @@ const RFQDetails = (props: any) => {
         window.location.href = '/app/rfq';
       } else {
         if (!successRfq?.updateQuotation?.success) {
-          if (!successRfq?.updateQuotation?.isBankAdded) {
-            setShoBankConfimation(true);
-          } else {
+        
             toast.error(successRfq?.updateQuotation?.message);
-          }
         }
       }
       setisLoading(false);

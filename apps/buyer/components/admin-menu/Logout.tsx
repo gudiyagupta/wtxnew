@@ -1,6 +1,6 @@
 "use client"
 
-import { clearUserData } from "apps/buyer/utils/functions"
+import { clearAllCookies, clearUserData } from "apps/buyer/utils/functions"
 import { Auth } from "aws-amplify"
 import Cookies from "js-cookie"
 
@@ -9,12 +9,9 @@ export default function LogoutBtn() {
     <li className='nav-item cursor-pointer' onClick={()=>{
         Auth.signOut()
         clearUserData()
-        Cookies.remove('accessToken')
-            Cookies.remove('iv')
-            Cookies.remove('PayxId')
-            Cookies.remove('refreshAccessToken')
         window.localStorage.clear()
         window.sessionStorage.clear()
+        clearAllCookies()
         window.location.href = "/"
     }}>
     <a className='nav-link' >

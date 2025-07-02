@@ -50,8 +50,8 @@ const ProfileDropdown = ({ buyerData, profileName, handleLogout }: any) => {
       </button>
 
       {open && (
-        <div className="dropdown-menu dropdown-menu-end show p-0 mt-2">
-          <div className="border-top px-1 py-1">
+        <div className="dropdown-menu dropdown-menu-end show p-0 mt-2 profile-menu">
+          <div className="border-top  py-1">
             <ul className="list-unstyled py-3">
               <li>
                 <p
