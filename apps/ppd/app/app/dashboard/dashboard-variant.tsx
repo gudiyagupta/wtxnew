@@ -182,7 +182,7 @@ const Dashboard = () => {
           </div>
         </div> */}
         {/* Activities Section */}
-         {showAddressPopUp && (
+                {showAddressPopUp && (
                 <AddressModal
                   title={true}
                   onClose={() => setShowAddressPopup(false)}

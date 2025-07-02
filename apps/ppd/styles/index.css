@@ -2102,7 +2102,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 }
 
 .btn-internal-4 {
-  height: 48px;
+  height: 40px;
   padding: 8px 15px !important;
   border-radius: 4px;
   gap: 4px;
@@ -2116,6 +2116,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
   color: #183b59;
 }
 
+
 .review-time {
   font-size: 12px;
   font-weight: 500;
@@ -2126,7 +2127,7 @@ table-tabs .nav-tabs .nav-item.show .nav-link,
 .btn-internal-5 {
   background-color: #183b59 !important;
   color: white;
-  height: 48px;
+  height: 40px;
   border-radius: 4px;
   font-size: 16px;
   font-weight: 500;
