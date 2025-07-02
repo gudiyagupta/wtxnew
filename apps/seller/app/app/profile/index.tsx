@@ -69,7 +69,10 @@ const UserProfile = () => {
   const [switchToPPDAction, { loading: switchToPpdLoading }] =
     useMutation(SWITCH_TO_PPD_ACTION);
   const [RequestKYC] = useMutation(REQUEST_KYC);
-  const { data: onboardingProgressData } = useQuery(GET_ONBOARDING_PROGRESS);
+  const {
+    data: onboardingProgressData,
+    loading: onboardingProgressDataLoading,
+  } = useQuery(GET_ONBOARDING_PROGRESS);
 
   // store plaid creds
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDS, {
@@ -417,7 +420,7 @@ const UserProfile = () => {
   }, [data?.getSellerDetailsById?.data]);
 
   return (
-    <Spinner show={loading || farmLoading}>
+    <Spinner show={loading || farmLoading || onboardingProgressDataLoading}>
       <section className="">
         <div className="container">
           <div className="row">
@@ -503,7 +506,7 @@ const UserProfile = () => {
                       registeredOn={formatDate(SellerDetail?.createdAt)}
                       kycStatus={KycStatus(SellerDetail?.kyc?.status)}
                       handleEditDetails={() => {
-                        window.location.href = `/app/profile/edit?details=personal`
+                        window.location.href = `/app/profile/edit?details=personal`;
                       }}
                     />
 
@@ -519,7 +522,7 @@ const UserProfile = () => {
                               ?.step1Data
                           }
                           handleEditDetails={() => {
-                            window.location.href = `/app/profile/edit?details=business-info`
+                            window.location.href = `/app/profile/edit?details=business-info`;
                           }}
                         />
                         <AdditionalInfo
@@ -528,7 +531,7 @@ const UserProfile = () => {
                               ?.step2Data
                           }
                           handleEditDetails={() => {
-                            window.location.href = `/app/profile/edit?details=business-profile`
+                            window.location.href = `/app/profile/edit?details=business-profile`;
                           }}
                         />
                         <BusinessDocuments
@@ -537,7 +540,7 @@ const UserProfile = () => {
                               ?.step3Data
                           }
                           handleEditDetails={() => {
-                            window.location.href = `/app/profile/edit?details=business-documents`
+                            window.location.href = `/app/profile/edit?details=business-documents`;
                           }}
                         />
                         <FarmDetails
