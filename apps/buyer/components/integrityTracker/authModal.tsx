@@ -28,12 +28,6 @@ const AuthModal = (props: any) => {
               className="position-absolute"
               style={{ right: '10px', top: '10px' }}
             >
-              <img
-                src={CloseIcon?.src}
-                alt="close"
-                className="cursor-pointer"
-                onClick={props.onClose}
-              />
             </div>
 
             <p className="text-center mt-5">

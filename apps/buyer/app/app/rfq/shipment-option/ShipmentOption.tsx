@@ -5,6 +5,7 @@ import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useDispatch } from 'react-redux';
 import toast from 'react-hot-toast';
+import Select from 'react-select';
 // custom
 import { DeliveryAddress, DeliveryData, PackageDimesions } from './interface';
 import useShipment from './useShipment';
@@ -34,7 +35,7 @@ const ShipmentOption = () => {
     asc: false,
     orderStatus: 'OPEN',
     poType: 'Ppd',
-    searchForPPdOrder:true
+    searchForPPdOrder: true
   });
   const [SellerOrderFIlter, SetSellerOrderFilter] = useState<any>({
     asc: false,
@@ -134,12 +135,12 @@ const ShipmentOption = () => {
         (item, idx) =>
           idx === index
             ? {
-                ...item,
-                deliveryAddress: {
-                  ...item.deliveryAddress,
-                  [field]: value, // Update only the specified field
-                },
-              }
+              ...item,
+              deliveryAddress: {
+                ...item.deliveryAddress,
+                [field]: value, // Update only the specified field
+              },
+            }
             : item // Return other items unchanged
       )
     );
@@ -155,12 +156,12 @@ const ShipmentOption = () => {
       prevData.map((item, idx) =>
         idx === index
           ? {
-              ...item,
-              PackageDimesions: {
-                ...item.PackageDimesions,
-                [field]: value, // Update the specific field
-              },
-            }
+            ...item,
+            PackageDimesions: {
+              ...item.PackageDimesions,
+              [field]: value, // Update the specific field
+            },
+          }
           : item
       )
     );
@@ -209,12 +210,12 @@ const ShipmentOption = () => {
         (item, idx) =>
           idx === index
             ? {
-                ...item,
-                deliveryAddress: {
-                  ...item.deliveryAddress,
-                  country: value,
-                },
-              }
+              ...item,
+              deliveryAddress: {
+                ...item.deliveryAddress,
+                country: value,
+              },
+            }
             : item // Keep other items unchanged
       );
     });
@@ -241,12 +242,12 @@ const ShipmentOption = () => {
       prevData.map((item, idx) =>
         idx === index
           ? {
-              ...item,
-              deliveryAddress: {
-                ...item.deliveryAddress,
-                state: value,
-              },
-            }
+            ...item,
+            deliveryAddress: {
+              ...item.deliveryAddress,
+              state: value,
+            },
+          }
           : item
       )
     );
@@ -393,9 +394,9 @@ const ShipmentOption = () => {
         setDeliveryData(
           shipmentData?.deliveryData?.length
             ? shipmentData?.deliveryData?.map((delivery: any) => ({
-                deliveryAddress: delivery?.deliveryAddress,
-                PackageDimesions: delivery?.PackageDimesions,
-              }))
+              deliveryAddress: delivery?.deliveryAddress,
+              PackageDimesions: delivery?.PackageDimesions,
+            }))
             : deliveryAddr
         );
         shipmentData?.deliveryData?.forEach((delivery: any, index: number) => {
@@ -447,7 +448,7 @@ const ShipmentOption = () => {
       !pickupData?.country ||
       !pickupData?.zipCode;
 
-    if (poSelectionType === 'Seller'&& hasInvalidPickupData) {
+    if (poSelectionType === 'Seller' && hasInvalidPickupData) {
       toast.error('Please ensure all required fields in pickup address are filled');
       return;
     }
@@ -512,6 +513,12 @@ const ShipmentOption = () => {
       console.error('Error saving shipment:', err);
     }
   };
+
+  const poOptions = OrderListData?.map((order: any) => ({
+    value: order.id,
+    label: `${order?.item?.name || order?.productName || 'Unnamed'} - ${order.id}`,
+    data: order,
+  }));
 
   return (
     <>
@@ -745,37 +752,27 @@ const ShipmentOption = () => {
                               <span className="form-label-required">*</span>
                             </label>
                             {poSelectionType === 'Ppd' ? <></> : <></>}
-                            <select
-                              className="form-control"
+                            <Select
                               name="PoId"
-                              value={values.PoId}
-                              onChange={(e: any) => {
-                                const selectedId = e.target.value;
+                              classNamePrefix="react-select"
+                              options={poOptions}
+                              isSearchable
+                              value={poOptions?.find((opt:any) => opt.value === values.PoId) || null}
+                              onChange={(selectedOption: any) => {
+                                const selectedOrder = selectedOption?.data;
 
-                                const selectedOrder = OrderListData?.find(
-                                  (order: any) => order?.id === selectedId
-                                );
-                                
-                                // setFieldValue('productName', selectedOrder?.item?.name
-                                //   ? selectedOrder?.item?.name
-                                //   : selectedOrder?.productName)
                                 setInitialValues((prev: any) => ({
                                   ...prev,
-                                  PoId: selectedId,
-                                  createdAt : selectedOrder?.createdAt,
-                                  // productId: '',
-                                  productName: selectedOrder?.item?.name
-                                    ? selectedOrder?.item?.name
-                                    : selectedOrder?.productName,
+                                  PoId: selectedOrder?.id,
+                                  createdAt: selectedOrder?.createdAt,
+                                  productName: selectedOrder?.item?.name || selectedOrder?.productName,
                                   addressLine1:
                                     selectedOrder?.orderStatus !== 'DELIVERED'
-                                      ? selectedOrder?.seller?.address
-                                          ?.addressLine1
+                                      ? selectedOrder?.seller?.address?.addressLine1
                                       : '',
                                   addressLine2:
                                     selectedOrder?.orderStatus !== 'DELIVERED'
-                                      ? selectedOrder?.seller?.address
-                                          ?.addressLine2
+                                      ? selectedOrder?.seller?.address?.addressLine2
                                       : '',
                                   country:
                                     selectedOrder?.orderStatus !== 'DELIVERED'
@@ -794,34 +791,23 @@ const ShipmentOption = () => {
                                       ? selectedOrder?.seller?.address?.zipCode
                                       : '',
                                 }));
-                                // pre-filled pickup address
-                                setPickupData((prevData: any) => ({
-                                  ...prevData,
-                                  addressLine1: selectedOrder?.pickupAddress?.addressLine1,
-                                  addressLine2: selectedOrder?.pickupAddress?.addressLine2,
-                                  city: selectedOrder?.pickupAddress?.city,
-                                  state: selectedOrder?.pickupAddress?.state,
-                                  country: selectedOrder?.pickupAddress?.country,
-                                  zipCode: selectedOrder?.pickupAddress?.zipCode
-                                }));
-                             
+
+                                setPickupData({
+                                  addressLine1: selectedOrder?.pickupAddress?.addressLine1 || '',
+                                  addressLine2: selectedOrder?.pickupAddress?.addressLine2 || '',
+                                  city: selectedOrder?.pickupAddress?.city || '',
+                                  state: selectedOrder?.pickupAddress?.state || '',
+                                  country: selectedOrder?.pickupAddress?.country || '',
+                                  zipCode: selectedOrder?.pickupAddress?.zipCode || '',
+                                });
+
                                 setSellerStatus(selectedOrder?.orderStatus);
-                                setSellerQuantity(
-                                  selectedOrder?.item?.quantity
-                                );
+                                setSellerQuantity(selectedOrder?.item?.quantity);
                                 setSellerUnit(selectedOrder?.item?.unit);
                               }}
-                              // disabled={edit}
-                            >
-                              <option value="">Select</option>
-                              {OrderListData?.map(
-                                (order: any, index: number) => (
-                                  <option key={index} value={order.id}>
-                                    {order.id}
-                                  </option>
-                                )
-                              )}
-                            </select>
+                            // isDisabled={edit}
+                            />
+
                             {errors.PoId && touched.PoId && errors.PoId && (
                               <p className="text-danger">{errors?.PoId}</p>
                             )}
@@ -901,20 +887,20 @@ const ShipmentOption = () => {
                   </div>
 
                   {/* pickup address */}
-                  {poSelectionType === 'Seller' && 
-                  <PickupAddressComponent
-                    editPickup={SellerStatus !== 'DELIVERED'}
-                    pickupData={pickupData}
-                    handleBlur={handleBlur}
-                    setPickupData={setPickupData}
-                    countries={countries}
-                    handleChange={handleChange}
-                    touched={touched}
-                    errors={errors}
-                    handleCountryChange={values}
-                    pickupCities={pickupCities}
-                    setPickupCities={setPickupCities}
-                  />}
+                  {poSelectionType === 'Seller' &&
+                    <PickupAddressComponent
+                      editPickup={SellerStatus !== 'DELIVERED'}
+                      pickupData={pickupData}
+                      handleBlur={handleBlur}
+                      setPickupData={setPickupData}
+                      countries={countries}
+                      handleChange={handleChange}
+                      touched={touched}
+                      errors={errors}
+                      handleCountryChange={values}
+                      pickupCities={pickupCities}
+                      setPickupCities={setPickupCities}
+                    />}
 
                   {/* Delivery Data */}
                   <div className="row">

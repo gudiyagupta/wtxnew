@@ -3,6 +3,7 @@ import dynamic from 'next/dynamic';
 import { Formik } from 'formik';
 import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useState, useEffect, useRef } from 'react';
+import Select from 'react-select';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 import trash from '../../../../assets/trash.png';
@@ -580,71 +581,79 @@ const RaiseRFQ = () => {
   };
 
   const handleUploadDocx = async (
-  e: React.ChangeEvent<HTMLInputElement>,
-  values: any,
-  setFieldValue: any
-) => {
-  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf', 'video/mp4'];
-  const maxFileSize = 10 * 1024 * 1024; // 10MB
-  const maxFiles = 6;
+    e: React.ChangeEvent<HTMLInputElement>,
+    values: any,
+    setFieldValue: any
+  ) => {
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf', 'video/mp4'];
+    const maxFileSize = 10 * 1024 * 1024; // 10MB
+    const maxFiles = 6;
 
-  if (e.target.files && e.target.files[0]) {
-    const file = e.target.files[0];
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
 
-    if (file.size === 0) {
-      toast.error('The selected file is empty. Please upload a valid file.');
-      return;
+      if (file.size === 0) {
+        toast.error('The selected file is empty. Please upload a valid file.');
+        return;
+      }
+
+      if (file.size > maxFileSize) {
+        toast.error('One or more files exceed the 10 MB size limit. Please upload smaller files.');
+        return;
+      }
+
+      if (!allowedTypes.includes(file.type)) {
+        toast.error('Unsupported file type detected. Only .jpg, .jpeg, .png, .pdf, and .mp4 files are allowed.');
+        return;
+      }
+
+      if (values.attachments.length >= maxFiles) {
+        toast.error('You can upload a maximum of 6 files.');
+        return;
+      }
+
+      const toastId = toast.loading('Uploading...');
+      try {
+        setIsLoading(true);
+
+        const fileExt = file.name.split('.').pop();
+        const result: any = await Storage.put(
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${fileExt}`,
+          file,
+          { contentType: file.type }
+        );
+
+        const url = await Storage.get(result.key, { level: 'public' });
+        const cleanUrl = url.split('?')[0];
+
+        const newAttachments = structuredClone(values?.attachments || []);
+        const newFile: any = {
+          id: result.key,
+          name: result.key,
+          type: file.type.split('/')[0],
+          url: cleanUrl,
+        };
+
+        newAttachments.push(newFile);
+        setFiles(newAttachments);
+        setFieldValue('attachments', newAttachments);
+        toast.success('Uploaded');
+      } catch (error) {
+        toast.error('File upload failed. Please check your file format and size, then try again.');
+      } finally {
+        setIsLoading(false);
+        toast.dismiss(toastId);
+      }
     }
+  };
 
-    if (file.size > maxFileSize) {
-      toast.error('One or more files exceed the 10 MB size limit. Please upload smaller files.');
-      return;
-    }
 
-    if (!allowedTypes.includes(file.type)) {
-      toast.error('Unsupported file type detected. Only .jpg, .jpeg, .png, .pdf, and .mp4 files are allowed.');
-      return;
-    }
+  const poOptions = OrderListData?.map((order: any) => ({
+    value: order.id,
+    label: `${order?.item?.name || order?.productName || 'Unnamed'} - ${order.id}`,
+    data: order,
+  }));
 
-    if (values.attachments.length >= maxFiles) {
-      toast.error('You can upload a maximum of 6 files.');
-      return;
-    }
-
-    const toastId = toast.loading('Uploading...');
-    try {
-      setIsLoading(true);
-
-      const fileExt = file.name.split('.').pop();
-      const result: any = await Storage.put(
-        `WTX-${Math.random().toString(36).substring(2, 15)}.${fileExt}`,
-        file,
-        { contentType: file.type }
-      );
-
-      const url = await Storage.get(result.key, { level: 'public' });
-      const cleanUrl = url.split('?')[0];
-
-      const newAttachments = structuredClone(values?.attachments || []);
-      const newFile: any = {
-        id: result.key,
-        name: result.key,
-        type: file.type.split('/')[0],
-        url: cleanUrl,
-      };
-
-      newAttachments.push(newFile);
-      setFiles(newAttachments);
-      setFieldValue('attachments', newAttachments);
-      toast.success('Uploaded');
-    } catch (error) {
-      toast.error('File upload failed. Please check your file format and size, then try again.');
-    } finally {
-      setIsLoading(false);
-      toast.dismiss(toastId);
-    }
-  }
-};
 
   return (
     <Spinner show={detailsLoader}>
@@ -670,7 +679,7 @@ const RaiseRFQ = () => {
             handleSubmit(values);
             // routerr.push('/app/rfq');
           }}
-          // validationSchema={raiseRfqValidation}
+        // validationSchema={raiseRfqValidation}
         >
           {({
             values,
@@ -681,7 +690,7 @@ const RaiseRFQ = () => {
             handleSubmit,
             setFieldValue,
           }: /* and other goodies */
-          any) => (
+            any) => (
             <>
               <form onSubmit={handleSubmit} className="p-2">
                 <div className="container m-0 p-0">
@@ -754,36 +763,27 @@ const RaiseRFQ = () => {
                             <span className="form-label-required">*</span>
                           </label>
                           {poSelectionType === 'Ppd' ? <></> : <></>}
-                          <select
-                            className="form-control"
+                          <Select
                             name="PoId"
-                            value={values.PoId}
-                            onChange={(e: any) => {
-                              const selectedId = e.target.value;
-
-                              const selectedOrder = OrderListData?.find(
-                                (order: any) => order?.id === selectedId
-                              );
-                              console.log('selectedOrder', selectedOrder);
+                            classNamePrefix="react-select"
+                            options={poOptions}
+                            isSearchable
+                            value={poOptions?.find((option: any) => option.value === values.PoId) || null}
+                            onChange={(selectedOption: any) => {
+                              const selectedOrder = selectedOption?.data;
 
                               setInitialValues((prev: any) => ({
                                 ...prev,
-                                PoId: selectedId,
-                                productName: selectedOrder?.item?.name
-                                  ? selectedOrder?.item?.name
-                                  : selectedOrder?.productName,
+                                PoId: selectedOrder?.id,
+                                productName: selectedOrder?.item?.name || selectedOrder?.productName,
                                 addressLine1:
                                   selectedOrder?.orderStatus === 'DELIVERED'
-                                    ? selectedOrder?.deliveryAddress
-                                        ?.addressLine1
-                                    : selectedOrder?.pickupAddress
-                                        ?.addressLine1,
+                                    ? selectedOrder?.deliveryAddress?.addressLine1
+                                    : selectedOrder?.pickupAddress?.addressLine1,
                                 addressLine2:
                                   selectedOrder?.orderStatus === 'DELIVERED'
-                                    ? selectedOrder?.deliveryAddress
-                                        ?.addressLine2
-                                    : selectedOrder?.pickupAddress
-                                        ?.addressLine2,
+                                    ? selectedOrder?.deliveryAddress?.addressLine2
+                                    : selectedOrder?.pickupAddress?.addressLine2,
                                 country:
                                   selectedOrder?.orderStatus === 'DELIVERED'
                                     ? selectedOrder?.deliveryAddress?.country
@@ -801,38 +801,22 @@ const RaiseRFQ = () => {
                                     ? selectedOrder?.deliveryAddress?.zipCode
                                     : selectedOrder?.pickupAddress?.zipCode,
                                 deliveryAddress: {
-                                  addressLine1:
-                                    selectedOrder?.deliveryAddress
-                                      ?.addressLine1 || '',
-
-                                  addressLine2:
-                                    selectedOrder?.deliveryAddress
-                                      ?.addressLine2 || '',
-                                  country:
-                                    selectedOrder?.deliveryAddress?.country ||
-                                    '',
-                                  state:
-                                    selectedOrder?.deliveryAddress?.state || '',
-                                  zipCode:
-                                    selectedOrder?.deliveryAddress?.zipCode ||
-                                    '',
-                                  city:
-                                    selectedOrder?.deliveryAddress?.city || '',
+                                  addressLine1: selectedOrder?.deliveryAddress?.addressLine1 || '',
+                                  addressLine2: selectedOrder?.deliveryAddress?.addressLine2 || '',
+                                  country: selectedOrder?.deliveryAddress?.country || '',
+                                  state: selectedOrder?.deliveryAddress?.state || '',
+                                  zipCode: selectedOrder?.deliveryAddress?.zipCode || '',
+                                  city: selectedOrder?.deliveryAddress?.city || '',
                                 },
                               }));
+
                               setSellerStatus(selectedOrder?.orderStatus);
                               setSellerQuantity(selectedOrder?.item?.quantity);
                               setSellerUnit(selectedOrder?.item?.unit);
                             }}
-                            disabled={edit}
-                          >
-                            <option value="">Select</option>
-                            {OrderListData?.map((order: any, index: number) => (
-                              <option key={index} value={order.id}>
-                                {order.id}
-                              </option>
-                            ))}
-                          </select>
+                            isDisabled={edit}
+                          />
+
                           {errors.PoId && touched.PoId && errors.PoId && (
                             <p className="text-danger">{errors?.PoId}</p>
                           )}
@@ -1271,7 +1255,7 @@ const RaiseRFQ = () => {
                                     <label htmlFor="dimension" className="py-2">
                                       Dimension (L x W x H Per Box)
                                       <Tooltip>
-                                        <RecommendedDimensions/>
+                                        <RecommendedDimensions />
                                       </Tooltip>
                                     </label>
                                     <div className="d-flex ">
@@ -1515,7 +1499,7 @@ const RaiseRFQ = () => {
                               if (
                                 decimalIndex !== -1 &&
                                 inputValue.substring(decimalIndex + 1).length >
-                                  2
+                                2
                               ) {
                                 // If there are more than two digits, truncate the input
                                 inputValue = inputValue.substring(
