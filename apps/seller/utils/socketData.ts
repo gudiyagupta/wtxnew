@@ -75,7 +75,7 @@ export const MessageSocketListener = (
     // Function to handle New Message event
   const handleNewMessae = (data: any) => {
     const newMsg = data?.data;
-    if (!selectedChatId) return; 
+    // if (!selectedChatId) return; 
     setChatList((prevChats: any[]) => {
       // Find the chat to update
       const updatedChats = prevChats?.map(chat =>

@@ -52,7 +52,7 @@ export const MessageSocketListener = (
   const handleNewMessae = (data: any) => {
     console.log('New Message data', data);
     const newMsg = data?.data;
-    if (!selectedChatId) return;
+    // if (!selectedChatId) return;
     setChatList((prevChats: any[]) => {
       // Find the chat to update
       const updatedChats = prevChats?.map((chat) =>
