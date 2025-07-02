@@ -1,5 +1,5 @@
 export const COUNTRY_API_ENDPOINT =
-  'https://countriesnow.space/api/v0.1/countries/states';
+  'https://countriesnow.space/api/v0.1/countries';
 
 // API - fetch countries
 export const fetchCountriesStates = async () => {
@@ -9,7 +9,10 @@ export const fetchCountriesStates = async () => {
   };
 
   try {
-    const response = await fetch(COUNTRY_API_ENDPOINT, requestOptions);
+    const response = await fetch(
+      `${COUNTRY_API_ENDPOINT}/states`,
+      requestOptions
+    );
     const result = await response.json();
     const formattedCountries = result?.data
       ? result?.data?.map((country: any) => ({
@@ -59,7 +62,7 @@ export const fetchCities = async (state: string, country: string) => {
 
   try {
     const response = await fetch(
-      `${COUNTRY_API_ENDPOINT}/cities`,
+      `${COUNTRY_API_ENDPOINT}/state/cities`,
       requestOptions
     );
     const result = await response.json();
