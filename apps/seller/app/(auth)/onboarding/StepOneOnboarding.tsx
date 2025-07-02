@@ -60,7 +60,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
             step: 'STEP_1',
             skipStep: false,
             step1Data: {
-              usdaNumber: values?.usdaNumber,
+              usdaNumber: (values?.usdaNumber)?.toString(),
               registeredBusinessName: values?.registeredBusinessName,
               addressLine: values?.addressLine,
               country: values?.country,
@@ -164,7 +164,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
         enableReinitialize
         onSubmit={(values, { resetForm }) => {
           console.log('🚀 ~ values:', values);
-          // handleSubmitStepOne(values);
+          handleSubmitStepOne(values);
         }}
       >
         {({ values, setFieldValue, handleChange, handleSubmit }) => (
