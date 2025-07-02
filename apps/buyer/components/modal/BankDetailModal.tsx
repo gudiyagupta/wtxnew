@@ -80,8 +80,6 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
         const BuyerId = localStorage.getItem('userId');
         if (stored) {
           const { path, userId } = JSON.parse(stored);
-          console.log(BuyerId, path, userId);
-
           if (path && userId === BuyerId) {
             sessionStorage.removeItem('pendingBankQuote');
             window.location.href = path;
