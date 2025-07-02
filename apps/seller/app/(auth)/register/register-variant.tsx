@@ -194,7 +194,7 @@ export default function RegisterControl() {
       fullName: values?.name,
       email: values?.email,
       password: values?.password,
-      businessName: loginViaUSDA ? values?.entityName : values?.business_name,
+      // businessName: loginViaUSDA ? values?.entityName : values?.business_name,
       phoneNo: values?.mobileNumber,
       country: values?.country,
       usdaSignUp: loginViaUSDA,
