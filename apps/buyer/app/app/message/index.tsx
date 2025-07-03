@@ -62,6 +62,16 @@ const Message = () => {
     },
     skip: !selectedUser?.id,
   });
+  const selectUserByChatId = (chatId: string) => {
+    const chatIndex = chatList.findIndex((chat: any) => chat.id === chatId);
+    if (chatIndex !== -1) {
+      setSelectedUser(chatList[chatIndex]);
+      setActiveChatIndex(chatIndex);
+      setIsChatOpen(true);
+      joinGroupHandler(chatId);
+    }
+  };
+
   // Message Socket Initilization
   useMessageSocketHook();
   useEffect(() => {
@@ -69,13 +79,11 @@ const Message = () => {
       Messagesocket,
       setChatList,
       setloading,
-      setMessageList,
-      // selectedUser?.id
-      null
+      selectUserByChatId
     );
     return cleanup;
-  }, [Messagesocket]);
-  // Scroll to the bottom of the chat container when component mounts or when chatContainerRef changes
+  }, [Messagesocket, chatList]);
+  // Scroll to the bottom of the chat container ONLY when selectedUser changes
   useEffect(() => {
     if (chatContainerRef.current) {
       setTimeout(() => {
@@ -83,87 +91,72 @@ const Message = () => {
           chatContainerRef.current?.scrollHeight;
       }, 0);
     }
-  }, [
-    chatContainerRef,
-    selectedUser,
-    messageList,
-    media,
-    chatList,
-    activeChatIndex,
-    searchMessageList,
-    mentionedPoList,
-    mentionedRfqList,
-  ]);
+  }, [selectedUser, messageList]);
 
- useEffect(() => {
-  if (selectedUser) {
-    setUserName({
-      name: selectedUser?.receiverUser?.fullName || 'N/A',
-      index: activeChatIndex,
-    });
-  }
-}, [selectedUser, activeChatIndex]);
+  useEffect(() => {
+    if (selectedUser) {
+      setUserName({
+        name: selectedUser?.receiverUser?.fullName || 'N/A',
+        index: activeChatIndex,
+      });
+    }
+  }, [selectedUser, activeChatIndex]);
 
   // Listen Socket on Chat List event Data
   useEffect(() => {
-  const mDetails = localStorage.getItem('mDetails');
-  let userToSelect = null;
-
-  if (!mDetails) {
-    const firstUser = chatList.length ? chatList[activeChatIndex] : {};
-    userToSelect = firstUser;
-    setSelectedUser(firstUser);
-  } else {
-    const parsedDetails = JSON.parse(mDetails);
-    const { buyerId, sellerId, ppdId, transxId, image, name } = parsedDetails;
-
-    const findUser = (item: any) =>
-      (buyerId && item.buyerId === buyerId) ||
-      (sellerId && item.sellerId === sellerId) ||
-      (ppdId && item.ppdId === ppdId) ||
-      (transxId && item.transxId === transxId);
-
-    const existingUser = chatList.find(findUser);
-    if (!existingUser) {
-      // Create a new user object
-      const newUser = {
-        id: '',
-        buyerId: buyerId || null,
-        sellerId: sellerId || null,
-        ppdId: ppdId || null,
-        transxId: transxId || null,
-        updatedAt: '',
-        chatMessageId: '',
-        receiverUser: { image, fullName: name },
-        muted: { buyer: false, seller: false, ppd: false, transx: false },
-        lastMessage: {},
-        unreadCount: { buyer: 0, seller: 0, ppd: 0, transx: 0 },
-      };
-
-      setChatList([newUser, ...chatList]);
-      setSelectedUser(newUser);
-      setMessageId(parsedDetails);
-      userToSelect = newUser;
-    } else {
-      setChatList(chatList);
-      setSelectedUser(existingUser);
-      userToSelect = existingUser;
+    const mDetails = localStorage.getItem('mDetails');
+    if (mDetails) {
+      const parsedDetails = JSON.parse(mDetails);
+      const { buyerId, sellerId, ppdId, transxId, image, name } = parsedDetails;
+  
+      const findUser = (item: any) =>
+        (buyerId && item.buyerId === buyerId) ||
+        (sellerId && item.sellerId === sellerId) ||
+        (ppdId && item.ppdId === ppdId) ||
+        (transxId && item.transxId === transxId);
+  
+      const existingUser = chatList.find(findUser);
+  
+      if (existingUser && !loading) {
+        setSelectedUser(existingUser);
+        setActiveChatIndex(chatList.findIndex(findUser));
+        setIsChatOpen(true);
+        handleUserClick(existingUser, chatList.findIndex(findUser));
+        localStorage.removeItem('mDetails');
+      } else {
+        // Add new user and set pendingMDetails
+        const newUser = {
+          id: '',
+          buyerId: buyerId || null,
+          sellerId: sellerId || null,
+          ppdId: ppdId || null,
+          transxId: transxId || null,
+          updatedAt: '',
+          chatMessageId: '',
+          receiverUser: { image, fullName: name },
+          muted: { buyer: false, seller: false, ppd: false, transx: false },
+          lastMessage: {},
+          unreadCount: { buyer: 0, seller: 0, ppd: 0, transx: 0 },
+        };
+        setChatList([newUser, ...chatList]);
+      }
+    } else if (!selectedUser && chatList.length > 0) {
+      setSelectedUser(chatList[0]);
+      setActiveChatIndex(0);
+      setIsChatOpen(true);
+      joinGroupHandler(chatList[0].id);
     }
-  }
+  }, [chatList]);
 
-  // Always join group if userToSelect has an id
-  if (userToSelect && userToSelect.id) {
-    joinGroupHandler(userToSelect.id);
-  }
-}, [chatList]);
+
   // When user clicks on particular chat
   const handleUserClick = (user: any, index: number) => {
     setmesssageLoading(true);
     setUserName({ name: user?.receiverUser?.fullName, index });
     setSelectedUser(user);
     setIsChatOpen(true);
-    joinGroupHandler(user?.id);
     setActiveChatIndex(index);
+    joinGroupHandler(user?.id);
     setMentionedPoList([]);
     setMentionedRfqList([]);
     setValue('');
@@ -274,11 +267,6 @@ const Message = () => {
         Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, (data: any) => {
           if (data?.success) {
             toast.success(data?.message);
-            setChatList((prev: any) => {
-              const filtered = prev.filter((c: any) => c.id !== '');
-              return [data.data, ...filtered];
-            });
-            setSelectedUser(data?.data);
             resolve(data?.data?.id); // Return the new chatId
           } else {
             reject(new Error(data?.message));
