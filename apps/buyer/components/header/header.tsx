@@ -5,9 +5,9 @@ import AuthControl from '../auth-control/auth-control';
 import { usePathname } from 'next/navigation';
 import Sidebar from '../sidebar/Sidebar';
 import SearchProduct from '../search-producet/search-product-variant';
-import Menu from '../menu/menu-variant';
 import HeaderMenu from '../header-menu/HeaderMenu';
 import wtxlogo from '../../assets/wtx-logo.png';
+import GlobalLaunchBanner from './launchheader';
 
 function Header() {
   const [loggedIn, setLoggedIn] = useState<string | null>(null);
@@ -52,7 +52,7 @@ function Header() {
       '/safe-and-easy-payments',
       '/get-started',
       '/contact-us',
-      '/get-to-know-us'
+      '/get-to-know-us',
     ];
     return allowedPaths.includes(path);
   };
@@ -63,6 +63,7 @@ function Header() {
       {pathname.includes('/app') && <Sidebar />}
 
       <div className="border-bottom common_navbar">
+        {pathname === '/' && <GlobalLaunchBanner />}
         <header
           className={`${
             ShowHeaderMenu(pathname) ? 'pt-lg-4' : 'py-lg-4'
