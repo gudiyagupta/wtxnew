@@ -68,7 +68,7 @@ const GlobalLaunchBanner = () => {
           <div className="col-12 col-md-6">
             <div className="d-flex flex-column flex-md-row align-items-center align-items-md-start justify-content-center justify-content-md-start text-center text-md-start mb-2 gap-3">
               <Globe
-                className="text-blue-200"
+                className="text-blue-200 mt-6"
                 size={24}
                 style={{
                   animation: 'spin 8s linear infinite',
