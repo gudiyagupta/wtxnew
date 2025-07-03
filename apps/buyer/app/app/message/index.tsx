@@ -82,7 +82,7 @@ const Message = () => {
       selectUserByChatId
     );
     return cleanup;
-  }, [Messagesocket, chatList]);
+  }, [Messagesocket]);
   // Scroll to the bottom of the chat container ONLY when selectedUser changes
   useEffect(() => {
     if (chatContainerRef.current) {

@@ -94,7 +94,7 @@ const Message = () => {
       selectUserByChatId
     );
     return cleanup;
-  }, [Messagesocket,chatList]);
+  }, [Messagesocket]);
 
   // Scroll to the bottom of the chat container when component mounts or when chatContainerRef changes
   useEffect(() => {
