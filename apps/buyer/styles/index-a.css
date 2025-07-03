@@ -165,6 +165,10 @@
     display: none;
   }
 }
+.display-scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
 .custom-tab-container-1 .nav-tabs .nav-link {
   border: none !important;
   transition: none !important;
