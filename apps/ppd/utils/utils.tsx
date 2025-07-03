@@ -99,16 +99,6 @@ export const validateDate = (date: any) => {
   }
 };
 
-export const clearUserData = async () => {
-  try {
-    // Clear Realtime Database data
-    await signOut(auth);
-
-    console.log('User logout from social firebase');
-  } catch (error) {
-    console.error('Error clearing user data or storage:', error);
-  }
-};
 export const handleRequestKyc = async (kycHandler: any) => {
   try {
     const { data } = await kycHandler();
