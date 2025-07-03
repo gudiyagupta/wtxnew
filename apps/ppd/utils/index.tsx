@@ -317,6 +317,8 @@ export const buildRFQQuery = ({
     // Open
     must.push({ terms: { status: ['Raised', 'Ongoing_Discussion'] } });
     must_not.push({ terms: { quoteSenderIds: [loginUserID] } });
+    must_not.push({ terms: { cancelledQuoteSenderIds: [loginUserID] } });
+     
   } else if (tab === '1') {
     // Ongoing
     must.push({ terms: { status: ['Raised', 'Ongoing_Discussion'] } });
