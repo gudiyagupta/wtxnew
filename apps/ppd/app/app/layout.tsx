@@ -184,7 +184,7 @@ export default function RootLayout({
         </div>
       </div>
       {pathname !== '/' && (
-        <div className="position-fixed bottom-0 end-0 mb-3 me-3 z-3">
+        <div className="ai-search-bar position-fixed bottom-0 end-0 mb-3 me-3">
           <SearchBar />
         </div>
       )}

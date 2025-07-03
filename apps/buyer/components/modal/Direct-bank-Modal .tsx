@@ -7,23 +7,23 @@ import parse from 'html-react-parser';
 import { Storage } from 'aws-amplify';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
-import { toast } from 'react-toastify';
+import toast from 'react-hot-toast';
 
 type PaymentModalProps = {
   onClose: () => void;
   onSubmit: any;
-  country?:any
+  country?: any;
 };
 
 const validationSchema = Yup.object({
   transactionId: Yup.string().required('Transaction ID is required'),
-  paymentReceipt:Yup.string().required('Payment Receipt is required'),
+  paymentReceipt: Yup.string().required('Payment Receipt is required'),
 });
 
 const DirectBankModal: React.FC<PaymentModalProps> = ({
   onClose,
   onSubmit,
-  country
+  country,
 }) => {
   const [showReceipt, setShowReceipt] = useState(false);
   const [receiptUrl, setReceiptUrl] = useState<string>('');
@@ -36,12 +36,12 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
   const coountry = getUserCountry();
   const { loading: dataLoader, data } = useQuery(GET_ADMIN_BANK_DETAIL, {
     variables: {
-      country: country?country:coountry,
+      country: country ? country : coountry,
     },
   });
   const bankData = data?.adminBankDetails?.bankList;
-  const handleFileUpload = async (file: File,setFieldValue:any) => {
-    const toastId = toast.loading('Uploading...');
+  const handleFileUpload = async (file: File, setFieldValue: any) => {
+    const toastId = toast.loading('Uploading in progress...');
     try {
       const stored = await Storage.put(
         `WTX-${Math.random().toString(36).substring(2, 15)}.${file.name
@@ -52,7 +52,7 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
       );
       const url = await Storage.get(stored.key, { level: 'public' });
       const cleanUrl = url.split('?')[0];
-      setFieldValue("paymentReceipt",cleanUrl)
+      setFieldValue('paymentReceipt', cleanUrl);
       setReceiptUrl(cleanUrl);
       toast.success('Receipt uploaded!');
     } catch (err) {
@@ -64,11 +64,11 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
 
   return (
     <>
-      {!showReceipt  && (
+      {!showReceipt && (
         <div className="modal show d-block" style={{ background: '#00000080' }}>
           <div className="modal-dialog modal-dialog-centered" role="document">
             <div className="modal-content position-relative p-4 text-center">
-               <div
+              <div
                 className="position-absolute"
                 style={{ right: '8px', top: '10px' }}
               >
@@ -143,11 +143,11 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
               </div>
 
               <h4 className="modal-title mb-3">
-              Upload Receipt and Transaction ID
+                Upload Receipt and Transaction ID
               </h4>
 
               <Formik
-                initialValues={{ transactionId: '' ,paymentReceipt: ''}}
+                initialValues={{ transactionId: '', paymentReceipt: '' }}
                 validationSchema={validationSchema}
                 onSubmit={(values) => {
                   if (!receiptUrl) {
@@ -155,10 +155,10 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
                     return;
                   }
                   onSubmit({ transactionId: values.transactionId, receiptUrl });
-                  onClose()
+                  onClose();
                 }}
               >
-                {({ setFieldValue }) => (
+                {({ setFieldValue, values }) => (
                   <Form>
                     <div className="form-group text-start mb-3">
                       <label>
@@ -185,13 +185,17 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
                         type="file"
                         className="form-control"
                         onChange={(e) => {
-                          if (e.currentTarget.files?.[0]) {
-                            handleFileUpload(e.currentTarget.files[0],setFieldValue);
-                          
+                          if (e?.currentTarget?.files?.[0]) {
+                            setReceiptUrl('')
+                            setFieldValue('paymentReceipt', '')
+                            handleFileUpload(
+                              e?.currentTarget?.files?.[0],
+                              setFieldValue
+                            );
                           }
                         }}
                       />
-                                            <div className="text-danger text-sm">
+                      <div className="text-danger text-sm">
                         <ErrorMessage name="paymentReceipt" />
                       </div>
                       {/* {!receiptUrl && (
@@ -199,8 +203,11 @@ const DirectBankModal: React.FC<PaymentModalProps> = ({
                       )} */}
                     </div>
 
-                    <button type="submit" className="btn btn-success px-5 py-2"
-                      disabled={receiptUrl===""}>
+                    <button
+                      type="submit"
+                      className="btn btn-success px-5 py-2"
+                      disabled={!values?.paymentReceipt || !values?.transactionId}
+                    >
                       Submit
                     </button>
                   </Form>

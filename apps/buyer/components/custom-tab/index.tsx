@@ -6,7 +6,7 @@ const Tabs = (props: any) => {
   return (
     <div>
       <ul
-        className={`nav nav-tabs
+        className={`nav nav-tabs display-scroll
       ${type === 'Main-tab' && 'cusom-nav-tab'}
     `}
       >

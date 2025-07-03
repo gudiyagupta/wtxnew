@@ -108,7 +108,7 @@ const OrderMessageModal = (props: any) => {
                           }`}
                         >
                           {' '}
-                          {item.id ? `#${item.id}` : '#xxxxxx'}
+                          {item.id ? `${item.id}` : 'xxxxxx'}
                         </span>
                       </p>
                       <p className="tit-3 mb-0">
@@ -173,7 +173,7 @@ const OrderMessageModal = (props: any) => {
             </div>
           ) : (
             <div className="h-50-custom d-flex justify-content-center align-items-center">
-              <p>No Data to display</p>
+              <p>No Result Found</p>
             </div>
           )}
         </div>

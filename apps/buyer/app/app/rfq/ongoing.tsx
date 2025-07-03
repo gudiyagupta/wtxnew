@@ -178,6 +178,10 @@ const OngoingRFQ = (props: any) => {
                 : '',
             type: 'basic',
           },
+           {
+            name:  'Action Needed',
+            type: 'basic',
+          },
           ...(item?.isSampleOrder
             ? [
                 {
@@ -311,7 +315,7 @@ const OngoingRFQ = (props: any) => {
               filterProps={OngoingRFQFilter}
               setFilterProps={SetOngoingRFQFilter}
               showType={TabType === 'Seller'}
-              showUpdateType
+              // showUpdateType
               status="Ongoing_Discussion"
               TabType={TabType}
             />

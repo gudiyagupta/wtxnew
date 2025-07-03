@@ -14,15 +14,15 @@ import { useDebounce } from 'apps/seller/hooks/useDebounce';
 
 const PAGE_SIZE = 5;
 
-const OnGoingRfq = ({OngoingsearchParam,Ongoingfilter}:any) => {
+const OnGoingRfq = ({ OngoingsearchParam, Ongoingfilter }: any) => {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [rfqList, setRfqList] = useState<any[]>([]);
   const [userId, setUserId] = useState<string>('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-   const debouncedSearchTerm = useDebounce(OngoingsearchParam, 1000); // 1s delay
-    const shouldClause = useMemo(() => {
+  const debouncedSearchTerm = useDebounce(OngoingsearchParam, 1000); // 1s delay
+  const shouldClause = useMemo(() => {
     if (!debouncedSearchTerm) return [];
 
     return [
@@ -42,7 +42,7 @@ const OnGoingRfq = ({OngoingsearchParam,Ongoingfilter}:any) => {
     setUserId(id);
     fetchOngoingRFQs(id, 1); // page 1 on mount
     trackMixpanelEvent(TRACK_RFQ_ONGOING_TAB_VIEW);
-  }, [debouncedSearchTerm,Ongoingfilter]);
+  }, [debouncedSearchTerm, Ongoingfilter]);
 
   const fetchOngoingRFQs = async (id: string, page: number) => {
     setIsLoading(true);
@@ -62,30 +62,7 @@ const OnGoingRfq = ({OngoingsearchParam,Ongoingfilter}:any) => {
                 quoteSenderIds: [id],
               },
             },
-            //  {
-            //   bool: {
-            //     should: [
-            //       {
-            //         match_phrase: {
-            //           productName: {
-            //             value: `*${OngoingsearchParam}*`,
-            //             case_insensitive: true,
-            //           },
-            //         },
-            //       },
-            //       {
-            //         match_phrase: {
-            //           id: {
-            //            value: `*${OngoingsearchParam}*`,
-            //             case_insensitive: true,
-            //           },
-            //         },
-            //       },
-            //     ],
-            //     minimum_should_match: 1,
-            //   },
-            // },
-                {
+            {
               range: {
                 createdAt: {
                   gte: Ongoingfilter?.postedOn?.startDate,
@@ -94,16 +71,16 @@ const OnGoingRfq = ({OngoingsearchParam,Ongoingfilter}:any) => {
               },
             },
           ],
-           ...(shouldClause?.length > 0
+          ...(shouldClause?.length > 0
             ? { should: shouldClause, minimum_should_match: 1 }
             : {}),
         },
       },
       from,
       size: PAGE_SIZE,
-        sort: [
+      sort: [
         {
-          createdAt: {
+          updatedAt: {
             order: Ongoingfilter?.sortBy,
           },
         },
@@ -133,7 +110,7 @@ const OnGoingRfq = ({OngoingsearchParam,Ongoingfilter}:any) => {
     list.map((item: any) => ({
       buyerId: item?.buyerId,
       buyerName: item?.buyerName,
-      type:item?.__typename,
+      type: item?.__typename,
       buyerImage: item?.buyerData?.image,
       id: `${item.id}`,
       title: 'RFQ ID:',
@@ -151,51 +128,48 @@ const OnGoingRfq = ({OngoingsearchParam,Ongoingfilter}:any) => {
       subtitle3_value:
         ` $${(item?.productUnitPrice * item?.quantity)?.toFixed(2)}` || ' N/A',
       isSampleOrder: item?.isSampleOrder,
-      items:
-        !item?.openRFQ
-          ? [
-              {
-                key: 'RFQ Posted By: ',
-                value: `${item?.buyerName ? item?.buyerName : 'N/A'}`,
-              },
-              {
-                key: 'Send Quotation by: ',
-                // static data
-                value: `${
-                  item?.expiryDate
-                    ? formatDate(item?.expiryDate, 'D-MMM-YY, HH:mm')
-                    : 'N/A'
-                }`,
-              },
-            ]
-          : [
-              {
-                key: 'RFQ Posted By: ',
-                value: `${item?.buyerName ? item?.buyerName : 'N/A'}`,
-              },
-            ],
-      features:
-        !item?.openRFQ
-          ? [
-              {
-                key: 'Expected Ready for pick up',
-                value: item?.estimateTime ? `${item.estimateTime} days` : 'N/A',
-              },
-              {
-                key: 'RFQ Posted On',
-                value: item.createdAt
-                  ? formatDate(item.createdAt, 'D-MMM-YY, HH:mm')
-                  : 'N/A',
-              },
-            ]
-          : [
-              {
-                key: 'RFQ Posted On',
-                value: item?.createdAt
-                  ? formatDate(item.createdAt, 'D-MMM-YY, HH:mm')
-                  : 'N/A',
-              },
-            ],
+      items: !item?.openRFQ
+        ? [
+            {
+              key: 'RFQ Posted By: ',
+              value: `${item?.buyerName ? item?.buyerName : 'N/A'}`,
+            },
+            {
+              key: 'Send Quotation by: ',
+              value: `${
+                item?.expiryDate
+                  ? formatDate(item?.expiryDate, 'D-MMM-YY, HH:mm')
+                  : 'N/A'
+              }`,
+            },
+          ]
+        : [
+            {
+              key: 'RFQ Posted By: ',
+              value: `${item?.buyerName ? item?.buyerName : 'N/A'}`,
+            },
+          ],
+      features: !item?.openRFQ
+        ? [
+            {
+              key: 'Expected Ready for pick up',
+              value: item?.estimateTime ? `${item.estimateTime} days` : 'N/A',
+            },
+            {
+              key: 'RFQ Posted On',
+              value: item.createdAt
+                ? formatDate(item.createdAt, 'D-MMM-YY, HH:mm')
+                : 'N/A',
+            },
+          ]
+        : [
+            {
+              key: 'RFQ Posted On',
+              value: item?.createdAt
+                ? formatDate(item.createdAt, 'D-MMM-YY, HH:mm')
+                : 'N/A',
+            },
+          ],
     }));
 
   const handlePageChange = (page: number) => {
@@ -249,7 +223,7 @@ const OnGoingRfq = ({OngoingsearchParam,Ongoingfilter}:any) => {
             <div className="text-center py-3">
               <h3 className="m-0 text-muted py-4">
                 <i className="fa fa-warning me-2" />
-                No List Found
+                No Result Found
               </h3>
             </div>
           )}

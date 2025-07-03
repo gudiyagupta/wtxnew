@@ -127,19 +127,19 @@ export default function RegisterControl() {
         business_name: SellerDetail?.getSellerDetailsById?.data?.businessName,
         ...(SellerDetail?.getSellerDetailsById.data?.usdaSignUp && {
           country:
-            SellerDetail?.getSellerDetailsById.data.registrationInformation
+            SellerDetail?.getSellerDetailsById?.data?.registrationInformation
               ?.country ?? '',
           address_line:
-            SellerDetail?.getSellerDetailsById.data.registrationInformation
+            SellerDetail?.getSellerDetailsById?.data?.registrationInformation
               ?.street ?? '',
           state:
-            SellerDetail?.getSellerDetailsById.data.registrationInformation
+            SellerDetail?.getSellerDetailsById?.data?.registrationInformation
               ?.state ?? '',
           city:
-            SellerDetail?.getSellerDetailsById.data.registrationInformation
+            SellerDetail?.getSellerDetailsById?.data?.registrationInformation
               ?.city ?? '',
           zipcode:
-            SellerDetail?.getSellerDetailsById.data.registrationInformation
+            SellerDetail?.getSellerDetailsById?.data?.registrationInformation
               ?.zipcode ?? '',
         }),
       });
@@ -205,81 +205,81 @@ export default function RegisterControl() {
 
       const regCertificates = reg_certificate
         ? await reg_certificate?.map((cert: any) => {
-            return {
-              desc: 'reg_certificate',
-              url: cert.url,
-              id: cert.id,
-              name: cert.name,
-              type: cert.type,
-            };
-          })
+          return {
+            desc: 'reg_certificate',
+            url: cert?.url,
+            id: cert?.id,
+            name: cert?.name,
+            type: cert?.type,
+          };
+        })
         : [];
       const copmanyImageDocuments = company_images_videos
-        ? await company_images_videos.map((item: any) => {
-            return {
-              desc: 'company_images_videos',
-              url: item.url,
-              id: item.id,
-              name: item.name,
-              type: item.type,
-            };
-          })
+        ? await company_images_videos?.map((item: any) => {
+          return {
+            desc: 'company_images_videos',
+            url: item?.url,
+            id: item?.id,
+            name: item?.name,
+            type: item?.type,
+          };
+        })
         : [];
       const copmanyAwardsDocuments = awards_recognition
-        ? await awards_recognition.map((item: any) => {
-            return {
-              desc: 'awards_recognition',
-              url: item.url,
-              id: item.id,
-              name: item.name,
-              type: item.type,
-            };
-          })
+        ? await awards_recognition?.map((item: any) => {
+          return {
+            desc: 'awards_recognition',
+            url: item?.url,
+            id: item?.id,
+            name: item?.name,
+            type: item?.type,
+          };
+        })
         : [];
       // GG
       const companyLogos = company_logo
         ? [
-            {
-              desc: 'company_logo',
-              url: company_logo?.url,
-              id: company_logo.id,
-              name: company_logo.name,
-              type: company_logo.typex,
-            },
-          ]
+          {
+            desc: 'company_logo',
+            url: company_logo?.url,
+            id: company_logo?.id,
+            name: company_logo?.name,
+            type: company_logo?.typex,
+          },
+        ]
         : [];
       const gstCerificates = gst_certificate
         ? await gst_certificate?.map((cert: any) => {
-            return {
-              desc: 'gst_certificate',
-              url: cert.url,
-              id: cert.id,
-              name: cert.name,
-              type: cert.type,
-            };
-          })
+          return {
+            desc: 'gst_certificate',
+            url: cert?.url,
+            id: cert?.id,
+            name: cert?.name,
+            type: cert?.type,
+          };
+        })
         : [];
       const idDocuments = id_document
         ? await id_document?.map((ids: any) => {
-            return {
-              desc: 'id_document',
-              url: ids.url,
-              id: ids.id,
-              name: ids.name,
-              type: ids.type,
-            };
-          })
+          return {
+            desc: 'id_document',
+            url: ids?.url,
+            id: ids?.id,
+            name: ids?.name,
+            type: ids?.type,
+          };
+        })
         : [];
       const appilicationIdDocuments = applicant_id_document
         ? await applicant_id_document?.map((ids: any) => {
-            return {
-              desc: 'applicant_id_document',
-              url: ids.url,
-              id: ids.id,
-              name: ids.name,
-              type: ids.type,
-            };
-          })
+          return {
+            desc: 'applicant_id_document',
+            url: ids?.url,
+            id: ids?.id,
+            name: ids?.name,
+            type: ids?.type,
+          };
+        })
         : [];
       const additionalCertificates = additionalDetails?.map(
         (cert: any) => cert.additional_certificate
@@ -304,7 +304,7 @@ export default function RegisterControl() {
           state,
           city,
           street: address_line,
-          zipcode: zipcode.toString(),
+          zipcode: zipcode?.toString(),
           businessRegistrationNo: reg_number,
         },
         taxInformation: {
@@ -341,7 +341,7 @@ export default function RegisterControl() {
         },
       });
 
-      
+
       // track mixpanel event
       trackMixpanelEvent(TRACK_ONBOARDED, {
         success: data?.sellerOnboarding?.success
@@ -352,10 +352,10 @@ export default function RegisterControl() {
       else {
         setFCMCalled(true);
         refetchSellerDetails();
-        Cookies.set('onboardedStatus','true');
+        Cookies.set('onboardedStatus', 'true');
         window.localStorage.setItem('onboardedStatus', 'true');
         toast.success(data?.sellerOnboarding?.message);
-        handleRequestKyc(RequestKYC);
+        // handleRequestKyc(RequestKYC);
         router.push('/app/dashboard');
       }
       setLoading(false);
@@ -433,17 +433,17 @@ export default function RegisterControl() {
                 initialValues={initialValues}
                 enableReinitialize
                 validationSchema={
-                  !isMobile
-                    ? personal
+                  isMobile
+                    ? step === 1
+                      ? step1validation
+                      : step === 2
+                        ? step2validation
+                        : personal
+                          ? step3validation
+                          : step3validationVariant
+                    : personal
                       ? validationSchema
                       : validationSchema1
-                    : step === 1
-                    ? step1validation
-                    : step === 2
-                    ? step2validation
-                    : personal
-                    ? step3validation
-                    : step3validationVariant
                 }
                 onSubmit={(values, { setSubmitting }) => {
                   if (isMobile) {
@@ -463,11 +463,9 @@ export default function RegisterControl() {
                   handleSubmit,
                   setFieldValue,
                   isValid,
-                  /* and other goodies */
                 }) => (
                   <form onSubmit={handleSubmit}>
-                    {/* Desktop View */}
-                    <div className="display-lg-screen">
+                    {(!isMobile || step === 1 ) && (
                       <BusinessInfo
                         setFieldValue={setFieldValue}
                         handleChange={handleChange}
@@ -476,6 +474,9 @@ export default function RegisterControl() {
                         errors={errors}
                         usdaSignUp={SellerDetail?.getSellerDetailsById?.data?.usdaSignUp}
                       />
+                    )}
+
+                    {(!isMobile || step === 2) && (
                       <AdditionalBusinessInfo
                         setAdditionalDocuments={setAdditionalDocuments}
                         additionalDocuments={additionalDocuments}
@@ -489,6 +490,9 @@ export default function RegisterControl() {
                         touched={touched}
                         errors={errors}
                       />
+                    )}
+
+                    {(!isMobile || step === 3 ) && (
                       <PersonalInfo
                         setPersonal={setPersonal}
                         setFieldValue={setFieldValue}
@@ -497,49 +501,10 @@ export default function RegisterControl() {
                         touched={touched}
                         errors={errors}
                       />
-                    </div>
-
-                    {/* Mobile View */}
-                    {isMobile && (
-                      <div className="d-sm-none">
-                        {step === 1 && (
-                          <BusinessInfo
-                            setFieldValue={setFieldValue}
-                            handleChange={handleChange}
-                            values={values}
-                            touched={touched}
-                            errors={errors}
-                          />
-                        )}
-                        {step === 2 && (
-                          <AdditionalBusinessInfo
-                            setAdditionalDocuments={setAdditionalDocuments}
-                            additionalDocuments={additionalDocuments}
-                            noError={isValid}
-                            isValid={validate}
-                            additionalDetails={additionalDetails}
-                            setAdditionalDetails={setAdditionalDetails}
-                            setFieldValue={setFieldValue}
-                            handleChange={handleChange}
-                            values={values}
-                            touched={touched}
-                            errors={errors}
-                          />
-                        )}
-                        {step === 3 && (
-                          <PersonalInfo
-                            setPersonal={setPersonal}
-                            setFieldValue={setFieldValue}
-                            handleChange={handleChange}
-                            values={values}
-                            touched={touched}
-                            errors={errors}
-                          />
-                        )}
-                      </div>
                     )}
-                    {/* Mobile View */}
-                    <div className="d-sm-none gap-2 w-100">
+
+                    {/* Submit Button */}
+                    <div className={`gap-2 w-100 ${isMobile ? 'd-sm-none' : 'd-sm-grid display-lg-screen'}`}>
                       <button
                         type="submit"
                         disabled={loading}
@@ -550,35 +515,9 @@ export default function RegisterControl() {
                         }
                         className="btn-custom mb-10 mt-6 w-100"
                       >
-                        {step !== 3 ? (
+                        {isMobile && step !== 3 ? (
                           'Continue'
                         ) : !loading ? (
-                          'Agree & Submit'
-                        ) : (
-                          <>
-                            <span
-                              className="spinner-border spinner-border-sm loader-btn"
-                              role="status"
-                              aria-hidden="true"
-                            ></span>
-                            <span className="sr-only"> Loading...</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                    {/* Desktop View */}
-                    <div className="d-sm-grid gap-2 display-lg-screen">
-                      <button
-                        type="submit"
-                        disabled={loading}
-                        onClick={() =>
-                          validateForm().then(() => {
-                            setValidate(true);
-                          })
-                        }
-                        className="btn-custom mb-10 mt-6"
-                      >
-                        {!loading ? (
                           'Agree & Submit'
                         ) : (
                           <>
@@ -595,6 +534,7 @@ export default function RegisterControl() {
                   </form>
                 )}
               </Formik>
+
             </div>
           </div>
         </div>

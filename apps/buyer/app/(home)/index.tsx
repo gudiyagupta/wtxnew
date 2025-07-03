@@ -29,6 +29,8 @@ import SearchBar from 'apps/buyer/components/searchbar/SearchBar';
 import ChatbotButton from 'apps/buyer/components/chatbot-button/ChatbotButton';
 import { useDispatch, useSelector } from 'react-redux';
 import { GetAiHistory } from 'apps/buyer/utils/functions';
+import AiSearchBar from 'apps/buyer/components/ai-searchbar/searcbBar';
+import "./ai-page.css"
 
 export default function Home() {
   const pathname = usePathname();
@@ -45,7 +47,7 @@ export default function Home() {
       if (getLoggedUser() && AiData?.length === 0) {
         GetAiHistory(dispatch);
       }
-    }, [AiData]);
+    }, []);
 
   const getBuyerID = () => {
     const userID = window.localStorage.getItem('userId') || '';
@@ -148,7 +150,8 @@ export default function Home() {
           </div>
         </div> */}
 
-      <div className="gradient-background d-flex flex-column align-items-center justify-content-center">
+      <div className="gradient-background d-flex flex-column align-items-center justify-content-center"
+      id="search-section">
         {/* Pill Badge */}
         <div className="container d-flex flex-column align-items-center justify-content-center">
           <div className="pill-badge mb-6">
@@ -175,7 +178,11 @@ export default function Home() {
 
           {/* Search Bar */}
           <div className="w-100 mb-5" style={{ maxWidth: '800px' }}>
-            <SearchBar id="search-section" />
+              <div className="search-container-wrapper">
+                        <div className="search-container-main bg-white position-relative mx-auto">
+                          <AiSearchBar />
+                        </div>
+                      </div>
           </div>
         </div>
       </div>

@@ -69,12 +69,12 @@ const Message = () => {
       Messagesocket,
       setChatList,
       setloading,
-      setMessageList
+      setMessageList,
+      // selectedUser?.id
+      null
     );
     return cleanup;
   }, [Messagesocket]);
-  console.log('messageList', messageList);
-
   // Scroll to the bottom of the chat container when component mounts or when chatContainerRef changes
   useEffect(() => {
     if (chatContainerRef.current) {
@@ -94,20 +94,26 @@ const Message = () => {
     mentionedPoList,
     mentionedRfqList,
   ]);
+
+ useEffect(() => {
+  if (selectedUser) {
+    setUserName({
+      name: selectedUser?.receiverUser?.fullName || 'N/A',
+      index: activeChatIndex,
+    });
+  }
+}, [selectedUser, activeChatIndex]);
+
   // Listen Socket on Chat List event Data
   useEffect(() => {
-    const mDetails = localStorage.getItem('mDetails');
+  const mDetails = localStorage.getItem('mDetails');
+  let userToSelect = null;
 
-    if (!mDetails) {
-      // setSelectedUser(chatList.length ? chatList[activeChatIndex] : {});
-      const firstUser = chatList.length ? chatList[activeChatIndex] : {};
-      setSelectedUser(firstUser);
-      if (firstUser.id) {
-        joinGroupHandler(firstUser.id); // Load chat for the first user
-      }
-      return;
-    }
-
+  if (!mDetails) {
+    const firstUser = chatList.length ? chatList[activeChatIndex] : {};
+    userToSelect = firstUser;
+    setSelectedUser(firstUser);
+  } else {
     const parsedDetails = JSON.parse(mDetails);
     const { buyerId, sellerId, ppdId, transxId, image, name } = parsedDetails;
 
@@ -118,7 +124,6 @@ const Message = () => {
       (transxId && item.transxId === transxId);
 
     const existingUser = chatList.find(findUser);
-
     if (!existingUser) {
       // Create a new user object
       const newUser = {
@@ -138,15 +143,23 @@ const Message = () => {
       setChatList([newUser, ...chatList]);
       setSelectedUser(newUser);
       setMessageId(parsedDetails);
+      userToSelect = newUser;
     } else {
       setChatList(chatList);
       setSelectedUser(existingUser);
+      userToSelect = existingUser;
     }
-  }, [chatList]);
+  }
 
+  // Always join group if userToSelect has an id
+  if (userToSelect && userToSelect.id) {
+    joinGroupHandler(userToSelect.id);
+  }
+}, [chatList]);
   // When user clicks on particular chat
   const handleUserClick = (user: any, index: number) => {
-    setUserName({ name: user.receiverUser?.fullName, index });
+    setmesssageLoading(true);
+    setUserName({ name: user?.receiverUser?.fullName, index });
     setSelectedUser(user);
     setIsChatOpen(true);
     joinGroupHandler(user?.id);
@@ -167,26 +180,39 @@ const Message = () => {
     Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS);
     Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR);
   };
+
+  useEffect(() => {
+    if (!Messagesocket) return;
+
+    const handleUserMessage = (data: any) => {
+      const updatedList = [...(data?.items || [])]?.sort(
+        (a: any, b: any) =>
+          new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()
+      );
+      setMessageList(updatedList || []);
+      setmesssageLoading(false);
+    };
+
+    // Add listener once
+    Messagesocket.on(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, handleUserMessage);
+
+    // Cleanup on unmount or socket change
+    return () => {
+      Messagesocket.off(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, handleUserMessage);
+    };
+  }, [Messagesocket]);
+
   // Join Group Chat Socket Emit
   const joinGroupHandler = async (Id: any) => {
     try {
       Messagesocket.emit(SOCKET_MESSAGE_EVENTS.JOIN_GROUP, {
         chatId: Id,
       });
-      setmesssageLoading(true);
-      Messagesocket.on(SOCKET_MESSAGE_EVENTS.USER_MESSAGE, (data: any) => {
-        const updatedList = [...(data?.items || [])]?.sort(
-          (a: any, b: any) =>
-            new Date(a?.updatedAt).getTime() - new Date(b?.updatedAt).getTime()
-        );
-        setMessageList(updatedList || []);
-        setmesssageLoading(false);
-        Messagesocket.off(SOCKET_MESSAGE_EVENTS.USER_MESSAGE);
-      });
     } catch (err: any) {
       console.log(err.message);
     }
   };
+
   // Clear Chat Socket emit
   const clearChatHandler = async () => {
     try {
@@ -232,51 +258,41 @@ const Message = () => {
       console.log(err.message);
     }
   };
-  //  Create CHat Socket Emit
-  //   console.log("clear handler call")
-  //   try {
-  //     Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CLEAR_CHAT, {
-  //       chatId: selectedUser?.id,
-  //     });
-  //       Messagesocket.on(
-  //         SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS,
-  //       (response: any) => {
-  //         console.log("response",response)
-  //         if (!response?.success) {
-  //           toast.error(response?.message);
-  //         } else {
-  //           toast.success(response?.message);
-  //           refetchMessages(); // Ensure UI updates after clearing chat
-  //         }
-  //       }
-  //     );
-  //   } catch (err: any) {
-  //     console.log(err.message);
-  //   }
-  // };
-  // Create chat Socket Emit
+
   const createChatHandler = async () => {
-    console.log('create chat');
-    const CreateChatBody = {
-      ...(selectedUser?.ppdId && { ppdId: selectedUser?.ppdId }),
-      ...(selectedUser?.sellerId && { sellerId: selectedUser?.sellerId }),
-      ...(selectedUser?.transxId && { transxId: selectedUser?.transxId }),
-    };
-    try {
-      Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, CreateChatBody);
-      Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, (data: any) => {
-        if (data?.success) {
-          toast.success(data?.message);
-          createMessageHandler(data?.data?.id);
-        }
-      });
-      Messagesocket.on(
-        SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR,
-        handleMessageResponse
-      );
-    } catch (err: any) {
-      console.log(err.message);
-    }
+    const myBuyerId = localStorage.getItem('userId');
+
+    return new Promise<string | undefined>((resolve, reject) => {
+      const CreateChatBody = {
+        buyerId: myBuyerId,
+        ...(selectedUser?.ppdId && { ppdId: selectedUser?.ppdId }),
+        ...(selectedUser?.sellerId && { sellerId: selectedUser?.sellerId }),
+        ...(selectedUser?.transxId && { transxId: selectedUser?.transxId }),
+      }
+      try {
+        Messagesocket.emit(SOCKET_MESSAGE_EVENTS.CREATE_CHAT, CreateChatBody);
+        Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS, (data: any) => {
+          if (data?.success) {
+            toast.success(data?.message);
+            setChatList((prev: any) => {
+              const filtered = prev.filter((c: any) => c.id !== '');
+              return [data.data, ...filtered];
+            });
+            setSelectedUser(data?.data);
+            resolve(data?.data?.id); // Return the new chatId
+          } else {
+            reject(new Error(data?.message));
+          }
+          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS);
+        });
+        Messagesocket.on(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR, (err: any) => {
+          reject(new Error(err?.message));
+          Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR);
+        });
+      } catch (err: any) {
+        reject(err);
+      }
+    });
   };
 
   // Create Message Socket Emit
@@ -346,7 +362,7 @@ const Message = () => {
         chatId = await createChatHandler();
       }
       if (chatId?.length) {
-        createMessageHandler();
+        await createMessageHandler(chatId);
         // refetch();
         setActiveChatIndex(0);
         setValue('');
@@ -363,7 +379,7 @@ const Message = () => {
   };
 
   return (
-    <Spinner show={loading || messsageLoading}>
+    <Spinner show={loading}>
       {!loading && chatList?.length > 0 ? (
         <div className="container">
           <div className="row h-100">
@@ -373,9 +389,8 @@ const Message = () => {
                   <div className="container-fluid h-100">
                     <div className="row h-100">
                       <div
-                        className={`col-md-12 col-lg-3 bg-white sidebar chat-fixed-height ${
-                          isChatOpen ? 'd-none d-lg-block' : 'd-block'
-                        }`}
+                        className={`col-md-12 col-lg-3 bg-white sidebar chat-fixed-height ${isChatOpen ? 'd-none d-lg-block' : 'd-block'
+                          }`}
                       >
                         {/* Chat Sidebar Search */}
                         <ChatSidebarSearch
@@ -394,9 +409,8 @@ const Message = () => {
                       </div>
 
                       <div
-                        className={`col-md-12 col-lg-9 chat chat-fixed-height ${
-                          !isChatOpen ? 'd-none d-lg-block' : 'd-block'
-                        }`}
+                        className={`col-md-12 col-lg-9 chat chat-fixed-height ${!isChatOpen ? 'd-none d-lg-block' : 'd-block'
+                          }`}
                       >
                         {/* Main Chat Header*/}
                         <ChatHeader
@@ -429,6 +443,7 @@ const Message = () => {
                           SetStartDate={SetStartDate}
                           rfqdata={rfqdata}
                           router={router}
+                          messageLoading={messsageLoading}
                         />
 
                         <div>

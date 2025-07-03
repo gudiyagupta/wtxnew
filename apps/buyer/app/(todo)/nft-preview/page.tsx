@@ -7,11 +7,18 @@ import ReactCardFlip from 'react-card-flip';
 
 import Logo from '../../../assets/wtx-logo.png';
 import QR from '../../../assets/qr.png';
+import { formattedAddress } from 'apps/buyer/utils/functions';
 
 const NftCardPreview = (props: any) => {
   const router = useRouter();
   const [isFlipped, setIsFlipped] = useState(false);
   const { order, onClose, handleQRClick, PoType } = props;
+
+  const isDisabled = order?.orderStatus === 'OPEN' ||
+    order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
+    order?.orderStatus === 'PAYMENT_INITIATED' ||
+    order?.orderStatus === 'PAYMENT_FAILED' ||
+    order?.orderStatus === 'ON_HOLD'
 
   return (
     <div className="modal-wrapper">
@@ -69,10 +76,10 @@ const NftCardPreview = (props: any) => {
                           {PoType === 'Seller'
                             ? order?.seller?.businessName || 'N/A'
                             : PoType === 'Ppd'
-                            ? order?.ppd?.businessName
-                            : PoType === 'Transx'
-                            ? order?.transx?.businessName
-                            : 'Buyer'}
+                              ? order?.ppd?.businessName
+                              : PoType === 'Transx'
+                                ? order?.transx?.businessName
+                                : 'Buyer'}
                         </p>
                       </div>
                       <div className="col-4">
@@ -149,13 +156,7 @@ const NftCardPreview = (props: any) => {
                     <div className="mt-3">
                       <div className="nft-subtitle"> Delivery Address</div>
                       <div>
-                        {` ${order?.deliveryAddress?.[0]?.addressLine1 ?? ''} ${
-                          order?.deliveryAddress?.[0]?.addressLine2 ?? ''
-                        }, ${order?.deliveryAddress?.[0]?.city ?? ''}, ${
-                          order?.deliveryAddress?.[0]?.state ?? ''
-                        }, ${order?.deliveryAddress?.[0]?.zipCode ?? ''}, ${
-                          order?.deliveryAddress?.[0]?.country ?? ''
-                        }`}{' '}
+                        {formattedAddress(order?.deliveryAddress?.[0])}
                       </div>
                     </div>
                   )}
@@ -167,31 +168,16 @@ const NftCardPreview = (props: any) => {
                     )}
                   </div>
                   <div className="mt-3">
-                    <div className="nft-subtitle"> Payment Details</div>
-                    <div> Type: Wire Transfer </div>
+                    <div>Payment Type: Wire Transfer </div>
                   </div>
                   <div className="mt-3">
                     <button
-                      className={
-                        order?.orderStatus === 'OPEN' ||
-                        order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
-                        order?.orderStatus === 'PAYMENT_INITIATED' ||
-                        order?.orderStatus === 'PAYMENT_FAILED' ||
-                        order?.orderStatus === 'ON_HOLD'
-                          ? 'animate-button cursor-not'
-                          : 'animate-button cursor-pointer'
-                      }
-                      disabled={
-                        order?.orderStatus === 'OPEN' ||
-                        order?.orderStatus === 'READY_FOR_PICKUP_SELLER' ||
-                        order?.orderStatus === 'PAYMENT_INITIATED' ||
-                        order?.orderStatus === 'PAYMENT_FAILED' ||
-                        order?.orderStatus === 'ON_HOLD'
-                      }
-                      onClick={() => {
+                      className={`animate-button ${isDisabled ? 'disabled-style' : 'cursor-pointer'
+                        }`}
+                      disabled={isDisabled}
+                      onClick={(e) => {
+                        e.stopPropagation()
                         window.location.href = `/app/orders/track-order/${order?.id}`;
-                        // GTI
-                        // routerr.push(`/app/orders/track-order/${order?.id}`);
                       }}
                     >
                       View Live Location
@@ -200,22 +186,12 @@ const NftCardPreview = (props: any) => {
                   {order?.integrityTracker && (
                     <div className="mt-3">
                       <button
-                        className={
-                          order?.orderStatus === 'OPEN' ||
-                          order?.orderStatus === 'PAYMENT_INITIATED' ||
-                          order?.orderStatus === 'PAYMENT_FAILED'
-                            ? 'animate-button cursor-not'
-                            : 'animate-button cursor-pointer'
-                        }
-                        disabled={
-                          order?.orderStatus === 'OPEN' ||
-                          order?.orderStatus === 'PAYMENT_INITIATED' ||
-                          order?.orderStatus === 'PAYMENT_FAILED'
-                        }
-                        onClick={() => {
+                        className={`animate-button ${isDisabled ? 'disabled-style' : 'cursor-pointer'
+                          }`}
+                        disabled={isDisabled}
+                        onClick={(e) => {
+                          e.stopPropagation()
                           window.location.href = `/app/orders/track-order/${order?.id}`;
-                          // GTI
-                          // routerr.push(`/app/orders/track-order/${order?.id}`);
                         }}
                       >
                         View Integrity Tracker record
@@ -224,6 +200,16 @@ const NftCardPreview = (props: any) => {
                   )}
                 </div>
               </div>
+              {(isDisabled) && (
+                <>
+                  <span className='disabled-info-msg'>
+                    Live location
+                    {order?.integrityTracker ? ' and tracker details' : ''} will
+                    be available once the order status is updated to
+                    {' '}<strong> In_Transit</strong>.
+                  </span>
+                </>
+              )}
             </div>
           </ReactCardFlip>
         </div>

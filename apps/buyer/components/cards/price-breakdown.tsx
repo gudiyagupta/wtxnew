@@ -4,44 +4,51 @@ export const PriceBreakDownCard = ({
   trackerCost,
   TrackerFee,
   platformFee,
+  poType,
   total,
   orderAmoount,
-  type
+  type,
 }: any) => {
   return (
     <>
       <div className="container mt-4">
         <h5 className="fw-bold">Price Breakdown</h5>
         <div className="card p-3">
-          {
-            type!=="transaction" &&
-          <div className="d-flex justify-content-between py-1">
-            <span>Order Amount</span>
-            <span>$ {orderAmoount}</span>
-          </div>
-          }
+          {type !== 'transaction' && (
+            <div className="d-flex justify-content-between py-1">
+              <span>Order Amount</span>
+              {poType === 'Order' ? (
+                <span>$ {orderAmoount}</span>
+              ) : (
+                <span>
+                  ${' '}
+                  {IntegrityTracker
+                    ? total - platformFee - TrackerFee
+                    : total - platformFee}
+                </span>
+              )}
+            </div>
+          )}
           {orderType === 'primary' && IntegrityTracker && (
             <div className="d-flex justify-content-between py-1">
               <span>Tracker Cost</span>
               <span>$ {trackerCost}</span>
             </div>
           )}
-          {/* {orderType === 'primary' && IntegrityTracker && (
-            <div className="d-flex justify-content-between py-1">
-              <span>Tracker Fee</span>
-              <span>$ {TrackerFee}</span>
-            </div>
-          )} */}
-          {orderType === 'secondary' ? (
+          {orderType === 'secondary' && platformFee > 0 ? (
             <div className="d-flex justify-content-between py-1">
               <span>Dsr fee </span>
               <span>$ {platformFee}</span>
             </div>
           ) : (
-            <div className="d-flex justify-content-between py-1">
-              <span>Platform fee</span>
-              <span>$ {platformFee}</span>
-            </div>
+            <>
+              {platformFee > 0 && (
+                <div className="d-flex justify-content-between py-1">
+                  <span>Platform fee</span>
+                  <span>$ {platformFee}</span>
+                </div>
+              )}
+            </>
           )}
           <hr />
           <div className="d-flex justify-content-between fw-bold py-1">

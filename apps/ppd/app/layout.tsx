@@ -59,22 +59,14 @@ export const logout = () => {
  const errorLink = onError(({ graphQLErrors, networkError }) => {
   if (graphQLErrors) {
     for (const { message, extensions, locations, path } of graphQLErrors) {
-      console.warn(
-        `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`
-      );
+    
 
       // Handle unauthenticated session
       if (extensions?.code === 'UNAUTHENTICATED') {
         logout();
-      } else if (hasLoggedOut && message !== 'Authentication token missing') {
-        toast.error(message); // Avoid duplicate toast for generic token missing
-      }
+        break;
+      } 
     }
-  }
-
-  if (networkError) {
-    console.error('[Network error]:', networkError);
-    toast.error('Network error occurred. Please try again later.');
   }
 });
 

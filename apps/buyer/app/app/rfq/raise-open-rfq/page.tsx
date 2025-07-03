@@ -50,62 +50,73 @@ const ViewRaisedDetails = () => {
   useEffect(() => {
     getBuyerID();
   }, []);
-  const handleUploadDocx = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-    values: any,
-    setFieldValue: any
-  ) => {
-    if (e.target.files && e.target.files[0]) {
-      if (e.target.files[0].size === 0) {
-        toast.error('File is empty.');
-        return;
-      }
-      if (e.target.files[0].size > 10485760) {
-        toast.error('The file is too large.');
-        return;
-      }
-      if (values.attachments.length >= 6) {
-        toast.error('You can only upload up to 6 attachments.');
-        return;
-      }
-      console.log('e.target.files', e.target.files[0]);
-      if (e.target.files[0].type === 'video/mp4') {
-        toast.error('File type not supported');
-        return;
-      }
-      const toastId = toast.loading('Uploading...');
-      try {
-        setIsLoading(true);
-        const file = e.target.files[0];
-        const result: any = await Storage.put(
-          `WTX-${Math.random().toString(36).substring(2, 15)}.${
-            file.name.split('.')[1]
-          }`,
-          file,
-          { contentType: file.type }
-        );
-        const url = await Storage.get(result.key, { level: 'public' });
-        const ImageUrl = url.split('?')[0];
 
-        const newState = structuredClone(values?.attachments);
-        const temp: any = {};
-        temp.id = result.key;
-        temp.name = result.key;
-        temp.type = file?.type.substring(0, file?.type.indexOf('/'));
-        temp.url = ImageUrl;
-        newState?.push(temp);
-        toast.success('Uploaded');
-        setFiles(newState);
-        setFieldValue('attachments', newState);
-        setIsLoading(false);
-      } catch (error) {
-        setIsLoading(false);
-        toast.error('Failed to upload ! Try again .');
-      } finally {
-        toast.dismiss(toastId);
-      }
+  const handleUploadDocx = async (
+  e: React.ChangeEvent<HTMLInputElement>,
+  values: any,
+  setFieldValue: any
+) => {
+  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf', 'video/mp4'];
+  const maxFileSize = 10 * 1024 * 1024; // 10MB
+  const maxFiles = 6;
+
+  if (e.target.files && e.target.files[0]) {
+    const file = e.target.files[0];
+
+    if (file.size === 0) {
+      toast.error('The selected file is empty. Please upload a valid file.');
+      return;
     }
-  };
+
+    if (file.size > maxFileSize) {
+      toast.error('One or more files exceed the 10 MB size limit. Please upload smaller files.');
+      return;
+    }
+
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Unsupported file type detected. Only .jpg, .jpeg, .png, .pdf, and .mp4 files are allowed.');
+      return;
+    }
+
+    if (values.attachments.length >= maxFiles) {
+      toast.error('You can upload a maximum of 6 files.');
+      return;
+    }
+
+    const toastId = toast.loading('Uploading...');
+    try {
+      setIsLoading(true);
+      const fileExt = file.name.split('.').pop();
+      const result: any = await Storage.put(
+        `WTX-${Math.random().toString(36).substring(2, 15)}.${fileExt}`,
+        file,
+        { contentType: file.type }
+      );
+
+      const url = await Storage.get(result.key, { level: 'public' });
+      const cleanUrl = url.split('?')[0];
+
+      const newAttachments = structuredClone(values?.attachments || []);
+      const newFile: any = {
+        id: result.key,
+        name: result.key,
+        type: file.type.split('/')[0],
+        url: cleanUrl,
+      };
+
+      newAttachments.push(newFile);
+      setFiles(newAttachments);
+      setFieldValue('attachments', newAttachments);
+      toast.success('Uploaded');
+    } catch (error) {
+      toast.error('File upload failed. Please check your file format and size, then try again.');
+    } finally {
+      setIsLoading(false);
+      toast.dismiss(toastId);
+    }
+  }
+};
+
   // Showing the status of kyc/kyb to user
   useEffect(() => {
     if (buyerData && getKycStatus(buyerData.kyc)) {
@@ -136,11 +147,8 @@ const ViewRaisedDetails = () => {
         status: data?.createOpenRFQ?.success,
       });
       if (!data?.createOpenRFQ?.success) {
-        if (!data?.createOpenRFQ?.isBankAdded) {
-          setShoBankConfimation(true);
-        } else {
+       
           toast.error(data?.createOpenRFQ?.message);
-        }
       } else {
         toast.success('Open RFQ Raised Successfully!');
         setOpen(true);
@@ -391,8 +399,7 @@ const ViewRaisedDetails = () => {
                       Attachments
                     </label>
                     <p className="text-danger font-size-14">
-                      Max File Size: 10MB, Types Supported: jpg, jpeg, png, pdf,
-                      docx, doc
+                      Max file size: 10 MB. Types supported: .jpg, .jpeg, .png, .pdf, .mp4. Maximum of 6 files can be uploaded.
                     </p>
                     <label
                       htmlFor={'idx_reg'}
@@ -407,7 +414,7 @@ const ViewRaisedDetails = () => {
                           type="file"
                           disabled={isLoading}
                           style={{ display: 'none' }}
-                          accept=".png, .jpeg,.pdf, .jpg, .docx, .doc "
+                          accept=".png, .jpeg,.pdf, .jpg, mp4"
                           onChange={(e) =>
                             handleUploadDocx(e, values, setFieldValue)
                           }
@@ -433,8 +440,10 @@ const ViewRaisedDetails = () => {
                             <p className="upload-text ms-2">Upload</p>
                           </label>
                         </>
+                      </div>
+                      <div className='d-flex flex-wrap gap-8 '>
                         {values?.attachments?.map((media: any, i: any) => (
-                          <div key={i} className="mb-6">
+                          <div key={i} className="mb-6 d-">
                             {media?.type === 'image' ? (
                               <div className="position-relative ">
                                 <a href={media?.url} target="_blank">
@@ -641,11 +650,7 @@ const ViewRaisedDetails = () => {
                   buyerData={buyerData}
                 />
               )}
-              {showBankConfirmation && (
-                <BankConfirmationModal
-                  onClose={() => setShoBankConfimation(false)}
-                />
-              )}
+              
             </>
           )}
         </Formik>

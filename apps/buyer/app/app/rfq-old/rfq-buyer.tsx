@@ -216,7 +216,7 @@ const RfqBuyer = () => {
                                     );
                                 })
                             ) : (
-                                <p>No data</p>
+                                <p>No Result Found</p>
                             )}
 
                         </div>
@@ -270,7 +270,7 @@ const RfqBuyer = () => {
                                     </div>
                                 )
                             })) : (
-                            <p>No Data</p>
+                            <p>No Result Found</p>
                             ) }
                         </div>
                     }
@@ -319,7 +319,7 @@ const RfqBuyer = () => {
                                     </div>
                                 )
                             })) : (
-                                <p>No data</p>
+                                <p>No Result Found</p>
                             )}
                         </div>
                     }

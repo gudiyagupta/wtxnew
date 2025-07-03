@@ -41,34 +41,25 @@ export const logout = () => {
   // Remove session/token
   Cookies.remove('accessToken');
   toast.error('Session Timeout! Please Login.');
+  localStorage.clear();
 
   // Redirect to login after a short delay
+  // Perform logout actions: clear tokens, reset local state, etc.
   setTimeout(() => {
-    // Perform logout actions: clear tokens, reset local state, etc.
   window.location.href = '/login';
-  localStorage.clear();
   }, 1000);
 };
 // Create an error link to handle authentication errors
  const errorLink = onError(({ graphQLErrors, networkError }) => {
   if (graphQLErrors) {
     for (const { message, extensions, locations, path } of graphQLErrors) {
-      console.warn(
-        `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`
-      );
 
       // Handle unauthenticated session
       if (extensions?.code === 'UNAUTHENTICATED') {
         logout();
-      } else if (hasLoggedOut && message !== 'Authentication token missing') {
-        toast.error(message); // Avoid duplicate toast for generic token missing
-      }
+        break;
+      } 
     }
-  }
-
-  if (networkError) {
-    console.error('[Network error]:', networkError);
-    toast.error('Network error occurred. Please try again later.');
   }
 });
 

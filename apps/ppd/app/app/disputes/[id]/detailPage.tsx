@@ -111,7 +111,7 @@ const DetailPage = () => {
               <DisputeMessageCard
                 key={item?.id}
                 from={item?.via?.channel}
-                content={item?.body}
+                content={item?.html_body}
                 creationTime={item?.created_at}
                 attachments={item?.attachments}
               />

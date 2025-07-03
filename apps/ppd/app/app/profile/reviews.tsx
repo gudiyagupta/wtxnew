@@ -15,6 +15,7 @@ const Reviews = ({ averageRating }: ReviewsProps) => {
       skip: '0',
       limit: '100',
     },
+    fetchPolicy:'network-only'
   });
   const ReviewList = data?.getReviewsList?.data;
 

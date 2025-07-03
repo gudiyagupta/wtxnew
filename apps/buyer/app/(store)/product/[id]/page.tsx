@@ -9,6 +9,7 @@ import { useQuery } from '@apollo/client';
 import ReactImageGallery from 'react-image-gallery';
 import Modal from 'react-bootstrap/Modal';
 import ReactCountryFlag from 'react-country-flag';
+import { v4 as uuidv4 } from 'uuid';
 import { PaginatorPageChangeEvent } from 'primereact/paginator';
 import toast from 'react-hot-toast';
 // Static imports
@@ -48,6 +49,7 @@ export default function Id(props: Props) {
   const [itemTotal, setItemTotal] = useState(0);
   const [subTotal, setSubTotal] = useState(0);
   const [openAuthModal, setOpenAuthModal] = useState(false);
+  const [buyerId, setBuyerId] = useState('');
   const [count, setCount] = useState(1);
   const [first, setFirst] = useState(0);
   const [rows, setRows] = useState(10);
@@ -64,7 +66,9 @@ export default function Id(props: Props) {
   const handleClose = () => setShow(false);
   const getBuyerID = () => {
     const userID = window.localStorage.getItem('accessToken') || '';
+    const buyerId = window.localStorage.getItem('userId') || '';
     setBuyerToken(userID);
+    setBuyerId(buyerId);
   };
   const handleShow = (image: string) => {
     setShow(true);
@@ -105,33 +109,53 @@ export default function Id(props: Props) {
     );
   };
 
-  const images = product?.images
-    ? [
-        product.image
-          ? {
-              name: 'cover',
-              url: product?.image,
-            }
-          : null,
-        ...product.images,
-      ]?.map((item: any) => {
-        return {
-          original: item?.url,
-          thumbnail: item?.url?.includes('.mp4')
-            ? 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmyQk13cveLpTFeOV_yQ0N0ttKpQgGQtF5jw&usqp=CAU'
-            : item?.url,
-          ...(item?.url?.includes('.mp4') && {
-            renderItem: renderVideo.bind(this),
-          }), // Use renderItem only if it's defined
-          embedUrl: item?.url,
-          onError: (e: any) => {
-            e.target.src =
-              'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg'; // URL of your alternate image
-            e.target.onerror = null; // Prevent infinite loop if alternate image also fails to load
+  const images =
+    product?.images && product?.images.length > 0
+      ? [
+          product.image
+            ? {
+                name: 'cover',
+                url: product?.image,
+              }
+            : null,
+          ...product.images,
+        ]
+          .filter(Boolean)
+          .map((item: any) => ({
+            original: item?.url,
+            thumbnail: item?.url?.includes('.mp4')
+              ? 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmyQk13cveLpTFeOV_yQ0N0ttKpQgGQtF5jw&usqp=CAU'
+              : item?.url,
+            ...(item?.url?.includes('.mp4') && {
+              renderItem: renderVideo.bind(this),
+            }),
+            embedUrl: item?.url,
+            onError: (e: any) => {
+              e.target.src =
+                'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+              e.target.onerror = null;
+            },
+          }))
+      : product?.image
+      ? [
+          {
+            original: product?.image,
+            thumbnail: product?.image,
+            onError: (e: any) => {
+              e.target.src =
+                'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg';
+              e.target.onerror = null;
+            },
           },
-        };
-      })
-    : [];
+        ]
+      : [
+          {
+            original:
+              'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg',
+            thumbnail:
+              'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg',
+          },
+        ];
 
   const fetchCount = (option: string, rawData: boolean) => {
     switch (option) {
@@ -218,19 +242,7 @@ export default function Id(props: Props) {
                 thumbnailPosition={isMediumScreen ? 'left' : 'bottom'}
                 showFullscreenButton={false}
                 showPlayButton={false}
-                // items={images!==null?images:["https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg"]}
-                items={
-                  images !== null && images.length > 0
-                    ? images
-                    : [
-                        {
-                          original:
-                            'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg',
-                          thumbnail:
-                            'https://icon-library.com/images/no-picture-available-icon/no-picture-available-icon-1.jpg',
-                        },
-                      ]
-                }
+                items={images}
                 additionalClass="product_image"
               />
             </div>
@@ -243,10 +255,10 @@ export default function Id(props: Props) {
                   </small>
                   {product?.discountedPrice ? (
                     <h3 className="d-flex align-items-center">
-                      <span className="text-strike-through">
+                      <span className="text-strike-through font-size-16">
                         ${product?.unitPrice}
                       </span>{' '}
-                      <span className="text-none font-size-16 ms-2">
+                      <span className="text-none  ms-2">
                         ${product?.discountedPrice}
                       </span>
                     </h3>
@@ -296,11 +308,29 @@ export default function Id(props: Props) {
                     <button
                       className="btn bg-orange text-black"
                       onClick={() => {
-                        trackMixpanelEvent(BUYER_PRODUCT_REQUEST_FOR_QUATATION,{
-                          product_id: id,
-                        })
+                        trackMixpanelEvent(
+                          BUYER_PRODUCT_REQUEST_FOR_QUATATION,
+                          {
+                            product_id: id,
+                          }
+                        );
                         if (!buyerToken) {
+                          const tempVisitorId = uuidv4();
+
+                          // 2. Save session ID and intended redirect path
+                          sessionStorage.setItem(
+                            'visitorTempId',
+                            tempVisitorId
+                          );
+                          sessionStorage.setItem(
+                            'redirectPath',
+                            window.location.pathname
+                          );
+
+                          // 3. Optional: Save temp ID in cookie (to verify after login)
+                          document.cookie = `visitorTempId=${tempVisitorId}; path=/`;
                           setOpenAuthModal(true);
+
                           return;
                         }
                         if (count < product?.minQuantity)
@@ -428,9 +458,7 @@ export default function Id(props: Props) {
                         {data?.custom
                           ? data.name === 'Category'
                             ? product?.productCategory?.name
-                            : product?.productSubCategory?.name:
-                            data.name==='Storage type'?
-                            product?.storageTypeName
+                            : product?.productSubCategory?.name                    
                           : product?.attributes[`${data.key}`] || 'N/A'}
                       </td>
                     </tr>

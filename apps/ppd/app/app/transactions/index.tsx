@@ -103,7 +103,7 @@ const RFQ = () => {
                       </td>
 
                       <td>$ {transaction?.amount}</td>
-                      <td>{transaction?.currency}</td>
+                      <td>{transaction?.currency || 'USD'}</td>
                       {/* <td>{transaction?.type}</td> */}
                       <td>
                         <span

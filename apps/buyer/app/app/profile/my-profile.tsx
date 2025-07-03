@@ -1,23 +1,16 @@
 'use client';
+// third party
 import { useEffect, useState } from 'react';
 import { Storage } from 'aws-amplify';
 import { useQuery, useMutation } from '@apollo/client';
 import { toast } from 'react-hot-toast';
-import { Spinner } from '@wtx/shared/ui';
 import ReactCountryFlag from 'react-country-flag';
 import { usePlaidLink } from 'react-plaid-link';
 import Cookies from 'js-cookie';
-
-// Static imports
-import { UPDATE_BUYER } from '../../../graphql/mutation/index';
+// Static 
+import { Spinner } from '@wtx/shared/ui';
 import OtpPage from '../../../components/modal/otp-modal';
 import UpdateEmailModal from '../../../components/modal/update-email-modal';
-import {
-  GET_PROFILE_INFO,
-  GET_LINK_TOKEN,
-  FETCH_BANK_LIST,
-} from '../../../graphql/queries';
-import { STORE_PLAID_CREDENTIALS } from '../../../graphql/mutation';
 import BankListModal from '../../../components/modal/bank-list-modal';
 import {
   formatDate,
@@ -27,14 +20,22 @@ import {
   handleRequestKyc,
   KycStatus,
 } from 'apps/buyer/utils/functions';
-import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
 import { PayXLoginModal } from 'apps/buyer/components';
+import BankDetailsModal from 'apps/buyer/components/modal/BankDetailModal';
+import ForgotPassword from 'apps/buyer/components/modal/change-password';
+// api
+import { REQUEST_KYC } from 'apps/buyer/graphql/mutation/shufti-pro';
+import { UPDATE_BUYER } from '../../../graphql/mutation/index';
 import {
-  GET_BANK_ACCOUNT_DETAIL,
   LOGIN_PAYX_USER,
   VERIFY_PAYX_TOKEN,
 } from 'apps/buyer/graphql/mutation/payx';
-import BankDetailsModal from 'apps/buyer/components/modal/BankDetailModal';
+import {
+  GET_PROFILE_INFO,
+  GET_LINK_TOKEN,
+  FETCH_BANK_LIST,
+} from '../../../graphql/queries';
+import { STORE_PLAID_CREDENTIALS } from '../../../graphql/mutation';
 // css
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -48,9 +49,8 @@ const BuyerProfile = () => {
   const [existingModal, setExistingModal] = useState(false);
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [bankList, setBankList] = useState([]);
-  const [Notes, setNotes] = useState('');
+  const [openChangePassword, setOpenChangePassword] = useState<boolean>(false);
   const [payxloading, setpayxLoading] = useState(false);
-  const [modalLoading, setModalLoading] = useState(false);
 
   const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX');
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
@@ -71,11 +71,7 @@ const BuyerProfile = () => {
     },
     skip: !buyerId
   });
-  const {
-    data:BankDetailData,
-  } = useQuery(GET_BANK_ACCOUNT_DETAIL, {
-  });
-  const AccountData=BankDetailData?.getBankAccount?.data
+  
   const [imgUrl, setImgUrl] = useState('');
   const [updatedEmail, setUpdatedEmail] = useState('');
   const buyerData = data?.getBuyer?.data;
@@ -91,7 +87,6 @@ const BuyerProfile = () => {
     setBuyerId(userID);
     setbuyerToken(token);
   };
-
   const [storePlaidCreds] = useMutation(STORE_PLAID_CREDENTIALS, {
     context: { clientName: 'plaid' }, // Set the endpoint context
   });
@@ -178,6 +173,7 @@ const BuyerProfile = () => {
         const mappedCountries = result?.data?.map((country: any) => ({
           name: country.name,
           label: country.name,
+          code:country.iso2
         }));
         setCountrieesList(mappedCountries)
       })
@@ -206,12 +202,7 @@ const BuyerProfile = () => {
     setOpen(true);
   };
   const handleAddBankClick = () => {
-    setModalLoading(true);  // Show loader immediately
-    setAddBankModal(true);  // Open the modal
-  
-    setTimeout(() => {
-      setModalLoading(false); // After 1 second, hide loader
-    }, 1000);
+    setAddBankModal(true);  // Open the modal  
   };
 
   const successHandler = (email: any) => {
@@ -330,7 +321,7 @@ const BuyerProfile = () => {
     toast.success('Bank account linked successfully');
     setOpenPayXBankList(false);
   };
-
+console.log("countrylist",countriesList)
   return (
     <Spinner show={loading}>
       <div className="container mt-5">
@@ -382,7 +373,7 @@ const BuyerProfile = () => {
                     {payXButtonText}
                   </button>
 
-                  <button
+                  {/* <button
                     type="submit"
                     onClick={() => setBankListOpen(true)}
                     className="btn-filled"
@@ -401,6 +392,22 @@ const BuyerProfile = () => {
                       Edit Profile
                     </button>
                   )}
+                  {/* </button> */} 
+                        <button
+                               className="btn-filled"
+                              onClick={() => setOpenChangePassword(true)}
+                            >
+                              Change Password
+                            </button>
+                  <button
+                    type="submit"
+                    onClick={() => {
+                      window.location.href = '/app/profile/edit/company-info';
+                    }}
+                    className="btn-filled"
+                  >
+                    Edit Profile
+                  </button>
                 </div>
                 <div className="d-flex align-items-start">
                   <div className="position-relative">
@@ -728,15 +735,18 @@ const BuyerProfile = () => {
             setSelectedBank={setSelectedBank}
           />
         )}
+           {openChangePassword && (
+          <ForgotPassword
+            onClose={() => setOpenChangePassword(false)}
+            email={buyerData?.email}
+          />
+        )}
         {addbankModal && (
           <BankDetailsModal
-            modalLoading={modalLoading}
             onClose={() => setAddBankModal(false)}
             countriesList={countriesList}
-            notes={Notes}
-            setnotes={setNotes}
-            AccounData={AccountData}
-            BuyerData={buyerData}
+            isAccountAdded={buyerData?.isAccountAdded}
+            refetchUserDetails={getprofile}
           />
         )}
       </div>

@@ -1,3 +1,4 @@
+// third party
 import { signOut } from 'firebase/auth';
 import { jwtDecode } from 'jwt-decode';
 import moment from 'moment';
@@ -6,14 +7,15 @@ import toast from 'react-hot-toast';
 import Cookies from 'js-cookie';
 import { ApolloClient } from '@apollo/client';
 import axios from 'axios';
-
+import parse from 'html-react-parser';
+import DOMPurify from 'dompurify';
+// custom
 import { LOGOUTFCMTOEKN } from '../graphql/queries';
 import { MixpanelUserReset, trackMixpanelEvent } from './mixPanel';
 import { TRACK_LOGOUT } from '../constants';
 
 export const decodeJWTToken = (jwtToken: string) => {
   const decodedToken = jwtDecode(jwtToken);
-  // console.log('🎈 decodedToken ', decodedToken);
   return decodedToken;
 };
 export const selectColor = (theme:any) => ({
@@ -35,21 +37,28 @@ export const removeEmptyKeys = (obj: any) => {
 };
 
 // function to handle download
-export const handleDownload = async (url: string, name?: string) => {
+ export const handleDownload = async (url:string,name?:string) => {
+  const imageUrl = url || "https://example.com/image.jpg"; // Replace with your image URL
   try {
-    const response = await fetch(url);
+    const response = await fetch(imageUrl, { mode: "cors" }); // or 'no-cors' if necessary
     const blob = await response.blob();
-    const link = document.createElement('a');
-    link.href = window.URL.createObjectURL(blob);
-    link.download = name || 'download';
+ 
+    const blobUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download =name || "my-image.jpg"; // Desired file name
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    window.URL.revokeObjectURL(link.href);
-  } catch (err) {
+ 
+    // Cleanup
+    window.URL.revokeObjectURL(blobUrl);
+  } catch (error) {
+    console.error("Failed to download image:", error);
   }
 };
 
+// function to open image in new tab
 export const openImageInNewTab = (url: any, fileName?:string) => {
   const link = document.createElement('a');
   link.href = url;
@@ -99,7 +108,7 @@ export const getProductAttribute = (attr: string) => {
     cultivationType: 'Cultivation Type',
     customAttributes: 'Custom Attributes',
     expiryDate: 'Expiry Date',
-    hsnCode: 'HSN Code',
+    hsnCode: 'HS Code',
     manufacturerDate: 'Manufacturer Date',
     packing: 'Packing',
     placeOfOrigin: 'Place Of Origin',
@@ -366,3 +375,9 @@ export const GetAiHistory = async () => {
 
   return mappedData;
 };
+
+export const parseHtmlString = (content:string) => {
+  if(!content) return 'N/A'
+  const sanitized = DOMPurify.sanitize(content);
+  return parse(sanitized);
+}

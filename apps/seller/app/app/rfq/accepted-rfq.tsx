@@ -502,7 +502,8 @@ const AcceptedRfq = (props: any) => {
     if (
       item?.trackerData &&
       (item?.trackerData?.isPayed === true ||
-        item?.trackerData?.trackerOrderStatus === 'Payment_Initiated')
+        item?.trackerData?.trackerOrderStatus === 'Payment_Initiated'||
+      item?.trackerData?.trackerOrderStatus === 'Payment_initiated')
     ) {
       setOpenViewDetailsModal(true);
 
@@ -676,7 +677,7 @@ const AcceptedRfq = (props: any) => {
             <div className="text-center py-3">
               <h3 className="m-0 text-muted py-4">
                 <i className="fa fa-warning me-2" />
-                No List Found
+                No Result Found
               </h3>
             </div>
           )}

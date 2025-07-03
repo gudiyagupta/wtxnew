@@ -34,6 +34,7 @@ import {
   PPD_RFQ_ONGOINING_VIEW_MESSAGE,
   PPD_RFQ_OPEN_QUOTE_SUBMISSION,
 } from 'apps/ppd/constants/mix_panel_constant';
+import { formattedAddress } from 'apps/ppd/utils/functions';
 interface Dimension {
   name: string;
 }
@@ -56,6 +57,7 @@ const RFQDetails = (props: any) => {
   const [open, setOpen] = useState<boolean>(false);
   const [sendQuotation] = useMutation(SEND_QUOTE_BY_PPD);
   const [updateQuotaion] = useMutation(UPDATE_QUOTE_BY_PPD);
+  const [hasShownPopup, setHasShownPopup] = useState(false);
   const [open1, setOpen1] = useState<boolean>(false);
   const [edit, setEdit] = useState<boolean>(false);
   const [overAllPrice, setOverallPrice] = useState<any>(0);
@@ -245,11 +247,8 @@ const RFQDetails = (props: any) => {
         window.location.href = '/app/rfq';
       } else {
         if (!successRfq?.updateQuotation?.success) {
-          if (!successRfq?.updateQuotation?.isBankAdded) {
-            setShoBankConfimation(true);
-          } else {
+        
             toast.error(successRfq?.updateQuotation?.message);
-          }
         }
       }
       setisLoading(false);
@@ -260,18 +259,22 @@ const RFQDetails = (props: any) => {
     }
   };
   // Showing the status of kyc/kyb to user
-  useEffect(() => {
-    if (userData?.getUser?.data && getKycStatus(userData?.getUser?.data?.kyc)) {
-      setShowKybPopup(true);
-    }
-  }, [userData?.getUser?.data]);
-  const acceptRFQHandler = async () => {
-    // check for user Kyb is done or not
-    if (getKycStatus(userData?.getUser?.data?.kyc)) {
-      setShowKybPopup(true);
-      return;
-    }
+  // useEffect(() => {
+  //   if (userData?.getUser?.data && getKycStatus(userData?.getUser?.data?.kyc)) {
+  //     setShowKybPopup(true);
+  //   }
+  // }, [userData?.getUser?.data]);
+const PpdUserDetail=userData?.getUser?.data 
 
+useEffect(() => {
+  // Show popup if isAccountAdded is NOT true (false, null, undefined)
+  if (PpdUserDetail && PpdUserDetail?.isAccountAdded !== true && !hasShownPopup) {
+    setShoBankConfimation(true);
+    setHasShownPopup(true);
+  }
+}, [PpdUserDetail, hasShownPopup]);
+  const acceptRFQHandler = async () => { 
+    // check for user Kyb is done or not
     if (+overAllPriceOpenRFQ <= 0) {
       toast.error('Overall Estimated Price cannot be 0 or negative.');
       return;
@@ -1828,36 +1831,10 @@ const RFQDetails = (props: any) => {
                           {
                             acceptedData?.viewOrderHistory?.data?.buyer
                               ?.fullName
-                          }{' '}
+                          }
                         </p>
-                        <p className="tit-7 m-0 mb-3 mt-1">
-                          {
-                            acceptedData?.viewOrderHistory?.data?.buyer?.address
-                              ?.addressLine1
-                          }
-                          ,{' '}
-                          {
-                            acceptedData?.viewOrderHistory?.data?.buyer?.address
-                              ?.addressLine2
-                          }
-                          ,{' '}
-                          {
-                            acceptedData?.viewOrderHistory?.data?.buyer?.address
-                              ?.state
-                          }
-                          ,{' '}
-                          {
-                            acceptedData?.viewOrderHistory?.data?.buyer?.address
-                              ?.city
-                          }
-                          ,{' '}
-                          {
-                            acceptedData?.viewOrderHistory?.data?.buyer?.address
-                              ?.country
-                          }
-                          ,{' '}
-                          {acceptedData?.viewOrderHistory?.data?.buyer?.address
-                            ?.pincode || 'pincode'}
+                        <p className="tit-7 m-0 ">
+                          {formattedAddress(acceptedData?.viewOrderHistory?.data?.buyer?.address)}
                         </p>
                       </div>
                       <div className="w-100">
@@ -2344,6 +2321,10 @@ const RFQDetails = (props: any) => {
                       </div>
                     </div>
                   </div>
+                  {
+                    data?.getRfqViewDetail?.data?.pickUpAddress &&
+                     data?.getRfqViewDetail?.data?.deliveryAddress && 
+                  
                   <div className="col-md-4 col-xs-12">
                     <h2 className="table-title1 mt-4">Delivery Details</h2>
                     <div className="d-flex align-items-center info-item1 mb-3">
@@ -2352,11 +2333,10 @@ const RFQDetails = (props: any) => {
                           <p className="tit-8">Pickup Location</p>
                         </div>
                         <div className="col-8">
-                          {data?.getRfqViewDetail?.data?.deliveryAddress ==
+                          {data?.getRfqViewDetail?.data?.pickUpAddress ==
                           null ? (
                             <p className="titles-7">
-                              Address 1, Address 2, Country, State, <br />
-                              City, Zipcode
+                             'N/A
                             </p>
                           ) : (
                             <p className="titles-7">
@@ -2400,21 +2380,11 @@ const RFQDetails = (props: any) => {
                         <div className="col-4">
                           <p className="tit-8">Drop Location</p>
                         </div>
-                        <div className="col-8"></div>
-                      </div>
-                    </div>
-
-                    <div className="d-flex align-items-center info-item1 mb-3">
-                      <div className="row w-100">
-                        <div className="col-4">
-                          <p className="tit-8">Address Details 1</p>
-                        </div>
-                        <div className="col-8">
+                           <div className="col-8">
                           {data?.getRfqViewDetail?.data?.deliveryAddress ==
                           null ? (
                             <p className="titles-7">
-                              Address 1, Address 2, Country, State, <br />
-                              City, Zipcode
+                             N/A
                             </p>
                           ) : (
                             <p className="titles-7">
@@ -2453,7 +2423,10 @@ const RFQDetails = (props: any) => {
                         </div>
                       </div>
                     </div>
+
+                  
                   </div>
+}
                   <div className="col-md-4 col-xs-12">
                     <h2 className="table-title1 mt-4">Packaging details</h2>
 

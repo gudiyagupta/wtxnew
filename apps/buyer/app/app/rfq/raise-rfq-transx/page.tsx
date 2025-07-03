@@ -3,6 +3,7 @@ import dynamic from 'next/dynamic';
 import { Formik } from 'formik';
 import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useState, useEffect, useRef } from 'react';
+import Select from 'react-select';
 import { Storage } from 'aws-amplify';
 import { toast } from 'react-hot-toast';
 import trash from '../../../../assets/trash.png';
@@ -13,7 +14,11 @@ import 'react-datepicker/dist/react-datepicker.css';
 import ToolTip from '../../../../components/tooltip';
 import datepickerImage from '../../../../assets/datepicker.png';
 import { RAISE_RFQ_TRANSX } from '../../../../graphql/mutation';
-import { GET_ORDERS, GET_RFQ_TRANSX_DETAIL } from 'apps/buyer/graphql/queries';
+import {
+  GET_ORDERS,
+  GET_PROFILE_INFO,
+  GET_RFQ_TRANSX_DETAIL,
+} from 'apps/buyer/graphql/queries';
 import { Spinner } from '@wtx/shared/ui';
 import IntegrityTracker from 'apps/buyer/components/integrityTracker/tracker';
 import ViewRaiseRFQ from '../raise-rfq-shipment/[id]';
@@ -23,6 +28,10 @@ import goXRfqValidation from 'apps/buyer/validations/goXRfqValidation';
 import BankConfirmationModal from 'apps/buyer/components/integrityTracker/bankConfirmationModal';
 import { trackMixpanelEvent } from 'apps/buyer/utils/mixPanel';
 import { BUYER_RFQGOX_RAISEDGOXRFQ } from 'apps/buyer/constants/mix_panel_constant';
+import { getKycStatus } from 'apps/buyer/utils/functions';
+import AddressModal from 'apps/buyer/components/integrityTracker/addressModal';
+import Tooltip from 'apps/buyer/components/tooltip/DynamicTooltip';
+import RecommendedDimensions from 'apps/buyer/components/RecommendedDimensions';
 
 const DynamicBundledEditor = dynamic(
   () => import('../../../../components/text-editor/variant'),
@@ -59,6 +68,7 @@ const RaiseRFQ = () => {
   const [createTransxRFQ] = useMutation(RAISE_RFQ_TRANSX);
   const [isLoading, setIsLoading] = useState<any>(false);
   const [files, setFiles] = useState<any>([]);
+  const [buyerId, setBuyerId] = useState('');
   const [UserId, SetUserId] = useState('');
   const [poSelectionType, setPoSelectionType] = useState('Seller');
   const [openTracker, setOpenTracker] = useState(false);
@@ -70,6 +80,7 @@ const RaiseRFQ = () => {
     asc: false,
     orderStatus: 'OPEN',
     poType: 'Ppd',
+    searchForPPdOrder: true,
   });
   const [SellerOrderFIlter, SetSellerOrderFilter] = useState<any>({
     asc: false,
@@ -82,6 +93,7 @@ const RaiseRFQ = () => {
   >([]);
   const [selectedStates, setSelectedStates] = useState([]);
   const [selectedCities, setSelectedCities] = useState([]);
+  const [showAddressPopUp, setShowAddressPopup] = useState(false);
   const [loading, setLoading] = useState(false);
   const [Notes, setNotes] = useState('');
   const searchParams = useSearchParams();
@@ -95,7 +107,24 @@ const RaiseRFQ = () => {
     skip: !Id, // Skip the query if Id is not present
   });
   const TransX_rfq_detail = data?.getTransxRFQDetails?.data;
-
+  const getBuyerID = () => {
+    const userID = window.localStorage.getItem('userId') || '';
+    setBuyerId(userID);
+  };
+  const { data: profileData } = useQuery(GET_PROFILE_INFO, {
+    variables: {
+      getBuyerId: buyerId,
+    },
+  });
+  const buyerData = profileData?.getBuyer?.data;
+  useEffect(() => {
+    getBuyerID();
+  }, []);
+  useEffect(() => {
+    if (buyerData && getKycStatus(buyerData.kyc)) {
+      setShowAddressPopup(true);
+    }
+  }, [buyerData]);
   useEffect(() => {
     const userid = window.localStorage.getItem('userId') || '';
     SetOrderFilter({ ...orderFIlter, buyerId: userid });
@@ -108,11 +137,8 @@ const RaiseRFQ = () => {
     },
     skip: !UserId,
   });
-  const OrderListData = Id
-    ? OrderList?.searchOrders?.items
-    : OrderList?.searchOrders?.items?.filter(
-        (order: any) => !order.transxPo?.rfqId
-      );
+  const OrderListData = OrderList?.searchOrders?.items;
+
   const [deliveryData, setDeliveryData] = useState<DeliveryData[]>([
     {
       deliveryAddress: {
@@ -425,56 +451,62 @@ const RaiseRFQ = () => {
 
   // Create Raise Rfq PPD api call
   const handleSubmit = async (values: any) => {
-  setLoading(true);
-const isAtLeastOneCompleteDeliveryObject = (data: DeliveryData[]): boolean => {
-  return data.some((entry) => {
-    const { deliveryAddress, PackageDimesions } = entry;
+    if (getKycStatus(buyerData?.kyc)) {
+      setShowAddressPopup(true);
+      return;
+    }
+    setLoading(true);
+    const isAtLeastOneCompleteDeliveryObject = (
+      data: DeliveryData[]
+    ): boolean => {
+      return data.some((entry) => {
+        const { deliveryAddress, PackageDimesions } = entry;
 
-    // Destructure and exclude addressLine2
-    const {
-      addressLine1,
-      city,
-      state,
-      country,
-      zipCode,
-    } = deliveryAddress || {};
+        // Destructure and exclude addressLine2
+        const { addressLine1, city, state, country, zipCode } =
+          deliveryAddress || {};
 
-    const {
-      boxCount,
-      height,
-      length,
-      weight,
-      width,
-      measurementUnit,
-      unit,
-    } = PackageDimesions || {};
+        const {
+          boxCount,
+          height,
+          length,
+          weight,
+          width,
+          measurementUnit,
+          unit,
+        } = PackageDimesions || {};
 
-    const requiredFields = [
-      addressLine1,
-      city,
-      state,
-      country,
-      zipCode,
-      boxCount,
-      height,
-      length,
-      weight,
-      width,
-      measurementUnit,
-      unit,
-    ];
+        const requiredFields = [
+          addressLine1,
+          city,
+          state,
+          country,
+          zipCode,
+          boxCount,
+          height,
+          length,
+          weight,
+          width,
+          measurementUnit,
+          unit,
+        ];
 
-    // Check that all required fields are non-null, non-undefined, and non-empty string
-    return requiredFields.every(
-      (field) => field !== null && field !== undefined && field !== ''
-    );
-  });
-};
-if (!isAtLeastOneCompleteDeliveryObject(deliveryData) && poSelectionType === 'Ppd') {
-  toast.error('Please fill at least one field in Delivery Address or Package Dimensions.');
-  setLoading(false)
-  return
-}
+        // Check that all required fields are non-null, non-undefined, and non-empty string
+        return requiredFields.every(
+          (field) => field !== null && field !== undefined && field !== ''
+        );
+      });
+    };
+    if (
+      !isAtLeastOneCompleteDeliveryObject(deliveryData) &&
+      poSelectionType === 'Ppd'
+    ) {
+      toast.error(
+        'Please fill at least one field in Delivery Address or Package Dimensions.'
+      );
+      setLoading(false);
+      return;
+    }
     const {
       expiryDate,
       estimateTime,
@@ -537,11 +569,7 @@ if (!isAtLeastOneCompleteDeliveryObject(deliveryData) && poSelectionType === 'Pp
         window.location.href = '/app/rfq';
       } else {
         if (!data?.createTransxRFQ?.success) {
-          if (!data?.createTransxRFQ?.isBankAdded) {
-            setShoBankConfimation(true);
-          } else {
-            toast.error(data?.createTransxRFQ?.message);
-          }
+          toast.error(data?.createTransxRFQ?.message);
         }
       }
       setLoading(false);
@@ -551,61 +579,82 @@ if (!isAtLeastOneCompleteDeliveryObject(deliveryData) && poSelectionType === 'Pp
       setLoading(false);
     }
   };
+
   const handleUploadDocx = async (
     e: React.ChangeEvent<HTMLInputElement>,
     values: any,
     setFieldValue: any
   ) => {
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf', 'video/mp4'];
+    const maxFileSize = 10 * 1024 * 1024; // 10MB
+    const maxFiles = 6;
+
     if (e.target.files && e.target.files[0]) {
-      if (e.target.files[0].size === 0) {
-        toast.error('File is empty');
+      const file = e.target.files[0];
+
+      if (file.size === 0) {
+        toast.error('The selected file is empty. Please upload a valid file.');
         return;
       }
-      if (e.target.files[0].size > 10485760) {
-        toast.error('The file is too large.');
+
+      if (file.size > maxFileSize) {
+        toast.error('One or more files exceed the 10 MB size limit. Please upload smaller files.');
         return;
       }
-      if (values?.attachments?.length >= 6) {
-        toast.error('You cannot upload more than 6 files.');
+
+      if (!allowedTypes.includes(file.type)) {
+        toast.error('Unsupported file type detected. Only .jpg, .jpeg, .png, .pdf, and .mp4 files are allowed.');
         return;
       }
-      if (e.target.files[0].type === 'application/msword') {
-        toast.error('File type not supported');
+
+      if (values.attachments.length >= maxFiles) {
+        toast.error('You can upload a maximum of 6 files.');
         return;
       }
+
       const toastId = toast.loading('Uploading...');
       try {
         setIsLoading(true);
-        const file = e.target.files[0];
+
+        const fileExt = file.name.split('.').pop();
         const result: any = await Storage.put(
-          `WTX-${Math.random().toString(36).substring(2, 15)}.${
-            file.name.split('.')[1]
-          }`,
+          `WTX-${Math.random().toString(36).substring(2, 15)}.${fileExt}`,
           file,
           { contentType: file.type }
         );
-        const url = await Storage.get(result.key, { level: 'public' });
-        const ImageUrl = url.split('?')[0];
 
-        const newState = structuredClone(values?.attachments);
-        const temp: any = {};
-        temp.id = result.key;
-        temp.name = result.key;
-        temp.type = file?.type.substring(0, file?.type.indexOf('/'));
-        temp.url = ImageUrl;
-        newState?.push(temp);
+        const url = await Storage.get(result.key, { level: 'public' });
+        const cleanUrl = url.split('?')[0];
+
+        const newAttachments = structuredClone(values?.attachments || []);
+        const newFile: any = {
+          id: result.key,
+          name: result.key,
+          type: file.type.split('/')[0],
+          url: cleanUrl,
+        };
+
+        newAttachments.push(newFile);
+        setFiles(newAttachments);
+        setFieldValue('attachments', newAttachments);
         toast.success('Uploaded');
-        setFiles(newState);
-        setFieldValue('attachments', newState);
-        setIsLoading(false);
       } catch (error) {
-        setIsLoading(false);
-        toast.error('Failed to upload ! Try again .');
+        toast.error('File upload failed. Please check your file format and size, then try again.');
       } finally {
+        setIsLoading(false);
         toast.dismiss(toastId);
       }
     }
   };
+
+
+  const poOptions = OrderListData?.map((order: any) => ({
+    value: order.id,
+    label: `${order?.item?.name || order?.productName || 'Unnamed'} - ${order.id}`,
+    data: order,
+  }));
+
+
   return (
     <Spinner show={detailsLoader}>
       <div className="table-tabs rounded rf-det-container position-relative mt-2">
@@ -630,7 +679,7 @@ if (!isAtLeastOneCompleteDeliveryObject(deliveryData) && poSelectionType === 'Pp
             handleSubmit(values);
             // routerr.push('/app/rfq');
           }}
-          // validationSchema={raiseRfqValidation}
+        // validationSchema={raiseRfqValidation}
         >
           {({
             values,
@@ -641,7 +690,7 @@ if (!isAtLeastOneCompleteDeliveryObject(deliveryData) && poSelectionType === 'Pp
             handleSubmit,
             setFieldValue,
           }: /* and other goodies */
-          any) => (
+            any) => (
             <>
               <form onSubmit={handleSubmit} className="p-2">
                 <div className="container m-0 p-0">
@@ -714,36 +763,27 @@ if (!isAtLeastOneCompleteDeliveryObject(deliveryData) && poSelectionType === 'Pp
                             <span className="form-label-required">*</span>
                           </label>
                           {poSelectionType === 'Ppd' ? <></> : <></>}
-                          <select
-                            className="form-control"
+                          <Select
                             name="PoId"
-                            value={values.PoId}
-                            onChange={(e: any) => {
-                              const selectedId = e.target.value;
-
-                              const selectedOrder = OrderListData?.find(
-                                (order: any) => order?.id === selectedId
-                              );
-                              console.log('selectedOrder', selectedOrder);
+                            classNamePrefix="react-select"
+                            options={poOptions}
+                            isSearchable
+                            value={poOptions?.find((option: any) => option.value === values.PoId) || null}
+                            onChange={(selectedOption: any) => {
+                              const selectedOrder = selectedOption?.data;
 
                               setInitialValues((prev: any) => ({
                                 ...prev,
-                                PoId: selectedId,
-                                productName: selectedOrder?.item?.name
-                                  ? selectedOrder?.item?.name
-                                  : selectedOrder?.productName,
+                                PoId: selectedOrder?.id,
+                                productName: selectedOrder?.item?.name || selectedOrder?.productName,
                                 addressLine1:
                                   selectedOrder?.orderStatus === 'DELIVERED'
-                                    ? selectedOrder?.deliveryAddress
-                                        ?.addressLine1
-                                    : selectedOrder?.pickupAddress
-                                        ?.addressLine1,
+                                    ? selectedOrder?.deliveryAddress?.addressLine1
+                                    : selectedOrder?.pickupAddress?.addressLine1,
                                 addressLine2:
                                   selectedOrder?.orderStatus === 'DELIVERED'
-                                    ? selectedOrder?.deliveryAddress
-                                        ?.addressLine2
-                                    : selectedOrder?.pickupAddress
-                                        ?.addressLine2,
+                                    ? selectedOrder?.deliveryAddress?.addressLine2
+                                    : selectedOrder?.pickupAddress?.addressLine2,
                                 country:
                                   selectedOrder?.orderStatus === 'DELIVERED'
                                     ? selectedOrder?.deliveryAddress?.country
@@ -760,20 +800,23 @@ if (!isAtLeastOneCompleteDeliveryObject(deliveryData) && poSelectionType === 'Pp
                                   selectedOrder?.orderStatus === 'DELIVERED'
                                     ? selectedOrder?.deliveryAddress?.zipCode
                                     : selectedOrder?.pickupAddress?.zipCode,
+                                deliveryAddress: {
+                                  addressLine1: selectedOrder?.deliveryAddress?.addressLine1 || '',
+                                  addressLine2: selectedOrder?.deliveryAddress?.addressLine2 || '',
+                                  country: selectedOrder?.deliveryAddress?.country || '',
+                                  state: selectedOrder?.deliveryAddress?.state || '',
+                                  zipCode: selectedOrder?.deliveryAddress?.zipCode || '',
+                                  city: selectedOrder?.deliveryAddress?.city || '',
+                                },
                               }));
+
                               setSellerStatus(selectedOrder?.orderStatus);
                               setSellerQuantity(selectedOrder?.item?.quantity);
                               setSellerUnit(selectedOrder?.item?.unit);
                             }}
-                            disabled={edit}
-                          >
-                            <option value="">Select</option>
-                            {OrderListData?.map((order: any, index: number) => (
-                              <option key={index} value={order.id}>
-                                {order.id}
-                              </option>
-                            ))}
-                          </select>
+                            isDisabled={edit}
+                          />
+
                           {errors.PoId && touched.PoId && errors.PoId && (
                             <p className="text-danger">{errors?.PoId}</p>
                           )}
@@ -926,8 +969,7 @@ if (!isAtLeastOneCompleteDeliveryObject(deliveryData) && poSelectionType === 'Pp
                       Attachments
                     </label>
                     <p className="text-danger font-size-14">
-                      Max File Size: 10MB, Types Supported: jpg, jpeg, png, pdf,
-                      mp4
+                      Max file size: 10 MB. Types supported: .jpg, .jpeg, .png, .pdf, .mp4. Maximum of 6 files can be uploaded.
                     </p>
                     <label
                       htmlFor={'idx_reg'}
@@ -1081,7 +1123,9 @@ if (!isAtLeastOneCompleteDeliveryObject(deliveryData) && poSelectionType === 'Pp
                     <div className="col-12 col-md-12 col-lg-12 mt-3">
                       <div className="row mb-2">
                         <div className="">
-                          <h5 className="mt-5">Delivery Data<span className="text-danger">*</span></h5>
+                          <h5 className="mt-5">
+                            Delivery Data<span className="text-danger">*</span>
+                          </h5>
                           <div>
                             {deliveryData?.map((data, index) => (
                               <div key={index}>
@@ -1210,6 +1254,9 @@ if (!isAtLeastOneCompleteDeliveryObject(deliveryData) && poSelectionType === 'Pp
                                   <div className="col-md-6">
                                     <label htmlFor="dimension" className="py-2">
                                       Dimension (L x W x H Per Box)
+                                      <Tooltip>
+                                        <RecommendedDimensions />
+                                      </Tooltip>
                                     </label>
                                     <div className="d-flex ">
                                       <div className="d-flex align-items-center input-group me-1">
@@ -1452,7 +1499,7 @@ if (!isAtLeastOneCompleteDeliveryObject(deliveryData) && poSelectionType === 'Pp
                               if (
                                 decimalIndex !== -1 &&
                                 inputValue.substring(decimalIndex + 1).length >
-                                  2
+                                2
                               ) {
                                 // If there are more than two digits, truncate the input
                                 inputValue = inputValue.substring(
@@ -1585,23 +1632,23 @@ if (!isAtLeastOneCompleteDeliveryObject(deliveryData) && poSelectionType === 'Pp
                               //   // setFieldValue('expiryDate', date); // Update Formik's state with selected date
                               // }}
                               onChange={(date: any) => {
-                          const now = new Date();
+                                const now = new Date();
 
-                            const selected = new Date(date);
+                                const selected = new Date(date);
 
-                            // If selected date is today and time is in the past, adjust to now
-                            const isToday =
-                              date.toDateString() === now.toDateString();
-                            if (
-                              isToday &&
-                              selected.getTime() <= now.getTime()
-                            ) {
-                              date = new Date(now.getTime()); // Or add 5 mins if needed
-                            } else if (!isToday) {
-                              // Optional: Reset time to 00:00:00 for future dates
-                              selected.setHours(0, 0, 0, 0);
-                              date = selected;
-                            }
+                                // If selected date is today and time is in the past, adjust to now
+                                const isToday =
+                                  date.toDateString() === now.toDateString();
+                                if (
+                                  isToday &&
+                                  selected.getTime() <= now.getTime()
+                                ) {
+                                  date = new Date(now.getTime()); // Or add 5 mins if needed
+                                } else if (!isToday) {
+                                  // Optional: Reset time to 00:00:00 for future dates
+                                  selected.setHours(0, 0, 0, 0);
+                                  date = selected;
+                                }
 
                                 setInitialValues((prev: any) => ({
                                   ...prev,
@@ -1706,9 +1753,10 @@ if (!isAtLeastOneCompleteDeliveryObject(deliveryData) && poSelectionType === 'Pp
                   setOpenTracker={setOpenTracker}
                 />
               )}
-              {showBankConfirmation && (
-                <BankConfirmationModal
-                  onClose={() => setShoBankConfimation(false)}
+              {showAddressPopUp && (
+                <AddressModal
+                  onClose={() => setShowAddressPopup(false)}
+                  buyerData={buyerData}
                 />
               )}
             </>

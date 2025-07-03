@@ -40,6 +40,7 @@ import {
   PPD_ORDER_HISTORY_VIEW_NFTCARD_DETAIL,
   PPD_ORDER_HISTORY_VIEW_TRACKORDER_DETAIL,
 } from 'apps/ppd/constants/mix_panel_constant';
+import { formattedAddress } from 'apps/ppd/utils/functions';
 
 const ASSIGN_DRIVER_STATUS = [
   'READY_FOR_PICKUP_SELLER',
@@ -438,7 +439,7 @@ const page = (props: any) => {
               <tr>
                 <td>{apiData?.item?.name || 'N/A'}</td>
                 <td>
-                  {apiData?.item?.price
+                  ${apiData?.item?.price
                     ? apiData?.item?.price
                     : apiData?.total || 'N/A'}
                 </td>
@@ -483,18 +484,7 @@ const page = (props: any) => {
                               <td>{item?.orderStatus || 'N/A'}</td>{' '}
                               {/* Status */}
                               <td>
-                                {' '}
-                                {` ${
-                                  item?.deliveryAddress?.[0]?.addressLine1 ?? ''
-                                } ${
-                                  item?.deliveryAddress?.[0]?.addressLine2 ?? ''
-                                }, ${item?.deliveryAddress?.[0]?.city ?? ''}, ${
-                                  item?.deliveryAddress?.[0]?.state ?? ''
-                                }, ${
-                                  item?.deliveryAddress?.[0]?.zipCode ?? ''
-                                }, ${
-                                  item?.deliveryAddress?.[0]?.country ?? ''
-                                }`}
+                                {formattedAddress(item?.deliveryAddress?.[0])}
                               </td>
                               <td>
                                 {item?.orderStatus ===
@@ -596,18 +586,7 @@ const page = (props: any) => {
                               </td>
                               <td>{item?.orderStatus || 'N/A'}</td>{' '}
                               <td>
-                                {' '}
-                                {apiData?.ppd?.address
-                                  ? `${
-                                      apiData?.ppd?.address?.addressLine1 ?? ''
-                                    } ${
-                                      apiData?.ppd?.address?.addressLine2 ?? ''
-                                    }, ${apiData?.ppd?.address?.city ?? ''}, ${
-                                      apiData?.ppd?.address?.state ?? ''
-                                    }, ${
-                                      apiData?.ppd?.address?.zipCode ?? ''
-                                    }, ${apiData?.ppd?.address?.country ?? ''}`
-                                  : 'N/A'}
+                                {formattedAddress(apiData?.ppd?.address)}
                               </td>
                               <td>
                                 {item?.thirdPartyServiceType
