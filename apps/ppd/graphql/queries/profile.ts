@@ -11,7 +11,6 @@ export const GET_ONBOARDING_PROGRESS = gql`
       step2Completed
       step3Completed
       step1Data {
-        usdaNumber
         registeredBusinessName
         addressLine
         country

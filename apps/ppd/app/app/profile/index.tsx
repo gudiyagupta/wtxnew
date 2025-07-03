@@ -102,6 +102,7 @@ const ProfileControl = () => {
     },
     skip: !userId,
     errorPolicy: 'all',
+    fetchPolicy: 'network-only'
   });
   
   const updateOptions = (index: number) => {
