@@ -151,7 +151,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
                     validationSchema={validationSchema}
                     enableReinitialize
                     onSubmit={(values) => {
-                      AccountData?.country
+                      AccountData?.id
                         ? handleEditBank(values)
                         : handleAddBank(values);
                     }}
