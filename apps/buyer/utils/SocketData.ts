@@ -144,8 +144,7 @@ export const MessageSocketListener = (
   socket: any,
   setChatList:any,
   setloading:any,
-  setMessageList:any,
-  selectedChatId:any
+  selectUserByChatId?: (chatId: string) => void
 ) => {
   if (!socket) return;
   
@@ -176,8 +175,9 @@ export const MessageSocketListener = (
       const otherChats = updatedChats?.filter(chat => chat?.id !== newMsg?.chatId);
       return updatedChat ? [updatedChat, ...otherChats] : updatedChats;
     });
-    if (newMsg?.chatId === selectedChatId) {
-      setMessageList((prevMessages: any[]) => [...prevMessages, newMsg]);
+     // Join the group for the chat that the new message came in for
+     if (selectUserByChatId && newMsg?.chatId) {
+      selectUserByChatId(newMsg.chatId);
     }
   };
   // Attach listeners
