@@ -616,7 +616,7 @@ const ProfileControl = () => {
                           </div>
                           <div className="col-6">
                             <p className="tit-7">
-                              {data?.getUser?.data?.serviceProvidedIn.map(
+                              {data?.getUser?.data?.serviceProvidedIn?.map(
                                 (item: any, idx: number) => (
                                   <span key={idx} className="">
                                     {item}{' '}
