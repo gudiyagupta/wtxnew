@@ -1937,3 +1937,16 @@ z-index: 1000;
 right: 0!important;
         
 }
+.layout-margin{
+  margin-top: 14.5rem!important;
+}
+@media (max-width: 600px) {
+  .layout-margin{
+  margin-top:23.5rem!important;
+}
+}
+@media (min-width: 600px) and (max-width: 1400px) {
+  .layout-margin {
+    margin-top: 14rem !important;
+  }
+}
