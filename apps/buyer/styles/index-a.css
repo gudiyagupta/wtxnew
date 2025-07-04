@@ -1357,6 +1357,7 @@ input:disabled {
   width: 24px;
   height: 24px;
   bottom: -6px;
+  filter: brightness(0.2) saturate(100%); 
 }
 
 .micIcon {
@@ -1414,7 +1415,7 @@ input:disabled {
 
 .message-dropdown-menu.show {
   display: block !important;
-  margin: 20px 10px 0px 0px !important;
+  /* margin: 20px 10px 0px 0px !important; */
 }
 
 .chat-header {
