@@ -24,6 +24,9 @@ import {
 const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
   handleStepChange,
+  isStepCompleted,
+  stepData,
+  refetchUserDetail,
 }) => {
   const {
     stepWiseOnboardingAction,
@@ -34,13 +37,13 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
 
   // form values - step 1
   const stepOneInitialValues = {
-    usdaNumber: '',
-    registeredBusinessName: '',
-    addressLine: '',
-    country: '',
-    provinceState: '',
-    city: '',
-    zipPostalCode: '',
+    usdaNumber: stepData?.usdaNumber || '',
+    registeredBusinessName: stepData?.registeredBusinessName || '',
+    addressLine: stepData?.addressLine || '',
+    country: stepData?.country || '',
+    provinceState: stepData?.provinceState || '',
+    city: stepData?.city || '',
+    zipPostalCode: stepData?.zipPostalCode || '',
   };
 
   // address dropdown
@@ -60,7 +63,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
             step: 'STEP_1',
             skipStep: false,
             step1Data: {
-              usdaNumber: (values?.usdaNumber)?.toString(),
+              usdaNumber: values?.usdaNumber?.toString(),
               registeredBusinessName: values?.registeredBusinessName,
               addressLine: values?.addressLine,
               country: values?.country,
@@ -81,6 +84,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
+        refetchUserDetail()
         // go to next step
         handleStepChange(currentStep + 1);
       } else {
@@ -94,6 +98,11 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
 
   // function to handle skip
   const handleSkipStep = async () => {
+    if (isStepCompleted) {
+      // go to next step
+      handleStepChange(currentStep + 1);
+      return;
+    }
     // go to next step
     // handleStepChange(currentStep + 1);
     // return;
@@ -152,6 +161,17 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
 
     fetchData();
   }, []);
+
+    useEffect(() => {
+    if (stepData) {
+      if (stepData?.country) {
+        handleCountryChange(stepData?.country);
+        if (stepData?.provinceState) {
+          handleStateChange(stepData?.provinceState, stepData?.country);
+        }
+      }
+    }
+  }, [stepData]);
 
   return (
     <>
