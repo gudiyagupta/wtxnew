@@ -130,14 +130,15 @@ const PayxConfirmationModal = ({
                         <span>$ {orderAmount}</span>
                       </li>
 
-                      {ordertype !== 'secondary' && (
-                        <li className="d-flex justify-content-between text-muted">
-                          <span>
-                            Platform Fee ({platformFeeItem?.feeValue}%)
-                          </span>
-                          <span>$ {TotalPlatformFee}</span>
-                        </li>
-                      )}
+                      {ordertype !== 'secondary' &&
+                        platformFeeItem?.feeValue > 0 && (
+                          <li className="d-flex justify-content-between text-muted">
+                            <span>
+                              Platform Fee ({platformFeeItem?.feeValue}%)
+                            </span>
+                            <span>$ {TotalPlatformFee}</span>
+                          </li>
+                        )}
 
                       <hr />
                       <li className="d-flex justify-content-between fw-bold">
@@ -162,11 +163,17 @@ const PayxConfirmationModal = ({
                 </div>
 
                 {/* Terms */}
-                  <p className="text-center fw-semibold mt-3 small">
-  By completing this payment, you agree to our&nbsp;
-  <a href="/terms" target="_blank">Terms & Services</a> and&nbsp;
-  <a href="/privacy-policy" target="_blank">Privacy Policy</a>.
-</p>
+                <p className="text-center fw-semibold mt-3 small">
+                  By completing this payment, you agree to our&nbsp;
+                  <a href="/terms" target="_blank">
+                    Terms & Services
+                  </a>{' '}
+                  and&nbsp;
+                  <a href="/privacy-policy" target="_blank">
+                    Privacy Policy
+                  </a>
+                  .
+                </p>
               </>
             )}
           </div>
