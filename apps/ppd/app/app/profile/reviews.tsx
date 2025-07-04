@@ -21,7 +21,7 @@ const Reviews = ({ averageRating }: ReviewsProps) => {
 
   return (
     <>
-      <div className="d-flex ">
+      <div className="">
         <h5 className="fw-bold">Reviews</h5>
 
         <span className="d-flex align-items-center my-3 pb-3">
