@@ -18,6 +18,9 @@ import stepTwoValidationSchema from 'apps/ppd/validations/onboarding/stepTwoVali
 const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
   handleStepChange,
+  isStepCompleted,
+  stepData,
+  refetchUserDetail
 }) => {
   const {
     stepWiseOnboardingAction,
@@ -28,13 +31,13 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
 
   // form values - step 2
   const stepTwoInitialValues = {
-    businessRegistrationNumber: '',
-    typeOfBusiness: '',
-    typeOfIndustry: '',
-    businessEmailId: '',
-    businessPhoneNumber: '',
-    companyWebsite: '',
-    aboutCompany: '',
+    businessRegistrationNumber: stepData?.businessRegistrationNumber || '',
+    typeOfBusiness: stepData?.typeOfBusiness || '',
+    typeOfIndustry: stepData?.typeOfIndustry || '',
+    businessEmailId: stepData?.businessEmailId || '',
+    businessPhoneNumber: stepData?.businessPhoneNumber || '',
+    companyWebsite: stepData?.companyWebsite || '',
+    aboutCompany: stepData?.aboutCompany || '',
   };
 
   // handle submit step 2
@@ -71,6 +74,7 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
+        refetchUserDetail()
         // go to next step
         handleStepChange(currentStep + 1);
       } else {
@@ -84,6 +88,11 @@ const StepTwoOnboarding: React.FC<StepOnboardingProps> = ({
 
   // function to handle skip
   const handleSkipStep = async () => {
+    if (isStepCompleted) {
+      // go to next step
+      handleStepChange(currentStep + 1);
+      return;
+    }
     // go to next step
     // handleStepChange(currentStep + 1);
     // return;
