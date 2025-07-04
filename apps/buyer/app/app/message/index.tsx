@@ -32,6 +32,7 @@ const Message = () => {
   const [media, setMedia] = useState<any>([]);
   const [searchMessage, setSearchMessage] = useState<any>('');
   const [searchChatList, setSearchChatList] = useState<any>([]);
+  const [searchChat, setSearchChat] = useState(""); 
   const [searchMessageList, setSearchMessageList] = useState<any>([]);
   const [hoveredUser, setHoveredUser] = useState<any>(null);
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
@@ -40,7 +41,7 @@ const Message = () => {
   const [value, setValue] = useState<string>('');
   const [chatList, setChatList] = useState<any>([]);
   const [messageList, setMessageList] = useState<any>([]);
-  const mainChatList = searchChatList?.length > 0 ? searchChatList : chatList;
+  const mainChatList = searchChat?.length > 0 ? searchChatList : chatList;
   const [mentionedPoList, setMentionedPoList] = useState<any>([]);
   const [mentionedRfqList, setMentionedRfqList] = useState<any>([]);
   const [customSelected, setCustomSelected] = useState<any>(false);
@@ -239,10 +240,43 @@ const Message = () => {
         mutePpd: selectedUser?.ppdId ? mute : false,
         muteTransx: selectedUser?.transxId ? mute : false,
       });
-      Messagesocket.on(
-        SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS,
-        handleMessageResponse
-      );
+    Messagesocket.on(
+      SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS,
+      (response: any) => {
+        handleMessageResponse(response);
+        // Update local state for mute/unmute instantly
+        setChatList((prev: any[]) =>
+          prev.map((chat) =>
+            chat.id === selectedUser?.id
+              ? {
+                  ...chat,
+                  muted: {
+                    ...chat.muted,
+                    seller: selectedUser?.sellerId ? mute : chat.muted.seller,
+                    ppd: selectedUser?.ppdId ? mute : chat.muted.ppd,
+                    transx: selectedUser?.transxId ? mute : chat.muted.transx,
+                  },
+                }
+              : chat
+          )
+        );
+        setSelectedUser((prev: any) =>
+          prev
+            ? {
+                ...prev,
+                muted: {
+                  ...prev.muted,
+                  seller: prev?.sellerId ? mute : prev.muted.seller,
+                  ppd: prev?.ppdId ? mute : prev.muted.ppd,
+                  transx: prev?.transxId ? mute : prev.muted.transx,
+                },
+              }
+            : prev
+        );
+
+        Messagesocket.off(SOCKET_MESSAGE_EVENTS.MESSAGE_SUCCESS);
+      }
+    );
       Messagesocket.on(
         SOCKET_MESSAGE_EVENTS.MESSAGE_ERROR,
         handleMessageResponse
@@ -384,6 +418,7 @@ const Message = () => {
                         <ChatSidebarSearch
                           chatList={chatList}
                           setSearchChatList={setSearchChatList}
+                          setSearchChat={setSearchChat} 
                         />
                         {/* Chat side bar */}
                         <ChatSidebar

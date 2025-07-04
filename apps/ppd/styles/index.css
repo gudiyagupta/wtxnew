@@ -260,6 +260,7 @@
   width: 24px;
   height: 24px;
   bottom: -1px;
+  filter: brightness(0.2) saturate(100%); 
 }
 
 .micIcon {
