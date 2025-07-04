@@ -14,22 +14,26 @@ import { GET_USER_DATA } from 'apps/ppd/graphql/queries';
 const OnboardingPage = () => {
   const [step, setStep] = useState(1);
   const totalSteps = 3;
-  const goToStep = (step: number) => setStep(step);
 
   const [userId, setUserId] = useState<string | null>(null);
 
   // api call - to get user details
-  const { data: userDetail, loading: userDetailLoading } = useQuery(
-    GET_USER_DATA,
-    {
-      variables: {
-        getUserId: userId,
-      },
-      skip: !userId,
-    }
-  );
+  const {
+    data: userDetail,
+    // loading: userDetailLoading,
+    refetch: refetchUserDetail,
+  } = useQuery(GET_USER_DATA, {
+    variables: {
+      getUserId: userId,
+    },
+    skip: !userId,
+  });
 
   const userDetails = userDetail?.getUser?.data;
+
+  const goToStep = (step: number) => {
+    setStep(step);
+  };
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -61,6 +65,7 @@ const OnboardingPage = () => {
             handleStepChange={goToStep}
             isStepCompleted={userDetails?.step1Completed}
             stepData={userDetails?.step1Data}
+            refetchUserDetail={refetchUserDetail}
           />
         );
       case 2:
@@ -70,6 +75,7 @@ const OnboardingPage = () => {
             handleStepChange={goToStep}
             isStepCompleted={userDetails?.step2Completed}
             stepData={userDetails?.step2Data}
+            refetchUserDetail={refetchUserDetail}
           />
         );
       case 3:
@@ -79,6 +85,7 @@ const OnboardingPage = () => {
             handleStepChange={goToStep}
             isStepCompleted={userDetails?.step3Completed}
             stepData={userDetails?.step3Data}
+            refetchUserDetail={refetchUserDetail}
           />
         );
       default:
