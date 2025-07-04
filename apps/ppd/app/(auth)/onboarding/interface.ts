@@ -3,4 +3,5 @@ export interface StepOnboardingProps {
   handleStepChange: (step: number) => void;
   isStepCompleted: boolean;
   stepData: any
+  refetchUserDetail: () => void
 }

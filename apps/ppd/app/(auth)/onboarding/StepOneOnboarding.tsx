@@ -26,6 +26,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   handleStepChange,
   isStepCompleted,
   stepData,
+  refetchUserDetail
 }) => {
   const {
     stepWiseOnboardingAction,
@@ -81,6 +82,7 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
       // handle response
       if (data?.stepWiseOnboarding?.success) {
         toast.success(data?.stepWiseOnboarding?.message);
+        refetchUserDetail()
         // go to next step
         handleStepChange(currentStep + 1);
       } else {
