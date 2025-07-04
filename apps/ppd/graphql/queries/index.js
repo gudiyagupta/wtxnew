@@ -871,6 +871,7 @@ export const GET_USER_DATA = gql`
       message
       data {
         id
+        createdAt
         fullName
         email
         businessName
@@ -949,7 +950,6 @@ export const GET_USER_DATA = gql`
         step2Completed
         step3Completed
         step1Data {
-          usdaNumber
           registeredBusinessName
           addressLine
           country
