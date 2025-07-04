@@ -139,21 +139,23 @@ const PayxConfirmationModal = ({
                         </li>
                       )}
 
-                      {ordertype !== 'secondary' && (
-                        <li className="d-flex justify-content-between text-muted">
-                          <span>
-                            Platform Fee ({platformFeeItem?.feeValue}%)
-                          </span>
-                          <span>$ {TotalPlatformFee}</span>
-                        </li>
-                      )}
+                      {ordertype !== 'secondary' &&
+                        platformFeeItem?.feeValue > 0 && (
+                          <li className="d-flex justify-content-between text-muted">
+                            <span>
+                              Platform Fee ({platformFeeItem?.feeValue}%)
+                            </span>
+                            <span>$ {TotalPlatformFee}</span>
+                          </li>
+                        )}
 
-                      {ordertype === 'secondary' && (
-                        <li className="d-flex justify-content-between text-muted">
-                          <span>Dsr Fee ({dsrFeeItem?.feeValue}%)</span>
-                          <span>$ {TotalDsrFee}</span>
-                        </li>
-                      )}
+                      {ordertype === 'secondary' &&
+                        dsrFeeItem?.feeValue > 0 && (
+                          <li className="d-flex justify-content-between text-muted">
+                            <span>Dsr Fee ({dsrFeeItem?.feeValue}%)</span>
+                            <span>$ {TotalDsrFee}</span>
+                          </li>
+                        )}
 
                       <hr />
                       <li className="d-flex justify-content-between fw-bold">
@@ -179,11 +181,16 @@ const PayxConfirmationModal = ({
 
                 {/* Terms */}
                 <p className="text-center fw-semibold mt-3 small">
-  By completing this payment, you agree to our&nbsp;
-  <a href="/terms" target="_blank">Terms & Services</a> and&nbsp;
-  <a href="/privacy-policy" target="_blank">Privacy Policy</a>.
-</p>
-              
+                  By completing this payment, you agree to our&nbsp;
+                  <a href="/terms" target="_blank">
+                    Terms & Services
+                  </a>{' '}
+                  and&nbsp;
+                  <a href="/privacy-policy" target="_blank">
+                    Privacy Policy
+                  </a>
+                  .
+                </p>
               </>
             )}
           </div>
