@@ -967,6 +967,7 @@ export const GET_USER_DATA = gql`
           aboutCompany
         }
         step3Data {
+          additionalCertificateName
           businessRegistrationCertificate {
             url
             desc

@@ -28,6 +28,7 @@ export const GET_ONBOARDING_PROGRESS = gql`
         aboutCompany
       }
       step3Data {
+        additionalCertificateName
         businessRegistrationCertificate {
           url
           desc
