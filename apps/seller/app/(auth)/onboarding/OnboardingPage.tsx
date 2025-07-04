@@ -19,15 +19,18 @@ const OnboardingPage = () => {
   const [currentSeller, setCurrentSeller] = useState<any>(null);
 
   // api call - to get seller details
-  const { data: SellerDetail, loading: sellerDetailLoading } = useQuery(
-    GET_USER_DETAILS,
-    {
-      variables: {
-        sellerId: currentSeller,
-      },
-      skip: !currentSeller,
-    }
-  );
+  const {
+    data: SellerDetail,
+    loading: sellerDetailLoading,
+    refetch: refetchUserDetail,
+  } = useQuery(GET_USER_DETAILS, {
+    variables: {
+      sellerId: currentSeller,
+    },
+    skip: !currentSeller,
+  });
+
+  const userDetails = SellerDetail?.getSellerDetailsById?.data;
 
   useEffect(() => {
     const getToken = window.localStorage.getItem('userId');
@@ -37,7 +40,6 @@ const OnboardingPage = () => {
   }, []);
 
   useEffect(() => {
-    const userDetails = SellerDetail?.getSellerDetailsById?.data;
     if (userDetails) {
       if (!userDetails?.step1Completed) {
         setStep(1);
@@ -47,21 +49,39 @@ const OnboardingPage = () => {
         setStep(3);
       }
     }
-  }, [SellerDetail]);
+  }, [userDetails]);
 
   const renderStep = () => {
     switch (step) {
       case 1:
         return (
-          <StepOneOnboarding currentStep={step} handleStepChange={goToStep} />
+          <StepOneOnboarding
+            currentStep={step}
+            handleStepChange={goToStep}
+            isStepCompleted={userDetails?.step1Completed}
+            stepData={userDetails?.step1Data}
+            refetchUserDetail={refetchUserDetail}
+          />
         );
       case 2:
         return (
-          <StepTwoOnboarding currentStep={step} handleStepChange={goToStep} />
+          <StepTwoOnboarding
+            currentStep={step}
+            handleStepChange={goToStep}
+            isStepCompleted={userDetails?.step1Completed}
+            stepData={userDetails?.step1Data}
+            refetchUserDetail={refetchUserDetail}
+          />
         );
       case 3:
         return (
-          <StepThreeOnboarding currentStep={step} handleStepChange={goToStep} />
+          <StepThreeOnboarding
+            currentStep={step}
+            handleStepChange={goToStep}
+            isStepCompleted={userDetails?.step1Completed}
+            stepData={userDetails?.step1Data}
+            refetchUserDetail={refetchUserDetail}
+          />
         );
       default:
         return null;
@@ -70,9 +90,9 @@ const OnboardingPage = () => {
   return (
     <>
       {/* <Spinner show={sellerDetailLoading}> */}
-        <PageStepWrapper currentStep={step} totalSteps={totalSteps}>
-          {renderStep()}
-        </PageStepWrapper>
+      <PageStepWrapper currentStep={step} totalSteps={totalSteps}>
+        {renderStep()}
+      </PageStepWrapper>
       {/* </Spinner> */}
     </>
   );
