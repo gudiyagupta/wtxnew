@@ -35,7 +35,8 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
       },
     ];
   }, [debouncedSearchTerm]);
-
+  const now = new Date();
+  const TodayDae = now.toISOString();
   const fetchOpenRFQs = async (id: string, page: number) => {
     setIsLoading(true);
     const from = (page - 1) * PAGE_SIZE;
@@ -55,6 +56,8 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
                 __typename: 'OpenRFQ',
               },
             },
+
+            { range: { expiryDate: { gte: TodayDae } } },
 
             // {
             //   bool: {
@@ -98,7 +101,7 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
                 quoteSenderIds: [id],
               },
             },
-                {
+            {
               terms: {
                 cancelledQuoteSenderIds: [
                   id, //login userId
