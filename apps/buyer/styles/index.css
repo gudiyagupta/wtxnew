@@ -1976,3 +1976,14 @@ right: 0!important;
     margin-top: 14rem !important;
   }
 }
+
+.mention-button {
+  z-index: 99999 !important;
+  right: 125px;
+  bottom: 50px;
+}
+
+.more-button {
+  position: absolute;
+  right: 20px;
+}
