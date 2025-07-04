@@ -23,6 +23,9 @@ import { REQUEST_KYC } from 'apps/seller/graphql/mutation/shufti-pro';
 const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
   handleStepChange,
+  isStepCompleted,
+  stepData,
+  refetchUserDetail,
 }) => {
   const {
     stepWiseOnboardingAction,
@@ -36,12 +39,12 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
 
   // form values - step 3
   const stepThreeInitialValues = {
-    businessRegistrationCertificate: [],
-    additionalCertificateName: '',
-    additionalCertifications: null,
-    companyLogo: null,
-    companyImagesVideos: [],
-    awardsRecognition: [],
+    businessRegistrationCertificate: stepData?.businessRegistrationCertificate || [],
+    additionalCertificateName: stepData?.additionalCertificateName || '',
+    additionalCertifications: stepData?.additionalCertifications || null,
+    companyLogo: stepData?.companyLogo || null,
+    companyImagesVideos: stepData?.companyImagesVideos || [],
+    awardsRecognition: stepData?.awardsRecognition || [],
   };
 
   // handle submit step 3
@@ -95,7 +98,12 @@ const StepThreeOnboarding: React.FC<StepOnboardingProps> = ({
 
   // function to handle skip
   const handleSkipStep = async () => {
-    console.log('handleSkipStep');
+    if (isStepCompleted) {
+      window.location.href = '/app/dashboard';
+      return;
+      // // go to next step
+      // handleStepChange(currentStep + 1);
+    }
     // return;
     // call onboarding api to skip step 3
     try {
