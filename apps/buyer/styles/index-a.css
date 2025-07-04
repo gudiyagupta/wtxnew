@@ -239,7 +239,7 @@
   text-align: left !important;
 }
 .font-size-10 {
-  font-size: 10px !important;
+  font-size: 12px !important;
 }
 .font-size-12 {
   font-size: 12px !important;
@@ -1346,7 +1346,7 @@ input:disabled {
   position: absolute;
   right: 85px;
   width: 24px;
-  height: 24px;
+  height: 16px;
   margin-top: 10px;
   z-index: 99999;
 }
@@ -1357,6 +1357,7 @@ input:disabled {
   width: 24px;
   height: 24px;
   bottom: -6px;
+  filter: brightness(0.2) saturate(100%); 
 }
 
 .micIcon {
@@ -1414,7 +1415,7 @@ input:disabled {
 
 .message-dropdown-menu.show {
   display: block !important;
-  margin: 20px 10px 0px 0px !important;
+  /* margin: 20px 10px 0px 0px !important; */
 }
 
 .chat-header {

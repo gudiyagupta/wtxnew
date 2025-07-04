@@ -44,7 +44,13 @@ const ChatSidebar: React.FC<ChatListProps> = ({
   handleUserClick,
   formatDate,
 }) => {
-  console.log('mainChatList', mainChatList);
+ if (!mainChatList || mainChatList.length === 0) {
+    return (
+      <div className="text-center text-muted py-4">
+        No result found
+      </div>
+    );
+  }
   return (
     <ul className="custom-list-group">
       {mainChatList.map((user, index) => {

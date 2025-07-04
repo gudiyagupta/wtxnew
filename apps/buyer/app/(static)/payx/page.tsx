@@ -39,7 +39,7 @@ const Payx = () => {
       <DataIntelligenceSection />
       <PricingTableSection />
       <SecuritySection />
-      <CtaSection />
+      {/* <CtaSection /> */}
     </div>
   );
 };

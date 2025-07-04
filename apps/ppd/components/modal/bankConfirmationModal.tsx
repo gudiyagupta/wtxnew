@@ -1,6 +1,6 @@
 import React from 'react';
 const BankConfirmationModal = (props: any) => {
-  const { onClose} = props;
+  const { onClose } = props;
   return (
     <div>
       <div
@@ -18,8 +18,8 @@ const BankConfirmationModal = (props: any) => {
           <div
             className="modal-content position-relative"
             style={{
-              height: '220px',
-              width: '550px',
+              height: '170px',
+              width: '450px',
             }}
           >
             <div
@@ -34,8 +34,8 @@ const BankConfirmationModal = (props: any) => {
               quote. To adding bank account, please click yes.
             </p>
             <div
-              className="modal-body mb-9 mt-3"
-              style={{ marginTop: '', padding: '0px 30px' }}
+              className="mo mb-8 mt-3"
+              style={{ marginTop: '', padding: '0px 20px' }}
             >
               <div
                 className="w-100 d-flex gap-4 mt-3"
@@ -54,7 +54,7 @@ const BankConfirmationModal = (props: any) => {
                     onClose();
                   }}
                 >
-                  yes
+                  Yes
                 </button>
               </div>
             </div>

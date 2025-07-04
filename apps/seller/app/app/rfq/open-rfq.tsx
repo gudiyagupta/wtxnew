@@ -20,9 +20,9 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
   const [userId, setUserId] = useState<string>('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
- 
+
   const debouncedSearchTerm = useDebounce(openSearchParam, 1000); // 1s delay
-    const shouldClause = useMemo(() => {
+  const shouldClause = useMemo(() => {
     if (!debouncedSearchTerm) return [];
 
     return [
@@ -35,7 +35,8 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
       },
     ];
   }, [debouncedSearchTerm]);
-
+  const now = new Date();
+  const TodayDae = now.toISOString();
   const fetchOpenRFQs = async (id: string, page: number) => {
     setIsLoading(true);
     const from = (page - 1) * PAGE_SIZE;
@@ -55,7 +56,9 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
                 __typename: 'OpenRFQ',
               },
             },
-            
+
+            { range: { expiryDate: { gte: TodayDae } } },
+
             // {
             //   bool: {
             //     should: [
@@ -67,7 +70,7 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
             //           },
             //         },
             //       },
-                  
+
             //       {
             //         match_phrase: {
             //           id: {
@@ -89,13 +92,20 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
               },
             },
           ],
-           ...(shouldClause?.length > 0
+          ...(shouldClause?.length > 0
             ? { should: shouldClause, minimum_should_match: 1 }
             : {}),
           must_not: [
             {
               terms: {
                 quoteSenderIds: [id],
+              },
+            },
+            {
+              terms: {
+                cancelledQuoteSenderIds: [
+                  id, //login userId
+                ],
               },
             },
           ],
@@ -132,9 +142,7 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
     list.map((item: any) => ({
       id: `${item.id}`,
       title: 'RFQ ID:',
-      image:
-        item?.attachments?.[0]?.url ||
-        WTX_LOGO,
+      image: item?.attachments?.[0]?.url || WTX_LOGO,
       title_value: `${item.id}`,
       subtitle1: `${item.productName}`,
       subtitle2: 'Quantity Ordered: ',
@@ -156,7 +164,7 @@ const OpenRFQ = ({ openSearchParam, openfilter }: any) => {
         },
       ],
     }));
-     useEffect(() => {
+  useEffect(() => {
     const id = localStorage.getItem('userId') || '';
     if (!id) return;
     setUserId(id);

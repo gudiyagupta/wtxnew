@@ -1061,6 +1061,7 @@
   width: auto;
   height: 24px;
   bottom: -6px;
+  filter: brightness(0.2) saturate(100%); 
 }
 .notification-count {
   position: absolute;
