@@ -61,7 +61,7 @@ export function CategoryDropdown({ isOpen, onToggle }: CategoryDropdownProps) {
     if (categoryRef.current) {
       const rect = (event.target as HTMLElement).getBoundingClientRect();
       setSubCategoryPosition({
-        top: rect.top - 88,
+        top: rect.top - 190,
       });
     }
   };
@@ -107,7 +107,8 @@ export function CategoryDropdown({ isOpen, onToggle }: CategoryDropdownProps) {
             <div
               className="subcategory-dropdown show"
               style={{
-                top: `${subCategoryPosition.top}px`,
+                // top: `${subCategoryPosition.top}px`,
+                top:'50px',
                 position: 'absolute',
               }}
             >
