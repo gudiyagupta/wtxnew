@@ -1800,6 +1800,18 @@ body {
   }
 }
 
+@media (max-width: 390px) {
+  .navbar .dropdown-menu {
+    top: 430px !important;
+  }
+}
+
+@media (max-width: 370px) {
+  .navbar .dropdown-menu {
+    top: 450px !important;
+  }
+}
+
 .main-category-dropdown {
   position: absolute;
   top: 100%;
@@ -1942,10 +1954,24 @@ right: 0!important;
 }
 @media (max-width: 600px) {
   .layout-margin{
-  margin-top:23.5rem!important;
+  margin-top:26.5rem!important;
 }
 }
-@media (min-width: 600px) and (max-width: 1400px) {
+
+
+@media (max-width: 770px) {
+  .layout-margin{
+  margin-top:24rem!important;
+}
+}
+
+@media (max-width: 400px) {
+  .layout-margin{
+  margin-top:27rem!important;
+}
+}
+
+@media (min-width: 770px) and (max-width: 1400px) {
   .layout-margin {
     margin-top: 14rem !important;
   }
