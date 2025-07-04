@@ -4,15 +4,13 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useQuery, useMutation } from '@apollo/client';
 import Cookies from 'js-cookie';
-// Static imports
-// import Tabs from '../../../components/tabs';
-// import Files from './files';
 // custom
 import AdditionalInfo from './AdditionalInfo';
 import BusinessDetails from './BusinessDetails';
 import BusinessDocuments from './BusinessDocuments';
 import OnboardingWarning from './OnboardingWarning';
 import PersonalDetails from './PersonalDetails';
+import Reviews from './reviews';
 import { Spinner } from '@wtx/shared/ui';
 import { SELLER_URL } from 'apps/ppd/constants/env';
 import {
@@ -20,7 +18,6 @@ import {
   ButtonSpinner,
   PayXLoginModal,
 } from 'apps/ppd/components';
-// import Reviews from './reviews';
 import BankDetailsModal from 'apps/ppd/components/modal/BankDetailModal';
 import {
   formatDate,
@@ -38,40 +35,42 @@ import { REQUEST_KYC } from 'apps/ppd/graphql/mutation/shufti-pro';
 import { GET_ONBOARDING_PROGRESS } from 'apps/ppd/graphql/queries/profile';
 
 const ProfileControl = () => {
-  // api
-  const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
-  const [switchToSellerAction, { loading: switchToSellerLoading }] =
-    useMutation(SWITCH_TO_SELLER_ACTION);
-  const [RequestKYC] = useMutation(REQUEST_KYC);
+  // states
+  const [onboardingPending, setOnboardingPending] = useState<boolean>(false);
+
   const [userId, setUserId] = useState<string | null>(null);
   const [addbankModal, setAddBankModal] = useState(false);
-  // const [options, setOptions] = useState([
-  //   {
-  //     name: 'Personal Details',
-  //     status: true,
-  //   },
-  //   {
-  //     name: 'Professional Details',
-  //     status: false,
-  //   },
-  //   {
-  //     name: 'Media Files',
-  //     status: false,
-  //   },
-  //   // {
-  //   //   name: 'Bank Details',
-  //   //   status: false,
-  //   // },
-  //   {
-  //     name: 'Reviews',
-  //     status: false,
-  //   },
-  // ]);
 
   const [payXButtonText, setPayXButtonText] = useState<string>('Link PayX');
   const [openPayXLoginModal, setOpenPayXLoginModal] = useState<boolean>(false);
   const [openPayXBankList, setOpenPayXBankList] = useState<boolean>(false);
   const [countriesList, setCountrieesList] = useState<any>([]);
+
+  // api
+  const [deleteFCMToken] = useMutation(LOGOUTFCMTOEKN);
+  const [switchToSellerAction, { loading: switchToSellerLoading }] =
+    useMutation(SWITCH_TO_SELLER_ACTION);
+  const [RequestKYC] = useMutation(REQUEST_KYC);
+
+  // api - get user details
+  const {
+    data,
+    loading,
+    refetch: refetchUserDetails,
+  } = useQuery(GET_USER_DATA, {
+    variables: {
+      getUserId: userId,
+    },
+    skip: !userId,
+    errorPolicy: 'all',
+    fetchPolicy: 'network-only',
+  });
+
+  // api - get onboarding progress
+  const {
+    data: onboardingProgressData,
+    loading: onboardingProgressDataLoading,
+  } = useQuery(GET_ONBOARDING_PROGRESS);
 
   const handleAddBankClick = () => {
     setAddBankModal(true); // Open the modal
@@ -105,27 +104,6 @@ const ProfileControl = () => {
       .catch((error) => console.log('error', error));
     // Get list of countries and states logic end here
   }, []);
-
-  const {
-    data,
-    loading,
-    refetch: refetchUserDetails,
-  } = useQuery(GET_USER_DATA, {
-    variables: {
-      getUserId: userId,
-    },
-    skip: !userId,
-    errorPolicy: 'all',
-    fetchPolicy: 'network-only',
-  });
-
-  // const updateOptions = (index: number) => {
-  //   const updatedStatus = options.map((opt: any, index1: number) => {
-  //     if (index === index1) return { ...opt, status: true };
-  //     else return { ...opt, status: false };
-  //   });
-  //   setOptions(updatedStatus);
-  // };
 
   // function to handle switch to seller profile
   const handleSwitchToSellerProfile = async () => {
@@ -198,14 +176,6 @@ const ProfileControl = () => {
     toast.success('Bank account linked successfully');
     setOpenPayXBankList(false);
   };
-
-  // new code
-  const [onboardingPending, setOnboardingPending] = useState<boolean>(false);
-
-  const {
-    data: onboardingProgressData,
-    loading: onboardingProgressDataLoading,
-  } = useQuery(GET_ONBOARDING_PROGRESS);
 
   useEffect(() => {
     if (
@@ -335,6 +305,11 @@ const ProfileControl = () => {
                             handleEditDetails={() => {
                               window.location.href = `/app/profile/edit?details=business-documents`;
                             }}
+                          />
+
+                          {/* reviews */}
+                          <Reviews
+                            averageRating={data?.getUser?.data?.averageRating}
                           />
                         </>
                       )}
