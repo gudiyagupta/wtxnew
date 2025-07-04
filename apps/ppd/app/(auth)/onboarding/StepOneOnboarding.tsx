@@ -24,6 +24,8 @@ import {
 const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
   currentStep,
   handleStepChange,
+  isStepCompleted,
+  stepData,
 }) => {
   const {
     stepWiseOnboardingAction,
@@ -34,12 +36,12 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
 
   // form values - step 1
   const stepOneInitialValues = {
-    registeredBusinessName: '',
-    addressLine: '',
-    country: '',
-    provinceState: '',
-    city: '',
-    zipPostalCode: '',
+    registeredBusinessName: stepData?.registeredBusinessName || '',
+    addressLine: stepData?.addressLine || '',
+    country: stepData?.country || '',
+    provinceState: stepData?.provinceState || '',
+    city: stepData?.city || '',
+    zipPostalCode: stepData?.zipPostalCode || '',
   };
 
   // address dropdown
@@ -92,6 +94,11 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
 
   // function to handle skip
   const handleSkipStep = async () => {
+    if (isStepCompleted) {
+      // go to next step
+      handleStepChange(currentStep + 1);
+      return;
+    }
     // go to next step
     // handleStepChange(currentStep + 1);
     // return;
@@ -150,6 +157,17 @@ const StepOneOnboarding: React.FC<StepOnboardingProps> = ({
 
     fetchData();
   }, []);
+  
+  useEffect(() => {
+    if (stepData) {
+      if (stepData?.country) {
+        handleCountryChange(stepData?.country);
+        if (stepData?.provinceState) {
+          handleStateChange(stepData?.provinceState, stepData?.country);
+        }
+      }
+    }
+  }, [stepData]);
 
   return (
     <>
