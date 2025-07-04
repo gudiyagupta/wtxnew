@@ -41,8 +41,8 @@ const Stepper: React.FC<StepperProps> = ({ currentStep, data, Detail }) => {
       case transXOrderType === 'Transx_Main' && !isBST && !isB2B:
         return [
           'OPEN',
-          'PROCESSING',
           'IN_TRANSIT_PPD',
+          'PROCESSING',
           'READY_FOR_PICKUP_PPD',
           'IN_TRANSIT',
           'DELIVERED',
