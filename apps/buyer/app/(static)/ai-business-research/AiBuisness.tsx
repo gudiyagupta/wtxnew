@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Package, Building2, Send, Copy } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
+import parse from 'html-react-parser'
 // custom
 import CenteredLoader from 'apps/buyer/components/analyzer-loader/CenteredLoader';
 import { fetchAiQuery } from 'apps/buyer/utils/functions';
@@ -135,7 +136,7 @@ const AiBuisness = () => {
                     {copiedIndex === idx && <span>Copied!</span>}
                     <Copy className="copy-icon" size={20} onClick={() => handleCopy(it?.response, idx)} />
                   </div>
-                  {formatSummary(it?.response)}
+                  {parse(it?.response)}
                 </div>
               </div>
             );
