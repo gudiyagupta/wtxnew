@@ -161,10 +161,13 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           onKeyUp={(event) => event.key === 'Enter' && sendMessageHandler()}
         />
 
-        <button className="mic-button" data-bs-toggle="dropdown">
+        <button type="button"
+          className="mic-button dropdown-toggle"
+          data-bs-toggle="dropdown"
+          aria-expanded="false">
           <img className="mentionIcon" src={mentionIcon.src} alt="mention" />
         </button>
-        <ul className="dropdown-menu">
+        <ul className="dropdown-menu dropdown-menu-end">
           <li>
             <a
               className="dropdown-item cursor-pointer"
