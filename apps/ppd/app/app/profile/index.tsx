@@ -274,7 +274,7 @@ const ProfileControl = () => {
                       {/* onboarding warning */}
                       {onboardingPending && <OnboardingWarning />}
 
-                      {onboardingPending && (
+                      {!onboardingPending && (
                         <>
                           {/* business details */}
                           <BusinessDetails
