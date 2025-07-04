@@ -29,6 +29,8 @@ const OnboardingPage = () => {
     }
   );
 
+  const userDetails = userDetail?.getUser?.data;
+
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const getToken = window?.localStorage?.getItem('userId');
@@ -39,7 +41,6 @@ const OnboardingPage = () => {
   }, []);
 
   useEffect(() => {
-    const userDetails = userDetail?.getUser?.data;
     if (userDetails) {
       if (!userDetails?.step1Completed) {
         setStep(1);
@@ -49,21 +50,36 @@ const OnboardingPage = () => {
         setStep(3);
       }
     }
-  }, [userDetail]);
+  }, [userDetails]);
 
   const renderStep = () => {
     switch (step) {
       case 1:
         return (
-          <StepOneOnboarding currentStep={step} handleStepChange={goToStep} />
+          <StepOneOnboarding
+            currentStep={step}
+            handleStepChange={goToStep}
+            isStepCompleted={userDetails?.step1Completed}
+            stepData={userDetails?.step1Data}
+          />
         );
       case 2:
         return (
-          <StepTwoOnboarding currentStep={step} handleStepChange={goToStep} />
+          <StepTwoOnboarding
+            currentStep={step}
+            handleStepChange={goToStep}
+            isStepCompleted={userDetails?.step2Completed}
+            stepData={userDetails?.step2Data}
+          />
         );
       case 3:
         return (
-          <StepThreeOnboarding currentStep={step} handleStepChange={goToStep} />
+          <StepThreeOnboarding
+            currentStep={step}
+            handleStepChange={goToStep}
+            isStepCompleted={userDetails?.step3Completed}
+            stepData={userDetails?.step3Data}
+          />
         );
       default:
         return null;
